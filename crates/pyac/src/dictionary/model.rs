@@ -89,6 +89,8 @@ impl Display for DictionaryIndexError {
 
 impl std::error::Error for DictionaryIndexError {}
 
+/// **word form**, Pyac key `tlat hfam` (`pyash dict from pyac tlat hfam`):
+/// *"the phonological or orthographic sound or appearance of a word"*.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LexicalForm {
     pub language: String,
@@ -96,6 +98,8 @@ pub struct LexicalForm {
     pub normalized: String,
 }
 
+/// **link**, Pyac key `rwoc hl6n` (`pyash dict from pyac rwoc hl6n`): *"the
+/// means of connection between things linked in series"*.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SourceLink {
     pub dataset: String,
@@ -104,6 +108,8 @@ pub struct SourceLink {
     pub relation: String,
 }
 
+/// **concept-sense**, Pyac key `kfen pcat` (`pyash dict from pyac kfen pcat`):
+/// *"the meaning of a word or expression"*.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SourceGloss {
     pub language: String,

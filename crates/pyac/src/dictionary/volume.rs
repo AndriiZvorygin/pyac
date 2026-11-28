@@ -20,12 +20,22 @@ pub struct DictionaryMetadata {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DictionaryVolumeEntry {
     pub key: Vec<u16>,
+    /// **word form**, Pyac key `tlat hfam` (`pyash dict from pyac tlat hfam`):
+    /// *"the phonological or orthographic sound or appearance of a word"*.
     pub lexical_forms: Vec<LexicalForm>,
+    /// **link**, Pyac key `rwoc hl6n`: *"the means of connection between things
+    /// linked in series"*.
     pub source_links: Vec<SourceLink>,
+    /// **concept-sense**, Pyac key `kfen pcat`: *"the meaning of a word or
+    /// expression"*.
     pub source_glosses: Vec<SourceGloss>,
+    /// **piece**, Pyac key `drec pfun` (`pyash dict from pyac drec pfun`): *"a
+    /// separate part of a whole"*.
     pub component_keys: Vec<Vec<u16>>,
     pub task_keys: Vec<Vec<u16>>,
     pub references: Vec<Vec<u16>>,
+    /// **operation-signature**, Pyac key `nyak srim` (`pyash dict from pyac nyak
+    /// srim`): *"a distinguishing style"*.
     pub operation_signatures: Vec<OperationSignature>,
     /// Already-lowered ordinary Pyash sentence codelets; copied without reinterpretation.
     pub definition: Option<Vec<[u16; WORDS_PER_CODELET]>>,

@@ -78,7 +78,10 @@ pub fn parse_source(source: &str) -> Result<DictionarySource, SourceError> {
             });
         }
 
-        let record_kind = match clauses.get("at") {
+        // The record sort names which record this line is. **sort**, Pyac key
+        // `nyit` (`pyash dict from pyac nyit`): *"a category of things
+        // distinguished by some common characteristic or quality"*.
+        let record_sort = match clauses.get("at") {
             Some(ClauseValue::Text(value)) => value.clone(),
             _ => return Err(SourceError::DefinitionSentence { line: line_number }),
         };
@@ -92,7 +95,7 @@ pub fn parse_source(source: &str) -> Result<DictionarySource, SourceError> {
             }
         };
 
-        if record_kind == "entry" {
+        if record_sort == "entry" {
             if by_key_name.contains_key(&key_name) {
                 return Err(SourceError::Duplicate {
                     line: line_number,
@@ -114,7 +117,7 @@ pub fn parse_source(source: &str) -> Result<DictionarySource, SourceError> {
                 key: key_name,
             });
         };
-        apply_record(&mut entries[position], &record_kind, &clauses, line_number)?;
+        apply_record(&mut entries[position], &record_sort, &clauses, line_number)?;
     }
 
     let (Some(kind), Some(title), Some(revision)) = (kind, title, revision) else {
@@ -136,7 +139,7 @@ pub fn parse_source(source: &str) -> Result<DictionarySource, SourceError> {
 }
 fn apply_record(
     entry: &mut EntryRecord,
-    kind: &str,
+    record_sort: &str,
     clauses: &HashMap<&'static str, ClauseValue>,
     line: usize,
 ) -> Result<(), SourceError> {
@@ -153,7 +156,7 @@ fn apply_record(
         }
     };
 
-    match kind {
+    match record_sort {
         "lexical-form" => entry.lexical_forms.push(LexicalFormRecord {
             language: text("as", "lexical language")?,
             surface: text("from", "lexical surface")?,

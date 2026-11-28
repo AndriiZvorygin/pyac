@@ -251,6 +251,13 @@ fn vocabulary_words_cite_their_compound() {
         ("src/bin/pyac_dictionary/query.rs", "examine", "hzi7n"),
         ("src/bin/pyac_dictionary/query.rs", "export", "hfat sroc"),
         ("src/bin/pyac_dictionary/query.rs", "entry", "nyit lwat"),
+        ("src/dictionary/source/document.rs", "sort", "nyit"),
+        ("src/dictionary/model.rs", "word form", "tlat hfam"),
+        ("src/dictionary/model.rs", "link", "rwoc hl6n"),
+        ("src/dictionary/model.rs", "concept-sense", "kfen pcat"),
+        ("src/dictionary/volume.rs", "piece", "drec pfun"),
+        ("src/dictionary/volume.rs", "operation-signature", "nyak srim"),
+        ("src/dictionary/operation.rs", "operation-result", "tlic ksik"),
     ];
     for (file, word, key) in expected {
         let source = read(file);

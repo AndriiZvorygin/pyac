@@ -8,12 +8,20 @@
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct EntryRecord {
     pub key: Vec<u16>,
+    /// **word form**, Pyac key `tlat hfam` (`pyash dict from pyac tlat hfam`):
+    /// *"the phonological or orthographic sound or appearance of a word"*.
     pub lexical_forms: Vec<LexicalFormRecord>,
+    /// **link**, Pyac key `rwoc hl6n`: *"the means of connection between things
+    /// linked in series"*.
     pub source_links: Vec<SourceLinkRecord>,
+    /// **concept-sense**, Pyac key `kfen pcat`: *"the meaning of a word or
+    /// expression"*.
     pub source_glosses: Vec<SourceGlossRecord>,
+    /// **piece**, Pyac key `drec pfun`: *"a separate part of a whole"*.
     pub component_keys: Vec<Vec<u16>>,
     pub task_keys: Vec<Vec<u16>>,
     pub references: Vec<Vec<u16>>,
+    /// **operation-signature**, Pyac key `nyak srim`: *"a distinguishing style"*.
     pub operation_signatures: Vec<SignatureRecord>,
     pub definition: Option<Vec<Vec<u16>>>,
 }
