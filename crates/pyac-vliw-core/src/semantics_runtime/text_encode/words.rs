@@ -74,6 +74,7 @@ pub(super) const CASE_WORDS: &[u32] = &[
     0x4127, // ablative
     0x4957, // elative
     0x4157, // illative
+    0x615f, // locative
 ];
 /// Mood words, by HNUC, from `perspective_word_sequence`.
 pub(super) const PERSPECTIVE_WORDS: &[u32] = &[
