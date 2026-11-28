@@ -1,0 +1,262 @@
+//! Parse the glyph `.pya` source into a volume.
+//!
+//! This is the other half of `pyac::decode_pyac_source`. That turns a volume into
+//! glyph text; this turns glyph text back into a volume, so the glyph form is a
+//! source tree rather than a one-way dump.
+//!
+//! # It does not parse glyph Pyac
+//!
+//! `encode_sentence` is the glyph parser. It is the function the volume writer and
+//! the tablets already go through, and it turns one line of Pyac into codelets.
+//! Nothing here re-reads words: this file only groups sentences into the shape the
+//! volume format needs — the profile pair, then each entry's declaration and its
+//! records.
+//!
+//! # How a line is classified
+//!
+//! Three tests, in order:
+//!
+//! 1. The subject is the profile subject (`lyin kwon`) — a profile sentence. The
+//!    first is the kind marker, the second the metadata; `parse_marker` and
+//!    `parse_metadata` read them, because they are the same record shapes the
+//!    volume reader already handles.
+//! 2. The mood is `ksuh` (declarative) — an entry declaration, which opens an
+//!    entry and names its key.
+//! 3. Anything else is a record, and belongs to the entry the last declaration
+//!    opened.
+//!
+//! # Why the sentences are read back
+//!
+//! A rendered line is one sentence, but a sentence can span several codelets: a
+//! text quote over fourteen units spills into continuation codelets whose word 0 is
+//! payload. `decode_entry` wants sentences, not codelets, so they are read back
+//! through the reader's own splitter rather than re-derived. One implementation of
+//! that rule, not two.
+
+use std::io::Cursor;
+
+use super::super::decode::decode_entry;
+use super::super::reader_codec::{
+    RecordSubject, Sentence, expect_word, parse_marker, read_sentence, subject_end,
+    take_record_subject, take_text, take_vector,
+};
+use super::super::volume::{DictionaryMetadata, DictionaryVolume, DictionaryVolumeError};
+use super::super::volume_records::PROFILE_SUBJECT;
+use super::super::words::{ACCUSATIVE, DECLARATIVE, ESSIVE, SOURCE};
+use crate::WORDS_PER_CODELET;
+
+/// Why a glyph source could not be read.
+#[derive(Debug)]
+pub enum GlyphError {
+    /// A line is not Pyac.
+    Encode { line: usize, reason: String },
+    /// The source is missing the profile pair, or a record precedes any entry.
+    Shape(&'static str),
+    /// A sentence is well-formed but not a record the volume carries.
+    Entry {
+        line: usize,
+        error: DictionaryVolumeError,
+    },
+}
+
+impl std::fmt::Display for GlyphError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Encode { line, reason } => {
+                write!(
+                    formatter,
+                    "line {line}: glyph line does not parse: {reason}"
+                )
+            }
+            Self::Shape(reason) => formatter.write_str(reason),
+            Self::Entry { line, error } => write!(formatter, "line {line}: {error}"),
+        }
+    }
+}
+
+impl std::error::Error for GlyphError {}
+
+/// Whether a source text is the glyph form.
+///
+/// The two forms differ in their first token: the glyph form heads every sentence
+/// with `wo` (the word noun class), the English form with `su name`. Sniffing that
+/// is honest — the extension already distinguishes them on disk, and `compile`
+/// takes a path either way.
+pub fn is_glyph_source(text: &str) -> bool {
+    text.lines()
+        .find(|line| !line.trim().is_empty())
+        .is_some_and(|line| line.trim_start().starts_with("wo "))
+}
+
+/// One entry's sentences, gathered between its declaration and the next.
+///
+/// The codelets are kept beside the sentences because `decode_entry` takes both and
+/// resolves a definition body by slicing the codelet run; dropping them would shift
+/// every span after the first definition.
+type EntryRun = (Vec<u16>, Vec<[u16; WORDS_PER_CODELET]>, Vec<Sentence>);
+
+/// Parse a glyph source into a volume.
+pub fn parse_glyph_source(text: &str) -> Result<DictionaryVolume, GlyphError> {
+    let mut kind: Option<String> = None;
+    let mut metadata: Option<DictionaryMetadata> = None;
+    let mut runs: Vec<EntryRun> = Vec::new();
+
+    for (index, raw) in text.lines().enumerate() {
+        let line_number = index + 1;
+        let line = raw.trim();
+        if line.is_empty() || line == "prah" {
+            continue;
+        }
+        let (codelets, sentence) = encode_line(line, line_number)?;
+
+        // A declaration is tested first, because `lyin kwon` is also a dictionary
+        // entry: its declaration and records begin with the profile subject, and
+        // only the declarative mood tells them apart. The profile sentences are the
+        // two that come before any declaration.
+        if sentence.words.last() == Some(&DECLARATIVE) {
+            runs.push((declaration_key(&sentence)?, Vec::new(), Vec::new()));
+            continue;
+        }
+
+        // Before the first declaration, a profile-subject sentence is the marker or
+        // the metadata. After it, the same subject is that entry's record.
+        if runs.is_empty() && is_profile_sentence(&sentence) {
+            // The marker is the one that comes first; the metadata follows it.
+            if kind.is_none() {
+                kind = Some(
+                    parse_marker(&sentence.words)
+                        .map_err(|_| GlyphError::Shape("the kind marker is malformed"))?,
+                );
+            } else {
+                metadata = Some(read_profile_metadata(
+                    &sentence.words,
+                    kind.clone().unwrap_or_default(),
+                )?);
+            }
+            continue;
+        }
+
+        let Some((_, run_codelets, sentences)) = runs.last_mut() else {
+            return Err(GlyphError::Shape(
+                "a record appears before any entry declaration",
+            ));
+        };
+        run_codelets.extend(codelets);
+        sentences.push(sentence);
+    }
+
+    let Some(metadata) = metadata else {
+        return Err(GlyphError::Shape(
+            "the glyph source has no profile metadata record",
+        ));
+    };
+    if runs.is_empty() {
+        return Err(GlyphError::Shape("the glyph source has no entries"));
+    }
+
+    let mut entries = Vec::with_capacity(runs.len());
+    for (key, codelets, sentences) in &runs {
+        let entry = decode_entry(key, codelets, sentences)
+            .map_err(|error| GlyphError::Entry { line: 0, error })?;
+        entries.push(entry);
+    }
+
+    Ok(DictionaryVolume { metadata, entries })
+}
+
+/// Encode one line and read it back as sentences.
+///
+/// A line is one sentence, but it may span several codelets, so this returns every
+/// codelet the sentence occupies along with the sentence itself.
+fn encode_line(
+    line: &str,
+    line_number: usize,
+) -> Result<(Vec<[u16; WORDS_PER_CODELET]>, Sentence), GlyphError> {
+    let mut buffer = [[0u32; CODELET_WIDTH]; 64];
+    let filled =
+        pyac_vliw_core::text_encode::encode_sentence(line, &mut buffer).map_err(|error| {
+            GlyphError::Encode {
+                line: line_number,
+                reason: format!("{error:?}"),
+            }
+        })?;
+    let codelets: Vec<[u16; WORDS_PER_CODELET]> = buffer[..filled]
+        .iter()
+        .map(|codelet| codelet.map(|word| word as u16))
+        .collect();
+    let bytes = crate::encode_pack(&codelets).map_err(|error| GlyphError::Encode {
+        line: line_number,
+        reason: error.to_string(),
+    })?;
+    let mut cursor = Cursor::new(bytes);
+    let limit = codelets.len() as u32;
+    let sentence = read_sentence(&mut cursor, 0, limit).map_err(|error| GlyphError::Encode {
+        line: line_number,
+        reason: error.to_string(),
+    })?;
+    Ok((codelets, sentence))
+}
+
+/// Whether a sentence is one of the two profile records.
+///
+/// The words begin with the word noun class `wo`, then the two-word profile subject
+/// `lyin kwon`, then the closing `na`. So the subject is at index 1, not 0.
+fn is_profile_sentence(sentence: &Sentence) -> bool {
+    sentence.words.get(1..1 + PROFILE_SUBJECT.len()) == Some(&PROFILE_SUBJECT[..])
+}
+
+/// Read the metadata sentence the source states.
+///
+/// The source carries four fields — title, revision, languages, policy — and omits
+/// the three the volume derives: the TOC length, the profile version, and the entry
+/// count. So this is not `parse_metadata`, which requires all seven; it reads the
+/// four and fills the derived ones from what the compiler already knows.
+///
+/// The revision is a two-word uint32 vector, little end first, the same layout the
+/// writer produces.
+fn read_profile_metadata(words: &[u16], kind: String) -> Result<DictionaryMetadata, GlyphError> {
+    let malformed = || GlyphError::Shape("the metadata record is malformed");
+    // The profile subject is fixed, so `subject_end` can check it directly — the
+    // same call `parse_metadata` makes. No boundary bitmap is needed for a subject
+    // that cannot contain a grammar word.
+    let mut cursor =
+        subject_end(words, &PROFILE_SUBJECT).map_err(|_| GlyphError::Shape("metadata: subject"))?;
+
+    let title = take_text(words, &mut cursor).map_err(|_| GlyphError::Shape("metadata: title"))?;
+    expect_word(words, &mut cursor, ACCUSATIVE)
+        .map_err(|_| GlyphError::Shape("metadata: title case"))?;
+    let revision_words =
+        take_vector(words, &mut cursor).map_err(|_| GlyphError::Shape("metadata: revision"))?;
+    let revision = u32::from(revision_words.first().copied().unwrap_or(0))
+        | (u32::from(revision_words.get(1).copied().unwrap_or(0)) << 16);
+    expect_word(words, &mut cursor, ESSIVE)
+        .map_err(|_| GlyphError::Shape("metadata: revision case"))?;
+    let language_text =
+        take_text(words, &mut cursor).map_err(|_| GlyphError::Shape("metadata: languages"))?;
+    expect_word(words, &mut cursor, SOURCE)
+        .map_err(|_| GlyphError::Shape("metadata: languages case"))?;
+    let normalization_policy =
+        take_text(words, &mut cursor).map_err(|_| GlyphError::Shape("metadata: policy"))?;
+    let _ = malformed;
+
+    Ok(DictionaryMetadata {
+        kind,
+        title,
+        revision,
+        languages: language_text.split(',').map(str::to_owned).collect(),
+        normalization_policy,
+    })
+}
+
+/// The key a declaration introduces.
+fn declaration_key(sentence: &Sentence) -> Result<Vec<u16>, GlyphError> {
+    let mut cursor = 0;
+    match take_record_subject(sentence, &mut cursor) {
+        Ok(RecordSubject::Name(key)) => Ok(key),
+        _ => Err(GlyphError::Shape(
+            "an entry declaration must name its key with the word class",
+        )),
+    }
+}
+
+const CODELET_WIDTH: usize = 16;

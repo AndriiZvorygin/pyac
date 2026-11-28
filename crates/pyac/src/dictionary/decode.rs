@@ -99,7 +99,7 @@ impl Field {
     }
 }
 
-fn decode_entry(
+pub(super) fn decode_entry(
     key: &[u16],
     codelets: &[[u16; WORDS_PER_CODELET]],
     sentences: &[Sentence],

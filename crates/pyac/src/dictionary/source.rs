@@ -39,6 +39,7 @@
 
 mod document;
 mod errors;
+mod glyph;
 mod keys;
 mod lexing;
 mod records;
@@ -47,6 +48,7 @@ mod values;
 
 pub use document::parse_source;
 pub use errors::SourceError;
+pub use glyph::{GlyphError, is_glyph_source, parse_glyph_source};
 pub use records::{
     ArgumentRecord, DictionarySource, EntryRecord, LexicalFormRecord, ResultRecord,
     SignatureRecord, SourceGlossRecord, SourceLinkRecord, VolumeMetadataRecord,
