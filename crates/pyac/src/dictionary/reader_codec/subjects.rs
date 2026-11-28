@@ -1,7 +1,7 @@
 //! What a record is about: a name, or a text.
 
 use super::super::reader::DictionaryReadError;
-use super::super::words::{NAME_MARKER, NOMINATIVE, TEXT_QUOTE};
+use super::super::words::{NOMINATIVE, TEXT_QUOTE, WORD_NOUN_CLASS};
 use crate::literal::decode_quote_header;
 
 use super::sentences::Sentence;
@@ -20,8 +20,8 @@ pub(crate) fn take_record_subject(
 ) -> Result<RecordSubject, DictionaryReadError> {
     let words = &sentence.words;
     match words.get(*cursor).copied() {
-        Some(NAME_MARKER) => {
-            // The key runs from after NAME_MARKER to the first word whose boundary
+        Some(WORD_NOUN_CLASS) => {
+            // The key runs from after the word class to the first word whose boundary
             // flag is set. Scanning for the NOMINATIVE *value* is wrong: a key word may
             // itself be NOMINATIVE, which is exactly the `na` case (0x24DE).
             *cursor += 1;

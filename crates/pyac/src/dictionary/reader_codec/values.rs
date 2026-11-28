@@ -1,12 +1,14 @@
 //! Reading a value: text frames, vectors, numbers.
 
 use super::super::reader::DictionaryReadError;
-use super::super::words::{NAME_MARKER, NOMINATIVE, REALIS, TEXT_QUOTE, TEXT_VERB, UINT32_QUOTE};
+use super::super::words::{
+    NOMINATIVE, REALIS, TEXT_QUOTE, TEXT_VERB, UINT32_QUOTE, WORD_NOUN_CLASS,
+};
 use crate::literal::decode_quote_header;
 
 pub(crate) fn subject_end(words: &[u16], expected: &[u16]) -> Result<usize, DictionaryReadError> {
     if words.len() < expected.len() + 2
-        || words[0] != NAME_MARKER
+        || words[0] != WORD_NOUN_CLASS
         || words[1..1 + expected.len()] != *expected
     {
         return Err(DictionaryReadError::InvalidRecord(

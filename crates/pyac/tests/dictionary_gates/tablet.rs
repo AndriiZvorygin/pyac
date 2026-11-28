@@ -23,8 +23,9 @@ fn a_two_codelet_record_reproduces_the_published_codelets() {
         .expect("read volume");
     let original = reader.read_entry(&[0x253e]).expect("entry sa"); // "sa"
 
-    // The record, written as Pyac: gi sa na <lang> swih <surface> so <norm> ma hwus li
-    let line = "gi sa na \
+    // The record, written as Pyac: wo sa na <lang> swih <surface> so <norm> ma hwus li
+    // The head is the word noun class `wo`, because an entry's key is a word.
+    let line = "wo sa na \
                 zi.kyit.en.kyit.zi swih \
                 zi.kyit.you_.kyit.zi so \
                 zi.kyit.you_.kyit.zi ma \
@@ -57,7 +58,7 @@ fn a_vector_record_reproduces_the_published_codelet() {
 
     // The first record is lexical-form text; the component vector record is later.
     // Render just the component record and compare it to its own codelet.
-    let line = "gi myim ryik na ve 1 2049 so hwus li";
+    let line = "wo myim ryik na ve 1 2049 so hwus li";
     let mut out = [[0u32; CODELET_WIDTH]; 8];
     let count = encode_sentence(line, &mut out).expect("parses");
     assert_eq!(count, 1);

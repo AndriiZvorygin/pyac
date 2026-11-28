@@ -38,17 +38,21 @@ fn vector(lanes: &[u16]) -> String {
 }
 
 fn lines(entry: &DictionaryVolumeEntry) -> Vec<String> {
-    let head = format!(
-        "{} {} {}",
-        spell(0x225e),
-        entry
-            .key
-            .iter()
-            .map(|w| spell(*w))
-            .collect::<Vec<_>>()
-            .join(" "),
-        spell(0x24de)
-    );
+    // The head is the word noun class `wo` (0x30be), because an entry's key is a
+    // word. A key spelling `na` or `wo` needs the word quote before it, since both
+    // are read as grammar inside the head.
+    let mut key = String::new();
+    for word in &entry.key {
+        if !key.is_empty() {
+            key.push(' ');
+        }
+        if *word == 0x24de || *word == 0x30be {
+            key.push_str(&spell(0x30be));
+            key.push(' ');
+        }
+        key.push_str(&spell(*word));
+    }
+    let head = format!("{} {} {}", spell(0x30be), key, spell(0x24de));
     let tail = format!("{} {}", spell(0x8a28), spell(0x217e));
     let mut out = Vec::new();
     for form in &entry.lexical_forms {

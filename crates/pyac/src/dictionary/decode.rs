@@ -268,11 +268,11 @@ fn decode_entry(
     Ok(entry)
 }
 
-/// Whether a sentence is a `gi`-subject dictionary record rather than part of an
-/// authored definition. Definitions are ordinary lowered Pyash and may start
-/// with any subject word, so the only reliable test is the record subject.
+/// Whether a sentence is a word-class dictionary record rather than part of an
+/// authored definition. Definitions are ordinary lowered Pyash and may start with
+/// any subject word, so the only reliable test is the record subject.
 pub(super) fn is_record_sentence(sentence: &Sentence) -> bool {
-    sentence.words.first() == Some(&super::words::NAME_MARKER)
+    sentence.words.first() == Some(&super::words::WORD_NOUN_CLASS)
 }
 
 /// Read every `value, case` pair in a sentence, after the subject.
