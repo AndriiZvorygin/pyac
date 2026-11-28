@@ -19,7 +19,7 @@ mod query;
 mod source;
 
 fn usage() -> &'static str {
-    "usage:\n  pyac-dictionary compile <source.en.pya|shard-dir> <volume.pyac>  # source in, volume out: the whole cycle.\n  pyac-dictionary examine <volume.pyac>\n  pyac-dictionary surface <volume.pyac> <language> <surface>\n  pyac-dictionary surface-entries <volume.pyac> <language> <surface>\n  pyac-dictionary source <volume.pyac> <dataset> <release> <identifier>\n  pyac-dictionary source-entries <volume.pyac> <dataset> <release> <identifier>\n  pyac-dictionary key <volume.pyac> <hnuc[,hnuc...]>\n  pyac-dictionary entry <volume.pyac> <hnuc[,hnuc...]>\n  pyac-dictionary decode <volume.pyac> [out.pya] [--glyph]  # the inverse of compile: the volume as source text.\n  pyac-dictionary verify <volume.pyac>  # every canonical key must read back.\n  pyac-dictionary export <volume.pyac>  # every key with its English forms.\n  pyac-dictionary criterion <volume.pyac> <iterations> surface <language> <surface>"
+    "usage:\n  pyac-dictionary compile <source.en.pya|shard-dir> <volume.pyac>  # source in, volume out: the whole cycle.\n  pyac-dictionary examine <volume.pyac>\n  pyac-dictionary surface <volume.pyac> <language> <surface>\n  pyac-dictionary surface-entries <volume.pyac> <language> <surface>\n  pyac-dictionary source <volume.pyac> <dataset> <release> <identifier>\n  pyac-dictionary source-entries <volume.pyac> <dataset> <release> <identifier>\n  pyac-dictionary key <volume.pyac> <hnuc[,hnuc...]>\n  pyac-dictionary entry <volume.pyac> <hnuc[,hnuc...]>\n  pyac-dictionary decode <volume.pyac> [out.pya] [--glyph]  # the inverse of compile: the volume as source text.\n  pyac-dictionary verify <volume.pyac>  # every canonical key must read back.\n  pyac-dictionary export <volume.pyac>  # every key with its English forms.\n  pyac-dictionary parity-probe  # run the shared CPU 1 + 1 CUDA fixture.\n  pyac-dictionary criterion <volume.pyac> <iterations> surface <language> <surface>"
 }
 
 fn binary_bytes() -> io::Result<u64> {
@@ -134,6 +134,26 @@ fn open_reader(path: &Path) -> Result<DictionaryFileReader<File>, Box<dyn std::e
     Ok(DictionaryFileReader::open(File::open(path)?)?)
 }
 
+fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
+    let pack_bytes = pyac::encode_pack(&[pyac::GOLDEN_NUMERIC_PLUS_CODELET])?;
+    let pack = pyac::decode_pack(&pack_bytes)?;
+    let values = pyac::execute_pack(&pack)?;
+    let [pyac::PyacValue::Unsigned(value)] = values.as_slice() else {
+        return Err(io::Error::other(format!(
+            "CPU parity probe returned unexpected values: {values:?}"
+        ))
+        .into());
+    };
+    let pack_hex = pack_bytes
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect::<String>();
+    Ok(json!({
+        "result": {"type": "unsigned", "value": value},
+        "packHex": pack_hex
+    }))
+}
+
 fn execute(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     let binary_size = binary_bytes()?;
     let whole_start = Instant::now();
@@ -148,6 +168,7 @@ fn execute(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
         "source" => query::source(args)?,
         "source-entries" => query::source_entries(args)?,
         "key" | "entry" => query::key(args)?,
+        "parity-probe" => parity_probe()?,
         "export" => query::export(args)?,
         "verify" => checks::verify(args)?,
         "criterion" => checks::criterion(args)?,
