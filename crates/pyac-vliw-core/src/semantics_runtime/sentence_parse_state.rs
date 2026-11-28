@@ -106,12 +106,11 @@ pub(super) fn advance_sentence_parse(
         token,
         MOOD_DEFINITION | REALIS | DEONTIC | CONDITIONAL | MOOD_RETURN | MOOD_PARAGRAPH
     ) {
+        // Verbs are optional for copula sentences, so a zero-length verb is legal
+        // under any mood. The oracle and `accept_boundary` implement the same
+        // spec, so both must allow it.
         let verb_length = index - state.value_start;
-        if state.mood != 0
-            || (verb_length == 0 && token != MOOD_RETURN)
-            || (verb_length != 0 && token == MOOD_RETURN)
-            || index + 1 != end
-        {
+        if state.mood != 0 || index + 1 != end {
             transition.error = ERROR_MALFORMED;
             return transition;
         }
