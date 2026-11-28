@@ -106,6 +106,38 @@ fn rendering_as_pyac_and_re_encoding_reproduces_the_published_codelets() {
     );
 }
 
+/// The glyph form is a source tree: rendering it, compiling that, and rendering
+/// again must reproduce both the same volume and the same text.
+///
+/// This is the gate that makes "glyph is the standard source form" true rather
+/// than aspirational. It exercises the whole loop — `decode_pyac_source` writes the
+/// text, `parse_glyph_source` reads it back, `encode_dictionary` rebuilds the bytes
+/// — and it is the only test that needs all three.
+#[test]
+fn the_glyph_source_recompiles_to_the_published_volume() {
+    let (Some(model), Some(published)) = (fixtures::volume(), fixtures::published_bytes()) else {
+        return;
+    };
+
+    let text = pyac::dictionary::decode_pyac_source(model).expect("render pyac");
+    let reparsed = pyac::dictionary::parse_glyph_source(&text).expect("parse the glyph source");
+    assert_eq!(
+        reparsed.entries.len(),
+        model.entries.len(),
+        "every entry must survive the round trip"
+    );
+
+    let rebuilt = pyac::dictionary::encode_dictionary(&reparsed).expect("encode");
+    fixtures::assert_identical(&rebuilt, published, "glyph source recompiled to the volume");
+
+    // And the text is stable, so the renderer and the parser agree on every word.
+    let again = pyac::dictionary::decode_pyac_source(&reparsed).expect("render again");
+    assert_eq!(
+        text, again,
+        "rendering the recompiled volume must give the same text"
+    );
+}
+
 /// A definition body is a dependent clause, and the glyph form must render it.
 ///
 /// The published volume carries **no** definitions, so this gate could not see the

@@ -35,8 +35,8 @@ use super::glyph_words;
 use super::render::DecodeError;
 use super::volume::{DictionaryVolume, DictionaryVolumeEntry};
 use super::words::{
-    CLAUSE_TAIL, COMITATIVE, DECLARATIVE, DEPENDENT_CLAUSE, DESTINATION, ESSIVE, INSTRUMENTAL,
-    NOMINATIVE, PARAGRAPH, REALIS, SOURCE, TEXT_VERB, WORD_NOUN_CLASS,
+    ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, DECLARATIVE, DEPENDENT_CLAUSE, DESTINATION, ESSIVE,
+    INSTRUMENTAL, NOMINATIVE, PARAGRAPH, REALIS, SOURCE, TEXT_VERB, WORD_NOUN_CLASS,
 };
 
 /// The vector grammar word, `ve`.
@@ -116,24 +116,55 @@ fn vector(lanes: &[u16]) -> String {
 /// before that entry's records, and closes with `prah` — the same structure the
 /// English form writes, so the two are 1:1 translations and this text compiles.
 ///
-/// The profile sentences are spelled from the codelets `profile_records_v4`
-/// builds, not re-derived here. That function is the authority for what the
-/// volume stores, and spelling its output is what keeps the text and the bytes
-/// from drifting apart.
+/// # What the source does not state
+///
+/// The volume's metadata record also carries the table-of-contents length, the
+/// profile version and the entry count, and every record carries an index. The
+/// source states none of them: they are functions of the entries, and the compiler
+/// recomputes them. Writing them would make the source restate what it already
+/// says, which is the duplication this format exists to remove. The English form
+/// does the same — its metadata line carries no entry count either.
 pub fn decode_pyac_source(volume: &DictionaryVolume) -> Result<String, DecodeError> {
     let mut out = String::new();
-    let (marker, metadata) =
-        super::volume_records::profile_records_v4(&volume.metadata, volume.entries.len())
-            .map_err(|_| DecodeError::EmptyKey)?;
-    for sentence in [marker, metadata] {
-        let _ = writeln!(out, "{}", glyph_words::spell_sentence(&sentence));
-    }
+    write_profile(&volume.metadata, &mut out)?;
     for entry in &volume.entries {
         write_declaration(&entry.key, &mut out)?;
         write_entry(entry, &mut out)?;
     }
     out.push_str(&format!("{}\n", spell(PARAGRAPH)));
     Ok(out)
+}
+
+/// The two profile sentences: the kind marker, then the metadata.
+///
+/// The field order follows `volume_records::profile_records_v4`, minus the three
+/// fields the source does not state (TOC length, profile version, entry count).
+fn write_profile(
+    metadata: &super::DictionaryMetadata,
+    out: &mut String,
+) -> Result<(), DecodeError> {
+    let head = record_head(&super::volume_records::PROFILE_SUBJECT)?;
+    let tail = format!("{} {}", spell(TEXT_VERB), spell(REALIS));
+    let _ = writeln!(
+        out,
+        "{head} {} {} {tail}",
+        frame(&metadata.kind),
+        spell(ACCUSATIVE)
+    );
+    let revision = [metadata.revision as u16, (metadata.revision >> 16) as u16];
+    let _ = writeln!(
+        out,
+        "{head} {} {} {} {} {} {} {} {} {tail}",
+        frame(&metadata.title),
+        spell(ACCUSATIVE),
+        vector(&revision),
+        spell(ESSIVE),
+        frame(&metadata.languages.join(",")),
+        spell(SOURCE),
+        frame(&metadata.normalization_policy),
+        spell(DESTINATION)
+    );
+    Ok(())
 }
 
 /// One entry's declaration: `wo <key> na hwus ksuh`.

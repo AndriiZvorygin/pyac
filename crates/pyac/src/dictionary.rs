@@ -37,9 +37,9 @@ pub use shard::{
     shard_candidates, shard_digest, shard_file_name, split_source, split_source_with_layers,
 };
 pub use source::{
-    ArgumentRecord, DictionarySource, EntryRecord, LexicalFormRecord, ResultRecord,
+    ArgumentRecord, DictionarySource, EntryRecord, GlyphError, LexicalFormRecord, ResultRecord,
     SignatureRecord, SourceError, SourceGlossRecord, SourceLinkRecord, VolumeMetadataRecord,
-    parse_source,
+    is_glyph_source, parse_glyph_source, parse_source,
 };
 pub use volume::{
     DictionaryMetadata, DictionaryVolume, DictionaryVolumeEntry, DictionaryVolumeError,

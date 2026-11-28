@@ -24,11 +24,18 @@ pub(super) fn compile(args: &[String]) -> Result<Value, Box<dyn std::error::Erro
         fs::read_to_string(source_path)?
     };
     let parse_started = Instant::now();
-    let source = parse_source(&text)
-        .map_err(|error| io::Error::other(format!("{}: {error}", error.code())))?;
+    // The two source forms differ in their first token: the glyph form heads every
+    // sentence with `wo`, the English form with `su name`. `compile` takes a path,
+    // so the form has to be recognised from the text rather than a flag.
+    let volume = if is_glyph_source(&text) {
+        parse_glyph_source(&text).map_err(|error| io::Error::other(format!("{error}")))?
+    } else {
+        let source = parse_source(&text)
+            .map_err(|error| io::Error::other(format!("{}: {error}", error.code())))?;
+        pyac::dictionary::source_to_volume(source)?
+    };
     let parse_ms = parse_started.elapsed().as_secs_f64() * 1000.0;
-    let entry_count = source.entries.len();
-    let volume = pyac::dictionary::source_to_volume(source)?;
+    let entry_count = volume.entries.len();
     let encode_started = Instant::now();
     let encoded = encode_dictionary(&volume)?;
     let encode_ms = encode_started.elapsed().as_secs_f64() * 1000.0;
