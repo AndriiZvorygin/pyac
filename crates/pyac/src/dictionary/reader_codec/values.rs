@@ -7,9 +7,12 @@ use super::super::words::{
 use crate::literal::decode_quote_header;
 
 pub(crate) fn subject_end(words: &[u16], expected: &[u16]) -> Result<usize, DictionaryReadError> {
-    if words.len() < expected.len() + 2
-        || words[0] != WORD_NOUN_CLASS
-        || words[1..1 + expected.len()] != *expected
+    // The `wo` quote is optional: it is written only when the first key word would
+    // otherwise read as grammar, and the fixed subjects this is called with
+    // (`lyin kwon`, `dvis hnok`, `lwat txik`) are lexical. Both spellings are the
+    // same record.
+    let start = usize::from(words.first() == Some(&WORD_NOUN_CLASS));
+    if words.len() < start + expected.len() + 2 || words[start..start + expected.len()] != *expected
     {
         return Err(DictionaryReadError::InvalidRecord(
             "sentence has an unexpected Pyash subject",
@@ -18,7 +21,7 @@ pub(crate) fn subject_end(words: &[u16], expected: &[u16]) -> Result<usize, Dict
     // `expected` is a fixed constant that never contains a structural marker, so
     // the value check is unambiguous here. Variable dict keys go through
     // `take_record_subject`, which uses the boundary flags instead.
-    let case = 1 + expected.len();
+    let case = start + expected.len();
     if words[case] != NOMINATIVE {
         return Err(DictionaryReadError::InvalidRecord(
             "subject is missing its nominative case boundary",

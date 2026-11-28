@@ -78,14 +78,20 @@ impl std::error::Error for GlyphError {}
 
 /// Whether a source text is the glyph form.
 ///
-/// The two forms differ in their first token: the glyph form heads every sentence
-/// with `wo` (the word noun class), the English form with `su name`. Sniffing that
-/// is honest — the extension already distinguishes them on disk, and `compile`
-/// takes a path either way.
+/// The English form is the one with a marker: every line it writes begins
+/// `su name <subject> kwon …`. The glyph form has no marker, because `wo` is a quote
+/// that only a key spelling grammar needs — so the test is "not the English form",
+/// not "starts with `wo`". Testing for `wo` would misread every ordinary entry the
+/// moment the quote became optional.
 pub fn is_glyph_source(text: &str) -> bool {
-    text.lines()
+    match text
+        .lines()
         .find(|line| !line.trim().is_empty())
-        .is_some_and(|line| line.trim_start().starts_with("wo "))
+        .map(|line| line.trim_start())
+    {
+        Some(line) => !line.starts_with("su "),
+        None => false,
+    }
 }
 
 /// One entry's sentences, gathered between its declaration and the next.
@@ -109,12 +115,32 @@ pub fn parse_glyph_source(text: &str) -> Result<DictionaryVolume, GlyphError> {
         }
         let (codelets, sentence) = encode_line(line, line_number)?;
 
+        // The first line is the pack header — `pyac na do hyik mwah hyif hwus li`.
+        // It states the format version, which `encode_dictionary` writes itself, so
+        // the parser skips it rather than treating it as a record.
+        //
+        // The test is the **verb**, not the subject: `pyac` is also a real dictionary
+        // entry, so its declaration and records begin with the same subject. Only the
+        // header carries the `hyif hwus` verb.
+        if is_header_sentence(&sentence) {
+            continue;
+        }
+
         // A declaration is tested first, because `lyin kwon` is also a dictionary
         // entry: its declaration and records begin with the profile subject, and
         // only the declarative mood tells them apart. The profile sentences are the
         // two that come before any declaration.
         if sentence.words.last() == Some(&DECLARATIVE) {
-            runs.push((declaration_key(&sentence)?, Vec::new(), Vec::new()));
+            let key = declaration_key(&sentence).map_err(|error| {
+                GlyphError::Shape(Box::leak(
+                    format!(
+                        "line {line_number}: {error}; words were {:04x?}",
+                        sentence.words
+                    )
+                    .into_boxed_str(),
+                ))
+            })?;
+            runs.push((key, Vec::new(), Vec::new()));
             continue;
         }
 
@@ -197,12 +223,32 @@ fn encode_line(
     Ok((codelets, sentence))
 }
 
+/// Whether a sentence is the pack header rather than a record.
+///
+/// The header is `pyac na do hyik mwah hyif hwus li`. Its subject is `pyac`, which is
+/// also a real dictionary entry, so the subject cannot identify it — the verb can.
+/// The header's verb is `hyif hwus`, and no record carries that.
+fn is_header_sentence(sentence: &Sentence) -> bool {
+    let words = &sentence.words;
+    words.first() == Some(&crate::pack_header::HEADER_SUBJECT)
+        && words.windows(2).any(|pair| {
+            pair == [
+                crate::pack_header::VERB_FORWARD,
+                crate::pack_header::VERB_TEXT,
+            ]
+        })
+}
+
 /// Whether a sentence is one of the two profile records.
 ///
-/// The words begin with the word noun class `wo`, then the two-word profile subject
-/// `lyin kwon`, then the closing `na`. So the subject is at index 1, not 0.
+/// The subject is the two-word `lyin kwon`, optionally preceded by the `wo` quote —
+/// which is written only for a key that spells grammar, and `lyin` does not.
 fn is_profile_sentence(sentence: &Sentence) -> bool {
-    sentence.words.get(1..1 + PROFILE_SUBJECT.len()) == Some(&PROFILE_SUBJECT[..])
+    // The subject is at the head of the words, with or without a `wo` quote before
+    // it — `wo` is emitted only for a key that spells grammar, and `lyin` is not one.
+    let words = &sentence.words;
+    let start = usize::from(words.first() == Some(&super::super::words::WORD_NOUN_CLASS));
+    words.get(start..start + PROFILE_SUBJECT.len()) == Some(&PROFILE_SUBJECT[..])
 }
 
 /// Read the metadata sentence the source states.

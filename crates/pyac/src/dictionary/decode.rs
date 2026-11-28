@@ -266,11 +266,22 @@ pub(super) fn decode_entry(
     Ok(entry)
 }
 
-/// Whether a sentence is a word-class dictionary record rather than part of an
-/// authored definition. Definitions are ordinary lowered Pyash and may start with
-/// any subject word, so the only reliable test is the record subject.
+/// Whether a sentence is a dictionary record rather than part of an authored
+/// definition.
+///
+/// A record ends in a mood and has at least one case boundary. It used to test for
+/// the `wo` quote at position 0, which no longer works: `wo` is written only for a
+/// key that spells grammar, so an ordinary record does not carry it and every record
+/// would read as a definition body.
+///
+/// The authored-definition shape this distinguishes is already unused by the
+/// reference volume — definitions are `la … ko` clauses inside a record — so the test
+/// only has to be sound for the records that exist.
 pub(super) fn is_record_sentence(sentence: &Sentence) -> bool {
-    sentence.words.first() == Some(&super::words::WORD_NOUN_CLASS)
+    let Some(&last) = sentence.words.last() else {
+        return false;
+    };
+    is_mood(last) && sentence.boundaries.iter().any(|boundary| *boundary)
 }
 
 /// Read every `value, case` pair in a sentence, after the subject.

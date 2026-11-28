@@ -52,35 +52,56 @@ fn spell(word: u16) -> String {
     }
 }
 
-/// The record head: the word class, the key, and the closing nominative case.
+/// The record head: the key, and the closing nominative case.
 ///
 /// **word**, Pyac key `tlat` (`pyash dict from pyac tlat`): *"a unit of language
-/// that native speakers can identify"*. An entry's key is a word, so the head is
-/// the word noun class `wo` (`word_`), not `gi` (`name_`).
+/// that native speakers can identify"*. An entry's key is a word.
 ///
-/// `wo` quotes what follows — the next grammar word, or the next run of roots — so
-/// the key needs no further escaping. A key spelling `na` is `wo na na`: `wo` opens
-/// the head and quotes the `na`, the second `na` closes it. A key spelling `wo` is
-/// `wo wo na`, for the same reason: the second `wo` is the quoted key.
+/// # `wo` is not decoration
 ///
-/// That is the whole rule. Any other spelling here would put two unquoted `na` in
-/// one sentence, which is malformed.
+/// `wo` quotes what follows, and it is needed only when the first key word would
+/// otherwise be read as grammar — `na`, `wo`, `gi`, `li`, `ka`. A lexical key needs
+/// nothing: `pyac na` is already unambiguous. So the quote is written for those
+/// words and for nothing else.
+///
+/// That is why a key spelling `na` is `wo na na` — the quote, the key, the closer —
+/// while a key spelling `pyac` is just `pyac na`.
 fn record_head(key: &[u16]) -> Result<String, DecodeError> {
     if key.is_empty() {
         return Err(DecodeError::EmptyKey);
     }
-    let mut out = String::from(spell(WORD_NOUN_CLASS));
-    for word in key {
+    let mut out = String::new();
+    for (position, word) in key.iter().enumerate() {
         let mut buffer = [0u8; 8];
         if pyac_vliw_core::word_code::decode(*word, &mut buffer).is_err() {
             return Err(DecodeError::UnspellableKey { hnuc: *word });
         }
-        out.push(' ');
+        if !out.is_empty() {
+            out.push(' ');
+        }
+        if position == 0 && needs_quote(*word) {
+            out.push_str(&spell(WORD_NOUN_CLASS));
+            out.push(' ');
+        }
         out.push_str(&spell(*word));
     }
     out.push(' ');
     out.push_str(&spell(NOMINATIVE));
     Ok(out)
+}
+
+/// Whether a key word must be word-quoted to stay data.
+///
+/// A key word is data unless the grammar reads it as something else at the head of a
+/// sentence. The core's own classifier answers that: every case, mood and clause
+/// marker qualifies, plus the quote itself and the name opener.
+///
+/// This delegates rather than listing the words. A hand-picked list missed the
+/// dative case (`yi`) and the epistemic mood, and each omission silently truncated a
+/// record at the wrong word — the failure is quiet, which is why the list has to have
+/// one home.
+fn needs_quote(word: u16) -> bool {
+    pyac_vliw_core::text_encode::is_grammar(word)
 }
 
 /// A text value as `zi.kyit.<payload>.kyit.zi`, escaping the close marker.
