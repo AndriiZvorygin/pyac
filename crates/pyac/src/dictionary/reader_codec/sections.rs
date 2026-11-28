@@ -65,3 +65,23 @@ pub(crate) fn validate_sections_v4(
     }
     Ok(())
 }
+
+pub(crate) fn validate_sections_v5(
+    sections: &[DictionarySection],
+    toc_end: u32,
+    pack_count: u32,
+    entry_count: u32,
+) -> Result<(), DictionaryReadError> {
+    if sections.len() != 1
+        || entry_count == 0
+        || sections[0].role != "entries"
+        || sections[0].codelet_start != toc_end
+        || sections[0].codelet_count == 0
+        || sections[0].codelet_start + sections[0].codelet_count != pack_count
+    {
+        return Err(DictionaryReadError::InvalidRecord(
+            "v5 entry section does not cover the volume payload",
+        ));
+    }
+    Ok(())
+}

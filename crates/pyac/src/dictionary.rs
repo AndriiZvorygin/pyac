@@ -2,6 +2,7 @@ mod compile;
 mod decode;
 mod glyph_words;
 mod index;
+mod index_pack;
 mod model;
 mod operation;
 mod pyac;
@@ -24,6 +25,7 @@ mod words;
 pub use compile::source_to_volume;
 pub use decode::read_volume;
 pub use index::DictionaryIndex;
+pub use index_pack::companion_index_path;
 pub use model::{DictionaryEntry, DictionaryIndexError, LexicalForm, SourceGloss, SourceLink};
 pub use operation::{
     ArgumentSlot, OperationParameter, OperationResult, OperationSignature, OperationSignatureKey,
@@ -43,7 +45,7 @@ pub use source::{
 };
 pub use volume::{
     DictionaryMetadata, DictionaryVolume, DictionaryVolumeEntry, DictionaryVolumeError,
-    encode_dictionary,
+    encode_dictionary, encode_dictionary_with_index,
 };
 pub use wire::{
     DictionaryWireError, Field as DictionaryField, Value as DictionaryValue, encode_text_sentence,

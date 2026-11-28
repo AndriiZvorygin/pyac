@@ -1,9 +1,7 @@
 use std::fmt::{Display, Formatter};
 
 use super::operation::OperationSignature;
-use super::volume_records::{
-    TOC_ROLES_V4, encode_entry_v4, index_records_v4, profile_records_v4, toc_records_v4,
-};
+use super::volume_records::{encode_entry_v5, profile_records_v5};
 use super::{DictionaryIndex, DictionaryIndexError, LexicalForm, SourceGloss, SourceLink};
 use crate::{PyacError, WORDS_PER_CODELET, encode_pack};
 
@@ -267,6 +265,21 @@ fn wordnet_part_of_speech(identifier: &str) -> &str {
 /// **encode**, Pyac key `kfon` (`pyash dict from pyac kfon`): *"convert
 /// information into code"*.
 pub fn encode_dictionary(volume: &DictionaryVolume) -> Result<Vec<u8>, DictionaryVolumeError> {
+    Ok(encode_dictionary_parts(volume, false)?.0)
+}
+
+/// Encode the content volume and its digest-bound lookup companion.
+pub fn encode_dictionary_with_index(
+    volume: &DictionaryVolume,
+) -> Result<(Vec<u8>, Vec<u8>), DictionaryVolumeError> {
+    let (volume, index) = encode_dictionary_parts(volume, true)?;
+    Ok((volume, index.expect("requested companion index")))
+}
+
+fn encode_dictionary_parts(
+    volume: &DictionaryVolume,
+    with_index: bool,
+) -> Result<(Vec<u8>, Option<Vec<u8>>), DictionaryVolumeError> {
     validate_metadata(&volume.metadata)?;
     let mut metadata_copy = volume.metadata.clone();
     metadata_copy.languages.sort();
@@ -367,32 +380,13 @@ pub fn encode_dictionary(volume: &DictionaryVolume) -> Result<Vec<u8>, Dictionar
             "every source gloss language must be declared by the volume",
         ));
     }
-    let (marker, metadata) = profile_records_v4(&metadata_copy, input_entries.len())?;
-    // Encode each entry once. The sizes are needed before the offsets are known,
-    // so the obvious shape is a sizing pass followed by a building pass — but
-    // that encodes all 64,599 entries twice, which is most of the encoder's cost.
-    // The group is cheap to hold, so encode first and read the size off it.
+    let (marker, metadata) = profile_records_v5(&metadata_copy, input_entries.len())?;
+    // Encode each entry once; the sidecar rows use the resulting starts.
     let mut encoded_entries = input_entries
         .iter()
-        .map(encode_entry_v4)
+        .map(encode_entry_v5)
         .collect::<Result<Vec<_>, _>>()?;
-    // The placeholder offsets keep the grouping of the real ones: an offset is
-    // part of the index row identity, so equal placeholders would collapse the
-    // rows of two entries that share a surface and change the index size.
-    let placeholder_offsets = (0..input_entries.len() as u32).collect::<Vec<_>>();
-    let placeholder_index_groups = index_records_v4(&input_entries, &placeholder_offsets)?;
-    let mut toc_ranges = vec![(0usize, 0usize); TOC_ROLES_V4.len()];
-    let toc_placeholder = toc_records_v4(&toc_ranges)?;
-    let marker_count = marker.len();
-    let toc_start = marker_count + metadata.len();
-    let indexes_start = toc_start + toc_placeholder.len();
-    let mut index_ranges = Vec::new();
-    let mut next = indexes_start;
-    for group in &placeholder_index_groups {
-        index_ranges.push((next, group.len()));
-        next += group.len();
-    }
-    let entries_start = next;
+    let entries_start = marker.len() + metadata.len();
     let mut actual_entries = Vec::with_capacity(encoded_entries.len());
     let mut entry_offsets = Vec::with_capacity(encoded_entries.len());
     let mut descriptors = Vec::with_capacity(encoded_entries.len());
@@ -408,16 +402,6 @@ pub fn encode_dictionary(volume: &DictionaryVolume) -> Result<Vec<u8>, Dictionar
         entry_start += count;
     }
     actual_entries.extend(encoded_entries);
-    let index_groups = index_records_v4(&input_entries, &entry_offsets)?;
-    if index_groups
-        .iter()
-        .zip(&placeholder_index_groups)
-        .any(|(actual, placeholder)| actual.len() != placeholder.len())
-    {
-        return Err(DictionaryVolumeError::InvalidMetadata(
-            "index encoding size changed while resolving entry ranges",
-        ));
-    }
     let entries_count = actual_entries
         .iter()
         .map(|item| item.codelets.len())
@@ -428,26 +412,23 @@ pub fn encode_dictionary(volume: &DictionaryVolume) -> Result<Vec<u8>, Dictionar
     }
     let index = DictionaryIndex::new(total_count, descriptors)?;
 
-    toc_ranges[..4].copy_from_slice(&index_ranges);
-    toc_ranges[4] = (entries_start, entries_count);
-    let toc = toc_records_v4(&toc_ranges)?;
-    if toc.len() != toc_placeholder.len() {
-        return Err(DictionaryVolumeError::InvalidMetadata(
-            "TOC encoding size changed while resolving ranges",
-        ));
-    }
-
     let mut codelets = Vec::with_capacity(total_count);
     codelets.extend(marker);
     codelets.extend(metadata);
-    codelets.extend(toc);
-    for group in index_groups {
-        codelets.extend(group);
-    }
     for group in actual_entries {
         codelets.extend(group.codelets);
     }
     debug_assert_eq!(codelets.len(), total_count);
     let _validated_index = index;
-    Ok(encode_pack(&codelets)?)
+    let volume_bytes = encode_pack(&codelets)?;
+    let index_bytes = if with_index {
+        Some(super::index_pack::encode_index_pack(
+            &volume_bytes,
+            &input_entries,
+            &entry_offsets,
+        )?)
+    } else {
+        None
+    };
+    Ok((volume_bytes, index_bytes))
 }

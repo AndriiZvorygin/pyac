@@ -1,99 +1,76 @@
 # Pyac VLIW Multilingual Dictionary
 
-Status: Rust writes dictionary profile v4 and searches its sorted in-band
-indexes directly in the raw `.pyac` file. Profile v2 and v3 remain readable
-through a seek-and-scan compatibility path; those legacy profiles do not get
-runtime-built indexes.
+Status: Rust writes dictionary profile v5. The `.pyac` volume holds the profile
+and entries; its digest-bound `.idx.pyac` companion holds all lookup indexes.
+V4 remains readable with its in-band indexes, and v2/v3 remain readable through
+their seek-and-scan compatibility path.
+
 The accepted-vocabulary source is published in
-`dictionary/reference.en.pya`; its source marker remains profile
-v3 for the established entry-record grammar. Rust compiles it into the current
-v4 runtime volume, `dictionary/reference.pyac`. Both contain
-64,595 entries. The v4 volume contains 4,101,061 codelets and is 131,233,984
-bytes. This snapshot includes 7,084 promoted SUMO source links (5,658
-`superclass-of` and 1,426 `equivalent-to`). The previously documented
-3,363-key regeneration gate described an older snapshot; the accepted source
-has since been regenerated and the published v4 volume rebuilt from it.
+`dictionary/reference.en.pya`; its source marker remains profile v3 for the
+established entry-record grammar. Rust compiles it into
+`dictionary/reference.pyac` and writes the derived index to
+`dictionary/reference.idx.pyac`. The volume contains 64,599 entries. This
+snapshot includes 7,084 promoted SUMO source links (5,658 `superclass-of` and
+1,426 `equivalent-to`). The previously documented 3,363-key regeneration gate
+described an older snapshot; the accepted source has since been regenerated.
 The separate six-entry `english-core` volume remains a small example fixture.
+
 The Rust library writer accepts optional already-lowered native definition
-codelets and exact source glosses. The
-`pyash dictionary volume` authoring command parses Pyash source and lowers its
-definition sentences before calling that writer. The profile organizes a
-searchable, multilingual dictionary as ordinary Pyash sentences encoded in
-the existing `.pyac` VLIW format.
+codelets and exact source glosses. The profile organizes a searchable,
+multilingual dictionary as ordinary Pyash sentences encoded in the existing
+`.pyac` VLIW format.
 
 ## 1. Design boundary
 
-The outer container remains the frozen `.pyac` v1 format: its existing
-32-byte header followed by a flat, ordered stream of sixteen-word codelets.
-The dictionary is an in-band content profile, not a new container version.
-Its table of contents, lookup indexes, lexical records, provenance, and
-definitions are all ordinary VLIW sentences. There is no binary directory,
-opaque JSON record payload, or persisted sidecar index that contains
-dictionary truth.
+The outer container remains the `.pyac` v1 format: one 32-byte header sentence
+followed by a flat, ordered stream of sixteen-word codelets. The v5 volume holds
+the profile sentences and entries. It has no table of contents or lookup
+indexes. The companion holds only derived indexes and names its exact volume by
+SHA-256 digest; it does not contain dictionary truth. There is no binary
+directory or opaque JSON record payload.
 
-The first sentence identifies the profile with the Pyac key `lyin kwon`
-(`n:06639023` in WordNet 3.0, crosswalked to `n:06651548-n` in Open English
-WordNet 2025): a machine-readable version of a standard dictionary. Its `ob`
-text labels the concrete volume kind, such as `English Pyash dictionary` or
-`Chinese Pyash dictionary`:
+The first profile sentence identifies the dictionary with the Pyac key
+`lyin kwon` (`n:06639023` in WordNet 3.0, crosswalked to `n:06651548-n` in Open
+English WordNet 2025): a machine-readable version of a standard dictionary. Its
+`ob` text labels the concrete volume kind, such as `English Pyash dictionary`
+or `Chinese Pyash dictionary`:
 
 ```text
 su name lyin kwon ob text "English Pyash dictionary" be text ya
 ```
 
-The profile marker uses ordinary dictionary vocabulary and does not reserve
-an HNUC or alter the `.pyac` header. The volume is read as dictionary data;
-lookup does not execute its declarative definition sentences. An optional
-program link is a separate record and is never followed by a dictionary lookup
-as an invocation.
+The volume is read as dictionary data; lookup does not execute its declarative
+definition sentences. An optional program link is a separate record and is
+never followed by a dictionary lookup as an invocation.
 
 The profile uses existing sentence, typed-value, quote, and codelet rules from
-the [VLIW ISA](27-pyash-vliw-isa.md). Its TOC groups are
-logical ranges, not executable programlets.
+the [VLIW ISA](27-pyash-vliw-isa.md). Its records are declarative VLIW
+sentences.
 
-## 2. In-band book layout
+## 2. Volume layout
 
-After the profile sentence, codelets appear in this order:
+After the pack header, codelets appear in this order:
 
-1. volume metadata, including title, revision, and supported language tags;
-2. table-of-contents records;
-3. four lookup-index sections;
-4. dictionary entries, ordered by their canonical Pyac key.
+1. profile marker;
+2. profile metadata, including title, revision, supported language tags, and
+   entry count;
+3. dictionary entries, ordered by their canonical Pyac key.
 
-All constituent records are ordinary Pyash sentences. A dictionary entry is
-one complete Pyash paragraph or map, using the existing grammar to keep its
-sentences together; it is not a new opcode or a new word allocation. Each
-entry's exact linked WordNet sense and gloss provide an interim definition
-when no native Pyash definition has been authored. V4 permits one distinct
-exact WordNet sense per dataset release for each Pyac key; cross-release links
-to the same sense are allowed. A native definition is one or more canonical
-Pyash sentences and may be added later. V4 TOC sections use fixed ordinal
-roles; a printable reader presents them as navigable groups while preserving
-the source codelet order.
+Each entry begins with a key-bearing `entry` sentence, then its lexical forms,
+source links, glosses, component references, operation signatures, and optional
+native definition sentences. The start sentence states which key follows and
+lets a reader scan entry boundaries without an index. V5 has no TOC: the entries
+section begins after profile metadata and ends at the pack's actual file length.
 
-Entries are sorted by the unsigned numeric HNUC sequence of the exact
-canonical Pyac key in `su`, lexicographically, with a shorter prefix first.
-The sequence itself is the identity; no separate entry ID participates in
-sorting or lookup.
+Entries are sorted by the unsigned numeric HNUC sequence of the exact canonical
+Pyac key in the `su` case, lexicographically, with a shorter prefix first. The
+sequence itself is the identity; no separate entry ID participates in sorting
+or lookup.
 
-A volume-level record gives the number of TOC records and the entry count.
-V4 TOC records use fixed numeric ordinals, not quoted role names. Their
-zero-based codelet ranges use `[start-low, start-high, count-low,
-count-high]`; offsets in index rows are unsigned 32-bit codelet ordinals.
-Readers derive byte positions from the existing fixed-width codelet layout.
-
-The TOC and indexes are first-class dictionary contents and can be printed,
-decoded, copied, and validated with the same sentence tools as definitions.
-V4 lookup binary-searches the sorted index sentences in place in the raw
-file. It creates no runtime maps, scratch copy, or sidecar and uses no fence
-records. A probe that lands in a multi-codelet sentence advances to a
-complete-codelet boundary and validates the candidate sentence shape before
-comparing its key. To make that seek reliable when an indexed text key uses
-raw quote continuation, those continuation codelets reserve the first uint16
-for the codelet index (zero for continuation) and carry up to fifteen payload
-words. The rest of the v4 volume, including profile, entry, and definition
-sentences, keeps the ordinary text-quote encoding. V2/v3 compatibility uses
-the legacy sixteen-word raw quote payload and query-time seek-and-scan.
+V4 volumes retain their fixed-ordinal TOC and in-band indexes. V5 derives the
+entries range from the profile metadata boundary and actual file length. V2/v3
+compatibility uses the legacy sixteen-word raw text payload and query-time
+seek-and-scan.
 
 ## 3. Entry identity and terminology
 
@@ -155,61 +132,37 @@ The multilingual reference volume is the canonical source. A language- or
 task-specific dictionary is a deterministic projection of that volume, not a
 separately authored truth. A projection retains canonical Pyac keys,
 definitions, source links, and provenance for selected entries; it includes
-the transitive closure of definition references, then rebuilds its TOC and
-lookup indexes. A translated definition is included only when separately
+the transitive closure of definition references, then rebuilds its companion
+lookup index. A translated definition is included only when separately
 authored and linked as a language-specific definition record.
 
 ## 4. Lookup indexes
 
-The volume contains in-band sentence sections for these lookup directions:
+Profile v5 stores indexes in a companion whose path replaces the volume
+extension with `.idx.pyac` (for example, `reference.pyac` pairs with
+`reference.idx.pyac`). It is an ordinary `.pyac` pack. Its first sentence stores
+the SHA-256 digest of the complete volume; canonical, surface, source, and
+operation-signature rows follow.
 
-| V4 index section | Sort key | Result |
-| --- | --- | --- |
-| Canonical Pyac | Exact HNUC atom or compound sequence in the subject | Entry start offset (`at` uint32). |
-| Language surface | Normalized surface in the subject, then language | Sorted entry offsets (`at` uint32 or uint32 vector). |
-| External source | Identifier in the subject, then dataset and release | Sorted entry offsets (`at` uint32 or uint32 vector). |
-| Operation signature | Canonical signature words in the subject | Sorted entry offsets (`at` uint32 or uint32 vector). |
+Canonical rows map each Pyac key to its entry start. Surface, source, and
+operation rows map their complete search key to a posting list of canonical
+Pyac keys. Each key in a posting list has a length prefix, so a list can contain
+multiple keys and multiword keys without ambiguity. Long rows continue across
+codelets. The companion is rebuilt from the volume whenever it is missing or
+its digest does not match.
 
-The corresponding decoded sentence shapes are compact. The subject is the
-lookup key; `at` contains only the result offset(s):
+`DictionaryFileReader::open(source)` stays generic and does not access a
+companion. It can read entries by key by scanning the volume; form, source, and
+operation lookups return `MissingIndex`. Path-based consumers use
+`DictionaryFileReader::open_with_index(path)`, which validates the digest and
+rebuilds a missing or stale companion beside the volume. V4 keeps its existing
+in-band lookup path.
 
-```text
-su name drut hnuc at num 12312 be text ya
-su text "vector" as text "en" at num 12312 be text ya
-su text "n:05873161-n" as text "wordnet" from text "OEWN 2025" at ve num 12312 16384 be text ya
-su ve num <canonical-signature-words> at num 12312 be text ya
-```
-
-These are sentence-level renderings of the index rows; the serialized file
-uses the corresponding typed VLIW quote widths and fixed ordinal TOC sections.
-
-Each index section is a deterministically ordered sequence of VLIW sentences.
-V4 row schemas are distinguished by section ordinal, subject type, and
-case/type sequence; English schema labels are not stored as quoted text. Rows
-point directly to entry offsets and do not copy definitions.
-
-Their ordering uses the complete index key and then entry offset. Surface keys
-use UTF-16 code-unit order to match the VLIW text payload. Source keys order by
-identifier, dataset, and release. A language-specific normalization policy
-is part of volume metadata, so readers do not depend on host locale
-collation. Duplicate surface and source keys return every matching offset.
-Operation argument names and explanations describe a signature for readers,
-but do not constrain lexical forms.
-
-The canonical index replaces the separate entry-location index. An entry
-starts at its indexed offset and ends at the next canonical offset; the last
-entry ends at the entries-section boundary. V4 profile metadata includes the
-entry count. Entry metadata records precede native definition sentences and
-are recognized by their case/type patterns rather than text labels. A
-zero-length definition is the entry's end offset. V2/v3 volumes retain their
-entry-location index and are scanned on demand without constructing posting
-arrays or maps.
-
-For v4, binary search reads candidate sentences from the index section using
-codelet offsets and the existing continuation/completion bit. It parses and
-validates each candidate row before comparing keys. Lookup is
-`O(log n + row width + matches)` reads and does not scan the definitions area.
-No index is loaded or materialized at open time.
+The source surface is retained exactly. The companion derives its lookup key
+from the current surface normalized to NFC, so directly editing that text does
+not depend on a cached normalized field remaining synchronized. Case folding,
+transliteration, or other aliases are represented as additional lexical forms;
+the reader does not guess them.
 
 ## 5. Definition paragraphs and program links
 
@@ -254,7 +207,7 @@ acceptance.
 | Normalization policy | Open English WordNet 2025 `n:05910115-n`; a plan of action adopted by an individual or group. | `trec kfan`, accepted-LLM. The selected normalization algorithm is stored as exact quoted policy data; it is not inferred from this concept. |
 | Data | WordNet 3.0 `n:08462320` -> Open English WordNet 2025 `n:08479331-n`; a collection of facts from which conclusions may be drawn. | `drut hnuc`, accepted-LLM. Dataset names and release labels remain exact quoted source data; no dataset compound is required. |
 | Identifier | WordNet 3.0 `n:07270601` -> Open English WordNet 2025 `n:07285306-n`; a symbol that establishes the identity of what bears it. | `hdiftyec`, confirmed for this schema by the user; external identifier values remain exact quoted source data. |
-| Mathematical interval | WordNet 3.0 `n:06016276` -> Open English WordNet 2025 `n:06025625-n`; the set of points between two endpoints. | `hkic tri2k`, accepted-LLM. TOC ranges are encoded as start ordinal plus count. |
+| Mathematical interval | WordNet 3.0 `n:06016276` -> Open English WordNet 2025 `n:06025625-n`; the set of points between two endpoints. | `hkic tri2k`, accepted-LLM. V4 TOC ranges are encoded as start ordinal plus count. |
 
 Existing catalog compounds and links are recorded as supplied by the
 vocabulary catalog. The `hdiftyec` identifier mapping is the user-confirmed
@@ -271,9 +224,9 @@ A conforming volume and reader MUST:
   codelets;
 - give each Pyac key exactly one entry and one meaning; conflicting senses
   require distinct keys;
-- validate TOC ranges against the codelet count, require section boundaries
-  to fall between complete sentences, reject overlapping/out-of-range ranges,
-  and reject missing references;
+- derive the v5 entries range from the actual pack length, validate v4 TOC ranges,
+  require section boundaries to fall between complete sentences, and reject
+  missing references;
 - resolve every index posting to an existing Pyac key and entry range;
 - preserve each external sense identifier and its linked Pyac key exactly;
   equal English surfaces do not merge distinct senses or compounds;
@@ -284,8 +237,8 @@ A conforming volume and reader MUST:
   in deterministic order;
 - generate language/task projections deterministically and include referenced
   definition entries transitively;
-- round-trip the volume to printable Pyash without changing sentences,
-  paragraph boundaries, language forms, or index order; and
+- round-trip the volume to printable Pyash without changing sentences, paragraph
+  boundaries, or language forms; and
 - keep lookup declarative, with programlet execution available only by
   explicit request.
 
@@ -298,50 +251,39 @@ compiled executable and never invoke Cargo or compile source:
 cargo build --release --manifest-path crates/pyac/Cargo.toml --bin pyac-dictionary
 ```
 
-The author-facing interface is `pyash dictionary volume`. It imports a
-Pyash-source file, builds/replaces a compiled volume, and uses the Rust binary
-for inspection, lookup, definition reads, and throughput measurement. The
-full reference is generated from canonical vocabulary catalogs on `dev-vocab`;
-after a vocabulary update, regenerate `reference.en.pya` there, sync that source
-to the runtime worktree, and rebuild the compiled volume:
+The Rust CLI imports authored Pyash source or the structural source shards,
+builds the compiled volume and companion, and handles inspection, lookup,
+definition reads, and verification. After a vocabulary update, regenerate the
+authored source from its catalog and rebuild both runtime artifacts:
 
 ```sh
-pyash dictionary volume build from dictionary/reference.en.pya to dictionary/reference.pyac
-pyash dictionary volume inspect dictionary/reference.pyac
-pyash dictionary forecast
-pyash dictionary n:07285306-n
-pyash dictionary sumo:Identifier
-pyash dictionary hnan to zh
-pyash dictionary volume lookup dictionary/reference.pyac surface zh 你
-pyash dictionary volume lookup dictionary/reference.pyac source wordnet "Open English WordNet 2025" n:07285306-n
-pyash dictionary volume read dictionary/reference.pyac key hdiftyec
-pyash dictionary volume benchmark <v4-volume.pyac> surface en forecast 100000 to artifacts/dictionary-benchmarks/reference.pya
+cargo run --release --bin pyac-dictionary -- compile dictionary/shard dictionary/reference.pyac
+cargo run --release --bin pyac-dictionary -- examine dictionary/reference.pyac
+cargo run --release --bin pyac-dictionary -- surface dictionary/reference.pyac en immune
+cargo run --release --bin pyac-dictionary -- source dictionary/reference.pyac wordnet "Open English WordNet 2025" n:07285306-n
+cargo run --release --bin pyac-dictionary -- key dictionary/reference.pyac hdiftyec
+cargo run --release --bin pyac-dictionary -- verify dictionary/reference.pyac
 ```
 
-`pyash dictionary` is also available as `pyash dict`. It searches the compiled
-reference volume by English form, Chinese form, exact WordNet sense ID, SUMO
-concept ID, or canonical Pyash key. A SUMO lookup uses `sumo:<concept>`.
-`pyash dictionary <key> to zh` prints the Chinese form first, then available
-Pinyin/Jyutping and the English component breakdown.
-Multi-character readings are included only when every Han character has one
-local reading and the surface maps to one Pyash key. Surface lookups return
-all matching sense keys for homographs.
+`compile` writes both the volume and its `.idx.pyac` companion. Path-based lookup
+rebuilds the companion automatically after direct volume edits. Surface lookups
+return every matching canonical key for homographs.
 
-New `.pya` sources start with the profile and v4 metadata sentences:
+Authored `.pya` sources use the established profile and metadata sentences:
 
 ```pyash
 su name lyin kwon ob text "English Pyash dictionary" be text ya
-su name lyin kwon ob text "English reference" as num 2 from text "en" to text "NFC" with text "pyac-vliw-dictionary/4" be text ya
+su name lyin kwon ob text "English reference" as num 2 from text "en" to text "NFC" with text "pyac-vliw-dictionary/5" be text ya
 ```
 
-V4 entries use the canonical Pyac key directly as their `su` name. Metadata
+Entries use the canonical Pyac key directly as their `su` name. Metadata
 sentences are identified by their case/type signatures, not quoted labels;
 native definition sentences follow the metadata for that key. Key words are
 resolved through the active Pyash HNUC vocabulary. A source gloss must match
 an exact source link and supplies the interim definition. Unknown key atoms
 fail, and native definitions are lowered through the existing VLIW compiler.
 The importer still accepts v3 authored source for the checked-in generated
-snapshot; it serializes accepted entries with the v4 Rust writer. For
+snapshot; it serializes accepted entries with the v5 Rust writer. For
 standalone volumes, editing the `.pya` source and rebuilding the `.pyac`
 volume is the supported add/update workflow. For the accepted reference
 volume, update canonical vocabulary catalogs, resolve the exact-sense curation
@@ -373,10 +315,9 @@ lookup time, lookup rate, and result count. It is persistent comparison
 evidence; printed JSON is only the immediate CLI response.
 
 `crates/pyac/src/dictionary.rs` exposes the deterministic writer and seek-based
-reader APIs. V4 lookup searches raw index codelets directly; v2/v3 lookup uses
-query-time scanning without runtime indexes. Throughput benchmarks require
-v4 so a high iteration count cannot accidentally scan a legacy volume for
-hours. Entry records and optional native definitions are fetched on demand
+reader APIs. V4 lookup searches raw index codelets directly. V5 uses its digest-matched
+companion; v2/v3 lookup uses compatibility scans. Throughput benchmarks require
+v4 or v5 so a high iteration count cannot scan a legacy volume for hours. Entry records and optional native definitions are fetched on demand
 using codelet offsets. Gloss-only entries remain searchable. The separate
 in-memory `DictionaryIndex` retains its language/task projection API.
 The synthetic scaling comparison remains available with
@@ -386,18 +327,18 @@ measurement above.
 
 ## 8.1 Maintaining the accepted reference volume
 
-The volume is generated, so an edit made directly to `reference.pyac` is lost on
-the next regeneration. Use `command/reference_dictionary.mjs`:
+The authored source remains the normal curation path. A direct edit to the v5
+volume persists; the next path-based lookup rebuilds `reference.idx.pyac` from
+that edited volume. Recompiling from the authored source replaces both artifacts:
 
 | Command | Effect |
 | --- | --- |
-| `npm run dictionary:rebuild` | regenerate `reference.en.pya` and rebuild `reference.pyac` |
-| `npm run dictionary:check` | regenerate into a scratch directory and fail if the committed artifacts are stale |
-| `npm run dictionary:verify` | read every canonical key back from the volume |
-| `npm run dictionary:gloss -- "wa" "text"` | set an authored English gloss, then rebuild |
+| `cargo run --release --bin pyac-dictionary -- compile dictionary/shard dictionary/reference.pyac` | regenerate the volume and companion index |
+| `cargo run --release --bin pyac-dictionary -- verify dictionary/reference.pyac` | read every canonical key back from the volume |
 
-`verify` is the guard that matters. It walks the canonical index and reads each
-entry by its own key, which is what surfaced the `na` defect below.
+`verify` walks canonical keys and reads each entry by its own key, which is what
+surfaced the `na` defect below. V5 `open` can also read a key without the
+companion by scanning the entry-start sentences.
 
 ### The `na` subject-boundary defect
 

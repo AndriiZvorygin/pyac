@@ -1,23 +1,26 @@
-//! Opening a volume: header validation, profile records, and the table of contents.
+//! Opening a volume: header validation, profile records, and section boundaries.
 //!
-//! `open` reads only the header and the TOC; the entry bodies are pulled as they
-//! are asked for, through the reader's `Window`.
+//! V4 reads its table of contents; v5 derives the entries range from the profile
+//! boundary and pack length. Entry bodies are pulled on demand through `Window`.
 
+use super::index_pack::load_or_rebuild;
 use super::reader::{DictionaryFileReader, DictionaryReadError, DictionarySection, ProfileRecords};
 use super::reader_codec::{
     Sentence, parse_marker, parse_metadata, parse_toc, parse_toc_v4, read_sentence,
-    validate_header, validate_sections, validate_sections_v4,
+    validate_header, validate_sections, validate_sections_v4, validate_sections_v5,
 };
-use super::volume_records::{PROFILE_VERSION, TOC_ROLES, TOC_ROLES_V4};
+use super::volume_records::{PROFILE_VERSION, PROFILE_VERSION_V5, TOC_ROLES, TOC_ROLES_V4};
 use super::window::Window;
 use crate::HEADER_BYTES;
+use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
+use std::path::Path;
 
 impl<R: Read + Seek> DictionaryFileReader<R> {
     /// Open a volume, streaming it through a bounded window.
     ///
-    /// Nothing is read up front beyond the header and the table of contents; the
-    /// entry bodies are pulled as they are asked for. `Window` makes the
+    /// Only the header, profile records, and any version-specific TOC are read up
+    /// front; entry bodies are pulled as they are asked for. `Window` makes the
     /// seek-per-codelet access pattern cost one read per window rather than two
     /// syscalls per codelet.
     pub fn open(source: R) -> Result<Self, DictionaryReadError> {
@@ -38,9 +41,12 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             profile_version,
             metadata_entry_count,
             version_four,
+            version_five,
         } = read_profile_records(&mut source, count)?;
         let expected_toc_count = if version_four {
             TOC_ROLES_V4.len()
+        } else if version_five {
+            0
         } else {
             TOC_ROLES.len()
         };
@@ -51,8 +57,8 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             || metadata.languages.iter().any(String::is_empty)
             || metadata.languages.windows(2).any(|pair| pair[0] >= pair[1])
             || toc_count != expected_toc_count
-            || (version_four && metadata_entry_count.is_none())
-            || (!version_four && metadata_entry_count.is_some())
+            || ((version_four || version_five) && metadata_entry_count.is_none())
+            || (!(version_four || version_five) && metadata_entry_count.is_some())
         {
             return Err(DictionaryReadError::InvalidRecord(
                 "profile kind, metadata, or TOC count is invalid",
@@ -61,7 +67,8 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         metadata.kind = kind;
         let toc_start = marker_count + metadata_count;
         let mut ordinal = toc_start;
-        let mut sections = Vec::with_capacity(toc_count + usize::from(version_four));
+        let mut sections =
+            Vec::with_capacity(toc_count + usize::from(version_four || version_five));
         if version_four {
             sections.push(DictionarySection {
                 role: "metadata".into(),
@@ -84,6 +91,29 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             }
             validate_sections_v4(
                 &toc_sections,
+                ordinal,
+                count,
+                metadata_entry_count.expect("checked above"),
+            )?;
+        } else if version_five {
+            sections.push(DictionarySection {
+                role: "metadata".into(),
+                codelet_start: marker_count,
+                codelet_count: metadata_count,
+            });
+            let entries_count =
+                count
+                    .checked_sub(ordinal)
+                    .ok_or(DictionaryReadError::InvalidRecord(
+                        "profile exceeds the pack",
+                    ))?;
+            sections.push(DictionarySection {
+                role: "entries".into(),
+                codelet_start: ordinal,
+                codelet_count: entries_count,
+            });
+            validate_sections_v5(
+                &sections[1..],
                 ordinal,
                 count,
                 metadata_entry_count.expect("checked above"),
@@ -116,11 +146,26 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             sections,
             entry_count: metadata_entry_count.unwrap_or(0) as usize,
             version_four,
+            version_five,
+            sidecar_index: None,
         };
-        if !reader.version_four {
+        if !reader.version_four && !reader.version_five {
             reader.entry_count = reader.validate_legacy_entries().map_err(|error| {
                 DictionaryReadError::Context("entry-location index".into(), Box::new(error))
             })?;
+        }
+        Ok(reader)
+    }
+}
+
+impl DictionaryFileReader<std::fs::File> {
+    /// Open a path and attach its digest-matched companion index, rebuilding the
+    /// companion beside the volume when it is absent or stale.
+    pub fn open_with_index(path: &Path) -> Result<Self, DictionaryReadError> {
+        let mut reader = Self::open(File::open(path)?)?;
+        if reader.profile_version == PROFILE_VERSION_V5 {
+            let volume_bytes = std::fs::read(path)?;
+            reader.sidecar_index = Some(load_or_rebuild(path, &volume_bytes, &mut reader)?);
         }
         Ok(reader)
     }
@@ -147,6 +192,7 @@ fn read_profile_records<R: Read + Seek>(
             DictionaryReadError::Context("profile metadata".into(), Box::new(error))
         })?;
     let version_four = profile_version == PROFILE_VERSION;
+    let version_five = profile_version == PROFILE_VERSION_V5;
     Ok(ProfileRecords {
         kind,
         marker_count,
@@ -156,5 +202,6 @@ fn read_profile_records<R: Read + Seek>(
         profile_version,
         metadata_entry_count,
         version_four,
+        version_five,
     })
 }

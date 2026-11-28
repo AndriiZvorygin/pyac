@@ -5,9 +5,9 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use pyac::dictionary::{
-    DictionaryFileReader, LAYERS, LayerIndex, MANIFEST_FILE, assemble_shards, encode_dictionary,
-    is_glyph_source, parse_glyph_source, parse_manifest, parse_source, read_volume,
-    split_source_with_layers,
+    DictionaryFileReader, LAYERS, LayerIndex, MANIFEST_FILE, assemble_shards, companion_index_path,
+    encode_dictionary_with_index, is_glyph_source, parse_glyph_source, parse_manifest,
+    parse_source, read_volume, split_source_with_layers,
 };
 use serde_json::{Value, json};
 
@@ -118,20 +118,22 @@ fn atomic_write(path: &Path, bytes: &[u8]) -> io::Result<()> {
     result
 }
 
-/// The throughput benchmark measures the direct-file indexes of a v4 volume,
-/// so every older profile is refused instead of measured with compatibility
-/// scans.
+/// The throughput benchmark measures indexed v4/v5 volumes; older profiles are
+/// refused instead of being measured with compatibility scans.
 fn benchmark_guard_reason(profile_version: &str) -> Option<&'static str> {
-    if profile_version == "pyac-vliw-dictionary/4" {
+    if matches!(
+        profile_version,
+        "pyac-vliw-dictionary/4" | "pyac-vliw-dictionary/5"
+    ) {
         return None;
     }
     Some(
-        "dictionary throughput benchmark requires v4 direct-file indexes; v2/v3 use compatibility scans",
+        "dictionary throughput benchmark requires indexed v4/v5 volumes; v2/v3 use compatibility scans",
     )
 }
 
 fn open_reader(path: &Path) -> Result<DictionaryFileReader<File>, Box<dyn std::error::Error>> {
-    Ok(DictionaryFileReader::open(File::open(path)?)?)
+    Ok(DictionaryFileReader::open_with_index(path)?)
 }
 
 fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
@@ -215,8 +217,9 @@ mod tests {
             "pyac-vliw-dictionary/1",
         ] {
             let reason = benchmark_guard_reason(profile).expect("legacy profiles are refused");
-            assert!(reason.contains("requires v4 direct-file indexes"));
+            assert!(reason.contains("requires indexed v4/v5 volumes"));
         }
         assert!(benchmark_guard_reason("pyac-vliw-dictionary/4").is_none());
+        assert!(benchmark_guard_reason("pyac-vliw-dictionary/5").is_none());
     }
 }

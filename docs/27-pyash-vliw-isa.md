@@ -345,9 +345,10 @@ the element width MUST equal that length. Numeric-family storage widths are
 Executable sentences MUST precede storage sections. Each descriptor is
 encoded as ordinary sentence codelets, followed by `ceil(byteLength / 32)`
 payload codelets containing the exact little-endian bytes. Only final-codelet
-padding is permitted, and it MUST be zero. The existing 32-byte v1 header and
-zero reserved field remain unchanged; its codelet count includes descriptors
-and payload, and total pack length is bounded by its uint32 field. Readers
+padding is permitted, and it MUST be zero. The 32-byte v1 header is one codelet
+encoding `pyac na do hyik mwah hyif hwus li`; the codelet count is derived from
+the file length and includes descriptors and payload. A pack's payload length
+MUST be an exact multiple of the 32-byte codelet size. Readers
 MUST recognize the complete section signature and declared extent, validate
 unique names, dimensions, widths, byte lengths, and padding, and skip payload
 without treating it as instructions. GPU consumers bind validated payloads

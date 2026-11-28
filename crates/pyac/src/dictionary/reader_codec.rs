@@ -13,7 +13,7 @@ mod values;
 
 pub(crate) use header::{read_codelet, validate_header};
 pub(crate) use records::{parse_location, parse_marker, parse_metadata, parse_toc, parse_toc_v4};
-pub(crate) use sections::{validate_sections, validate_sections_v4};
+pub(crate) use sections::{validate_sections, validate_sections_v4, validate_sections_v5};
 pub(crate) use sentences::{Sentence, read_sentence, read_sentence_v4};
 pub(crate) use subjects::{RecordSubject, take_record_subject};
 pub(crate) use values::{

@@ -37,14 +37,18 @@ pub(super) fn compile(args: &[String]) -> Result<Value, Box<dyn std::error::Erro
     let parse_ms = parse_started.elapsed().as_secs_f64() * 1000.0;
     let entry_count = volume.entries.len();
     let encode_started = Instant::now();
-    let encoded = encode_dictionary(&volume)?;
+    let (encoded, indexed) = encode_dictionary_with_index(&volume)?;
     let encode_ms = encode_started.elapsed().as_secs_f64() * 1000.0;
     let write_started = Instant::now();
-    atomic_write(Path::new(&args[2]), &encoded)?;
+    let volume_path = Path::new(&args[2]);
+    let index_path = companion_index_path(volume_path);
+    atomic_write(volume_path, &encoded)?;
+    atomic_write(&index_path, &indexed)?;
     let write_ms = write_started.elapsed().as_secs_f64() * 1000.0;
     Ok(json!({
         "command": "compile", "source": args[1], "path": args[2],
         "entries": entry_count, "volumeBytes": encoded.len(),
+        "indexPath": index_path, "indexBytes": indexed.len(),
         "codeletCount": encoded.len().saturating_sub(32) / 32,
         "sourceBytes": text.len(),
         "parseMs": parse_ms, "encodeMs": encode_ms, "writeMs": write_ms

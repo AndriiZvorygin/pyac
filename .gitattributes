@@ -1,6 +1,6 @@
-# The compiled dictionary volume is 131 MB, over git's per-file limit, and is
-# reproduced byte-identically from `dictionary/shard/`. One canonical copy lives
-# on LFS so the byte-identity gate can run on a fresh clone.
+# The compiled dictionary volume is a large generated artifact, reproduced
+# byte-identically from `dictionary/shard/`. Keep the published copy on LFS so
+# source changes do not place another large binary in ordinary Git history.
 #
 # Quota: 1 GB free, so this is ~7 objects. Prune beyond the newest:
 #   git lfs prune

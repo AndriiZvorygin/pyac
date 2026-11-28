@@ -5,7 +5,8 @@ The vocabulary lives here as two artifacts:
 | file | what it is |
 |---|---|
 | `reference.en.pya` | the authored English-form Pyash source — diffable records |
-| `reference.pyac` | the compiled v4 volume, what runtimes read |
+| `reference.pyac` | the compiled v5 volume, what runtimes read |
+| `reference.idx.pyac` | the derived lookup companion, rebuilt when absent or stale |
 
 ## Two source forms, two extensions
 
@@ -25,7 +26,8 @@ dictionary/
     compounds-19.en.pya       …then 19, 24, 28, 32
     dispatch/<verb>.en.pya    ceremony signatures, one file per verb
   reference.en.pya            optional whole-source convenience file (git-ignored)
-  reference.pyac              the compiled volume (git-ignored)
+  reference.pyac              the compiled volume (tracked on LFS)
+  reference.idx.pyac          derived companion (git-ignored)
 ```
 
 The source is split because it is **101.5 MB** — over git's 100 MB per-file hard
@@ -64,7 +66,8 @@ cargo run --release --bin pyac-dictionary -- compile dictionary/shard dictionary
 `compile` takes either a shard directory or a single `.en.pya` file, assembles if
 needed, and parses. There is no JavaScript in this path.
 
-`compile` is byte-identical to the published volume either way;
+`compile` writes a digest-bound `.idx.pyac` companion beside the volume. The
+volume is byte-identical to the published artifact either way;
 `crates/pyac/tests/dictionary_compile.rs` is the gate.
 
 ## Re-splitting after an edit
@@ -86,9 +89,9 @@ split exists to honour.
 
 ## Working without the volume
 
-The volume is a build artifact, not source, so a fresh clone does not have it.
-That is deliberate: it is 131 MB, and it is reproducible from the source beside
-it.
+The volume is a build artifact, not source. Its published copy is tracked through
+Git LFS and can be reproduced from the authored shards. The lookup companion is
+derived and git-ignored; path-based lookup rebuilds it if it is absent or stale.
 
 The full-strength dictionary gates — byte-for-byte decode/encode identity, every
 canonical key reading back, the published-vocabulary index checks — **skip with

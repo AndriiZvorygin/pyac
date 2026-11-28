@@ -4,7 +4,7 @@ use super::super::reader::{DictionaryReadError, DictionarySection};
 use super::super::volume::DictionaryMetadata;
 use super::super::volume_records::{
     CONTENTS_SUBJECT, INDEX_SUBJECT, PROFILE_SUBJECT, PROFILE_VERSION, PROFILE_VERSION_V2,
-    PROFILE_VERSION_V3,
+    PROFILE_VERSION_V3, PROFILE_VERSION_V5,
 };
 use super::super::words::{
     ACCUSATIVE, COMITATIVE, DESTINATION, ESSIVE, INSTRUMENTAL, LOCATIVE, NUMBER_QUOTE, SOURCE,
@@ -53,7 +53,8 @@ pub(crate) fn parse_metadata(
     expect_word(words, &mut cursor, INSTRUMENTAL)?;
     let profile_version = take_text(words, &mut cursor)?;
     expect_word(words, &mut cursor, COMITATIVE)?;
-    let entry_count = if profile_version == PROFILE_VERSION {
+    let entry_count = if profile_version == PROFILE_VERSION || profile_version == PROFILE_VERSION_V5
+    {
         let value = take_uint32(words, &mut cursor)?;
         expect_word(words, &mut cursor, LOCATIVE)?;
         Some(value)
@@ -61,8 +62,13 @@ pub(crate) fn parse_metadata(
         None
     };
     expect_end(words, &mut cursor)?;
-    if ![PROFILE_VERSION, PROFILE_VERSION_V3, PROFILE_VERSION_V2]
-        .contains(&profile_version.as_str())
+    if ![
+        PROFILE_VERSION,
+        PROFILE_VERSION_V5,
+        PROFILE_VERSION_V3,
+        PROFILE_VERSION_V2,
+    ]
+    .contains(&profile_version.as_str())
         || languages.iter().any(String::is_empty)
     {
         return Err(DictionaryReadError::InvalidRecord(

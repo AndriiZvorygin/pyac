@@ -1,3 +1,4 @@
+use super::index_pack::SidecarIndex;
 use super::reader_codec::{Sentence, read_codelet, read_sentence, read_sentence_v4};
 use super::reader_index::next_canonical_offset_after;
 use super::volume::{DictionaryMetadata, DictionaryVolumeError};
@@ -33,6 +34,7 @@ pub enum DictionaryReadError {
     },
     Context(String, Box<DictionaryReadError>),
     MissingSection(String),
+    MissingIndex,
     MissingEntry(Vec<u16>),
 }
 
@@ -54,6 +56,7 @@ impl std::fmt::Display for DictionaryReadError {
             ),
             Self::Context(context, error) => write!(f, "{context}: {error}"),
             Self::MissingSection(role) => write!(f, "dictionary has no {role} section"),
+            Self::MissingIndex => f.write_str("dictionary lookup requires its companion index"),
             Self::MissingEntry(key) => write!(f, "dictionary has no entry for Pyac key {key:?}"),
         }
     }
@@ -85,6 +88,7 @@ pub(super) struct ProfileRecords {
     pub(super) profile_version: String,
     pub(super) metadata_entry_count: Option<u32>,
     pub(super) version_four: bool,
+    pub(super) version_five: bool,
 }
 
 pub struct DictionaryFileReader<R> {
@@ -103,6 +107,8 @@ pub struct DictionaryFileReader<R> {
     pub(super) sections: Vec<DictionarySection>,
     pub(super) entry_count: usize,
     pub(super) version_four: bool,
+    pub(super) version_five: bool,
+    pub(super) sidecar_index: Option<SidecarIndex>,
 }
 
 impl<R: Read + Seek> DictionaryFileReader<R> {
@@ -147,7 +153,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         &mut self,
         key: &[u16],
     ) -> Result<Option<Range<u32>>, DictionaryReadError> {
-        if !self.version_four {
+        if !self.version_four && !self.version_five {
             return Ok(self
                 .find_legacy_location(key)?
                 .map(|(_, definition)| definition));
@@ -157,6 +163,10 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         };
         let mut ordinal = entry_range.start;
         let mut definition_start = entry_range.end;
+        if self.version_five {
+            let marker = read_sentence(&mut self.source, ordinal, entry_range.end)?;
+            ordinal += marker.consumed;
+        }
         while ordinal < entry_range.end {
             let sentence = read_sentence(&mut self.source, ordinal, entry_range.end)?;
             let consumed = sentence.consumed;
@@ -189,7 +199,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         &mut self,
         offset: u32,
     ) -> Result<Vec<[u16; WORDS_PER_CODELET]>, DictionaryReadError> {
-        if !self.version_four {
+        if !self.version_four && !self.version_five {
             let range = self.find_legacy_range_by_offset(offset)?.ok_or(
                 DictionaryReadError::InvalidRecord("legacy entry offset is not indexed"),
             )?;
@@ -202,9 +212,13 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 "entry offset is outside the entries section",
             ));
         }
-        let canonical = self.section("canonical-index")?;
-        let next = next_canonical_offset_after(&mut self.source, &canonical, offset)?
-            .unwrap_or(entries_end);
+        let next = if self.version_five {
+            self.next_entry_start_after(offset)?.unwrap_or(entries_end)
+        } else {
+            let canonical = self.section("canonical-index")?;
+            next_canonical_offset_after(&mut self.source, &canonical, offset)?
+                .unwrap_or(entries_end)
+        };
         if next <= offset || next > entries_end {
             return Err(DictionaryReadError::InvalidRecord(
                 "entry offsets are not strictly increasing within entries",
