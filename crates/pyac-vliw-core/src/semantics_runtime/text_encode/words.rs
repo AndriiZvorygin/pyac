@@ -134,3 +134,31 @@ pub(super) fn classify(honuc: u32) -> WordClass {
         WordClass::Lexical
     }
 }
+
+/// Whether a word at the head of a sentence would be read as grammar or as the start
+/// of a typed literal, rather than as a key.
+///
+/// A key spelling one of these must be word-quoted to stay data. A lexical word —
+/// `pyac`, `myim`, `lyin` — needs nothing.
+///
+/// This delegates to `classify` and the literal headers rather than listing words,
+/// because a hand-picked list missed the dative case, the epistemic mood and the
+/// vector opener, and each omission silently truncated a record at the wrong word.
+pub fn is_grammar(word: u16) -> bool {
+    let honuc = u32::from(word);
+    // Everything `classify` calls anything other than lexical is read as grammar at
+    // the head of a sentence: cases, moods, clause markers, the number opener, and a
+    // bare digit (which a `do` would collect into a literal).
+    !matches!(classify(honuc), WordClass::Lexical | WordClass::Referential)
+        // The width words (`po`, `pu`, `tl6h`) type a literal, so `classify` calls
+        // them lexical but the encoder reads them as openers.
+        || WIDTH_WORDS.contains(&honuc)
+        // The vector opener and the name opener open something; the quote is the quote.
+        || matches!(honuc, VECTOR_WORD | NAME_WORD | WORD_QUOTE)
+        // The typed-literal sign and float openers.
+        || matches!(word, 0x6d57 | 0x4067)
+        // Any quote header: a key whose first word is `881d 0000` would otherwise be
+        // read as a number literal rather than as words. The quote denote is the low
+        // five bits, the same test `numeric::quote_header` makes.
+        || (honuc & 0x1f) == crate::QUOTE_DENOTE
+}

@@ -19,12 +19,27 @@ pub(crate) fn take_record_subject(
     cursor: &mut usize,
 ) -> Result<RecordSubject, DictionaryReadError> {
     let words = &sentence.words;
-    match words.get(*cursor).copied() {
-        Some(WORD_NOUN_CLASS) => {
-            // The key runs from after the word class to the first word whose boundary
-            // flag is set. Scanning for the NOMINATIVE *value* is wrong: a key word may
-            // itself be NOMINATIVE, which is exactly the `na` case (0x24DE).
-            *cursor += 1;
+    // The `wo` quote is optional. It is written only when the first key word would
+    // otherwise be read as grammar, so an ordinary key arrives without it.
+    //
+    // Without the quote, a subject is a name unless it is a typed value — a text
+    // quote or a uint16 vector — because those two open a subject of their own kind.
+    // With the quote, every word up to the boundary is the name, whatever it spells.
+    let quoted = words.get(*cursor) == Some(&WORD_NOUN_CLASS);
+    if quoted {
+        *cursor += 1;
+    }
+    let head = words.get(*cursor).copied();
+    let is_typed_value = |word: u16| {
+        word == TEXT_QUOTE
+            || decode_quote_header(word)
+                .is_some_and(|item| item.sort == 4 && item.scalar_bytes == 2)
+    };
+    match head {
+        Some(word) if quoted || !is_typed_value(word) => {
+            // The key runs from here to the first word whose boundary flag is set.
+            // Scanning for the NOMINATIVE *value* is wrong: a key word may itself be
+            // NOMINATIVE, which is exactly the `na` case (0x24DE).
             let start = *cursor;
             let end = sentence
                 .boundaries
