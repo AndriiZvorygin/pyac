@@ -135,17 +135,21 @@ pub fn encode_sentence_with(
         index += length;
 
         // `wo` at a value position opens the record head: the **word** noun class,
-        // because a dictionary entry's key is a word. Inside the head every word is
-        // data until the closing `na`, which is the only word that takes the
-        // boundary. That is what makes key `na` writable as `wo na na` and key `wo`
-        // as `wo wo na` — the second `wo` is data, not a second opener.
+        // because a dictionary entry's key is a word.
+        //
+        // `wo` quotes what follows: either the next grammar word, or the next run of
+        // roots. So the head's first word is always data, whatever its class —
+        // `wo na na` is the key `na` then the closer, and `wo wo na` is the key `wo`
+        // then the closer. Without that, a key spelling `na` would close the head at
+        // its own first word. `quoted_next` is exactly this flag; setting it here is
+        // what makes the head's payload start quoted.
         //
         // This must come before the escape below: at a value position a `wo` is the
-        // head, and anywhere else it is the escape. `at_value` tells them apart, the
-        // same test `gi` uses when it opens a name.
+        // head, and anywhere else it is the escape.
         if honuc == WORD_QUOTE && at_value {
             builder.push(honuc, false)?;
             in_name = true;
+            quoted_next = true;
             at_value = false;
             continue;
         }

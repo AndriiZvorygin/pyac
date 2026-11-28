@@ -52,17 +52,12 @@ mod tests {
     fn a_record_key_can_spell_a_grammar_word() {
         // (key text as the renderer writes it, expected key words, why)
         //
-        // A key spelling `na` needs the escape: without it `wo na na` leaves the
-        // encoder unable to tell the key `na` from the closer, so the key word gets
-        // a boundary and the head ends early. `wo wo na na` is the escape, the key,
-        // then the closer.
+        // `wo` quotes what follows, so no second `wo` is needed for any of these.
+        // Key `na` is `wo na na` — the first `na` is the quoted key, the second
+        // closes the head. Two unquoted `na` in one sentence would be malformed.
         let cases: [(&str, [u32; 1], &str); 4] = [
-            (
-                "wo wo na na",
-                [0x24de],
-                "the key is the nominative case word",
-            ),
-            ("wo wo wo na", [0x30be], "the key is the word quote itself"),
+            ("wo na na", [0x24de], "the key is the nominative case word"),
+            ("wo wo na", [0x30be], "the key is the word quote itself"),
             ("wo gi na", [0x225e], "the key is the name noun class"),
             ("wo li na", [0x217e], "the key is the realis mood"),
         ];
