@@ -5,7 +5,7 @@
 //! writes the Pyac the codelets are:
 //!
 //! ```text
-//! gi <key> na <value> <case> … hwus li
+//! wo <key> na <value> <case> … hwus li
 //! ```
 //!
 //! The record sort is implied by its case sequence, exactly what `decode_entry`
@@ -19,10 +19,12 @@
 //!
 //! # Keys that spell a grammar word
 //!
-//! A key can be `li`, `na`, `ka`, `ve`, `pu` — words that are also the case, mood
-//! or directive words the record grammar uses. Written bare, such a key would close
-//! a field. The word quote `wo` marks a word as data: the key `li` is written
-//! `wo li`, so it is name payload and not the realis mood.
+//! Inside the head every word is data up to the closing `na`, so a key can spell
+//! `gi`, `li`, `ka` or any other grammar word without help: only the closing `na`
+//! takes a boundary there. Two keys are the exceptions, because the head grammar
+//! reads them: `na` is the closer itself, and `wo` is the word quote. Those two are
+//! escaped with the quote — key `na` is `wo wo na na` and key `wo` is
+//! `wo wo wo na`. See `record_head`.
 //!
 //! # Gate
 //!

@@ -1,11 +1,11 @@
 //! The Pyac renderer gate: `decode_pyac_source` re-encodes to the published codelets.
 //!
-//! Each rendered line is a record (`gi <key> na <value><case> … hwus li`). This
+//! Each rendered line is a record (`wo <key> na <value><case> … hwus li`). This
 //! encodes every line with the ported tablet parser and compares the flattened
 //! codelets to the entry's published codelets, entry by entry.
 //!
 //! It is the gate that distinguishes the glyph form from English-with-`zi`-frames:
-//! the glyph form starts with `gi`, never `su name`.
+//! the glyph form starts with `wo`, never `su name`.
 
 use super::fixtures;
 

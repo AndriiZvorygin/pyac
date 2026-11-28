@@ -1,7 +1,7 @@
 //! The ported Pyac parser must handle the `zi` text frame.
 //!
 //! `text_encode::encode_sentence` is the lwonprom tablet parser. It already
-//! handles the record sentence shape — `gi <key> na <value> <case> … hwus li` —
+//! handles the record sentence shape — `wo <key> na <value> <case> … hwus li` —
 //! because a case word closes a field and a mood closes the sentence, which is
 //! exactly the record layout. What it does not yet handle is a text value carried
 //! in the `zi` frame, so this pins that gap.
@@ -19,11 +19,11 @@ fn first_codelet(text: &str) -> [u32; CODELET_WIDTH] {
 
 #[test]
 fn a_zi_text_frame_parses_to_a_text_quote() {
-    // `gi sa na <text "en"> swih … hwus li` — the frame becomes
+    // `wo sa na <text "en"> swih … hwus li` — the frame becomes
     // TEXT_QUOTE, length, then the UTF-16 units.
-    let codelet = first_codelet("gi sa na zi.kyit.en.kyit.zi swih hwus li");
+    let codelet = first_codelet("wo sa na zi.kyit.en.kyit.zi swih hwus li");
 
-    assert_eq!(codelet[1], 0x225e, "gi");
+    assert_eq!(codelet[1], 0x30be, "wo, the record head");
     assert_eq!(codelet[2], 0x253e, "sa");
     assert_eq!(codelet[3], 0x24de, "na");
     assert_eq!(codelet[4], 0x0e1d, "text quote header");

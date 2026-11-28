@@ -2,7 +2,7 @@
 //!
 //! The tablet port (`encode_sentence`) is the Pyac parser. This measures how much
 //! of the volume it reproduces when every entry's records are written as Pyac
-//! (`gi <key> na <value><case> … hwus li`, `zi.kyit.` text, `ve` vectors) and
+//! (`wo <key> na <value><case> … hwus li`, `zi.kyit.` text, `ve` vectors) and
 //! re-encoded. It is a regression gate on the number, not a byte-identity gate —
 //! byte identity for the whole volume is the goal, and this records the distance.
 //!
