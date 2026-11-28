@@ -35,50 +35,14 @@ use super::glyph_words;
 use super::render::DecodeError;
 use super::volume::{DictionaryVolume, DictionaryVolumeEntry};
 use super::words::{
-    CLAUSE_TAIL, COMITATIVE, DEPENDENT_CLAUSE, DESTINATION, ESSIVE, INSTRUMENTAL, NAME_MARKER,
-    NOMINATIVE, REALIS, SOURCE, TEXT_VERB, WORD_QUOTE,
+    CLAUSE_TAIL, COMITATIVE, DEPENDENT_CLAUSE, DESTINATION, ESSIVE, INSTRUMENTAL, NOMINATIVE,
+    REALIS, SOURCE, TEXT_VERB, WORD_NOUN_CLASS,
 };
 
 /// The vector grammar word, `ve`.
 const VECTOR_WORD: u16 = 0x2ede;
 /// The kind root of a `zi` text frame, `kyit`.
 const TEXT_KIND: &str = "kyit";
-
-/// Words that the record grammar reads as structure, so a *key* spelled this way
-/// must be word-quoted to stay data.
-fn is_structural(word: u16) -> bool {
-    matches!(
-        word,
-        NAME_MARKER
-            | NOMINATIVE
-            // The word quote itself: a key `wo` is written `wo wo` (`giwowo`), which
-            // is the phrase for quoting the word quote.
-            | WORD_QUOTE
-            | super::words::ACCUSATIVE
-            | ESSIVE
-            | SOURCE
-            | DESTINATION
-            | INSTRUMENTAL
-            | COMITATIVE
-            | super::words::LOCATIVE
-            | REALIS
-            | TEXT_VERB
-            | VECTOR_WORD
-            | 0x295e // deontic
-            | 0x29be // conditional
-            | 0x213e // epistemic
-            | 0x21de // interrogative
-            | 0x227e // directive
-            | 0x5217 // declarative
-            | 0x4e27 // paragraph
-            | 0x327e // do, the 16-bit width word
-            | 0x309e // po
-            | 0x289e // pu
-            | 0x6b57 // tl6h
-            | 0x6d57 // tc6h
-            | 0x4067 // fyih
-    )
-}
 
 fn spell(word: u16) -> String {
     let mut buffer = [0u8; 8];
@@ -88,27 +52,45 @@ fn spell(word: u16) -> String {
     }
 }
 
-/// A key word, word-quoted (`wo <word>`) when it is a structural word.
-fn key_word(word: u16) -> String {
-    if is_structural(word) {
-        format!("{} {}", spell(WORD_QUOTE), spell(word))
-    } else {
-        spell(word)
-    }
-}
-
+/// The record head: the word class, the key, and the closing nominative case.
+///
+/// **word**, Pyac key `tlat` (`pyash dict from pyac tlat`): *"a unit of language
+/// that native speakers can identify"*. An entry's key is a word, so the head is
+/// the word noun class `wo` (`word_`), not `gi` (`name_`).
+///
+/// # The two keys that must be escaped
+///
+/// Inside the head every word is data up to the closing `na`, with two exceptions,
+/// because the grammar reads them there:
+///
+/// - **`na`** *is* the closer, so a key spelling `na` cannot be told from it.
+/// - **`wo`** is the word quote, and inside the head it always escapes the word
+///   after it. A key spelling `wo` would vanish into a quote.
+///
+/// The quote disambiguates both, and it emits no word of its own. So key `wo` is
+/// written `wo wo wo na` (head, quote, word `wo`, closer) and key `na` is
+/// `wo wo na na` (head, quote, word `na`, closer). Both encode to three payload
+/// words — head, key, closer — with the boundary on the last.
+///
+/// Every other grammar word (`gi`, `li`, `ka`, …) is data inside the head by
+/// construction, so it needs no escape: only the closing `na` takes a boundary
+/// there, and only `wo` is read as grammar.
 fn record_head(key: &[u16]) -> Result<String, DecodeError> {
     if key.is_empty() {
         return Err(DecodeError::EmptyKey);
     }
-    let mut out = format!("{}", spell(NAME_MARKER));
+    let mut out = String::from(spell(WORD_NOUN_CLASS));
     for word in key {
         let mut buffer = [0u8; 8];
         if pyac_vliw_core::word_code::decode(*word, &mut buffer).is_err() {
             return Err(DecodeError::UnspellableKey { hnuc: *word });
         }
         out.push(' ');
-        out.push_str(&key_word(*word));
+        if *word == NOMINATIVE || *word == WORD_NOUN_CLASS {
+            out.push_str(&spell(WORD_NOUN_CLASS));
+            out.push(' ');
+        }
+        out.push_str(&spell(*word));
     }
     out.push(' ');
     out.push_str(&spell(NOMINATIVE));

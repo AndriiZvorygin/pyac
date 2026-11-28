@@ -1,8 +1,8 @@
 use crate::WORDS_PER_CODELET;
 
 use super::words::{
-    ACCUSATIVE, COMITATIVE, DESTINATION, ESSIVE, INSTRUMENTAL, LOCATIVE, NAME_MARKER, NOMINATIVE,
-    NUMBER_QUOTE, REALIS, SOURCE, TEXT_QUOTE, TEXT_VERB, UINT32_QUOTE,
+    ACCUSATIVE, COMITATIVE, DESTINATION, ESSIVE, INSTRUMENTAL, LOCATIVE, NOMINATIVE, NUMBER_QUOTE,
+    REALIS, SOURCE, TEXT_QUOTE, TEXT_VERB, UINT32_QUOTE, WORD_NOUN_CLASS,
 };
 const CODELET_DATA_WORDS: usize = WORDS_PER_CODELET - 1;
 
@@ -110,7 +110,7 @@ fn encode_value(
             if name.is_empty() {
                 return Err(DictionaryWireError::EmptySubject);
             }
-            words.push(NAME_MARKER);
+            words.push(WORD_NOUN_CLASS);
             words.extend(name.iter().copied());
         }
     }
@@ -151,7 +151,10 @@ fn encode_sentence_with_quote_layout(
             if name.is_empty() {
                 return Err(DictionaryWireError::EmptySubject);
             }
-            words.push(NAME_MARKER);
+            // The record head is the **word** noun class (`wo`, 0x30BE), because an
+            // entry's key is a word. `gi` is `name_`: it marks a generic name, which
+            // is what a value's name is, not what a dictionary key is.
+            words.push(WORD_NOUN_CLASS);
             words.extend(name.iter().copied());
         }
         Subject::Text(text) => {
@@ -317,10 +320,12 @@ mod tests {
         )
         .expect("encode profile marker");
         assert_eq!(sentence.len(), 2);
+        // The head is the word noun class `wo` (0x30BE): an entry's key is a word,
+        // not a name. It was 0x225E (`gi`) before the head moved.
         assert_eq!(
             sentence[0],
             [
-                0x7fee, 0x225e, 0x680b, 0x6c22, 0x24de, 0x0e1d, 8, 101, 110, 32, 80, 121, 97, 115,
+                0x7fee, 0x30be, 0x680b, 0x6c22, 0x24de, 0x0e1d, 8, 101, 110, 32, 80, 121, 97, 115,
                 104, 0x245e,
             ]
         );

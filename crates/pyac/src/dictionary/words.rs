@@ -18,8 +18,10 @@
 //! typed literal, and they are kept separate at the bottom so nobody reads them
 //! as words to look up.
 
-/// The name noun class (`gi`). Marks a name; never a documentation field.
-pub(super) const NAME_MARKER: u16 = 0x225e;
+/// The word noun class (`wo`). A dictionary entry's key is a **word**, so the
+/// record head is this class, not `name_` (`gi`, 0x225E). The name noun class is
+/// still what a *value's* name is, and the encoder keeps it for that.
+pub(super) const WORD_NOUN_CLASS: u16 = 0x30be;
 /// Nominative case (`na`).
 pub(super) const NOMINATIVE: u16 = 0x24de;
 /// Accusative case (`ka`).
@@ -48,11 +50,6 @@ pub(super) const CLAUSE_TAIL: u16 = 0x305e;
 /// The lexical verb "text" (`hwus`), which closes a record sentence. Distinct
 /// from the text quote header below.
 pub(super) const TEXT_VERB: u16 = 0x8a28;
-
-/// The word quote (`wo`). It wraps a word so it reads as data even when the word
-/// is itself a case, mood or directive word. A key like `li` or `na` is written
-/// `wo li`, so it is a name payload and not the grammar word.
-pub(super) const WORD_QUOTE: u16 = 0x30be;
 
 // Quote headers. These open a typed literal in the codelet stream; they are not
 // vocabulary words and must not be looked up as such.

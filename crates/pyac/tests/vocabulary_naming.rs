@@ -31,7 +31,7 @@ fn read(relative: &str) -> String {
 fn dictionary_words_are_named_for_their_meaning() {
     let source = read("src/dictionary/words.rs");
     let expected = [
-        ("0x225e", "NAME_MARKER"),
+        ("0x30be", "WORD_NOUN_CLASS"),
         ("0x24de", "NOMINATIVE"),
         ("0x245e", "ACCUSATIVE"),
         ("0x414f", "ESSIVE"),
@@ -256,8 +256,16 @@ fn vocabulary_words_cite_their_compound() {
         ("src/dictionary/model.rs", "link", "rwoc hl6n"),
         ("src/dictionary/model.rs", "concept-sense", "kfen pcat"),
         ("src/dictionary/volume.rs", "piece", "drec pfun"),
-        ("src/dictionary/volume.rs", "operation-signature", "nyak srim"),
-        ("src/dictionary/operation.rs", "operation-result", "tlic ksik"),
+        (
+            "src/dictionary/volume.rs",
+            "operation-signature",
+            "nyak srim",
+        ),
+        (
+            "src/dictionary/operation.rs",
+            "operation-result",
+            "tlic ksik",
+        ),
     ];
     for (file, word, key) in expected {
         let source = read(file);

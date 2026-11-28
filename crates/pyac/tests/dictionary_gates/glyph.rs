@@ -118,16 +118,18 @@ fn a_definition_body_renders_as_a_clause_and_re_encodes() {
     .expect("lower the body");
     let body: Vec<[u16; 16]> = body;
 
-    let mut volume = fixtures::volume().cloned().unwrap_or_else(|| DictionaryVolume {
-        metadata: pyac::dictionary::DictionaryMetadata {
-            kind: "reference".into(),
-            title: "fixture".into(),
-            revision: 1,
-            languages: vec!["en".into()],
-            normalization_policy: "NFC".into(),
-        },
-        entries: Vec::new(),
-    });
+    let mut volume = fixtures::volume()
+        .cloned()
+        .unwrap_or_else(|| DictionaryVolume {
+            metadata: pyac::dictionary::DictionaryMetadata {
+                kind: "reference".into(),
+                title: "fixture".into(),
+                revision: 1,
+                languages: vec!["en".into()],
+                normalization_policy: "NFC".into(),
+            },
+            entries: Vec::new(),
+        });
     volume.entries = vec![DictionaryVolumeEntry {
         key: vec![0x6909],
         lexical_forms: Vec::new(),
@@ -152,7 +154,9 @@ fn a_definition_body_renders_as_a_clause_and_re_encodes() {
     // Payload only: word 0 of a codelet is its head bitmap, not a sentence word, so
     // flattening whole codelets would interleave a bitmap into the comparison.
     let payload = |run: &[[u32; CODELET_WIDTH]]| -> Vec<u32> {
-        run.iter().flat_map(|codelet| codelet[1..].iter().copied()).collect()
+        run.iter()
+            .flat_map(|codelet| codelet[1..].iter().copied())
+            .collect()
     };
     let produced = payload(&codelets[..filled]);
     let body_words: Vec<u32> = {

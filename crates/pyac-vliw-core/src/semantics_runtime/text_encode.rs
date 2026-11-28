@@ -134,6 +134,22 @@ pub fn encode_sentence_with(
         let honuc = u32::from(word_code::encode(word).map_err(|_| ParseError::Unencodable)?);
         index += length;
 
+        // `wo` at a value position opens the record head: the **word** noun class,
+        // because a dictionary entry's key is a word. Inside the head every word is
+        // data until the closing `na`, which is the only word that takes the
+        // boundary. That is what makes key `na` writable as `wo na na` and key `wo`
+        // as `wo wo na` — the second `wo` is data, not a second opener.
+        //
+        // This must come before the escape below: at a value position a `wo` is the
+        // head, and anywhere else it is the escape. `at_value` tells them apart, the
+        // same test `gi` uses when it opens a name.
+        if honuc == WORD_QUOTE && at_value {
+            builder.push(honuc, false)?;
+            in_name = true;
+            at_value = false;
+            continue;
+        }
+
         // `wo` word-quotes the root after it: it emits **no word itself**. Outside a
         // name it suppresses the case reading of the following root; inside a name it
         // flags that root as data so a key `na` is not taken for the closer. A `wo`

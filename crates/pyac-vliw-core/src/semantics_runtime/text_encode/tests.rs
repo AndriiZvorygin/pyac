@@ -38,6 +38,60 @@ mod tests {
         assert!(is_letter(b'7'));
     }
 
+    /// The record head is the word noun class `wo`, and the key runs to the closing
+    /// nominative `na`.
+    ///
+    /// A key can spell a grammar word: `gi`, `na`, `wo`, `li`. As a key it is data,
+    /// so it must not carry a boundary — only the closing `na` does. The decoder
+    /// relies on that exactly: `take_record_subject` finds the first *boundary*, not
+    /// the first `na` value, which is what makes key `na` representable at all.
+    ///
+    /// These are the four cases the reference volume actually contains
+    /// (`dictionary/reference.pyac` has one entry each for `gi`, `na`, `wo`).
+    #[test]
+    fn a_record_key_can_spell_a_grammar_word() {
+        // (key text as the renderer writes it, expected key words, why)
+        //
+        // A key spelling `na` needs the escape: without it `wo na na` leaves the
+        // encoder unable to tell the key `na` from the closer, so the key word gets
+        // a boundary and the head ends early. `wo wo na na` is the escape, the key,
+        // then the closer.
+        let cases: [(&str, [u32; 1], &str); 4] = [
+            (
+                "wo wo na na",
+                [0x24de],
+                "the key is the nominative case word",
+            ),
+            ("wo wo wo na", [0x30be], "the key is the word quote itself"),
+            ("wo gi na", [0x225e], "the key is the name noun class"),
+            ("wo li na", [0x217e], "the key is the realis mood"),
+        ];
+        for (text, expected_key, why) in cases {
+            let mut codelets = [[0u32; CODELET_WIDTH]; 4];
+            let count = encode_sentence(text, &mut codelets).expect("a record key encodes");
+            assert_eq!(count, 1, "{why}: one codelet");
+
+            // The codelet is: `wo` head, then the key word, then the closer `na`.
+            // The escape emits no word, so this holds for the escaped spelling too.
+            let payload = &codelets[0][1..=3];
+            assert_eq!(payload[0], 0x30be, "{why}: `wo` is the head");
+            assert_eq!(payload[1], expected_key[0], "{why}: the key word follows");
+            assert_eq!(payload[2], 0x24de, "{why}: `na` closes the head");
+
+            // The key word is data, so its slot carries no boundary; the closer does.
+            assert_eq!(
+                codelets[0][0] & (1 << 2),
+                0,
+                "{why}: a key word is data, so it carries no boundary"
+            );
+            assert_ne!(
+                codelets[0][0] & (1 << 3),
+                0,
+                "{why}: the closer carries the boundary, which is how the key ends"
+            );
+        }
+    }
+
     /// A dependent clause is `la … ko` around a sub-sentence. The marker words are
     /// grammar, not payload, and the clause's own case and mood words still carry
     /// their boundary bits — the decoder skips those boundaries by tracking depth
@@ -55,7 +109,9 @@ mod tests {
         assert_eq!(codelets[0][0], 0x02a9, "boundaries: ka, li, ka, tu");
         assert_eq!(
             &codelets[0][1..=9],
-            &[0x257e, 0x6909, 0x245e, 0x7271, 0x217e, 0x305e, 0x245e, 0x30de, 0x295e],
+            &[
+                0x257e, 0x6909, 0x245e, 0x7271, 0x217e, 0x305e, 0x245e, 0x30de, 0x295e
+            ],
             "la, truth, ka, boolean verb, li, ko, ka, negatory, tu"
         );
     }
@@ -98,8 +154,8 @@ mod tests {
     #[test]
     fn a_dependent_clause_round_trips_through_the_decoder() {
         let mut codelets = [[0u32; CODELET_WIDTH]; 4];
-        let count = encode_sentence("la syan ka blu7n li ko ka no tu", &mut codelets)
-            .expect("encodable");
+        let count =
+            encode_sentence("la syan ka blu7n li ko ka no tu", &mut codelets).expect("encodable");
         let words = {
             let mut flat = std::vec::Vec::new();
             for codelet in &codelets[..count] {
@@ -107,12 +163,19 @@ mod tests {
             }
             flat
         };
-        let (decoded, consumed) = crate::decode_sentence(&words, count, 0)
-            .expect("the encoding decodes");
-        assert_eq!(consumed, 9, "nine payload words: the clause does not add tokens");
+        let (decoded, consumed) =
+            crate::decode_sentence(&words, count, 0).expect("the encoding decodes");
+        assert_eq!(
+            consumed, 9,
+            "nine payload words: the clause does not add tokens"
+        );
 
         let fields = decoded.fields();
-        assert_eq!(fields.len(), 1, "one field: the negatory quantifier under `ka`");
+        assert_eq!(
+            fields.len(),
+            1,
+            "one field: the negatory quantifier under `ka`"
+        );
         assert_eq!(fields[0].case, 0x245e, "the field's case is accusative");
         assert_eq!(
             decoded.mood(),
