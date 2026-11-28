@@ -84,8 +84,102 @@ fn rendering_as_pyac_and_re_encoding_reproduces_the_published_codelets() {
     }
 
     assert!(checked > 60_000, "checked only {checked} entries");
+    // Exact, not 99.9%. The floor was 99.9% while the renderer could silently drop
+    // a record sort it had no branch for — and it did: definitions were missing
+    // entirely, invisible because the published volume carries none. A gate that
+    // tolerates a thousandth of the volume failing is the gate that hid that.
+    assert_eq!(
+        matched, checked,
+        "pyac render reproduced {matched} of {checked} entries; every entry must re-encode"
+    );
+}
+
+/// A definition body is a dependent clause, and the glyph form must render it.
+///
+/// The published volume carries **no** definitions, so this gate could not see the
+/// gap: `pyac.rs` had no `definition` branch at all, and an entry with a body
+/// rendered without it. The fixture here is built the same way
+/// `dictionary_source_corpus` builds one — a lowered sentence as the body — so the
+/// case exists even though the shipped volume does not exercise it.
+#[test]
+fn a_definition_body_renders_as_a_clause_and_re_encodes() {
+    use pyac::dictionary::{
+        DictionaryField, DictionaryValue, DictionaryVolume, DictionaryVolumeEntry,
+        encode_text_sentence,
+    };
+
+    let body = encode_text_sentence(
+        &[0x2a5e],
+        &[DictionaryField {
+            grammatical_case: 0x245e,
+            value: DictionaryValue::Text("a body".into()),
+        }],
+    )
+    .expect("lower the body");
+    let body: Vec<[u16; 16]> = body;
+
+    let mut volume = fixtures::volume().cloned().unwrap_or_else(|| DictionaryVolume {
+        metadata: pyac::dictionary::DictionaryMetadata {
+            kind: "reference".into(),
+            title: "fixture".into(),
+            revision: 1,
+            languages: vec!["en".into()],
+            normalization_policy: "NFC".into(),
+        },
+        entries: Vec::new(),
+    });
+    volume.entries = vec![DictionaryVolumeEntry {
+        key: vec![0x6909],
+        lexical_forms: Vec::new(),
+        source_links: Vec::new(),
+        source_glosses: Vec::new(),
+        component_keys: Vec::new(),
+        task_keys: Vec::new(),
+        references: Vec::new(),
+        operation_signatures: Vec::new(),
+        definition: Some(body.clone()),
+    }];
+
+    let text = pyac::dictionary::decode_pyac_source(&volume).expect("render pyac");
+    let line = text.lines().next().expect("the definition renders a line");
     assert!(
-        matched * 1000 >= checked * 999,
-        "pyac render reproduced {matched} of {checked} entries; expected at least 99.9%"
+        line.contains(" la ") && line.contains(" ko "),
+        "a definition body must render as a dependent clause, got: {line}"
+    );
+
+    let mut codelets = [[0u32; CODELET_WIDTH]; 128];
+    let filled = encode_sentence(line, &mut codelets).expect("the line parses");
+    // Payload only: word 0 of a codelet is its head bitmap, not a sentence word, so
+    // flattening whole codelets would interleave a bitmap into the comparison.
+    let payload = |run: &[[u32; CODELET_WIDTH]]| -> Vec<u32> {
+        run.iter().flat_map(|codelet| codelet[1..].iter().copied()).collect()
+    };
+    let produced = payload(&codelets[..filled]);
+    let body_words: Vec<u32> = {
+        let mut words: Vec<u32> = payload(
+            &body
+                .iter()
+                .map(|codelet| codelet.map(u32::from))
+                .collect::<Vec<_>>(),
+        );
+        while words.last() == Some(&0) {
+            words.pop();
+        }
+        words
+    };
+
+    // The clause is embedded in the record's sentence, so the two codelet runs are
+    // not equal: the body's own head bitmap and verb pair do not survive being
+    // placed inside a larger sentence. What must survive is the body itself, in
+    // order, inside the clause.
+    assert!(
+        produced
+            .windows(body_words.len())
+            .any(|run| run == body_words.as_slice()),
+        "the rendered clause must contain the body's words in order"
+    );
+    assert!(
+        produced.contains(&0x257e) && produced.contains(&0x305e),
+        "the clause markers `la` and `ko` must reach the codelet"
     );
 }

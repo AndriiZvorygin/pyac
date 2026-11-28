@@ -298,6 +298,16 @@ pub fn encode_sentence_with(
                 // A case word closes a field, so a value follows it.
                 at_value = true;
             }
+            WordClass::Clause => {
+                // A clause marker sets no boundary: a clause is a sub-sentence, not
+                // a field. Its body starts a value, so `la` opens a value position
+                // just as a case word does — otherwise a name at the start of a body
+                // would not open, and a key spelling a mood word would be read as
+                // that mood. `ko` closes the body and the next word resumes at a
+                // value position for the same reason.
+                builder.push(honuc, false)?;
+                at_value = true;
+            }
             _ => {
                 builder.push(honuc, false)?;
                 at_value = false;

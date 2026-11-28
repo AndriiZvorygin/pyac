@@ -47,6 +47,10 @@ pub(super) enum WordClass {
     Case,
     /// A mood, appended as grammar (sets a boundary).
     Perspective,
+    /// A clause marker (`la`, `ko`): grammar words that open and close a
+    /// subordinate clause. They are appended as grammar but set no boundary,
+    /// because a clause is not a field.
+    Clause,
     /// Any other word, appended as a lexical value.
     Lexical,
 }
@@ -82,6 +86,14 @@ pub(super) const PERSPECTIVE_WORDS: &[u32] = &[
     0x5217, // declarative
     0x4e27, // paragraph
 ];
+/// Clause marker words, by HNUC: `la` opens a dependent clause and `ko` closes
+/// it. They are grammar, not payload, but they are not boundaries either — a
+/// clause is a sub-sentence, not a field. The decoder recognises them by the same
+/// values in `sentence::fields::parse_with_clauses`.
+pub(super) const CLAUSE_WORDS: &[u32] = &[
+    0x257e, // dependent clause, la
+    0x305e, // clause tail, ko
+];
 /// Number-word digits, `pyash_number_dictionary` in the C. A digit word's index in
 /// this list is its value, so a run of them reads as digits in [`NumberFormat`].
 pub(super) const NUMBER_DIGITS: &[(u32, u32)] = &[
@@ -115,6 +127,8 @@ pub(super) fn classify(honuc: u32) -> WordClass {
         WordClass::Case
     } else if PERSPECTIVE_WORDS.contains(&honuc) {
         WordClass::Perspective
+    } else if CLAUSE_WORDS.contains(&honuc) {
+        WordClass::Clause
     } else {
         WordClass::Lexical
     }
