@@ -353,17 +353,10 @@ mod tests {
     use base64::Engine;
 
     fn valid_pack() -> Vec<u8> {
-        let mut pack = b"PYACVLIW".to_vec();
-        pack.extend_from_slice(&1u16.to_le_bytes());
-        pack.extend_from_slice(&16u16.to_le_bytes());
-        pack.extend_from_slice(&16u16.to_le_bytes());
-        pack.extend_from_slice(&32u16.to_le_bytes());
-        pack.extend_from_slice(&1u32.to_le_bytes());
-        pack.extend_from_slice(&32u32.to_le_bytes());
-        pack.extend_from_slice(&64u32.to_le_bytes());
-        pack.extend_from_slice(&0u32.to_le_bytes());
-        pack.extend_from_slice(&[0; 32]);
-        pack
+        // One empty codelet behind the header sentence. Built with the crate's own
+        // writer rather than by hand: the header is a Pyac sentence now, and a
+        // hand-built struct fixture drifts the moment the format changes.
+        pyac::encode_pack(&[[0u16; pyac::WORDS_PER_CODELET]]).expect("pack encodes")
     }
 
     fn valid_storage_pack() -> Vec<u8> {
@@ -375,21 +368,7 @@ mod tests {
             [5, 0xec01, 0x217e, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
             [0x0201, 0x0403, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         ];
-        let mut pack = b"PYACVLIW".to_vec();
-        pack.extend_from_slice(&1u16.to_le_bytes());
-        pack.extend_from_slice(&16u16.to_le_bytes());
-        pack.extend_from_slice(&16u16.to_le_bytes());
-        pack.extend_from_slice(&32u16.to_le_bytes());
-        pack.extend_from_slice(&3u32.to_le_bytes());
-        pack.extend_from_slice(&32u32.to_le_bytes());
-        pack.extend_from_slice(&128u32.to_le_bytes());
-        pack.extend_from_slice(&0u32.to_le_bytes());
-        for codelet in codelets {
-            for word in codelet {
-                pack.extend_from_slice(&word.to_le_bytes());
-            }
-        }
-        pack
+        pyac::encode_pack(&codelets).expect("pack encodes")
     }
 
     fn request(pack: &[u8]) -> ExecuteRequest {

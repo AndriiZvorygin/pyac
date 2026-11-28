@@ -4,6 +4,7 @@ pub mod catalog;
 pub mod dictionary;
 pub mod iwsp;
 pub mod literal;
+pub mod pack_header;
 mod pack_view;
 pub mod semantic;
 mod storage;
@@ -191,7 +192,10 @@ impl PyacError {
             Self::UnsupportedVersion(_) => "unsupported-version",
             Self::UnsupportedWordLayout { .. } => "unsupported-word-layout",
             Self::InvalidHeader { .. } => "invalid-header",
-            Self::LengthMismatch { .. } => "truncated-pack",
+            // A length that is not a whole number of codelets is its own failure, not
+            // a truncation: the file may be the wrong size for any reason. Both used
+            // to report `truncated-pack`, which hid which one happened.
+            Self::LengthMismatch { .. } => "length-mismatch",
         }
     }
 }
@@ -242,6 +246,7 @@ fn write_u16(bytes: &mut [u8], offset: usize, value: u16) {
     bytes[offset..offset + 2].copy_from_slice(&value.to_le_bytes());
 }
 
+#[allow(dead_code)]
 fn write_u32(bytes: &mut [u8], offset: usize, value: u32) {
     bytes[offset..offset + 4].copy_from_slice(&value.to_le_bytes());
 }
@@ -250,6 +255,7 @@ fn read_u16(bytes: &[u8], offset: usize) -> u16 {
     u16::from_le_bytes([bytes[offset], bytes[offset + 1]])
 }
 
+#[allow(dead_code)]
 fn read_u32(bytes: &[u8], offset: usize) -> u32 {
     u32::from_le_bytes([
         bytes[offset],
@@ -259,8 +265,15 @@ fn read_u32(bytes: &[u8], offset: usize) -> u32 {
     ])
 }
 
+/// Pack codelets behind a one-codelet Pyac header sentence.
+///
+/// The header is `pyac na do hyik mwah hyif hwus li` — see `pack_header`. It carries
+/// the format version and nothing else: the codelet count is `(len - 32) / 32`, so a
+/// truncated pack is detectable rather than merely declared wrong.
+///
+/// The header occupies exactly one codelet, so the payload still begins at
+/// `HEADER_BYTES` and the GPU path's `pack[HEADER_BYTES..]` borrow is unchanged.
 pub fn encode_pack(codelets: &[[u16; WORDS_PER_CODELET]]) -> Result<Vec<u8>, PyacError> {
-    let count = u32::try_from(codelets.len()).map_err(|_| PyacError::TooManyCodelets)?;
     let payload_bytes = codelets
         .len()
         .checked_mul(CODELET_BYTES)
@@ -268,18 +281,10 @@ pub fn encode_pack(codelets: &[[u16; WORDS_PER_CODELET]]) -> Result<Vec<u8>, Pya
     let total_bytes = HEADER_BYTES
         .checked_add(payload_bytes)
         .ok_or(PyacError::TooManyCodelets)?;
-    let total_bytes_u32 = u32::try_from(total_bytes).map_err(|_| PyacError::TooManyCodelets)?;
+    u32::try_from(total_bytes).map_err(|_| PyacError::TooManyCodelets)?;
     let mut bytes = vec![0; total_bytes];
 
-    bytes[..MAGIC.len()].copy_from_slice(MAGIC);
-    write_u16(&mut bytes, 8, FORMAT_VERSION);
-    write_u16(&mut bytes, 10, WORD_BITS);
-    write_u16(&mut bytes, 12, WORDS_PER_CODELET as u16);
-    write_u16(&mut bytes, 14, HEADER_BYTES as u16);
-    write_u32(&mut bytes, 16, count);
-    write_u32(&mut bytes, 20, CODELET_BYTES as u32);
-    write_u32(&mut bytes, 24, total_bytes_u32);
-    write_u32(&mut bytes, 28, 0);
+    pack_header::write(&mut bytes, FORMAT_VERSION)?;
 
     for (codelet_index, codelet) in codelets.iter().enumerate() {
         let start = HEADER_BYTES + codelet_index * CODELET_BYTES;

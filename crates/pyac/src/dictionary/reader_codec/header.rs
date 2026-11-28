@@ -1,69 +1,36 @@
 //! The container header and the codelet reader.
 
 use super::super::reader::DictionaryReadError;
-use crate::{CODELET_BYTES, FORMAT_VERSION, HEADER_BYTES, MAGIC, PyacError, WORDS_PER_CODELET};
+use crate::{CODELET_BYTES, FORMAT_VERSION, HEADER_BYTES, PyacError, WORDS_PER_CODELET};
 use std::io::{Read, Seek, SeekFrom};
 
-pub(crate) fn validate_header(header: &[u8; HEADER_BYTES]) -> Result<u32, DictionaryReadError> {
-    if &header[..8] != MAGIC {
-        return Err(PyacError::InvalidMagic.into());
-    }
-    let u16_at = |offset| u16::from_le_bytes([header[offset], header[offset + 1]]);
-    let u32_at =
-        |offset| u32::from_le_bytes(header[offset..offset + 4].try_into().expect("header field"));
-    let version = u16_at(8);
+/// Validate the one-codelet Pyac header and return the codelet count.
+///
+/// The header states the format version and nothing else. The count is arithmetic on
+/// the file length, which is what makes a truncated pack detectable: under the old
+/// struct, `count` and `total_bytes` could both lie in the same direction and the
+/// header check passed.
+pub(crate) fn validate_header(
+    header: &[u8; HEADER_BYTES],
+    file_bytes: u64,
+) -> Result<u32, DictionaryReadError> {
+    let version = crate::pack_header::validate(header)?;
     if version != FORMAT_VERSION {
         return Err(PyacError::UnsupportedVersion(version).into());
     }
-    let word_bits = u16_at(10);
-    let words = u16_at(12);
-    if word_bits != 16 || words != WORDS_PER_CODELET as u16 {
-        return Err(PyacError::UnsupportedWordLayout {
-            word_bits,
-            words_per_codelet: words,
-        }
-        .into());
-    }
-    let header_bytes = u16_at(14);
-    let count = u32_at(16);
-    let codelet_bytes = u32_at(20);
-    let total_bytes = u32_at(24);
-    let reserved = u32_at(28);
-    let payload_bytes =
-        (count as usize)
-            .checked_mul(CODELET_BYTES)
-            .ok_or(PyacError::LengthMismatch {
-                expected: usize::MAX,
-                declared: total_bytes,
-                actual: 0,
-            })?;
-    let expected = HEADER_BYTES
-        .checked_add(payload_bytes)
-        .ok_or(PyacError::LengthMismatch {
-            expected: usize::MAX,
-            declared: total_bytes,
-            actual: 0,
-        })?;
-    if header_bytes as usize != HEADER_BYTES
-        || codelet_bytes as usize != CODELET_BYTES
-        || reserved != 0
-    {
-        return Err(PyacError::InvalidHeader {
-            header_bytes,
-            codelet_bytes,
-            reserved,
-        }
-        .into());
-    }
-    if total_bytes as usize != expected {
+    let payload_bytes = file_bytes
+        .checked_sub(HEADER_BYTES as u64)
+        .ok_or(PyacError::TruncatedPack)?;
+    if !payload_bytes.is_multiple_of(CODELET_BYTES as u64) {
         return Err(PyacError::LengthMismatch {
-            expected,
-            declared: total_bytes,
-            actual: expected,
+            expected: HEADER_BYTES,
+            declared: payload_bytes as u32,
+            actual: file_bytes as usize,
         }
         .into());
     }
-    Ok(count)
+    u32::try_from(payload_bytes / CODELET_BYTES as u64)
+        .map_err(|_| PyacError::TooManyCodelets.into())
 }
 pub(crate) fn read_codelet<R: Read + Seek>(
     source: &mut R,

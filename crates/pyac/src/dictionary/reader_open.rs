@@ -10,7 +10,7 @@ use super::reader_codec::{
 };
 use super::volume_records::{PROFILE_VERSION, TOC_ROLES, TOC_ROLES_V4};
 use super::window::Window;
-use crate::{HEADER_BYTES, PyacError};
+use crate::HEADER_BYTES;
 use std::io::{Read, Seek, SeekFrom};
 
 impl<R: Read + Seek> DictionaryFileReader<R> {
@@ -25,17 +25,10 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         let mut header = [0u8; HEADER_BYTES];
         source.seek(SeekFrom::Start(0))?;
         source.read_exact(&mut header)?;
-        let count = validate_header(&header)?;
-        let declared_bytes = u32::from_le_bytes(header[24..28].try_into().expect("header field"));
-        let actual_bytes = source.seek(SeekFrom::End(0))? as usize;
-        if actual_bytes != declared_bytes as usize {
-            return Err(PyacError::LengthMismatch {
-                expected: declared_bytes as usize,
-                declared: declared_bytes,
-                actual: actual_bytes,
-            }
-            .into());
-        }
+        // The count comes from the header sentence plus the real file length, so a
+        // truncated pack fails here rather than mid-stream.
+        let actual_bytes = source.seek(SeekFrom::End(0))?;
+        let count = validate_header(&header, actual_bytes)?;
         let ProfileRecords {
             kind,
             marker_count,
