@@ -46,6 +46,12 @@ pub(super) const REALIS: u16 = 0x217e;
 pub(super) const DEPENDENT_CLAUSE: u16 = 0x257e;
 /// Clause tail (`ko`). Closes the clause a `la` opened.
 pub(super) const CLAUSE_TAIL: u16 = 0x305e;
+/// Declarative mood (`ksuh`), which the English form writes as `def`. The mood for
+/// declaring something, as distinct from `li` (realis), which closes a record
+/// that asserts. An entry declaration uses this.
+pub(super) const DECLARATIVE: u16 = 0x5217;
+/// Paragraph mood (`prah`). Ends a source tree, as the English form does.
+pub(super) const PARAGRAPH: u16 = 0x4e27;
 
 /// The lexical verb "text" (`hwus`), which closes a record sentence. Distinct
 /// from the text quote header below.

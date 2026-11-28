@@ -35,8 +35,8 @@ use super::glyph_words;
 use super::render::DecodeError;
 use super::volume::{DictionaryVolume, DictionaryVolumeEntry};
 use super::words::{
-    CLAUSE_TAIL, COMITATIVE, DEPENDENT_CLAUSE, DESTINATION, ESSIVE, INSTRUMENTAL, NOMINATIVE,
-    REALIS, SOURCE, TEXT_VERB, WORD_NOUN_CLASS,
+    CLAUSE_TAIL, COMITATIVE, DECLARATIVE, DEPENDENT_CLAUSE, DESTINATION, ESSIVE, INSTRUMENTAL,
+    NOMINATIVE, PARAGRAPH, REALIS, SOURCE, TEXT_VERB, WORD_NOUN_CLASS,
 };
 
 /// The vector grammar word, `ve`.
@@ -106,16 +106,48 @@ fn vector(lanes: &[u16]) -> String {
     out
 }
 
-/// Decode the whole volume as Pyac records, one per line.
+/// Decode the whole volume as Pyac records: the complete source tree.
 ///
 /// **decode**, Pyac key `hkom tyac` (*"convert code into ordinary language"*), in
 /// the glyph form: the code is the volume, the ordinary language is Pyac itself.
+///
+/// The output is a source tree, not a list of records. It opens with the two
+/// profile sentences (the kind marker, then the metadata), declares each entry
+/// before that entry's records, and closes with `prah` — the same structure the
+/// English form writes, so the two are 1:1 translations and this text compiles.
+///
+/// The profile sentences are spelled from the codelets `profile_records_v4`
+/// builds, not re-derived here. That function is the authority for what the
+/// volume stores, and spelling its output is what keeps the text and the bytes
+/// from drifting apart.
 pub fn decode_pyac_source(volume: &DictionaryVolume) -> Result<String, DecodeError> {
     let mut out = String::new();
+    let (marker, metadata) =
+        super::volume_records::profile_records_v4(&volume.metadata, volume.entries.len())
+            .map_err(|_| DecodeError::EmptyKey)?;
+    for sentence in [marker, metadata] {
+        let _ = writeln!(out, "{}", glyph_words::spell_sentence(&sentence));
+    }
     for entry in &volume.entries {
+        write_declaration(&entry.key, &mut out)?;
         write_entry(entry, &mut out)?;
     }
+    out.push_str(&format!("{}\n", spell(PARAGRAPH)));
     Ok(out)
+}
+
+/// One entry's declaration: `wo <key> na hwus ksuh`.
+///
+/// `ksuh` is `declarative_mood_` (0x5217), which the English form writes as
+/// `def`. It is the mood for declaring something, as distinct from `li`
+/// (`realis`), which closes a record that asserts. A declaration produces no
+/// record of its own — the records that follow carry the entry's key in their
+/// own heads — so this is structure the source states and the volume does not
+/// store.
+fn write_declaration(key: &[u16], out: &mut String) -> Result<(), DecodeError> {
+    let head = record_head(key)?;
+    let _ = writeln!(out, "{head} {} {}", spell(TEXT_VERB), spell(DECLARATIVE));
+    Ok(())
 }
 
 fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), DecodeError> {
