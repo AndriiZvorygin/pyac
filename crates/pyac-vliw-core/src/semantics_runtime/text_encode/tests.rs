@@ -87,6 +87,42 @@ mod tests {
         }
     }
 
+    /// **Verbs are optional for copula sentences.** A sentence is a verb then a
+    /// mood, and the verb may be zero words long.
+    ///
+    /// This exists because the parser used to allow that only under `MOOD_RETURN`
+    /// (`hwit`), which made `<key> na <destination> lwoh li` malformed — so an index
+    /// row had to carry a false verb to be legal. `hwit` is not special; it was the
+    /// first mood that needed a verbless sentence.
+    #[test]
+    fn a_copula_sentence_needs_no_verb() {
+        // `syan na li` — a subject, its case, and the mood. Nothing between.
+        let mut codelets = [[0u32; CODELET_WIDTH]; 4];
+        let count = encode_sentence("syan na li", &mut codelets).expect("a copula encodes");
+        let mut words = std::vec::Vec::new();
+        for codelet in &codelets[..count] {
+            words.extend_from_slice(codelet);
+        }
+        let (decoded, _) = crate::decode_sentence(&words, count, 0).expect("decodes");
+        assert_eq!(decoded.mood(), 0x217e, "realis closes it");
+        assert_eq!(decoded.fields().len(), 1, "the subject is the only field");
+        assert_eq!(
+            decoded.verb().1,
+            0,
+            "the verb is zero words long — a copula asserts without a verb"
+        );
+
+        // The same shape under a mood that used to require one.
+        let mut deontic = [[0u32; CODELET_WIDTH]; 4];
+        let count = encode_sentence("syan na tu", &mut deontic).expect("a copula encodes");
+        let mut words = std::vec::Vec::new();
+        for codelet in &deontic[..count] {
+            words.extend_from_slice(codelet);
+        }
+        let (decoded, _) = crate::decode_sentence(&words, count, 0).expect("decodes");
+        assert_eq!(decoded.verb().1, 0, "and under deontic too");
+    }
+
     /// A dependent clause is `la … ko` around a sub-sentence. The marker words are
     /// grammar, not payload, and the clause's own case and mood words still carry
     /// their boundary bits — the decoder skips those boundaries by tracking depth

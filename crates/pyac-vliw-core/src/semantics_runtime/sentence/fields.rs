@@ -73,12 +73,18 @@ impl FieldBuilder {
             token,
             MOOD_DEFINITION | REALIS | DEONTIC | CONDITIONAL | MOOD_RETURN | MOOD_PARAGRAPH
         ) {
+            // **Verbs are optional for copula sentences.** A sentence is a verb then
+            // a mood, and the verb may be zero words long — "this key *is at* this
+            // start" asserts without a verb word. `verb_start`/`verb_length` already
+            // carry that case, so a copula is representable; nothing here needs to
+            // forbid it.
+            //
+            // The guard that used to live here allowed a zero-length verb only under
+            // `MOOD_RETURN`, and required a verb under every other mood. That
+            // contradicted the spec: `hwit` is not special, it was simply the first
+            // mood that needed a verbless sentence.
             let verb_length = offset - self.value_start;
-            if self.mood != 0
-                || (verb_length == 0 && token != MOOD_RETURN)
-                || (verb_length != 0 && token == MOOD_RETURN)
-                || offset + 1 != end
-            {
+            if self.mood != 0 || offset + 1 != end {
                 return ERROR_MALFORMED;
             }
             self.verb_start = self.value_start;
