@@ -38,6 +38,12 @@ pub(super) const COMITATIVE: u16 = 0x490f;
 pub(super) const LOCATIVE: u16 = 0x615f;
 /// Realis mood (`li`).
 pub(super) const REALIS: u16 = 0x217e;
+/// Dependent clause marker (`la`). Opens a subordinate clause. Grammar, not a
+/// case word: it marks that a sub-sentence follows, and the case word after the
+/// clause tail names the clause's role in the outer sentence.
+pub(super) const DEPENDENT_CLAUSE: u16 = 0x257e;
+/// Clause tail (`ko`). Closes the clause a `la` opened.
+pub(super) const CLAUSE_TAIL: u16 = 0x305e;
 
 /// The lexical verb "text" (`hwus`), which closes a record sentence. Distinct
 /// from the text quote header below.

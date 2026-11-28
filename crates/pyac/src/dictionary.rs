@@ -1,5 +1,6 @@
 mod compile;
 mod decode;
+mod glyph_words;
 mod index;
 mod model;
 mod operation;

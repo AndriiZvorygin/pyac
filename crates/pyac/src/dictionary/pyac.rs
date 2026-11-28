@@ -8,10 +8,14 @@
 //! gi <key> na <value> <case> … hwus li
 //! ```
 //!
-//! The record kind is implied by its case sequence, exactly what `decode_entry`
+//! The record sort is implied by its case sequence, exactly what `decode_entry`
 //! matches, so no `"entry"`/`"lexical-form"` tag appears. Text is a
 //! `zi.kyit. <text> .kyit.zi` frame; vectors are `ve <n> <lanes…>`; numbers stay
 //! typed literals. Every value is algorithmic — no lookup table, no ISO-code table.
+//!
+//! A definition body is the one record that is not a value: it is ordinary Pyac
+//! carried as codelets, so it renders as a dependent clause `la … ko` with a case
+//! word naming its role (see `glyph_words`).
 //!
 //! # Keys that spell a grammar word
 //!
@@ -27,11 +31,12 @@
 
 use std::fmt::Write;
 
+use super::glyph_words;
 use super::render::DecodeError;
 use super::volume::{DictionaryVolume, DictionaryVolumeEntry};
 use super::words::{
-    COMITATIVE, DESTINATION, ESSIVE, INSTRUMENTAL, NAME_MARKER, NOMINATIVE, REALIS, SOURCE,
-    TEXT_VERB, WORD_QUOTE,
+    CLAUSE_TAIL, COMITATIVE, DEPENDENT_CLAUSE, DESTINATION, ESSIVE, INSTRUMENTAL, NAME_MARKER,
+    NOMINATIVE, REALIS, SOURCE, TEXT_VERB, WORD_QUOTE,
 };
 
 /// The vector grammar word, `ve`.
@@ -236,6 +241,24 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
                 spell(COMITATIVE)
             );
         }
+    }
+    // A definition body is a dependent clause: `la <body> ko <case>`. `la` opens a
+    // subordinate clause and `ko` closes it; they are grammar markers, not case
+    // words. The body is ordinary Pyac, so it is spelled from its own codelets.
+    //
+    // The case is `so` (source) because the English form carries the body under
+    // `from` (`render.rs` reads `vector("from")`), and the two source forms are
+    // meant to be one-to-one translations. The clause marker keeps this shape
+    // distinct from a `component` record, which is a bare `vector from`.
+    if let Some(definition) = &entry.definition {
+        let _ = writeln!(
+            out,
+            "{head} {} {} {} {} {tail}",
+            spell(DEPENDENT_CLAUSE),
+            glyph_words::spell_sentence(definition),
+            spell(CLAUSE_TAIL),
+            spell(SOURCE)
+        );
     }
     Ok(())
 }
