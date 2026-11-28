@@ -101,8 +101,9 @@ copied.
 | CUDA / PTX | `crates/gpu/cuda-kernel` compiles core for `nvptx64-nvidia-cuda`, then `ptxas` assembles the cubin |
 | SPIR-V | `crates/gpu/shader` compiles core via Rust-GPU, but see below |
 
-Same source, three backends. Parity is therefore structural rather than a
-checked claim: there is no second implementation to drift.
+The CPU and both GPU kernels use the same core, so there is no second semantic
+implementation to drift. The CUDA parity script also compares typed CPU and live
+GPU results for the same encoded pack.
 
 The **CUDA/PTX path is the proven one.** Build and prove it:
 
@@ -110,7 +111,6 @@ The **CUDA/PTX path is the proven one.** Build and prove it:
 bash container/pyac-vliw-runtime/command/build.sh          # 90 s, needs Docker + ptxas
 docker run -d --rm --name pyac-parity-test --network host --runtime nvidia --gpus all \
   -e PYAC_VLIW_RUNTIME_HOST=127.0.0.1 -e PYAC_VLIW_RUNTIME_PORT=18899 \
-  -e PYAC_VLIW_WORKER_PATH=/service/pyac-vliw-gpu-worker \
   liberit/pyac-vliw-runtime:cuda-sm86-<cubin-sha-prefix>
 
 bash container/pyac-vliw-runtime/command/parity.sh
