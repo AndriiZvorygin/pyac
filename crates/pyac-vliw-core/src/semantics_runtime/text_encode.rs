@@ -87,20 +87,20 @@ pub fn encode_sentence_with(
     // digits. A leading terminator is what makes the scan forward-only.
     let mut in_number = false;
     let mut number_digits = 0u32;
-    // Whether `gi` has opened a name. A name's payload words are *values*, not
-    // grammar, even when a payload word is itself a case or mood word: a dictionary
-    // key can be `li` (the realis mood) or `na` (the nominative case), and as a key
-    // it must not close a field. `na` closes the name and is the only word that
-    // ends this state.
-    let mut in_name = false;
+    // Whether `wo` has opened the record head. The head's payload words are
+    // *values*, not grammar, even when one is itself a case or mood word: a key can
+    // be `li` (realis), `na` (the nominative case), or `wo` itself, and as a key it
+    // must not close a field. `na` closes the head and is the only word that ends
+    // this state.
+    let mut in_word = false;
     // Whether the next word begins a value: true at the sentence start and right
-    // after a case word. `gi` opens a name only here — a `gi` inside a lexical word
-    // run is just that word, not a name opener. The boundary words themselves set
-    // this true; every other word clears it.
+    // after a case word. `wo` opens the head only here — a `wo` inside a lexical run
+    // is just that word. The boundary words themselves set this true; every other
+    // word clears it.
     let mut at_value = true;
-    // Set by a `wo` just consumed: the next name word is data, so it must not be read
-    // as the closing `na`, though it keeps its class boundary bit. That is the whole
-    // point of `wo` — `giwona na` is key `na` then the closer, not two closers.
+    // Set when a `wo` quotes the word after it: that word is data, so it must not be
+    // read as the closing `na`. `wo` opening the head sets this too, which is what
+    // makes `wo na na` the key `na` and then the closer.
     let mut quoted_next = false;
 
     while index < letters.len() {
@@ -148,7 +148,7 @@ pub fn encode_sentence_with(
         // head, and anywhere else it is the escape.
         if honuc == WORD_QUOTE && at_value {
             builder.push(honuc, false)?;
-            in_name = true;
+            in_word = true;
             quoted_next = true;
             at_value = false;
             continue;
@@ -159,7 +159,7 @@ pub fn encode_sentence_with(
         // flags that root as data so a key `na` is not taken for the closer. A `wo`
         // used *as a key* is not a directive — inside a name every word is data, so
         // this check must come after the name handling below.
-        if honuc == WORD_QUOTE && !in_name {
+        if honuc == WORD_QUOTE && !in_word {
             let Some((next, after)) = peek_word(letters, index) else {
                 return Err(ParseError::BadGlyph);
             };
@@ -169,44 +169,50 @@ pub fn encode_sentence_with(
             continue;
         }
 
-        // Inside a name (`gi … na`), every word is name payload regardless of its
+        // Inside the record head (`wo … na`), every word is payload regardless of its
         // class or whether it looks like a directive. A key can be `li`, `pu`, `ve`
         // or any other grammar word, and as a key it is data. This must run before
         // the vector and number openers so a `ve` or `pu` *key* is not a directive.
         //
-        // The name ends at the first boundary word, and `take_record_subject` reads
+        // The head ends at the first boundary word, and `take_record_subject` reads
         // exactly that: the first word whose boundary flag is set. The closing `na`
         // is that word, so it alone takes the boundary here; a key word that happens
         // to be a case or mood word stays data.
-        // A `wo` inside a name flags the next word as quoted data and emits nothing —
-        // unless the key *is* `wo`, in which case the renderer writes `wo wo` and the
-        // second is the data word. `quoted_next` already distinguishes that.
-        if in_name && honuc == WORD_QUOTE && !quoted_next {
+        //
+        // The `wo` that opened the head already set `quoted_next`, so the first key
+        // word is data even when it spells `na` — that is why `wo na na` is the key
+        // `na` and then the closer. A `wo` *as* a key is written `wo wo`, and the
+        // second is the data word.
+        if in_word && honuc == WORD_QUOTE && !quoted_next {
             quoted_next = true;
             continue;
         }
 
-        if in_name {
+        if in_word {
             // A key word is *data*: it never carries a boundary, whatever its class.
-            // Only the closing `na` closes the name. `wo` does not change this — it
-            // exists so a key that spells a case word is not mistaken for one, which
-            // the `quoted_next` flag records for the closer check.
+            // Only the closing `na` closes the head. A `wo` here is the escape, which
+            // exists so a key that spells a case word is not mistaken for one; the
+            // `quoted_next` flag records it for the closer check.
             let closes = honuc == NOMINATIVE_WORD && !quoted_next;
             builder.push(honuc, closes)?;
             quoted_next = false;
             if closes {
-                in_name = false;
+                in_word = false;
                 at_value = true;
             }
             continue;
         }
 
-        // `gi` opens a name only at a value position: the sentence start or right
-        // after a case word. Inside a lexical run (`prifgika` contains `gi`) it is
-        // just that word.
+        // `gi` opens a *value's* name only at a value position: after a case word,
+        // where a name value can appear. Inside a lexical run (`prifgika` contains
+        // `gi`) it is just that word.
+        //
+        // A record's head is `wo`, not `gi` — `gi` is the name noun class and a key
+        // is a word, so the two openers are different words for different jobs. Both
+        // use `in_word`, because inside either the payload is data until `na`.
         if honuc == NAME_WORD && at_value {
             builder.push(honuc, false)?;
-            in_name = true;
+            in_word = true;
             at_value = false;
             continue;
         }

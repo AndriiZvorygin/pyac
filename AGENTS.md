@@ -59,8 +59,9 @@ English surface. Those are attributes of an entry, not names for it.
 
 ### 3. The volume is a build artifact
 
-`dictionary/reference.pyac` is 131 MB and reproducible. It is not committed. A
-clean clone regenerates it:
+`dictionary/reference.pyac` is 131 MB and reproducible. It is tracked through git
+LFS rather than as a plain blob, because it is over git's per-file limit and the
+byte-identity gate needs it on a fresh clone. A clean checkout regenerates it:
 
 ```sh
 cargo run --release --bin pyac-dictionary -- compile dictionary/shard dictionary/reference.pyac
@@ -75,6 +76,19 @@ records here (`su name … ob text … be text ya`). Plain `.pya` is reserved fo
 glyph Pyac form, which is the language itself. The splitter emits `.en.pya`; the
 assembler accepts either on read. `docs/pyash-vliw-decode-and-dispatch.md` extends
 the same convention to other languages (`.fr.pya`, `.zh.pya`).
+
+**Both forms are source trees and both compile.** `decode --glyph` writes
+`wo <key> na <value> <case> … hwus li` records with a `wo <key> na hwus ksuh`
+declaration before each entry and the two profile sentences at the top;
+`compile` recognises the form from its first token and reads it back. So there is
+no glyph parser separate from `encode_sentence` — that function is the parser, and
+`source/glyph.rs` only groups its output. Rendering the glyph form, compiling it,
+and rendering again reproduces the volume byte for byte
+(`dictionary_gates::glyph::the_glyph_source_recompiles_to_the_published_volume`).
+
+The glyph source states the entries and nothing derived. It carries no table of
+contents, no index, and no entry count: those are functions of the entries and the
+compiler rebuilds them. Writing them would restate what the source already says.
 
 That command is **byte-identical** to the published volume, and
 `crates/pyac/tests/dictionary_compile.rs` is the gate on it. If it ever stops
