@@ -1,23 +1,24 @@
 //! Spell lowered codelets back into glyph Pyac.
 //!
 //! A definition body is stored as already-lowered codelets (`decode.rs` copies them
-//! verbatim, because they are ordinary Pyash rather than a `gi`-subject record).
-//! The glyph form is the standard source form, so it must be able to write that
-//! body as text again — and text is what `encode_sentence` turns back into the
-//! same codelets.
+//! verbatim, because they are ordinary Pyash rather than a record). The glyph form
+//! is the standard source form, so it must be able to write that body as text
+//! again — and text is what `encode_sentence` turns back into the same codelets.
 //!
-//! # What is not a word
+//! # Why this packs and re-reads
 //!
-//! A codelet's first word is the head bitmap, not payload: bit 0 marks the last
-//! codelet of a sentence and bits 1..15 mark phrase-closing slots. A speller that
-//! walked all sixteen words would emit the bitmap as a word. The payload is words
-//! 1..=15 of an indexed codelet.
+//! Turning codelets into their words is the reader's job, and it is not trivial: a
+//! sentence spills across codelets, word 0 of a completed codelet is a head bitmap
+//! rather than payload, and a text quote over fourteen units continues in codelets
+//! whose every word is payload. Re-deriving that here produced corrupted text once
+//! already — a second implementation of a rule that has one home will drift.
 //!
-//! A text quote longer than fourteen UTF-16 units spills into continuation
-//! codelets whose every word is payload, word 0 included. So the walk tracks when a
-//! raw region is open instead of assuming every codelet is indexed.
+//! So this does not re-derive it. It packs the codelets with `encode_pack` and reads
+//! them back through `read_sentence`, the same path the volume reader uses. What is
+//! added here is spelling only: words to text, never structure to words.
 
 use std::fmt::Write;
+use std::io::Cursor;
 
 use crate::WORDS_PER_CODELET;
 
@@ -30,66 +31,50 @@ const NUMBER_WORD: u16 = 0x327e;
 /// The `zi` frame kind for text.
 const TEXT_KIND: &str = "kyit";
 
-/// The payload words of a codelet run, with raw text regions unspilled.
+/// Spell one sentence's words back to glyph Pyac.
 ///
-/// `encode_message` packs one sentence into codelets whose words 1..=15 are
-/// payload, and spills text longer than fourteen units into codelets whose sixteen
-/// words are all payload. Reading the shape back needs both rules.
-fn payload_words(codelets: &[[u16; WORDS_PER_CODELET]]) -> Vec<u16> {
-    let mut words = Vec::new();
-    let mut raw_remaining = 0usize;
-    for codelet in codelets {
-        if raw_remaining > 0 {
-            let take = raw_remaining.min(WORDS_PER_CODELET);
-            words.extend_from_slice(&codelet[..take]);
-            raw_remaining -= take;
-            continue;
-        }
-        words.extend_from_slice(&codelet[1..]);
-        // A text quote is followed by its unit count; over fourteen units the run
-        // continues in raw codelets whose words are all payload.
-        let mut index = 0usize;
-        while index + 1 < codelet.len() {
-            if codelet[1 + index] == TEXT_QUOTE {
-                let count = codelet.get(2 + index).copied().unwrap_or(0) as usize;
-                if count > 14 {
-                    raw_remaining = count.saturating_sub(WORDS_PER_CODELET - 1);
-                }
-                index += 1 + count.min(WORDS_PER_CODELET - 1);
-                continue;
-            }
-            index += 1;
-        }
-    }
-    words
+/// The whole sentence, verb and mood included: a record's words end with `hwus li`
+/// and the reader's `expect_end` requires exactly that pair. A definition body is
+/// likewise a complete sentence, so the clause it renders into carries its own
+/// verb and mood before `ko`.
+pub(super) fn spell_sentence(codelets: &[[u16; WORDS_PER_CODELET]]) -> String {
+    let words = sentence_words(codelets);
+    spell_words(&words)
 }
 
-/// Spell one sentence's payload back to glyph Pyac.
-///
-/// The caller supplies the surrounding structure: a definition body is bracketed
-/// by `la` and `ko` in the record, so this writes only the body's own words.
-pub(super) fn spell_sentence(codelets: &[[u16; WORDS_PER_CODELET]]) -> String {
-    let words = payload_words(codelets);
+/// The words of one sentence, read through the volume reader's own splitter.
+fn sentence_words(codelets: &[[u16; WORDS_PER_CODELET]]) -> Vec<u16> {
+    let Ok(bytes) = crate::encode_pack(codelets) else {
+        return Vec::new();
+    };
+    let mut cursor = Cursor::new(bytes);
+    let limit = codelets.len() as u32;
+    match super::reader_codec::read_sentence(&mut cursor, 0, limit) {
+        Ok(sentence) => sentence.words,
+        Err(_) => Vec::new(),
+    }
+}
+
+/// Spell a word list, framing typed values and spelling everything else.
+fn spell_words(words: &[u16]) -> String {
     let mut out = String::new();
     let mut index = 0usize;
     while index < words.len() {
         let word = words[index];
-        if word == 0 {
-            index += 1;
-            continue;
-        }
-        if let Some(portion) = value_at(&words, &mut index) {
-            if !out.is_empty() {
-                out.push(' ');
+        let portion = match value_at(words, &mut index) {
+            Some(portion) => portion,
+            None => {
+                index += 1;
+                spell(word)
             }
-            out.push_str(&portion);
+        };
+        if portion.is_empty() {
             continue;
         }
         if !out.is_empty() {
             out.push(' ');
         }
-        out.push_str(&spell(word));
-        index += 1;
+        out.push_str(&portion);
     }
     out
 }

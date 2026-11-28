@@ -43,8 +43,20 @@ fn rendering_as_pyac_and_re_encoding_reproduces_the_published_codelets() {
 
     // Every line belongs to an entry, in order; walk entries and their line counts.
     let mut lines = text.lines();
+    // The source opens with the two profile sentences (kind marker, then metadata).
+    // They are structure the volume stores outside the entries section, so this gate
+    // does not compare them here — `a_definition_body_renders_as_a_clause_and_re_encodes`
+    // and the compile round trip cover the tree as a whole.
+    lines.next().expect("the kind marker");
+    lines.next().expect("the metadata record");
     let (mut checked, mut matched) = (0usize, 0usize);
     for (position, entry) in model.entries.iter().enumerate() {
+        // Each entry is declared before its records: `wo <key> na hwus ksuh`.
+        let declaration = lines.next().expect("an entry declaration");
+        assert!(
+            declaration.ends_with("hwus ksuh"),
+            "an entry declaration must close with the declarative mood: {declaration}"
+        );
         let signatures: usize = entry
             .operation_signatures
             .iter()
@@ -143,7 +155,9 @@ fn a_definition_body_renders_as_a_clause_and_re_encodes() {
     }];
 
     let text = pyac::dictionary::decode_pyac_source(&volume).expect("render pyac");
-    let line = text.lines().next().expect("the definition renders a line");
+    // The source opens with the two profile sentences and the entry declaration, so
+    // the definition's record is the fourth line.
+    let line = text.lines().nth(3).expect("the definition renders a line");
     assert!(
         line.contains(" la ") && line.contains(" ko "),
         "a definition body must render as a dependent clause, got: {line}"
