@@ -122,6 +122,8 @@ pub struct OperationParameter {
 }
 
 /// One output, keyed by noun class only — no case, and not part of the key.
+/// **operation-result**, Pyac key `tlic ksik` (`pyash dict from pyac tlic
+/// ksik`): *"something that results"*.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OperationResult {
     pub noun_class: Vec<u16>,
@@ -130,11 +132,14 @@ pub struct OperationResult {
     pub descriptive_specification: String,
 }
 
+/// **operation-signature**, Pyac key `nyak srim` (`pyash dict from pyac nyak
+/// srim`): *"a distinguishing style"*.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OperationSignature {
     pub verb: Vec<u16>,
     pub mood: Vec<u16>,
     pub arguments: Vec<OperationParameter>,
+    /// The operation results, Pyac key `tlic ksik`.
     pub results: Vec<OperationResult>,
 }
 
