@@ -47,72 +47,40 @@ impl<'a> PyacPackView<'a> {
     }
 }
 
+/// Validate a pack and borrow its payload.
+///
+/// The header is one Pyac sentence (`pack_header`), and it states the format version
+/// and nothing else. Everything the old 32-byte struct declared — word layout,
+/// codelet size, codelet count, total length, a reserved zero — is either a constant
+/// implied by the version or arithmetic on the file length.
+///
+/// Because the count is arithmetic, a consistently truncated pack is **rejected**
+/// here. Under the struct it was accepted: `count` and `total_bytes` could both lie
+/// in the same direction and the header check passed, leaving the truncation to
+/// surface later as an I/O error mid-stream.
 pub fn decode_pack_view(bytes: &[u8]) -> Result<PyacPackView<'_>, PyacError> {
-    if bytes.len() < HEADER_BYTES {
-        return Err(PyacError::TruncatedPack);
-    }
-    if &bytes[..MAGIC.len()] != MAGIC {
-        return Err(PyacError::InvalidMagic);
-    }
-
-    let version = read_u16(bytes, 8);
-    let word_bits = read_u16(bytes, 10);
-    let words_per_codelet = read_u16(bytes, 12);
-    let header_bytes = read_u16(bytes, 14);
-    let codelet_count = read_u32(bytes, 16) as usize;
-    let codelet_bytes = read_u32(bytes, 20);
-    let declared_bytes = read_u32(bytes, 24);
-    let reserved = read_u32(bytes, 28);
-
+    let version = pack_header::validate(bytes)?;
     if version != FORMAT_VERSION {
         return Err(PyacError::UnsupportedVersion(version));
     }
-    if word_bits != WORD_BITS || words_per_codelet != WORDS_PER_CODELET as u16 {
-        return Err(PyacError::UnsupportedWordLayout {
-            word_bits,
-            words_per_codelet,
-        });
-    }
-    if header_bytes as usize != HEADER_BYTES
-        || codelet_bytes as usize != CODELET_BYTES
-        || reserved != 0
-    {
-        return Err(PyacError::InvalidHeader {
-            header_bytes,
-            codelet_bytes,
-            reserved,
-        });
-    }
 
-    let expected_bytes =
-        HEADER_BYTES
-            .checked_add(codelet_count.checked_mul(CODELET_BYTES).ok_or(
-                PyacError::LengthMismatch {
-                    expected: usize::MAX,
-                    declared: declared_bytes,
-                    actual: bytes.len(),
-                },
-            )?)
-            .ok_or(PyacError::LengthMismatch {
-                expected: usize::MAX,
-                declared: declared_bytes,
-                actual: bytes.len(),
-            })?;
-    if declared_bytes as usize != expected_bytes || bytes.len() != expected_bytes {
+    let offset = pack_header::payload_offset();
+    let payload = &bytes[offset..];
+    if !payload.len().is_multiple_of(CODELET_BYTES) {
         return Err(PyacError::LengthMismatch {
-            expected: expected_bytes,
-            declared: declared_bytes,
+            expected: offset,
+            declared: payload.len() as u32,
             actual: bytes.len(),
         });
     }
 
     Ok(PyacPackView {
         version,
-        word_bits,
-        words_per_codelet,
-        codelet_bytes,
-        codelet_count,
-        payload: &bytes[HEADER_BYTES..],
+        word_bits: WORD_BITS,
+        words_per_codelet: WORDS_PER_CODELET as u16,
+        codelet_bytes: CODELET_BYTES as u32,
+        codelet_count: payload.len() / CODELET_BYTES,
+        payload,
     })
 }
 

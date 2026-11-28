@@ -23,9 +23,6 @@
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
-/// The container magic every v4 volume begins with.
-const PACK_MAGIC: &[u8; 8] = b"PYACVLIW";
-
 /// Anything smaller than this is not a volume, whatever it claims.
 ///
 /// The smallest real volume this repository builds is megabytes; anything in the
@@ -34,6 +31,11 @@ const PACK_MAGIC: &[u8; 8] = b"PYACVLIW";
 const MIN_VOLUME_BYTES: u64 = 1024 * 1024;
 
 /// Whether `path` holds an actual volume rather than a pointer or a stray file.
+///
+/// A volume begins with the header sentence `pyac na do hyik mwah hyif hwus li`, so
+/// the check is its first two words: `pyac` (0xE904) and the nominative `na`
+/// (0x24DE). It used to look for the `PYACVLIW` magic, which the sentence replaced
+/// — and a stale check here made every gate skip silently rather than fail.
 fn is_volume(path: &Path) -> bool {
     let Ok(metadata) = std::fs::metadata(path) else {
         return false;
@@ -44,9 +46,13 @@ fn is_volume(path: &Path) -> bool {
     let Ok(mut file) = std::fs::File::open(path) else {
         return false;
     };
-    let mut magic = [0u8; 8];
-    match file.read_exact(&mut magic) {
-        Ok(()) => &magic == PACK_MAGIC,
+    let mut head = [0u8; 4];
+    match file.read_exact(&mut head) {
+        Ok(()) => {
+            let subject = u16::from_le_bytes([head[0], head[1]]);
+            let nominative = u16::from_le_bytes([head[2], head[3]]);
+            subject == 0xe904 && nominative == 0x24de
+        }
         Err(_) => false,
     }
 }

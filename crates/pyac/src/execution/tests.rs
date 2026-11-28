@@ -26,18 +26,27 @@ fn independent_cpu_sections_are_returned_in_completion_order() {
 #[test]
 fn encodes_the_shared_one_plus_one_fixture() {
     let bytes = encode_pack(&[ONE_PLUS]).expect("fixture fits");
-    assert_eq!(&bytes[..8], b"PYACVLIW");
-    assert_eq!(read_u16(&bytes, 8), 1);
-    assert_eq!(read_u16(&bytes, 10), 16);
-    assert_eq!(read_u16(&bytes, 12), 16);
-    assert_eq!(read_u16(&bytes, 14), 32);
-    assert_eq!(read_u32(&bytes, 16), 1);
-    assert_eq!(read_u32(&bytes, 20), 32);
-    assert_eq!(read_u32(&bytes, 24), 64);
-    assert_eq!(read_u32(&bytes, 28), 0);
+
+    // The header is the Pyac sentence `pyac na do hyik mwah hyif hwus li`, and it is
+    // one codelet: `pyac` `na` <number quote> 1 `mwah` `hyif` `hwus` `li`.
+    assert_eq!(read_u16(&bytes, 2), 0xe904, "pyac");
+    assert_eq!(read_u16(&bytes, 4), 0x24de, "na");
+    assert_eq!(read_u16(&bytes, 6), 0x881d, "the number quote header");
+    assert_eq!(
+        read_u16(&bytes, 8),
+        1,
+        "version one, in the quote's payload"
+    );
+    assert_eq!(read_u16(&bytes, 10), 0x490f, "mwah");
+    assert_eq!(read_u16(&bytes, 12), 0xc818, "hyif");
+    assert_eq!(read_u16(&bytes, 14), 0x8a28, "hwus");
+    assert_eq!(read_u16(&bytes, 16), 0x217e, "li");
+
+    // The payload begins at one codelet, so the GPU borrow is unchanged.
     assert_eq!(&bytes[32..34], &[0x49, 0x01]);
     assert_eq!(&bytes[46..48], &[0x64, 0x8a]);
     assert_eq!(&bytes[48..50], &[0x5e, 0x29]);
+    assert_eq!(bytes.len(), 64, "one header codelet and one body codelet");
 }
 
 #[test]
@@ -53,45 +62,40 @@ fn decodes_little_endian_codelets_and_round_trips() {
 fn rejects_invalid_headers_with_stable_codes() {
     let bytes = encode_pack(&[ONE_PLUS]).expect("fixture fits");
 
-    let mut bad_magic = bytes.clone();
-    bad_magic[0] = b'X';
-    assert_eq!(decode_pack(&bad_magic).unwrap_err().code(), "invalid-magic");
+    // The header is a Pyac sentence, so a wrong subject word is a wrong header.
+    let mut bad_subject = bytes.clone();
+    bad_subject[2] ^= 0xff;
+    assert_eq!(
+        decode_pack(&bad_subject).unwrap_err().code(),
+        "invalid-magic"
+    );
 
+    // The version lives in the number quote's payload word, slot 4.
     let mut bad_version = bytes.clone();
     write_u16(&mut bad_version, 8, 2);
     assert_eq!(
         decode_pack(&bad_version).unwrap_err().code(),
         "unsupported-version"
     );
-
-    let mut bad_layout = bytes.clone();
-    write_u16(&mut bad_layout, 10, 8);
-    assert_eq!(
-        decode_pack(&bad_layout).unwrap_err().code(),
-        "unsupported-word-layout"
-    );
-
-    let mut bad_reserved = bytes.clone();
-    write_u32(&mut bad_reserved, 28, 1);
-    assert_eq!(
-        decode_pack(&bad_reserved).unwrap_err().code(),
-        "invalid-header"
-    );
 }
 
 #[test]
-fn rejects_truncation_and_declared_length_mismatch() {
+fn rejects_truncation() {
+    // The header states no count, so truncation is caught by the file length rather
+    // than by a declared number agreeing with itself.
     let bytes = encode_pack(&[ONE_PLUS]).expect("fixture fits");
     assert_eq!(
         decode_pack(&bytes[..31]).unwrap_err().code(),
-        "truncated-pack"
+        "truncated-pack",
+        "a partial header"
     );
 
-    let mut bad_length = bytes.clone();
-    write_u32(&mut bad_length, 24, 32);
+    // A payload that is not a whole number of codelets is a length mismatch.
+    let ragged = &bytes[..bytes.len() - 1];
     assert_eq!(
-        decode_pack(&bad_length).unwrap_err().code(),
-        "truncated-pack"
+        decode_pack(ragged).unwrap_err().code(),
+        "length-mismatch",
+        "a payload cut mid-codelet"
     );
 }
 
