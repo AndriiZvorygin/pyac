@@ -1,7 +1,7 @@
 //! The lwonprom port, pinned against real records from the published volume.
 //!
 //! `encode_sentence` is the ported tablet parser. A record is
-//! `gi <key> na <value> <case> … hwus li`; text values are `zi.kyit. … .kyit.zi`.
+//! `wo <key> na <value> <case> … hwus li`; text values are `zi.kyit. … .kyit.zi`.
 //! The writer marks boundary bits positively in a sentence's final codelet and
 //! negatively in earlier ones (`reader_codec::slot_is_boundary`), so a sentence
 //! longer than one codelet exercises that rule.
