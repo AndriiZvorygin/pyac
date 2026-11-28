@@ -13,7 +13,7 @@ crates/pyac-vliw-core   the ISA
                         codelets, programlet execution, storage sections,
                         literal and vector encoding, the word codec
 crates/pyac             the dictionary and runtime services
-                        volume reader/writer, in-band indexes, source parser,
+                        volume reader/writer, companion indexes, source parser,
                         catalog parser, IWSP evaluator, the pyac-dictionary CLI
 crates/gpu/shader       SPIR-V compute kernel (Rust-GPU); builds, pipeline cache
                         unproven — see "GPU parity" below
@@ -27,7 +27,7 @@ docs/                   the normative specifications this code implements
 External dependencies, by crate:
 
 - `pyac-vliw-core` — `spirv-std` (SPIR-V target only). Nothing else.
-- `pyac` — `serde`, `serde_json`, `unicode-normalization`.
+- `pyac` — `serde`, `serde_json`, `sha2`, `unicode-normalization`.
 - `crates/gpu/worker` — `axum`, `base64`, `bytemuck`, `libloading`, `pollster`,
   `serde`, `serde_json`, `sha2`, `tokio`, `wgpu`.
 
@@ -60,21 +60,21 @@ cargo run --release --bin pyac-dictionary -- decode dictionary/reference.pyac /t
 cargo run --release --bin pyac-dictionary -- compile /tmp/back.en.pya /tmp/back.pyac
 ```
 
-`compile` takes 5.7 s for 64,599 entries. Its output is **byte-identical** to the
-published volume, and `cargo test --test dictionary_compile` is the gate on that.
+`compile` takes about 6.5 s for 64,599 entries. Its volume output is **byte-identical**
+to the published artifact and it writes the derived `.idx.pyac` companion.
+`cargo test --test dictionary_compile` is the byte-identity gate.
 
 `decode` then `compile` is also byte-identical, so the volume is fully reversible
 through its own source. There is no JSON form of the dictionary.
 
 ## The instruction set in one paragraph
 
-A program is a flat stream of 16-word codelets, each 16-bit word. `PYACVLIW` is
-the container magic; the header names the word layout and codelet count; the
-payload is the codelets in order. Sentences are lowered into codelets by a
-producer (the `pyash` repository's JavaScript implementation), and this crate
-executes them: numbers, vectors, conditionals, programlets with routines and
-frames, storage sections, and the index-word dispatch that resolves a verb by its
-case and noun-class signature. Rust is the normative implementation — see
+A program is a flat stream of 16-word codelets, each 16-bit word. Its first
+codelet encodes the header sentence `pyac na do hyik mwah hyif hwus li`; the
+remaining codelets are the payload. This crate executes sentences lowered into
+codelets: numbers, vectors, conditionals, programlets with routines and frames,
+storage sections, and the index-word dispatch that resolves a verb by its case
+and noun-class signature. Rust is the normative implementation — see
 `docs/parity-gate.md`.
 
 ## Relation to `pyash`

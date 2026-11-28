@@ -94,19 +94,13 @@ pub fn header_codelet(version: u16) -> Result<[u16; WORDS_PER_CODELET], PyacErro
     Ok(codelet)
 }
 
-/// Read the version from a header codelet, validating the fixed words.
+/// Read the version from a header codelet, validating its complete canonical form.
 pub fn read_header(codelet: &[u16; WORDS_PER_CODELET]) -> Result<u16, PyacError> {
-    if codelet[1] != HEADER_SUBJECT
-        || codelet[2] != NOMINATIVE
-        || codelet[3] != NUMBER_QUOTE
-        || codelet[5] != COMITATIVE
-        || codelet[6] != VERB_FORWARD
-        || codelet[7] != VERB_TEXT
-        || codelet[8] != REALIS
-    {
-        return Err(PyacError::InvalidMagic);
+    let version = codelet[VERSION_SLOT];
+    if *codelet != header_codelet(version)? {
+        return Err(PyacError::InvalidHeader);
     }
-    Ok(codelet[VERSION_SLOT])
+    Ok(version)
 }
 
 /// Whether `bytes` begin with a header this reader accepts.
@@ -182,6 +176,18 @@ mod tests {
         // different failure and has its own meaning.
         bytes[2] ^= 0xff;
         assert!(validate(&bytes).is_err(), "the subject word must match");
+    }
+
+    #[test]
+    fn header_boundary_bits_and_padding_are_validated() {
+        for slot in [0, 9, 15] {
+            let mut codelet = header_codelet(1).expect("header builds");
+            codelet[slot] ^= 1;
+            assert!(
+                read_header(&codelet).is_err(),
+                "slot {slot} must be canonical"
+            );
+        }
     }
 
     #[test]

@@ -67,7 +67,7 @@ fn rejects_invalid_headers_with_stable_codes() {
     bad_subject[2] ^= 0xff;
     assert_eq!(
         decode_pack(&bad_subject).unwrap_err().code(),
-        "invalid-magic"
+        "invalid-header"
     );
 
     // The version lives in the number quote's payload word, slot 4.

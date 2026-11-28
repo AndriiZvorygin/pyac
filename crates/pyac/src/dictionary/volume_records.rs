@@ -1,7 +1,7 @@
 use super::operation::{ArgumentSlot, OperationSignature};
 use super::volume::{DictionaryMetadata, DictionaryVolumeError};
 use super::wire::{
-    Field, Subject, Value, encode_index_sentence_v4, encode_sentence, encode_text_sentence,
+    Field, Subject, Value, encode_index_sentence_v5, encode_sentence, encode_text_sentence,
 };
 use super::words::{ACCUSATIVE, COMITATIVE, DESTINATION, ESSIVE, INSTRUMENTAL, LOCATIVE, SOURCE};
 use super::{DictionaryEntry, DictionaryVolumeEntry};
@@ -13,6 +13,7 @@ pub(super) const INDEX_SUBJECT: [u16; 2] = [0xa92b, 0x28ea]; // lwat txik.
 pub(super) const PROFILE_VERSION_V2: &str = "pyac-vliw-dictionary/2";
 pub(super) const PROFILE_VERSION_V3: &str = "pyac-vliw-dictionary/3";
 pub(super) const PROFILE_VERSION: &str = "pyac-vliw-dictionary/4";
+pub(super) const PROFILE_VERSION_V5: &str = "pyac-vliw-dictionary/5";
 pub(super) const TOC_ROLES: [&str; 7] = [
     "metadata",
     "canonical-index",
@@ -56,22 +57,9 @@ fn vector_field(case: u16, value: &[u16]) -> Field<'_> {
     }
 }
 
-fn range_words(start: usize, count: usize) -> Result<[u16; 4], DictionaryVolumeError> {
-    let start = u32::try_from(start).map_err(|_| DictionaryVolumeError::TooManyCodelets)?;
-    let count = u32::try_from(count).map_err(|_| DictionaryVolumeError::TooManyCodelets)?;
-    Ok([
-        start as u16,
-        (start >> 16) as u16,
-        count as u16,
-        (count >> 16) as u16,
-    ])
-}
-
-pub(super) fn range_pair(start: usize, count: usize) -> Result<[u16; 4], DictionaryVolumeError> {
-    range_words(start, count)
-}
-
-fn signature_words(signature: &OperationSignature) -> Result<Vec<u16>, DictionaryVolumeError> {
+pub(super) fn signature_words(
+    signature: &OperationSignature,
+) -> Result<Vec<u16>, DictionaryVolumeError> {
     let mut words = Vec::new();
     append_sequence(&mut words, &signature.verb)?;
     append_sequence(&mut words, &signature.mood)?;
@@ -100,7 +88,7 @@ fn append_argument_type(
     append_sequence(output, &key.noun_class)
 }
 
-pub(super) fn profile_records_v4(
+pub(super) fn profile_records_v5(
     metadata: &DictionaryMetadata,
     entry_count: usize,
 ) -> Result<(Vec<[u16; WORDS_PER_CODELET]>, Vec<[u16; WORDS_PER_CODELET]>), DictionaryVolumeError> {
@@ -119,9 +107,9 @@ pub(super) fn profile_records_v4(
             text_field(DESTINATION, &metadata.normalization_policy),
             Field {
                 grammatical_case: INSTRUMENTAL,
-                value: Value::Uint16(TOC_ROLES_V4.len() as u16),
+                value: Value::Uint16(0),
             },
-            text_field(COMITATIVE, PROFILE_VERSION),
+            text_field(COMITATIVE, PROFILE_VERSION_V5),
             Field {
                 grammatical_case: LOCATIVE,
                 value: Value::Uint32(
@@ -132,31 +120,6 @@ pub(super) fn profile_records_v4(
         ],
     )?;
     Ok((marker, metadata_record))
-}
-
-pub(super) fn toc_records_v4(
-    ranges: &[(usize, usize)],
-) -> Result<Vec<[u16; WORDS_PER_CODELET]>, DictionaryVolumeError> {
-    if ranges.len() != TOC_ROLES_V4.len() {
-        return Err(DictionaryVolumeError::InvalidMetadata(
-            "v4 TOC must declare all five fixed sections",
-        ));
-    }
-    let mut output = Vec::new();
-    for (ordinal, (start, count)) in ranges.iter().enumerate() {
-        let words = range_pair(*start, *count)?;
-        output.extend(sentence(
-            CONTENTS_SUBJECT.as_slice(),
-            &[
-                Field {
-                    grammatical_case: ACCUSATIVE,
-                    value: Value::Uint16(ordinal as u16),
-                },
-                vector_field(SOURCE, &words),
-            ],
-        )?);
-    }
-    Ok(output)
 }
 
 pub(super) fn encode_entry_v4(
@@ -284,136 +247,19 @@ pub(super) fn encode_entry_v4(
     })
 }
 
-pub(super) fn index_records_v4(
-    entries: &[DictionaryVolumeEntry],
-    entry_offsets: &[u32],
-) -> Result<Vec<Vec<[u16; WORDS_PER_CODELET]>>, DictionaryVolumeError> {
-    if entries.len() != entry_offsets.len() {
-        return Err(DictionaryVolumeError::InvalidMetadata(
-            "entry offset count does not match entries",
-        ));
-    }
-    let mut canonical = Vec::new();
-    let mut surface_rows = Vec::new();
-    let mut source_rows = Vec::new();
-    let mut operation_rows = Vec::new();
-    for (entry, offset) in entries.iter().zip(entry_offsets.iter().copied()) {
-        canonical.extend(encode_index_sentence_v4(
-            Subject::Name(&entry.key),
-            &[Field {
-                grammatical_case: LOCATIVE,
-                value: Value::Uint32(offset),
-            }],
-        )?);
-        for form in &entry.lexical_forms {
-            surface_rows.push((
-                form.normalized.encode_utf16().collect::<Vec<_>>(),
-                form.language.as_str(),
-                offset,
-            ));
-        }
-        for link in &entry.source_links {
-            source_rows.push((
-                link.identifier.as_str(),
-                link.dataset.as_str(),
-                link.release.as_str(),
-                offset,
-            ));
-        }
-        for signature in &entry.operation_signatures {
-            operation_rows.push((signature_words(signature)?, offset));
-        }
-    }
-    surface_rows.sort_unstable_by(|left, right| {
-        (&left.0, left.1, left.2).cmp(&(&right.0, right.1, right.2))
-    });
-    surface_rows.dedup();
-    source_rows.sort_unstable();
-    source_rows.dedup();
-    operation_rows.sort_unstable();
-    operation_rows.dedup();
-
-    let mut surfaces = Vec::new();
-    let mut cursor = 0;
-    while cursor < surface_rows.len() {
-        let end = surface_rows[cursor..]
-            .iter()
-            .position(|row| row.0 != surface_rows[cursor].0 || row.1 != surface_rows[cursor].1)
-            .map_or(surface_rows.len(), |delta| cursor + delta);
-        let surface = String::from_utf16(&surface_rows[cursor].0)
-            .map_err(|_| DictionaryVolumeError::InvalidEntry("surface is invalid UTF-16"))?;
-        let language = surface_rows[cursor].1;
-        let offsets = surface_rows[cursor..end]
-            .iter()
-            .map(|row| row.2)
-            .collect::<Vec<_>>();
-        surfaces.extend(encode_index_sentence_v4(
-            Subject::Text(&surface),
-            &[text_field(ESSIVE, language), offsets_field(&offsets)],
-        )?);
-        cursor = end;
-    }
-
-    let mut sources = Vec::new();
-    cursor = 0;
-    while cursor < source_rows.len() {
-        let end = source_rows[cursor..]
-            .iter()
-            .position(|row| {
-                row.0 != source_rows[cursor].0
-                    || row.1 != source_rows[cursor].1
-                    || row.2 != source_rows[cursor].2
-            })
-            .map_or(source_rows.len(), |delta| cursor + delta);
-        let identifier = source_rows[cursor].0;
-        let dataset = source_rows[cursor].1;
-        let release = source_rows[cursor].2;
-        let offsets = source_rows[cursor..end]
-            .iter()
-            .map(|row| row.3)
-            .collect::<Vec<_>>();
-        sources.extend(encode_index_sentence_v4(
-            Subject::Text(identifier),
-            &[
-                text_field(ESSIVE, dataset),
-                text_field(SOURCE, release),
-                offsets_field(&offsets),
-            ],
-        )?);
-        cursor = end;
-    }
-
-    let mut operations = Vec::new();
-    cursor = 0;
-    while cursor < operation_rows.len() {
-        let end = operation_rows[cursor..]
-            .iter()
-            .position(|row| row.0 != operation_rows[cursor].0)
-            .map_or(operation_rows.len(), |delta| cursor + delta);
-        let signature = &operation_rows[cursor].0;
-        let offsets = operation_rows[cursor..end]
-            .iter()
-            .map(|row| row.1)
-            .collect::<Vec<_>>();
-        operations.extend(encode_index_sentence_v4(
-            Subject::Uint16Vector(signature),
-            &[offsets_field(&offsets)],
-        )?);
-        cursor = end;
-    }
-    Ok(vec![canonical, surfaces, sources, operations])
-}
-
-fn offsets_field(offsets: &[u32]) -> Field<'_> {
-    if offsets.len() == 1 {
-        Field {
-            grammatical_case: LOCATIVE,
-            value: Value::Uint32(offsets[0]),
-        }
-    } else {
-        Field {
-            grammatical_case: LOCATIVE,
-            value: Value::Uint32Vector(offsets),
-        }
-    }
+pub(super) fn encode_entry_v5(
+    entry: &DictionaryVolumeEntry,
+) -> Result<EncodedEntry, DictionaryVolumeError> {
+    let mut encoded = encode_entry_v4(entry)?;
+    let marker =
+        encode_index_sentence_v5(Subject::Name(&entry.key), &[text_field(ESSIVE, "entry")])?;
+    let marker_count =
+        u32::try_from(marker.len()).map_err(|_| DictionaryVolumeError::TooManyCodelets)?;
+    encoded.codelets.splice(0..0, marker);
+    encoded.entry.codelet_count = encoded
+        .entry
+        .codelet_count
+        .checked_add(marker_count)
+        .ok_or(DictionaryVolumeError::TooManyCodelets)?;
+    Ok(encoded)
 }

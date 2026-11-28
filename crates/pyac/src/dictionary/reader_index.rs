@@ -1,7 +1,6 @@
-//! The in-band index: a key in, the entry offsets that answer it.
+//! Legacy lookup paths: v4's in-band indexes and v2/v3 compatibility scans.
 //!
-//! v4 volumes carry a sorted direct index per lookup kind; v2/v3 volumes have no
-//! such index and are scanned instead. The two paths answer the same question.
+//! V5 lookup rows live in a digest-bound companion and are handled by the reader.
 
 mod legacy;
 mod types;

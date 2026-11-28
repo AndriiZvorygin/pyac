@@ -5,7 +5,7 @@ the searchable catalog and compiled VLIW container built on the sentence-first
 lowering contract in `documentation/specifications/27-pyash-vliw-isa.md`.
 For the wider compiler flow and backend status, see
 [`pyash-vliw-compiler-architecture.md`](pyash-vliw-compiler-architecture.md).
-The proposed in-band dictionary profile is specified in
+The declarative dictionary profile is specified in
 [`pyac-vliw-dictionary.md`](pyac-vliw-dictionary.md).
 
 ## 1. Purpose and boundary
@@ -30,9 +30,10 @@ pack carries exact legacy VLIW words. The catalog is the searchable semantic
 index; the pack is the executable byte projection.
 
 That builder remains an executable-codelet corpus with a searchable `.pya`
-catalog. A dictionary volume is a distinct in-band content profile: its own
-TOC, lookup indexes, lexical records, and semantic definitions are all VLIW
-sentences. It does not change this builder or the frozen v1 pack layout; see
+catalog. A dictionary volume is a distinct declarative content profile with
+lexical records and semantic definitions as VLIW sentences; v5 lookup indexes
+live in a digest-bound companion. It does not change this builder or the v1
+pack layout; see
 [`pyac-vliw-dictionary.md`](pyac-vliw-dictionary.md).
 
 Human-language input enters this boundary through an existing or future
@@ -52,30 +53,17 @@ and `.pyac` pack contracts as canonical Pyash input.
 ## 2. `.pyac` container
 
 The reference container is little-endian and has no timestamps, addresses,
-worker identifiers, or runtime pointers. Its header is 32 bytes:
-
-| offset | width | field |
-| ---: | ---: | --- |
-| 0 | 8 | ASCII magic `PYACVLIW` |
-| 8 | 2 | format version, currently `1` |
-| 10 | 2 | word width, currently `16` |
-| 12 | 2 | words per codelet, currently `16` |
-| 14 | 2 | header width, currently `32` |
-| 16 | 4 | codelet count |
-| 20 | 4 | bytes per codelet, currently `32` |
-| 24 | 4 | complete file width |
-| 28 | 4 | reserved zero field |
-
-Each codelet occupies exactly sixteen unsigned 16-bit words. Codelets follow
-the header in source order. The file width equals the header width plus
-`count * 32`; trailing bytes are invalid. A reader rejects an unknown magic,
-version, word layout, reserved field, truncation, or extra data.
+worker identifiers, or runtime pointers. Its 32-byte header is one codelet that
+encodes the sentence `pyac na do hyik mwah hyif hwus li`. The sentence names the
+language and format version. Word width and words per codelet are fixed by the
+format; the codelet count is derived from file length. Each codelet occupies
+exactly sixteen unsigned 16-bit words, and trailing partial codelets are invalid.
 
 This v1 layout remains a flat codelet stream with no contents directory or
-symbol table. Its reserved header field remains zero. The inline immutable
-storage profile uses ordinary Pyash descriptor sentences followed immediately
-by opaque payload codelets in the same stream; it does not introduce a second
-header or sidecar. The header codelet count includes those payload codelets.
+symbol table. The inline immutable storage profile uses ordinary Pyash descriptor
+sentences followed immediately by opaque payload codelets in the same stream; it
+does not introduce a second header or sidecar. The derived codelet count includes
+those payload codelets.
 Executable sentences precede storage descriptors, and consumers must recognize
 the full section signature and skip the declared payload extent rather than
 interpreting payload words as instructions. The current syntax, exact length
@@ -84,7 +72,8 @@ encoding, validation, and runtime support boundary are normative in
 
 The hosted programlet interpreter also allocates narrow invocation-local
 numeric slots at execution time; that separate runtime behavior does not alter
-the v1 header. Do not reinterpret its reserved field.
+the v1 header. A format revision that changes the header sentence must preserve
+the one-codelet header and the fixed payload offset.
 
 Independent named program sections use `myocpfun` boundary sentences encoded
 as ordinary codelets in this stream; they do not alter the v1 container. Their

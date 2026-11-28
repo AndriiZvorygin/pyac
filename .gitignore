@@ -8,3 +8,7 @@ Cargo.lock.bak
 # dictionary/shard/. The compiled volume is tracked on LFS (see .gitattributes),
 # not ignored, so the byte-identity gate runs on a fresh clone.
 dictionary/reference.en.pya
+# The companion is a digest-bound projection of reference.pyac and rebuilds on
+# the first path-based lookup; the authored shards and published volume are the
+# source and reproducible artifact.
+dictionary/reference.idx.pyac

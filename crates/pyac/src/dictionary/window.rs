@@ -6,7 +6,7 @@
 //!
 //! `BufReader` does not fix it. A seek discards its buffer, so every codelet
 //! re-reads from the kernel, which measured *slower* than unbuffered. Holding the
-//! whole 131 MB in memory does fix it, but streaming should not need the file.
+//! whole volume in memory does fix it, but streaming should not need the file.
 //!
 //! The moves are almost entirely forward and sequential — a sentence is walked
 //! codelet by codelet — so a window only has to survive a seek that lands inside

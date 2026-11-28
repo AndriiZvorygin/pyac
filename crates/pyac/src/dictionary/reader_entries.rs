@@ -1,8 +1,10 @@
 //! Entry reads, index lookups, and the legacy (v2/v3) index paths.
 
 use super::reader::{DictionaryFileReader, DictionaryReadError};
-use super::reader_codec::{RecordSubject, read_sentence, read_sentence_v4, take_record_subject};
-use super::words::{COMITATIVE, DESTINATION, ESSIVE, INSTRUMENTAL, SOURCE};
+use super::reader_codec::{
+    RecordSubject, read_sentence, read_sentence_v4, take_record_subject, take_text,
+};
+use super::words::{COMITATIVE, DESTINATION, ESSIVE, INSTRUMENTAL, REALIS, SOURCE, TEXT_QUOTE};
 
 use crate::WORDS_PER_CODELET;
 use std::io::{Read, Seek};
@@ -14,6 +16,16 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     /// actually readable; `entry_count` alone cannot tell a corrupt record from
     /// a missing one.
     pub fn canonical_keys(&mut self) -> Result<Vec<Vec<u16>>, DictionaryReadError> {
+        if self.version_five {
+            if let Some(index) = &self.sidecar_index {
+                return Ok(index.canonical_keys());
+            }
+            return Ok(self
+                .scan_v5_entry_starts()?
+                .into_iter()
+                .map(|row| row.0)
+                .collect());
+        }
         let section = self.section("canonical-index")?;
         let mut keys = Vec::new();
         let mut ordinal = section.codelet_start;
@@ -40,6 +52,12 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     pub fn canonical_keys_with_offsets(
         &mut self,
     ) -> Result<Vec<(Vec<u16>, u32)>, DictionaryReadError> {
+        if self.version_five {
+            if let Some(index) = &self.sidecar_index {
+                return Ok(index.canonical_rows());
+            }
+            return self.scan_v5_entry_starts();
+        }
         let section = self.section("canonical-index")?;
         let entries = self.section("entries")?;
         let entries_end = entries.codelet_start + entries.codelet_count;
@@ -62,6 +80,57 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             ordinal = ordinal
                 .checked_add(sentence.consumed)
                 .ok_or(DictionaryReadError::InvalidRecord("index ordinal overflow"))?;
+        }
+        Ok(rows)
+    }
+
+    pub(super) fn next_entry_start_after(
+        &mut self,
+        wanted: u32,
+    ) -> Result<Option<u32>, DictionaryReadError> {
+        if let Some(index) = &self.sidecar_index {
+            return Ok(index
+                .canonical
+                .iter()
+                .find(|row| row.1 > wanted)
+                .map(|row| row.1));
+        }
+        Ok(self
+            .scan_v5_entry_starts()?
+            .into_iter()
+            .map(|row| row.1)
+            .find(|offset| *offset > wanted))
+    }
+
+    fn scan_v5_entry_starts(&mut self) -> Result<Vec<(Vec<u16>, u32)>, DictionaryReadError> {
+        let entries = self.section("entries")?;
+        let end = entries.codelet_start + entries.codelet_count;
+        let mut ordinal = entries.codelet_start;
+        let mut rows = Vec::with_capacity(self.entry_count);
+        while ordinal < end {
+            let sentence = read_sentence(&mut self.source, ordinal, end)?;
+            if let Some(key) = entry_marker_key(&sentence)? {
+                if rows.last().is_some_and(|(previous, previous_offset)| {
+                    previous >= &key || *previous_offset >= ordinal
+                }) {
+                    return Err(DictionaryReadError::InvalidRecord(
+                        "v5 entry markers are not strictly sorted",
+                    ));
+                }
+                rows.push((key, ordinal));
+            }
+            ordinal = ordinal
+                .checked_add(sentence.consumed)
+                .ok_or(DictionaryReadError::InvalidRecord("entry ordinal overflow"))?;
+        }
+        if rows.len() != self.entry_count
+            || rows
+                .first()
+                .is_none_or(|row| row.1 != entries.codelet_start)
+        {
+            return Err(DictionaryReadError::InvalidRecord(
+                "v5 entry markers do not match profile metadata",
+            ));
         }
         Ok(rows)
     }
@@ -164,4 +233,27 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         }
         Ok(forms)
     }
+}
+
+fn entry_marker_key(
+    sentence: &super::reader_codec::Sentence,
+) -> Result<Option<Vec<u16>>, DictionaryReadError> {
+    let mut cursor = 0;
+    let Ok(RecordSubject::Name(key)) = take_record_subject(sentence, &mut cursor) else {
+        return Ok(None);
+    };
+    if sentence.words.get(cursor) != Some(&TEXT_QUOTE) {
+        return Ok(None);
+    }
+    let Ok(label) = take_text(&sentence.words, &mut cursor) else {
+        return Ok(None);
+    };
+    if label != "entry"
+        || sentence.words.get(cursor) != Some(&ESSIVE)
+        || sentence.words.get(cursor + 1) != Some(&REALIS)
+        || cursor + 2 != sentence.words.len()
+    {
+        return Ok(None);
+    }
+    Ok(Some(key))
 }

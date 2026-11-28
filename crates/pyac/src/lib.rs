@@ -37,7 +37,6 @@ pub use semantic::{
 
 use std::fmt::{Display, Formatter};
 
-pub const MAGIC: &[u8; 8] = b"PYACVLIW";
 pub const FORMAT_VERSION: u16 = 1;
 pub const WORD_BITS: u16 = 16;
 pub const WORDS_PER_CODELET: usize = 16;
@@ -58,16 +57,11 @@ pub struct PyacPack {
 pub enum PyacError {
     TooManyCodelets,
     TruncatedPack,
-    InvalidMagic,
+    InvalidHeader,
     UnsupportedVersion(u16),
     UnsupportedWordLayout {
         word_bits: u16,
         words_per_codelet: u16,
-    },
-    InvalidHeader {
-        header_bytes: u16,
-        codelet_bytes: u32,
-        reserved: u32,
     },
     LengthMismatch {
         expected: usize,
@@ -188,10 +182,9 @@ impl PyacError {
         match self {
             Self::TooManyCodelets => "too-many-codelets",
             Self::TruncatedPack => "truncated-pack",
-            Self::InvalidMagic => "invalid-magic",
+            Self::InvalidHeader => "invalid-header",
             Self::UnsupportedVersion(_) => "unsupported-version",
             Self::UnsupportedWordLayout { .. } => "unsupported-word-layout",
-            Self::InvalidHeader { .. } => "invalid-header",
             // A length that is not a whole number of codelets is its own failure, not
             // a truncation: the file may be the wrong size for any reason. Both used
             // to report `truncated-pack`, which hid which one happened.
@@ -209,7 +202,7 @@ impl Display for PyacError {
             Self::TruncatedPack => {
                 formatter.write_str("PyAC pack is shorter than its declared header")
             }
-            Self::InvalidMagic => formatter.write_str("PyAC pack has an invalid magic value"),
+            Self::InvalidHeader => formatter.write_str("PyAC header sentence is not canonical"),
             Self::UnsupportedVersion(version) => {
                 write!(formatter, "PyAC pack version {version} is unsupported")
             }
@@ -219,14 +212,6 @@ impl Display for PyacError {
             } => write!(
                 formatter,
                 "PyAC word layout is unsupported: {word_bits} bits, {words_per_codelet} words"
-            ),
-            Self::InvalidHeader {
-                header_bytes,
-                codelet_bytes,
-                reserved,
-            } => write!(
-                formatter,
-                "PyAC header is invalid: {header_bytes} header bytes, {codelet_bytes} codelet bytes, reserved {reserved}"
             ),
             Self::LengthMismatch {
                 expected,

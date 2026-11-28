@@ -174,7 +174,9 @@ pub(crate) fn expect_word(
     Ok(())
 }
 pub(crate) fn expect_end(words: &[u16], cursor: &mut usize) -> Result<(), DictionaryReadError> {
-    expect_word(words, cursor, TEXT_VERB)?;
+    if words.get(*cursor) == Some(&TEXT_VERB) {
+        *cursor += 1;
+    }
     expect_word(words, cursor, REALIS)?;
     if *cursor != words.len() {
         return Err(DictionaryReadError::InvalidRecord(

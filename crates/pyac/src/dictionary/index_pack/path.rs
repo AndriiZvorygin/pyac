@@ -1,0 +1,103 @@
+use std::fs::{self, File};
+use std::io::{Cursor, Write};
+use std::path::{Path, PathBuf};
+
+use sha2::{Digest, Sha256};
+
+use super::super::decode::read_volume_with_offsets;
+use super::super::reader::{DictionaryFileReader, DictionaryReadError};
+use super::super::volume_records::PROFILE_VERSION_V5;
+use super::{SidecarIndex, decode_index_pack, encode_index_pack};
+
+pub fn load_or_rebuild<R: std::io::Read + std::io::Seek>(
+    volume_path: &Path,
+    volume_bytes: &[u8],
+    reader: &mut DictionaryFileReader<R>,
+) -> Result<SidecarIndex, DictionaryReadError> {
+    let path = sidecar_path(volume_path);
+    let digest = digest(volume_bytes);
+    if let Ok(bytes) = fs::read(&path)
+        && let Ok(index) = decode_index_pack(&bytes)
+        && index.digest == digest
+        && valid_for(&index, reader)
+    {
+        return Ok(index);
+    }
+
+    if reader.profile_version() != PROFILE_VERSION_V5 {
+        return Err(DictionaryReadError::InvalidRecord(
+            "sidecar indexes require a v5 volume",
+        ));
+    }
+    let (volume, rows) = read_volume_with_offsets(Cursor::new(volume_bytes))?;
+    let entries = volume.entries;
+    let offsets = rows.into_iter().map(|row| row.1).collect::<Vec<_>>();
+    let encoded = encode_index_pack(volume_bytes, &entries, &offsets)?;
+    write_atomic(&path, &encoded)?;
+    let rebuilt = decode_index_pack(&encoded)?;
+    if !valid_for(&rebuilt, reader) {
+        return Err(DictionaryReadError::InvalidRecord(
+            "rebuilt sidecar does not match the volume layout",
+        ));
+    }
+    Ok(rebuilt)
+}
+
+fn valid_for<R: std::io::Read + std::io::Seek>(
+    index: &SidecarIndex,
+    reader: &DictionaryFileReader<R>,
+) -> bool {
+    let Ok(entries) = reader.section_range("entries") else {
+        return false;
+    };
+    if index.canonical.len() != reader.entry_count()
+        || index
+            .canonical
+            .first()
+            .is_none_or(|row| row.1 != entries.start)
+        || index
+            .canonical
+            .last()
+            .is_none_or(|row| row.1 >= entries.end)
+        || index
+            .canonical
+            .iter()
+            .any(|row| row.1 < entries.start || row.1 >= entries.end)
+    {
+        return false;
+    }
+    index
+        .surfaces
+        .iter()
+        .flat_map(|row| &row.keys)
+        .chain(index.sources.iter().flat_map(|row| &row.keys))
+        .chain(index.operations.iter().flat_map(|row| &row.keys))
+        .all(|key| {
+            index
+                .canonical
+                .binary_search_by(|row| row.0.cmp(key))
+                .is_ok()
+        })
+}
+
+pub fn sidecar_path(volume_path: &Path) -> PathBuf {
+    volume_path.with_extension("idx.pyac")
+}
+
+fn digest(bytes: &[u8]) -> String {
+    Sha256::digest(bytes)
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect()
+}
+
+fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), DictionaryReadError> {
+    let mut temporary = path.as_os_str().to_os_string();
+    temporary.push(format!(".{}.tmp", std::process::id()));
+    let temporary = PathBuf::from(temporary);
+    let mut file = File::create(&temporary)?;
+    file.write_all(bytes)?;
+    file.sync_all()?;
+    fs::rename(&temporary, path)?;
+    Ok(())
+}

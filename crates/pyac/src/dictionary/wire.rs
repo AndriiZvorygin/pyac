@@ -131,6 +131,7 @@ pub fn encode_sentence(
     encode_sentence_with_quote_layout(subject, fields, false)
 }
 
+#[cfg(test)]
 pub(super) fn encode_index_sentence_v4(
     subject: Subject<'_>,
     fields: &[Field<'_>],
@@ -138,10 +139,27 @@ pub(super) fn encode_index_sentence_v4(
     encode_sentence_with_quote_layout(subject, fields, true)
 }
 
+/// Encode an index or entry-boundary sentence using the compact v5 copula form.
+pub(super) fn encode_index_sentence_v5(
+    subject: Subject<'_>,
+    fields: &[Field<'_>],
+) -> Result<Vec<[u16; WORDS_PER_CODELET]>, DictionaryWireError> {
+    encode_sentence_with_layout(subject, fields, true, false)
+}
+
 fn encode_sentence_with_quote_layout(
     subject: Subject<'_>,
     fields: &[Field<'_>],
     indexed_raw_quotes: bool,
+) -> Result<Vec<[u16; WORDS_PER_CODELET]>, DictionaryWireError> {
+    encode_sentence_with_layout(subject, fields, indexed_raw_quotes, true)
+}
+
+fn encode_sentence_with_layout(
+    subject: Subject<'_>,
+    fields: &[Field<'_>],
+    indexed_raw_quotes: bool,
+    include_text_verb: bool,
 ) -> Result<Vec<[u16; WORDS_PER_CODELET]>, DictionaryWireError> {
     let mut words = Vec::new();
     let mut boundaries = Vec::new();
@@ -186,7 +204,10 @@ fn encode_sentence_with_quote_layout(
         words.push(field.grammatical_case);
         boundaries.push(words.len());
     }
-    words.extend([TEXT_VERB, REALIS]);
+    if include_text_verb {
+        words.push(TEXT_VERB);
+    }
+    words.push(REALIS);
     boundaries.push(words.len());
     pack_words(&words, &boundaries, &raw, indexed_raw_quotes)
 }
@@ -362,6 +383,25 @@ mod tests {
         assert!(sentence.len() > 2);
         assert_eq!(sentence[1][0], 0);
         assert_eq!(sentence[1][1], b'L' as u16);
+    }
+
+    #[test]
+    fn v5_index_sentence_uses_the_copula_without_a_text_verb() {
+        let sentence = encode_index_sentence_v5(
+            Subject::Text("immune"),
+            &[Field {
+                grammatical_case: LOCATIVE,
+                value: Value::Uint32(123),
+            }],
+        )
+        .expect("encode copula index row");
+        let bytes = crate::encode_pack(&sentence).expect("pack index row");
+        let mut source = std::io::Cursor::new(bytes);
+        let parsed =
+            super::super::reader_codec::read_sentence_v4(&mut source, 0, sentence.len() as u32)
+                .expect("read index row");
+        assert_eq!(parsed.words.last(), Some(&REALIS));
+        assert!(!parsed.words.contains(&TEXT_VERB));
     }
 
     #[test]

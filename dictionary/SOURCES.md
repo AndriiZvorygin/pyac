@@ -71,5 +71,6 @@ cargo run --release --bin pyac-dictionary -- \
   compile dictionary/shard dictionary/reference.pyac
 ```
 
-Byte-identical to the published volume. `cargo test --test dictionary_compile`
-is the gate on that claim.
+The command writes `reference.pyac` and its digest-bound derived companion,
+`reference.idx.pyac`. The volume is byte-identical to the published artifact;
+`cargo test --test dictionary_compile` is the gate on that claim.
