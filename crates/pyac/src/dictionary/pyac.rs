@@ -19,12 +19,10 @@
 //!
 //! # Keys that spell a grammar word
 //!
-//! Inside the head every word is data up to the closing `na`, so a key can spell
-//! `gi`, `li`, `ka` or any other grammar word without help: only the closing `na`
-//! takes a boundary there. Two keys are the exceptions, because the head grammar
-//! reads them: `na` is the closer itself, and `wo` is the word quote. Those two are
-//! escaped with the quote — key `na` is `wo wo na na` and key `wo` is
-//! `wo wo wo na`. See `record_head`.
+//! `wo` quotes what follows — the next grammar word, or the next run of roots — so
+//! a key that spells `na`, `wo`, `gi` or `li` needs no further escaping. Key `na` is
+//! `wo na na` (`wo` opens and quotes, the second `na` closes) and key `wo` is
+//! `wo wo na`. See `record_head`.
 //!
 //! # Gate
 //!
@@ -60,23 +58,13 @@ fn spell(word: u16) -> String {
 /// that native speakers can identify"*. An entry's key is a word, so the head is
 /// the word noun class `wo` (`word_`), not `gi` (`name_`).
 ///
-/// # The two keys that must be escaped
+/// `wo` quotes what follows — the next grammar word, or the next run of roots — so
+/// the key needs no further escaping. A key spelling `na` is `wo na na`: `wo` opens
+/// the head and quotes the `na`, the second `na` closes it. A key spelling `wo` is
+/// `wo wo na`, for the same reason: the second `wo` is the quoted key.
 ///
-/// Inside the head every word is data up to the closing `na`, with two exceptions,
-/// because the grammar reads them there:
-///
-/// - **`na`** *is* the closer, so a key spelling `na` cannot be told from it.
-/// - **`wo`** is the word quote, and inside the head it always escapes the word
-///   after it. A key spelling `wo` would vanish into a quote.
-///
-/// The quote disambiguates both, and it emits no word of its own. So key `wo` is
-/// written `wo wo wo na` (head, quote, word `wo`, closer) and key `na` is
-/// `wo wo na na` (head, quote, word `na`, closer). Both encode to three payload
-/// words — head, key, closer — with the boundary on the last.
-///
-/// Every other grammar word (`gi`, `li`, `ka`, …) is data inside the head by
-/// construction, so it needs no escape: only the closing `na` takes a boundary
-/// there, and only `wo` is read as grammar.
+/// That is the whole rule. Any other spelling here would put two unquoted `na` in
+/// one sentence, which is malformed.
 fn record_head(key: &[u16]) -> Result<String, DecodeError> {
     if key.is_empty() {
         return Err(DecodeError::EmptyKey);
@@ -88,10 +76,6 @@ fn record_head(key: &[u16]) -> Result<String, DecodeError> {
             return Err(DecodeError::UnspellableKey { hnuc: *word });
         }
         out.push(' ');
-        if *word == NOMINATIVE || *word == WORD_NOUN_CLASS {
-            out.push_str(&spell(WORD_NOUN_CLASS));
-            out.push(' ');
-        }
         out.push_str(&spell(*word));
     }
     out.push(' ');
