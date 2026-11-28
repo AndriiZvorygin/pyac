@@ -20,13 +20,11 @@ use std::io::{Read, Seek};
 
 use super::operation::{ArgumentSlot, OperationParameter, OperationResult, OperationSignature};
 use super::reader::DictionaryFileReader;
-use super::reader_codec::{
-    Sentence, expect_end, take_record_subject, take_text, take_uint32, take_vector,
-};
+use super::reader_codec::{Sentence, take_record_subject, take_text, take_uint32, take_vector};
 use super::volume::{
     DictionaryMetadata, DictionaryVolume, DictionaryVolumeEntry, DictionaryVolumeError,
 };
-use super::words::{COMITATIVE, DESTINATION, ESSIVE, INSTRUMENTAL, SOURCE};
+use super::words::{COMITATIVE, DESTINATION, ESSIVE, INSTRUMENTAL, MOODS, SOURCE};
 use crate::WORDS_PER_CODELET;
 
 /// Read every entry of a v4 volume into the editable model.
@@ -278,22 +276,39 @@ pub(super) fn is_record_sentence(sentence: &Sentence) -> bool {
 /// Read every `value, case` pair in a sentence, after the subject.
 ///
 /// The layout the encoder writes is: subject, `na`, then a value followed by the
-/// case word that names it, repeated, then the verb `hwus` and the mood `li`.
-/// The trailing verb and mood are not fields, so stop before them.
+/// case word that names it, repeated, then the verb and the mood. The verb and
+/// mood are not fields.
+///
+/// # The verb is a span, not the word `hwus`
+///
+/// A record's verb may be several words — `hyif hwus` is "is front matter" — and it
+/// may be zero words, which is a copula. So the field list ends at the **last case
+/// boundary**, and everything after it up to the mood is the verb, whatever it
+/// spells. Stopping at `TEXT_VERB` was wrong twice over: it assumed every verb is
+/// `hwus`, and a record whose verb *ended* in `hwus` made it parse `hyif` as a
+/// field value.
+///
+/// The boundary bitmap already states where fields end, so this reads it rather
+/// than guessing from the words.
 pub(super) fn read_fields(sentence: &Sentence) -> Result<Vec<Field>, DictionaryVolumeError> {
     let words = &sentence.words;
     let mut cursor = 0;
     take_record_subject(sentence, &mut cursor).map_err(|error| fail(error.to_string()))?;
-    // `take_record_subject` already consumes the subject's closing `na`.
+    // The subject's closing `na` is the last boundary before the fields begin.
+    //
+    // The fields end at the last boundary that is not the final mood. Everything
+    // between that and the mood is the verb, and may be empty.
+    let field_end = sentence
+        .boundaries
+        .iter()
+        .enumerate()
+        .rev()
+        .skip(1) // the final boundary is the mood
+        .find(|(_, boundary)| **boundary)
+        .map(|(index, _)| index + 1)
+        .unwrap_or(cursor);
     let mut fields = Vec::new();
-    loop {
-        let Some(next) = words.get(cursor).copied() else {
-            return Err(fail("record has no closing verb".to_owned()));
-        };
-        // The closing pair is the text verb then the realis mood.
-        if next == super::words::TEXT_VERB {
-            break;
-        }
+    while cursor < field_end {
         let value = read_value(words, &mut cursor)?;
         let case = *words
             .get(cursor)
@@ -305,12 +320,28 @@ pub(super) fn read_fields(sentence: &Sentence) -> Result<Vec<Field>, DictionaryV
             Value::Uint32(number) => Field::Uint32(case, number),
         });
     }
-    // `expect_end` already consumes the closing verb (`hwus`) and mood (`li`),
-    // then requires the cursor to be at the end. Consuming them here first was
-    // the bug: it read past both and then reported "end of sentence".
-    expect_end(words, &mut cursor)
-        .map_err(|error| fail(format!("{error}; record was {words:04x?}")))?;
+    // Everything from here to the mood is the verb; it is not a field and the
+    // caller does not need its words, only that the record ends in a mood.
+    expect_mood_end(words).map_err(|error| fail(format!("{error}; record was {words:04x?}")))?;
     Ok(fields)
+}
+
+/// Whether `word` closes a sentence.
+///
+/// `hwus` is **not** here: it is the text verb, and a record's verb may be any word
+/// or none.
+fn is_mood(word: u16) -> bool {
+    MOODS.contains(&word)
+}
+
+/// Require the sentence to end in a mood.
+fn expect_mood_end(words: &[u16]) -> Result<(), DictionaryVolumeError> {
+    match words.last() {
+        Some(&last) if is_mood(last) => Ok(()),
+        _ => Err(DictionaryVolumeError::InvalidEntry(
+            "record does not end in a mood",
+        )),
+    }
 }
 
 enum Value {

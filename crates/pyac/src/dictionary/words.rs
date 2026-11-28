@@ -40,6 +40,22 @@ pub(super) const COMITATIVE: u16 = 0x490f;
 pub(super) const LOCATIVE: u16 = 0x615f;
 /// Realis mood (`li`).
 pub(super) const REALIS: u16 = 0x217e;
+/// Deontic mood (`tu`).
+pub(super) const DEONTIC: u16 = 0x295e;
+/// Conditional mood.
+pub(super) const CONDITIONAL: u16 = 0x29be;
+/// Return mood (`hwit`).
+pub(super) const MOOD_RETURN: u16 = 0xa828;
+/// The moods that close a sentence. `hwus` is not one of them: it is the text verb,
+/// and a record's verb may be any word or none.
+pub(super) const MOODS: [u16; 6] = [
+    REALIS,
+    DEONTIC,
+    CONDITIONAL,
+    0x5217, // declarative, ksuh / def
+    MOOD_RETURN,
+    0x4e27, // paragraph, prah
+];
 /// Dependent clause marker (`la`). Opens a subordinate clause. Grammar, not a
 /// case word: it marks that a sub-sentence follows, and the case word after the
 /// clause tail names the clause's role in the outer sentence.
