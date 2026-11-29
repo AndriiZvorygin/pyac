@@ -18,9 +18,11 @@
 //! typed literal, and they are kept separate at the bottom so nobody reads them
 //! as words to look up.
 
-/// The word noun class (`wo`). A dictionary entry's key is a **word**, so the
-/// record head is this class, not `name_` (`gi`, 0x225E). The name noun class is
-/// still what a *value's* name is, and the encoder keeps it for that.
+/// The word noun class (`wo`) labels the canonical **word form**, Pyac key
+/// `tlat hfam` (Open English WordNet 2025 `n:06301417-n`). Its spelling acts as
+/// the entry's **identifier**, Pyac key `hdif tyec` (`n:07285306-n`). The record
+/// head therefore uses this class, not `name_` (`gi`, 0x225E), which names a
+/// value.
 pub(super) const WORD_NOUN_CLASS: u16 = 0x30be;
 /// Nominative case (`na`).
 pub(super) const NOMINATIVE: u16 = 0x24de;

@@ -18,7 +18,7 @@ mod query;
 mod source;
 
 fn usage() -> &'static str {
-    "usage:\n  pyac-dictionary compile <source.pya|parts-directory> <volume.pyac>  # source in, volume out.\n  pyac-dictionary apportion <volume.pyac> <directory>  # volume out to glyph source files.\n  pyac-dictionary examine <volume.pyac>\n  pyac-dictionary surface <volume.pyac> <language> <surface>\n  pyac-dictionary surface-entries <volume.pyac> <language> <surface>\n  pyac-dictionary source <volume.pyac> <dataset> <release> <identifier>\n  pyac-dictionary source-entries <volume.pyac> <dataset> <release> <identifier>\n  pyac-dictionary key <volume.pyac> <hnuc[,hnuc...]>\n  pyac-dictionary entry <volume.pyac> <hnuc[,hnuc...]>\n  pyac-dictionary decode <volume.pyac> [out.pya] [--glyph]  # the inverse of compile: the volume as source text.\n  pyac-dictionary verify <volume.pyac>  # every canonical key must read back.\n  pyac-dictionary export <volume.pyac>  # every key with its English forms.\n  pyac-dictionary parity-probe  # run the shared CPU 1 + 1 CUDA fixture.\n  pyac-dictionary criterion <volume.pyac> <iterations> surface <language> <surface>"
+    "usage:\n  pyac-dictionary compile <source.pya|parts-directory> <volume.pyac>  # source in, volume out.\n  pyac-dictionary apportion <volume.pyac> <directory>  # volume out to glyph source files.\n  pyac-dictionary examine <volume.pyac>\n  pyac-dictionary surface <volume.pyac> <language> <surface>\n  pyac-dictionary surface-entries <volume.pyac> <language> <surface>\n  pyac-dictionary source <volume.pyac> <dataset> <release> <identifier>\n  pyac-dictionary source-entries <volume.pyac> <dataset> <release> <identifier>\n  pyac-dictionary relation <volume.pyac> <dataset> <release> <identifier> <relation>\n  pyac-dictionary definition-search <volume.pyac> <language> <query>\n  pyac-dictionary key <volume.pyac> <hnuc[,hnuc...]>\n  pyac-dictionary entry <volume.pyac> <hnuc[,hnuc...]>\n  pyac-dictionary decode <volume.pyac> [out.pya] [--glyph]  # the inverse of compile: the volume as source text.\n  pyac-dictionary verify <volume.pyac>  # every canonical key must read back.\n  pyac-dictionary export <volume.pyac>  # every key with its English forms.\n  pyac-dictionary parity-probe  # run the shared CPU 1 + 1 CUDA fixture.\n  pyac-dictionary criterion <volume.pyac> <iterations> surface <language> <surface>"
 }
 
 fn binary_bytes() -> io::Result<u64> {
@@ -131,6 +131,8 @@ fn execute(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
         "surface-entries" => query::surface_entries(args)?,
         "source" => query::source(args)?,
         "source-entries" => query::source_entries(args)?,
+        "relation" => query::relation(args)?,
+        "definition-search" => query::definition_search(args)?,
         "key" | "entry" => query::key(args)?,
         "parity-probe" => parity_probe()?,
         "export" => query::export(args)?,

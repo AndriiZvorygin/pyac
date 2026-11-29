@@ -11,7 +11,8 @@ use super::words::{
     OPERATION_RESULT, OPERATION_SIGNATURE, REALIS,
 };
 
-/// **profile metadata**, Pyac key `hze2t` (`n:08479732-n`): *data about data*.
+/// **metadata**, Pyac key `hzeut` (Open English WordNet 2025 `n:08479732-n`):
+/// *data about data*. This source file contains the dictionary profile metadata.
 pub const PROFILE_SOURCE_FILE: &str = "hze2t.pya";
 /// **portion**, Pyac key `drec pfun` (`n:03938441-n`): *a separate part of a whole*.
 pub const PORTION_STEM: &str = "tlut_tyas";

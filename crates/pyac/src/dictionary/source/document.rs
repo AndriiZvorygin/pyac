@@ -12,8 +12,8 @@ use std::collections::HashMap;
 
 /// Parse the whole source into a build request.
 ///
-/// **parse**, Pyac key `flis` (`pyash dict from pyac flis`): *"analyze
-/// syntactically by assigning a constituent structure to (a sentence)"*.
+/// **parse**, Pyac key `drec tyif` (Open English WordNet 2025 `v:00645135-v`):
+/// *"make a mathematical, chemical, or grammatical analysis of"*.
 pub fn parse_source(source: &str) -> Result<DictionarySource, SourceError> {
     let mut kind: Option<String> = None;
     let mut title: Option<String> = None;

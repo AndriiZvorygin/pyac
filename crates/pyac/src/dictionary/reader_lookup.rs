@@ -9,7 +9,6 @@ use super::reader_index::{
     lookup_v4,
 };
 use std::io::{Read, Seek};
-use unicode_normalization::UnicodeNormalization;
 
 impl<R: Read + Seek> DictionaryFileReader<R> {
     pub fn location(&mut self, key: &[u16]) -> Result<Option<Range<u32>>, DictionaryReadError> {
@@ -63,14 +62,22 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 .sidecar_index
                 .as_ref()
                 .ok_or(DictionaryReadError::MissingIndex)?;
-            let normalized: String = surface.nfc().collect();
-            return index
-                .surface_keys(language, &normalized)
-                .map_or(Ok(Vec::new()), |keys| index.offsets_for_keys(keys));
+            let mut offsets = index
+                .surface_keys(language, surface)
+                .map_or(Ok(Vec::new()), |keys| index.offsets_for_keys(keys))?;
+            if language == "pyac"
+                && let Some(words) = super::index_pack::pyac_surface_words(surface)
+                && let Some(offset) = index.canonical_offset(&words)
+            {
+                offsets.push(offset);
+                offsets.sort_unstable();
+                offsets.dedup();
+            }
+            return Ok(offsets);
         }
         if self.version_four {
             let section = self.section("surface-index")?;
-            let normalized: String = surface.nfc().collect();
+            let normalized = super::index_pack::normalize_surface(language, surface);
             return lookup_v4(
                 &mut self.source,
                 &section,
@@ -121,6 +128,63 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         )?;
         self.offsets_for_legacy_keys(&keys)
     }
+
+    /// Search linked definitions by every distinct token in `query`.
+    ///
+    /// **search**, Pyac key `tsoc fret` (Open English WordNet 2025
+    /// `v:01318273-v`): *"try to locate or discover, or try to establish the
+    /// existence of"*.
+    /// **definition**, Pyac key `pcat nyif` (Open English WordNet 2025
+    /// `n:06757091-n`): *"a concise explanation of the meaning of a word or
+    /// phrase or symbol"*. Terms are lowercased, NFC-normalized, and split at
+    /// non-alphanumeric characters. Every distinct query token must occur in
+    /// the union of source glosses for the requested language on the returned
+    /// entry. This is lexical matching, not semantic ranking. Results are entry
+    /// offsets in canonical-key order.
+    pub fn search_definitions(
+        &mut self,
+        language: &str,
+        query: &str,
+    ) -> Result<Vec<u32>, DictionaryReadError> {
+        if !self.version_seven {
+            return Err(DictionaryReadError::MissingIndex);
+        }
+        let index = self
+            .sidecar_index
+            .as_ref()
+            .ok_or(DictionaryReadError::MissingIndex)?;
+        let terms = super::index_pack::definition_terms(query);
+        let Some(keys) = index.definition_keys(language, &terms) else {
+            return Ok(Vec::new());
+        };
+        index.offsets_for_keys(&keys)
+    }
+
+    /// Find entries linked to an external concept through one exact relation.
+    ///
+    /// **link**, Pyac key `rwoc hl6n` (Open English WordNet 2025
+    /// `n:13814904-n`): *"the means of connection between things linked in
+    /// series"*. The dataset, release, identifier, and relation all match
+    /// exactly; no ontology closure or relation inference is performed.
+    pub fn lookup_source_relation(
+        &mut self,
+        dataset: &str,
+        release: &str,
+        identifier: &str,
+        relation: &str,
+    ) -> Result<Vec<u32>, DictionaryReadError> {
+        if !self.version_seven {
+            return Err(DictionaryReadError::MissingIndex);
+        }
+        let index = self
+            .sidecar_index
+            .as_ref()
+            .ok_or(DictionaryReadError::MissingIndex)?;
+        index
+            .relation_keys(dataset, release, identifier, relation)
+            .map_or(Ok(Vec::new()), |keys| index.offsets_for_keys(keys))
+    }
+
     pub fn lookup_operation_signature(
         &mut self,
         key: &OperationSignatureKey,

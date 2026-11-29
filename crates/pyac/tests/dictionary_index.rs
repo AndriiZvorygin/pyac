@@ -91,6 +91,29 @@ fn lexical_normalization_is_nfc_without_case_folding() {
 }
 
 #[test]
+fn computer_address_lookup_accepts_hyphens_and_pyac_tone_aliases() {
+    let pyac_word = pyac_vliw_core::word_code::encode("hdiis").expect("encode Pyac word");
+    let mut computer_address = entry(&[pyac_word], 0);
+    computer_address.lexical_forms.push(LexicalForm {
+        language: "en".into(),
+        surface: "computer address".into(),
+        normalized: "computer address".into(),
+    });
+    let index = DictionaryIndex::new(1, vec![computer_address]).expect("valid index");
+
+    assert_eq!(index.by_surface("en", "computer address").count(), 1);
+    assert_eq!(index.by_surface("en", "computer-address").count(), 1);
+    assert_eq!(index.by_surface("en", "computer---address").count(), 1);
+    assert_eq!(index.by_surface("pyac", "hdiis").count(), 1);
+    assert_eq!(index.by_surface("pyac", "hdi7s").count(), 1);
+    let mut ipa = [0u8; 32];
+    let length = pyac_vliw_core::word_code::decode_ipa(pyac_word, &mut ipa)
+        .expect("decode Pyac word to IPA");
+    let ipa = std::str::from_utf8(&ipa[..length]).expect("IPA is UTF-8");
+    assert_eq!(index.by_surface("pyac", ipa).count(), 1);
+}
+
+#[test]
 fn external_lookup_is_qualified_by_dataset_and_release() {
     let mut first = entry(&[21], 0);
     first.source_links.push(SourceLink {

@@ -4,9 +4,9 @@ use super::*;
 
 /// Read every canonical key back out of the volume.
 ///
-/// **verify**, Pyac key `pfen` (`pyash dict from pyac pfen`): *"confirm the truth
-/// of"*. The atom `xwon` also carries "verify" but means "affirm solemnly"; this
-/// is the confirmation sense.
+/// **validation**, Pyac key `syan hpot` (Open English WordNet 2025 `v:00449245-v`):
+/// *"make valid or confirm the validity of"*. The command validates that every
+/// canonical key resolves to a non-empty entry.
 pub(super) fn verify(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 2) {
         return Err(usage().into());
@@ -38,9 +38,8 @@ pub(super) fn verify(args: &[String]) -> Result<Value, Box<dyn std::error::Error
 
 /// Measure surface-lookup throughput on a volume.
 ///
-/// **criterion**, Pyac key `rwun` (`pyash dict from pyac rwun`): *"a basis for
-/// comparison; a reference point against which other things can be evaluated"*.
-/// This is the same atom the sibling's `program/verbs/criterion.mjs` uses.
+/// **criterion**, Pyac key `hwaf rwun` (Open English WordNet 2025 `n:05933552-n`):
+/// *"the ideal in terms of which something can be judged"*.
 pub(super) fn criterion(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 6 && args[3] == "surface") {
         return Err(usage().into());

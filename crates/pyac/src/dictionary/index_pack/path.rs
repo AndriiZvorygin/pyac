@@ -7,7 +7,7 @@ use sha2::{Digest, Sha256};
 use super::super::decode::read_volume_with_offsets;
 use super::super::reader::{DictionaryFileReader, DictionaryReadError};
 use super::super::volume_records::PROFILE_VERSION_V7;
-use super::{SidecarIndex, decode_index_pack, encode_index_pack};
+use super::{INDEX_SCHEMA, SidecarIndex, decode_index_pack, encode_index_pack};
 
 pub fn load_or_rebuild<R: std::io::Read + std::io::Seek>(
     volume_path: &Path,
@@ -50,7 +50,8 @@ fn valid_for<R: std::io::Read + std::io::Seek>(
     let Ok(entries) = reader.section_range("entries") else {
         return false;
     };
-    if index.canonical.len() != reader.entry_count()
+    if index.schema != INDEX_SCHEMA
+        || index.canonical.len() != reader.entry_count()
         || index
             .canonical
             .first()
@@ -71,6 +72,8 @@ fn valid_for<R: std::io::Read + std::io::Seek>(
         .iter()
         .flat_map(|row| &row.keys)
         .chain(index.sources.iter().flat_map(|row| &row.keys))
+        .chain(index.relations.iter().flat_map(|row| &row.keys))
+        .chain(index.definition_terms.iter().flat_map(|row| &row.keys))
         .chain(index.operations.iter().flat_map(|row| &row.keys))
         .all(|key| {
             index

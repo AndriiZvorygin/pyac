@@ -142,6 +142,89 @@ fn edited_volume_rebuilds_its_companion_and_still_supports_key_reads_alone() {
 }
 
 #[test]
+fn definition_terms_and_source_relations_have_exact_index_lookups() {
+    let directory = temporary_directory();
+    fs::create_dir_all(&directory).expect("create temp directory");
+    let volume_path = directory.join("dictionary.pyac");
+    fs::write(
+        &volume_path,
+        encode_dictionary(&fixture()).expect("encode volume"),
+    )
+    .expect("write volume");
+
+    let mut reader = DictionaryFileReader::open_with_index(&volume_path).expect("open index");
+    let expected = reader
+        .lookup_surface("fr", "dictionnaire")
+        .expect("lookup surface");
+    assert_eq!(
+        reader
+            .search_definitions("fr", "ENTRÉE utilisée!")
+            .expect("search linked definitions"),
+        expected
+    );
+    assert!(
+        reader
+            .search_definitions("fr", "entrée absente")
+            .expect("search with a missing term")
+            .is_empty()
+    );
+    assert_eq!(
+        reader
+            .lookup_source_relation("wordnet", "OEWN 2025", "n:06311813-n", "exact-sense")
+            .expect("lookup exact relationship"),
+        expected
+    );
+    assert!(
+        reader
+            .lookup_source_relation("wordnet", "OEWN 2025", "n:06311813-n", "subsumed-by")
+            .expect("lookup different relationship")
+            .is_empty()
+    );
+    fs::remove_dir_all(directory).expect("remove temp directory");
+}
+
+#[test]
+fn surface_lookup_normalizes_computer_address_and_pyac_spelling_aliases() {
+    let directory = temporary_directory();
+    fs::create_dir_all(&directory).expect("create temp directory");
+    let volume_path = directory.join("dictionary.pyac");
+    let mut volume = fixture();
+    volume.metadata.languages = vec!["en".to_owned(), "fr".to_owned(), "pyac".to_owned()];
+    let pyac_form = pyac_vliw_core::word_code::encode("hdiis").expect("encode Pyac form");
+    volume.entries[0].key = vec![pyac_form];
+    volume.entries[0].lexical_forms.extend([LexicalForm {
+        language: "en".to_owned(),
+        surface: "computer address".to_owned(),
+        normalized: "computer address".to_owned(),
+    }]);
+    assert_eq!(
+        pyac_vliw_core::word_code::encode("hdi7s").expect("encode historical spelling"),
+        pyac_form
+    );
+    fs::write(
+        &volume_path,
+        encode_dictionary(&volume).expect("encode volume"),
+    )
+    .expect("write volume");
+    let volume_arg = volume_path.to_str().expect("UTF-8 path");
+
+    let spaced = run(&["surface", volume_arg, "en", "computer address"]);
+    let hyphenated = run(&["surface", volume_arg, "en", "computer-address"]);
+    assert_eq!(hyphenated["matches"], spaced["matches"]);
+
+    let default_pyac = run(&["surface", volume_arg, "pyac", "hdiis"]);
+    let historical_pyac = run(&["surface", volume_arg, "pyac", "hdi7s"]);
+    assert_eq!(historical_pyac["matches"], default_pyac["matches"]);
+    let mut ipa = [0u8; 32];
+    let length = pyac_vliw_core::word_code::decode_ipa(pyac_form, &mut ipa)
+        .expect("decode Pyac form to IPA");
+    let ipa = std::str::from_utf8(&ipa[..length]).expect("IPA is UTF-8");
+    let ipa_pyac = run(&["surface", volume_arg, "pyac", ipa]);
+    assert_eq!(ipa_pyac["matches"], default_pyac["matches"]);
+    fs::remove_dir_all(directory).expect("remove temp directory");
+}
+
+#[test]
 fn sidecar_postings_frame_multiple_multiword_keys_across_codelets() {
     let directory = temporary_directory();
     fs::create_dir_all(&directory).expect("create temp directory");
@@ -270,6 +353,24 @@ fn compiled_cli_examines_looks_up_and_measures_a_volume() {
             .as_array()
             .unwrap()
             .is_empty()
+    );
+
+    let definition_matches = run(&["definition-search", volume_arg, "fr", "ENTRÉE utilisée!"]);
+    assert_eq!(
+        definition_matches["matches"][0]["key"],
+        serde_json::json!([0xa96a, 0x6c22])
+    );
+    let relation_matches = run(&[
+        "relation",
+        volume_arg,
+        "wordnet",
+        "OEWN 2025",
+        "n:06311813-n",
+        "exact-sense",
+    ]);
+    assert_eq!(
+        relation_matches["matches"][0]["key"],
+        serde_json::json!([0xa96a, 0x6c22])
     );
 
     let entry = run(&["key", volume_arg, "a96a,6c22"]);

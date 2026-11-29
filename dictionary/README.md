@@ -109,3 +109,19 @@ Each entry carries `source-link` records citing its evidence and `source-gloss`
 records carrying the definition. See [SOURCES.md](SOURCES.md) for the dataset
 list, licences, and resolution rules. WordNet sense ids, Wiktionary terms, and
 SUMO concepts are citations, never entry keys.
+
+The **concept-sense**, Pyac key `kfen pcat` (Open English WordNet 2025
+`n:06614825-n`), is identified by the Pyac key. Its **definition**, Pyac key
+`pcat nyif` (`n:06757091-n`), is a concise explanation, and its source **link**,
+Pyac key `rwoc hl6n` (`n:13814904-n`), connects it to cited evidence.
+
+For the derived index, **computer address**, Pyac key `hdiis` (`n:06367922-n`),
+means the computer-science code used to locate stored information. A canonical
+Pyac entry's spelling is its identity, corresponding to **identifier**, Pyac key
+`hdif tyec` (`n:07285306-n`).
+
+The derived companion indexes definition tokens from source glosses and exact
+source-link relationships. It uses the same Pyac key identity as the volume;
+WordNet identifiers remain citations. See the dictionary format's
+[lookup-index rules](../docs/pyac-vliw-dictionary.md#4-lookup-indexes) for query
+normalization and the exact-match boundary.

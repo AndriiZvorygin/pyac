@@ -1,14 +1,14 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use sha2::{Digest, Sha256};
-use unicode_normalization::UnicodeNormalization;
 
 use crate::{WORDS_PER_CODELET, encode_pack};
 
 use super::super::volume::{DictionaryVolumeEntry, DictionaryVolumeError};
 use super::super::volume_records::signature_words;
 use super::super::wire::{Field, Subject, Value, encode_index_sentence_v5};
-use super::super::words::{ESSIVE, LOCATIVE, SOURCE};
+use super::super::words::{DESTINATION, ESSIVE, LOCATIVE, SOURCE};
+use super::{INDEX_SCHEMA, definition_terms, normalize_surface};
 
 pub fn encode_index_pack(
     volume_bytes: &[u8],
@@ -33,6 +33,13 @@ pub fn encode_index_pack(
             value: Value::Text(&digest),
         }],
     )?);
+    codelets.extend(encode_index_sentence_v5(
+        Subject::Text("index-schema"),
+        &[Field {
+            grammatical_case: LOCATIVE,
+            value: Value::Text(INDEX_SCHEMA),
+        }],
+    )?);
 
     let mut canonical = entries.iter().zip(offsets).collect::<Vec<_>>();
     canonical.sort_unstable_by(|left, right| left.0.key.cmp(&right.0.key));
@@ -48,12 +55,14 @@ pub fn encode_index_pack(
 
     let mut surfaces = BTreeMap::<(Vec<u16>, String), BTreeSet<Vec<u16>>>::new();
     let mut sources = BTreeMap::<(String, String, String), BTreeSet<Vec<u16>>>::new();
+    let mut relations = BTreeMap::<(String, String, String, String), BTreeSet<Vec<u16>>>::new();
+    let mut definitions = BTreeMap::<(String, String), BTreeSet<Vec<u16>>>::new();
     let mut operations = BTreeMap::<Vec<u16>, BTreeSet<Vec<u16>>>::new();
     for entry in entries {
         for form in &entry.lexical_forms {
             // Recompute from the editable surface. A user may change that text
             // without updating the cached normalized field in the same sentence.
-            let normalized: String = form.surface.nfc().collect();
+            let normalized = normalize_surface(&form.language, &form.surface);
             surfaces
                 .entry((normalized.encode_utf16().collect(), form.language.clone()))
                 .or_default()
@@ -68,6 +77,23 @@ pub fn encode_index_pack(
                 ))
                 .or_default()
                 .insert(entry.key.clone());
+            relations
+                .entry((
+                    link.identifier.clone(),
+                    link.dataset.clone(),
+                    link.release.clone(),
+                    link.relation.clone(),
+                ))
+                .or_default()
+                .insert(entry.key.clone());
+        }
+        for gloss in &entry.source_glosses {
+            for term in definition_terms(&gloss.text) {
+                definitions
+                    .entry((term, gloss.language.clone()))
+                    .or_default()
+                    .insert(entry.key.clone());
+            }
         }
         for signature in &entry.operation_signatures {
             operations
@@ -106,6 +132,40 @@ pub fn encode_index_pack(
             &fields,
             &keys,
         )?);
+    }
+    for ((identifier, dataset, release, relation), keys) in relations {
+        let fields = [
+            Field {
+                grammatical_case: ESSIVE,
+                value: Value::Text(&dataset),
+            },
+            Field {
+                grammatical_case: SOURCE,
+                value: Value::Text(&release),
+            },
+            Field {
+                grammatical_case: DESTINATION,
+                value: Value::Text(&relation),
+            },
+        ];
+        codelets.extend(encode_posting_rows(
+            Subject::Text(&identifier),
+            &fields,
+            &keys,
+        )?);
+    }
+    for ((term, language), keys) in definitions {
+        let fields = [
+            Field {
+                grammatical_case: ESSIVE,
+                value: Value::Text(&language),
+            },
+            Field {
+                grammatical_case: DESTINATION,
+                value: Value::Text("definition-term"),
+            },
+        ];
+        codelets.extend(encode_posting_rows(Subject::Text(&term), &fields, &keys)?);
     }
     for (signature, keys) in operations {
         codelets.extend(encode_posting_rows(
