@@ -36,7 +36,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 relation: "exact-sense".into(),
             }],
             source_glosses: vec![],
-            component_keys: vec![],
             task_keys: vec![],
             references: vec![],
             operation_signatures: vec![],

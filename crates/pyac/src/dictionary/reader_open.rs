@@ -10,7 +10,7 @@ use super::reader_codec::{
     validate_header, validate_sections, validate_sections_v4, validate_sections_v5,
 };
 use super::volume_records::{
-    PROFILE_VERSION, PROFILE_VERSION_V5, PROFILE_VERSION_V6, TOC_ROLES, TOC_ROLES_V4,
+    PROFILE_VERSION, PROFILE_VERSION_V5, PROFILE_VERSION_V7, TOC_ROLES, TOC_ROLES_V4,
 };
 use super::window::Window;
 use crate::HEADER_BYTES;
@@ -44,11 +44,11 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             metadata_entry_count,
             version_four,
             version_five,
-            version_six,
+            version_seven,
         } = read_profile_records(&mut source, count)?;
         let expected_toc_count = if version_four {
             TOC_ROLES_V4.len()
-        } else if version_five || version_six {
+        } else if version_five || version_seven {
             0
         } else {
             TOC_ROLES.len()
@@ -61,7 +61,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             || metadata.languages.windows(2).any(|pair| pair[0] >= pair[1])
             || toc_count != expected_toc_count
             || ((version_four || version_five) && metadata_entry_count.is_none())
-            || (!(version_four || version_five || version_six) && metadata_entry_count.is_some())
+            || (!(version_four || version_five || version_seven) && metadata_entry_count.is_some())
         {
             return Err(DictionaryReadError::InvalidRecord(
                 "profile kind, metadata, or TOC count is invalid",
@@ -71,7 +71,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         let toc_start = marker_count + metadata_count;
         let mut ordinal = toc_start;
         let mut sections = Vec::with_capacity(
-            toc_count + usize::from(version_four || version_five || version_six),
+            toc_count + usize::from(version_four || version_five || version_seven),
         );
         if version_four {
             sections.push(DictionarySection {
@@ -99,7 +99,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 count,
                 metadata_entry_count.expect("checked above"),
             )?;
-        } else if version_five || version_six {
+        } else if version_five || version_seven {
             sections.push(DictionarySection {
                 role: "metadata".into(),
                 codelet_start: marker_count,
@@ -125,7 +125,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 )?;
             } else if entries_count == 0 {
                 return Err(DictionaryReadError::InvalidRecord(
-                    "v6 dictionary has no entry blocks",
+                    "v7 dictionary has no entry blocks",
                 ));
             }
         } else {
@@ -157,10 +157,10 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             entry_count: metadata_entry_count.unwrap_or(0) as usize,
             version_four,
             version_five,
-            version_six,
+            version_seven,
             sidecar_index: None,
         };
-        if reader.version_six {
+        if reader.version_seven {
             reader.entry_count = reader.canonical_keys_with_offsets()?.len();
         } else if !reader.version_four && !reader.version_five {
             reader.entry_count = reader.validate_legacy_entries().map_err(|error| {
@@ -176,7 +176,7 @@ impl DictionaryFileReader<std::fs::File> {
     /// companion beside the volume when it is absent or stale.
     pub fn open_with_index(path: &Path) -> Result<Self, DictionaryReadError> {
         let mut reader = Self::open(File::open(path)?)?;
-        if reader.profile_version == PROFILE_VERSION_V6 {
+        if reader.profile_version == PROFILE_VERSION_V7 {
             let volume_bytes = std::fs::read(path)?;
             reader.sidecar_index = Some(load_or_rebuild(path, &volume_bytes, &mut reader)?);
         }
@@ -206,7 +206,7 @@ fn read_profile_records<R: Read + Seek>(
         })?;
     let version_four = profile_version == PROFILE_VERSION;
     let version_five = profile_version == PROFILE_VERSION_V5;
-    let version_six = profile_version == PROFILE_VERSION_V6;
+    let version_seven = profile_version == PROFILE_VERSION_V7;
     Ok(ProfileRecords {
         kind,
         marker_count,
@@ -217,6 +217,6 @@ fn read_profile_records<R: Read + Seek>(
         metadata_entry_count,
         version_four,
         version_five,
-        version_six,
+        version_seven,
     })
 }

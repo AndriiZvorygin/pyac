@@ -1,25 +1,25 @@
 # Pyac VLIW Multilingual Dictionary
 
-Status: Rust writes dictionary profile v6. The `.pyac` volume holds the profile
+Status: Rust writes dictionary profile v7. The `.pyac` volume holds the profile
 and entries; its digest-bound `.idx.pyac` companion holds lookup indexes.
-Readers accept v6 only; earlier profile versions are rejected.
+Readers accept v7 only; earlier profile versions are rejected.
 
 The accepted-vocabulary source is the glyph file tree under `dictionary/`, with
-v6 profile metadata and semantically typed entry rows. Rust compiles it into
+v7 profile metadata and semantically typed entry rows. Rust compiles it into
 `dictionary/reference.pyac` and writes the derived index to
 `dictionary/reference.idx.pyac`. The volume contains 64,599 entries. This
 snapshot includes 7,084 promoted SUMO source links (5,658 `superclass-of` and
 1,426 `equivalent-to`). The previously documented 3,363-key regeneration gate
 described an older snapshot; the accepted source has since been regenerated.
 The Rust library writer accepts optional already-lowered native definition
-codelets and exact source glosses. The profile organizes a searchable,
+codelets and source glosses linked to source rows by `atindex`. The profile organizes a searchable,
 multilingual dictionary as glyph Pyac sentences encoded in the existing
 `.pyac` VLIW format.
 
 ## 1. Design boundary
 
 The outer container remains the `.pyac` v1 format: one 32-byte header sentence
-followed by a flat, ordered stream of sixteen-word codelets. The v6 volume holds
+followed by a flat, ordered stream of sixteen-word codelets. The v7 volume holds
 the profile sentences and entries. It has no table of contents or lookup
 indexes. The companion holds only derived indexes and names its exact volume by
 SHA-256 digest; it does not contain dictionary truth. There is no binary
@@ -31,7 +31,7 @@ concrete volume kind. The profile and metadata are glyph Pyac sentences:
 
 ```text
 lyin kwon na zi.kyit.reference.kyit.zi ka hwus li
-lyin kwon na zi.kyit.reference.kyit.zi ka ve 2 1 0 swih zi.kyit.fr,pyac.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/6.kyit.zi mwah hwus li
+lyin kwon na zi.kyit.reference.kyit.zi ka ve 2 1 0 swih zi.kyit.fr,pyac.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/7.kyit.zi mwah hwus li
 ```
 
 The volume is read as dictionary data; lookup does not execute its declarative
@@ -54,15 +54,53 @@ After the pack header, codelets appear in this order:
 Each entry begins with `<key> na tlat kwon ksuh`. That declaration owns the
 following rows through the next declaration. Data rows omit the owner key and
 end in a semantic predicate such as `ryan` (translation), `tlat hfam` (alternate
-Pyac word form), or `rwoc hl6n` (link). The v6 entries section begins after
+Pyac word form), or `rwoc hl6n` (link). The v7 entries section begins after
 profile metadata and ends at the pack's actual file length.
+
+Source-link rows carry external citation data once. A source gloss row has the
+shape `<language> swih <gloss> ka do <decimal-digit-words> c3 pcat nyif li`;
+`c3` is the `atindex` case and the zero-based number selects a preceding
+source-link row in the same entry. This
+preserves the gloss-to-citation link without repeating dataset, release, or
+identifier text. The volume writer serializes source-link rows in canonical
+`(dataset, release, identifier, relation)` order.
+
+The v7 source does not emit `hxik pfun` component-vector rows. Entry layer is
+computed from the entry key alone.
+
+### Compositional case grid
+
+The source parser recognizes the full twelve-context, three-axis case grid from
+the sentence-and-grammar specification. Existing local case identities are
+reused where their meanings match exactly. The remaining cells have explicit
+local grammar-word assignments; the core treats each listed HNUC as a case
+boundary.
+
+| Context | Source axis | Way axis | Destination axis |
+|---|---|---|---|
+| Space | `from` — `so` `313e` | `at` — `lwoh` `615f` | `to` — `ma` `243e` |
+| Interior | `outof` — elative `4957` | `in` — location `2d5e` | `into` — illative `4157` |
+| Surface | `offof` — ablative `4127` | `on` — adpositional `267e` | `onto` — local `m3` `3c3e` |
+| Under | `fromunder` — local `m1` `383e` | `under` — local `k3` `3c5e` | `beneath` — local `k1` `385e` |
+| Time | `since` — local `y3` `3c7e` | `during` — local `y1` `387e` | `until` — local `p3` `3c9e` |
+| State | `fromstate` — local `p1` `389e` | `as` — essive `414f` | `become` — local `w3` `3cbe` |
+| Person | `fromperson` — local `w1` `38be` | `with` — comitative `490f` | `for` — benefactive `4927` |
+| Social | `fromgroup` — local `n3` `3cde` | `among` — local `n1` `38de` | `intogroup` — local `s3` `3d3e` |
+| Discourse | `fromtext` — local `s1` `393e` | `accordingto` — `nwah` `4937` | `totext` — local `t3` `3d5e` |
+| Quantity | `times` — local `t1` `395e` | `by` — instrumental `287e` | `per` — local `l3` `3d7e` |
+| Limit | `atleast` — local `l1` `397e` | `exactly` — local `f3` `3d9e` | `atmost` — local `f1` `399e` |
+| Sequence | `fromindex` — local `c6` `35be` | `atindex` — local `c3` `3dbe` | `toindex` — local `c1` `39be` |
+
+`inside` aliases to `in`, and `along` aliases to `on`. The local tokens are
+grammar identities in this Rust implementation; they are not inferred or
+translated during encoding or decoding.
 
 Entries are sorted by the unsigned numeric HNUC sequence of the exact canonical
 Pyac key, lexicographically, with a shorter prefix first. The
 sequence itself is the identity; no separate entry ID participates in sorting
 or lookup.
 
-V6 derives the entries range from the profile metadata boundary and actual file
+V7 derives the entries range from the profile metadata boundary and actual file
 length. Its companion index can be rebuilt from declarations and typed rows.
 
 ## 3. Entry identity and terminology
@@ -79,7 +117,7 @@ identity.
 | Term | Meaning |
 | --- | --- |
 | Pyac key | The canonical atom or compound in the declaration; the unique identity of one meaning. |
-| Dictionary entry | The paragraph or map keyed by that Pyac key. It contains translations, alternate Pyac word forms, exact source links and glosses, component references, and optional program links. |
+| Dictionary entry | The paragraph or map keyed by that Pyac key. It contains translations, alternate Pyac word forms, exact source links and glosses, and optional program links. |
 | Translation | A text surface tagged with its language and the `ryan` predicate. Every language other than Pyac uses this row. |
 | Pyac word form | An alternate Pyac key vector tagged with `tlat hfam`; it records another Pyac form for the same meaning. |
 | Source link | A versioned external identifier and explicit mapping relation, such as a WordNet synset, COW record, or SUMO concept. Links document correspondence; they do not add another meaning to the key. |
@@ -131,7 +169,7 @@ authored and linked as a language-specific definition record.
 
 ## 4. Lookup indexes
 
-Profile v6 stores indexes in a companion whose path replaces the volume
+Profile v7 stores indexes in a companion whose path replaces the volume
 extension with `.idx.pyac` (for example, `reference.pyac` pairs with
 `reference.idx.pyac`). It is an ordinary `.pyac` pack. Its first sentence stores
 the SHA-256 digest of the complete volume; canonical, surface, source, and
@@ -148,7 +186,7 @@ its digest does not match.
 companion. It can read entries by key by scanning the volume; form, source, and
 operation lookups return `MissingIndex`. Path-based consumers use
 `DictionaryFileReader::open_with_index(path)`, which validates the digest and
-rebuilds a missing or stale companion beside the volume. The v6 reader derives entry boundaries from declarations.
+rebuilds a missing or stale companion beside the volume. The v7 reader derives entry boundaries from declarations.
 
 The source surface is retained exactly. The companion derives its lookup key
 from the current surface normalized to NFC. Case folding, transliteration, or
@@ -158,8 +196,8 @@ not guess them.
 ## 5. Definition paragraphs and program links
 
 An interim definition is the exact gloss attached to one of the entry's linked
-WordNet synsets, stored as quoted source data together with its language,
-dataset, release, and identifier. The source link and gloss must agree exactly.
+WordNet synsets, stored as quoted source data with its language and an `atindex`
+reference to the source-link row. The index must resolve within the same entry.
 This gives every linked sense a readable definition while the vocabulary is
 still being built. A native Pyash definition is semantic Pyash sentences, not
 an English gloss blob, JSON description, or executable code hidden in a
@@ -215,7 +253,7 @@ A conforming volume and reader MUST:
   codelets;
 - give each Pyac key exactly one entry and one meaning; conflicting senses
   require distinct keys;
-- derive the v6 entries range from the actual pack length, require declarations
+- derive the v7 entries range from the actual pack length, require declarations
   to be strictly sorted, and reject missing references;
 - resolve every index posting to an existing Pyac key and entry range;
 - preserve each external sense identifier and its linked Pyac key exactly;
@@ -259,12 +297,12 @@ cargo run --release --bin pyac-dictionary -- verify dictionary/reference.pyac
 rebuilds the companion automatically after direct volume edits. Surface lookups
 return every matching canonical key for homographs.
 
-Authored `.pya` sources use a v6 profile pair followed by declaration-led
+Authored `.pya` sources use a v7 profile pair followed by declaration-led
 entry blocks. For example:
 
 ```text
 lyin kwon na zi.kyit.reference.kyit.zi ka hwus li
-lyin kwon na zi.kyit.reference.kyit.zi ka ve 2 1 0 swih zi.kyit.fr,pyac.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/6.kyit.zi mwah hwus li
+lyin kwon na zi.kyit.reference.kyit.zi ka ve 2 1 0 swih zi.kyit.fr,pyac.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/7.kyit.zi mwah hwus li
 ca na tlat kwon ksuh
 zi.kyit.fr.kyit.zi swih zi.kyit.example.kyit.zi so ryan li
 prah
@@ -272,9 +310,10 @@ prah
 
 The declaration owns the following rows. A translation row uses the `ryan`
 predicate and carries a language plus surface text. An alternate Pyac word form
-uses a key vector and the `tlat hfam` predicate. Source links, definitions,
-components, tasks, references, and operation signatures each use their own
-predicate. The parser rejects unsupported predicate and field combinations.
+uses a key vector and the `tlat hfam` predicate. Source links, `atindex`-linked
+glosses, tasks, references, and operation signatures each use their own
+predicate. The parser rejects retired component-vector rows and unsupported
+predicate and field combinations.
 
 For standalone volumes, editing the `.pya` source and rebuilding the `.pyac`
 volume is the supported add/update workflow. The compiler derives entry
@@ -290,7 +329,7 @@ lookup time, lookup rate, and result count. It is persistent comparison
 evidence; printed JSON is only the immediate CLI response.
 
 `crates/pyac/src/dictionary.rs` exposes the deterministic writer and seek-based
-reader APIs. V6 uses its digest-matched companion; lookup requires the v6
+reader APIs. V7 uses its digest-matched companion; lookup requires the v7
 profile and companion index. Entry records and optional native definitions are fetched on demand
 using codelet offsets. Gloss-only entries remain searchable. The separate
 in-memory `DictionaryIndex` retains its language/task projection API.
@@ -301,7 +340,7 @@ measurement above.
 
 ## 8.1 Maintaining the accepted reference volume
 
-The authored source remains the normal curation path. A direct edit to the v6
+The authored source remains the normal curation path. A direct edit to the v7
 volume persists; the next path-based lookup rebuilds `reference.idx.pyac` from
 that edited volume. Recompiling from the authored source replaces both artifacts:
 
@@ -349,4 +388,4 @@ For each proposed entry:
    rows for Pyac definitions and ensure referenced keys resolve.
 5. Describe operation signatures by verb, mood, grammatical cases, and value
    types; keep argument labels and explanations in their descriptor rows.
-6. Compile the glyph source and verify the resulting v6 volume.
+6. Compile the glyph source and verify the resulting v7 volume.

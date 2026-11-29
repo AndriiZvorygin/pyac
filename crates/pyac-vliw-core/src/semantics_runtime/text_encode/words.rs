@@ -75,6 +75,33 @@ pub(super) const CASE_WORDS: &[u32] = &[
     0x4957, // elative
     0x4157, // illative
     0x615f, // locative
+    // The rest of the normative 12-context x 3-axis compositional grid. These
+    // locally assigned grammar words fill cells for which this core had no case
+    // identity. `nwah` is the established Pyac word for the discourse-way cell.
+    0x3c3e, // onto
+    0x383e, // fromunder
+    0x3c5e, // under
+    0x385e, // beneath
+    0x3c7e, // since
+    0x387e, // during
+    0x3c9e, // until
+    0x389e, // fromstate
+    0x3cbe, // become
+    0x38be, // fromperson
+    0x3cde, // fromgroup
+    0x38de, // among
+    0x3d3e, // intogroup
+    0x393e, // fromtext
+    0x4937, // accordingto (nwah)
+    0x3d5e, // totext
+    0x395e, // times
+    0x3d7e, // per
+    0x397e, // atleast
+    0x3d9e, // exactly
+    0x399e, // atmost
+    0x35be, // fromindex
+    0x3dbe, // atindex
+    0x39be, // toindex
 ];
 /// Mood words, by HNUC, from `perspective_word_sequence`.
 pub(super) const PERSPECTIVE_WORDS: &[u32] = &[

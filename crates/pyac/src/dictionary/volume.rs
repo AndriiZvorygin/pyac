@@ -1,7 +1,7 @@
 use std::fmt::{Display, Formatter};
 
 use super::operation::OperationSignature;
-use super::volume_records::{encode_entry_v6, profile_records_v6};
+use super::volume_records::{encode_entry_v7, profile_records_v7};
 use super::{DictionaryIndex, DictionaryIndexError, LexicalForm, SourceGloss, SourceLink};
 use crate::{PyacError, WORDS_PER_CODELET, encode_pack};
 use unicode_normalization::UnicodeNormalization;
@@ -28,9 +28,6 @@ pub struct DictionaryVolumeEntry {
     /// **concept-sense**, Pyac key `kfen pcat`: *"the meaning of a word or
     /// expression"*.
     pub source_glosses: Vec<SourceGloss>,
-    /// **piece**, Pyac key `drec pfun` (`pyash dict from pyac drec pfun`): *"a
-    /// separate part of a whole"*.
-    pub component_keys: Vec<Vec<u16>>,
     pub task_keys: Vec<Vec<u16>>,
     pub references: Vec<Vec<u16>>,
     /// **operation-signature**, Pyac key `nyak srim` (`pyash dict from pyac nyak
@@ -289,10 +286,6 @@ fn encode_dictionary_parts(
     let mut input_entries = volume.entries.clone();
     input_entries.iter_mut().for_each(canonicalize_entry);
     input_entries.sort_unstable_by(|left, right| left.key.cmp(&right.key));
-    let keys = input_entries
-        .iter()
-        .map(|entry| entry.key.as_slice())
-        .collect::<std::collections::BTreeSet<_>>();
     for entry in &input_entries {
         let mut exact_wordnet_senses = std::collections::BTreeMap::<
             &str,
@@ -324,15 +317,6 @@ fn encode_dictionary_parts(
                 identifiers: identifiers.into_iter().map(str::to_owned).collect(),
             });
         }
-        if entry
-            .component_keys
-            .iter()
-            .any(|key| !keys.contains(key.as_slice()))
-        {
-            return Err(DictionaryVolumeError::InvalidEntry(
-                "component key does not resolve to a dictionary entry",
-            ));
-        }
         for gloss in &entry.source_glosses {
             if gloss.language.trim().is_empty()
                 || gloss.text.trim().is_empty()
@@ -344,13 +328,19 @@ fn encode_dictionary_parts(
                     "source gloss language, text, and source identity are required",
                 ));
             }
-            if !entry.source_links.iter().any(|link| {
+            let mut matching_links = entry.source_links.iter().filter(|link| {
                 link.dataset == gloss.dataset
                     && link.release == gloss.release
                     && link.identifier == gloss.identifier
-            }) {
+            });
+            if matching_links.next().is_none() {
                 return Err(DictionaryVolumeError::InvalidEntry(
                     "source gloss must identify a source linked to the entry",
+                ));
+            }
+            if matching_links.next().is_some() {
+                return Err(DictionaryVolumeError::InvalidEntry(
+                    "source gloss identity must select exactly one source-link row",
                 ));
             }
         }
@@ -383,11 +373,11 @@ fn encode_dictionary_parts(
             "every source gloss language must be declared by the volume",
         ));
     }
-    let (marker, metadata) = profile_records_v6(&metadata_copy)?;
+    let (marker, metadata) = profile_records_v7(&metadata_copy)?;
     // Encode each entry once; the sidecar rows use the resulting starts.
     let mut encoded_entries = input_entries
         .iter()
-        .map(encode_entry_v6)
+        .map(encode_entry_v7)
         .collect::<Result<Vec<_>, _>>()?;
     let entries_start = marker.len() + metadata.len();
     let mut actual_entries = Vec::with_capacity(encoded_entries.len());

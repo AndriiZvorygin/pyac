@@ -72,7 +72,6 @@ fn fixture() -> DictionaryVolume {
                 release: "OEWN 2025".to_owned(),
                 identifier: "n:06311813-n".to_owned(),
             }],
-            component_keys: Vec::new(),
             task_keys: Vec::new(),
             references: Vec::new(),
             operation_signatures: vec![OperationSignature {
@@ -114,10 +113,10 @@ fn edited_volume_rebuilds_its_companion_and_still_supports_key_reads_alone() {
     assert_eq!(before.len(), 1);
 
     // Change the surface while leaving the companion stale. Its digest forces
-    // open_with_index to rebuild the lookup postings from the v6 rows.
+    // open_with_index to rebuild the lookup postings from the v7 rows.
     editable.entries[0].lexical_forms[0].surface = "vacciné".to_owned();
     editable.entries[0].lexical_forms[0].normalized = "vacciné".to_owned();
-    let edited = encode_dictionary(&editable).expect("encode changed v6 volume");
+    let edited = encode_dictionary(&editable).expect("encode changed v7 volume");
     let decoded = read_volume(std::io::Cursor::new(edited.clone())).expect("decode edited volume");
     let edited_form = decoded.entries[0]
         .lexical_forms
@@ -195,7 +194,6 @@ fn sidecar_postings_frame_multiple_multiword_keys_across_codelets() {
                 }],
                 source_links: Vec::new(),
                 source_glosses: Vec::new(),
-                component_keys: Vec::new(),
                 task_keys: Vec::new(),
                 references: Vec::new(),
                 operation_signatures: Vec::new(),

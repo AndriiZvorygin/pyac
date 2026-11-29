@@ -85,13 +85,13 @@ fn atomic_write(path: &Path, bytes: &[u8]) -> io::Result<()> {
     result
 }
 
-/// The throughput benchmark measures indexed v6 volumes; prior profiles are
+/// The throughput benchmark measures indexed v7 volumes; prior profiles are
 /// refused rather than routed through compatibility scans.
 fn benchmark_guard_reason(profile_version: &str) -> Option<&'static str> {
-    if matches!(profile_version, "pyac-vliw-dictionary/6") {
+    if matches!(profile_version, "pyac-vliw-dictionary/7") {
         return None;
     }
-    Some("dictionary throughput benchmark requires an indexed v6 volume")
+    Some("dictionary throughput benchmark requires an indexed v7 volume")
 }
 
 fn open_reader(path: &Path) -> Result<DictionaryFileReader<File>, Box<dyn std::error::Error>> {
@@ -172,17 +172,17 @@ mod tests {
     use super::benchmark_guard_reason;
 
     #[test]
-    fn the_benchmark_guard_accepts_only_v6() {
+    fn the_benchmark_guard_accepts_only_v7() {
         for profile in [
             "pyac-vliw-dictionary/2",
             "pyac-vliw-dictionary/3",
             "pyac-vliw-dictionary/1",
         ] {
             let reason = benchmark_guard_reason(profile).expect("legacy profiles are refused");
-            assert!(reason.contains("requires an indexed v6 volume"));
+            assert!(reason.contains("requires an indexed v7 volume"));
         }
         assert!(benchmark_guard_reason("pyac-vliw-dictionary/4").is_some());
         assert!(benchmark_guard_reason("pyac-vliw-dictionary/5").is_some());
-        assert!(benchmark_guard_reason("pyac-vliw-dictionary/6").is_none());
+        assert!(benchmark_guard_reason("pyac-vliw-dictionary/7").is_none());
     }
 }

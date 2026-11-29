@@ -22,7 +22,6 @@ fn empty_entry() -> DictionaryVolumeEntry {
         lexical_forms: vec![],
         source_links: vec![],
         source_glosses: vec![],
-        component_keys: vec![],
         task_keys: vec![],
         references: vec![],
         operation_signatures: vec![],
@@ -30,7 +29,7 @@ fn empty_entry() -> DictionaryVolumeEntry {
     }
 }
 
-/// A second entry with one form, so a component or reference can resolve to it.
+/// A second entry with one form, so a reference can resolve to it.
 fn other_entry() -> DictionaryVolumeEntry {
     let mut entry = empty_entry();
     entry.key = OTHER.to_vec();
@@ -84,6 +83,20 @@ fn a_bare_entry_round_trips() {
         normalized: "minimal".into(),
     });
     round_trips("bare entry", volume(entry));
+}
+
+#[test]
+fn a_new_case_word_key_is_quoted_as_data() {
+    let mut entry = empty_entry();
+    entry.key = vec![0x4937]; // nwah is also the discourse-way case word
+    entry.lexical_forms.push(LexicalForm {
+        language: "en".into(),
+        surface: "according to".into(),
+        normalized: "according to".into(),
+    });
+    let source = decode_pyac_source(&volume(entry.clone())).expect("render grammar-word key");
+    assert!(source.contains("wo nwah na tlat kwon ksuh"));
+    round_trips("case-word key", volume(entry));
 }
 
 #[test]
@@ -164,20 +177,73 @@ fn a_source_gloss_round_trips() {
         release: "OEWN 2025".into(),
         identifier: "n:06311813-n".into(),
     });
-    round_trips("source gloss", volume(entry));
+    let volume = volume(entry);
+    let source = decode_pyac_source(&volume).expect("renders source gloss");
+    assert!(
+        source.contains("zi.kyit.en.kyit.zi swih zi.kyit.a sense-specific gloss.kyit.zi ka do zron c3 pcat nyif li"),
+        "the gloss carries language, text, and its zero-based source-link index only: {source}"
+    );
+    assert!(!source.contains("zi.kyit.wordnet.kyit.zi so"));
+    round_trips("source gloss", volume);
 }
 
 #[test]
-fn a_component_round_trips() {
+fn a_gloss_indexes_the_canonical_source_link_order() {
     let mut entry = empty_entry();
-    entry.lexical_forms.push(LexicalForm {
+    entry.source_links.extend([
+        SourceLink {
+            dataset: "z-dataset".into(),
+            release: "release".into(),
+            identifier: "last".into(),
+            relation: "exact-sense".into(),
+        },
+        SourceLink {
+            dataset: "a-dataset".into(),
+            release: "release".into(),
+            identifier: "first".into(),
+            relation: "exact-sense".into(),
+        },
+    ]);
+    entry.source_glosses.push(SourceGloss {
         language: "en".into(),
-        surface: "compound".into(),
-        normalized: "compound".into(),
+        text: "gloss for the second ordered source".into(),
+        dataset: "z-dataset".into(),
+        release: "release".into(),
+        identifier: "last".into(),
     });
-    // A component must resolve to another entry in the volume.
-    entry.component_keys.push(OTHER.to_vec());
-    round_trips("component", volume(entry));
+    let compiled = encode_dictionary(&volume(entry.clone())).expect("canonicalize links");
+    let decoded = pyac::dictionary::read_volume(std::io::Cursor::new(compiled))
+        .expect("read canonical source-link order");
+    let rendered = decode_pyac_source(&decoded).expect("render indexed gloss");
+    assert!(
+        rendered.contains("zi.kyit.en.kyit.zi swih zi.kyit.gloss for the second ordered source.kyit.zi ka do hyik c3 pcat nyif li"),
+        "the gloss index follows the canonical source-link rows: {rendered}"
+    );
+    round_trips("indexed source gloss", volume(entry));
+}
+
+#[test]
+fn a_gloss_cannot_ambiguously_select_duplicate_source_identity() {
+    let mut entry = empty_entry();
+    for relation in ["exact-sense", "close-match"] {
+        entry.source_links.push(SourceLink {
+            dataset: "wordnet".into(),
+            release: "release".into(),
+            identifier: "n:1".into(),
+            relation: relation.into(),
+        });
+    }
+    entry.source_glosses.push(SourceGloss {
+        language: "en".into(),
+        text: "a gloss".into(),
+        dataset: "wordnet".into(),
+        release: "release".into(),
+        identifier: "n:1".into(),
+    });
+    assert!(
+        encode_dictionary(&volume(entry)).is_err(),
+        "a citation identity with multiple relations cannot pick an atindex"
+    );
 }
 
 #[test]

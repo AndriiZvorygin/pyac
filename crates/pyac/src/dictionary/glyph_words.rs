@@ -20,14 +20,13 @@
 use std::fmt::Write;
 use std::io::Cursor;
 
+use super::words::{NUMBER_DIGIT_WORDS, NUMBER_WORD};
 use crate::WORDS_PER_CODELET;
 
 /// The text quote header, which opens a UTF-16 payload.
 const TEXT_QUOTE: u16 = 0x0e1d;
 /// The `ve` grammar word that introduces a vector literal.
 const VECTOR_WORD: u16 = 0x2ede;
-/// The `do` width word, which introduces a decimal number.
-const NUMBER_WORD: u16 = 0x327e;
 /// The `zi` frame kind for text.
 const TEXT_KIND: &str = "kyit";
 
@@ -79,6 +78,18 @@ pub(super) fn spell_words(words: &[u16]) -> String {
     out
 }
 
+/// Spell a uint16 as the core's typed decimal literal: `do` followed by digit
+/// words, never ASCII digits.
+pub(super) fn spell_number(value: u16) -> String {
+    let digits = value.to_string();
+    let mut out = spell(NUMBER_WORD);
+    for digit in digits.bytes() {
+        out.push(' ');
+        out.push_str(&spell(NUMBER_DIGIT_WORDS[usize::from(digit - b'0')]));
+    }
+    out
+}
+
 /// A typed value starting at `index`, advancing past it. `None` means the word is
 /// not a value opener, so the caller spells it as a word.
 fn value_at(words: &[u16], index: &mut usize) -> Option<String> {
@@ -86,7 +97,7 @@ fn value_at(words: &[u16], index: &mut usize) -> Option<String> {
     if word == NUMBER_WORD {
         let value = words.get(*index + 1).copied().unwrap_or(0);
         *index += 2;
-        return Some(format!("{} {value}", spell(NUMBER_WORD)));
+        return Some(spell_number(value));
     }
     let header = crate::literal::decode_quote_header(word)?;
     if word == TEXT_QUOTE {

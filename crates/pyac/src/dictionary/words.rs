@@ -38,6 +38,14 @@ pub(super) const INSTRUMENTAL: u16 = 0x287e;
 pub(super) const COMITATIVE: u16 = 0x490f;
 /// Locative case (`lwoh`), the "at" role.
 pub(super) const LOCATIVE: u16 = 0x615f;
+/// Sequence case (`c3`), the `atindex` cell in the compositional case grid.
+pub(super) const AT_INDEX: u16 = 0x3dbe;
+/// Numeric literal word (`do`), which prefixes the zero-based source-link index.
+pub(super) const NUMBER_WORD: u16 = 0x327e;
+/// Decimal digit words (`zron` through `twun`) used to spell numeric literals.
+pub(super) const NUMBER_DIGIT_WORDS: [u16; 10] = [
+    0x6cd4, 0x2818, 0xaa0a, 0x680a, 0x8942, 0x2960, 0x8858, 0x4848, 0x4928, 0x6a2a,
+];
 /// Realis mood (`li`).
 pub(super) const REALIS: u16 = 0x217e;
 /// Deontic mood (`tu`).
@@ -80,7 +88,8 @@ pub(super) const WORD_FORM: [u16; 2] = [43370, 2400]; // tlat hfam
 pub(super) const TRANSLATION: [u16; 1] = [26894]; // ryan
 pub(super) const SOURCE_LINK: [u16; 2] = [60462, 27992]; // rwoc hl6n
 pub(super) const DEFINITION: [u16; 2] = [43428, 51206]; // pcat nyif
-pub(super) const COMPONENT: [u16; 2] = [10448, 27268]; // hxik pfun
+/// Retired v6 record marker, kept only so the source classifier rejects stale rows.
+pub(super) const LEGACY_COMPONENT: [u16; 2] = [10448, 27268]; // hxik pfun
 pub(super) const TASK: [u16; 2] = [35117, 44074]; // cwas twot
 pub(super) const OPERATION_SIGNATURE: [u16; 2] = [10502, 2249]; // nyak srim
 pub(super) const OPERATION_ARGUMENT: [u16; 1] = [43632]; // hrut

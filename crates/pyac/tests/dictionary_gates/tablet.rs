@@ -74,7 +74,7 @@ fn a_long_text_record_parses_across_two_codelets() {
 
 #[test]
 fn a_vector_record_preserves_its_case_field() {
-    // A component field carries one vector lane after the source case.
+    // The row carries one vector-valued field after the source case.
     let line = "wo myim ryik na ve 1 2049 so hwus li";
     let mut out = [[0u32; CODELET_WIDTH]; 8];
     let count = encode_sentence(line, &mut out).expect("parses");
@@ -82,7 +82,11 @@ fn a_vector_record_preserves_its_case_field() {
     let words: Vec<u32> = out[..count].iter().flatten().copied().collect();
     let (sentence, _) =
         pyac_vliw_core::decode_sentence(&words, count, 0).expect("the vector parses");
-    assert_eq!(sentence.fields().len(), 2, "subject and component field");
+    assert_eq!(
+        sentence.fields().len(),
+        2,
+        "subject and vector-valued field"
+    );
     assert!(
         sentence.field(0x313e).is_some(),
         "the vector is attached to the source case"
