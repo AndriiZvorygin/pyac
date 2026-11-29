@@ -8,7 +8,7 @@ authored glyph source and the compiled volume:
 | `hze2t.pya` | the two profile sentences required by the volume |
 | `tlut_tyas_01.pya` … `tlut_tyas_05.pya` | entries grouped by computed glyph layer |
 | `<verb>.pya` | operation records for signatures with that verb |
-| `reference.pyac` | compiled v5 volume, tracked through Git LFS |
+| `reference.pyac` | compiled v7 volume, tracked through Git LFS |
 | `reference.idx.pyac` | derived lookup companion, git-ignored |
 
 The source tree has 64,599 entries across five numbered portions, plus 96
@@ -28,10 +28,9 @@ its spelling:
 | 28 | `6abcdefghijklmnopqrstuvwxyz` |
 | 32 | `12678abcdefghijklmnopqrstuvwxyz` |
 
-An entry is placed at the maximum layer of its key and its component keys. The
-ordinal in `tlut_tyas_NN.pya` follows that table: `01` is layer 16 through `05`
-for layer 32. A key outside those alphabets uses the fallback layer 33, ordinal
-`06`.
+An entry is placed at the layer of its key. The ordinal in `tlut_tyas_NN.pya`
+follows that table: `01` is layer 16 through `05` for layer 32. A key outside
+those alphabets uses the fallback layer 33, ordinal `06`.
 
 Entries are key-sorted within each portion. The profile comes first, followed by
 numbered portions, then root-level operation files in filename order. The

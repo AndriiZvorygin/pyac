@@ -13,7 +13,7 @@ use unicode_normalization::UnicodeNormalization;
 
 impl<R: Read + Seek> DictionaryFileReader<R> {
     pub fn location(&mut self, key: &[u16]) -> Result<Option<Range<u32>>, DictionaryReadError> {
-        if self.version_five || self.version_six {
+        if self.version_five || self.version_seven {
             let entries_end = self.section("entries")?.range().end;
             if let Some(index) = &self.sidecar_index {
                 return Ok(index.canonical_range(key, entries_end));
@@ -58,7 +58,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         language: &str,
         surface: &str,
     ) -> Result<Vec<u32>, DictionaryReadError> {
-        if self.version_five || self.version_six {
+        if self.version_five || self.version_seven {
             let index = self
                 .sidecar_index
                 .as_ref()
@@ -93,7 +93,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         release: &str,
         identifier: &str,
     ) -> Result<Vec<u32>, DictionaryReadError> {
-        if self.version_five || self.version_six {
+        if self.version_five || self.version_seven {
             let index = self
                 .sidecar_index
                 .as_ref()
@@ -125,7 +125,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         &mut self,
         key: &OperationSignatureKey,
     ) -> Result<Vec<u32>, DictionaryReadError> {
-        if self.version_five || self.version_six {
+        if self.version_five || self.version_seven {
             let index = self
                 .sidecar_index
                 .as_ref()

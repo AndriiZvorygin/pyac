@@ -33,9 +33,9 @@ use std::fmt::Write;
 use super::glyph_words;
 use super::render::DecodeError;
 use super::volume::{DictionaryVolume, DictionaryVolumeEntry};
-use super::volume_records::PROFILE_VERSION_V6;
+use super::volume_records::PROFILE_VERSION_V7;
 use super::words::{
-    ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, COMPONENT, DECLARATIVE, DEFINITION, DEPENDENT_CLAUSE,
+    ACCUSATIVE, AT_INDEX, CLAUSE_TAIL, COMITATIVE, DECLARATIVE, DEFINITION, DEPENDENT_CLAUSE,
     DESTINATION, DICTIONARY_ENTRY, ESSIVE, INSTRUMENTAL, NOMINATIVE, OPERATION_ARGUMENT,
     OPERATION_RESULT, OPERATION_SIGNATURE, PARAGRAPH, REALIS, SOURCE, SOURCE_LINK, TASK, TEXT_VERB,
     TRANSLATION, WORD_FORM, WORD_NOUN_CLASS,
@@ -186,7 +186,7 @@ fn write_profile(
         spell(SOURCE),
         frame(&metadata.normalization_policy),
         spell(DESTINATION),
-        frame(PROFILE_VERSION_V6),
+        frame(PROFILE_VERSION_V7),
         spell(COMITATIVE)
     );
     Ok(())
@@ -268,32 +268,37 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
         );
     }
     for gloss in &entry.source_glosses {
+        let mut source_link_index = None;
+        for (index, link) in entry.source_links.iter().enumerate() {
+            if link.dataset == gloss.dataset
+                && link.release == gloss.release
+                && link.identifier == gloss.identifier
+            {
+                if source_link_index.is_some() {
+                    return Err(DecodeError::InvalidSourceGloss(
+                        "citation identity selects more than one source-link row",
+                    ));
+                }
+                source_link_index = Some(index);
+            }
+        }
+        let index = source_link_index.ok_or(DecodeError::InvalidSourceGloss(
+            "citation identity has no source-link row",
+        ))?;
+        let index = u16::try_from(index).map_err(|_| {
+            DecodeError::InvalidSourceGloss("source-link index exceeds the uint16 literal range")
+        })?;
         let _ = writeln!(
             out,
-            "{} {} {} {} {} {} {} {} {} {} {} {} {}",
+            "{} {} {} {} {} {} {} {} {}",
             frame(&gloss.language),
             spell(ESSIVE),
-            frame(&gloss.dataset),
-            spell(SOURCE),
-            frame(&gloss.release),
-            spell(DESTINATION),
-            frame(&gloss.identifier),
-            spell(INSTRUMENTAL),
             frame(&gloss.text),
-            spell(COMITATIVE),
+            spell(ACCUSATIVE),
+            glyph_words::spell_number(index),
+            spell(AT_INDEX),
             spell(DEFINITION[0]),
             spell(DEFINITION[1]),
-            tail
-        );
-    }
-    for component in &entry.component_keys {
-        let _ = writeln!(
-            out,
-            "{} {} {} {} {}",
-            vector(component),
-            spell(SOURCE),
-            spell(COMPONENT[0]),
-            spell(COMPONENT[1]),
             tail
         );
     }
@@ -364,8 +369,8 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
     // subordinate clause and `ko` closes it; they are grammar markers, not case
     // words. The body is ordinary Pyac, so it is spelled from its own codelets.
     //
-    // The clause marker keeps this shape distinct from a component row, which is
-    // a bare vector with the source case.
+    // The clause marker makes a native definition a clause-valued row. The retired
+    // v6 component row had a vector shape and is rejected by the v7 parser.
     if let Some(definition) = &entry.definition {
         let _ = writeln!(
             out,

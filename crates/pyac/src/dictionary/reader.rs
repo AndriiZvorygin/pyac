@@ -92,7 +92,7 @@ pub(super) struct ProfileRecords {
     pub(super) metadata_entry_count: Option<u32>,
     pub(super) version_four: bool,
     pub(super) version_five: bool,
-    pub(super) version_six: bool,
+    pub(super) version_seven: bool,
 }
 
 pub struct DictionaryFileReader<R> {
@@ -112,7 +112,7 @@ pub struct DictionaryFileReader<R> {
     pub(super) entry_count: usize,
     pub(super) version_four: bool,
     pub(super) version_five: bool,
-    pub(super) version_six: bool,
+    pub(super) version_seven: bool,
     pub(super) sidecar_index: Option<SidecarIndex>,
 }
 
@@ -158,7 +158,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         &mut self,
         key: &[u16],
     ) -> Result<Option<Range<u32>>, DictionaryReadError> {
-        if !self.version_four && !self.version_five && !self.version_six {
+        if !self.version_four && !self.version_five && !self.version_seven {
             return Ok(self
                 .find_legacy_location(key)?
                 .map(|(_, definition)| definition));
@@ -175,8 +175,8 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         while ordinal < entry_range.end {
             let sentence = read_sentence(&mut self.source, ordinal, entry_range.end)?;
             let consumed = sentence.consumed;
-            if self.version_six {
-                if is_v6_definition_row(&sentence) {
+            if self.version_seven {
+                if is_native_definition_row(&sentence) {
                     definition_start = ordinal;
                     break;
                 }
@@ -212,7 +212,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         &mut self,
         offset: u32,
     ) -> Result<Vec<[u16; WORDS_PER_CODELET]>, DictionaryReadError> {
-        if !self.version_four && !self.version_five && !self.version_six {
+        if !self.version_four && !self.version_five && !self.version_seven {
             let range = self.find_legacy_range_by_offset(offset)?.ok_or(
                 DictionaryReadError::InvalidRecord("legacy entry offset is not indexed"),
             )?;
@@ -225,7 +225,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 "entry offset is outside the entries section",
             ));
         }
-        let next = if self.version_five || self.version_six {
+        let next = if self.version_five || self.version_seven {
             self.next_entry_start_after(offset)?.unwrap_or(entries_end)
         } else {
             let canonical = self.section("canonical-index")?;
@@ -247,7 +247,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         let range = self
             .definition_location(key)?
             .ok_or_else(|| DictionaryReadError::MissingEntry(key.to_vec()))?;
-        if self.version_six && !range.is_empty() {
+        if self.version_seven && !range.is_empty() {
             let sentences = self.sentences_at(range.clone())?;
             let Some(sentence) = sentences.first() else {
                 return Ok(Vec::new());
@@ -255,7 +255,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             let words = super::decode::native_definition_words(sentence)?;
             let text = super::glyph_words::spell_words(words);
             let (codelets, _) = super::source::encode_line(&text, 1).map_err(|_| {
-                DictionaryReadError::InvalidRecord("v6 definition cannot be re-encoded")
+                DictionaryReadError::InvalidRecord("v7 definition cannot be re-encoded")
             })?;
             return Ok(codelets);
         }
@@ -321,7 +321,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     }
 }
 
-fn is_v6_definition_row(sentence: &Sentence) -> bool {
+fn is_native_definition_row(sentence: &Sentence) -> bool {
     let words = &sentence.words;
     words.first() == Some(&DEPENDENT_CLAUSE)
         && words.len() >= DEFINITION.len() + 2

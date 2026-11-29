@@ -123,6 +123,58 @@ mod tests {
         assert_eq!(decoded.verb().1, 0, "and under deontic too");
     }
 
+    #[test]
+    fn the_full_compositional_case_grid_is_grammar() {
+        // The 19 established cases plus the 24 grammar words needed to complete
+        // the 12-context x 3-axis grid. Reused cells are already cases; the new
+        // local assignments are listed here so their boundary behavior cannot
+        // silently drift back to lexical payload.
+        const CASES: &[u32] = &[
+            0x24de, 0x245e, 0x255e, 0x28be, 0x215e, 0x243e, 0x207e, 0x287e, 0x490f, 0x4927, 0x414f,
+            0x267e, 0x2d5e, 0x265e, 0x313e, 0x4127, 0x4957, 0x4157, 0x615f, 0x3c3e, 0x383e, 0x3c5e,
+            0x385e, 0x3c7e, 0x387e, 0x3c9e, 0x389e, 0x3cbe, 0x38be, 0x3cde, 0x38de, 0x3d3e, 0x393e,
+            0x4937, 0x3d5e, 0x395e, 0x3d7e, 0x397e, 0x3d9e, 0x399e, 0x35be, 0x3dbe, 0x39be,
+        ];
+        for &case in CASES {
+            assert!(is_grammar(case as u16), "case HNUC 0x{case:04x} is grammar");
+        }
+
+        const NEW_CASE_WORDS: &[(&str, u16)] = &[
+            ("m3", 0x3c3e),
+            ("m1", 0x383e),
+            ("k3", 0x3c5e),
+            ("k1", 0x385e),
+            ("y3", 0x3c7e),
+            ("y1", 0x387e),
+            ("p3", 0x3c9e),
+            ("p1", 0x389e),
+            ("w3", 0x3cbe),
+            ("w1", 0x38be),
+            ("n3", 0x3cde),
+            ("n1", 0x38de),
+            ("s3", 0x3d3e),
+            ("s1", 0x393e),
+            ("nwah", 0x4937),
+            ("t3", 0x3d5e),
+            ("t1", 0x395e),
+            ("l3", 0x3d7e),
+            ("l1", 0x397e),
+            ("f3", 0x3d9e),
+            ("f1", 0x399e),
+            ("c6", 0x35be),
+            ("c3", 0x3dbe),
+            ("c1", 0x39be),
+        ];
+        for &(spelling, expected) in NEW_CASE_WORDS {
+            assert_eq!(
+                crate::word_code::encode(spelling).expect("case spelling encodes"),
+                expected,
+                "the case spelling has its documented HNUC: {spelling}"
+            );
+            assert!(is_grammar(expected), "case spelling is grammar: {spelling}");
+        }
+    }
+
     /// A dependent clause is `la … ko` around a sub-sentence. The marker words are
     /// grammar, not payload, and the clause's own case and mood words still carry
     /// their boundary bits — the decoder skips those boundaries by tracking depth

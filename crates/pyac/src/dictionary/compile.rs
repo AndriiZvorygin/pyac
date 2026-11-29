@@ -33,6 +33,11 @@ pub fn source_to_volume(
         .entries
         .into_iter()
         .map(|entry| {
+            if !entry.component_keys.is_empty() {
+                return Err(DictionaryVolumeError::InvalidEntry(
+                    "component rows are retired from glyph profile v7",
+                ));
+            }
             let definition = entry
                 .definition
                 .map(|codelets| {
@@ -80,7 +85,6 @@ pub fn source_to_volume(
                         identifier: gloss.identifier,
                     })
                     .collect(),
-                component_keys: entry.component_keys,
                 task_keys: entry.task_keys,
                 references: entry.references,
                 operation_signatures: entry

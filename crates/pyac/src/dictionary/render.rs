@@ -38,6 +38,8 @@ pub enum DecodeError {
     UnspellableKey { hnuc: u16 },
     /// A key is empty, so it has no spelling at all.
     EmptyKey,
+    /// A source gloss cannot be resolved to exactly one source-link row.
+    InvalidSourceGloss(&'static str),
 }
 
 impl std::fmt::Display for DecodeError {
@@ -47,6 +49,9 @@ impl std::fmt::Display for DecodeError {
                 write!(formatter, "key word 0x{hnuc:04x} has no glyph spelling")
             }
             Self::EmptyKey => formatter.write_str("entry key is empty"),
+            Self::InvalidSourceGloss(reason) => {
+                write!(formatter, "source gloss cannot be rendered: {reason}")
+            }
         }
     }
 }
@@ -126,14 +131,6 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
             text(&gloss.identifier),
             text(&gloss.text),
             text("source-gloss")
-        );
-    }
-    for component in &entry.component_keys {
-        let _ = writeln!(
-            out,
-            "su name tlat kwon ob {key} from {} at {} be text ya",
-            text(&spell_key(component)?),
-            text("component")
         );
     }
     for task in &entry.task_keys {

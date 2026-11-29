@@ -7,8 +7,8 @@ use super::reader_codec::{RecordSubject, take_record_subject, take_vector};
 use super::source::encode_line;
 use super::volume::DictionaryVolume;
 use super::words::{
-    COMPONENT, DECLARATIVE, DICTIONARY_ENTRY, INSTRUMENTAL, OPERATION_ARGUMENT, OPERATION_RESULT,
-    OPERATION_SIGNATURE, REALIS, SOURCE,
+    DECLARATIVE, DICTIONARY_ENTRY, INSTRUMENTAL, LEGACY_COMPONENT, OPERATION_ARGUMENT,
+    OPERATION_RESULT, OPERATION_SIGNATURE, REALIS,
 };
 
 /// **profile metadata**, Pyac key `hze2t` (`n:08479732-n`): *data about data*.
@@ -47,7 +47,6 @@ impl std::error::Error for PartsError {}
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum LineShape {
     Entry(String),
-    Component(String),
     OperationSignature(String),
     OperationContinuation,
     Record,
@@ -59,7 +58,6 @@ struct EntryLines {
     layer: u16,
     lines: String,
     declaration: String,
-    components: Vec<String>,
 }
 
 /// **layer**, Pyac key `tlut tyas` (`n:13872501-n`): the lowest alphabet step that
@@ -120,7 +118,6 @@ pub fn apportion_volume(volume: &DictionaryVolume) -> Result<DictionaryParts, Pa
                             layer: layer_of(&key),
                             lines: format!("{line}\n"),
                             declaration: line.to_owned(),
-                            components: Vec::new(),
                         },
                     )
                     .is_some()
@@ -128,18 +125,6 @@ pub fn apportion_volume(volume: &DictionaryVolume) -> Result<DictionaryParts, Pa
                     return Err(PartsError(format!("duplicate entry declaration {key:?}")));
                 }
                 current = Some(key);
-                active_dispatch = None;
-            }
-            Some(LineShape::Component(component)) => {
-                let owner = current.as_deref().ok_or_else(|| {
-                    PartsError(format!("component at line {} precedes an entry", index + 3))
-                })?;
-                let entry = entries
-                    .get_mut(owner)
-                    .ok_or_else(|| PartsError(format!("component for missing entry {owner:?}")))?;
-                entry.components.push(component);
-                entry.lines.push_str(line);
-                entry.lines.push('\n');
                 active_dispatch = None;
             }
             Some(LineShape::OperationSignature(verb)) => {
@@ -208,10 +193,7 @@ pub fn apportion_volume(volume: &DictionaryVolume) -> Result<DictionaryParts, Pa
     }
 
     let mut portions: BTreeMap<u16, Vec<(String, String)>> = BTreeMap::new();
-    for (key, mut entry) in entries {
-        for component in &entry.components {
-            entry.layer = entry.layer.max(layer_of(component));
-        }
+    for (key, entry) in entries {
         portions
             .entry(entry.layer)
             .or_default()
@@ -292,16 +274,6 @@ pub fn assemble_parts(files: &BTreeMap<String, String>) -> Result<String, PartsE
                     computed_layers.insert(key.clone(), layer_of(&key));
                     assigned_layers.insert(key.clone(), expected_layer);
                     current = Some(key);
-                }
-                Some(LineShape::Component(component)) => {
-                    let owner = current.as_deref().ok_or_else(|| {
-                        PartsError(format!("component at line {} precedes an entry", index + 1))
-                    })?;
-                    append_record(&mut entries, &current, line, index + 1)?;
-                    let layer = computed_layers.get_mut(owner).ok_or_else(|| {
-                        PartsError(format!("component for missing entry {owner:?}"))
-                    })?;
-                    *layer = (*layer).max(layer_of(&component));
                 }
                 Some(LineShape::Record) => {
                     append_record(&mut entries, &current, line, index + 1)?;
@@ -483,12 +455,10 @@ fn line_shape(line: &str) -> Option<LineShape> {
     {
         return Some(LineShape::OperationContinuation);
     }
-    if ends_with_predicate(words, &COMPONENT) {
-        let mut cursor = 0;
-        let vector = take_vector(words, &mut cursor).ok()?;
-        if words.get(cursor) == Some(&SOURCE) {
-            return Some(LineShape::Component(key_spelling(&vector)?));
-        }
+    if ends_with_predicate(words, &LEGACY_COMPONENT) {
+        // Component rows are not part of the v7 source model. Keeping them out of
+        // generic records makes an old-format row fail the apportionment shape gate.
+        return Some(LineShape::Other);
     }
     Some(LineShape::Record)
 }
@@ -584,11 +554,6 @@ mod tests {
                         current = Some(key.clone());
                         entries.insert(key.clone(), layer_of(&key));
                         checked += 1;
-                    }
-                    LineShape::Component(component) => {
-                        let owner = current.as_ref().expect("component follows its entry");
-                        let layer = entries.get_mut(owner).expect("component follows its entry");
-                        *layer = (*layer).max(layer_of(&component));
                     }
                     LineShape::Record => {
                         assert!(current.is_some(), "record follows its entry");

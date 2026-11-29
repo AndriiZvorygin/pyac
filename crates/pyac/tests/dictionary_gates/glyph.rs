@@ -33,7 +33,7 @@ fn compact_semantic_rows_round_trip_verbatim() {
     let ca = pyac_vliw_core::word_code::encode("ca").expect("encode Pyac form key");
     let source = format!(
         "lyin kwon na zi.kyit.reference.kyit.zi ka hwus li\n\
-         lyin kwon na zi.kyit.fixture.kyit.zi ka ve 2 1 0 swih zi.kyit.fr,pyac.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/6.kyit.zi mwah hwus li\n\
+         lyin kwon na zi.kyit.fixture.kyit.zi ka ve 2 1 0 swih zi.kyit.fr,pyac.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/7.kyit.zi mwah hwus li\n\
          ca na tlat kwon ksuh\n\
          zi.kyit.fr.kyit.zi swih zi.kyit.hello.kyit.zi so ryan li\n\
          ve 1 {ca} so tlat hfam li\n\
@@ -49,7 +49,7 @@ fn compact_semantic_rows_round_trip_verbatim() {
 
     let rebuilt = pyac::dictionary::encode_dictionary(&volume).expect("compile compact source");
     let decoded = pyac::dictionary::read_volume(std::io::Cursor::new(rebuilt))
-        .expect("read the compiled v6 volume");
+        .expect("read the compiled v7 volume");
     assert_eq!(
         pyac::dictionary::decode_pyac_source(&decoded).expect("render decoded volume"),
         source,
@@ -62,7 +62,7 @@ fn glyph_source_rejects_prior_profile_versions() {
     let ca = pyac_vliw_core::word_code::encode("ca").expect("encode Pyac form key");
     let source = format!(
         "lyin kwon na zi.kyit.reference.kyit.zi ka hwus li\n\
-         lyin kwon na zi.kyit.fixture.kyit.zi ka ve 2 1 0 swih zi.kyit.pyac.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/5.kyit.zi mwah hwus li\n\
+         lyin kwon na zi.kyit.fixture.kyit.zi ka ve 2 1 0 swih zi.kyit.pyac.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/6.kyit.zi mwah hwus li\n\
          ca na tlat kwon ksuh\n\
          ve 1 {ca} so tlat hfam li\n\
          prah\n"
@@ -70,6 +70,36 @@ fn glyph_source_rejects_prior_profile_versions() {
     assert!(
         pyac::dictionary::parse_glyph_source(&source).is_err(),
         "source from a prior profile version must be rejected"
+    );
+}
+
+#[test]
+fn a_source_gloss_atindex_must_resolve_inside_its_entry() {
+    let source = concat!(
+        "lyin kwon na zi.kyit.reference.kyit.zi ka hwus li\n",
+        "lyin kwon na zi.kyit.fixture.kyit.zi ka ve 2 1 0 swih zi.kyit.en.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/7.kyit.zi mwah hwus li\n",
+        "ca na tlat kwon ksuh\n",
+        "zi.kyit.wordnet.kyit.zi swih zi.kyit.release.kyit.zi so zi.kyit.n:1.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li\n",
+        "zi.kyit.en.kyit.zi swih zi.kyit.gloss.kyit.zi ka do hyik c3 pcat nyif li\n",
+        "prah\n",
+    );
+    let error = pyac::dictionary::parse_glyph_source(source)
+        .expect_err("index one is outside the single-row source list");
+    assert!(error.to_string().contains("atindex does not resolve"));
+}
+
+#[test]
+fn the_retired_component_vector_row_is_rejected() {
+    let source = concat!(
+        "lyin kwon na zi.kyit.reference.kyit.zi ka hwus li\n",
+        "lyin kwon na zi.kyit.fixture.kyit.zi ka ve 2 1 0 swih zi.kyit.en.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/7.kyit.zi mwah hwus li\n",
+        "ca na tlat kwon ksuh\n",
+        "ve 1 43370 so hxik pfun li\n",
+        "prah\n",
+    );
+    assert!(
+        pyac::dictionary::parse_glyph_source(source).is_err(),
+        "v7 does not reconstruct component metadata from hxik pfun rows"
     );
 }
 
@@ -146,7 +176,6 @@ fn a_definition_body_renders_as_a_clause_and_re_encodes() {
         lexical_forms: Vec::new(),
         source_links: Vec::new(),
         source_glosses: Vec::new(),
-        component_keys: Vec::new(),
         task_keys: Vec::new(),
         references: Vec::new(),
         operation_signatures: Vec::new(),

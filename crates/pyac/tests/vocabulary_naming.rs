@@ -255,7 +255,6 @@ fn vocabulary_words_cite_their_compound() {
         ("src/dictionary/model.rs", "word form", "tlat hfam"),
         ("src/dictionary/model.rs", "link", "rwoc hl6n"),
         ("src/dictionary/model.rs", "concept-sense", "kfen pcat"),
-        ("src/dictionary/volume.rs", "piece", "drec pfun"),
         (
             "src/dictionary/volume.rs",
             "operation-signature",

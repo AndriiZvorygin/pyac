@@ -19,7 +19,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     /// actually readable; `entry_count` alone cannot tell a corrupt record from
     /// a missing one.
     pub fn canonical_keys(&mut self) -> Result<Vec<Vec<u16>>, DictionaryReadError> {
-        if self.version_five || self.version_six {
+        if self.version_five || self.version_seven {
             if let Some(index) = &self.sidecar_index {
                 return Ok(index.canonical_keys());
             }
@@ -55,7 +55,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     pub fn canonical_keys_with_offsets(
         &mut self,
     ) -> Result<Vec<(Vec<u16>, u32)>, DictionaryReadError> {
-        if self.version_five || self.version_six {
+        if self.version_five || self.version_seven {
             if let Some(index) = &self.sidecar_index {
                 return Ok(index.canonical_rows());
             }
@@ -112,8 +112,8 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         let mut rows = Vec::with_capacity(self.entry_count);
         while ordinal < end {
             let sentence = read_sentence(&mut self.source, ordinal, end)?;
-            let key = if self.version_six {
-                v6_declaration_key(&sentence)?
+            let key = if self.version_seven {
+                v7_declaration_key(&sentence)?
             } else {
                 entry_marker_key(&sentence)?
             };
@@ -267,7 +267,7 @@ fn entry_marker_key(
     Ok(Some(key))
 }
 
-pub(super) fn v6_declaration_key(
+pub(super) fn v7_declaration_key(
     sentence: &super::reader_codec::Sentence,
 ) -> Result<Option<Vec<u16>>, DictionaryReadError> {
     if sentence.words.last() != Some(&DECLARATIVE) {
@@ -276,14 +276,14 @@ pub(super) fn v6_declaration_key(
     let mut cursor = 0;
     let RecordSubject::Name(key) = take_record_subject(sentence, &mut cursor)? else {
         return Err(DictionaryReadError::InvalidRecord(
-            "v6 entry declaration subject is not a Pyac key",
+            "v7 entry declaration subject is not a Pyac key",
         ));
     };
     if sentence.words.get(cursor..)
         != Some(&[DICTIONARY_ENTRY[0], DICTIONARY_ENTRY[1], DECLARATIVE])
     {
         return Err(DictionaryReadError::InvalidRecord(
-            "v6 declaration does not name a dictionary entry",
+            "v7 declaration does not name a dictionary entry",
         ));
     }
     Ok(Some(key))

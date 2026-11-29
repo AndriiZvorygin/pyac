@@ -1,9 +1,9 @@
 //! Parsing helpers for dictionary entry fields and operation signatures.
 
 use super::super::operation::{ArgumentSlot, OperationParameter, OperationSignature};
-use super::super::reader_codec::{Sentence, take_text, take_uint32, take_vector};
+use super::super::reader_codec::{Sentence, take_number, take_text, take_uint32, take_vector};
 use super::super::volume::DictionaryVolumeError;
-use super::super::words::{MOODS, TEXT_QUOTE};
+use super::super::words::{MOODS, NUMBER_QUOTE, TEXT_QUOTE};
 
 fn fail(message: String) -> DictionaryVolumeError {
     DictionaryVolumeError::InvalidEntry(Box::leak(message.into_boxed_str()))
@@ -13,13 +13,17 @@ fn fail(message: String) -> DictionaryVolumeError {
 pub(super) enum Field {
     Text(u16, String),
     Vector(u16, Vec<u16>),
+    Number(u16, u16),
     Uint32(u16, #[allow(dead_code)] u32),
 }
 
 impl Field {
     pub(super) fn case(&self) -> u16 {
         match self {
-            Field::Text(case, _) | Field::Vector(case, _) | Field::Uint32(case, _) => *case,
+            Field::Text(case, _)
+            | Field::Vector(case, _)
+            | Field::Number(case, _)
+            | Field::Uint32(case, _) => *case,
         }
     }
 }
@@ -88,6 +92,7 @@ pub(super) fn read_fields(sentence: &Sentence) -> Result<ParsedRecord, Dictionar
         fields.push(match value {
             Value::Text(text) => Field::Text(case, text),
             Value::Vector(vector) => Field::Vector(case, vector),
+            Value::Number(number) => Field::Number(case, number),
             Value::Uint32(number) => Field::Uint32(case, number),
         });
     }
@@ -124,6 +129,7 @@ fn expect_mood_end(words: &[u16]) -> Result<(), DictionaryVolumeError> {
 enum Value {
     Text(String),
     Vector(Vec<u16>),
+    Number(u16),
     Uint32(u32),
 }
 
@@ -137,6 +143,11 @@ fn read_value(words: &[u16], cursor: &mut usize) -> Result<Value, DictionaryVolu
     if header == TEXT_QUOTE {
         return take_text(words, cursor)
             .map(Value::Text)
+            .map_err(|error| fail(error.to_string()));
+    }
+    if header == NUMBER_QUOTE {
+        return take_number(words, cursor)
+            .map(Value::Number)
             .map_err(|error| fail(error.to_string()));
     }
     let quote = crate::literal::decode_quote_header(header);

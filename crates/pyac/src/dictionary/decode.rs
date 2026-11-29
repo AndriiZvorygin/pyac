@@ -25,9 +25,9 @@ use super::volume::{
     DictionaryMetadata, DictionaryVolume, DictionaryVolumeEntry, DictionaryVolumeError,
 };
 use super::words::{
-    CLAUSE_TAIL, COMITATIVE, COMPONENT, DEFINITION, DEPENDENT_CLAUSE, DESTINATION, ESSIVE,
-    INSTRUMENTAL, OPERATION_ARGUMENT, OPERATION_RESULT, OPERATION_SIGNATURE, REALIS, SOURCE,
-    SOURCE_LINK, TASK, TRANSLATION, WORD_FORM,
+    ACCUSATIVE, AT_INDEX, CLAUSE_TAIL, COMITATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION,
+    ESSIVE, INSTRUMENTAL, OPERATION_ARGUMENT, OPERATION_RESULT, OPERATION_SIGNATURE, REALIS,
+    SOURCE, SOURCE_LINK, TASK, TRANSLATION, WORD_FORM,
 };
 use crate::WORDS_PER_CODELET;
 use unicode_normalization::UnicodeNormalization;
@@ -36,7 +36,7 @@ use unicode_normalization::UnicodeNormalization;
 mod fields;
 use fields::{Field, decode_signature, decode_slot, is_record_sentence, read_fields};
 
-/// Read every entry of a v6 volume into the editable model.
+/// Read every entry of a v7 volume into the editable model.
 ///
 /// **read**, Pyac key `tyac` (`pyash dict from pyac tyac`): *"interpret something
 /// that is written or printed"*. This is the deserialize step, not `decode` —
@@ -50,9 +50,9 @@ pub(super) fn read_volume_with_offsets<R: Read + Seek>(
     source: R,
 ) -> Result<(DictionaryVolume, Vec<(Vec<u16>, u32)>), DictionaryVolumeError> {
     let mut reader = DictionaryFileReader::open(source).map_err(|error| fail(error.to_string()))?;
-    if reader.profile_version() != super::volume_records::PROFILE_VERSION_V6 {
+    if reader.profile_version() != super::volume_records::PROFILE_VERSION_V7 {
         return Err(DictionaryVolumeError::InvalidEntry(
-            "decode requires a pyac-vliw-dictionary/6 volume",
+            "decode requires a pyac-vliw-dictionary/7 volume",
         ));
     }
     let metadata = DictionaryMetadata {
@@ -88,15 +88,15 @@ pub(super) fn read_volume_with_offsets<R: Read + Seek>(
         let declaration = sentences
             .first()
             .ok_or(DictionaryVolumeError::InvalidEntry(
-                "v6 entry block has no declaration",
+                "v7 entry block has no declaration",
             ))?;
-        if super::reader_entries::v6_declaration_key(declaration)
+        if super::reader_entries::v7_declaration_key(declaration)
             .map_err(|error| fail(error.to_string()))?
             .as_deref()
             != Some(key.as_slice())
         {
             return Err(DictionaryVolumeError::InvalidEntry(
-                "v6 declaration key disagrees with its canonical offset",
+                "v7 declaration key disagrees with its canonical offset",
             ));
         }
         let declaration_codelets = declaration.consumed as usize;
@@ -116,7 +116,7 @@ fn fail(message: String) -> DictionaryVolumeError {
     DictionaryVolumeError::InvalidEntry(Box::leak(message.into_boxed_str()))
 }
 
-/// Decode the v6 block rows. A declaration supplies the owner; every row is an
+/// Decode the v7 block rows. A declaration supplies the owner; every row is an
 /// ownerless sentence whose final predicate names its record type.
 pub(super) fn decode_entry(
     key: &[u16],
@@ -128,7 +128,6 @@ pub(super) fn decode_entry(
         lexical_forms: Vec::new(),
         source_links: Vec::new(),
         source_glosses: Vec::new(),
-        component_keys: Vec::new(),
         task_keys: Vec::new(),
         references: Vec::new(),
         operation_signatures: Vec::new(),
@@ -138,7 +137,7 @@ pub(super) fn decode_entry(
     for sentence in sentences {
         if !is_record_sentence(sentence) {
             return Err(DictionaryVolumeError::InvalidEntry(
-                "v6 entry block contains a sentence that is not a typed data row",
+                "v7 entry block contains a sentence that is not a typed data row",
             ));
         }
         if is_native_definition_row(sentence) {
@@ -194,23 +193,25 @@ pub(super) fn decode_entry(
                 relation: relation.clone(),
             }),
             (
-                [ESSIVE, SOURCE, DESTINATION, INSTRUMENTAL, COMITATIVE],
+                [ESSIVE, ACCUSATIVE, AT_INDEX],
                 [
                     Field::Text(_, language),
-                    Field::Text(_, dataset),
-                    Field::Text(_, release),
-                    Field::Text(_, identifier),
                     Field::Text(_, text),
+                    Field::Number(_, index),
                 ],
-            ) if predicate == DEFINITION => entry.source_glosses.push(super::model::SourceGloss {
-                language: language.clone(),
-                text: text.clone(),
-                dataset: dataset.clone(),
-                release: release.clone(),
-                identifier: identifier.clone(),
-            }),
-            ([SOURCE], [Field::Vector(_, component)]) if predicate == COMPONENT => {
-                entry.component_keys.push(component.clone());
+            ) if predicate == DEFINITION => {
+                let source_link = entry.source_links.get(usize::from(*index)).ok_or(
+                    DictionaryVolumeError::InvalidEntry(
+                        "source gloss atindex does not resolve to a source-link row",
+                    ),
+                )?;
+                entry.source_glosses.push(super::model::SourceGloss {
+                    language: language.clone(),
+                    text: text.clone(),
+                    dataset: source_link.dataset.clone(),
+                    release: source_link.release.clone(),
+                    identifier: source_link.identifier.clone(),
+                });
             }
             ([COMITATIVE], [Field::Vector(_, task)]) if predicate == TASK => {
                 entry.task_keys.push(task.clone());
@@ -280,7 +281,7 @@ pub(super) fn decode_entry(
             }
             _ => {
                 return Err(DictionaryVolumeError::InvalidEntry(
-                    "v6 row predicate and field cases do not describe a supported record",
+                    "v7 row predicate and field cases do not describe a supported record",
                 ));
             }
         }
