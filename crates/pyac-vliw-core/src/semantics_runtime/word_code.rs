@@ -368,6 +368,47 @@ pub fn decode_ipa(value: u16, out: &mut [u8]) -> Result<usize, WordError> {
     Ok(written)
 }
 
+/// Parse raw IPA for one word and encode it as the same 16-bit identity.
+///
+/// Input is the exact, undecorated output form of [`decode_ipa`], without `/…/`
+/// delimiters. The parser maps phonemes to ASCII glyphs and then uses the
+/// ordinary positional word codec. It rejects any sequence whose encode/decode
+/// cycle would change the IPA, so noncanonical final-consonant aliases are not
+/// silently accepted.
+pub fn encode_ipa(ipa: &str) -> Result<u16, WordError> {
+    let mut spelling = [0u8; 5];
+    let mut glyph_count = 0usize;
+    let mut cursor = 0usize;
+
+    while cursor < ipa.len() {
+        let remaining = &ipa[cursor..];
+        let (phoneme, glyph) = IPA_GLYPHS
+            .iter()
+            .find(|(phoneme, _)| remaining.starts_with(phoneme))
+            .ok_or(WordError::UnsupportedGlyph)?;
+        if glyph_count == spelling.len() {
+            return Err(WordError::UnsupportedLength);
+        }
+        spelling[glyph_count] = *glyph;
+        glyph_count += 1;
+        cursor += phoneme.len();
+    }
+
+    if !(2..=5).contains(&glyph_count) {
+        return Err(WordError::UnsupportedLength);
+    }
+    let spelling =
+        core::str::from_utf8(&spelling[..glyph_count]).map_err(|_| WordError::UnsupportedGlyph)?;
+    let identity = encode(spelling)?;
+
+    let mut round_trip = [0u8; MAX_IPA_BYTES];
+    let round_trip_len = decode_ipa(identity, &mut round_trip)?;
+    if &round_trip[..round_trip_len] != ipa.as_bytes() {
+        return Err(WordError::UnsupportedGlyph);
+    }
+    Ok(identity)
+}
+
 /// Decode a 16-bit word identity to the ASCII reading aid for its tone marks.
 ///
 /// This keeps the canonical ASCII spelling except that low tone `2` becomes
@@ -391,45 +432,51 @@ pub fn decode_tone_approximation(value: u16, out: &mut [u8]) -> Result<usize, Wo
     Ok(length)
 }
 
-/// IPA value of a canonical ASCII glyph. `1` and `3` are vowel-field symbols;
-/// `4` and `8` are click consonants in the current HNUC table.
+/// ASCII glyph and its one-to-one IPA rendering. `1` and `3` are vowel-field
+/// symbols; `4` and `8` are click consonants in the current HNUC table. Longer
+/// forms come first so `e̞` and `o̞` are parsed as single glyphs.
+const IPA_GLYPHS: &[(&str, u8)] = &[
+    ("e̞", b'e'),
+    ("o̞", b'o'),
+    ("ä", b'a'),
+    ("b", b'b'),
+    ("ʃ", b'c'),
+    ("d", b'd'),
+    ("f", b'f'),
+    ("g", b'g'),
+    ("ʰ", b'h'),
+    ("i", b'i'),
+    ("ʒ", b'j'),
+    ("k", b'k'),
+    ("l", b'l'),
+    ("m", b'm'),
+    ("n", b'n'),
+    ("p", b'p'),
+    ("ŋ", b'q'),
+    ("r", b'r'),
+    ("s", b's'),
+    ("t", b't'),
+    ("u", b'u'),
+    ("v", b'v'),
+    ("w", b'w'),
+    ("x", b'x'),
+    ("j", b'y'),
+    ("z", b'z'),
+    ("ɪ", b'1'),
+    ("˨", b'2'),
+    ("æ", b'3'),
+    ("ǀ", b'4'),
+    ("ə", b'6'),
+    ("˦", b'7'),
+    ("ǁ", b'8'),
+];
+
+/// IPA value of a canonical ASCII glyph.
 fn ipa_glyph(glyph: u8) -> Option<&'static str> {
-    Some(match glyph {
-        b'a' => "ä",
-        b'b' => "b",
-        b'c' => "ʃ",
-        b'd' => "d",
-        b'e' => "e̞",
-        b'f' => "f",
-        b'g' => "g",
-        b'h' => "ʰ",
-        b'i' => "i",
-        b'j' => "ʒ",
-        b'k' => "k",
-        b'l' => "l",
-        b'm' => "m",
-        b'n' => "n",
-        b'o' => "o̞",
-        b'p' => "p",
-        b'q' => "ŋ",
-        b'r' => "r",
-        b's' => "s",
-        b't' => "t",
-        b'u' => "u",
-        b'v' => "v",
-        b'w' => "w",
-        b'x' => "x",
-        b'y' => "j",
-        b'z' => "z",
-        b'1' => "ɪ",
-        b'2' => "˨",
-        b'3' => "æ",
-        b'4' => "ǀ",
-        b'6' => "ə",
-        b'7' => "˦",
-        b'8' => "ǁ",
-        _ => return None,
-    })
+    IPA_GLYPHS
+        .iter()
+        .find(|(_, ascii)| *ascii == glyph)
+        .map(|(ipa, _)| *ipa)
 }
 
 /// Append a tone glyph, omitting the unmarked tone.
