@@ -56,7 +56,7 @@ fn sentence_words(codelets: &[[u16; WORDS_PER_CODELET]]) -> Vec<u16> {
 }
 
 /// Spell a word list, framing typed values and spelling everything else.
-fn spell_words(words: &[u16]) -> String {
+pub(super) fn spell_words(words: &[u16]) -> String {
     let mut out = String::new();
     let mut index = 0usize;
     while index < words.len() {

@@ -67,7 +67,7 @@ fn operation_files_follow_the_portions_and_carry_only_dispatch_lines() {
             assert!(!saw_operation, "portion {name} follows operation files");
             saw_portion = true;
             assert!(
-                body.lines().any(|line| line.ends_with("hwus ksuh")),
+                body.lines().any(|line| line.ends_with("tlat kwon ksuh")),
                 "portion {name} contains entry declarations"
             );
         } else {

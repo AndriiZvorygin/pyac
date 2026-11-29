@@ -20,18 +20,23 @@ use std::io::{Read, Seek};
 
 use super::operation::OperationResult;
 use super::reader::DictionaryFileReader;
-use super::reader_codec::{Sentence, take_record_subject, take_text};
+use super::reader_codec::Sentence;
 use super::volume::{
     DictionaryMetadata, DictionaryVolume, DictionaryVolumeEntry, DictionaryVolumeError,
 };
-use super::words::{COMITATIVE, DESTINATION, ESSIVE, INSTRUMENTAL, REALIS, SOURCE};
+use super::words::{
+    CLAUSE_TAIL, COMITATIVE, COMPONENT, DEFINITION, DEPENDENT_CLAUSE, DESTINATION, ESSIVE,
+    INSTRUMENTAL, OPERATION_ARGUMENT, OPERATION_RESULT, OPERATION_SIGNATURE, REALIS, SOURCE,
+    SOURCE_LINK, TASK, TRANSLATION, WORD_FORM,
+};
 use crate::WORDS_PER_CODELET;
+use unicode_normalization::UnicodeNormalization;
 
 #[path = "decode_fields.rs"]
 mod fields;
 use fields::{Field, decode_signature, decode_slot, is_record_sentence, read_fields};
 
-/// Read every entry of a v4 or v5 volume into the editable model.
+/// Read every entry of a v6 volume into the editable model.
 ///
 /// **read**, Pyac key `tyac` (`pyash dict from pyac tyac`): *"interpret something
 /// that is written or printed"*. This is the deserialize step, not `decode` —
@@ -45,14 +50,9 @@ pub(super) fn read_volume_with_offsets<R: Read + Seek>(
     source: R,
 ) -> Result<(DictionaryVolume, Vec<(Vec<u16>, u32)>), DictionaryVolumeError> {
     let mut reader = DictionaryFileReader::open(source).map_err(|error| fail(error.to_string()))?;
-    if ![
-        super::volume_records::PROFILE_VERSION,
-        super::volume_records::PROFILE_VERSION_V5,
-    ]
-    .contains(&reader.profile_version())
-    {
+    if reader.profile_version() != super::volume_records::PROFILE_VERSION_V6 {
         return Err(DictionaryVolumeError::InvalidEntry(
-            "decode requires a pyac-vliw-dictionary/4 or /5 volume",
+            "decode requires a pyac-vliw-dictionary/6 volume",
         ));
     }
     let metadata = DictionaryMetadata {
@@ -85,7 +85,26 @@ pub(super) fn read_volume_with_offsets<R: Read + Seek>(
         let sentences = reader
             .sentences_at(*offset..next)
             .map_err(|error| fail(error.to_string()))?;
-        entries.push(decode_entry(key, &codelets, &sentences)?);
+        let declaration = sentences
+            .first()
+            .ok_or(DictionaryVolumeError::InvalidEntry(
+                "v6 entry block has no declaration",
+            ))?;
+        if super::reader_entries::v6_declaration_key(declaration)
+            .map_err(|error| fail(error.to_string()))?
+            .as_deref()
+            != Some(key.as_slice())
+        {
+            return Err(DictionaryVolumeError::InvalidEntry(
+                "v6 declaration key disagrees with its canonical offset",
+            ));
+        }
+        let declaration_codelets = declaration.consumed as usize;
+        entries.push(decode_entry(
+            key,
+            &codelets[declaration_codelets..],
+            &sentences[1..],
+        )?);
     }
     Ok((DictionaryVolume { metadata, entries }, rows))
 }
@@ -97,9 +116,11 @@ fn fail(message: String) -> DictionaryVolumeError {
     DictionaryVolumeError::InvalidEntry(Box::leak(message.into_boxed_str()))
 }
 
+/// Decode the v6 block rows. A declaration supplies the owner; every row is an
+/// ownerless sentence whose final predicate names its record type.
 pub(super) fn decode_entry(
     key: &[u16],
-    codelets: &[[u16; WORDS_PER_CODELET]],
+    _codelets: &[[u16; WORDS_PER_CODELET]],
     sentences: &[Sentence],
 ) -> Result<DictionaryVolumeEntry, DictionaryVolumeError> {
     let mut entry = DictionaryVolumeEntry {
@@ -113,46 +134,49 @@ pub(super) fn decode_entry(
         operation_signatures: Vec::new(),
         definition: None,
     };
-    let mut definition: Vec<[u16; WORDS_PER_CODELET]> = Vec::new();
-    // Arguments and results attach to the signature that precedes them, exactly
-    // as the encoder emits them.
     let mut pending_signature = false;
-    let mut codelet_offset = 0usize;
-
     for sentence in sentences {
-        // A definition is already-lowered ordinary Pyash, not a `gi`-subject
-        // record. Copy its codelets verbatim instead of parsing them as a record
-        // — re-lowering would not be the inverse of copying.
-        let span = codelet_offset..codelet_offset + sentence.consumed as usize;
-        codelet_offset = span.end;
-        if is_entry_marker(sentence, key)? {
-            continue;
-        }
         if !is_record_sentence(sentence) {
-            definition.extend_from_slice(&codelets[span]);
+            return Err(DictionaryVolumeError::InvalidEntry(
+                "v6 entry block contains a sentence that is not a typed data row",
+            ));
+        }
+        if is_native_definition_row(sentence) {
+            if entry.definition.is_some() {
+                return Err(DictionaryVolumeError::InvalidEntry(
+                    "entry has more than one native definition row",
+                ));
+            }
+            let body_words = native_definition_words(sentence)?;
+            let body_text = super::glyph_words::spell_words(body_words);
+            let (body, _) = super::source::encode_line(&body_text, 0)
+                .map_err(|error| fail(error.to_string()))?;
+            entry.definition = Some(body);
             continue;
         }
-        let fields = match read_fields(sentence) {
-            Ok(fields) => fields,
-            Err(_) => {
-                definition.extend_from_slice(&codelets[span]);
-                continue;
+
+        let record = read_fields(sentence)?;
+        let cases = record.fields.iter().map(Field::case).collect::<Vec<_>>();
+        let fields = record.fields.as_slice();
+        let predicate = record.predicate.as_slice();
+        match (cases.as_slice(), fields) {
+            ([SOURCE], [Field::Vector(_, alternate)]) if predicate == WORD_FORM => {
+                let surface = spell_key_words(alternate)?;
+                let normalized = surface.nfc().collect();
+                entry.lexical_forms.push(super::model::LexicalForm {
+                    language: "pyac".to_owned(),
+                    surface,
+                    normalized,
+                });
             }
-        };
-        let cases: Vec<u16> = fields.iter().map(Field::case).collect();
-        match (cases.as_slice(), fields.as_slice()) {
-            (
-                [ESSIVE, SOURCE, DESTINATION],
-                [
-                    Field::Text(_, language),
-                    Field::Text(_, surface),
-                    Field::Text(_, normalized),
-                ],
-            ) => {
+            ([ESSIVE, SOURCE], [Field::Text(_, language), Field::Text(_, surface)])
+                if predicate == TRANSLATION && language != "pyac" =>
+            {
+                let normalized = surface.nfc().collect();
                 entry.lexical_forms.push(super::model::LexicalForm {
                     language: language.clone(),
                     surface: surface.clone(),
-                    normalized: normalized.clone(),
+                    normalized,
                 });
             }
             (
@@ -163,14 +187,12 @@ pub(super) fn decode_entry(
                     Field::Text(_, identifier),
                     Field::Text(_, relation),
                 ],
-            ) => {
-                entry.source_links.push(super::model::SourceLink {
-                    dataset: dataset.clone(),
-                    release: release.clone(),
-                    identifier: identifier.clone(),
-                    relation: relation.clone(),
-                });
-            }
+            ) if predicate == SOURCE_LINK => entry.source_links.push(super::model::SourceLink {
+                dataset: dataset.clone(),
+                release: release.clone(),
+                identifier: identifier.clone(),
+                relation: relation.clone(),
+            }),
             (
                 [ESSIVE, SOURCE, DESTINATION, INSTRUMENTAL, COMITATIVE],
                 [
@@ -180,25 +202,23 @@ pub(super) fn decode_entry(
                     Field::Text(_, identifier),
                     Field::Text(_, text),
                 ],
-            ) => {
-                entry.source_glosses.push(super::model::SourceGloss {
-                    language: language.clone(),
-                    text: text.clone(),
-                    dataset: dataset.clone(),
-                    release: release.clone(),
-                    identifier: identifier.clone(),
-                });
-            }
-            ([SOURCE], [Field::Vector(_, component)]) => {
+            ) if predicate == DEFINITION => entry.source_glosses.push(super::model::SourceGloss {
+                language: language.clone(),
+                text: text.clone(),
+                dataset: dataset.clone(),
+                release: release.clone(),
+                identifier: identifier.clone(),
+            }),
+            ([SOURCE], [Field::Vector(_, component)]) if predicate == COMPONENT => {
                 entry.component_keys.push(component.clone());
             }
-            ([COMITATIVE], [Field::Vector(_, task)]) => {
+            ([COMITATIVE], [Field::Vector(_, task)]) if predicate == TASK => {
                 entry.task_keys.push(task.clone());
             }
-            ([DESTINATION], [Field::Vector(_, reference)]) => {
+            ([DESTINATION], [Field::Vector(_, reference)]) if predicate == SOURCE_LINK => {
                 entry.references.push(reference.clone());
             }
-            ([INSTRUMENTAL], [Field::Vector(_, dispatch)]) => {
+            ([INSTRUMENTAL], [Field::Vector(_, dispatch)]) if predicate == OPERATION_SIGNATURE => {
                 entry.operation_signatures.push(decode_signature(dispatch)?);
                 pending_signature = true;
             }
@@ -209,17 +229,13 @@ pub(super) fn decode_entry(
                     Field::Text(_, label),
                     Field::Text(_, description),
                 ],
-            ) => {
+            ) if predicate == OPERATION_ARGUMENT => {
                 if !pending_signature {
                     return Err(DictionaryVolumeError::InvalidEntry(
                         "operation argument precedes its signature",
                     ));
                 }
                 let case_type = decode_slot(slot)?;
-                // The dispatch vector already declared every argument slot, so
-                // this row fills one of those placeholders rather than adding a
-                // new argument. Pushing here doubled every signature's argument
-                // list and left the originals unlabelled.
                 let arguments = &mut entry
                     .operation_signatures
                     .last_mut()
@@ -239,13 +255,13 @@ pub(super) fn decode_entry(
                 target.descriptive_specification = description.clone();
             }
             (
-                [ESSIVE, DESTINATION, COMITATIVE],
+                [ESSIVE, INSTRUMENTAL, COMITATIVE],
                 [
                     Field::Vector(_, noun_class),
                     Field::Text(_, label),
                     Field::Text(_, description),
                 ],
-            ) => {
+            ) if predicate == OPERATION_RESULT => {
                 if !pending_signature {
                     return Err(DictionaryVolumeError::InvalidEntry(
                         "operation result precedes its signature",
@@ -263,33 +279,58 @@ pub(super) fn decode_entry(
                     });
             }
             _ => {
-                // Unknown sentences are already-lowered definition material.
-                // Preserve their codelets so reading and writing remains lossless.
-                definition.extend_from_slice(&codelets[span]);
+                return Err(DictionaryVolumeError::InvalidEntry(
+                    "v6 row predicate and field cases do not describe a supported record",
+                ));
             }
         }
-    }
-    if !definition.is_empty() {
-        entry.definition = Some(definition);
     }
     Ok(entry)
 }
 
-fn is_entry_marker(sentence: &Sentence, key: &[u16]) -> Result<bool, DictionaryVolumeError> {
-    let mut cursor = 0;
-    let Ok(super::reader_codec::RecordSubject::Name(name)) =
-        take_record_subject(sentence, &mut cursor)
-    else {
-        return Ok(false);
-    };
-    if name != key {
-        return Ok(false);
+fn spell_key_words(words: &[u16]) -> Result<String, DictionaryVolumeError> {
+    if words.is_empty() {
+        return Err(DictionaryVolumeError::InvalidEntry(
+            "Pyac word form must contain at least one key word",
+        ));
     }
-    let Ok(label) = take_text(&sentence.words, &mut cursor) else {
-        return Ok(false);
-    };
-    Ok(label == "entry"
-        && sentence.words.get(cursor) == Some(&ESSIVE)
-        && sentence.words.get(cursor + 1) == Some(&REALIS)
-        && cursor + 2 == sentence.words.len())
+    let mut spellings = Vec::with_capacity(words.len());
+    for word in words {
+        let mut bytes = [0u8; 8];
+        let length = pyac_vliw_core::word_code::decode(*word, &mut bytes).map_err(|_| {
+            DictionaryVolumeError::InvalidEntry("Pyac word form contains an unspellable key")
+        })?;
+        spellings.push(
+            std::str::from_utf8(&bytes[..length])
+                .map_err(|_| {
+                    DictionaryVolumeError::InvalidEntry("Pyac word form contains invalid UTF-8")
+                })?
+                .to_owned(),
+        );
+    }
+    Ok(spellings.join(" "))
+}
+
+fn is_native_definition_row(sentence: &Sentence) -> bool {
+    let words = &sentence.words;
+    let predicate_start = words.len().saturating_sub(1 + DEFINITION.len());
+    words.first() == Some(&DEPENDENT_CLAUSE)
+        && words.get(predicate_start..words.len().saturating_sub(1)) == Some(&DEFINITION[..])
+        && words.last() == Some(&REALIS)
+}
+
+pub(super) fn native_definition_words(
+    sentence: &Sentence,
+) -> Result<&[u16], DictionaryVolumeError> {
+    use super::words::MOODS;
+
+    let words = &sentence.words;
+    let predicate_start = words.len().saturating_sub(1 + DEFINITION.len());
+    let close = (1..predicate_start)
+        .rev()
+        .find(|index| words[*index] == CLAUSE_TAIL && MOODS.contains(&words[index - 1]))
+        .ok_or(DictionaryVolumeError::InvalidEntry(
+            "native definition row has no closed Pyash clause",
+        ))?;
+    Ok(&words[1..close])
 }

@@ -1,9 +1,7 @@
 //! Parsing helpers for dictionary entry fields and operation signatures.
 
 use super::super::operation::{ArgumentSlot, OperationParameter, OperationSignature};
-use super::super::reader_codec::{
-    Sentence, take_record_subject, take_text, take_uint32, take_vector,
-};
+use super::super::reader_codec::{Sentence, take_text, take_uint32, take_vector};
 use super::super::volume::DictionaryVolumeError;
 use super::super::words::{MOODS, TEXT_QUOTE};
 
@@ -61,14 +59,16 @@ pub(super) fn is_record_sentence(sentence: &Sentence) -> bool {
 ///
 /// The boundary bitmap already states where fields end, so this reads it rather
 /// than guessing from the words.
-pub(super) fn read_fields(sentence: &Sentence) -> Result<Vec<Field>, DictionaryVolumeError> {
+pub(super) struct ParsedRecord {
+    pub(super) fields: Vec<Field>,
+    pub(super) predicate: Vec<u16>,
+}
+
+pub(super) fn read_fields(sentence: &Sentence) -> Result<ParsedRecord, DictionaryVolumeError> {
     let words = &sentence.words;
     let mut cursor = 0;
-    take_record_subject(sentence, &mut cursor).map_err(|error| fail(error.to_string()))?;
-    // The subject's closing `na` is the last boundary before the fields begin.
-    //
-    // The fields end at the last boundary that is not the final mood. Everything
-    // between that and the mood is the verb, and may be empty.
+    // A glyph entry declaration establishes the owner. Data sentences are
+    // ownerless: fields begin at word zero and the final words name the row type.
     let field_end = sentence
         .boundaries
         .iter()
@@ -91,10 +91,16 @@ pub(super) fn read_fields(sentence: &Sentence) -> Result<Vec<Field>, DictionaryV
             Value::Uint32(number) => Field::Uint32(case, number),
         });
     }
-    // Everything from here to the mood is the verb; it is not a field and the
-    // caller does not need its words, only that the record ends in a mood.
+    let predicate_end = words.len().saturating_sub(1);
+    let predicate = words
+        .get(field_end..predicate_end)
+        .ok_or_else(|| fail("record predicate is malformed".to_owned()))?
+        .to_vec();
     expect_mood_end(words).map_err(|error| fail(format!("{error}; record was {words:04x?}")))?;
-    Ok(fields)
+    if predicate.is_empty() {
+        return Err(fail("record predicate is missing".to_owned()));
+    }
+    Ok(ParsedRecord { fields, predicate })
 }
 
 /// Whether `word` closes a sentence.

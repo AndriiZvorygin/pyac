@@ -28,9 +28,16 @@ pub(super) fn parse_zi_frame(text: &[u8]) -> Option<(usize, &[u8], &[u8])> {
             && &rest[index + 1..index + 1 + kind.len()] == kind
             && rest[index + 1 + kind.len()..].starts_with(b".zi")
         {
-            let payload = &rest[payload_start..index];
-            let consumed = 3 + index + 1 + kind.len() + 3;
-            return Some((consumed, kind, payload));
+            let preceding_backslashes = rest[payload_start..index]
+                .iter()
+                .rev()
+                .take_while(|byte| **byte == b'\\')
+                .count();
+            if preceding_backslashes % 2 == 0 {
+                let payload = &rest[payload_start..index];
+                let consumed = 3 + index + 1 + kind.len() + 3;
+                return Some((consumed, kind, payload));
+            }
         }
         index += 1;
     }

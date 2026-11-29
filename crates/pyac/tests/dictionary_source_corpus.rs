@@ -5,13 +5,12 @@
 //! slice of each record kind. A small hand-built volume per case fails with a name
 //! that says which kind broke, instead of one 96 MB byte-difference.
 //!
-//! Each case renders to the English form (`.en.pya`, `text "…"`) and must re-encode
-//! to identical bytes.
+//! Each case renders to glyph Pyac source and must re-encode to identical bytes.
 
 use pyac::dictionary::{
     ArgumentSlot, DictionaryMetadata, DictionaryVolume, DictionaryVolumeEntry, LexicalForm,
     OperationParameter, OperationResult, OperationSignature, SourceGloss, SourceLink,
-    decode_source, encode_dictionary, encode_text_sentence, parse_source,
+    decode_pyac_source, encode_dictionary, encode_text_sentence, parse_glyph_source,
 };
 
 const KEY: [u16; 2] = [0xa96a, 0x6c22]; // tlat kwon
@@ -64,17 +63,15 @@ fn volume_with(entry: DictionaryVolumeEntry, languages: Vec<String>) -> Dictiona
     }
 }
 
-/// Round-trip one volume through both source forms, comparing bytes.
+/// Round-trip one volume through glyph Pyac source, comparing bytes.
 fn round_trips(name: &str, volume: DictionaryVolume) {
     let bytes = encode_dictionary(&volume).expect("the case encodes");
 
-    // English form.
-    let english = decode_source(&volume).expect("renders English");
-    let reparsed = parse_source(&english).unwrap_or_else(|error| {
-        panic!("{name}: English source does not parse: {error}\n{english}")
-    });
-    let again = encode_dictionary(&to_volume(reparsed)).expect("English re-encodes");
-    assert_eq!(again, bytes, "{name}: English round-trip differs");
+    let glyph = decode_pyac_source(&volume).expect("renders glyph Pyac");
+    let reparsed = parse_glyph_source(&glyph)
+        .unwrap_or_else(|error| panic!("{name}: glyph source does not parse: {error}\n{glyph}"));
+    let again = encode_dictionary(&reparsed).expect("glyph Pyac re-encodes");
+    assert_eq!(again, bytes, "{name}: glyph round-trip differs");
 }
 
 #[test]
@@ -247,96 +244,4 @@ fn a_definition_body_round_trips() {
         .expect("lower the body"),
     );
     round_trips("definition", volume(entry));
-}
-
-/// Mirror `compile`'s source -> volume mapping.
-fn to_volume(source: pyac::dictionary::DictionarySource) -> DictionaryVolume {
-    volume_from_parts(source)
-}
-
-fn volume_from_parts(source: pyac::dictionary::DictionarySource) -> DictionaryVolume {
-    DictionaryVolume {
-        metadata: DictionaryMetadata {
-            kind: source.metadata.kind,
-            title: source.metadata.title,
-            revision: source.metadata.revision,
-            languages: source.metadata.languages,
-            normalization_policy: source.metadata.normalization_policy,
-        },
-        entries: source
-            .entries
-            .into_iter()
-            .map(|entry| DictionaryVolumeEntry {
-                key: entry.key,
-                lexical_forms: entry
-                    .lexical_forms
-                    .into_iter()
-                    .map(|form| LexicalForm {
-                        language: form.language,
-                        surface: form.surface,
-                        normalized: form.normalized,
-                    })
-                    .collect(),
-                source_links: entry
-                    .source_links
-                    .into_iter()
-                    .map(|link| SourceLink {
-                        dataset: link.dataset,
-                        release: link.release,
-                        identifier: link.identifier,
-                        relation: link.relation,
-                    })
-                    .collect(),
-                source_glosses: entry
-                    .source_glosses
-                    .into_iter()
-                    .map(|gloss| SourceGloss {
-                        language: gloss.language,
-                        text: gloss.text,
-                        dataset: gloss.dataset,
-                        release: gloss.release,
-                        identifier: gloss.identifier,
-                    })
-                    .collect(),
-                component_keys: entry.component_keys,
-                task_keys: entry.task_keys,
-                references: entry.references,
-                operation_signatures: entry
-                    .operation_signatures
-                    .into_iter()
-                    .map(|signature| OperationSignature {
-                        verb: signature.verb,
-                        mood: signature.mood,
-                        arguments: signature
-                            .arguments
-                            .into_iter()
-                            .map(|argument| OperationParameter {
-                                case_type: ArgumentSlot {
-                                    grammatical_case: argument.grammatical_case,
-                                    noun_class: argument.noun_class,
-                                },
-                                tag_label: argument.tag_label,
-                                descriptive_specification: argument.descriptive_specification,
-                            })
-                            .collect(),
-                        results: signature
-                            .results
-                            .into_iter()
-                            .map(|result| OperationResult {
-                                noun_class: result.noun_class,
-                                tag_label: result.tag_label,
-                                descriptive_specification: result.descriptive_specification,
-                            })
-                            .collect(),
-                    })
-                    .collect(),
-                definition: entry.definition.map(|codelets| {
-                    codelets
-                        .into_iter()
-                        .filter_map(|codelet| <[u16; 16]>::try_from(codelet).ok())
-                        .collect()
-                }),
-            })
-            .collect(),
-    }
 }

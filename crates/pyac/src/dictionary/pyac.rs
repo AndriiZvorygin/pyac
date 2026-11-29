@@ -1,15 +1,14 @@
 //! Render a decoded volume as Pyac `.pya`: the codelet sentences themselves.
 //!
-//! The English form (`render.rs`) writes `su name tlat kwon ob text "…" at text
-//! "entry" be text ya` — a JSON-ish rendering that needs English role words. This
-//! writes the Pyac the codelets are:
+//! Entries are declared once as `key na tlat kwon ksuh`; their following data
+//! rows omit the owner key and end in a predicate that names the row type:
 //!
 //! ```text
-//! wo <key> na <value> <case> … hwus li
+//! <value> <case> … <predicate> li
 //! ```
 //!
-//! The record sort is implied by its case sequence, exactly what `decode_entry`
-//! matches, so no `"entry"`/`"lexical-form"` tag appears. Text is a
+//! The row predicate and field cases identify each record, so data rows have no
+//! generic record marker. Text is a
 //! `zi.kyit. <text> .kyit.zi` frame; vectors are `ve <n> <lanes…>`; numbers stay
 //! typed literals. Every value is algorithmic — no lookup table, no ISO-code table.
 //!
@@ -34,9 +33,12 @@ use std::fmt::Write;
 use super::glyph_words;
 use super::render::DecodeError;
 use super::volume::{DictionaryVolume, DictionaryVolumeEntry};
+use super::volume_records::PROFILE_VERSION_V6;
 use super::words::{
-    ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, DECLARATIVE, DEPENDENT_CLAUSE, DESTINATION, ESSIVE,
-    INSTRUMENTAL, NOMINATIVE, PARAGRAPH, REALIS, SOURCE, TEXT_VERB, WORD_NOUN_CLASS,
+    ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, COMPONENT, DECLARATIVE, DEFINITION, DEPENDENT_CLAUSE,
+    DESTINATION, DICTIONARY_ENTRY, ESSIVE, INSTRUMENTAL, NOMINATIVE, OPERATION_ARGUMENT,
+    OPERATION_RESULT, OPERATION_SIGNATURE, PARAGRAPH, REALIS, SOURCE, SOURCE_LINK, TASK, TEXT_VERB,
+    TRANSLATION, WORD_FORM, WORD_NOUN_CLASS,
 };
 
 /// The vector grammar word, `ve`.
@@ -134,32 +136,32 @@ fn vector(lanes: &[u16]) -> String {
 ///
 /// The output is a source tree, not a list of records. It opens with the two
 /// profile sentences (the kind marker, then the metadata), declares each entry
-/// before that entry's records, and closes with `prah` — the same structure the
-/// English form writes, so the two are 1:1 translations and this text compiles.
+/// before that entry's records, and closes with `prah` to complete the source tree.
 ///
 /// # What the source does not state
 ///
-/// The volume's metadata record also carries the table-of-contents length, the
-/// profile version and the entry count, and every record carries an index. The
-/// source states none of them: they are functions of the entries, and the compiler
-/// recomputes them. Writing them would make the source restate what it already
-/// says, which is the duplication this format exists to remove. The English form
-/// does the same — its metadata line carries no entry count either.
+/// The volume's metadata record also carries derived layout data. The source
+/// states none of it; the compiler rebuilds it from the entries.
 pub fn decode_pyac_source(volume: &DictionaryVolume) -> Result<String, DecodeError> {
     let mut out = String::new();
     write_profile(&volume.metadata, &mut out)?;
     for entry in &volume.entries {
-        write_declaration(&entry.key, &mut out)?;
-        write_entry(entry, &mut out)?;
+        out.push_str(&entry_source(entry)?);
     }
     out.push_str(&format!("{}\n", spell(PARAGRAPH)));
     Ok(out)
 }
 
+pub(super) fn entry_source(entry: &DictionaryVolumeEntry) -> Result<String, DecodeError> {
+    let mut out = String::new();
+    write_declaration(&entry.key, &mut out)?;
+    write_entry(entry, &mut out)?;
+    Ok(out)
+}
+
 /// The two profile sentences: the kind marker, then the metadata.
 ///
-/// The field order follows `volume_records::profile_records_v4`, minus the three
-/// fields the source does not state (TOC length, profile version, entry count).
+/// The profile version is authored source; entry offsets and counts are derived.
 fn write_profile(
     metadata: &super::DictionaryMetadata,
     out: &mut String,
@@ -175,7 +177,7 @@ fn write_profile(
     let revision = [metadata.revision as u16, (metadata.revision >> 16) as u16];
     let _ = writeln!(
         out,
-        "{head} {} {} {} {} {} {} {} {} {tail}",
+        "{head} {} {} {} {} {} {} {} {} {} {} {tail}",
         frame(&metadata.title),
         spell(ACCUSATIVE),
         vector(&revision),
@@ -183,44 +185,75 @@ fn write_profile(
         frame(&metadata.languages.join(",")),
         spell(SOURCE),
         frame(&metadata.normalization_policy),
-        spell(DESTINATION)
+        spell(DESTINATION),
+        frame(PROFILE_VERSION_V6),
+        spell(COMITATIVE)
     );
     Ok(())
 }
 
-/// One entry's declaration: `wo <key> na hwus ksuh`.
+/// One entry's declaration: `<key> na tlat kwon ksuh`.
 ///
-/// `ksuh` is `declarative_mood_` (0x5217), which the English form writes as
-/// `def`. It is the mood for declaring something, as distinct from `li`
-/// (`realis`), which closes a record that asserts. A declaration produces no
-/// record of its own — the records that follow carry the entry's key in their
-/// own heads — so this is structure the source states and the volume does not
-/// store.
+/// `tlat kwon` names the dictionary-entry record; its declaration owns the
+/// following ownerless, semantically typed rows until the next declaration.
 fn write_declaration(key: &[u16], out: &mut String) -> Result<(), DecodeError> {
     let head = record_head(key)?;
-    let _ = writeln!(out, "{head} {} {}", spell(TEXT_VERB), spell(DECLARATIVE));
+    let _ = writeln!(
+        out,
+        "{head} {} {} {}",
+        spell(DICTIONARY_ENTRY[0]),
+        spell(DICTIONARY_ENTRY[1]),
+        spell(DECLARATIVE)
+    );
     Ok(())
 }
 
 fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), DecodeError> {
-    let head = record_head(&entry.key)?;
-    let tail = format!("{} {}", spell(TEXT_VERB), spell(REALIS));
+    let tail = spell(REALIS);
     for form in &entry.lexical_forms {
-        let _ = writeln!(
-            out,
-            "{head} {} {} {} {} {} {} {tail}",
-            frame(&form.language),
-            spell(ESSIVE),
-            frame(&form.surface),
-            spell(SOURCE),
-            frame(&form.normalized),
-            spell(DESTINATION)
-        );
+        if form.language == "pyac" {
+            let alternate = form
+                .surface
+                .split_whitespace()
+                .map(|word| {
+                    pyac_vliw_core::word_code::encode(word)
+                        .map_err(|_| DecodeError::UnspellableKey { hnuc: 0 })
+                })
+                .collect::<Result<Vec<_>, _>>()?;
+            if alternate.is_empty() {
+                return Err(DecodeError::EmptyKey);
+            }
+            let _ = writeln!(
+                out,
+                "{} {} {} {} {}",
+                vector(&alternate),
+                spell(SOURCE),
+                spell(WORD_FORM[0]),
+                spell(WORD_FORM[1]),
+                tail
+            );
+        } else {
+            let predicate = TRANSLATION
+                .iter()
+                .map(|word| spell(*word))
+                .collect::<Vec<_>>()
+                .join(" ");
+            let _ = writeln!(
+                out,
+                "{} {} {} {} {} {}",
+                frame(&form.language),
+                spell(ESSIVE),
+                frame(&form.surface),
+                spell(SOURCE),
+                predicate,
+                tail
+            );
+        }
     }
     for link in &entry.source_links {
         let _ = writeln!(
             out,
-            "{head} {} {} {} {} {} {} {} {} {tail}",
+            "{} {} {} {} {} {} {} {} {} {} {}",
             frame(&link.dataset),
             spell(ESSIVE),
             frame(&link.release),
@@ -228,13 +261,16 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
             frame(&link.identifier),
             spell(DESTINATION),
             frame(&link.relation),
-            spell(INSTRUMENTAL)
+            spell(INSTRUMENTAL),
+            spell(SOURCE_LINK[0]),
+            spell(SOURCE_LINK[1]),
+            tail
         );
     }
     for gloss in &entry.source_glosses {
         let _ = writeln!(
             out,
-            "{head} {} {} {} {} {} {} {} {} {} {} {tail}",
+            "{} {} {} {} {} {} {} {} {} {} {} {} {}",
             frame(&gloss.language),
             spell(ESSIVE),
             frame(&gloss.dataset),
@@ -244,53 +280,83 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
             frame(&gloss.identifier),
             spell(INSTRUMENTAL),
             frame(&gloss.text),
-            spell(COMITATIVE)
+            spell(COMITATIVE),
+            spell(DEFINITION[0]),
+            spell(DEFINITION[1]),
+            tail
         );
     }
     for component in &entry.component_keys {
-        let _ = writeln!(out, "{head} {} {} {tail}", vector(component), spell(SOURCE));
+        let _ = writeln!(
+            out,
+            "{} {} {} {} {}",
+            vector(component),
+            spell(SOURCE),
+            spell(COMPONENT[0]),
+            spell(COMPONENT[1]),
+            tail
+        );
     }
     for task in &entry.task_keys {
-        let _ = writeln!(out, "{head} {} {} {tail}", vector(task), spell(COMITATIVE));
+        let _ = writeln!(
+            out,
+            "{} {} {} {} {}",
+            vector(task),
+            spell(COMITATIVE),
+            spell(TASK[0]),
+            spell(TASK[1]),
+            tail
+        );
     }
     for reference in &entry.references {
         let _ = writeln!(
             out,
-            "{head} {} {} {tail}",
+            "{} {} {} {} {}",
             vector(reference),
-            spell(DESTINATION)
+            spell(DESTINATION),
+            spell(SOURCE_LINK[0]),
+            spell(SOURCE_LINK[1]),
+            tail
         );
     }
     for signature in &entry.operation_signatures {
         // The dispatch vector: verb, mood, then one slot per argument.
         let _ = writeln!(
             out,
-            "{head} {} {} {tail}",
+            "{} {} {} {} {}",
             vector(&dispatch_words(signature)),
-            spell(INSTRUMENTAL)
+            spell(INSTRUMENTAL),
+            spell(OPERATION_SIGNATURE[0]),
+            spell(OPERATION_SIGNATURE[1]),
+            tail
         );
         for argument in &signature.arguments {
             let _ = writeln!(
                 out,
-                "{head} {} {} {} {} {} {} {tail}",
+                "{} {} {} {} {} {} {} {}",
                 vector(&slot_words(argument)),
                 spell(ESSIVE),
                 frame(&argument.tag_label),
                 spell(SOURCE),
                 frame(&argument.descriptive_specification),
-                spell(DESTINATION)
+                spell(DESTINATION),
+                spell(OPERATION_ARGUMENT[0]),
+                tail
             );
         }
         for result in &signature.results {
             let _ = writeln!(
                 out,
-                "{head} {} {} {} {} {} {} {tail}",
+                "{} {} {} {} {} {} {} {} {}",
                 vector(&result.noun_class),
                 spell(ESSIVE),
                 frame(&result.tag_label),
                 spell(INSTRUMENTAL),
                 frame(&result.descriptive_specification),
-                spell(COMITATIVE)
+                spell(COMITATIVE),
+                spell(OPERATION_RESULT[0]),
+                spell(OPERATION_RESULT[1]),
+                tail
             );
         }
     }
@@ -298,18 +364,19 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
     // subordinate clause and `ko` closes it; they are grammar markers, not case
     // words. The body is ordinary Pyac, so it is spelled from its own codelets.
     //
-    // The case is `so` (source) because the English form carries the body under
-    // `from` (`render.rs` reads `vector("from")`), and the two source forms are
-    // meant to be one-to-one translations. The clause marker keeps this shape
-    // distinct from a `component` record, which is a bare `vector from`.
+    // The clause marker keeps this shape distinct from a component row, which is
+    // a bare vector with the source case.
     if let Some(definition) = &entry.definition {
         let _ = writeln!(
             out,
-            "{head} {} {} {} {} {tail}",
+            "{} {} {} {} {} {} {}",
             spell(DEPENDENT_CLAUSE),
             glyph_words::spell_sentence(definition),
             spell(CLAUSE_TAIL),
-            spell(SOURCE)
+            spell(SOURCE),
+            spell(DEFINITION[0]),
+            spell(DEFINITION[1]),
+            tail
         );
     }
     Ok(())

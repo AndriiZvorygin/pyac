@@ -1,41 +1,37 @@
 # Pyac VLIW Multilingual Dictionary
 
-Status: Rust writes dictionary profile v5. The `.pyac` volume holds the profile
-and entries; its digest-bound `.idx.pyac` companion holds all lookup indexes.
-V4 remains readable with its in-band indexes, and v2/v3 remain readable through
-their seek-and-scan compatibility path.
+Status: Rust writes dictionary profile v6. The `.pyac` volume holds the profile
+and entries; its digest-bound `.idx.pyac` companion holds lookup indexes.
+Readers accept v6 only; earlier profile versions are rejected.
 
 The accepted-vocabulary source is the glyph file tree under `dictionary/`, with
-profile v3 metadata and entry records. Rust compiles it into
+v6 profile metadata and semantically typed entry rows. Rust compiles it into
 `dictionary/reference.pyac` and writes the derived index to
 `dictionary/reference.idx.pyac`. The volume contains 64,599 entries. This
 snapshot includes 7,084 promoted SUMO source links (5,658 `superclass-of` and
 1,426 `equivalent-to`). The previously documented 3,363-key regeneration gate
 described an older snapshot; the accepted source has since been regenerated.
-The separate six-entry `english-core` volume remains a small example fixture.
-
 The Rust library writer accepts optional already-lowered native definition
 codelets and exact source glosses. The profile organizes a searchable,
-multilingual dictionary as ordinary Pyash sentences encoded in the existing
+multilingual dictionary as glyph Pyac sentences encoded in the existing
 `.pyac` VLIW format.
 
 ## 1. Design boundary
 
 The outer container remains the `.pyac` v1 format: one 32-byte header sentence
-followed by a flat, ordered stream of sixteen-word codelets. The v5 volume holds
+followed by a flat, ordered stream of sixteen-word codelets. The v6 volume holds
 the profile sentences and entries. It has no table of contents or lookup
 indexes. The companion holds only derived indexes and names its exact volume by
 SHA-256 digest; it does not contain dictionary truth. There is no binary
 directory or opaque JSON record payload.
 
 The first profile sentence identifies the dictionary with the Pyac key
-`lyin kwon` (`n:06639023` in WordNet 3.0, crosswalked to `n:06651548-n` in Open
-English WordNet 2025): a machine-readable version of a standard dictionary. Its
-`ob` text labels the concrete volume kind, such as `English Pyash dictionary`
-or `Chinese Pyash dictionary`:
+`lyin kwon`, a machine-readable dictionary profile. Its text value labels the
+concrete volume kind. The profile and metadata are glyph Pyac sentences:
 
 ```text
-su name lyin kwon ob text "English Pyash dictionary" be text ya
+lyin kwon na zi.kyit.reference.kyit.zi ka hwus li
+lyin kwon na zi.kyit.reference.kyit.zi ka ve 2 1 0 swih zi.kyit.fr,pyac.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/6.kyit.zi mwah hwus li
 ```
 
 The volume is read as dictionary data; lookup does not execute its declarative
@@ -52,29 +48,27 @@ After the pack header, codelets appear in this order:
 
 1. profile marker;
 2. profile metadata, including title, revision, supported language tags, and
-   entry count;
+   profile version;
 3. dictionary entries, ordered by their canonical Pyac key.
 
-Each entry begins with a key-bearing `entry` sentence, then its lexical forms,
-source links, glosses, component references, operation signatures, and optional
-native definition sentences. The start sentence states which key follows and
-lets a reader scan entry boundaries without an index. V5 has no TOC: the entries
-section begins after profile metadata and ends at the pack's actual file length.
+Each entry begins with `<key> na tlat kwon ksuh`. That declaration owns the
+following rows through the next declaration. Data rows omit the owner key and
+end in a semantic predicate such as `ryan` (translation), `tlat hfam` (alternate
+Pyac word form), or `rwoc hl6n` (link). The v6 entries section begins after
+profile metadata and ends at the pack's actual file length.
 
 Entries are sorted by the unsigned numeric HNUC sequence of the exact canonical
-Pyac key in the `su` case, lexicographically, with a shorter prefix first. The
+Pyac key, lexicographically, with a shorter prefix first. The
 sequence itself is the identity; no separate entry ID participates in sorting
 or lookup.
 
-V4 volumes retain their fixed-ordinal TOC and in-band indexes. V5 derives the
-entries range from the profile metadata boundary and actual file length. V2/v3
-compatibility uses the legacy sixteen-word raw text payload and query-time
-seek-and-scan.
+V6 derives the entries range from the profile metadata boundary and actual file
+length. Its companion index can be rebuilt from declarations and typed rows.
 
 ## 3. Entry identity and terminology
 
 The canonical Pyac key is the identity of one meaning. It is the exact
-canonical atom or compound sequence in the entry's `su` case, represented by
+canonical atom or compound sequence in the entry declaration, represented by
 its HNUC sequence. Each key occurs once in the dictionary and denotes exactly
 one Pyash meaning. When linked to WordNet, it identifies one synset sense;
 versioned crosswalk identifiers may coexist only when they refer to that same
@@ -84,9 +78,10 @@ identity.
 
 | Term | Meaning |
 | --- | --- |
-| Pyac key | The canonical atom or compound in `su`; the unique identity of one meaning. |
-| Dictionary entry | The paragraph or map keyed by that Pyac key. It contains lexical forms, exact source links and glosses, optional native Pyash definition sentences, component references, and optional program links. |
-| Lexical form | A language-tagged written or spoken form, including its exact surface, normalized lookup form, variants, and morphology. It is lookup data inside an entry, not the entry's identity. |
+| Pyac key | The canonical atom or compound in the declaration; the unique identity of one meaning. |
+| Dictionary entry | The paragraph or map keyed by that Pyac key. It contains translations, alternate Pyac word forms, exact source links and glosses, component references, and optional program links. |
+| Translation | A text surface tagged with its language and the `ryan` predicate. Every language other than Pyac uses this row. |
+| Pyac word form | An alternate Pyac key vector tagged with `tlat hfam`; it records another Pyac form for the same meaning. |
 | Source link | A versioned external identifier and explicit mapping relation, such as a WordNet synset, COW record, or SUMO concept. Links document correspondence; they do not add another meaning to the key. |
 | Interim definition | The exact gloss from the linked WordNet sense. It is displayed as a source-derived definition until a native Pyash definition is available. |
 | Native definition | The canonical Pyash sentence paragraph in the entry. It is the compositional Pyash definition when present; its absence does not make the entry unavailable. |
@@ -111,11 +106,10 @@ does not collapse senses: if a lexical surface is shared, exact surface lookup
 still returns every linked Pyac key.
 
 Each volume declares its language identifiers and normalization policy in
-ordinary VLIW sentences. The source surface is retained exactly. A normalized
-surface is an explicit lookup value; case folding, transliteration, or other
-aliases are represented as additional indexed forms rather than guessed by
-the reader. The initial lookup contract is exact language-plus-normalized-form
-matching, with no fuzzy or model-selected fallback.
+ordinary VLIW sentences. Translation text is retained exactly. The companion
+derives the lookup key by applying NFC to that text; other aliases are separate
+translation rows. Pyac word forms remain key vectors and are not converted to
+text during encoding or decoding.
 
 The Pyac key itself identifies the entry; a second arbitrary concept or entry
 ID is unnecessary. External database identifiers remain quoted data inside
@@ -137,7 +131,7 @@ authored and linked as a language-specific definition record.
 
 ## 4. Lookup indexes
 
-Profile v5 stores indexes in a companion whose path replaces the volume
+Profile v6 stores indexes in a companion whose path replaces the volume
 extension with `.idx.pyac` (for example, `reference.pyac` pairs with
 `reference.idx.pyac`). It is an ordinary `.pyac` pack. Its first sentence stores
 the SHA-256 digest of the complete volume; canonical, surface, source, and
@@ -154,14 +148,12 @@ its digest does not match.
 companion. It can read entries by key by scanning the volume; form, source, and
 operation lookups return `MissingIndex`. Path-based consumers use
 `DictionaryFileReader::open_with_index(path)`, which validates the digest and
-rebuilds a missing or stale companion beside the volume. V4 keeps its existing
-in-band lookup path.
+rebuilds a missing or stale companion beside the volume. The v6 reader derives entry boundaries from declarations.
 
 The source surface is retained exactly. The companion derives its lookup key
-from the current surface normalized to NFC, so directly editing that text does
-not depend on a cached normalized field remaining synchronized. Case folding,
-transliteration, or other aliases are represented as additional lexical forms;
-the reader does not guess them.
+from the current surface normalized to NFC. Case folding, transliteration, or
+other aliases are represented as additional translation rows; the reader does
+not guess them.
 
 ## 5. Definition paragraphs and program links
 
@@ -202,11 +194,11 @@ acceptance.
 | Mathematical map / function | WordNet 3.0 `n:13783816` -> Open English WordNet 2025 `n:13806028-n`; a single-valued mathematical relation from domain elements to range elements. | `pwak hnuc`, linked compound, accepted-LLM. |
 | Chromosome mapping | WordNet 3.0 `n:01024643` -> Open English WordNet 2025 `n:01026585-n`; the process of locating genes on a chromosome. | `tcas hjom`, linked compound, accepted-LLM. |
 | General dictionary | Open English WordNet 2025 `n:06430544-n`, a reference book containing an alphabetical list of words and information about them. | `kwon`, existing lexical atom. |
-| Machine-readable dictionary profile | WordNet 3.0 `n:06639023` -> Open English WordNet 2025 `n:06651548-n`, a machine-readable version of a standard dictionary. | `lyin kwon`, the profile marker subject. Its `ob` text gives the concrete kind, such as `English Pyash dictionary`. |
+| Machine-readable dictionary profile | WordNet 3.0 `n:06639023` -> Open English WordNet 2025 `n:06651548-n`, a machine-readable version of a standard dictionary. | `lyin kwon`, the profile marker subject. Its text gives the concrete kind. |
 | Normalization policy | Open English WordNet 2025 `n:05910115-n`; a plan of action adopted by an individual or group. | `trec kfan`, accepted-LLM. The selected normalization algorithm is stored as exact quoted policy data; it is not inferred from this concept. |
 | Data | WordNet 3.0 `n:08462320` -> Open English WordNet 2025 `n:08479331-n`; a collection of facts from which conclusions may be drawn. | `drut hnuc`, accepted-LLM. Dataset names and release labels remain exact quoted source data; no dataset compound is required. |
 | Identifier | WordNet 3.0 `n:07270601` -> Open English WordNet 2025 `n:07285306-n`; a symbol that establishes the identity of what bears it. | `hdiftyec`, confirmed for this schema by the user; external identifier values remain exact quoted source data. |
-| Mathematical interval | WordNet 3.0 `n:06016276` -> Open English WordNet 2025 `n:06025625-n`; the set of points between two endpoints. | `hkic tri2k`, accepted-LLM. V4 TOC ranges are encoded as start ordinal plus count. |
+| Mathematical interval | WordNet 3.0 `n:06016276` -> Open English WordNet 2025 `n:06025625-n`; the set of points between two endpoints. | `hkic tri2k`, accepted-LLM. |
 
 Existing catalog compounds and links are recorded as supplied by the
 vocabulary catalog. The `hdiftyec` identifier mapping is the user-confirmed
@@ -223,9 +215,8 @@ A conforming volume and reader MUST:
   codelets;
 - give each Pyac key exactly one entry and one meaning; conflicting senses
   require distinct keys;
-- derive the v5 entries range from the actual pack length, validate v4 TOC ranges,
-  require section boundaries to fall between complete sentences, and reject
-  missing references;
+- derive the v6 entries range from the actual pack length, require declarations
+  to be strictly sorted, and reject missing references;
 - resolve every index posting to an existing Pyac key and entry range;
 - preserve each external sense identifier and its linked Pyac key exactly;
   equal English surfaces do not merge distinct senses or compounds;
@@ -258,7 +249,7 @@ After a volume edit, apportion it back into the source files:
 cargo run --release --bin pyac-dictionary -- apportion dictionary/reference.pyac dictionary
 cargo run --release --bin pyac-dictionary -- compile dictionary dictionary/reference.pyac
 cargo run --release --bin pyac-dictionary -- examine dictionary/reference.pyac
-cargo run --release --bin pyac-dictionary -- surface dictionary/reference.pyac en immune
+cargo run --release --bin pyac-dictionary -- surface dictionary/reference.pyac fr "…"
 cargo run --release --bin pyac-dictionary -- source dictionary/reference.pyac wordnet "Open English WordNet 2025" n:07285306-n
 cargo run --release --bin pyac-dictionary -- key dictionary/reference.pyac hdiftyec
 cargo run --release --bin pyac-dictionary -- verify dictionary/reference.pyac
@@ -268,41 +259,26 @@ cargo run --release --bin pyac-dictionary -- verify dictionary/reference.pyac
 rebuilds the companion automatically after direct volume edits. Surface lookups
 return every matching canonical key for homographs.
 
-Authored `.pya` sources use the established profile and metadata sentences:
+Authored `.pya` sources use a v6 profile pair followed by declaration-led
+entry blocks. For example:
 
-```pyash
-su name lyin kwon ob text "English Pyash dictionary" be text ya
-su name lyin kwon ob text "English reference" as num 2 from text "en" to text "NFC" with text "pyac-vliw-dictionary/5" be text ya
+```text
+lyin kwon na zi.kyit.reference.kyit.zi ka hwus li
+lyin kwon na zi.kyit.reference.kyit.zi ka ve 2 1 0 swih zi.kyit.fr,pyac.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/6.kyit.zi mwah hwus li
+ca na tlat kwon ksuh
+zi.kyit.fr.kyit.zi swih zi.kyit.example.kyit.zi so ryan li
+prah
 ```
 
-Entries use the canonical Pyac key directly as their `su` name. Metadata
-sentences are identified by their case/type signatures, not quoted labels;
-native definition sentences follow the metadata for that key. Key words are
-resolved through the active Pyash HNUC vocabulary. A source gloss must match
-an exact source link and supplies the interim definition. Unknown key atoms
-fail, and native definitions are lowered through the existing VLIW compiler.
-The importer still accepts v3 authored source for the checked-in generated
-snapshot; it serializes accepted entries with the v5 Rust writer. For
-standalone volumes, editing the `.pya` source and rebuilding the `.pyac`
-volume is the supported add/update workflow. For the accepted reference
-volume, update canonical vocabulary catalogs, resolve the exact-sense curation
-gate, regenerate the snapshot, then rebuild the volume. Neither workflow
-recompiles the Rust executable.
+The declaration owns the following rows. A translation row uses the `ryan`
+predicate and carries a language plus surface text. An alternate Pyac word form
+uses a key vector and the `tlat hfam` predicate. Source links, definitions,
+components, tasks, references, and operation signatures each use their own
+predicate. The parser rejects unsupported predicate and field combinations.
 
-For example, this adds an English form and an exact WordNet interim gloss to
-the existing compound `rwoc hrom`:
-
-```pyash
-su name rwoc hrom as text "en" from text "procedure" to text "procedure" be text ya
-su name rwoc hrom as text "wordnet" from text "Open English WordNet 2025" to text "n:01025762-n" by text "exact-sense" be text ya
-su name rwoc hrom as text "en" from text "wordnet" to text "Open English WordNet 2025" by text "n:01025762-n" with text "course of action intended to achieve a result" be text ya
-```
-
-After adding the block and profile metadata to a standalone source, build the
-volume, then retrieve the entry by `procedure`, `n:01025762-n`, or `rwoc hrom`.
-For the full accepted reference, create or update the corresponding canonical
-compound and sense-link catalog records instead; the snapshot generator
-projects those records into the same entry shape.
+For standalone volumes, editing the `.pya` source and rebuilding the `.pyac`
+volume is the supported add/update workflow. The compiler derives entry
+boundaries and lookup indexes from the declarations and rows.
 
 Each executable response reports executable bytes, volume bytes, and relevant
 open/read/lookup/build durations. The `benchmark` command performs five warmup
@@ -314,9 +290,8 @@ lookup time, lookup rate, and result count. It is persistent comparison
 evidence; printed JSON is only the immediate CLI response.
 
 `crates/pyac/src/dictionary.rs` exposes the deterministic writer and seek-based
-reader APIs. V4 lookup searches raw index codelets directly. V5 uses its digest-matched
-companion; v2/v3 lookup uses compatibility scans. Throughput benchmarks require
-v4 or v5 so a high iteration count cannot scan a legacy volume for hours. Entry records and optional native definitions are fetched on demand
+reader APIs. V6 uses its digest-matched companion; lookup requires the v6
+profile and companion index. Entry records and optional native definitions are fetched on demand
 using codelet offsets. Gloss-only entries remain searchable. The separate
 in-memory `DictionaryIndex` retains its language/task projection API.
 The synthetic scaling comparison remains available with
@@ -326,7 +301,7 @@ measurement above.
 
 ## 8.1 Maintaining the accepted reference volume
 
-The authored source remains the normal curation path. A direct edit to the v5
+The authored source remains the normal curation path. A direct edit to the v6
 volume persists; the next path-based lookup rebuilds `reference.idx.pyac` from
 that edited volume. Recompiling from the authored source replaces both artifacts:
 
@@ -336,8 +311,7 @@ that edited volume. Recompiling from the authored source replaces both artifacts
 | `cargo run --release --bin pyac-dictionary -- verify dictionary/reference.pyac` | read every canonical key back from the volume |
 
 `verify` walks canonical keys and reads each entry by its own key, which is what
-surfaced the `na` defect below. V5 `open` can also read a key without the
-companion by scanning the entry-start sentences.
+surfaced the `na` defect below. The reader can also find entries without the companion by scanning declarations.
 
 ### The `na` subject-boundary defect
 
@@ -356,48 +330,23 @@ The same trap applies to any key word equal to a structural marker — `OB`,
 `AS`, `FROM`, `TO`, `BY`, `WITH`, `AT`, `TEXT`, or `TEXT_VERB`. Only `na`
 collides today, but the decoder no longer depends on a value probe.
 
-Known remaining limit: the JavaScript decoder in
-`crates/pyac/src/sentence.mjs` still cannot spell a name that ends in an
-underscore, so `pyac-dictionary read` cannot render `and_`. The Rust
-reader handles it, and the volume itself is correct.
 
 ## 9. Vocabulary-agent workflow
 
-Use the the dictionary vocabulary workbook in the `pyash` checkout
-as a curation handoff. It records candidates and evidence; it is not the
-canonical vocabulary catalog or a compiled dictionary volume.
+Use the catalogs and source notes checked into this repository. The Rust
+implementation and glyph `.pya` files are normative; sibling checkouts are not
+build inputs.
 
-For each proposed dictionary entry, agents should:
+For each proposed entry:
 
-1. Select the exact active Pyac atom or compound and copy its HNUC sequence
-   from the vocabulary catalog. Do not create a second key for an existing
-   meaning.
-2. Resolve the intended WordNet/SUMO/etc. concept by exact versioned source ID
-   and gloss. Record the mapping relation; use a distinct Pyac key for a
-   distinct sense. Keep the machine-readable profile key `lyin kwon` separate
-   from the general dictionary atom `kwon` and from the entry-structure key
-   `tlat kwon`.
-3. Record each language form with its exact surface and NFC lookup form.
-   Preserve case; add case or spelling variants as separate forms instead of
-   silently folding them together.
-4. Store the exact WordNet gloss as an interim definition linked to its source
-   sense. Add a native Pyash definition when its compositional meaning is
-   ready, using existing canonical keys. Record referenced keys and ensure
-   each is present in the volume or an explicitly linked volume.
-5. Describe operation signatures by verb, mood, grammatical case, and value
-   type. Keep argument names and explanations as documentation, not dispatch
-   constraints.
-6. Update the workbook with evidence and review state. Only copy an
-   `accepted-llm` or `accepted-curated` state when the vocabulary catalog
-   itself records that state.
-
-The source importer resolves entry names against this checkout's active Pyash
-HNUC vocabulary and lowers definition sentences with the existing VLIW
-compiler. It validates the documented record kinds and sends the resulting
-structured build request to the Rust writer over stdin; that request is
-transient and is not saved as a JSON state file. The workbook and vocabulary
-catalog are curation inputs, not runtime dictionary data. Vocabulary agents
-update the canonical atom/compound and source-link catalogs, then the
-`build_reference_source.mjs` generator creates the accepted snapshot. A
-maintainer rebuilds and validates the published `.pyac` volume. Runtime readers
-consume the compiled volume directly.
+1. Select an existing canonical Pyac atom or compound. Its spelling and HNUC
+   sequence are the entry identity.
+2. Resolve external concepts by exact versioned source identifier and record
+   the mapping relation. Give each distinct meaning a distinct Pyac key.
+3. Store non-Pyac forms as language-tagged translation rows. Store alternate
+   Pyac forms as key vectors under `tlat hfam`.
+4. Link source definitions to their exact source records. Use native definition
+   rows for Pyac definitions and ensure referenced keys resolve.
+5. Describe operation signatures by verb, mood, grammatical cases, and value
+   types; keep argument labels and explanations in their descriptor rows.
+6. Compile the glyph source and verify the resulting v6 volume.

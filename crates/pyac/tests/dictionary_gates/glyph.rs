@@ -1,36 +1,75 @@
 //! The Pyac renderer gate: `decode_pyac_source` preserves the decoded entry model.
 //!
-//! Each rendered line is a record (`wo <key> na <value><case> … hwus li`). The
-//! test parses the complete rendering and compares every entry and record with
-//! the decoded volume. The next gate compares the rebuilt volume bytes.
-//!
-//! It is the gate that distinguishes the glyph form from English-with-`zi`-frames:
-//! the glyph form starts with `wo`, never `su name`.
+//! The test parses the complete rendering and compares every entry and record
+//! with the decoded volume. The next gate compares the rebuilt volume bytes.
 
 use super::fixtures;
 use pyac_vliw_core::text_encode::{CODELET_WIDTH, encode_sentence};
 
 #[test]
-fn rendering_as_pyac_and_parsing_reproduces_every_entry() {
+fn rendering_and_parsing_reproduces_every_entry() {
     let Some(model) = fixtures::volume() else {
         return;
     };
     let text = pyac::dictionary::decode_pyac_source(model).expect("render pyac");
 
-    // A glyph render must not *begin* a line with the English subject form. The
-    // line start, not a substring: a surface value may contain "su ".
-    for line in text.lines().take(1000) {
-        assert!(
-            !line.starts_with("su "),
-            "pyac line starts with English subject: {line}"
-        );
-    }
+    assert!(
+        text.lines()
+            .nth(2)
+            .is_some_and(|line| line.ends_with("tlat kwon ksuh")),
+        "the first entry starts with its dictionary-entry declaration"
+    );
     assert!(text.contains("zi.kyit."), "text values must be zi frames");
 
     let reparsed = pyac::dictionary::parse_glyph_source(&text).expect("parse every glyph line");
     assert_eq!(
         reparsed, *model,
         "every rendered entry and record must survive glyph parsing"
+    );
+}
+
+#[test]
+fn compact_semantic_rows_round_trip_verbatim() {
+    let ca = pyac_vliw_core::word_code::encode("ca").expect("encode Pyac form key");
+    let source = format!(
+        "lyin kwon na zi.kyit.reference.kyit.zi ka hwus li\n\
+         lyin kwon na zi.kyit.fixture.kyit.zi ka ve 2 1 0 swih zi.kyit.fr,pyac.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/6.kyit.zi mwah hwus li\n\
+         ca na tlat kwon ksuh\n\
+         zi.kyit.fr.kyit.zi swih zi.kyit.hello.kyit.zi so ryan li\n\
+         ve 1 {ca} so tlat hfam li\n\
+         prah\n"
+    );
+
+    let volume = pyac::dictionary::parse_glyph_source(&source).expect("parse compact source");
+    let rendered = pyac::dictionary::decode_pyac_source(&volume).expect("render compact source");
+    assert_eq!(
+        rendered, source,
+        "the renderer must preserve every authored row"
+    );
+
+    let rebuilt = pyac::dictionary::encode_dictionary(&volume).expect("compile compact source");
+    let decoded = pyac::dictionary::read_volume(std::io::Cursor::new(rebuilt))
+        .expect("read the compiled v6 volume");
+    assert_eq!(
+        pyac::dictionary::decode_pyac_source(&decoded).expect("render decoded volume"),
+        source,
+        "the compiled volume must retain the authored predicates and row sentences"
+    );
+}
+
+#[test]
+fn glyph_source_rejects_prior_profile_versions() {
+    let ca = pyac_vliw_core::word_code::encode("ca").expect("encode Pyac form key");
+    let source = format!(
+        "lyin kwon na zi.kyit.reference.kyit.zi ka hwus li\n\
+         lyin kwon na zi.kyit.fixture.kyit.zi ka ve 2 1 0 swih zi.kyit.pyac.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/5.kyit.zi mwah hwus li\n\
+         ca na tlat kwon ksuh\n\
+         ve 1 {ca} so tlat hfam li\n\
+         prah\n"
+    );
+    assert!(
+        pyac::dictionary::parse_glyph_source(&source).is_err(),
+        "source from a prior profile version must be rejected"
     );
 }
 
@@ -119,7 +158,7 @@ fn a_definition_body_renders_as_a_clause_and_re_encodes() {
     // the definition's record is the fourth line.
     let line = text.lines().nth(3).expect("the definition renders a line");
     assert!(
-        line.contains(" la ") && line.contains(" ko "),
+        line.starts_with("la ") && line.contains(" ko "),
         "a definition body must render as a dependent clause, got: {line}"
     );
 

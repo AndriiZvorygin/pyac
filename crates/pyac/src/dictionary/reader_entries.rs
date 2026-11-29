@@ -4,7 +4,10 @@ use super::reader::{DictionaryFileReader, DictionaryReadError};
 use super::reader_codec::{
     RecordSubject, read_sentence, read_sentence_v4, take_record_subject, take_text,
 };
-use super::words::{COMITATIVE, DESTINATION, ESSIVE, INSTRUMENTAL, REALIS, SOURCE, TEXT_QUOTE};
+use super::words::{
+    COMITATIVE, DECLARATIVE, DESTINATION, DICTIONARY_ENTRY, ESSIVE, INSTRUMENTAL, REALIS, SOURCE,
+    TEXT_QUOTE,
+};
 
 use crate::WORDS_PER_CODELET;
 use std::io::{Read, Seek};
@@ -16,12 +19,12 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     /// actually readable; `entry_count` alone cannot tell a corrupt record from
     /// a missing one.
     pub fn canonical_keys(&mut self) -> Result<Vec<Vec<u16>>, DictionaryReadError> {
-        if self.version_five {
+        if self.version_five || self.version_six {
             if let Some(index) = &self.sidecar_index {
                 return Ok(index.canonical_keys());
             }
             return Ok(self
-                .scan_v5_entry_starts()?
+                .scan_unindexed_entry_starts()?
                 .into_iter()
                 .map(|row| row.0)
                 .collect());
@@ -52,11 +55,11 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     pub fn canonical_keys_with_offsets(
         &mut self,
     ) -> Result<Vec<(Vec<u16>, u32)>, DictionaryReadError> {
-        if self.version_five {
+        if self.version_five || self.version_six {
             if let Some(index) = &self.sidecar_index {
                 return Ok(index.canonical_rows());
             }
-            return self.scan_v5_entry_starts();
+            return self.scan_unindexed_entry_starts();
         }
         let section = self.section("canonical-index")?;
         let entries = self.section("entries")?;
@@ -96,25 +99,30 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 .map(|row| row.1));
         }
         Ok(self
-            .scan_v5_entry_starts()?
+            .scan_unindexed_entry_starts()?
             .into_iter()
             .map(|row| row.1)
             .find(|offset| *offset > wanted))
     }
 
-    fn scan_v5_entry_starts(&mut self) -> Result<Vec<(Vec<u16>, u32)>, DictionaryReadError> {
+    fn scan_unindexed_entry_starts(&mut self) -> Result<Vec<(Vec<u16>, u32)>, DictionaryReadError> {
         let entries = self.section("entries")?;
         let end = entries.codelet_start + entries.codelet_count;
         let mut ordinal = entries.codelet_start;
         let mut rows = Vec::with_capacity(self.entry_count);
         while ordinal < end {
             let sentence = read_sentence(&mut self.source, ordinal, end)?;
-            if let Some(key) = entry_marker_key(&sentence)? {
+            let key = if self.version_six {
+                v6_declaration_key(&sentence)?
+            } else {
+                entry_marker_key(&sentence)?
+            };
+            if let Some(key) = key {
                 if rows.last().is_some_and(|(previous, previous_offset)| {
                     previous >= &key || *previous_offset >= ordinal
                 }) {
                     return Err(DictionaryReadError::InvalidRecord(
-                        "v5 entry markers are not strictly sorted",
+                        "entry declarations are not strictly sorted",
                     ));
                 }
                 rows.push((key, ordinal));
@@ -123,13 +131,14 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 .checked_add(sentence.consumed)
                 .ok_or(DictionaryReadError::InvalidRecord("entry ordinal overflow"))?;
         }
-        if rows.len() != self.entry_count
+        if rows.is_empty()
+            || (self.version_five && rows.len() != self.entry_count)
             || rows
                 .first()
                 .is_none_or(|row| row.1 != entries.codelet_start)
         {
             return Err(DictionaryReadError::InvalidRecord(
-                "v5 entry markers do not match profile metadata",
+                "entry declarations do not match the entries section",
             ));
         }
         Ok(rows)
@@ -254,6 +263,28 @@ fn entry_marker_key(
         || cursor + 2 != sentence.words.len()
     {
         return Ok(None);
+    }
+    Ok(Some(key))
+}
+
+pub(super) fn v6_declaration_key(
+    sentence: &super::reader_codec::Sentence,
+) -> Result<Option<Vec<u16>>, DictionaryReadError> {
+    if sentence.words.last() != Some(&DECLARATIVE) {
+        return Ok(None);
+    }
+    let mut cursor = 0;
+    let RecordSubject::Name(key) = take_record_subject(sentence, &mut cursor)? else {
+        return Err(DictionaryReadError::InvalidRecord(
+            "v6 entry declaration subject is not a Pyac key",
+        ));
+    };
+    if sentence.words.get(cursor..)
+        != Some(&[DICTIONARY_ENTRY[0], DICTIONARY_ENTRY[1], DECLARATIVE])
+    {
+        return Err(DictionaryReadError::InvalidRecord(
+            "v6 declaration does not name a dictionary entry",
+        ));
     }
     Ok(Some(key))
 }
