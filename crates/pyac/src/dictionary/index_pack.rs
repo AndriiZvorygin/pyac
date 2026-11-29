@@ -10,10 +10,13 @@ mod path;
 #[path = "index_pack/read.rs"]
 mod read;
 
+use std::io::Cursor;
 use std::ops::Range;
 use unicode_normalization::UnicodeNormalization;
 
 use super::reader::DictionaryReadError;
+use super::reader_codec::read_sentence;
+use pyac_vliw_core::text_encode::CODELET_WIDTH;
 
 pub(super) use encode::encode_index_pack;
 pub(super) use path::load_or_rebuild;
@@ -23,20 +26,12 @@ pub(super) const INDEX_SCHEMA: &str = "definition-terms-source-relations-surface
 /// Normalize a lexical **word form**, Pyac key `tlat hfam` (Open English
 /// WordNet 2025 `n:06301417-n`), for derived lookup postings.
 ///
-/// The Pyac branch segments by glyph shape, the same rule the tokenizer and
-/// [`pyac_surface_words`] use. Splitting on whitespace would normalize `kfenpcat` to
-/// one unencodable token, so the posting it wrote and the posting a lookup derived
-/// would be different strings for the same key.
+/// The Pyac branch stores the canonical spelling, so a posting written from the
+/// dictionary and a posting derived from a query are the same string for the same
+/// key — whatever form either side happened to be written in.
 pub(super) fn normalize_surface(language: &str, surface: &str) -> String {
     if language == "pyac" {
-        let Some(atoms) = pyac_atoms(surface) else {
-            return surface.to_owned();
-        };
-        return atoms
-            .into_iter()
-            .map(normalize_pyac_word)
-            .collect::<Vec<_>>()
-            .join(" ");
+        return canonical_pyac_spelling(surface).unwrap_or_else(|| surface.to_owned());
     }
 
     let mut normalized = String::new();
@@ -57,85 +52,89 @@ pub(super) fn normalize_surface(language: &str, surface: &str) -> String {
 
 /// Parse a **computer address**, Pyac key `kyut hdiis` (Open English WordNet 2025
 /// `n:06367922-n`), as one or more HNUC word identities.
-///
-/// A Pyac spelling is not a whitespace-separated list: `kfenpcat` and `kfen pcat` are
-/// the same two-atom key, because a word's length follows from its glyph shape and the
-/// scan is forward-only. Splitting on whitespace alone makes `kfenpcat` one eight-glyph
-/// "word", which no atom can be, so a joined key never resolves — the parser reads it
-/// but the lookup did not. Segmentation happens first, whitespace or not.
 pub(super) fn pyac_surface_words(surface: &str) -> Option<Vec<u16>> {
-    let atoms = pyac_atoms(surface)?;
-    let words = atoms
-        .into_iter()
-        .map(encode_atom)
+    let canonical = canonical_pyac_spelling(surface)?;
+    canonical
+        .split(' ')
+        .map(pyac_vliw_core::word_code::encode)
         .collect::<Result<Vec<_>, _>>()
-        .ok()?;
-    (!words.is_empty()).then_some(words)
+        .ok()
 }
 
-/// One atom's HNUC identity, accepting the default and IPA spellings.
-fn encode_atom(atom: &str) -> Result<u16, pyac_vliw_core::word_code::WordError> {
-    pyac_vliw_core::word_code::encode(atom).or_else(|_| pyac_vliw_core::word_code::encode_ipa(atom))
-}
-
-/// Split a spelling into atoms using the tokenizer's own rule.
+/// The canonical Pyac spelling of a written surface.
 ///
-/// Deliberately not a whitespace split: that only works when the caller happened to
-/// separate every atom. A vowel-initial atom is reported by
-/// [`first_word_length`] as length zero, which means "step past the vowel and
-/// re-derive", exactly the skip `encode_sentence` makes.
+/// **Lowering comes first, then the encoder.** An IPA reading is not a Pyac spelling:
+/// it is lowered to the Pyac it notates, and only then handed to the encoder. Doing it
+/// the other way round let `ʰdi˦s` be read as `di` — a real but unrelated word.
 ///
-/// # When a spelling is not Pyac at all
+/// # There is no segmentation here
 ///
-/// An IPA reading (`ʰdi˦s`, `kjut`) is a *spelling alias* for an atom, not a run to be
-/// cut: its glyphs are outside the Pyac alphabet, so the shape rule cannot segment it.
-/// Shape segmentation is tried first; the moment it meets a glyph sequence it cannot
-/// cut, the spelling is treated as a whitespace-separated list and each piece goes to
-/// [`encode_atom`], which accepts IPA.
-pub(super) fn pyac_atoms(surface: &str) -> Option<Vec<&str>> {
-    if let Some(atoms) = segment_by_shape(surface) {
-        return Some(atoms);
+/// [`pyac_vliw_core::text_encode::encode_sentence`] already cuts a spelling into
+/// words: a word's length follows from its glyph shape and the scan is forward-only,
+/// so `kfenpcat` is two words without any separator. Re-implementing that scan would
+/// be a second copy of the rule, and the two would eventually disagree. This function
+/// only *reads back* what the encoder decided.
+///
+/// # Detection is the codec's verdict, not a character class
+///
+/// [`word_code::encode`] and [`word_code::encode_ipa`] are strict complements: exactly
+/// one accepts a given spelling. So a piece the glyph codec rejects and the IPA codec
+/// accepts **is** an IPA reading, and lowering it is decoding the identity it just
+/// produced back to glyphs.
+pub fn canonical_pyac_spelling(surface: &str) -> Option<String> {
+    if let Some(words) = encode_words(surface) {
+        return Some(spell_words(&words));
     }
-    let atoms: Vec<&str> = surface.split_whitespace().collect();
-    (!atoms.is_empty()).then_some(atoms)
-}
 
-/// Cut a spelling where the tokenizer would, or `None` if it is not Pyac glyphs.
-fn segment_by_shape(surface: &str) -> Option<Vec<&str>> {
-    let bytes = surface.as_bytes();
-    let mut atoms = Vec::new();
-    let mut index = 0usize;
-    while index < bytes.len() {
-        while index < bytes.len() && !pyac_vliw_core::text_encode::is_letter(bytes[index]) {
-            index += 1;
+    // The encoder rejected it, so a piece is an IPA reading. Lower each piece and
+    // hand the canonical result back to the same encoder.
+    let mut lowered = String::with_capacity(surface.len());
+    for (position, piece) in surface.split_whitespace().enumerate() {
+        let identity = pyac_vliw_core::word_code::encode(piece)
+            .or_else(|_| pyac_vliw_core::word_code::encode_ipa(piece))
+            .ok()?;
+        let mut reading = [0u8; 5];
+        let length =
+            pyac_vliw_core::word_code::decode_tone_approximation(identity, &mut reading).ok()?;
+        if position > 0 {
+            lowered.push(' ');
         }
-        if index >= bytes.len() {
-            break;
-        }
-        let length = pyac_vliw_core::text_encode::first_word_length(&bytes[index..])?;
-        if length == 0 {
-            index += 1;
-            continue;
-        }
-        let end = index + length;
-        atoms.push(&surface[index..end]);
-        index = end;
+        lowered.push_str(std::str::from_utf8(&reading[..length]).ok()?);
     }
-    (!atoms.is_empty()).then_some(atoms)
+    encode_words(&lowered).map(|words| spell_words(&words))
 }
 
-fn normalize_pyac_word(word: &str) -> String {
-    let identity = pyac_vliw_core::word_code::encode(word)
-        .or_else(|_| pyac_vliw_core::word_code::encode_ipa(word));
-    let Ok(identity) = identity else {
-        return word.nfc().collect();
-    };
-    let mut reading = [0u8; 5];
-    let Ok(length) = pyac_vliw_core::word_code::decode_tone_approximation(identity, &mut reading)
-    else {
-        return word.nfc().collect();
-    };
-    String::from_utf8(reading[..length].to_vec()).expect("word codec emits ASCII")
+/// The word identities the encoder produces for a spelling.
+///
+/// Read back through the pack writer and the reader's own sentence splitter, so a
+/// spelling that spans several codelets is handled the same way the dictionary reader
+/// handles it.
+fn encode_words(surface: &str) -> Option<Vec<u16>> {
+    let mut buffer = [[0u32; CODELET_WIDTH]; 64];
+    let filled = pyac_vliw_core::text_encode::encode_sentence(surface, &mut buffer).ok()?;
+    let codelets = buffer[..filled]
+        .iter()
+        .map(|codelet| codelet.map(|word| word as u16))
+        .collect::<Vec<_>>();
+    let bytes = crate::encode_pack(&codelets).ok()?;
+    let mut cursor = Cursor::new(bytes);
+    let sentence = read_sentence(&mut cursor, 0, filled as u32).ok()?;
+    Some(sentence.words)
+}
+
+/// The canonical spelling of a run of word identities.
+fn spell_words(words: &[u16]) -> String {
+    words
+        .iter()
+        .map(|word| {
+            let mut reading = [0u8; 5];
+            match pyac_vliw_core::word_code::decode_tone_approximation(*word, &mut reading) {
+                Ok(length) => String::from_utf8_lossy(&reading[..length]).into_owned(),
+                Err(_) => format!("<{word:04x}>"),
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 /// Render a canonical **word form**, Pyac key `tlat hfam` (Open English
