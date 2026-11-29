@@ -1,0 +1,444 @@
+use std::collections::{BTreeMap, HashSet};
+use std::fs;
+use std::io::Write;
+use std::path::Path;
+
+use pyac::dictionary::{
+    DictionaryFileReader, DictionaryVolumeEntry, LexicalForm, SourceGloss, SourceLink,
+    apportion_volume, assemble_parts, companion_index_path, encode_dictionary_with_index, layer_of,
+    parse_glyph_source,
+};
+use unicode_normalization::UnicodeNormalization;
+
+use super::{dictionary_path, locale_language, spell_key};
+
+const MAX_COMPONENT_CANDIDATES: usize = 8;
+const MAX_PHRASE_CANDIDATES: usize = 20;
+
+/// Search lexical forms and linked definitions for existing compound parts.
+///
+/// **search**, Pyac key `tsoc fret` (Open English WordNet 2025
+/// `v:01318273-v`): *"try to locate or discover"*.
+pub(super) fn search(args: &[String]) -> Result<bool, String> {
+    if args.len() < 4 || args.get(1).map(String::as_str) != Some("search") || args[2] != "for" {
+        return Err("use `pyac dict search for <language> <phrase>`; see `pyac help`".to_owned());
+    }
+
+    let path = dictionary_path()?;
+    let mut reader = DictionaryFileReader::open_with_index(&path)
+        .map_err(|error| format!("cannot open dictionary {}: {error}", path.display()))?;
+    let tail = &args[3..];
+    let first = tail
+        .first()
+        .ok_or_else(|| "search needs a phrase".to_owned())?;
+    let explicit_language = (tail.len() > 1)
+        .then(|| {
+            if first == "pyac" {
+                Some(first.clone())
+            } else {
+                reader
+                    .metadata()
+                    .languages
+                    .iter()
+                    .find(|language| language.eq_ignore_ascii_case(first))
+                    .cloned()
+            }
+        })
+        .flatten();
+    let language = explicit_language
+        .clone()
+        .unwrap_or_else(|| locale_language(&reader.metadata().languages));
+    let query = tail[usize::from(explicit_language.is_some())..].join(" ");
+    if query.trim().is_empty() {
+        return Err("search needs a phrase".to_owned());
+    }
+
+    let mut exact = reader
+        .lookup_surface(&language, &query)
+        .map_err(|error| error.to_string())?;
+    append_unique(
+        &mut exact,
+        reader
+            .search_definitions(&language, &query)
+            .map_err(|error| error.to_string())?,
+    );
+
+    println!("Search: {query} ({language})");
+    println!("Phrase matches:");
+    print_candidates(&mut reader, &exact, &language, MAX_PHRASE_CANDIDATES)?;
+
+    let components = if language == "pyac" {
+        query
+            .split_whitespace()
+            .map(str::to_owned)
+            .collect::<Vec<_>>()
+    } else {
+        query
+            .split(|character: char| !character.is_alphanumeric())
+            .filter(|term| term.chars().count() > 1)
+            .map(str::to_owned)
+            .collect::<Vec<_>>()
+    };
+    let mut any_component_hits = false;
+    for component in components {
+        let mut candidates = reader
+            .lookup_surface(&language, &component)
+            .map_err(|error| error.to_string())?;
+        append_unique(
+            &mut candidates,
+            reader
+                .search_definitions(&language, &component)
+                .map_err(|error| error.to_string())?,
+        );
+        if candidates.is_empty() {
+            continue;
+        }
+        any_component_hits = true;
+        println!("Parts containing `{component}`:");
+        print_candidates(
+            &mut reader,
+            &candidates,
+            &language,
+            MAX_COMPONENT_CANDIDATES,
+        )?;
+    }
+    if exact.is_empty() && !any_component_hits {
+        println!("No surface or definition matches.");
+        return Ok(false);
+    }
+    Ok(true)
+}
+
+/// Add a new compound after checking its atoms, source links, and source round trip.
+///
+/// **compound**, Pyac key `kfenpcat` (Open English WordNet 2025
+/// `n:06757091-n`): *"the meaning of a word or expression"*.
+pub(super) fn add_compound(args: &[String]) -> Result<bool, String> {
+    let request = AddCompound::parse(args)?;
+    let volume_path = dictionary_path()?;
+    let source_dir = volume_path
+        .parent()
+        .ok_or_else(|| "dictionary volume has no parent directory".to_owned())?;
+    let profile_path = source_dir.join("hze2t.pya");
+    if !profile_path.is_file() {
+        return Err(format!(
+            "glyph source is not beside {}",
+            volume_path.display()
+        ));
+    }
+
+    let mut files = read_source_parts(source_dir)?;
+    let authored = assemble_parts(&files).map_err(|error| error.to_string())?;
+    let mut volume = parse_glyph_source(&authored).map_err(|error| error.to_string())?;
+    let (current_bytes, _) = encode_dictionary_with_index(&volume)
+        .map_err(|error| format!("current glyph source is invalid: {error}"))?;
+    let published_bytes = fs::read(&volume_path)
+        .map_err(|error| format!("cannot read {}: {error}", volume_path.display()))?;
+    let is_lfs_pointer =
+        published_bytes.starts_with(b"version https://git-lfs.github.com/spec/v1\n");
+    if !is_lfs_pointer && current_bytes != published_bytes {
+        return Err(
+            "glyph source and compiled volume differ; reconcile them before adding a compound"
+                .to_owned(),
+        );
+    }
+
+    if volume.entries.iter().any(|entry| entry.key == request.key) {
+        return Err(format!("Pyac key {} already exists", request.spelling));
+    }
+    for word in &request.key {
+        if !volume.entries.iter().any(|entry| entry.key == [*word]) {
+            let atom = spell_key(&[*word])?;
+            return Err(format!(
+                "compound part {atom} has no canonical dictionary entry"
+            ));
+        }
+    }
+
+    for language in request
+        .forms
+        .iter()
+        .map(|form| form.language.as_str())
+        .chain(request.glosses.iter().map(|gloss| gloss.language.as_str()))
+    {
+        if !volume
+            .metadata
+            .languages
+            .iter()
+            .any(|candidate| candidate == language)
+        {
+            return Err(format!(
+                "language {language:?} is not enabled in the dictionary"
+            ));
+        }
+    }
+
+    volume.entries.push(DictionaryVolumeEntry {
+        key: request.key.clone(),
+        lexical_forms: request.forms,
+        source_links: request.links,
+        source_glosses: request.glosses,
+        task_keys: Vec::new(),
+        references: Vec::new(),
+        operation_signatures: Vec::new(),
+        definition: None,
+    });
+    let (expected_volume, expected_index) = encode_dictionary_with_index(&volume)
+        .map_err(|error| format!("compound entry is invalid: {error}"))?;
+
+    let apportioned = apportion_volume(&volume).map_err(|error| error.to_string())?;
+    files = apportioned.files.into_iter().collect();
+    let rebuilt_source = assemble_parts(&files).map_err(|error| error.to_string())?;
+    let rebuilt_volume = parse_glyph_source(&rebuilt_source).map_err(|error| error.to_string())?;
+    let (compiled_volume, compiled_index) = encode_dictionary_with_index(&rebuilt_volume)
+        .map_err(|error| format!("generated glyph source is invalid: {error}"))?;
+    if compiled_volume != expected_volume || compiled_index != expected_index {
+        return Err("generated glyph source does not reproduce its volume and index".to_owned());
+    }
+
+    for (name, body) in &files {
+        let path = source_dir.join(name);
+        let bytes = body.as_bytes();
+        if fs::read(&path).ok().as_deref() != Some(bytes) {
+            atomic_write(&path, bytes)
+                .map_err(|error| format!("cannot write {}: {error}", path.display()))?;
+        }
+    }
+    atomic_write(&volume_path, &compiled_volume)
+        .map_err(|error| format!("cannot write {}: {error}", volume_path.display()))?;
+    let index_path = companion_index_path(&volume_path);
+    atomic_write(&index_path, &compiled_index)
+        .map_err(|error| format!("cannot write {}: {error}", index_path.display()))?;
+
+    let layer = layer_of(&request.spelling);
+    println!(
+        "Added {} to {} (layer {layer}); rebuilt {} and {}.",
+        request.spelling,
+        source_dir
+            .join(pyac::dictionary::portion_file_name(layer))
+            .display(),
+        volume_path.display(),
+        index_path.display()
+    );
+    Ok(true)
+}
+
+#[derive(Default)]
+struct AddCompound {
+    spelling: String,
+    key: Vec<u16>,
+    forms: Vec<LexicalForm>,
+    links: Vec<SourceLink>,
+    glosses: Vec<SourceGloss>,
+}
+
+impl AddCompound {
+    fn parse(args: &[String]) -> Result<Self, String> {
+        if args.len() < 9
+            || args.get(0).map(String::as_str) != Some("dict")
+            || args.get(1).map(String::as_str) != Some("add")
+            || args.get(2).map(String::as_str) != Some("compound")
+            || args.get(3).map(String::as_str) != Some("from")
+            || args.get(4).map(String::as_str) != Some("pyac")
+            || args.get(6).map(String::as_str) != Some("as")
+        {
+            return Err(add_usage());
+        }
+
+        let atoms = args[5]
+            .split_whitespace()
+            .filter(|atom| !atom.is_empty())
+            .collect::<Vec<_>>();
+        if atoms.len() < 2 {
+            return Err("a compound key needs at least two Pyac atoms".to_owned());
+        }
+        let key = atoms
+            .iter()
+            .map(|atom| {
+                pyac_vliw_core::word_code::encode(atom)
+                    .map_err(|error| format!("invalid Pyac atom {atom:?}: {error:?}"))
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        let spelling = spell_key(&key)?;
+        let mut request = Self {
+            spelling,
+            key,
+            forms: vec![lexical_form(&args[7], &args[8])],
+            ..Self::default()
+        };
+
+        let mut cursor = 9;
+        while cursor < args.len() {
+            let case = args[cursor].as_str();
+            let (width, description) = match case {
+                "form" => (2, "form <language> <surface>"),
+                "link" => (4, "link <dataset> <release> <identifier> <relation>"),
+                "gloss" => (
+                    5,
+                    "gloss <language> <dataset> <release> <identifier> <text>",
+                ),
+                _ => {
+                    return Err(format!(
+                        "unknown add case {case:?}; expected form, link, or gloss"
+                    ));
+                }
+            };
+            if cursor + width >= args.len() {
+                return Err(format!("incomplete {description}"));
+            }
+            match case {
+                "form" => request
+                    .forms
+                    .push(lexical_form(&args[cursor + 1], &args[cursor + 2])),
+                "link" => request.links.push(SourceLink {
+                    dataset: args[cursor + 1].clone(),
+                    release: args[cursor + 2].clone(),
+                    identifier: args[cursor + 3].clone(),
+                    relation: args[cursor + 4].clone(),
+                }),
+                "gloss" => request.glosses.push(SourceGloss {
+                    language: args[cursor + 1].clone(),
+                    dataset: args[cursor + 2].clone(),
+                    release: args[cursor + 3].clone(),
+                    identifier: args[cursor + 4].clone(),
+                    text: args[cursor + 5].clone(),
+                }),
+                _ => unreachable!(),
+            }
+            cursor += width + 1;
+        }
+
+        if request.links.is_empty() {
+            return Err("add at least one versioned concept link with `link`".to_owned());
+        }
+        if request.glosses.is_empty() {
+            return Err("add at least one source-linked definition with `gloss`".to_owned());
+        }
+        Ok(request)
+    }
+}
+
+fn lexical_form(language: &str, surface: &str) -> LexicalForm {
+    LexicalForm {
+        language: language.to_owned(),
+        surface: surface.to_owned(),
+        normalized: surface.nfc().collect(),
+    }
+}
+
+fn add_usage() -> String {
+    "use `pyac dict add compound from pyac \"<atom atom>\" as <language> \"<surface>\" link <dataset> \"<release>\" <identifier> <relation> gloss <language> <dataset> \"<release>\" <identifier> \"<exact source gloss>\"`; repeat `form`, `link`, and `gloss` cases as needed".to_owned()
+}
+
+fn read_source_parts(directory: &Path) -> Result<BTreeMap<String, String>, String> {
+    let mut files = BTreeMap::new();
+    for item in fs::read_dir(directory).map_err(|error| error.to_string())? {
+        let item = item.map_err(|error| error.to_string())?;
+        if !item
+            .file_type()
+            .map_err(|error| error.to_string())?
+            .is_file()
+        {
+            continue;
+        }
+        let Some(name) = item.file_name().to_str().map(str::to_owned) else {
+            continue;
+        };
+        if name.ends_with(".pya") && !name.ends_with(".en.pya") {
+            files.insert(
+                name,
+                fs::read_to_string(item.path()).map_err(|error| error.to_string())?,
+            );
+        }
+    }
+    Ok(files)
+}
+
+fn atomic_write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    let mut temporary = path.to_path_buf();
+    let extension = path
+        .extension()
+        .and_then(|value| value.to_str())
+        .unwrap_or("pyac");
+    temporary.set_extension(format!("{extension}.tmp-{}", std::process::id()));
+    let result = (|| {
+        let mut file = fs::File::create(&temporary)?;
+        file.write_all(bytes)?;
+        file.sync_all()?;
+        fs::rename(&temporary, path)
+    })();
+    if result.is_err() {
+        let _ = fs::remove_file(&temporary);
+    }
+    result
+}
+
+fn append_unique(into: &mut Vec<u32>, extra: Vec<u32>) {
+    let mut seen = into.iter().copied().collect::<HashSet<_>>();
+    into.extend(extra.into_iter().filter(|offset| seen.insert(*offset)));
+}
+
+fn print_candidates(
+    reader: &mut DictionaryFileReader<fs::File>,
+    offsets: &[u32],
+    language: &str,
+    limit: usize,
+) -> Result<(), String> {
+    if offsets.is_empty() {
+        println!("  (no matches)");
+        return Ok(());
+    }
+    for offset in offsets.iter().take(limit) {
+        let key = reader
+            .canonical_key_at_offset(*offset)
+            .map_err(|error| error.to_string())?
+            .ok_or_else(|| "search result has no Pyac key".to_owned())?;
+        let spelling = spell_key(&key)?;
+        let entry = reader
+            .entry_data_for_key(&key)
+            .map_err(|error| error.to_string())?
+            .ok_or_else(|| "search result has no entry data".to_owned())?;
+        let mut seen_forms = HashSet::new();
+        let forms = entry
+            .lexical_forms
+            .iter()
+            .filter(|form| form.language == language)
+            .filter_map(|form| {
+                seen_forms
+                    .insert(form.surface.as_str())
+                    .then_some(form.surface.as_str())
+            })
+            .collect::<Vec<_>>();
+        println!(
+            "  {spelling}: {}",
+            if forms.is_empty() {
+                "(no forms in this language)".to_owned()
+            } else {
+                forms.join(", ")
+            }
+        );
+        let mut seen_glosses = HashSet::new();
+        for gloss in entry
+            .source_glosses
+            .iter()
+            .filter(|gloss| gloss.language == "en")
+        {
+            if seen_glosses.insert((
+                gloss.dataset.as_str(),
+                gloss.identifier.as_str(),
+                gloss.text.as_str(),
+            )) {
+                let source = match gloss.dataset.to_ascii_lowercase().as_str() {
+                    "wordnet" => "WordNet",
+                    "wiktionary" => "Wiktionary",
+                    _ => &gloss.dataset,
+                };
+                println!("    {source} {}: {}", gloss.identifier, gloss.text);
+            }
+        }
+    }
+    if offsets.len() > limit {
+        println!("  … {} more candidates", offsets.len() - limit);
+    }
+    Ok(())
+}

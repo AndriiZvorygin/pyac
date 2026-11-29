@@ -3,6 +3,9 @@ use std::path::{Path, PathBuf};
 
 use pyac::dictionary::DictionaryFileReader;
 
+#[path = "pyac_curation.rs"]
+mod curation;
+
 const TUTORIAL: &str = r#"
 pyac dictionary lookup
 
@@ -17,6 +20,17 @@ then LANG; C/POSIX defaults to English. A locale such as fr_CA.UTF-8 selects
 the dictionary's `fr` forms. For Pyac, the Rust codec accepts default u/i,
 historical 2/7 tone spellings, and supported IPA forms. Each result also lists
 its linked English source glosses.
+
+Search surfaces and definitions together to find likely compound parts:
+
+  pyac dict search for en "computer address"
+
+Add a compound with existing atoms and explicit source links and definitions.
+Repeat `form`, `link`, and `gloss` cases as needed:
+
+  pyac dict add compound from pyac "atom atom" as en "surface" \
+    link wordnet "release" "n:12345678-n" exact-sense \
+    gloss en wordnet "release" "n:12345678-n" "exact source gloss"
 
 The dictionary volume is found from PYAC_REFERENCE_VOLUME, the current
 directory's dictionary/reference.pyac, the linked executable's repository,
@@ -47,6 +61,16 @@ fn run(args: &[String]) -> Result<bool, String> {
     }
     if args.first().is_some_and(|arg| arg.starts_with('-')) {
         return Err("only --help is an option; see `pyac --help`".to_owned());
+    }
+    if args
+        .first()
+        .is_some_and(|command| matches!(command.as_str(), "dict" | "dictionary"))
+    {
+        match args.get(1).map(String::as_str) {
+            Some("search") => return curation::search(args),
+            Some("add") => return curation::add_compound(args),
+            _ => {}
+        }
     }
     if args
         .first()
