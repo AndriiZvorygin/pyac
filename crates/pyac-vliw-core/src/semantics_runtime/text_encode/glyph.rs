@@ -15,7 +15,9 @@ pub(super) const CONSONANT_GLYPHS: &[u8] = b"ptkfscxbdgvzjnmqrlyw8h.";
 /// `vowel_group` omits but the word codec assigns.
 pub(super) const VOWEL_GLYPHS: &[u8] = b"iaueo631";
 /// Tone marks. `M` is the unmarked tone for the codec but a real glyph here.
-pub(super) const TONE_GLYPHS: &[u8] = b"M72";
+/// Glyph Pyac also accepts `u`/`i` as low/high tone in this position; they remain
+/// vowels where the word shape places them in the vowel field.
+pub(super) const TONE_GLYPHS: &[u8] = b"M72ui";
 pub(super) fn is_consonant(glyph: u8) -> bool {
     CONSONANT_GLYPHS.contains(&glyph)
 }

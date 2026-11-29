@@ -48,7 +48,7 @@ const TEXT_KIND: &str = "kyit";
 
 fn spell(word: u16) -> String {
     let mut buffer = [0u8; 8];
-    match pyac_vliw_core::word_code::decode(word, &mut buffer) {
+    match pyac_vliw_core::word_code::decode_tone_approximation(word, &mut buffer) {
         Ok(length) => String::from_utf8_lossy(&buffer[..length]).into_owned(),
         Err(_) => format!("0x{word:04x}"),
     }
