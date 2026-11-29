@@ -95,6 +95,9 @@ const CONSONANT_THREE_CANONICAL: [u8; 8] = [b'm', b'k', b'p', b'n', b's', b't', 
 const CONSONANT_TWO_VOCAL: [u8; 8] = [b'y', b'w', b'z', b'l', b'v', b'j', b'r', b'x'];
 const CONSONANT_TWO_ASPIRATE: [u8; 8] = [b'y', b'w', b's', b'l', b'f', b'c', b'r', b'x'];
 
+/// Maximum UTF-8 byte count of an IPA word returned by [`decode_ipa`].
+pub const MAX_IPA_BYTES: usize = 15;
+
 fn table_lookup(table: &[(u8, u8)], glyph: u8) -> Option<u8> {
     table
         .iter()
@@ -335,6 +338,98 @@ pub fn decode(value: u16, out: &mut [u8]) -> Result<usize, WordError> {
         return Ok(len);
     }
     Err(WordError::UnsupportedIdentity)
+}
+
+/// Decode a 16-bit word identity directly to its IPA transcription.
+///
+/// The output is raw IPA text without surrounding `/…/`. ASCII spelling is
+/// decoded first, then each phonemic glyph is transliterated. The position
+/// fields in the HNUC are still the authority for which glyphs are valid; this
+/// does not search the dictionary. The output buffer must hold the UTF-8 bytes
+/// of the result; [`MAX_IPA_BYTES`] is sufficient for every word. Reserved
+/// glyphs without a phonemic value return
+/// [`WordError::UnsupportedGlyph`].
+pub fn decode_ipa(value: u16, out: &mut [u8]) -> Result<usize, WordError> {
+    let mut spelling = [0u8; 5];
+    let length = decode(value, &mut spelling)?;
+    let mut written = 0usize;
+
+    for &glyph in &spelling[..length] {
+        let phoneme = ipa_glyph(glyph).ok_or(WordError::UnsupportedGlyph)?;
+        let bytes = phoneme.as_bytes();
+        let end = written
+            .checked_add(bytes.len())
+            .filter(|end| *end <= out.len())
+            .ok_or(WordError::UnsupportedLength)?;
+        out[written..end].copy_from_slice(bytes);
+        written = end;
+    }
+
+    Ok(written)
+}
+
+/// Decode a 16-bit word identity to the ASCII reading aid for its tone marks.
+///
+/// This keeps the canonical ASCII spelling except that low tone `2` becomes
+/// `u` and high tone `7` becomes `i`. For example, `tyo2t` becomes `tyout` and
+/// `tyo7t` becomes `tyoit`. This is an approximation for reading aloud, not IPA
+/// and not a dictionary key. The output buffer must hold the result.
+pub fn decode_tone_approximation(value: u16, out: &mut [u8]) -> Result<usize, WordError> {
+    let mut spelling = [0u8; 5];
+    let length = decode(value, &mut spelling)?;
+    if length > out.len() {
+        return Err(WordError::UnsupportedLength);
+    }
+
+    for (destination, glyph) in out.iter_mut().zip(&spelling[..length]) {
+        *destination = match glyph {
+            b'2' => b'u',
+            b'7' => b'i',
+            glyph => *glyph,
+        };
+    }
+    Ok(length)
+}
+
+/// IPA value of a canonical ASCII glyph. `1` and `3` are vowel-field symbols;
+/// `4` and `8` are click consonants in the current HNUC table.
+fn ipa_glyph(glyph: u8) -> Option<&'static str> {
+    Some(match glyph {
+        b'a' => "ä",
+        b'b' => "b",
+        b'c' => "ʃ",
+        b'd' => "d",
+        b'e' => "e̞",
+        b'f' => "f",
+        b'g' => "g",
+        b'h' => "ʰ",
+        b'i' => "i",
+        b'j' => "ʒ",
+        b'k' => "k",
+        b'l' => "l",
+        b'm' => "m",
+        b'n' => "n",
+        b'o' => "o̞",
+        b'p' => "p",
+        b'q' => "ŋ",
+        b'r' => "r",
+        b's' => "s",
+        b't' => "t",
+        b'u' => "u",
+        b'v' => "v",
+        b'w' => "w",
+        b'x' => "x",
+        b'y' => "j",
+        b'z' => "z",
+        b'1' => "ɪ",
+        b'2' => "˨",
+        b'3' => "æ",
+        b'4' => "ǀ",
+        b'6' => "ə",
+        b'7' => "˦",
+        b'8' => "ǁ",
+        _ => return None,
+    })
 }
 
 /// Append a tone glyph, omitting the unmarked tone.
