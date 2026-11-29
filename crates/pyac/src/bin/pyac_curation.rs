@@ -354,34 +354,62 @@ fn write_rebuilt_source(
 /// series"*. The candidate ranking lives in `pyac_linker`; this reads the volume,
 /// plans, optionally applies, and reports.
 pub(super) fn link(args: &[String]) -> Result<bool, String> {
-    let mut dry_run = false;
+    if args.get(2).map(String::as_str) == Some("from")
+        && args.get(3).map(String::as_str) == Some("wiktionary")
+    {
+        return link_wiktionary(args);
+    }
+
+    let mut apply_changes = false;
     let mut only: Option<String> = None;
     let mut graph_directory: Option<PathBuf> = None;
+    let mut sumo_path: Option<PathBuf> = None;
     let mut show_unresolved = false;
 
     let mut index = 2;
     while index < args.len() {
         match args[index].as_str() {
-            "--dry-run" => dry_run = true,
-            "--unresolved" => show_unresolved = true,
-            "--only" => {
+            "from" => {
+                index += 1;
+                if args.get(index).map(String::as_str) != Some("wordnet") {
+                    return Err("the `from` case needs `wordnet <directory>`".to_owned());
+                }
+                index += 1;
+                graph_directory =
+                    Some(PathBuf::from(args.get(index).ok_or_else(|| {
+                        "`from wordnet` needs a data directory".to_owned()
+                    })?));
+            }
+            "for" => {
                 index += 1;
                 only = Some(
                     args.get(index)
-                        .ok_or_else(|| "--only needs an entry spelling".to_owned())?
+                        .ok_or_else(|| "the `for` case needs an entry spelling".to_owned())?
                         .clone(),
                 );
             }
-            "--wordnet" => {
+            "with" => {
                 index += 1;
-                graph_directory = Some(PathBuf::from(
-                    args.get(index)
-                        .ok_or_else(|| "--wordnet needs a directory".to_owned())?,
-                ));
+                if args.get(index).map(String::as_str) != Some("sumo") {
+                    return Err("the `with` case supports `sumo <crosswalk file>`".to_owned());
+                }
+                index += 1;
+                sumo_path =
+                    Some(PathBuf::from(args.get(index).ok_or_else(|| {
+                        "`with sumo` needs a crosswalk file".to_owned()
+                    })?));
+            }
+            "apply" => apply_changes = true,
+            "show" => {
+                index += 1;
+                if args.get(index).map(String::as_str) != Some("unresolved") {
+                    return Err("the `show` case supports `unresolved`".to_owned());
+                }
+                show_unresolved = true;
             }
             other => {
                 return Err(format!(
-                    "unknown option {other:?}; use `pyac dict link [--dry-run] [--only <spelling>] [--wordnet <dir>]`"
+                    "unknown case {other:?}; use `pyac dict link from wordnet <directory> [with sumo <crosswalk>] [for <spelling>] [apply]`"
                 ));
             }
         }
@@ -391,13 +419,16 @@ pub(super) fn link(args: &[String]) -> Result<bool, String> {
     let directory = match graph_directory.or_else(super::wordnet::default_directory) {
         Some(directory) => directory,
         None => {
-            return Err(
-                "no Open English WordNet JSON directory; pass `--wordnet <dir>`".to_owned(),
-            );
+            return Err("no WordNet JSON directory; use `from wordnet <directory>` or set PYAC_WORDNET_JSON".to_owned());
         }
     };
     let graph =
         super::wordnet::WordNetGraph::open(&directory).map_err(|error| error.to_string())?;
+    let sumo = sumo_path
+        .as_deref()
+        .map(super::sumo::SumoCrosswalk::open)
+        .transpose()
+        .map_err(|error| error.to_string())?;
 
     let volume_path = dictionary_path()?;
     let source_dir = volume_path
@@ -425,7 +456,29 @@ pub(super) fn link(args: &[String]) -> Result<bool, String> {
         );
     }
 
-    let report = super::linker::plan(&volume, &graph, spell_key);
+    let report = super::linker::plan(&volume, &graph, sumo.as_ref(), spell_key);
+    let mut entries_with_source_gloss = 0usize;
+    let mut entries_without_source_gloss = 0usize;
+    let mut unpaired_sources = BTreeMap::<String, usize>::new();
+    for entry in &volume.entries {
+        let mut paired = false;
+        for link in &entry.source_links {
+            if entry.source_glosses.iter().any(|gloss| {
+                gloss.dataset == link.dataset
+                    && gloss.release == link.release
+                    && gloss.identifier == link.identifier
+            }) {
+                paired = true;
+            } else {
+                *unpaired_sources.entry(link.dataset.clone()).or_default() += 1;
+            }
+        }
+        if paired {
+            entries_with_source_gloss += 1;
+        } else {
+            entries_without_source_gloss += 1;
+        }
+    }
 
     println!(
         "WordNet: {} synsets, {} lemmas",
@@ -433,13 +486,30 @@ pub(super) fn link(args: &[String]) -> Result<bool, String> {
         graph.lemma_count()
     );
     println!(
-        "Entries: {} already linked, {} grammar, {} without a surface, {} with no lemma",
+        "Entries: {} already had a WordNet link, {} grammar, {} without an English surface, {} with no lemma",
         report.already_linked, report.grammar_skipped, report.no_surface, report.no_lemma
     );
     println!(
-        "Linkable: {}, unresolved: {}",
+        "WordNet matches: {}, unresolved: {}",
         report.linked_count(),
         report.unresolved.len()
+    );
+    if let Some(sumo) = &sumo {
+        println!(
+            "Unique SUMO crosswalk: {} lemma forms; {} WordNet matches recovered through it.",
+            sumo.lemma_count(),
+            report.sumo_matches
+        );
+    }
+    println!(
+        "Source coverage: {} entries have a paired gloss; {} do not. Unpaired citations by dataset: {}",
+        entries_with_source_gloss,
+        entries_without_source_gloss,
+        unpaired_sources
+            .iter()
+            .map(|(dataset, count)| format!("{dataset} {count}"))
+            .collect::<Vec<_>>()
+            .join(", ")
     );
     if show_unresolved {
         for spelling in &report.unresolved {
@@ -464,12 +534,17 @@ pub(super) fn link(args: &[String]) -> Result<bool, String> {
             .get(1)
             .map_or(0, |candidate| candidate.known_ancestors);
         println!(
-            "  {} -> {} (score {}, fit {}‰, next {})  {}",
+            "  {} -> {} (known ancestors {}, fit {}‰, next {}){}  {}",
             decision.spelling,
             best.identifier,
             best.known_ancestors,
             best.specificity(),
             runner_up,
+            if best.via_sumo_crosswalk {
+                " [SUMO crosswalk]"
+            } else {
+                ""
+            },
             best.definition.as_deref().unwrap_or("")
         );
         if best.known_ancestors > 0 {
@@ -480,14 +555,9 @@ pub(super) fn link(args: &[String]) -> Result<bool, String> {
 
     if only.is_some() && show.is_empty() {
         return Err(format!(
-            "{:?} is not in the linkable set; it may already be linked, be a grammar atom, or have no lemma",
+            "{:?} is not in the linkable set; it may already have a paired gloss, be a grammar atom, or have no matching lemma",
             only.unwrap_or_default()
         ));
-    }
-
-    if dry_run {
-        println!("Dry run: nothing written.");
-        return Ok(true);
     }
 
     let accepted = match &only {
@@ -500,14 +570,20 @@ pub(super) fn link(args: &[String]) -> Result<bool, String> {
             .map(|decision| decision.key.clone())
             .collect(),
     };
-    if accepted.is_empty() {
-        println!("Nothing to link.");
+
+    if !apply_changes {
+        let mut preview = volume.clone();
+        let changes = super::linker::apply(&mut preview, &report, &accepted, &graph);
+        println!(
+            "Preview: {} source links and {} source glosses would be added. Nothing written; add `apply` to save.",
+            changes.links, changes.glosses
+        );
         return Ok(true);
     }
 
-    let applied = super::linker::apply(&mut volume, &report, &accepted);
-    if applied == 0 {
-        println!("Nothing to link.");
+    let applied = super::linker::apply(&mut volume, &report, &accepted, &graph);
+    if applied.links == 0 && applied.glosses == 0 {
+        println!("No source links or glosses need adding.");
         return Ok(true);
     }
 
@@ -532,7 +608,141 @@ pub(super) fn link(args: &[String]) -> Result<bool, String> {
     )?;
 
     println!(
-        "Linked {applied} entries; rebuilt {} and {}.",
+        "Added {} source links and {} source glosses; rebuilt {} and {}.",
+        applied.links,
+        applied.glosses,
+        volume_path.display(),
+        companion_index_path(&volume_path).display()
+    );
+    Ok(true)
+}
+
+fn link_wiktionary(args: &[String]) -> Result<bool, String> {
+    let mut apply_changes = false;
+    let mut only: Option<String> = None;
+    let mut index = 4;
+    while index < args.len() {
+        match args[index].as_str() {
+            "for" => {
+                index += 1;
+                only = Some(
+                    args.get(index)
+                        .ok_or_else(|| "the `for` case needs an entry spelling".to_owned())?
+                        .clone(),
+                );
+            }
+            "apply" => apply_changes = true,
+            other => {
+                return Err(format!(
+                    "unknown case {other:?}; use `pyac dict link from wiktionary [for <spelling>] [apply]`"
+                ));
+            }
+        }
+        index += 1;
+    }
+
+    let volume_path = dictionary_path()?;
+    let source_dir = volume_path
+        .parent()
+        .ok_or_else(|| "dictionary volume has no parent directory".to_owned())?
+        .to_path_buf();
+    if !source_dir.join("hze2t.pya").is_file() {
+        return Err(format!(
+            "glyph source is not beside {}",
+            volume_path.display()
+        ));
+    }
+    let mut files = read_source_parts(&source_dir)?;
+    let authored = assemble_parts(&files).map_err(|error| error.to_string())?;
+    let mut volume = parse_glyph_source(&authored).map_err(|error| error.to_string())?;
+    let (current_bytes, _) = encode_dictionary_with_index(&volume)
+        .map_err(|error| format!("current glyph source is invalid: {error}"))?;
+    let published = fs::read(&volume_path)
+        .map_err(|error| format!("cannot read {}: {error}", volume_path.display()))?;
+    let is_lfs_pointer = published.starts_with(b"version https://git-lfs.github.com/spec/v1\n");
+    if !is_lfs_pointer && current_bytes != published {
+        return Err(
+            "glyph source and compiled volume differ; reconcile them before linking".to_owned(),
+        );
+    }
+
+    let report = super::wiktionary::plan(&volume, spell_key, only.as_deref())?;
+    println!(
+        "Wiktionary {}: {} articles with English definitions; {} entries had no article; {} had no English form.",
+        "en_all_nopic_2026-08",
+        report.candidates.len(),
+        report.without_article,
+        report.without_english_form
+    );
+    let show: Vec<&super::wiktionary::Candidate> = match &only {
+        None => report.candidates.iter().take(20).collect(),
+        Some(spelling) => report
+            .candidates
+            .iter()
+            .filter(|candidate| &candidate.spelling == spelling)
+            .collect(),
+    };
+    for candidate in &show {
+        println!(
+            "  {} -> {}  {}",
+            candidate.spelling,
+            candidate.identifier,
+            candidate.glosses.join(" | ")
+        );
+    }
+    if only.is_some() && show.is_empty() {
+        return Err(format!(
+            "{:?} has no Wiktionary article with an English definition",
+            only.unwrap_or_default()
+        ));
+    }
+
+    let accepted = match &only {
+        None => super::wiktionary::chosen_keys(&report),
+        Some(spelling) => report
+            .candidates
+            .iter()
+            .filter(|candidate| &candidate.spelling == spelling)
+            .map(|candidate| candidate.key.clone())
+            .collect(),
+    };
+    if !apply_changes {
+        let mut preview = volume.clone();
+        let changes = super::wiktionary::apply(&mut preview, &report, &accepted);
+        println!(
+            "Preview: {} source links and {} source glosses would be added. Nothing written; add `apply` to save.",
+            changes.links, changes.glosses
+        );
+        return Ok(true);
+    }
+
+    let changes = super::wiktionary::apply(&mut volume, &report, &accepted);
+    if changes.links == 0 && changes.glosses == 0 {
+        println!("No Wiktionary source links or glosses need adding.");
+        return Ok(true);
+    }
+    let (expected_volume, expected_index) = encode_dictionary_with_index(&volume)
+        .map_err(|error| format!("linked volume is invalid: {error}"))?;
+    let apportioned = apportion_volume(&volume).map_err(|error| error.to_string())?;
+    files = apportioned.files.into_iter().collect();
+    let rebuilt_source = assemble_parts(&files).map_err(|error| error.to_string())?;
+    let rebuilt_volume = parse_glyph_source(&rebuilt_source).map_err(|error| error.to_string())?;
+    let (compiled_volume, compiled_index) = encode_dictionary_with_index(&rebuilt_volume)
+        .map_err(|error| format!("generated glyph source is invalid: {error}"))?;
+    if compiled_volume != expected_volume || compiled_index != expected_index {
+        return Err("generated glyph source does not reproduce its volume and index".to_owned());
+    }
+    write_rebuilt_source(
+        &source_dir,
+        &volume_path,
+        &files,
+        &compiled_volume,
+        &compiled_index,
+    )?;
+    println!(
+        "Added {} Wiktionary source links and {} source glosses; rebuilt {} and {}.",
+        changes.links,
+        changes.glosses,
         volume_path.display(),
         companion_index_path(&volume_path).display()
     );

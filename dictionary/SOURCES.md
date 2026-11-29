@@ -45,6 +45,28 @@ https://zim.zvorygin.ca/content/wiktionary_en_all_nopic_2026-08/<identifier>
 so the volume needs only the article name and the release. Anything else would
 mean shipping a 9 GB corpus to store one-line definitions.
 
+The Rust curation CLI can resolve those links against the mirror and add the first
+English definition from each part of speech as matching source glosses:
+
+```sh
+pyac dict link from wiktionary
+pyac dict link from wiktionary apply
+```
+
+The first command previews additions; `apply` writes them to the glyph source and
+rebuilds the volume. It adds new article links only to entries without a paired source
+gloss, and fills missing definitions for existing Wiktionary citations. It never
+removes an existing link.
+
+For terms absent from the OEWN lemma index, `pyac dict link` also accepts a caller-
+provided SUMO crosswalk file. It uses only rows marked as a unique mapping to exactly
+one OEWN 2025 synset, then stores the WordNet citation and its own definition:
+
+```sh
+pyac dict link from wordnet "$PYAC_WORDNET_JSON" \
+  with sumo /path/to/pyash_wordnet_mappings.pya
+```
+
 ### `pyash-curated` is not a source of truth to cite
 
 It marks a definition this project wrote, because no dictionary had one. It is

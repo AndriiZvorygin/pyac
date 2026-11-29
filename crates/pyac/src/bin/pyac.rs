@@ -7,6 +7,10 @@ use pyac::dictionary::DictionaryFileReader;
 mod curation;
 #[path = "pyac_linker.rs"]
 mod linker;
+#[path = "pyac_sumo.rs"]
+mod sumo;
+#[path = "pyac_wiktionary.rs"]
+mod wiktionary;
 #[path = "pyac_wordnet.rs"]
 mod wordnet;
 
@@ -37,17 +41,29 @@ Repeat `form`, `link`, and `gloss` cases as needed:
     link wordnet "release" "n:12345678-n" exact-sense \
     gloss en wordnet "release" "n:12345678-n" "exact source gloss"
 
-Link unlinked entries to a WordNet sense. The choice is the sense whose hypernym
-ancestors the dictionary already has words for; a sense with no known ancestor is
-never applied. Preview first, then apply:
+Add WordNet citations and their matching source glosses. Existing links stay in place;
+the exact English lemma match supplies evidence, known ancestors rank senses, and
+WordNet sense order breaks remaining ties. Preview first, then apply:
 
-  pyac dict link --dry-run
-  pyac dict link --only claik
-  pyac dict link
+  pyac dict link from wordnet "/path/to/open-english-wordnet-2025-json"
+  pyac dict link from wordnet "/path/to/open-english-wordnet-2025-json" \
+    with sumo "/path/to/pyash_wordnet_mappings.pya"
+  pyac dict link from wordnet "/path/to/open-english-wordnet-2025-json" for claik
+  pyac dict link from wordnet "/path/to/open-english-wordnet-2025-json" apply
+
+Set PYAC_WORDNET_JSON to use the same dataset without repeating its path. The
+repository does not depend on the sibling pyash checkout.
+An optional SUMO crosswalk input contributes only unique mappings to one OEWN synset;
+the saved citation and gloss still identify that exact WordNet sense.
+
+Add Wiktionary article citations to uncovered entries and fill definitions for existing
+Wiktionary citations:
+
+  pyac dict link from wiktionary
+  pyac dict link from wiktionary apply
 
 Grammar atoms — a written form ending in `_` — are skipped, because WordNet has no
-lemma for them. Pass `--wordnet <dir>` if the JSON install is not in the sibling
-`pyash` checkout.
+lemma for them.
 
 The dictionary volume is found from PYAC_REFERENCE_VOLUME, the current
 directory's dictionary/reference.pyac, the linked executable's repository,
