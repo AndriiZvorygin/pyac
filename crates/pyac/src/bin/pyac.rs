@@ -1,0 +1,216 @@
+use std::env;
+use std::path::{Path, PathBuf};
+
+use pyac::dictionary::DictionaryFileReader;
+
+const TUTORIAL: &str = r#"
+pyac dictionary lookup
+
+Use the `from` case to identify the lookup source:
+
+  pyac dict from pyac hdiis
+  pyac dict from en computer-address
+  pyac dict from computer-address
+
+The last form uses the system locale. Locale priority is LC_ALL, LC_MESSAGES,
+then LANG; C/POSIX defaults to English. A locale such as fr_CA.UTF-8 selects
+the dictionary's `fr` forms. For Pyac, the Rust codec accepts default u/i,
+historical 2/7 tone spellings, and supported IPA forms.
+
+The dictionary volume is found from PYAC_REFERENCE_VOLUME, the current
+directory's dictionary/reference.pyac, the linked executable's repository,
+or $XDG_DATA_HOME/pyac/reference.pyac.
+
+Build and link the Rust CLI once from the repository root:
+  cargo build --release --bin pyac
+  ln -sfn "$PWD/target/release/pyac" "$HOME/.local/bin/pyac"
+
+Run `pyac help` or `pyac --help` to show this tutorial.
+"#;
+
+fn main() {
+    match run(&env::args().skip(1).collect::<Vec<_>>()) {
+        Ok(true) => {}
+        Ok(false) => std::process::exit(1),
+        Err(error) => {
+            eprintln!("pyac: {error}");
+            std::process::exit(2);
+        }
+    }
+}
+
+fn run(args: &[String]) -> Result<bool, String> {
+    if args.is_empty() || args == ["help"] || args == ["--help"] {
+        print!("{TUTORIAL}");
+        return Ok(true);
+    }
+    if args.first().is_some_and(|arg| arg.starts_with('-')) {
+        return Err("only --help is an option; see `pyac --help`".to_owned());
+    }
+    if args
+        .first()
+        .is_none_or(|command| !matches!(command.as_str(), "dict" | "dictionary"))
+        || args.get(1).is_none_or(|case| case != "from")
+    {
+        return Err("use the case form `pyac dict from <query>`; see `pyac --help`".to_owned());
+    }
+
+    let path = dictionary_path()?;
+    let mut reader = DictionaryFileReader::open_with_index(&path)
+        .map_err(|error| format!("cannot open dictionary {}: {error}", path.display()))?;
+    let tail = &args[2..];
+    let Some(first) = tail.first() else {
+        return Err("the `from` case needs a lookup form".to_owned());
+    };
+    let explicit_language = (tail.len() > 1
+        && (first == "pyac"
+            || reader
+                .metadata()
+                .languages
+                .iter()
+                .any(|language| language.eq_ignore_ascii_case(first))))
+    .then(|| first.clone());
+    let query = tail[usize::from(explicit_language.is_some())..].join(" ");
+    if query.is_empty() {
+        return Err("the `from` case needs a lookup form".to_owned());
+    }
+
+    let locale = locale_language(&reader.metadata().languages);
+    let (display_language, offsets) = match explicit_language.as_deref() {
+        Some("pyac") => (
+            locale,
+            reader
+                .lookup_surface("pyac", &query)
+                .map_err(|error| error.to_string())?,
+        ),
+        Some(language) => (
+            language.to_owned(),
+            reader
+                .lookup_surface(language, &query)
+                .map_err(|error| error.to_string())?,
+        ),
+        None => {
+            let pyac_offsets = reader
+                .lookup_surface("pyac", &query)
+                .map_err(|error| error.to_string())?;
+            if pyac_offsets.is_empty() {
+                let offsets = reader
+                    .lookup_surface(&locale, &query)
+                    .map_err(|error| error.to_string())?;
+                (locale, offsets)
+            } else {
+                (locale, pyac_offsets)
+            }
+        }
+    };
+
+    if offsets.is_empty() {
+        println!("{query}: no dictionary entry found");
+        return Ok(false);
+    }
+    for offset in offsets {
+        let key = reader
+            .canonical_key_at_offset(offset)
+            .map_err(|error| error.to_string())?
+            .ok_or_else(|| "lookup result has no canonical computer address".to_owned())?;
+        let spelling = spell_key(&key)?;
+        let forms = reader
+            .lexical_forms_for_key(&key, &display_language)
+            .map_err(|error| error.to_string())?;
+        if forms.is_empty() {
+            println!("{spelling}");
+        } else {
+            println!("{spelling}: {}", forms.join(", "));
+        }
+    }
+    Ok(true)
+}
+
+fn spell_key(key: &[u16]) -> Result<String, String> {
+    let mut spelling = String::new();
+    for (position, word) in key.iter().enumerate() {
+        let mut buffer = [0u8; 5];
+        let length = pyac_vliw_core::word_code::decode_tone_approximation(*word, &mut buffer)
+            .map_err(|error| format!("canonical computer address cannot be spelled: {error:?}"))?;
+        if position > 0 {
+            spelling.push(' ');
+        }
+        spelling.push_str(
+            std::str::from_utf8(&buffer[..length])
+                .map_err(|error| format!("canonical spelling is not UTF-8: {error}"))?,
+        );
+    }
+    Ok(spelling)
+}
+
+fn locale_language(available: &[String]) -> String {
+    let locale = ["LC_ALL", "LC_MESSAGES", "LANG"]
+        .into_iter()
+        .find_map(|name| env::var(name).ok().filter(|value| !value.is_empty()))
+        .unwrap_or_else(|| "en".to_owned());
+    let locale = locale.split(['.', '@']).next().unwrap_or(&locale);
+    let preferred = if matches!(locale, "C" | "POSIX") {
+        "en".to_owned()
+    } else {
+        locale.replace('_', "-")
+    };
+
+    available
+        .iter()
+        .find(|language| language.eq_ignore_ascii_case(&preferred))
+        .or_else(|| {
+            let base = preferred.split('-').next().unwrap_or(&preferred);
+            available.iter().find(|language| {
+                language
+                    .split(['-', '_'])
+                    .next()
+                    .is_some_and(|candidate| candidate.eq_ignore_ascii_case(base))
+            })
+        })
+        .or_else(|| available.iter().find(|language| language.as_str() == "en"))
+        .or_else(|| available.first())
+        .cloned()
+        .unwrap_or_else(|| "en".to_owned())
+}
+
+fn dictionary_path() -> Result<PathBuf, String> {
+    if let Some(path) = env::var_os("PYAC_REFERENCE_VOLUME") {
+        let path = PathBuf::from(path);
+        return path
+            .is_file()
+            .then_some(path.clone())
+            .ok_or_else(|| format!("PYAC_REFERENCE_VOLUME is not a file: {}", path.display()));
+    }
+
+    if let Ok(current_dir) = env::current_dir()
+        && let Some(path) = repository_volume(&current_dir)
+    {
+        return Ok(path);
+    }
+    if let Ok(executable) = env::current_exe() {
+        let executable = executable.canonicalize().unwrap_or(executable);
+        if let Some(path) = repository_volume(&executable) {
+            return Ok(path);
+        }
+    }
+    if let Some(data_home) = env::var_os("XDG_DATA_HOME") {
+        let path = PathBuf::from(data_home).join("pyac/reference.pyac");
+        if path.is_file() {
+            return Ok(path);
+        }
+    }
+    if let Some(home) = env::var_os("HOME") {
+        let path = PathBuf::from(home).join(".local/share/pyac/reference.pyac");
+        if path.is_file() {
+            return Ok(path);
+        }
+    }
+    Err("dictionary volume not found; see `pyac --help`".to_owned())
+}
+
+fn repository_volume(start: &Path) -> Option<PathBuf> {
+    start
+        .ancestors()
+        .map(|ancestor| ancestor.join("dictionary/reference.pyac"))
+        .find(|candidate| candidate.is_file())
+}

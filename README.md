@@ -14,7 +14,8 @@ crates/pyac-vliw-core   the ISA
                         literal and vector encoding, the word codec
 crates/pyac             the dictionary and runtime services
                         volume reader/writer, companion indexes, source parser,
-                        catalog parser, IWSP evaluator, the pyac-dictionary CLI
+                        catalog parser, IWSP evaluator, the pyac and
+                        pyac-dictionary CLIs
 crates/gpu/shader       SPIR-V compute kernel (Rust-GPU); builds, pipeline cache
                         unproven — see "GPU parity" below
 crates/gpu/cuda-kernel  PTX/CUDA kernel
@@ -62,6 +63,28 @@ cargo run --release --bin pyac-dictionary -- \
   compile /tmp/dictionary-parts /tmp/back.pyac
 cmp dictionary/reference.pyac /tmp/back.pyac
 ```
+
+## Global dictionary lookup
+
+Build and link the Rust lookup command once:
+
+```sh
+cargo build --release --bin pyac
+mkdir -p "$HOME/.local/bin"
+ln -sfn "$PWD/target/release/pyac" "$HOME/.local/bin/pyac"
+```
+
+The link resolves the reference volume from this repository, so no volume copy
+is needed. Lookup uses case-marked requests:
+
+```sh
+pyac dict from pyac hdiis
+pyac dict from en computer-address
+pyac dict from computer-address
+```
+
+The last request uses the system locale to select a language. `pyac help` and
+`pyac --help` print the lookup tutorial.
 
 `compile` takes about 6.5 s for 64,599 entries. Its volume output is **byte-identical**
 to the published artifact and it writes the derived `.idx.pyac` companion. The

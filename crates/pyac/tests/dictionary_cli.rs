@@ -225,6 +225,86 @@ fn surface_lookup_normalizes_computer_address_and_pyac_spelling_aliases() {
 }
 
 #[test]
+fn pyac_cli_uses_case_labeled_queries_and_system_locale() {
+    let directory = temporary_directory();
+    fs::create_dir_all(&directory).expect("create temp directory");
+    let volume_path = directory.join("dictionary.pyac");
+    let mut volume = fixture();
+    volume.metadata.languages = vec!["en".to_owned(), "fr".to_owned(), "pyac".to_owned()];
+    volume.entries[0].key =
+        vec![pyac_vliw_core::word_code::encode("hdiis").expect("encode computer address")];
+    volume.entries[0].lexical_forms.extend([
+        LexicalForm {
+            language: "en".to_owned(),
+            surface: "computer address".to_owned(),
+            normalized: "computer address".to_owned(),
+        },
+        LexicalForm {
+            language: "en".to_owned(),
+            surface: "address".to_owned(),
+            normalized: "address".to_owned(),
+        },
+    ]);
+    fs::write(
+        &volume_path,
+        encode_dictionary(&volume).expect("encode volume"),
+    )
+    .expect("write volume");
+
+    for (args, locale, expected) in [
+        (
+            &["dict", "from", "pyac", "hdiis"][..],
+            "en_CA.UTF-8",
+            "computer address",
+        ),
+        (
+            &["dict", "from", "computer-address"][..],
+            "en_CA.UTF-8",
+            "computer address",
+        ),
+        (
+            &["dict", "from", "dictionnaire"][..],
+            "fr_CA.UTF-8",
+            "dictionnaire",
+        ),
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_pyac"))
+            .args(args)
+            .env("PYAC_REFERENCE_VOLUME", &volume_path)
+            .env("LC_ALL", locale)
+            .env_remove("LC_MESSAGES")
+            .env_remove("LANGUAGE")
+            .current_dir(&directory)
+            .output()
+            .expect("run pyac lookup");
+        assert!(
+            output.status.success(),
+            "pyac failed: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        assert!(
+            stdout.contains("hdiis"),
+            "lookup omitted its Pyac form: {stdout}"
+        );
+        assert!(
+            stdout.contains(expected),
+            "lookup omitted {expected}: {stdout}"
+        );
+    }
+
+    let help = Command::new(env!("CARGO_BIN_EXE_pyac"))
+        .arg("--help")
+        .output()
+        .expect("run pyac help");
+    assert!(help.status.success());
+    let help = String::from_utf8_lossy(&help.stdout);
+    assert!(help.contains("pyac dict from pyac hdiis"));
+    assert!(help.contains("system locale"));
+    fs::remove_dir_all(directory).expect("remove temp directory");
+}
+
+#[test]
 fn sidecar_postings_frame_multiple_multiword_keys_across_codelets() {
     let directory = temporary_directory();
     fs::create_dir_all(&directory).expect("create temp directory");

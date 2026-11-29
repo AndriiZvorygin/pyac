@@ -12,6 +12,10 @@ path = "src/lib.rs"
 name = "pyac-dictionary"
 path = "src/bin/pyac-dictionary.rs"
 
+[[bin]]
+name = "pyac"
+path = "src/bin/pyac.rs"
+
 [[bench]]
 name = "dictionary_index"
 harness = false
