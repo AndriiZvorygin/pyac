@@ -73887,8 +73887,6 @@ hdiis na tlat kwon ksuh
 zi.kyit.ar.kyit.zi swih zi.kyit.عناوين.kyit.zi so ryan li
 zi.kyit.en.kyit.zi swih zi.kyit.address.kyit.zi so ryan li
 zi.kyit.en.kyit.zi swih zi.kyit.addresses.kyit.zi so ryan li
-zi.kyit.en.kyit.zi swih zi.kyit.computer address.kyit.zi so ryan li
-zi.kyit.en.kyit.zi swih zi.kyit.reference.kyit.zi so ryan li
 zi.kyit.es.kyit.zi swih zi.kyit.direcciones.kyit.zi so ryan li
 zi.kyit.fi.kyit.zi swih zi.kyit.osoitteet.kyit.zi so ryan li
 zi.kyit.fr.kyit.zi swih zi.kyit.adresses.kyit.zi so ryan li
@@ -73902,12 +73900,11 @@ zi.kyit.ru.kyit.zi swih zi.kyit.адреса.kyit.zi so ryan li
 zi.kyit.tr.kyit.zi swih zi.kyit.adresler.kyit.zi so ryan li
 zi.kyit.uk.kyit.zi swih zi.kyit.адреси.kyit.zi so ryan li
 zi.kyit.zh.kyit.zi swih zi.kyit.地址.kyit.zi so ryan li
-zi.kyit.zh.kyit.zi swih zi.kyit.计算机地址.kyit.zi so ryan li
 zi.kyit.zh-Latn-pinyin.kyit.zi swih zi.kyit.dì zhǐ.kyit.zi so ryan li
-zi.kyit.sumo.kyit.zi swih zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.AddressFn.kyit.zi ma zi.kyit.equivalent-to.kyit.zi yu rwoc hl6n li
-zi.kyit.sumo.kyit.zi swih zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.ContentBearingObject.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
-zi.kyit.wordnet.kyit.zi swih zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:06367922-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
-zi.kyit.en.kyit.zi swih zi.kyit.(computer science) the code that identifies where a piece of information is stored.kyit.zi ka do tyut c3 pcat nyif li
+zi.kyit.sumo.kyit.zi swih zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Communication.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
+zi.kyit.sumo.kyit.zi swih zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.PostalPlace.kyit.zi ma zi.kyit.equivalent-to.kyit.zi yu rwoc hl6n li
+zi.kyit.wordnet.kyit.zi swih zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:08508037-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
+zi.kyit.en.kyit.zi swih zi.kyit.the place where a person or organization can be found or communicated with.kyit.zi ka do tyut c3 pcat nyif li
 hdiit na tlat kwon ksuh
 zi.kyit.ar.kyit.zi swih zi.kyit.ﻞﻴﻠﻟﺍ ﻒﺼﺘﻨﻣ.kyit.zi so ryan li
 zi.kyit.en.kyit.zi swih zi.kyit.midnight.kyit.zi so ryan li
@@ -127500,6 +127497,31 @@ zi.kyit.en.kyit.zi swih zi.kyit.on line database.kyit.zi so ryan li
 zi.kyit.sumo.kyit.zi swih zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.ComputerProgram.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi swih zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:06600792-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi swih zi.kyit.(computer science) a database that can be accessed by computers.kyit.zi ka do hyik c3 pcat nyif li
+kyut hdiis na tlat kwon ksuh
+zi.kyit.ar.kyit.zi swih zi.kyit.عناوين.kyit.zi so ryan li
+zi.kyit.en.kyit.zi swih zi.kyit.address.kyit.zi so ryan li
+zi.kyit.en.kyit.zi swih zi.kyit.addresses.kyit.zi so ryan li
+zi.kyit.en.kyit.zi swih zi.kyit.computer address.kyit.zi so ryan li
+zi.kyit.en.kyit.zi swih zi.kyit.reference.kyit.zi so ryan li
+zi.kyit.es.kyit.zi swih zi.kyit.direcciones.kyit.zi so ryan li
+zi.kyit.fi.kyit.zi swih zi.kyit.osoitteet.kyit.zi so ryan li
+zi.kyit.fr.kyit.zi swih zi.kyit.adresses.kyit.zi so ryan li
+zi.kyit.he.kyit.zi swih zi.kyit.כתובות.kyit.zi so ryan li
+zi.kyit.hi.kyit.zi swih zi.kyit.पतों.kyit.zi so ryan li
+zi.kyit.ia.kyit.zi swih zi.kyit.direcciones.kyit.zi so ryan li
+zi.kyit.id.kyit.zi swih zi.kyit.alamat.kyit.zi so ryan li
+zi.kyit.isv.kyit.zi swih zi.kyit.адреси.kyit.zi so ryan li
+zi.kyit.nl.kyit.zi swih zi.kyit.adressen.kyit.zi so ryan li
+zi.kyit.ru.kyit.zi swih zi.kyit.адреса.kyit.zi so ryan li
+zi.kyit.tr.kyit.zi swih zi.kyit.adresler.kyit.zi so ryan li
+zi.kyit.uk.kyit.zi swih zi.kyit.адреси.kyit.zi so ryan li
+zi.kyit.zh.kyit.zi swih zi.kyit.地址.kyit.zi so ryan li
+zi.kyit.zh.kyit.zi swih zi.kyit.计算机地址.kyit.zi so ryan li
+zi.kyit.zh-Latn-pinyin.kyit.zi swih zi.kyit.dì zhǐ.kyit.zi so ryan li
+zi.kyit.sumo.kyit.zi swih zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.AddressFn.kyit.zi ma zi.kyit.equivalent-to.kyit.zi yu rwoc hl6n li
+zi.kyit.sumo.kyit.zi swih zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.ContentBearingObject.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
+zi.kyit.wordnet.kyit.zi swih zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:06367922-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
+zi.kyit.en.kyit.zi swih zi.kyit.(computer science) the code that identifies where a piece of information is stored.kyit.zi ka do tyut c3 pcat nyif li
 lwain dzak na tlat kwon ksuh
 zi.kyit.en.kyit.zi swih zi.kyit.presbyterian.kyit.zi so ryan li
 zi.kyit.ia.kyit.zi swih zi.kyit.presbyterian.kyit.zi so ryan li

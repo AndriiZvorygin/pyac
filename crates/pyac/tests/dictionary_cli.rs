@@ -190,8 +190,11 @@ fn surface_lookup_normalizes_computer_address_and_pyac_spelling_aliases() {
     let volume_path = directory.join("dictionary.pyac");
     let mut volume = fixture();
     volume.metadata.languages = vec!["en".to_owned(), "fr".to_owned(), "pyac".to_owned()];
-    let pyac_form = pyac_vliw_core::word_code::encode("hdiis").expect("encode Pyac form");
-    volume.entries[0].key = vec![pyac_form];
+    let pyac_words = vec![
+        pyac_vliw_core::word_code::encode("kyut").expect("encode computer atom"),
+        pyac_vliw_core::word_code::encode("hdiis").expect("encode address atom"),
+    ];
+    volume.entries[0].key = pyac_words.clone();
     volume.entries[0].lexical_forms.extend([LexicalForm {
         language: "en".to_owned(),
         surface: "computer address".to_owned(),
@@ -199,7 +202,7 @@ fn surface_lookup_normalizes_computer_address_and_pyac_spelling_aliases() {
     }]);
     assert_eq!(
         pyac_vliw_core::word_code::encode("hdi7s").expect("encode historical spelling"),
-        pyac_form
+        pyac_words[1]
     );
     fs::write(
         &volume_path,
@@ -212,14 +215,20 @@ fn surface_lookup_normalizes_computer_address_and_pyac_spelling_aliases() {
     let hyphenated = run(&["surface", volume_arg, "en", "computer-address"]);
     assert_eq!(hyphenated["matches"], spaced["matches"]);
 
-    let default_pyac = run(&["surface", volume_arg, "pyac", "hdiis"]);
-    let historical_pyac = run(&["surface", volume_arg, "pyac", "hdi7s"]);
+    let default_pyac = run(&["surface", volume_arg, "pyac", "kyut hdiis"]);
+    let historical_pyac = run(&["surface", volume_arg, "pyac", "kyut hdi7s"]);
     assert_eq!(historical_pyac["matches"], default_pyac["matches"]);
-    let mut ipa = [0u8; 32];
-    let length = pyac_vliw_core::word_code::decode_ipa(pyac_form, &mut ipa)
-        .expect("decode Pyac form to IPA");
-    let ipa = std::str::from_utf8(&ipa[..length]).expect("IPA is UTF-8");
-    let ipa_pyac = run(&["surface", volume_arg, "pyac", ipa]);
+    let mut ipa = String::new();
+    for word in pyac_words {
+        let mut buffer = [0u8; 32];
+        let length = pyac_vliw_core::word_code::decode_ipa(word, &mut buffer)
+            .expect("decode Pyac form to IPA");
+        if !ipa.is_empty() {
+            ipa.push(' ');
+        }
+        ipa.push_str(std::str::from_utf8(&buffer[..length]).expect("IPA is UTF-8"));
+    }
+    let ipa_pyac = run(&["surface", volume_arg, "pyac", &ipa]);
     assert_eq!(ipa_pyac["matches"], default_pyac["matches"]);
     fs::remove_dir_all(directory).expect("remove temp directory");
 }
@@ -231,8 +240,10 @@ fn pyac_cli_uses_case_labeled_queries_and_system_locale() {
     let volume_path = directory.join("dictionary.pyac");
     let mut volume = fixture();
     volume.metadata.languages = vec!["en".to_owned(), "fr".to_owned(), "pyac".to_owned()];
-    volume.entries[0].key =
-        vec![pyac_vliw_core::word_code::encode("hdiis").expect("encode computer address")];
+    volume.entries[0].key = vec![
+        pyac_vliw_core::word_code::encode("kyut").expect("encode computer atom"),
+        pyac_vliw_core::word_code::encode("hdiis").expect("encode address atom"),
+    ];
     volume.entries[0].source_links[0].release = "OEWN 2025".to_owned();
     volume.entries[0].source_links[0].identifier = "n:06367922-n".to_owned();
     volume.entries[0].source_glosses[0].language = "en".to_owned();
@@ -241,19 +252,6 @@ fn pyac_cli_uses_case_labeled_queries_and_system_locale() {
             .to_owned();
     volume.entries[0].source_glosses[0].release = "OEWN 2025".to_owned();
     volume.entries[0].source_glosses[0].identifier = "n:06367922-n".to_owned();
-    volume.entries[0].source_links.push(SourceLink {
-        dataset: "wordnet".to_owned(),
-        release: "OEWN 2025".to_owned(),
-        identifier: "v:00899077-v".to_owned(),
-        relation: "exact-sense".to_owned(),
-    });
-    volume.entries[0].source_glosses.push(SourceGloss {
-        language: "en".to_owned(),
-        text: "speak to; He addressed the crowd outside the window".to_owned(),
-        dataset: "wordnet".to_owned(),
-        release: "OEWN 2025".to_owned(),
-        identifier: "v:00899077-v".to_owned(),
-    });
     volume.entries[0].lexical_forms.extend([
         LexicalForm {
             language: "en".to_owned(),
@@ -274,7 +272,7 @@ fn pyac_cli_uses_case_labeled_queries_and_system_locale() {
 
     for (args, locale, expected) in [
         (
-            &["dict", "from", "pyac", "hdiis"][..],
+            &["dict", "from", "pyac", "kyut", "hdiis"][..],
             "en_CA.UTF-8",
             "computer address",
         ),
@@ -305,7 +303,7 @@ fn pyac_cli_uses_case_labeled_queries_and_system_locale() {
         );
         let stdout = String::from_utf8_lossy(&output.stdout);
         assert!(
-            stdout.contains("hdiis"),
+            stdout.contains("kyut hdiis"),
             "lookup omitted its Pyac form: {stdout}"
         );
         assert!(
@@ -315,11 +313,6 @@ fn pyac_cli_uses_case_labeled_queries_and_system_locale() {
         assert!(stdout.contains(
             "WordNet n:06367922-n: (computer science) the code that identifies where a piece of information is stored"
         ));
-        assert!(
-            stdout.contains(
-                "WordNet v:00899077-v: speak to; He addressed the crowd outside the window"
-            )
-        );
     }
 
     let help = Command::new(env!("CARGO_BIN_EXE_pyac"))
@@ -329,6 +322,7 @@ fn pyac_cli_uses_case_labeled_queries_and_system_locale() {
     assert!(help.status.success());
     let help = String::from_utf8_lossy(&help.stdout);
     assert!(help.contains("pyac dict from pyac hdiis"));
+    assert!(help.contains("pyac dict from pyac kyut hdiis"));
     assert!(help.contains("system locale"));
     fs::remove_dir_all(directory).expect("remove temp directory");
 }

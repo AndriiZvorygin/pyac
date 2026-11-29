@@ -79,15 +79,16 @@ is needed. Lookup uses case-marked requests:
 
 ```sh
 pyac dict from pyac hdiis
+pyac dict from pyac kyut hdiis
 pyac dict from en computer-address
 pyac dict from computer-address
 ```
 
 The last request uses the system locale to select a language. Results include
-their English WordNet glosses. `pyac help` and `pyac --help` print the lookup
-tutorial.
+their linked English source glosses. `pyac help` and `pyac --help` print the
+lookup tutorial.
 
-`compile` takes about 6.5 s for 64,599 entries. Its volume output is **byte-identical**
+`compile` takes about 6.5 s for 64,601 entries. Its volume output is **byte-identical**
 to the published artifact and it writes the derived `.idx.pyac` companion. The
 glyph source is checked in, so a clone can build without fetching the LFS volume.
 

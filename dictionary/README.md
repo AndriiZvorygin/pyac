@@ -16,7 +16,7 @@ dictionary key.
 | `reference.pyac` | compiled v7 volume, tracked through Git LFS |
 | `reference.idx.pyac` | derived lookup companion, git-ignored |
 
-The source tree has 64,599 entries across five numbered portions, plus 96
+The source tree has 64,601 entries across five numbered portions, plus 96
 operation files. Each portion is under 22 MB. There is no whole-source dump,
 English-form dictionary source, layer list, or manifest.
 
@@ -115,10 +115,12 @@ The **concept-sense**, Pyac key `kfen pcat` (Open English WordNet 2025
 `pcat nyif` (`n:06757091-n`), is a concise explanation, and its source **link**,
 Pyac key `rwoc hl6n` (`n:13814904-n`), connects it to cited evidence.
 
-For the derived index, **computer address**, Pyac key `hdiis` (`n:06367922-n`),
-means the computer-science code used to locate stored information. A canonical
-Pyac entry's spelling is its identity, corresponding to **identifier**, Pyac key
-`hdif tyec` (`n:07285306-n`).
+**Address**, Pyac key `hdiis` (Open English WordNet 2025 `n:08508037-n`),
+means the place where a person or organization can be found or contacted.
+**Computer address**, Pyac key `kyut hdiis` (`n:06367922-n`), means the code
+used to locate stored information. The derived index uses this more specific
+computer-address concept. A canonical Pyac entry's spelling is its identity,
+corresponding to **identifier**, Pyac key `hdif tyec` (`n:07285306-n`).
 
 The more specific **email address**, Pyac key `hmet hdiis`, is linked to SUMO
 `EmailAddress` and has a Wiktionary definition at `e-mail_address`.

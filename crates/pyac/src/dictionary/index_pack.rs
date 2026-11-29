@@ -1,6 +1,6 @@
 //! Digest-bound lookup **index**, Pyac key `lwat txik` (Open English WordNet
 //! 2025 `n:06503777-n`), stored beside rather than inside a dictionary volume.
-//! Its **computer address**, Pyac key `hdiis` (Open English WordNet 2025
+//! Its **computer address**, Pyac key `kyut hdiis` (Open English WordNet 2025
 //! `n:06367922-n`), is the code used to locate stored information.
 
 #[path = "index_pack/encode.rs"]
@@ -47,7 +47,7 @@ pub(super) fn normalize_surface(language: &str, surface: &str) -> String {
     normalized
 }
 
-/// Parse a **computer address**, Pyac key `hdiis` (Open English WordNet 2025
+/// Parse a **computer address**, Pyac key `kyut hdiis` (Open English WordNet 2025
 /// `n:06367922-n`), as one or more HNUC word identities.
 pub(super) fn pyac_surface_words(surface: &str) -> Option<Vec<u16>> {
     let words = surface

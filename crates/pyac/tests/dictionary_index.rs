@@ -92,8 +92,11 @@ fn lexical_normalization_is_nfc_without_case_folding() {
 
 #[test]
 fn computer_address_lookup_accepts_hyphens_and_pyac_tone_aliases() {
-    let pyac_word = pyac_vliw_core::word_code::encode("hdiis").expect("encode Pyac word");
-    let mut computer_address = entry(&[pyac_word], 0);
+    let pyac_words = [
+        pyac_vliw_core::word_code::encode("kyut").expect("encode computer atom"),
+        pyac_vliw_core::word_code::encode("hdiis").expect("encode address atom"),
+    ];
+    let mut computer_address = entry(&pyac_words, 0);
     computer_address.lexical_forms.push(LexicalForm {
         language: "en".into(),
         surface: "computer address".into(),
@@ -104,13 +107,19 @@ fn computer_address_lookup_accepts_hyphens_and_pyac_tone_aliases() {
     assert_eq!(index.by_surface("en", "computer address").count(), 1);
     assert_eq!(index.by_surface("en", "computer-address").count(), 1);
     assert_eq!(index.by_surface("en", "computer---address").count(), 1);
-    assert_eq!(index.by_surface("pyac", "hdiis").count(), 1);
-    assert_eq!(index.by_surface("pyac", "hdi7s").count(), 1);
-    let mut ipa = [0u8; 32];
-    let length = pyac_vliw_core::word_code::decode_ipa(pyac_word, &mut ipa)
-        .expect("decode Pyac word to IPA");
-    let ipa = std::str::from_utf8(&ipa[..length]).expect("IPA is UTF-8");
-    assert_eq!(index.by_surface("pyac", ipa).count(), 1);
+    assert_eq!(index.by_surface("pyac", "kyut hdiis").count(), 1);
+    assert_eq!(index.by_surface("pyac", "kyut hdi7s").count(), 1);
+    let mut ipa = String::new();
+    for word in pyac_words {
+        let mut buffer = [0u8; 32];
+        let length = pyac_vliw_core::word_code::decode_ipa(word, &mut buffer)
+            .expect("decode Pyac word to IPA");
+        if !ipa.is_empty() {
+            ipa.push(' ');
+        }
+        ipa.push_str(std::str::from_utf8(&buffer[..length]).expect("IPA is UTF-8"));
+    }
+    assert_eq!(index.by_surface("pyac", &ipa).count(), 1);
 }
 
 #[test]
