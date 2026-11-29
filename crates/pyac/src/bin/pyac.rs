@@ -5,6 +5,10 @@ use pyac::dictionary::DictionaryFileReader;
 
 #[path = "pyac_curation.rs"]
 mod curation;
+#[path = "pyac_linker.rs"]
+mod linker;
+#[path = "pyac_wordnet.rs"]
+mod wordnet;
 
 const TUTORIAL: &str = r#"
 pyac dictionary lookup
@@ -32,6 +36,18 @@ Repeat `form`, `link`, and `gloss` cases as needed:
   pyac dict add compound from pyac "atom atom" as en "surface" \
     link wordnet "release" "n:12345678-n" exact-sense \
     gloss en wordnet "release" "n:12345678-n" "exact source gloss"
+
+Link unlinked entries to a WordNet sense. The choice is the sense whose hypernym
+ancestors the dictionary already has words for; a sense with no known ancestor is
+never applied. Preview first, then apply:
+
+  pyac dict link --dry-run
+  pyac dict link --only claik
+  pyac dict link
+
+Grammar atoms — a written form ending in `_` — are skipped, because WordNet has no
+lemma for them. Pass `--wordnet <dir>` if the JSON install is not in the sibling
+`pyash` checkout.
 
 The dictionary volume is found from PYAC_REFERENCE_VOLUME, the current
 directory's dictionary/reference.pyac, the linked executable's repository,
@@ -70,6 +86,7 @@ fn run(args: &[String]) -> Result<bool, String> {
         match args.get(1).map(String::as_str) {
             Some("search") => return curation::search(args),
             Some("add") => return curation::add_compound(args),
+            Some("link") => return curation::link(args),
             _ => {}
         }
     }
