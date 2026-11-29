@@ -120,6 +120,9 @@ means the computer-science code used to locate stored information. A canonical
 Pyac entry's spelling is its identity, corresponding to **identifier**, Pyac key
 `hdif tyec` (`n:07285306-n`).
 
+The more specific **email address**, Pyac key `hmet hdiis`, is linked to SUMO
+`EmailAddress` and has a Wiktionary definition at `e-mail_address`.
+
 The derived companion indexes definition tokens from source glosses and exact
 source-link relationships. It uses the same Pyac key identity as the volume;
 WordNet identifiers remain citations. See the dictionary format's
