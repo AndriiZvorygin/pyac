@@ -226,6 +226,28 @@ cargo run --release --bin pyac-dictionary -- \
   relation dictionary/reference.pyac wordnet "Open English WordNet 2025" n:06757091-n exact-sense
 ```
 
+For a globally linked lookup command, build and symlink the Rust `pyac`
+executable from the workspace root:
+
+```sh
+cargo build --release --bin pyac
+mkdir -p "$HOME/.local/bin"
+ln -sfn "$PWD/target/release/pyac" "$HOME/.local/bin/pyac"
+```
+
+The lookup uses case-marked requests. The `from` case may specify a language;
+when omitted, the system locale selects the language:
+
+```sh
+pyac dict from pyac hdiis
+pyac dict from en computer-address
+pyac dict from computer-address
+pyac --help
+```
+
+The linked executable locates `dictionary/reference.pyac` relative to its
+repository, so it works from any current directory without copying the volume.
+
 `DictionaryFileReader::open(source)` stays generic and does not access a
 companion. It can read entries by key by scanning the volume; form, source, and
 operation lookups return `MissingIndex`. Path-based consumers use

@@ -211,6 +211,41 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     /// `name <key> su, text "<language>" as, text "<surface>" from, ...`.
     /// Values precede their case words, so the language text comes before `ESSIVE`.
     fn english_forms(&mut self, key: &[u16]) -> Result<Vec<String>, DictionaryReadError> {
+        self.lexical_forms_for_key(key, "en")
+    }
+
+    /// Read the lexical **word forms**, Pyac key `tlat hfam` (Open English
+    /// WordNet 2025 `n:06301417-n`), recorded for one entry and language.
+    pub fn lexical_forms_for_key(
+        &mut self,
+        key: &[u16],
+        wanted_language: &str,
+    ) -> Result<Vec<String>, DictionaryReadError> {
+        if self.version_seven {
+            let Some(range) = self.location(key)? else {
+                return Ok(Vec::new());
+            };
+            let sentences = self.sentences_at(range)?;
+            let Some((declaration, rows)) = sentences.split_first() else {
+                return Err(DictionaryReadError::InvalidRecord(
+                    "entry block has no declaration",
+                ));
+            };
+            if v7_declaration_key(declaration)?.as_deref() != Some(key) {
+                return Err(DictionaryReadError::InvalidRecord(
+                    "entry declaration does not match its canonical computer address",
+                ));
+            }
+            let entry = super::decode::decode_entry(key, &[], rows)?;
+            let mut seen = std::collections::HashSet::new();
+            return Ok(entry
+                .lexical_forms
+                .into_iter()
+                .filter(|form| form.language == wanted_language)
+                .filter_map(|form| seen.insert(form.surface.clone()).then_some(form.surface))
+                .collect());
+        }
+
         use super::reader_codec::{take_record_subject, take_text};
         let Some(range) = self.location(key)? else {
             return Ok(Vec::new());
@@ -247,7 +282,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 if cases == [ESSIVE, SOURCE, DESTINATION] {
                     let mut probe = cursor;
                     if let Ok(language) = take_text(words, &mut probe) {
-                        if language == "en" && words.get(probe) == Some(&ESSIVE) {
+                        if language == wanted_language && words.get(probe) == Some(&ESSIVE) {
                             probe += 1;
                             if let Ok(surface) = take_text(words, &mut probe) {
                                 if seen.insert(surface.clone()) {
