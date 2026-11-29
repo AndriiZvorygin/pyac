@@ -1,6 +1,6 @@
 //! Where the reference dictionary volume lives, and how to cope when it is absent.
 //!
-//! The volume is a 131 MB build artifact. It is either regenerated with
+//! The volume is a 96 MB build artifact. It is either regenerated with
 //! `pyac-dictionary compile` or fetched from LFS, so there are three states a
 //! candidate can be in:
 //!
@@ -18,7 +18,6 @@
 //! Resolution order:
 //!   1. `PYAC_REFERENCE_VOLUME`, so CI or a working copy elsewhere can point at it
 //!   2. `dictionary/reference.pyac` beside the workspace root
-//!   3. the historical location inside the `pyash` checkout, for local use
 
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -32,10 +31,8 @@ const MIN_VOLUME_BYTES: u64 = 1024 * 1024;
 
 /// Whether `path` holds an actual volume rather than a pointer or a stray file.
 ///
-/// A volume begins with the header sentence `pyac na do hyik mwah hyif hwus li`, so
-/// the check is its first two words: `pyac` (0xE904) and the nominative `na`
-/// (0x24DE). It used to look for the `PYACVLIW` magic, which the sentence replaced
-/// — and a stale check here made every gate skip silently rather than fail.
+/// The first codelet begins with a bitmap word, followed by the header subject
+/// `pyac` (0xE904) and nominative `na` (0x24DE).
 fn is_volume(path: &Path) -> bool {
     let Ok(metadata) = std::fs::metadata(path) else {
         return false;
@@ -46,11 +43,11 @@ fn is_volume(path: &Path) -> bool {
     let Ok(mut file) = std::fs::File::open(path) else {
         return false;
     };
-    let mut head = [0u8; 4];
+    let mut head = [0u8; 6];
     match file.read_exact(&mut head) {
         Ok(()) => {
-            let subject = u16::from_le_bytes([head[0], head[1]]);
-            let nominative = u16::from_le_bytes([head[2], head[3]]);
+            let subject = u16::from_le_bytes([head[2], head[3]]);
+            let nominative = u16::from_le_bytes([head[4], head[5]]);
             subject == 0xe904 && nominative == 0x24de
         }
         Err(_) => false,
@@ -75,9 +72,6 @@ pub fn reference_volume() -> Option<PathBuf> {
         .map(PathBuf::from);
     if let Some(root) = &workspace {
         candidates.push(root.join("dictionary/reference.pyac"));
-        // The sibling checkout this crate was extracted from, so local work
-        // continues before the volume has been regenerated here.
-        candidates.push(root.join("../pyash/program/library/dictionary/reference.pyac"));
     }
 
     let mut saw_pointer = false;
@@ -92,20 +86,8 @@ pub fn reference_volume() -> Option<PathBuf> {
     if saw_pointer {
         eprintln!(
             "note: a volume path exists but is not a volume — most likely an LFS \
-             pointer. Run `git lfs pull`, or compile it from dictionary/shard/."
+             pointer. Run `git lfs pull`, or compile it from dictionary/."
         );
     }
     None
-}
-
-/// The volume path, or `None` with the reason printed.
-pub fn reference_volume_or_skip() -> Option<PathBuf> {
-    let path = reference_volume();
-    if path.is_none() {
-        eprintln!(
-            "skipping: no usable reference volume. Run `git lfs pull`, or \
-             `pyac-dictionary compile dictionary/shard dictionary/reference.pyac`."
-        );
-    }
-    path
 }

@@ -26,7 +26,7 @@
 //!
 //! # Gate
 //!
-//! `dictionary_pyac.rs` renders the published volume, parses the text back, and
+//! `dictionary_gates/glyph.rs` renders the published volume, parses the text back, and
 //! requires the same codelets. `pyac_record_coverage.rs` measures the whole volume.
 
 use std::fmt::Write;

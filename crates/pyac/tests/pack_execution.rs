@@ -4,7 +4,7 @@
 //! numeric programlet runtime over hand-lowered fixtures. Each fixture is the exact
 //! codelet sequence the compiler produces for a small Pyash program, so a change
 //! that alters lowering, frame handling, or the supervisor shows up as a wrong
-//! value here rather than as a silent difference in a 131 MB artifact.
+//! value here rather than as a silent difference in a 96 MB artifact.
 //!
 //! Modules group by what they exercise, and each carries the programlet constants
 //! only it uses — the constants are the bulk of the text, so keeping them local is

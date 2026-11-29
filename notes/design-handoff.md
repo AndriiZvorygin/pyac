@@ -124,7 +124,7 @@ than imply the whole order is climbable.
 - Compositional cases (historical checkout):
   `~/pyac/pyash/documentation/compositional-cases.md`, contract in
   `~/pyac/pyash/program/library/compositionalCases.mjs`.
-- Dictionary source/volume: `dictionary/shard`, `dictionary/SOURCES.md`, `dictionary/reference.pyac`.
+- Dictionary source/volume: glyph files in `dictionary/`, `dictionary/SOURCES.md`, `dictionary/reference.pyac`.
 - Constraints: `pyac-vliw-core` is `#![no_std]`; CPU/GPU parity; volume byte-identity.
 
 ## Historical and exploratory material (not in this repo)

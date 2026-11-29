@@ -36,9 +36,8 @@ fn rendering_the_published_volume_and_recompiling_reproduces_it() {
         return;
     };
 
-    let reparsed = pyac::dictionary::parse_source(rendered).expect("the rendered source parses");
     let volume =
-        pyac::dictionary::source_to_volume(reparsed).expect("the rendered source becomes a volume");
+        pyac::dictionary::parse_glyph_source(rendered).expect("the rendered glyph source parses");
     let recompiled =
         pyac::dictionary::encode_dictionary(&volume).expect("the rendered source re-encodes");
 

@@ -1,9 +1,9 @@
 //! Example corpus for the source round-trip, one case per record kind.
 //!
-//! `dictionary_render.rs` and `dictionary_pyac.rs` prove the *published* volume
+//! The dictionary gates prove the *published* volume
 //! round-trips, but that volume carries no definitions and exercises a narrow
 //! slice of each record kind. A small hand-built volume per case fails with a name
-//! that says which kind broke, instead of one 131 MB byte-difference.
+//! that says which kind broke, instead of one 96 MB byte-difference.
 //!
 //! Each case renders to the English form (`.en.pya`, `text "…"`) and must re-encode
 //! to identical bytes.

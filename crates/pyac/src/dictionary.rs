@@ -5,6 +5,7 @@ mod index;
 mod index_pack;
 mod model;
 mod operation;
+mod parts;
 mod pyac;
 mod reader;
 mod reader_codec;
@@ -14,7 +15,6 @@ mod reader_legacy;
 mod reader_lookup;
 mod reader_open;
 mod render;
-mod shard;
 mod source;
 mod volume;
 mod volume_records;
@@ -30,14 +30,13 @@ pub use model::{DictionaryEntry, DictionaryIndexError, LexicalForm, SourceGloss,
 pub use operation::{
     ArgumentSlot, OperationParameter, OperationResult, OperationSignature, OperationSignatureKey,
 };
+pub use parts::{
+    DictionaryParts, PROFILE_SOURCE_FILE, PartsError, apportion_volume, assemble_parts, layer_of,
+    portion_file_name,
+};
 pub use pyac::decode_pyac_source;
 pub use reader::{DictionaryFileReader, DictionaryReadError, DictionarySection};
 pub use render::{DecodeError, decode_source};
-pub use shard::{
-    BEYOND_LAST_LAYER, EN_SOURCE_EXT, LAYERS, LayerIndex, MANIFEST_FILE, PYAC_SOURCE_EXT,
-    REFERENCE_SOURCE_FILE, ShardError, ShardRecord, ShardSet, assemble_shards, parse_manifest,
-    shard_candidates, shard_digest, shard_file_name, split_source, split_source_with_layers,
-};
 pub use source::{
     ArgumentRecord, DictionarySource, EntryRecord, GlyphError, LexicalFormRecord, ResultRecord,
     SignatureRecord, SourceError, SourceGlossRecord, SourceLinkRecord, VolumeMetadataRecord,

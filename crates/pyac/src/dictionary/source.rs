@@ -1,12 +1,11 @@
-//! Parse the authored dictionary `.en.pya` source into a build request.
+//! Parse English-form dictionary records into a build request.
 //!
-//! This is the bootstrap step: `pyac-dictionary compile` reads the source
-//! directly, so regenerating the volume needs no JavaScript. It replaces
-//! `program/library/dictionary/source.mjs` from the `pyash` checkout.
+//! The checked-in dictionary uses glyph `.pya` source, parsed by `glyph.rs`.
+//! This parser remains available for English-form inputs and focused record tests.
 //!
 //! # The source is records, not programs
 //!
-//! Every line of `reference.en.pya` is one of:
+//! A line in this source form is one of:
 //!
 //! ```text
 //! su name lyin kwon ob text "…" be text ya                       profile marker
@@ -15,11 +14,8 @@
 //! su name tlat kwon ob text "<key>" as text "en" from … at text "lexical-form" be text ya
 //! ```
 //!
-//! There are no definition sentences in the accepted reference source — 730,376
-//! of its 730,379 lines are records, and the other three are the two profile
-//! sentences and the closing `prah`. That matters: the JavaScript parser's
-//! fallback lowers definition sentences to VLIW, and that path is never taken
-//! here. A port that reproduced it would be porting dead code.
+//! Definition sentences are not part of this source form. The accepted records
+//! are metadata, entry declarations, and the explicit record kinds shown below.
 //!
 //! A sentence without an `at` clause is rejected rather than dropped, so the day
 //! a definition sentence appears the build says so instead of quietly producing a
@@ -48,6 +44,7 @@ mod values;
 
 pub use document::parse_source;
 pub use errors::SourceError;
+pub(crate) use glyph::encode_line;
 pub use glyph::{GlyphError, is_glyph_source, parse_glyph_source};
 pub use records::{
     ArgumentRecord, DictionarySource, EntryRecord, LexicalFormRecord, ResultRecord,

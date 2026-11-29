@@ -1,6 +1,6 @@
 ---
 name: pyac-vocabulary
-description: Work with the Pyac dictionary — the vocabulary volume, its shards, the glyph (.pya) and English (.en.pya) source forms, and the VLIW word/quote/vector encoding. Use when adding a dictionary entry, changing the source grammar, touching the volume format, rendering a volume back to source, or debugging a word/quote/vector round-trip.
+description: Work with the Pyac dictionary — its glyph source files, compiled volume, and VLIW word/quote/vector encoding. Use when adding an entry, changing source parsing, touching the volume format, or debugging a round trip.
 ---
 
 # Working with the Pyac vocabulary
@@ -10,9 +10,9 @@ description: Work with the Pyac dictionary — the vocabulary volume, its shards
 > agent harness. Read it directly, or point any agent at `skills/README.md`.
 > The repository is the source of truth; the skill is a reading path through it.
 
-The vocabulary is a **131 MB volume** (`dictionary/reference.pyac`, on LFS) compiled
-from **English-form source shards** (`dictionary/shard/*.en.pya`). Rust is
-normative. Nothing here uses JavaScript.
+The vocabulary is a **96 MB volume** (`dictionary/reference.pyac`, on LFS) compiled
+from glyph source files in `dictionary/`. Rust is normative. The source files are
+the build input and remain available without LFS.
 
 ## The three invariants
 
@@ -20,7 +20,7 @@ normative. Nothing here uses JavaScript.
    SUMO concept, or an English surface is a *citation*, never a key. Sense ids
    renumber between releases; the volume already holds ids from two generations.
    Never build a lookup keyed on a sense id.
-2. **The volume is a build artifact.** It is reproducible from the shards and is
+2. **The volume is a build artifact.** It is reproducible from the glyph files and is
    the gate on every change: `compile` must reproduce it byte for byte.
 3. **Decode is algorithmic.** Words come from the word codec (`word_code`), record
    kinds from the case sequence, text from quote extents. If your change needs a
@@ -31,27 +31,29 @@ normative. Nothing here uses JavaScript.
 
 | extension | form | example |
 |---|---|---|
-| `.en.pya` | English Pyash | `su name tlat kwon ob text "sa" at text "entry" be text ya` |
-| `.pya` | glyph Pyac | `gi sa na zi.kyit.en.kyit.zi swih … hwus li` |
+| `.pya` | glyph Pyac | `wo <key> na hwus ksuh`, followed by that entry's records |
+| `.en.pya` | optional English-form rendering | `su name tlat kwon ob text "sa" at text "entry" be text ya` |
 
-`.en.pya` is what the shards are written in and what `parse_source` reads. Plain
-`.pya` is the language itself: the codelet words spelled. Both round-trip the
-whole volume byte-identically:
+The checked-in source is glyph `.pya`. The English form remains available for
+inspection and direct parsing, but it is not the source tree. The glyph tree
+round-trips the whole volume byte-identically:
 
 ```sh
-# English form
-cargo run --release --bin pyac-dictionary -- decode dictionary/reference.pyac > /tmp/r.en.pya
-cargo run --release --bin pyac-dictionary -- compile /tmp/r.en.pya /tmp/r.pyac && cmp /tmp/r.pyac dictionary/reference.pyac
-
-# glyph form (via the library; `decode_pyac_source`, gated by tests/dictionary_pyac.rs)
+# glyph form
+cargo run --release --bin pyac-dictionary -- apportion dictionary/reference.pyac /tmp/dictionary-parts
+cargo run --release --bin pyac-dictionary -- compile /tmp/dictionary-parts /tmp/r.pyac
+cmp /tmp/r.pyac dictionary/reference.pyac
 ```
 
 ## The commands you will use
 
 ```sh
-# regenerate the volume from the shards, then verify
-cargo run --release --bin pyac-dictionary -- compile dictionary/shard /tmp/v.pyac
+# regenerate the volume from glyph files, then verify
+cargo run --release --bin pyac-dictionary -- compile dictionary /tmp/v.pyac
 cargo run --release --bin pyac-dictionary -- verify  /tmp/v.pyac
+
+# regenerate glyph files after editing the volume
+cargo run --release --bin pyac-dictionary -- apportion dictionary/reference.pyac dictionary
 
 # what the volume says
 cargo run --release --bin pyac-dictionary -- surface-entries dictionary/reference.pyac en "noun class"
@@ -74,10 +76,12 @@ PYAC_REFERENCE_VOLUME=dictionary/reference.pyac cargo test --release
 
 ## The record grammar (glyph form)
 
-A record is a subject, `na`, then `value case` pairs, closed by `hwus li`:
+A declaration opens an entry; records follow it. A record is a subject, `na`,
+then `value case` pairs, closed by `hwus li`:
 
 ```
-gi <key> na <value> <case> … <case> hwus li
+wo <key> na hwus ksuh
+wo <key> na <value> <case> … <case> hwus li
 ```
 
 **The record kind is implied by its case sequence** — there is no `"entry"` tag.
@@ -116,19 +120,17 @@ other lengths carry an explicit count.
 
 **A key that spells a grammar word** (`li`, `na`, `ve`, `pu`, …) is word-quoted:
 `wo` emits no word and marks the next root as data, so key `na` is
-`giwona na` — key, then the closing `na`. Quoting the word quote itself is
-`giwowo` (`wo wo`).
+`wo na na` — key, then the closing `na`.
 
 ## Traps that have already cost time
 
 - **A payload word can look like a vocabulary word.** The codec is total over
   glyph shapes, so `0x0068` spells `hciEm`; inside a text quote it is `h`.
-  Never classify a word without its quote extent — that mistake rendered a 131 MB
-  volume as 1 GB of nonsense.
+  Never classify a word without its quote extent.
 - **Boundary polarity.** The writer marks boundaries *positively* in a sentence's
   final codelet and *negatively* in earlier ones (`slot_is_boundary`).
-- **`gi` opens a name only at a value position.** `prifgika` contains `gi` and is
-  just a word.
+- **`wo` is a key quote only where a key begins with a grammar word.** It does not
+  change the key's spelling.
 - **A key is data.** It never carries a boundary, whatever its class; only the
   closing `na` closes the name.
 - **The source writes case-then-value; the volume writes value-then-case.**
@@ -138,11 +140,13 @@ other lengths carry an explicit count.
 
 ## Adding an entry
 
-Edit a shard under `dictionary/shard/` (atoms stay whole; compounds group by glyph
-layer 16 → 19 → 24 → 28 → 32), then:
+Edit the entry in the numbered file matching its computed layer, or its root-level
+`<verb>.pya` file if it carries operation records. Layers come from the spelling:
+16 → 19 → 24 → 28 → 32, with 33 as the fallback. Each entry's layer is the maximum
+over its key and component keys. Then:
 
 ```sh
-cargo run --release --bin pyac-dictionary -- compile dictionary/shard /tmp/v.pyac
+cargo run --release --bin pyac-dictionary -- compile dictionary /tmp/v.pyac
 cmp /tmp/v.pyac dictionary/reference.pyac   # must differ only by your entry
 ```
 

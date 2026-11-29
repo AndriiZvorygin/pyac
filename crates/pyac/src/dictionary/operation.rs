@@ -45,7 +45,7 @@
 //!
 //! Input versus output is the *case* axis, not the mood. Reading a mood as a
 //! direction is the mistake this note exists to prevent. Today the shipped
-//! dispatch shards (`dictionary/shard/dispatch/`) declare no results, so every
+//! root-level operation files (`dictionary/<verb>.pya`) declare no results, so every
 //! real signature is input-only; the field is kept because the wire format and
 //! the volume carry it.
 //!

@@ -47,25 +47,29 @@ dictionary gates skip until one exists; see `dictionary/README.md`.
 ## The dictionary self-hosts
 
 ```sh
-# compile the authored source into the runtime volume
+# compile the glyph source files into the runtime volume
 cargo run --release --bin pyac-dictionary -- \
-  compile dictionary/shard dictionary/reference.pyac
+  compile dictionary dictionary/reference.pyac
 
 # what the volume says about a word
 cargo run --release --bin pyac-dictionary -- surface-entries \
   dictionary/reference.pyac en "noun class"
 
-# the volume back to source, and back again
-cargo run --release --bin pyac-dictionary -- decode dictionary/reference.pyac /tmp/back.en.pya
-cargo run --release --bin pyac-dictionary -- compile /tmp/back.en.pya /tmp/back.pyac
+# apportion the volume back into the committed source layout
+cargo run --release --bin pyac-dictionary -- \
+  apportion dictionary/reference.pyac /tmp/dictionary-parts
+cargo run --release --bin pyac-dictionary -- \
+  compile /tmp/dictionary-parts /tmp/back.pyac
+cmp dictionary/reference.pyac /tmp/back.pyac
 ```
 
 `compile` takes about 6.5 s for 64,599 entries. Its volume output is **byte-identical**
-to the published artifact and it writes the derived `.idx.pyac` companion.
-`cargo test --test dictionary_compile` is the byte-identity gate.
+to the published artifact and it writes the derived `.idx.pyac` companion. The
+glyph source is checked in, so a clone can build without fetching the LFS volume.
 
-`decode` then `compile` is also byte-identical, so the volume is fully reversible
-through its own source. There is no JSON form of the dictionary.
+`apportion` then `compile` is byte-identical, and apportioning the published volume
+recreates every checked-in source file byte for byte. There is no JSON form of the
+dictionary.
 
 ## The instruction set in one paragraph
 
