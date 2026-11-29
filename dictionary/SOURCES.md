@@ -68,9 +68,10 @@ that made GOLD attractive.
 
 ```sh
 cargo run --release --bin pyac-dictionary -- \
-  compile dictionary/shard dictionary/reference.pyac
+  compile dictionary dictionary/reference.pyac
 ```
 
 The command writes `reference.pyac` and its digest-bound derived companion,
 `reference.idx.pyac`. The volume is byte-identical to the published artifact;
-`cargo test --test dictionary_compile` is the gate on that claim.
+`cargo test --test dictionary_gates source::compiling_the_parts` is the gate on
+that claim.

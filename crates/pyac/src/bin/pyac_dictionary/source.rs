@@ -14,12 +14,11 @@ pub(super) fn compile(args: &[String]) -> Result<Value, Box<dyn std::error::Erro
     // The bootstrap: source in, volume out, no intermediate JSON and no
     // JavaScript. `build` remains for scripts that want to edit a request.
     //
-    // The first argument is either a single `.en.pya` file or a shard
-    // directory: a directory is assembled from its manifest first, so one
-    // code path parses both.
+    // The first argument is either a single source file or the flat glyph source
+    // directory. Directory inputs are assembled before they reach the parser.
     let source_path = Path::new(&args[1]);
     let text = if source_path.is_dir() {
-        assemble_shard_directory(source_path)?
+        assemble_parts_directory(source_path)?
     } else {
         fs::read_to_string(source_path)?
     };
@@ -55,7 +54,7 @@ pub(super) fn compile(args: &[String]) -> Result<Value, Box<dyn std::error::Erro
     }))
 }
 
-/// Split the source into structural shards, one file per layer.
+/// Apportion a volume into glyph source files.
 ///
 /// **apportion**, Pyac key `syap plon` (`pyash dict from pyac "syap plon"`):
 /// *"the act of apportioning or distributing something"*.
@@ -63,43 +62,44 @@ pub(super) fn apportion(args: &[String]) -> Result<Value, Box<dyn std::error::Er
     if !(args.len() == 3) {
         return Err(usage().into());
     }
-    // Split the source along its dependency order so each piece fits
-    // standard git. See `dictionary/shard.rs` for the grouping.
     let source_path = Path::new(&args[1]);
     let out_dir = Path::new(&args[2]);
-    let text = fs::read_to_string(source_path)?;
-    let layers = load_layer_index()?;
-    let set = split_source_with_layers(&text, &layers)
-        .map_err(|error| io::Error::other(format!("{}: {error}", error.code())))?;
+    let volume = read_volume(File::open(source_path)?)?;
+    let set = pyac::dictionary::apportion_volume(&volume)
+        .map_err(|error| io::Error::other(error.to_string()))?;
     fs::create_dir_all(out_dir)?;
-    let mut written = Vec::new();
-    for (name, body) in &set.shards {
-        // A shard name may carry a directory (`dispatch/<key>`), so its
-        // parent is created before the write.
-        let path = out_dir.join(pyac::dictionary::shard_file_name(name));
-        if let Some(parent) = path.parent() {
-            fs::create_dir_all(parent)?;
+    let current: std::collections::BTreeSet<&str> =
+        set.files.iter().map(|(name, _)| name.as_str()).collect();
+    for item in fs::read_dir(out_dir)? {
+        let item = item?;
+        let name = item.file_name();
+        if item.file_type()?.is_file()
+            && name.to_str().is_some_and(|name| name.ends_with(".pya"))
+            && name.to_str().is_some_and(|name| !current.contains(name))
+        {
+            fs::remove_file(item.path())?;
         }
+    }
+    let mut written = Vec::new();
+    for (name, body) in &set.files {
+        let path = out_dir.join(name);
         fs::write(&path, body)?;
         written.push(json!({
             "name": name, "file": path, "bytes": body.len()
         }));
     }
-    let manifest_path = out_dir.join(MANIFEST_FILE);
-    fs::write(&manifest_path, &set.manifest)?;
     Ok(json!({
         "command": "apportion", "source": args[1], "directory": args[2],
-        "shards": written, "manifest": manifest_path,
-        "manifestBytes": set.manifest.len()
+        "files": written
     }))
 }
 
 pub(super) fn decode(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     // The inverse of `compile`: a volume back to source text. With one
     // operand the source goes to stdout and the report to stderr; with an
-    // output path the source is written there, so a 101 MB decode never
+    // output path the source is written there, so a large decode never
     // lands in a transcript. `--glyph` selects the Pyac form; the default
-    // is the English form `.en.pya` reads.
+    // is the optional English-form rendering.
     let operands: Vec<&String> = args
         .iter()
         .filter(|argument| argument.as_str() != "--glyph")

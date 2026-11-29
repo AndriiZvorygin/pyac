@@ -11,7 +11,7 @@ cargo test --release
 
 # regenerate the volume, then run the gates against it
 cargo run --release --bin pyac-dictionary -- \
-  compile dictionary/shard dictionary/reference.pyac
+  compile dictionary dictionary/reference.pyac
 PYAC_REFERENCE_VOLUME=dictionary/reference.pyac cargo test --release
 ```
 
@@ -27,8 +27,9 @@ These are the strongest checks in the tree. Both compare bytes; neither accepts
 
 | gate | what it proves | test |
 |---|---|---|
-| `compile` → published volume | the source parser and encoder are exact inverses of what produced the shipped volume | `crates/pyac/tests/dictionary_compile.rs` |
-| `decode` → `build` | reading a volume and writing it back loses nothing | `crates/pyac/tests/dictionary_roundtrip.rs` |
+| `compile` → published volume | the glyph source parser and encoder reproduce the shipped volume | `crates/pyac/tests/dictionary_gates/source.rs` |
+| `apportion` → committed files | the published volume recreates every source file | `crates/pyac/tests/dictionary_gates/parts.rs` |
+| `decode` → `encode` | reading a volume and writing it back loses nothing | `crates/pyac/tests/dictionary_gates/volume.rs` |
 
 They are independent: one can pass while the other fails. A failure in the first
 is a parser or encoder defect; a failure in the second is a decoder defect. Both
@@ -56,8 +57,8 @@ cargo test --release --test gpu_parity_shape      # runs in ms once compiled;
 | codelet layout, execution, dispatch | `crates/pyac-vliw-core/src/semantics_runtime/` |
 | the word codec (spelling ↔ HNUC) | `crates/pyac-vliw-core/src/semantics_runtime/word_code.rs` |
 | volume read/write, indexes | `crates/pyac/src/dictionary/` |
-| the `.en.pya` source grammar | `crates/pyac/src/dictionary/source.rs` |
-| the shipped vocabulary | `dictionary/shard/*.en.pya` (then `compile`) |
+| glyph source parsing | `crates/pyac/src/dictionary/source/glyph.rs` |
+| the shipped vocabulary | `dictionary/*.pya` (then `compile`) |
 | what a citation resolves to | `dictionary/SOURCES.md` |
 | a device kernel | `crates/gpu/{shader,cuda-kernel}/` |
 
@@ -76,13 +77,16 @@ consequences worth internalising:
 
 ## Adding vocabulary
 
-Vocabulary enters through the source and `compile`, never by editing the volume:
+Vocabulary enters through glyph source and `compile`, never by editing the volume:
 
-1. add rows to a shard in `dictionary/shard/*.en.pya` (see the record kinds in
-   `crates/pyac/src/dictionary/source.rs`)
+1. add the glyph records to the correct numbered portion or operation file in
+   `dictionary/` (see `crates/pyac/src/dictionary/source/glyph.rs`)
 2. `compile`
 3. `verify` — every key must read back
 4. `PYAC_REFERENCE_VOLUME=… cargo test` — the byte gates must still pass
+
+If a live edit has already been made to the volume, run `apportion` to regenerate
+the checked-in glyph files from it.
 
 A new concept that neither WordNet nor Wiktionary defines gets an authored gloss
 under the `pyash-curated` dataset, with a `source-link` beside it (the writer
@@ -122,7 +126,7 @@ seconds.
 cargo fmt --check
 cargo test --release
 PYAC_REFERENCE_VOLUME=dictionary/reference.pyac cargo test --release
-cargo run --release --bin pyac-dictionary -- compile dictionary/shard /tmp/v.pyac
+cargo run --release --bin pyac-dictionary -- compile dictionary /tmp/v.pyac
 cmp /tmp/v.pyac dictionary/reference.pyac
 ```
 

@@ -194,7 +194,7 @@ pub fn parse_glyph_source(text: &str) -> Result<DictionaryVolume, GlyphError> {
 ///
 /// A line is one sentence, but it may span several codelets, so this returns every
 /// codelet the sentence occupies along with the sentence itself.
-fn encode_line(
+pub(crate) fn encode_line(
     line: &str,
     line_number: usize,
 ) -> Result<(Vec<[u16; WORDS_PER_CODELET]>, Sentence), GlyphError> {

@@ -5,9 +5,8 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use pyac::dictionary::{
-    DictionaryFileReader, LAYERS, LayerIndex, MANIFEST_FILE, assemble_shards, companion_index_path,
-    encode_dictionary_with_index, is_glyph_source, parse_glyph_source, parse_manifest,
-    parse_source, read_volume, split_source_with_layers,
+    DictionaryFileReader, assemble_parts, companion_index_path, encode_dictionary_with_index,
+    is_glyph_source, parse_glyph_source, parse_source, read_volume,
 };
 use serde_json::{Value, json};
 
@@ -19,7 +18,7 @@ mod query;
 mod source;
 
 fn usage() -> &'static str {
-    "usage:\n  pyac-dictionary compile <source.en.pya|shard-dir> <volume.pyac>  # source in, volume out: the whole cycle.\n  pyac-dictionary examine <volume.pyac>\n  pyac-dictionary surface <volume.pyac> <language> <surface>\n  pyac-dictionary surface-entries <volume.pyac> <language> <surface>\n  pyac-dictionary source <volume.pyac> <dataset> <release> <identifier>\n  pyac-dictionary source-entries <volume.pyac> <dataset> <release> <identifier>\n  pyac-dictionary key <volume.pyac> <hnuc[,hnuc...]>\n  pyac-dictionary entry <volume.pyac> <hnuc[,hnuc...]>\n  pyac-dictionary decode <volume.pyac> [out.pya] [--glyph]  # the inverse of compile: the volume as source text.\n  pyac-dictionary verify <volume.pyac>  # every canonical key must read back.\n  pyac-dictionary export <volume.pyac>  # every key with its English forms.\n  pyac-dictionary parity-probe  # run the shared CPU 1 + 1 CUDA fixture.\n  pyac-dictionary criterion <volume.pyac> <iterations> surface <language> <surface>"
+    "usage:\n  pyac-dictionary compile <source.pya|parts-directory> <volume.pyac>  # source in, volume out.\n  pyac-dictionary apportion <volume.pyac> <directory>  # volume out to glyph source files.\n  pyac-dictionary examine <volume.pyac>\n  pyac-dictionary surface <volume.pyac> <language> <surface>\n  pyac-dictionary surface-entries <volume.pyac> <language> <surface>\n  pyac-dictionary source <volume.pyac> <dataset> <release> <identifier>\n  pyac-dictionary source-entries <volume.pyac> <dataset> <release> <identifier>\n  pyac-dictionary key <volume.pyac> <hnuc[,hnuc...]>\n  pyac-dictionary entry <volume.pyac> <hnuc[,hnuc...]>\n  pyac-dictionary decode <volume.pyac> [out.pya] [--glyph]  # the inverse of compile: the volume as source text.\n  pyac-dictionary verify <volume.pyac>  # every canonical key must read back.\n  pyac-dictionary export <volume.pyac>  # every key with its English forms.\n  pyac-dictionary parity-probe  # run the shared CPU 1 + 1 CUDA fixture.\n  pyac-dictionary criterion <volume.pyac> <iterations> surface <language> <surface>"
 }
 
 fn binary_bytes() -> io::Result<u64> {
@@ -39,66 +38,34 @@ fn parse_key(value: &str) -> Result<Vec<u16>, String> {
     }
     Ok(key)
 }
-/// Read a shard directory: manifest plus every shard it names, assembled.
-fn assemble_shard_directory(directory: &Path) -> io::Result<String> {
-    let manifest_path = directory.join(MANIFEST_FILE);
-    let manifest = fs::read_to_string(&manifest_path).map_err(|error| {
-        io::Error::other(format!(
-            "shard directory {} has no {MANIFEST_FILE}: {error}",
-            directory.display()
-        ))
-    })?;
-    let records = parse_manifest(&manifest)
-        .map_err(|error| io::Error::other(format!("{}: {error}", error.code())))?;
-    let mut contents = std::collections::BTreeMap::new();
-    for record in records {
-        let body = pyac::dictionary::shard_candidates(&record.name)
-            .into_iter()
-            .find_map(|file| fs::read_to_string(directory.join(file)).ok())
-            .ok_or_else(|| {
-                io::Error::new(
-                    io::ErrorKind::NotFound,
-                    format!(
-                        "shard {} is named by the manifest but neither .{} nor .{} exists",
-                        record.name,
-                        pyac::dictionary::EN_SOURCE_EXT,
-                        pyac::dictionary::PYAC_SOURCE_EXT
-                    ),
-                )
-            })?;
-        contents.insert(record.name.clone(), body);
-    }
-    assemble_shards(&manifest, &contents)
-        .map_err(|error| io::Error::other(format!("{}: {error}", error.code())))
-}
-
-/// The glyph layer lists, for deciding which shard an entry belongs to.
-///
-/// They live beside the vocabulary in the `pyash` checkout, not here, so the path
-/// is configured rather than assumed. Without them the split still works, it just
-/// puts every compound in one shard.
-fn load_layer_index() -> io::Result<LayerIndex> {
-    let Ok(directory) = env::var("PYAC_LAYER_LISTS") else {
-        return Ok(LayerIndex::default());
-    };
-    let mut lists = Vec::new();
-    for layer in LAYERS {
-        let path = Path::new(&directory).join(format!("{layer}GlyphWordList.txt"));
-        let Ok(text) = fs::read_to_string(&path) else {
-            return Err(io::Error::other(format!(
-                "PYAC_LAYER_LISTS is set but {} is not readable",
-                path.display()
-            )));
+/// Read the flat glyph source tree. Non-source files are not inputs; every `.pya`
+/// file is source and is classified by filename.
+fn assemble_parts_directory(directory: &Path) -> io::Result<String> {
+    let mut files = std::collections::BTreeMap::new();
+    for item in fs::read_dir(directory)? {
+        let item = item?;
+        if !item.file_type()?.is_file() {
+            continue;
+        }
+        let Some(name) = item.file_name().to_str().map(str::to_owned) else {
+            continue;
         };
-        lists.push((layer, text));
+        if name.ends_with(".en.pya") {
+            return Err(io::Error::other(format!(
+                "English-form source is retired from the dictionary directory: {name}"
+            )));
+        }
+        if name.ends_with(".pya") {
+            files.insert(name, fs::read_to_string(item.path())?);
+        }
     }
-    Ok(LayerIndex::from_lists(lists))
+    assemble_parts(&files).map_err(|error| io::Error::other(error.to_string()))
 }
 
 /// Turn a parsed source directly into a volume.
 ///
-/// `compile` reads the `.en.pya` source, parses it, and calls this. There is no
-/// intermediate JSON: the source is the intermediate form, and it round-trips.
+/// `compile` parses source and calls this. There is no intermediate JSON: source
+/// is the intermediate form, and it round-trips.
 fn atomic_write(path: &Path, bytes: &[u8]) -> io::Result<()> {
     let mut temporary = PathBuf::from(path);
     let extension = path

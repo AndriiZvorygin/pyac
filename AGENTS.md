@@ -59,58 +59,53 @@ English surface. Those are attributes of an entry, not names for it.
 
 ### 3. The volume is a build artifact
 
-`dictionary/reference.pyac` is 131 MB and reproducible. It is tracked through git
-LFS rather than as a plain blob, because it is over git's per-file limit and the
-byte-identity gate needs it on a fresh clone. A clean checkout regenerates it:
+`dictionary/reference.pyac` is a reproducible build artifact tracked through Git
+LFS. A clean checkout regenerates it from the committed glyph source:
 
 ```sh
-cargo run --release --bin pyac-dictionary -- compile dictionary/shard dictionary/reference.pyac
+cargo run --release --bin pyac-dictionary -- compile dictionary dictionary/reference.pyac
 ```
 
-The source ships as structural shards, not one file: it is 101.5 MB, over git's
-100 MB per-file limit. `compile` takes either the shard directory or a single
-`.en.pya`, so the command above and a whole-file build behave identically.
+The source ships as a flat glyph tree: `hze2t.pya`, numbered
+`tlut_tyas_NN.pya` portions, and one root-level `<verb>.pya` file per operation.
+The profile and portions are the authored source; the volume has no manifest or
+external layer-list dependency. `apportion` renders a volume back into exactly
+these files, and `compile` reads the directory.
 
-**The extension states the source form.** `.en.pya` is English-form Pyash — the
-records here (`su name … ob text … be text ya`). Plain `.pya` is reserved for the
-glyph Pyac form, which is the language itself. The splitter emits `.en.pya`; the
-assembler accepts either on read. `docs/pyash-vliw-decode-and-dispatch.md` extends
-the same convention to other languages (`.fr.pya`, `.zh.pya`).
-
-**Both forms are source trees and both compile.** `decode --glyph` writes
-`wo <key> na <value> <case> … hwus li` records with a `wo <key> na hwus ksuh`
-declaration before each entry and the two profile sentences at the top;
-`compile` recognises the form from its first token and reads it back. So there is
-no glyph parser separate from `encode_sentence` — that function is the parser, and
-`source/glyph.rs` only groups its output. Rendering the glyph form, compiling it,
-and rendering again reproduces the volume byte for byte
-(`dictionary_gates::glyph::the_glyph_source_recompiles_to_the_published_volume`).
+The glyph records use `wo <key> na hwus ksuh` to declare an entry, followed by
+`wo <key> na <value> <case> … hwus li` records. `encode_sentence` parses each
+sentence; `source/glyph.rs` groups those sentences into entries. Rendering the
+glyph source, compiling it, and rendering again reproduces the volume byte for
+byte (`dictionary_gates::glyph::the_glyph_source_recompiles_to_the_published_volume`).
 
 The glyph source states the entries and nothing derived. It carries no table of
 contents, no index, and no entry count: those are functions of the entries and the
 compiler rebuilds them. Writing them would restate what the source already says.
 
-That command is **byte-identical** to the published volume, and
-`crates/pyac/tests/dictionary_compile.rs` is the gate on it. If it ever stops
-being identical, that is a defect in the parser or encoder — not a reason to relax
-the test.
+The source-to-volume direction is byte-identical to the published volume, and
+`crates/pyac/tests/dictionary_gates/source.rs` is the gate on it. The reverse
+direction is also gated: apportioning the volume must reproduce every checked-in
+glyph file. If either stops being identical, that is a defect, not a reason to
+relax the test.
 
-That gate needs the published volume, so out of the box it skips. What runs
-everywhere is `crates/pyac/tests/dictionary_selfhost.rs`: the source parses at
-full scale, `compile` is deterministic, and the result survives decode→encode
-unchanged. It is weaker than byte-identity against the shipped artifact, and it is
-the reason "it self-hosts" is checkable on a fresh clone.
+The byte comparison needs the published volume, so it skips if LFS is absent. The
+source still parses and compiles at full scale from the checked-in files, so a
+clean clone can check the self-hosting path.
 
-The dictionary tests skip with a message when no volume is present, so a clean
-checkout is green. Do not turn those skips into failures; a clone has to build.
+Only tests that compare against the published volume skip when it is absent. Do not
+turn those skips into failures; a clone has to build.
+
+Operation files are named by signature verb. A dispatch record's subject is its
+owning entry key, which can differ from the verb. The assembler checks the file
+name against the encoded signature, then reattaches records by owner key.
 
 ## Layout
 
 ```
 crates/pyac-vliw-core/    the ISA. no_std. codelets, programlets, storage,
                           literals/vectors, the word codec.
-crates/pyac/              dictionary reader/writer, source parser, shard
-                          splitter/assembler, catalog parser, IWSP evaluator,
+crates/pyac/              dictionary reader/writer, source parser, glyph parts
+                          apportioner/compiler, catalog parser, IWSP evaluator,
                           CLI.
 crates/gpu/shader/        SPIR-V kernel. Builds; pipeline cache unproven.
 crates/gpu/cuda-kernel/   PTX/CUDA kernel. The proven device path.
@@ -132,16 +127,19 @@ cargo build --release
 cargo test --release                       # green with no volume present
 
 # the dictionary cycle
-cargo run --release --bin pyac-dictionary -- compile dictionary/shard /tmp/v.pyac
+cargo run --release --bin pyac-dictionary -- compile dictionary /tmp/v.pyac
 cargo run --release --bin pyac-dictionary -- verify  /tmp/v.pyac
 cargo run --release --bin pyac-dictionary -- decode  /tmp/v.pyac /tmp/v.en.pya
 cargo run --release --bin pyac-dictionary -- surface-entries /tmp/v.pyac en "signature"
+
+# regenerate glyph files from a live volume edit
+cargo run --release --bin pyac-dictionary -- apportion /tmp/v.pyac dictionary
 
 # with the real volume, run the full-strength gates
 PYAC_REFERENCE_VOLUME=dictionary/reference.pyac cargo test --release
 ```
 
-`compile` (source → volume) and `decode` → `compile` (volume → source → volume)
+`compile` (source → volume) and `apportion` → `compile` (volume → source → volume)
 are **both** byte-identical to the input. Two independent round trips; a change
 that breaks either is a real defect. There is no JSON form of the dictionary.
 
@@ -189,17 +187,16 @@ noise, and an agent that reads it pays for every byte.
 ```sh
 cargo test --release -p pyac-vliw-core       # 0.6 s, 17 KB — the core and the ISA
 cargo test --release -q                      # 10 KB instead of 40 KB
-cargo test --release --test dictionary_pyac  # one gate, not forty
+cargo test --release --test dictionary_gates glyph::the_glyph_source_recompiles_to_the_published_volume
 ```
 
 Gate the expensive ones only when they can fail: the dictionary gates need
 `PYAC_REFERENCE_VOLUME` set and skip otherwise, so a plain `cargo test` is not
 running them at all. Say which gates you ran rather than implying the full suite.
 
-`decode` produces about 100 MB. Pass an output path
-(`decode <volume> out.en.pya`); with no path it writes to stdout, so
-`decode … > file` is correct but `decode … | head` is not — it fills the
-transcript with half a vocabulary.
+`decode` produces a large source file. Pass an output path (`decode <volume>
+out.en.pya`); with no path it writes to stdout, so `decode … > file` is correct
+but `decode … | head` is not — it fills the transcript with half a vocabulary.
 
 ## Traps that have already cost time
 

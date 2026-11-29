@@ -25,7 +25,7 @@ fn temporary_directory() -> std::path::PathBuf {
 ///
 /// The CLI test is about the CLI: `examine`, `surface`, `entry`, `criterion`.
 /// Building its fixture by hand in English Pyash would be inventing source the
-/// repository does not otherwise contain, and `dictionary_compile.rs` is already
+/// repository does not otherwise contain, and the source byte gate is already
 /// the gate on source-to-volume. So the fixture is constructed as a model and
 /// encoded, and the test reads it back through the command line.
 fn fixture() -> DictionaryVolume {

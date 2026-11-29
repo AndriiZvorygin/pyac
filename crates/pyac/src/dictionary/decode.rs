@@ -12,7 +12,7 @@
 //! be the inverse.
 //!
 //! `read_volume` is only trustworthy if `encode_dictionary` reproduces the
-//! input bytes. `tests/dictionary_roundtrip.rs` asserts that; do not build an
+//! input bytes. `tests/dictionary_gates/volume.rs` asserts that; do not build an
 //! edit command on this without it passing, because a lossy decode corrupts
 //! every entry it touches and reports success.
 

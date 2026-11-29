@@ -1,13 +1,13 @@
-//! Render a decoded dictionary volume back to `.en.pya` source text.
+//! Render a decoded dictionary volume to optional English-form source text.
 //!
 //! This is the inverse of `source.rs::parse_source`. Together they close the loop
 //! `source -> volume -> source` in Rust, with no JSON in between:
 //!
 //! ```text
-//! reference.pyac --decode--> model --decode--> reference.en.pya --compile--> reference.pyac
+//! reference.pyac --decode--> model --render--> reference.en.pya --compile--> reference.pyac
 //! ```
 //!
-//! The gate is byte identity: `dictionary_render.rs` renders the published volume,
+//! The gate is byte identity: `dictionary_gates/volume.rs` renders the published volume,
 //! recompiles it, and requires the same bytes back. An approximate renderer would
 //! lose entries a round trip silently, which is the defect the byte gate exists to
 //! catch.

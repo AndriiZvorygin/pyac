@@ -5,9 +5,8 @@ and entries; its digest-bound `.idx.pyac` companion holds all lookup indexes.
 V4 remains readable with its in-band indexes, and v2/v3 remain readable through
 their seek-and-scan compatibility path.
 
-The accepted-vocabulary source is published in
-`dictionary/reference.en.pya`; its source marker remains profile v3 for the
-established entry-record grammar. Rust compiles it into
+The accepted-vocabulary source is the glyph file tree under `dictionary/`, with
+profile v3 metadata and entry records. Rust compiles it into
 `dictionary/reference.pyac` and writes the derived index to
 `dictionary/reference.idx.pyac`. The volume contains 64,599 entries. This
 snapshot includes 7,084 promoted SUMO source links (5,658 `superclass-of` and
@@ -251,13 +250,13 @@ compiled executable and never invoke Cargo or compile source:
 cargo build --release --manifest-path crates/pyac/Cargo.toml --bin pyac-dictionary
 ```
 
-The Rust CLI imports authored Pyash source or the structural source shards,
-builds the compiled volume and companion, and handles inspection, lookup,
-definition reads, and verification. After a vocabulary update, regenerate the
-authored source from its catalog and rebuild both runtime artifacts:
+The Rust CLI compiles the glyph source files, builds the compiled volume and
+companion, and handles inspection, lookup, definition reads, and verification.
+After a volume edit, apportion it back into the source files:
 
 ```sh
-cargo run --release --bin pyac-dictionary -- compile dictionary/shard dictionary/reference.pyac
+cargo run --release --bin pyac-dictionary -- apportion dictionary/reference.pyac dictionary
+cargo run --release --bin pyac-dictionary -- compile dictionary dictionary/reference.pyac
 cargo run --release --bin pyac-dictionary -- examine dictionary/reference.pyac
 cargo run --release --bin pyac-dictionary -- surface dictionary/reference.pyac en immune
 cargo run --release --bin pyac-dictionary -- source dictionary/reference.pyac wordnet "Open English WordNet 2025" n:07285306-n
@@ -333,7 +332,7 @@ that edited volume. Recompiling from the authored source replaces both artifacts
 
 | Command | Effect |
 | --- | --- |
-| `cargo run --release --bin pyac-dictionary -- compile dictionary/shard dictionary/reference.pyac` | regenerate the volume and companion index |
+| `cargo run --release --bin pyac-dictionary -- compile dictionary dictionary/reference.pyac` | regenerate the volume and companion index |
 | `cargo run --release --bin pyac-dictionary -- verify dictionary/reference.pyac` | read every canonical key back from the volume |
 
 `verify` walks canonical keys and reads each entry by its own key, which is what

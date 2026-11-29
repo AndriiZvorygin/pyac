@@ -123,7 +123,7 @@ producer; those keys carry the same values as `noun_class`, `tag_label`, and
 
 That key includes mood because the reference volume is the global view across
 all classes; the execution table is its `do`-only projection. The volume is
-`dictionary/reference.pyac`, built from `reference.en.pya`. It
+`dictionary/reference.pyac`, built from the glyph source files in `dictionary/`. It
 keeps multiple named results, so the runtime's single destination fold is the
 part that should eventually adopt the dictionary's shape, not the reverse.
 
@@ -155,8 +155,8 @@ exists for the first; the loop does not yet exist for the rest.
 
 Two scales that are easy to confuse:
 
-- the **lexical catalog** is `dictionary/reference.en.pya` and its
-  compiled `reference.pyac`: the vocabulary reference, generated on `dev-vocab`,
+- the **lexical catalog** is the glyph source files in `dictionary/` and their
+  compiled `reference.pyac`: the vocabulary reference, maintained in this repo,
   never hand-edited. It carries 64,593 keys and 85,553 English surfaces;
 - the **executable namespace** per programlet is bounded (64 routines, 8
   arguments, 8 signature cases, 10 sentence fields, call depth 8).

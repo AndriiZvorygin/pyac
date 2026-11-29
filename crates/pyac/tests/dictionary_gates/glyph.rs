@@ -1,34 +1,20 @@
-//! The Pyac renderer gate: `decode_pyac_source` re-encodes to the published codelets.
+//! The Pyac renderer gate: `decode_pyac_source` preserves the decoded entry model.
 //!
-//! Each rendered line is a record (`wo <key> na <value><case> … hwus li`). This
-//! encodes every line with the ported tablet parser and compares the flattened
-//! codelets to the entry's published codelets, entry by entry.
+//! Each rendered line is a record (`wo <key> na <value><case> … hwus li`). The
+//! test parses the complete rendering and compares every entry and record with
+//! the decoded volume. The next gate compares the rebuilt volume bytes.
 //!
 //! It is the gate that distinguishes the glyph form from English-with-`zi`-frames:
 //! the glyph form starts with `wo`, never `su name`.
 
 use super::fixtures;
-
 use pyac_vliw_core::text_encode::{CODELET_WIDTH, encode_sentence};
 
 #[test]
-fn rendering_as_pyac_and_re_encoding_reproduces_the_published_codelets() {
-    let (Some(model), Some(path)) = (fixtures::volume(), fixtures::reference_volume()) else {
+fn rendering_as_pyac_and_parsing_reproduces_every_entry() {
+    let Some(model) = fixtures::volume() else {
         return;
     };
-    let mut reader =
-        pyac::dictionary::DictionaryFileReader::open(std::fs::File::open(path).expect("open"))
-            .expect("read volume");
-    // Read the entry bodies forward, in index order. `read_entry(key)` searches the
-    // index for every key, and the walk is already ordered.
-    let rows = reader
-        .canonical_keys_with_offsets()
-        .expect("canonical index with offsets");
-    let entries_end = reader
-        .section_range("entries")
-        .expect("entries section")
-        .end;
-
     let text = pyac::dictionary::decode_pyac_source(model).expect("render pyac");
 
     // A glyph render must not *begin* a line with the English subject form. The
@@ -41,68 +27,10 @@ fn rendering_as_pyac_and_re_encoding_reproduces_the_published_codelets() {
     }
     assert!(text.contains("zi.kyit."), "text values must be zi frames");
 
-    // Every line belongs to an entry, in order; walk entries and their line counts.
-    let mut lines = text.lines();
-    // The source opens with the two profile sentences (kind marker, then metadata).
-    // They are structure the volume stores outside the entries section, so this gate
-    // does not compare them here — `a_definition_body_renders_as_a_clause_and_re_encodes`
-    // and the compile round trip cover the tree as a whole.
-    lines.next().expect("the kind marker");
-    lines.next().expect("the metadata record");
-    let (mut checked, mut matched) = (0usize, 0usize);
-    for (position, entry) in model.entries.iter().enumerate() {
-        // Each entry is declared before its records: `wo <key> na hwus ksuh`.
-        let declaration = lines.next().expect("an entry declaration");
-        assert!(
-            declaration.ends_with("hwus ksuh"),
-            "an entry declaration must close with the declarative mood: {declaration}"
-        );
-        let signatures: usize = entry
-            .operation_signatures
-            .iter()
-            .map(|signature| 1 + signature.arguments.len() + signature.results.len())
-            .sum();
-        let count = entry.lexical_forms.len()
-            + entry.source_links.len()
-            + entry.source_glosses.len()
-            + entry.component_keys.len()
-            + entry.task_keys.len()
-            + entry.references.len()
-            + signatures;
-        if count == 0 {
-            continue;
-        }
-        let mut produced: Vec<u32> = Vec::new();
-        for _ in 0..count {
-            let line = lines.next().expect("a rendered line");
-            let mut codelets = [[0u32; CODELET_WIDTH]; 128];
-            let filled = encode_sentence(line, &mut codelets).expect("line parses");
-            produced.extend(codelets[..filled].iter().flatten().copied());
-        }
-        let next = rows
-            .get(position + 1)
-            .map_or(entries_end, |(_, start)| *start);
-        let published: Vec<u32> = reader
-            .entry_codelets_at(rows[position].1, next)
-            .expect("entry")
-            .iter()
-            .flatten()
-            .map(|word| *word as u32)
-            .collect();
-        checked += 1;
-        if produced == published {
-            matched += 1;
-        }
-    }
-
-    assert!(checked > 60_000, "checked only {checked} entries");
-    // Exact, not 99.9%. The floor was 99.9% while the renderer could silently drop
-    // a record sort it had no branch for — and it did: definitions were missing
-    // entirely, invisible because the published volume carries none. A gate that
-    // tolerates a thousandth of the volume failing is the gate that hid that.
+    let reparsed = pyac::dictionary::parse_glyph_source(&text).expect("parse every glyph line");
     assert_eq!(
-        matched, checked,
-        "pyac render reproduced {matched} of {checked} entries; every entry must re-encode"
+        reparsed, *model,
+        "every rendered entry and record must survive glyph parsing"
     );
 }
 
