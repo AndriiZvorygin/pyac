@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::fs;
 use std::process::{Command, Stdio};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -24,8 +25,7 @@ fn temporary_directory() -> std::path::PathBuf {
 /// The fixture volume, built through the library.
 ///
 /// The CLI test is about the CLI: `examine`, `surface`, `entry`, `criterion`.
-/// Building its fixture by hand in English Pyash would be inventing source the
-/// repository does not otherwise contain, and the source byte gate is already
+/// Building its fixture from glyph rows would duplicate the source byte gate, and the source byte gate is already
 /// the gate on source-to-volume. So the fixture is constructed as a model and
 /// encoded, and the test reads it back through the command line.
 fn fixture() -> DictionaryVolume {
@@ -33,30 +33,30 @@ fn fixture() -> DictionaryVolume {
         &[0xa96a, 0x6c22],
         &[DictionaryField {
             grammatical_case: 0x245e,
-            value: DictionaryValue::Text("A dictionary entry used by the CLI test."),
+            value: DictionaryValue::Text("Une entrée utilisée par le test CLI."),
         }],
     )
     .expect("encode definition");
     DictionaryVolume {
         metadata: DictionaryMetadata {
-            kind: "English Pyash dictionary".to_owned(),
+            kind: "Pyac dictionary".to_owned(),
             title: "CLI test volume".to_owned(),
             revision: 1,
-            languages: vec!["en".to_owned()],
+            languages: vec!["fr".to_owned()],
             normalization_policy: "NFC".to_owned(),
         },
         entries: vec![DictionaryVolumeEntry {
             key: vec![0xa96a, 0x6c22],
             lexical_forms: vec![
                 LexicalForm {
-                    language: "en".to_owned(),
-                    surface: "dictionary".to_owned(),
-                    normalized: "dictionary".to_owned(),
+                    language: "fr".to_owned(),
+                    surface: "dictionnaire".to_owned(),
+                    normalized: "dictionnaire".to_owned(),
                 },
                 LexicalForm {
-                    language: "en".to_owned(),
-                    surface: "lexicon".to_owned(),
-                    normalized: "lexicon".to_owned(),
+                    language: "fr".to_owned(),
+                    surface: "lexique".to_owned(),
+                    normalized: "lexique".to_owned(),
                 },
             ],
             source_links: vec![SourceLink {
@@ -66,8 +66,8 @@ fn fixture() -> DictionaryVolume {
                 relation: "exact-sense".to_owned(),
             }],
             source_glosses: vec![SourceGloss {
-                language: "en".to_owned(),
-                text: "A dictionary entry used by the CLI test.".to_owned(),
+                language: "fr".to_owned(),
+                text: "Une entrée utilisée par le test CLI.".to_owned(),
                 dataset: "wordnet".to_owned(),
                 release: "OEWN 2025".to_owned(),
                 identifier: "n:06311813-n".to_owned(),
@@ -83,8 +83,8 @@ fn fixture() -> DictionaryVolume {
                         grammatical_case: vec![0x229e],
                         noun_class: vec![0x225e],
                     },
-                    tag_label: "subject".to_owned(),
-                    descriptive_specification: "what the entry is about".to_owned(),
+                    tag_label: "sujet".to_owned(),
+                    descriptive_specification: "valeur à propos de l'entrée".to_owned(),
                 }],
                 results: Vec::new(),
             }],
@@ -99,9 +99,9 @@ fn edited_volume_rebuilds_its_companion_and_still_supports_key_reads_alone() {
     fs::create_dir_all(&directory).expect("create temp directory");
     let volume_path = directory.join("dictionary.pyac");
     let mut editable = fixture();
-    editable.entries[0].lexical_forms[0].surface = "immune".to_owned();
-    editable.entries[0].lexical_forms[0].normalized = "immune".to_owned();
-    editable.entries[0].source_glosses[0].text = "An entry used by the CLI test.".to_owned();
+    editable.entries[0].lexical_forms[0].surface = "immunisé".to_owned();
+    editable.entries[0].lexical_forms[0].normalized = "immunisé".to_owned();
+    editable.entries[0].source_glosses[0].text = "Une entrée utilisée par le test CLI.".to_owned();
     editable.entries[0].definition = None;
     let (volume, index) = encode_dictionary_with_index(&editable).expect("encode both packs");
     fs::write(&volume_path, &volume).expect("write volume");
@@ -109,81 +109,37 @@ fn edited_volume_rebuilds_its_companion_and_still_supports_key_reads_alone() {
 
     let mut indexed = DictionaryFileReader::open_with_index(&volume_path).expect("open indexed");
     let before = indexed
-        .lookup_surface("en", "immune")
+        .lookup_surface("fr", "immunisé")
         .expect("initial lookup");
     assert_eq!(before.len(), 1);
 
-    // Replace only the lexical sentence. The cached normalized field remains
-    // "immune", and this edit adds a codelet to the volume.
-    let mut edited = volume.clone();
-    let key = [0xa96a, 0x6c22];
-    let replacement = encode_text_sentence(
-        &key,
-        &[
-            DictionaryField {
-                grammatical_case: 0x414f,
-                value: DictionaryValue::Text("en"),
-            },
-            DictionaryField {
-                grammatical_case: 0x313e,
-                value: DictionaryValue::Text("immunised"),
-            },
-            DictionaryField {
-                grammatical_case: 0x243e,
-                value: DictionaryValue::Text("immune"),
-            },
-        ],
-    )
-    .expect("encode edited lexical sentence");
-    let mut raw_reader = DictionaryFileReader::open(std::io::Cursor::new(volume.clone()))
-        .expect("open original volume");
-    let entry_start = raw_reader.canonical_keys_with_offsets().unwrap()[0].1;
-    let marker_count = sentence_codelet_count(&volume, entry_start);
-    replace_sentence(&mut edited, entry_start + marker_count, &replacement);
-    assert_eq!(edited.len(), volume.len() + 32);
-    let decoded = read_volume(std::io::Cursor::new(edited.clone())).expect("decode direct edit");
-    assert_eq!(decoded.entries[0].lexical_forms[0].surface, "immunised");
-    assert_eq!(decoded.entries[0].lexical_forms[0].normalized, "immune");
+    // Change the surface while leaving the companion stale. Its digest forces
+    // open_with_index to rebuild the lookup postings from the v6 rows.
+    editable.entries[0].lexical_forms[0].surface = "vacciné".to_owned();
+    editable.entries[0].lexical_forms[0].normalized = "vacciné".to_owned();
+    let edited = encode_dictionary(&editable).expect("encode changed v6 volume");
+    let decoded = read_volume(std::io::Cursor::new(edited.clone())).expect("decode edited volume");
+    let edited_form = decoded.entries[0]
+        .lexical_forms
+        .iter()
+        .find(|form| form.surface == "vacciné")
+        .expect("edited translation survives");
+    assert_eq!(edited_form.normalized, "vacciné");
     fs::write(&volume_path, &edited).expect("write direct edit");
 
     let mut rebuilt = DictionaryFileReader::open_with_index(&volume_path).expect("rebuild index");
-    assert_eq!(rebuilt.lookup_surface("en", "immunised").unwrap(), before);
-    assert!(rebuilt.lookup_surface("en", "immune").unwrap().is_empty());
-    assert_eq!(rebuilt.lookup_surface("en", "lexicon").unwrap(), before);
+    assert_eq!(rebuilt.lookup_surface("fr", "vacciné").unwrap(), before);
+    assert!(rebuilt.lookup_surface("fr", "immunisé").unwrap().is_empty());
+    assert_eq!(rebuilt.lookup_surface("fr", "lexique").unwrap(), before);
 
     let mut volume_only =
         DictionaryFileReader::open(std::io::Cursor::new(edited)).expect("open without companion");
     assert!(volume_only.read_entry(&[0xa96a, 0x6c22]).is_ok());
     assert!(matches!(
-        volume_only.lookup_surface("en", "immunised"),
+        volume_only.lookup_surface("fr", "vacciné"),
         Err(DictionaryReadError::MissingIndex)
     ));
     fs::remove_dir_all(directory).expect("remove temp directory");
-}
-
-fn sentence_codelet_count(bytes: &[u8], start: u32) -> u32 {
-    let mut count = 0u32;
-    loop {
-        let offset = 32 + (start + count) as usize * 32;
-        let head = u16::from_le_bytes([bytes[offset], bytes[offset + 1]]);
-        count += 1;
-        if head & 1 != 0 {
-            return count;
-        }
-    }
-}
-
-fn replace_sentence(bytes: &mut Vec<u8>, start: u32, replacement: &[[u16; 16]]) {
-    let old_count = sentence_codelet_count(bytes, start);
-    let start_byte = 32 + start as usize * 32;
-    let end_byte = start_byte + old_count as usize * 32;
-    let mut encoded = Vec::with_capacity(replacement.len() * 32);
-    for codelet in replacement {
-        for word in codelet {
-            encoded.extend_from_slice(&word.to_le_bytes());
-        }
-    }
-    bytes.splice(start_byte..end_byte, encoded);
 }
 
 #[test]
@@ -191,21 +147,51 @@ fn sidecar_postings_frame_multiple_multiword_keys_across_codelets() {
     let directory = temporary_directory();
     fs::create_dir_all(&directory).expect("create temp directory");
     let volume_path = directory.join("many.pyac");
+    let dictionary_root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .ancestors()
+        .nth(2)
+        .expect("workspace root")
+        .join("dictionary");
+    let mut files = BTreeMap::new();
+    for item in fs::read_dir(dictionary_root).expect("read glyph source directory") {
+        let item = item.expect("read glyph source entry");
+        let name = item
+            .file_name()
+            .into_string()
+            .expect("UTF-8 glyph file name");
+        if name.ends_with(".pya") {
+            files.insert(
+                name,
+                fs::read_to_string(item.path()).expect("read glyph source file"),
+            );
+        }
+    }
+    let source = pyac::dictionary::assemble_parts(&files).expect("assemble glyph source");
+    let source = pyac::dictionary::parse_glyph_source(&source).expect("parse glyph source");
+    let keys: Vec<Vec<u16>> = source
+        .entries
+        .iter()
+        .filter(|entry| entry.key.len() > 1)
+        .take(96)
+        .map(|entry| entry.key.clone())
+        .collect();
+    assert_eq!(keys.len(), 96, "need 96 canonical multiword keys");
     let volume = DictionaryVolume {
         metadata: DictionaryMetadata {
-            kind: "English Pyash dictionary".to_owned(),
+            kind: "Pyac dictionary".to_owned(),
             title: "Many-key test".to_owned(),
             revision: 1,
-            languages: vec!["en".to_owned()],
+            languages: vec!["fr".to_owned()],
             normalization_policy: "NFC".to_owned(),
         },
-        entries: (0..96)
-            .map(|number| DictionaryVolumeEntry {
-                key: vec![0x3000 + number, 0x4000 + number],
+        entries: keys
+            .into_iter()
+            .map(|key| DictionaryVolumeEntry {
+                key,
                 lexical_forms: vec![LexicalForm {
-                    language: "en".to_owned(),
-                    surface: "shared form".to_owned(),
-                    normalized: "shared form".to_owned(),
+                    language: "fr".to_owned(),
+                    surface: "forme partagée".to_owned(),
+                    normalized: "forme partagée".to_owned(),
                 }],
                 source_links: Vec::new(),
                 source_glosses: Vec::new(),
@@ -223,7 +209,7 @@ fn sidecar_postings_frame_multiple_multiword_keys_across_codelets() {
 
     let mut reader = DictionaryFileReader::open_with_index(&volume_path).expect("open index");
     assert_eq!(
-        reader.lookup_surface("en", "shared form").unwrap().len(),
+        reader.lookup_surface("fr", "forme partagée").unwrap().len(),
         96
     );
     fs::remove_dir_all(directory).expect("remove temp directory");
@@ -261,8 +247,8 @@ fn compiled_cli_examines_looks_up_and_measures_a_volume() {
     assert_eq!(inspected["entryCount"], 1);
     assert!(inspected["openMs"].as_f64().is_some());
 
-    let surface = run(&["surface", volume_arg, "en", "dictionary"]);
-    let surface_entries = run(&["surface-entries", volume_arg, "en", "dictionary"]);
+    let surface = run(&["surface", volume_arg, "fr", "dictionnaire"]);
+    let surface_entries = run(&["surface-entries", volume_arg, "fr", "dictionnaire"]);
     let offset = surface_entries["matches"][0]["offset"].clone();
     assert_eq!(surface["matches"], serde_json::json!([offset]));
     assert!(
@@ -304,8 +290,8 @@ fn compiled_cli_examines_looks_up_and_measures_a_volume() {
         volume_arg,
         "1000",
         "surface",
-        "en",
-        "dictionary",
+        "fr",
+        "dictionnaire",
     ]);
     assert_eq!(benchmark["iterations"], 1000);
     assert_eq!(benchmark["warmupIterations"], 5);

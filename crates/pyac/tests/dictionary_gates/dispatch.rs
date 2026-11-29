@@ -21,8 +21,8 @@ fn operation_files_are_separate_and_named_for_their_signature_verb() {
         assert!(name.ends_with(".pya"), "{name} is glyph source");
         assert!(body.lines().count() > 0, "{name} has dispatch records");
         assert!(
-            body.lines().all(|line| !line.ends_with("ksuh")),
-            "{name} contains an entry declaration"
+            body.lines().any(|line| line.ends_with("tlat kwon ksuh")),
+            "{name} starts each owner block with a dictionary-entry declaration"
         );
     }
 }
@@ -72,7 +72,7 @@ fn every_operation_record_is_preserved() {
         .files
         .iter()
         .filter(|(name, _)| name != PROFILE_SOURCE_FILE && !name.starts_with("tlut_tyas_"))
-        .map(|(_, body)| body.lines().count())
+        .map(|(_, body)| body.lines().filter(|line| !line.ends_with("ksuh")).count())
         .sum();
     assert_eq!(
         actual, expected,

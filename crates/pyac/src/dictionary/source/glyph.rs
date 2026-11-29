@@ -41,8 +41,8 @@ use super::super::reader_codec::{
     take_record_subject, take_text, take_vector,
 };
 use super::super::volume::{DictionaryMetadata, DictionaryVolume, DictionaryVolumeError};
-use super::super::volume_records::PROFILE_SUBJECT;
-use super::super::words::{ACCUSATIVE, DECLARATIVE, ESSIVE, SOURCE};
+use super::super::volume_records::{PROFILE_SUBJECT, PROFILE_VERSION_V6};
+use super::super::words::{ACCUSATIVE, COMITATIVE, DECLARATIVE, DICTIONARY_ENTRY, ESSIVE, SOURCE};
 use crate::WORDS_PER_CODELET;
 
 /// Why a glyph source could not be read.
@@ -76,13 +76,11 @@ impl std::fmt::Display for GlyphError {
 
 impl std::error::Error for GlyphError {}
 
-/// Whether a source text is the glyph form.
+/// Whether a source text uses glyph Pyac syntax.
 ///
-/// The English form is the one with a marker: every line it writes begins
-/// `su name <subject> kwon …`. The glyph form has no marker, because `wo` is a quote
-/// that only a key spelling grammar needs — so the test is "not the English form",
-/// not "starts with `wo`". Testing for `wo` would misread every ordinary entry the
-/// moment the quote became optional.
+/// Glyph sentences do not have a fixed first word: `wo` is needed only when a key
+/// spelling would otherwise be read as grammar. Testing for `wo` would therefore
+/// misread ordinary entries whose keys do not need the quote.
 pub fn is_glyph_source(text: &str) -> bool {
     match text
         .lines()
@@ -283,6 +281,15 @@ fn read_profile_metadata(words: &[u16], kind: String) -> Result<DictionaryMetada
         .map_err(|_| GlyphError::Shape("metadata: languages case"))?;
     let normalization_policy =
         take_text(words, &mut cursor).map_err(|_| GlyphError::Shape("metadata: policy"))?;
+    expect_word(words, &mut cursor, super::super::words::DESTINATION)
+        .map_err(|_| GlyphError::Shape("metadata: policy case"))?;
+    let version = take_text(words, &mut cursor)
+        .map_err(|_| GlyphError::Shape("metadata: profile version"))?;
+    expect_word(words, &mut cursor, COMITATIVE)
+        .map_err(|_| GlyphError::Shape("metadata: profile version case"))?;
+    if version != PROFILE_VERSION_V6 {
+        return Err(GlyphError::Shape("glyph source must declare profile v6"));
+    }
     let _ = malformed;
 
     Ok(DictionaryMetadata {
@@ -298,9 +305,14 @@ fn read_profile_metadata(words: &[u16], kind: String) -> Result<DictionaryMetada
 fn declaration_key(sentence: &Sentence) -> Result<Vec<u16>, GlyphError> {
     let mut cursor = 0;
     match take_record_subject(sentence, &mut cursor) {
-        Ok(RecordSubject::Name(key)) => Ok(key),
+        Ok(RecordSubject::Name(key))
+            if sentence.words.get(cursor..)
+                == Some(&[DICTIONARY_ENTRY[0], DICTIONARY_ENTRY[1], DECLARATIVE][..]) =>
+        {
+            Ok(key)
+        }
         _ => Err(GlyphError::Shape(
-            "an entry declaration must name its key with the word class",
+            "an entry declaration must say `key na tlat kwon ksuh`",
         )),
     }
 }

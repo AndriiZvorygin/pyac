@@ -8,6 +8,7 @@ use unicode_normalization::UnicodeNormalization;
 struct SurfacePosting {
     entry_index: usize,
     form_index: usize,
+    normalized: String,
 }
 
 #[derive(Debug, Clone)]
@@ -90,10 +91,11 @@ impl DictionaryIndex {
         let mut source_postings = Vec::with_capacity(source_count);
         let mut operation_postings = Vec::with_capacity(operation_count);
         for (entry_index, entry) in entries.iter().enumerate() {
-            for (form_index, _) in entry.lexical_forms.iter().enumerate() {
+            for (form_index, form) in entry.lexical_forms.iter().enumerate() {
                 surface_postings.push(SurfacePosting {
                     entry_index,
                     form_index,
+                    normalized: form.surface.nfc().collect(),
                 });
             }
             for link_index in 0..entry.source_links.len() {
@@ -112,9 +114,9 @@ impl DictionaryIndex {
         surface_postings.sort_unstable_by(|left, right| {
             let left_form = &entries[left.entry_index].lexical_forms[left.form_index];
             let right_form = &entries[right.entry_index].lexical_forms[right.form_index];
-            (&left_form.language, &left_form.normalized, left.entry_index).cmp(&(
+            (&left_form.language, &left.normalized, left.entry_index).cmp(&(
                 &right_form.language,
-                &right_form.normalized,
+                &right.normalized,
                 right.entry_index,
             ))
         });
@@ -122,7 +124,7 @@ impl DictionaryIndex {
             let left_form = &entries[left.entry_index].lexical_forms[left.form_index];
             let right_form = &entries[right.entry_index].lexical_forms[right.form_index];
             left_form.language == right_form.language
-                && left_form.normalized == right_form.normalized
+                && left.normalized == right.normalized
                 && left.entry_index == right.entry_index
         });
         source_postings.sort_unstable_by(|left, right| {
@@ -185,13 +187,13 @@ impl DictionaryIndex {
     ) -> impl Iterator<Item = &DictionaryEntry> {
         let start = self.surface_postings.partition_point(|posting| {
             let form = &self.entries[posting.entry_index].lexical_forms[posting.form_index];
-            (form.language.as_str(), form.normalized.as_str()) < (language, normalized)
+            (form.language.as_str(), posting.normalized.as_str()) < (language, normalized)
         });
         self.surface_postings[start..]
             .iter()
             .take_while(move |posting| {
                 let form = &self.entries[posting.entry_index].lexical_forms[posting.form_index];
-                form.language == language && form.normalized == normalized
+                form.language == language && posting.normalized == normalized
             })
             .map(|posting| &self.entries[posting.entry_index])
     }

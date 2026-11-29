@@ -1,9 +1,10 @@
 use std::fmt::{Display, Formatter};
 
 use super::operation::OperationSignature;
-use super::volume_records::{encode_entry_v5, profile_records_v5};
+use super::volume_records::{encode_entry_v6, profile_records_v6};
 use super::{DictionaryIndex, DictionaryIndexError, LexicalForm, SourceGloss, SourceLink};
 use crate::{PyacError, WORDS_PER_CODELET, encode_pack};
+use unicode_normalization::UnicodeNormalization;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DictionaryMetadata {
@@ -142,9 +143,11 @@ fn validate_metadata(metadata: &DictionaryMetadata) -> Result<(), DictionaryVolu
 
 fn canonicalize_entry(entry: &mut DictionaryVolumeEntry) {
     entry.lexical_forms.sort_by(|left, right| {
-        (&left.language, &left.normalized, &left.surface).cmp(&(
+        let left_normalized: String = left.surface.nfc().collect();
+        let right_normalized: String = right.surface.nfc().collect();
+        (&left.language, left_normalized, &left.surface).cmp(&(
             &right.language,
-            &right.normalized,
+            right_normalized,
             &right.surface,
         ))
     });
@@ -380,11 +383,11 @@ fn encode_dictionary_parts(
             "every source gloss language must be declared by the volume",
         ));
     }
-    let (marker, metadata) = profile_records_v5(&metadata_copy, input_entries.len())?;
+    let (marker, metadata) = profile_records_v6(&metadata_copy)?;
     // Encode each entry once; the sidecar rows use the resulting starts.
     let mut encoded_entries = input_entries
         .iter()
-        .map(encode_entry_v5)
+        .map(encode_entry_v6)
         .collect::<Result<Vec<_>, _>>()?;
     let entries_start = marker.len() + metadata.len();
     let mut actual_entries = Vec::with_capacity(encoded_entries.len());

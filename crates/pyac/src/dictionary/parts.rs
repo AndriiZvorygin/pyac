@@ -6,7 +6,10 @@ use std::fmt::{Display, Formatter};
 use super::reader_codec::{RecordSubject, take_record_subject, take_vector};
 use super::source::encode_line;
 use super::volume::DictionaryVolume;
-use super::words::{DECLARATIVE, ESSIVE, INSTRUMENTAL, REALIS, SOURCE};
+use super::words::{
+    COMPONENT, DECLARATIVE, DICTIONARY_ENTRY, INSTRUMENTAL, OPERATION_ARGUMENT, OPERATION_RESULT,
+    OPERATION_SIGNATURE, REALIS, SOURCE,
+};
 
 /// **profile metadata**, Pyac key `hze2t` (`n:08479732-n`): *data about data*.
 pub const PROFILE_SOURCE_FILE: &str = "hze2t.pya";
@@ -44,9 +47,10 @@ impl std::error::Error for PartsError {}
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum LineShape {
     Entry(String),
-    Component { owner: String, component: String },
-    Dispatch { owner: String, verb: Option<String> },
-    Record(String),
+    Component(String),
+    OperationSignature(String),
+    OperationContinuation,
+    Record,
     Other,
 }
 
@@ -54,6 +58,7 @@ enum LineShape {
 struct EntryLines {
     layer: u16,
     lines: String,
+    declaration: String,
     components: Vec<String>,
 }
 
@@ -99,6 +104,7 @@ pub fn apportion_volume(volume: &DictionaryVolume) -> Result<DictionaryParts, Pa
 
     let mut entries: BTreeMap<String, EntryLines> = BTreeMap::new();
     let mut operation_files: BTreeMap<String, String> = BTreeMap::new();
+    let mut operation_owners = std::collections::HashSet::<(String, String)>::new();
     let mut current: Option<String> = None;
     let mut active_dispatch: Option<(String, String)> = None;
     for (index, line) in lines.enumerate() {
@@ -113,6 +119,7 @@ pub fn apportion_volume(volume: &DictionaryVolume) -> Result<DictionaryParts, Pa
                         EntryLines {
                             layer: layer_of(&key),
                             lines: format!("{line}\n"),
+                            declaration: line.to_owned(),
                             components: Vec::new(),
                         },
                     )
@@ -123,44 +130,70 @@ pub fn apportion_volume(volume: &DictionaryVolume) -> Result<DictionaryParts, Pa
                 current = Some(key);
                 active_dispatch = None;
             }
-            Some(LineShape::Component { owner, component }) => {
-                let entry = current_entry_mut(&mut entries, &current, &owner, index + 3)?;
+            Some(LineShape::Component(component)) => {
+                let owner = current.as_deref().ok_or_else(|| {
+                    PartsError(format!("component at line {} precedes an entry", index + 3))
+                })?;
+                let entry = entries
+                    .get_mut(owner)
+                    .ok_or_else(|| PartsError(format!("component for missing entry {owner:?}")))?;
                 entry.components.push(component);
                 entry.lines.push_str(line);
                 entry.lines.push('\n');
                 active_dispatch = None;
             }
-            Some(LineShape::Dispatch { owner, verb }) => {
-                if current.as_deref() != Some(&owner) || !entries.contains_key(&owner) {
+            Some(LineShape::OperationSignature(verb)) => {
+                let owner = current.as_deref().ok_or_else(|| {
+                    PartsError(format!(
+                        "operation signature at line {} precedes an entry",
+                        index + 3
+                    ))
+                })?;
+                let file = operation_file_name(&verb);
+                if file == PROFILE_SOURCE_FILE || portion_ordinal(&file).is_some() {
                     return Err(PartsError(format!(
-                        "dispatch record for {owner:?} is outside its entry"
+                        "signature verb {verb:?} collides with a reserved source filename"
                     )));
                 }
-                let file = if let Some(verb) = verb {
-                    let file = operation_file_name(&verb);
-                    if file == PROFILE_SOURCE_FILE || portion_ordinal(&file).is_some() {
-                        return Err(PartsError(format!(
-                            "signature verb {verb:?} collides with a reserved source filename"
-                        )));
-                    }
-                    active_dispatch = Some((owner.clone(), file.clone()));
-                    file
-                } else {
-                    match active_dispatch.as_ref() {
-                        Some((active_owner, file)) if active_owner == &owner => file.clone(),
-                        _ => {
-                            return Err(PartsError(format!(
-                                "operation continuation for {owner:?} has no matching signature"
-                            )));
-                        }
-                    }
-                };
+                let owner_key = (file.clone(), owner.to_owned());
                 let output = operation_files.entry(file).or_default();
+                if operation_owners.insert(owner_key) {
+                    let entry = entries.get(owner).ok_or_else(|| {
+                        PartsError(format!("operation signature for missing entry {owner:?}"))
+                    })?;
+                    output.push_str(&entry.declaration);
+                    output.push('\n');
+                }
+                output.push_str(line);
+                output.push('\n');
+                active_dispatch = Some((owner.to_owned(), operation_file_name(&verb)));
+            }
+            Some(LineShape::OperationContinuation) => {
+                let Some((owner, file)) = active_dispatch.as_ref() else {
+                    return Err(PartsError(format!(
+                        "operation continuation at line {} has no preceding signature",
+                        index + 3
+                    )));
+                };
+                if current.as_deref() != Some(owner) {
+                    return Err(PartsError(format!(
+                        "operation continuation at line {} is outside its entry",
+                        index + 3
+                    )));
+                }
+                let output = operation_files
+                    .get_mut(file)
+                    .expect("signature created file");
                 output.push_str(line);
                 output.push('\n');
             }
-            Some(LineShape::Record(owner)) => {
-                let entry = current_entry_mut(&mut entries, &current, &owner, index + 3)?;
+            Some(LineShape::Record) => {
+                let owner = current.as_deref().ok_or_else(|| {
+                    PartsError(format!("record at line {} precedes an entry", index + 3))
+                })?;
+                let entry = entries
+                    .get_mut(owner)
+                    .ok_or_else(|| PartsError(format!("record for missing entry {owner:?}")))?;
                 entry.lines.push_str(line);
                 entry.lines.push('\n');
                 active_dispatch = None;
@@ -249,10 +282,10 @@ pub fn assemble_parts(files: &BTreeMap<String, String>) -> Result<String, PartsE
             }
             match line_shape(line) {
                 Some(LineShape::Entry(key)) => {
-                    let slot = entries.entry(key.clone()).or_default();
-                    if !slot.is_empty() {
+                    if entries.contains_key(&key) {
                         return Err(PartsError(format!("duplicate entry {key:?}")));
                     }
+                    let slot = entries.entry(key.clone()).or_default();
                     slot.push_str(line);
                     slot.push('\n');
                     entry_order.push(key.clone());
@@ -260,17 +293,20 @@ pub fn assemble_parts(files: &BTreeMap<String, String>) -> Result<String, PartsE
                     assigned_layers.insert(key.clone(), expected_layer);
                     current = Some(key);
                 }
-                Some(LineShape::Component { owner, component }) => {
-                    append_record(&mut entries, &current, &owner, line, index + 1)?;
-                    let layer = computed_layers.get_mut(&owner).ok_or_else(|| {
+                Some(LineShape::Component(component)) => {
+                    let owner = current.as_deref().ok_or_else(|| {
+                        PartsError(format!("component at line {} precedes an entry", index + 1))
+                    })?;
+                    append_record(&mut entries, &current, line, index + 1)?;
+                    let layer = computed_layers.get_mut(owner).ok_or_else(|| {
                         PartsError(format!("component for missing entry {owner:?}"))
                     })?;
                     *layer = (*layer).max(layer_of(&component));
                 }
-                Some(LineShape::Record(owner)) => {
-                    append_record(&mut entries, &current, &owner, line, index + 1)?;
+                Some(LineShape::Record) => {
+                    append_record(&mut entries, &current, line, index + 1)?;
                 }
-                Some(LineShape::Dispatch { .. }) => {
+                Some(LineShape::OperationSignature(_) | LineShape::OperationContinuation) => {
                     return Err(PartsError(format!(
                         "operation record appears in vocabulary portion {name:?}"
                     )));
@@ -302,23 +338,59 @@ pub fn assemble_parts(files: &BTreeMap<String, String>) -> Result<String, PartsE
         let body = &files[&name];
         let mut has_dispatch = false;
         let mut active_owner: Option<String> = None;
+        let mut owner_has_signature = false;
+        let mut declared_owners = std::collections::HashSet::new();
         for line in body.lines().filter(|line| !line.trim().is_empty()) {
             match line_shape(line) {
-                Some(LineShape::Dispatch { owner, verb }) => {
-                    if let Some(verb) = verb {
-                        let signature_stem = verb.split_whitespace().collect::<Vec<_>>().join("_");
-                        if signature_stem != stem {
-                            return Err(PartsError(format!(
-                                "operation file {name:?} contains signature for {verb:?}"
-                            )));
-                        }
-                        active_owner = Some(owner.clone());
-                    } else if active_owner.as_deref() != Some(&owner) {
+                Some(LineShape::Entry(owner)) => {
+                    if active_owner.is_some() && !owner_has_signature {
                         return Err(PartsError(format!(
-                            "operation continuation for {owner:?} in {name:?} has no matching signature"
+                            "operation owner block has no signature in {name:?}"
                         )));
                     }
-                    let output = dispatch_by_key.entry(owner).or_default();
+                    if !declared_owners.insert(owner.clone()) {
+                        return Err(PartsError(format!(
+                            "operation file {name:?} declares owner {owner:?} more than once"
+                        )));
+                    }
+                    if !entries.contains_key(&owner) {
+                        return Err(PartsError(format!(
+                            "operation file {name:?} names missing entry {owner:?}"
+                        )));
+                    }
+                    active_owner = Some(owner);
+                    owner_has_signature = false;
+                }
+                Some(LineShape::OperationSignature(verb)) => {
+                    let signature_stem = verb.split_whitespace().collect::<Vec<_>>().join("_");
+                    if signature_stem != stem {
+                        return Err(PartsError(format!(
+                            "operation file {name:?} contains signature for {verb:?}"
+                        )));
+                    }
+                    let owner = active_owner.as_ref().ok_or_else(|| {
+                        PartsError(format!(
+                            "operation signature in {name:?} precedes its owner declaration"
+                        ))
+                    })?;
+                    owner_has_signature = true;
+                    let output = dispatch_by_key.entry(owner.clone()).or_default();
+                    output.push_str(line);
+                    output.push('\n');
+                    has_dispatch = true;
+                }
+                Some(LineShape::OperationContinuation) => {
+                    let owner = active_owner.as_ref().ok_or_else(|| {
+                        PartsError(format!(
+                            "operation continuation in {name:?} precedes its owner declaration"
+                        ))
+                    })?;
+                    if !owner_has_signature {
+                        return Err(PartsError(format!(
+                            "operation continuation in {name:?} has no preceding signature"
+                        )));
+                    }
+                    let output = dispatch_by_key.entry(owner.clone()).or_default();
                     output.push_str(line);
                     output.push('\n');
                     has_dispatch = true;
@@ -329,6 +401,11 @@ pub fn assemble_parts(files: &BTreeMap<String, String>) -> Result<String, PartsE
                     )));
                 }
             }
+        }
+        if active_owner.is_some() && !owner_has_signature {
+            return Err(PartsError(format!(
+                "operation owner block has no signature in {name:?}"
+            )));
         }
         if !has_dispatch {
             return Err(PartsError(format!("operation file {name:?} is empty")));
@@ -359,15 +436,12 @@ pub fn assemble_parts(files: &BTreeMap<String, String>) -> Result<String, PartsE
 fn append_record(
     entries: &mut BTreeMap<String, String>,
     current: &Option<String>,
-    owner: &str,
     line: &str,
     line_number: usize,
 ) -> Result<(), PartsError> {
-    if current.as_deref() != Some(owner) {
-        return Err(PartsError(format!(
-            "record for {owner:?} at line {line_number} is outside its entry"
-        )));
-    }
+    let owner = current
+        .as_deref()
+        .ok_or_else(|| PartsError(format!("record at line {line_number} precedes an entry")))?;
     let block = entries
         .get_mut(owner)
         .ok_or_else(|| PartsError(format!("record for undeclared entry {owner:?}")))?;
@@ -376,64 +450,53 @@ fn append_record(
     Ok(())
 }
 
-fn current_entry_mut<'a>(
-    entries: &'a mut BTreeMap<String, EntryLines>,
-    current: &Option<String>,
-    owner: &str,
-    line_number: usize,
-) -> Result<&'a mut EntryLines, PartsError> {
-    if current.as_deref() != Some(owner) {
-        return Err(PartsError(format!(
-            "record for {owner:?} at line {line_number} is outside its entry"
-        )));
-    }
-    entries
-        .get_mut(owner)
-        .ok_or_else(|| PartsError(format!("record for undeclared entry {owner:?}")))
-}
-
 fn line_shape(line: &str) -> Option<LineShape> {
     let (_, sentence) = encode_line(line, 1).ok()?;
     let words = &sentence.words;
-    let mut cursor = 0;
-    let RecordSubject::Name(key_words) = take_record_subject(&sentence, &mut cursor).ok()? else {
-        return Some(LineShape::Other);
-    };
-    let key = key_spelling(&key_words)?;
-
-    if words.last() == Some(&DECLARATIVE)
-        && words.get(cursor) == Some(&super::words::TEXT_VERB)
-        && cursor + 2 == words.len()
-    {
-        return Some(LineShape::Entry(key));
-    }
     if words.last() != Some(&REALIS) {
+        if words.last() == Some(&DECLARATIVE) {
+            let mut cursor = 0;
+            let RecordSubject::Name(key_words) =
+                take_record_subject(&sentence, &mut cursor).ok()?
+            else {
+                return Some(LineShape::Other);
+            };
+            if words.get(cursor..)
+                == Some(&[DICTIONARY_ENTRY[0], DICTIONARY_ENTRY[1], DECLARATIVE][..])
+            {
+                return Some(LineShape::Entry(key_spelling(&key_words)?));
+            }
+        }
         return Some(LineShape::Other);
     }
 
-    let mut field_cursor = cursor;
-    if let Ok(vector) = take_vector(words, &mut field_cursor) {
-        if words.get(field_cursor) == Some(&INSTRUMENTAL) {
-            let verb = signature_verb(&vector)?;
-            return Some(LineShape::Dispatch {
-                owner: key,
-                verb: Some(verb),
-            });
+    if ends_with_predicate(words, &OPERATION_SIGNATURE) {
+        let mut cursor = 0;
+        let vector = take_vector(words, &mut cursor).ok()?;
+        if words.get(cursor) != Some(&INSTRUMENTAL) {
+            return Some(LineShape::Other);
         }
-        if words.get(field_cursor) == Some(&ESSIVE) {
-            return Some(LineShape::Dispatch {
-                owner: key,
-                verb: None,
-            });
-        }
-        if words.get(field_cursor) == Some(&SOURCE) {
-            return Some(LineShape::Component {
-                owner: key,
-                component: key_spelling(&vector)?,
-            });
+        return Some(LineShape::OperationSignature(signature_verb(&vector)?));
+    }
+    if ends_with_predicate(words, &OPERATION_ARGUMENT)
+        || ends_with_predicate(words, &OPERATION_RESULT)
+    {
+        return Some(LineShape::OperationContinuation);
+    }
+    if ends_with_predicate(words, &COMPONENT) {
+        let mut cursor = 0;
+        let vector = take_vector(words, &mut cursor).ok()?;
+        if words.get(cursor) == Some(&SOURCE) {
+            return Some(LineShape::Component(key_spelling(&vector)?));
         }
     }
-    Some(LineShape::Record(key))
+    Some(LineShape::Record)
+}
+
+fn ends_with_predicate(words: &[u16], predicate: &[u16]) -> bool {
+    words.len() > predicate.len()
+        && words.last() == Some(&REALIS)
+        && words[words.len() - predicate.len() - 1..words.len() - 1] == *predicate
 }
 
 fn signature_verb(vector: &[u16]) -> Option<String> {
@@ -522,16 +585,17 @@ mod tests {
                         entries.insert(key.clone(), layer_of(&key));
                         checked += 1;
                     }
-                    LineShape::Component { owner, component } => {
-                        let layer = entries
-                            .get_mut(&owner)
-                            .expect("component follows its entry");
+                    LineShape::Component(component) => {
+                        let owner = current.as_ref().expect("component follows its entry");
+                        let layer = entries.get_mut(owner).expect("component follows its entry");
                         *layer = (*layer).max(layer_of(&component));
                     }
-                    LineShape::Record(owner) => {
-                        assert_eq!(current.as_deref(), Some(owner.as_str()));
+                    LineShape::Record => {
+                        assert!(current.is_some(), "record follows its entry");
                     }
-                    LineShape::Dispatch { .. } | LineShape::Other => {
+                    LineShape::OperationSignature(_)
+                    | LineShape::OperationContinuation
+                    | LineShape::Other => {
                         panic!("unexpected line in vocabulary portion {name}: {line}");
                     }
                 }

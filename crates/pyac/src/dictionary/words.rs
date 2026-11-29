@@ -62,16 +62,29 @@ pub(super) const MOODS: [u16; 6] = [
 pub(super) const DEPENDENT_CLAUSE: u16 = 0x257e;
 /// Clause tail (`ko`). Closes the clause a `la` opened.
 pub(super) const CLAUSE_TAIL: u16 = 0x305e;
-/// Declarative mood (`ksuh`), which the English form writes as `def`. The mood for
-/// declaring something, as distinct from `li` (realis), which closes a record
-/// that asserts. An entry declaration uses this.
+/// Declarative mood (`ksuh`), used to declare an entry. Distinct from `li` (realis),
+/// which closes a record that asserts.
 pub(super) const DECLARATIVE: u16 = 0x5217;
-/// Paragraph mood (`prah`). Ends a source tree, as the English form does.
+/// Paragraph mood (`prah`). Ends the source tree.
 pub(super) const PARAGRAPH: u16 = 0x4e27;
 
 /// The lexical verb "text" (`hwus`), which closes a record sentence. Distinct
 /// from the text quote header below.
 pub(super) const TEXT_VERB: u16 = 0x8a28;
+
+/// Semantic predicates used by the glyph dictionary rows. These are ordinary
+/// vocabulary HNUCs, kept here so the source parser and volume writer share one
+/// spelling-to-identity mapping.
+pub(super) const DICTIONARY_ENTRY: [u16; 2] = [43370, 27682]; // tlat kwon
+pub(super) const WORD_FORM: [u16; 2] = [43370, 2400]; // tlat hfam
+pub(super) const TRANSLATION: [u16; 1] = [26894]; // ryan
+pub(super) const SOURCE_LINK: [u16; 2] = [60462, 27992]; // rwoc hl6n
+pub(super) const DEFINITION: [u16; 2] = [43428, 51206]; // pcat nyif
+pub(super) const COMPONENT: [u16; 2] = [10448, 27268]; // hxik pfun
+pub(super) const TASK: [u16; 2] = [35117, 44074]; // cwas twot
+pub(super) const OPERATION_SIGNATURE: [u16; 2] = [10502, 2249]; // nyak srim
+pub(super) const OPERATION_ARGUMENT: [u16; 1] = [43632]; // hrut
+pub(super) const OPERATION_RESULT: [u16; 2] = [59498, 10306]; // tlic ksik
 
 // Quote headers. These open a typed literal in the codelet stream; they are not
 // vocabulary words and must not be looked up as such.

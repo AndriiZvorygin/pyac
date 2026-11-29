@@ -10,7 +10,7 @@ description: Work with the Pyac dictionary — its glyph source files, compiled 
 > agent harness. Read it directly, or point any agent at `skills/README.md`.
 > The repository is the source of truth; the skill is a reading path through it.
 
-The vocabulary is a **96 MB volume** (`dictionary/reference.pyac`, on LFS) compiled
+The vocabulary is an **80 MiB volume** (`dictionary/reference.pyac`, on LFS) compiled
 from glyph source files in `dictionary/`. Rust is normative. The source files are
 the build input and remain available without LFS.
 
@@ -23,20 +23,15 @@ the build input and remain available without LFS.
 2. **The volume is a build artifact.** It is reproducible from the glyph files and is
    the gate on every change: `compile` must reproduce it byte for byte.
 3. **Decode is algorithmic.** Words come from the word codec (`word_code`), record
-   kinds from the case sequence, text from quote extents. If your change needs a
+   kinds from semantic predicates and field cases, text from quote extents. If your change needs a
    lookup table, it is wrong — that is why the language-name field stays an ISO
    code inside a text quote, not a vocabulary word.
 
-## The two source forms
+## Glyph source
 
-| extension | form | example |
-|---|---|---|
-| `.pya` | glyph Pyac | `wo <key> na hwus ksuh`, followed by that entry's records |
-| `.en.pya` | optional English-form rendering | `su name tlat kwon ob text "sa" at text "entry" be text ya` |
-
-The checked-in source is glyph `.pya`. The English form remains available for
-inspection and direct parsing, but it is not the source tree. The glyph tree
-round-trips the whole volume byte-identically:
+The checked-in `.pya` tree is the source of truth. Each entry is declared once;
+ownerless rows follow until the next declaration. The source tree round-trips the
+whole volume byte-identically:
 
 ```sh
 # glyph form
@@ -56,13 +51,12 @@ cargo run --release --bin pyac-dictionary -- verify  /tmp/v.pyac
 cargo run --release --bin pyac-dictionary -- apportion dictionary/reference.pyac dictionary
 
 # what the volume says
-cargo run --release --bin pyac-dictionary -- surface-entries dictionary/reference.pyac en "noun class"
+cargo run --release --bin pyac-dictionary -- surface-entries dictionary/reference.pyac fr "…"
 cargo run --release --bin pyac-dictionary -- entry   dictionary/reference.pyac 0x253e
-cargo run --release --bin pyac-dictionary -- export  dictionary/reference.pyac
 
 # the volume back to source, and back again: both byte-identical
-cargo run --release --bin pyac-dictionary -- decode dictionary/reference.pyac /tmp/back.en.pya
-cargo run --release --bin pyac-dictionary -- compile /tmp/back.en.pya /tmp/back.pyac
+cargo run --release --bin pyac-dictionary -- decode dictionary/reference.pyac /tmp/back.pya --glyph
+cargo run --release --bin pyac-dictionary -- compile /tmp/back.pya /tmp/back.pyac
 ```
 
 There is no JSON form of the dictionary: the source *is* the intermediate form.
@@ -74,33 +68,33 @@ green. Point them at the real volume to run the strong checks:
 PYAC_REFERENCE_VOLUME=dictionary/reference.pyac cargo test --release
 ```
 
-## The record grammar (glyph form)
+## The record grammar
 
-A declaration opens an entry; records follow it. A record is a subject, `na`,
-then `value case` pairs, closed by `hwus li`:
+A declaration opens an entry; ownerless data rows follow. A declaration uses
+`tlat kwon`; each data row ends with the predicate that names its type:
 
 ```
-wo <key> na hwus ksuh
-wo <key> na <value> <case> … <case> hwus li
+<key> na tlat kwon ksuh
+<language text> swih <surface text> so ryan li
+<alternate Pyac key vector> so tlat hfam li
 ```
 
-**The record kind is implied by its case sequence** — there is no `"entry"` tag.
-The sequences `decode_entry` accepts:
+The supported row predicates and fields are:
 
-| case sequence | record |
-|---|---|
-| `swih`, `so`, `ma` | lexical form (language, surface, normalized) |
-| `swih`, `so`, `ma`, `yu` | source link (dataset, release, identifier, relation) |
-| `swih`, `so`, `ma`, `yu`, `mwah` | source gloss (adds the text) |
-| `so` (vector) | component key |
-| `mwah` (vector) | task key |
-| `ma` (vector) | reference key |
-| `yu` (vector) | operation signature (dispatch) |
-| `swih ve`, `so`, `ma` | operation argument slot |
+| predicate | fields | record |
+| --- | --- | --- |
+| `ryan` | language text `swih`, surface text `so` | translation |
+| `tlat hfam` | alternate Pyac key vector `so` | word form |
+| `rwoc hl6n` | dataset, release, identifier, relation | source link or key reference |
+| `pcat nyif` | source gloss fields or `la … ko` clause | definition |
+| `hxik pfun` | component key vector `so` | component |
+| `cwas twot` | task key vector `mwah` | task |
+| `nyak srim` | dispatch vector `yu` | operation signature |
+| `hrut` | slot vector and descriptors | operation argument |
+| `tlic ksik` | result class and descriptors | operation result |
 
 Case words: `na` nominative, `ka` accusative, `swih` essive, `so` source, `ma`
-destination, `yu` instrumental, `mwah` comitative, `lwoh` locative. Mood `li`.
-Verb `hwus`.
+destination, `yu` instrumental, `mwah` comitative. Data rows end in `li`.
 
 ## Values
 
@@ -133,7 +127,8 @@ other lengths carry an explicit count.
   change the key's spelling.
 - **A key is data.** It never carries a boundary, whatever its class; only the
   closing `na` closes the name.
-- **The source writes case-then-value; the volume writes value-then-case.**
+- **Glyph rows are VLIW sentences.** Keep values, cases, predicates, and moods in
+  their authored order; the codec handles codelet packing.
 - **`ve` runs are decimal.** `10590` is a number, not hex; `0x`-prefixed is hex.
 - **`cargo test` does not build benches or examples.** Run
   `cargo build --release --all-targets` and `cargo bench -p pyac --no-run`.

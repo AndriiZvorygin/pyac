@@ -9,7 +9,9 @@ use super::reader_codec::{
     Sentence, parse_marker, parse_metadata, parse_toc, parse_toc_v4, read_sentence,
     validate_header, validate_sections, validate_sections_v4, validate_sections_v5,
 };
-use super::volume_records::{PROFILE_VERSION, PROFILE_VERSION_V5, TOC_ROLES, TOC_ROLES_V4};
+use super::volume_records::{
+    PROFILE_VERSION, PROFILE_VERSION_V5, PROFILE_VERSION_V6, TOC_ROLES, TOC_ROLES_V4,
+};
 use super::window::Window;
 use crate::HEADER_BYTES;
 use std::fs::File;
@@ -42,10 +44,11 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             metadata_entry_count,
             version_four,
             version_five,
+            version_six,
         } = read_profile_records(&mut source, count)?;
         let expected_toc_count = if version_four {
             TOC_ROLES_V4.len()
-        } else if version_five {
+        } else if version_five || version_six {
             0
         } else {
             TOC_ROLES.len()
@@ -58,7 +61,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             || metadata.languages.windows(2).any(|pair| pair[0] >= pair[1])
             || toc_count != expected_toc_count
             || ((version_four || version_five) && metadata_entry_count.is_none())
-            || (!(version_four || version_five) && metadata_entry_count.is_some())
+            || (!(version_four || version_five || version_six) && metadata_entry_count.is_some())
         {
             return Err(DictionaryReadError::InvalidRecord(
                 "profile kind, metadata, or TOC count is invalid",
@@ -67,8 +70,9 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         metadata.kind = kind;
         let toc_start = marker_count + metadata_count;
         let mut ordinal = toc_start;
-        let mut sections =
-            Vec::with_capacity(toc_count + usize::from(version_four || version_five));
+        let mut sections = Vec::with_capacity(
+            toc_count + usize::from(version_four || version_five || version_six),
+        );
         if version_four {
             sections.push(DictionarySection {
                 role: "metadata".into(),
@@ -95,7 +99,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 count,
                 metadata_entry_count.expect("checked above"),
             )?;
-        } else if version_five {
+        } else if version_five || version_six {
             sections.push(DictionarySection {
                 role: "metadata".into(),
                 codelet_start: marker_count,
@@ -112,12 +116,18 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 codelet_start: ordinal,
                 codelet_count: entries_count,
             });
-            validate_sections_v5(
-                &sections[1..],
-                ordinal,
-                count,
-                metadata_entry_count.expect("checked above"),
-            )?;
+            if version_five {
+                validate_sections_v5(
+                    &sections[1..],
+                    ordinal,
+                    count,
+                    metadata_entry_count.expect("checked above"),
+                )?;
+            } else if entries_count == 0 {
+                return Err(DictionaryReadError::InvalidRecord(
+                    "v6 dictionary has no entry blocks",
+                ));
+            }
         } else {
             for role in TOC_ROLES {
                 let Sentence {
@@ -147,9 +157,12 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             entry_count: metadata_entry_count.unwrap_or(0) as usize,
             version_four,
             version_five,
+            version_six,
             sidecar_index: None,
         };
-        if !reader.version_four && !reader.version_five {
+        if reader.version_six {
+            reader.entry_count = reader.canonical_keys_with_offsets()?.len();
+        } else if !reader.version_four && !reader.version_five {
             reader.entry_count = reader.validate_legacy_entries().map_err(|error| {
                 DictionaryReadError::Context("entry-location index".into(), Box::new(error))
             })?;
@@ -163,7 +176,7 @@ impl DictionaryFileReader<std::fs::File> {
     /// companion beside the volume when it is absent or stale.
     pub fn open_with_index(path: &Path) -> Result<Self, DictionaryReadError> {
         let mut reader = Self::open(File::open(path)?)?;
-        if reader.profile_version == PROFILE_VERSION_V5 {
+        if reader.profile_version == PROFILE_VERSION_V6 {
             let volume_bytes = std::fs::read(path)?;
             reader.sidecar_index = Some(load_or_rebuild(path, &volume_bytes, &mut reader)?);
         }
@@ -193,6 +206,7 @@ fn read_profile_records<R: Read + Seek>(
         })?;
     let version_four = profile_version == PROFILE_VERSION;
     let version_five = profile_version == PROFILE_VERSION_V5;
+    let version_six = profile_version == PROFILE_VERSION_V6;
     Ok(ProfileRecords {
         kind,
         marker_count,
@@ -203,5 +217,6 @@ fn read_profile_records<R: Read + Seek>(
         metadata_entry_count,
         version_four,
         version_five,
+        version_six,
     })
 }

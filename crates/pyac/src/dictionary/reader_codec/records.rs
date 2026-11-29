@@ -3,11 +3,12 @@
 use super::super::reader::{DictionaryReadError, DictionarySection};
 use super::super::volume::DictionaryMetadata;
 use super::super::volume_records::{
-    CONTENTS_SUBJECT, INDEX_SUBJECT, PROFILE_SUBJECT, PROFILE_VERSION, PROFILE_VERSION_V2,
-    PROFILE_VERSION_V3, PROFILE_VERSION_V5,
+    CONTENTS_SUBJECT, INDEX_SUBJECT, PROFILE_SUBJECT, PROFILE_VERSION, PROFILE_VERSION_V5,
+    PROFILE_VERSION_V6,
 };
 use super::super::words::{
     ACCUSATIVE, COMITATIVE, DESTINATION, ESSIVE, INSTRUMENTAL, LOCATIVE, NUMBER_QUOTE, SOURCE,
+    TEXT_QUOTE,
 };
 use std::ops::Range;
 
@@ -49,28 +50,27 @@ pub(crate) fn parse_metadata(
         .collect::<Vec<_>>();
     let normalization_policy = take_text(words, &mut cursor)?;
     expect_word(words, &mut cursor, DESTINATION)?;
-    let toc_count = take_number(words, &mut cursor)? as usize;
-    expect_word(words, &mut cursor, INSTRUMENTAL)?;
-    let profile_version = take_text(words, &mut cursor)?;
-    expect_word(words, &mut cursor, COMITATIVE)?;
-    let entry_count = if profile_version == PROFILE_VERSION || profile_version == PROFILE_VERSION_V5
-    {
-        let value = take_uint32(words, &mut cursor)?;
-        expect_word(words, &mut cursor, LOCATIVE)?;
-        Some(value)
+    let (toc_count, profile_version, entry_count) = if words.get(cursor) == Some(&TEXT_QUOTE) {
+        let version = take_text(words, &mut cursor)?;
+        expect_word(words, &mut cursor, COMITATIVE)?;
+        (0, version, None)
     } else {
-        None
+        let toc_count = take_number(words, &mut cursor)? as usize;
+        expect_word(words, &mut cursor, INSTRUMENTAL)?;
+        let profile_version = take_text(words, &mut cursor)?;
+        expect_word(words, &mut cursor, COMITATIVE)?;
+        let entry_count =
+            if profile_version == PROFILE_VERSION || profile_version == PROFILE_VERSION_V5 {
+                let value = take_uint32(words, &mut cursor)?;
+                expect_word(words, &mut cursor, LOCATIVE)?;
+                Some(value)
+            } else {
+                None
+            };
+        (toc_count, profile_version, entry_count)
     };
     expect_end(words, &mut cursor)?;
-    if ![
-        PROFILE_VERSION,
-        PROFILE_VERSION_V5,
-        PROFILE_VERSION_V3,
-        PROFILE_VERSION_V2,
-    ]
-    .contains(&profile_version.as_str())
-        || languages.iter().any(String::is_empty)
-    {
+    if profile_version != PROFILE_VERSION_V6 || languages.iter().any(String::is_empty) {
         return Err(DictionaryReadError::InvalidRecord(
             "unsupported profile revision or invalid language list",
         ));
