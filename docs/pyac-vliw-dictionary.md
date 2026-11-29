@@ -247,6 +247,7 @@ pyac --help
 
 The linked executable locates `dictionary/reference.pyac` relative to its
 repository, so it works from any current directory without copying the volume.
+Each match prints its language forms and linked English WordNet glosses.
 
 `DictionaryFileReader::open(source)` stays generic and does not access a
 companion. It can read entries by key by scanning the volume; form, source, and
