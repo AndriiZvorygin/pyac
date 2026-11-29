@@ -83,10 +83,22 @@ pub struct Decision {
 
 impl Decision {
     /// The candidate that would be applied, if any.
+    ///
+    /// The ancestor score exists to **choose between** senses, not to veto. When a
+    /// surface resolves to exactly one synset there is nothing to choose, so a zero
+    /// score carries no information and must not block the link — `endothermic` and
+    /// `hallucinogenic` each have a single sense, and refusing them because the
+    /// adjective relation graph is empty would be the tool inventing an ambiguity.
+    ///
+    /// With more than one candidate the score is required to be positive: an
+    /// unsupported pick among several is exactly the guess auto-application must not
+    /// write into the source of truth.
     pub fn chosen(&self) -> Option<&Candidate> {
-        self.candidates
-            .first()
-            .filter(|best| best.known_ancestors > 0)
+        let best = self.candidates.first()?;
+        match self.candidates.len() {
+            1 => Some(best),
+            _ => (best.known_ancestors > 0).then_some(best),
+        }
     }
 }
 

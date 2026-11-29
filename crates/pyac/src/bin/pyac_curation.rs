@@ -357,11 +357,13 @@ pub(super) fn link(args: &[String]) -> Result<bool, String> {
     let mut dry_run = false;
     let mut only: Option<String> = None;
     let mut graph_directory: Option<PathBuf> = None;
+    let mut show_unresolved = false;
 
     let mut index = 2;
     while index < args.len() {
         match args[index].as_str() {
             "--dry-run" => dry_run = true,
+            "--unresolved" => show_unresolved = true,
             "--only" => {
                 index += 1;
                 only = Some(
@@ -439,6 +441,11 @@ pub(super) fn link(args: &[String]) -> Result<bool, String> {
         report.linked_count(),
         report.unresolved.len()
     );
+    if show_unresolved {
+        for spelling in &report.unresolved {
+            println!("  unresolved: {spelling}");
+        }
+    }
 
     let show: Vec<&super::linker::Decision> = match &only {
         None => report.applied.iter().collect(),
