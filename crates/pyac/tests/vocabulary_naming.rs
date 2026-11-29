@@ -268,7 +268,11 @@ fn vocabulary_words_cite_their_compound() {
         ("src/dictionary/words.rs", "word form", "tlat hfam"),
         ("src/dictionary/words.rs", "identifier", "hdif tyec"),
         ("src/dictionary/index_pack.rs", "index", "lwat txik"),
-        ("src/dictionary/index_pack.rs", "computer address", "hdiis"),
+        (
+            "src/dictionary/index_pack.rs",
+            "computer address",
+            "kyut hdiis",
+        ),
         (
             "src/dictionary/reader_entries.rs",
             "identifier",

@@ -16,16 +16,18 @@ key `rwoc hl6n` (`n:13814904-n`), records a connection to cited evidence.
 Definition retrieval is a lexical **search**, Pyac key `tsoc fret`
 (`v:01318273-v`).
 
-The **computer address**, Pyac key `hdiis` (Open English WordNet 2025
-`n:06367922-n`), is the computer-science code used to locate stored
-information. That sense fits the derived index. A canonical Pyac entry's
-spelling identifies its concept-sense; the corresponding **identifier**, Pyac
-key `hdif tyec` (`n:07285306-n`), is the symbol that establishes identity.
+The **address**, Pyac key `hdiis` (Open English WordNet 2025 `n:08508037-n`),
+is the place where a person or organization can be found or contacted. The
+**computer address**, Pyac key `kyut hdiis` (`n:06367922-n`), is the code used
+to locate stored information and names the derived index's address concept. A
+canonical Pyac entry's spelling identifies its concept-sense; the corresponding
+**identifier**, Pyac key `hdif tyec` (`n:07285306-n`), is the symbol that
+establishes identity.
 
 The accepted-vocabulary source is the glyph file tree under `dictionary/`, with
 v7 profile metadata and semantically typed entry rows. Rust compiles it into
 `dictionary/reference.pyac` and writes the derived index to
-`dictionary/reference.idx.pyac`. The volume contains 64,599 entries. This
+`dictionary/reference.idx.pyac`. The volume contains 64,601 entries. This
 snapshot includes 7,084 promoted SUMO source links (5,658 `superclass-of` and
 1,426 `equivalent-to`). The previously documented 3,363-key regeneration gate
 described an older snapshot; the accepted source has since been regenerated.
@@ -135,7 +137,8 @@ identity.
 | Term | Meaning |
 | --- | --- |
 | Concept-sense | `kfen pcat`, Open English WordNet 2025 `n:06614825-n`: the meaning of a word or expression. The Pyac key is the identity of this meaning. |
-| Computer address | `hdiis`, Open English WordNet 2025 `n:06367922-n`: the computer-science code used to locate stored information; used by the derived index. |
+| Address | `hdiis`, Open English WordNet 2025 `n:08508037-n`: the place where a person or organization can be found or contacted. |
+| Computer address | `kyut hdiis`, Open English WordNet 2025 `n:06367922-n`: the code used to locate stored information; used by the derived index. |
 | Email address | `hmet hdiis`, SUMO `EmailAddress` (`equivalent-to`) and Wiktionary `e-mail_address`; a unique identifier for receiving e-mail. |
 | Pyac key | The canonical atom or compound in the declaration; the unique identity of one meaning, corresponding to the **identifier** concept `hdif tyec` (`n:07285306-n`). |
 | Dictionary entry | The paragraph or map keyed by that Pyac key. It contains translations, alternate Pyac word forms, exact source links and glosses, and optional program links. |
@@ -241,6 +244,7 @@ when omitted, the system locale selects the language:
 
 ```sh
 pyac dict from pyac hdiis
+pyac dict from pyac kyut hdiis
 pyac dict from en computer-address
 pyac dict from computer-address
 pyac --help

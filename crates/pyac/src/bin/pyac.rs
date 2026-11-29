@@ -12,6 +12,7 @@ pyac dictionary lookup
 Use the `from` case to identify the lookup source:
 
   pyac dict from pyac hdiis
+  pyac dict from pyac kyut hdiis
   pyac dict from en computer-address
   pyac dict from computer-address
 
