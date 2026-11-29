@@ -22,10 +22,18 @@ pub(super) const INDEX_SCHEMA: &str = "definition-terms-source-relations-surface
 
 /// Normalize a lexical **word form**, Pyac key `tlat hfam` (Open English
 /// WordNet 2025 `n:06301417-n`), for derived lookup postings.
+///
+/// The Pyac branch segments by glyph shape, the same rule the tokenizer and
+/// [`pyac_surface_words`] use. Splitting on whitespace would normalize `kfenpcat` to
+/// one unencodable token, so the posting it wrote and the posting a lookup derived
+/// would be different strings for the same key.
 pub(super) fn normalize_surface(language: &str, surface: &str) -> String {
     if language == "pyac" {
-        return surface
-            .split_whitespace()
+        let Some(atoms) = pyac_atoms(surface) else {
+            return surface.to_owned();
+        };
+        return atoms
+            .into_iter()
             .map(normalize_pyac_word)
             .collect::<Vec<_>>()
             .join(" ");
@@ -49,16 +57,71 @@ pub(super) fn normalize_surface(language: &str, surface: &str) -> String {
 
 /// Parse a **computer address**, Pyac key `kyut hdiis` (Open English WordNet 2025
 /// `n:06367922-n`), as one or more HNUC word identities.
+///
+/// A Pyac spelling is not a whitespace-separated list: `kfenpcat` and `kfen pcat` are
+/// the same two-atom key, because a word's length follows from its glyph shape and the
+/// scan is forward-only. Splitting on whitespace alone makes `kfenpcat` one eight-glyph
+/// "word", which no atom can be, so a joined key never resolves — the parser reads it
+/// but the lookup did not. Segmentation happens first, whitespace or not.
 pub(super) fn pyac_surface_words(surface: &str) -> Option<Vec<u16>> {
-    let words = surface
-        .split_whitespace()
-        .map(|word| {
-            pyac_vliw_core::word_code::encode(word)
-                .or_else(|_| pyac_vliw_core::word_code::encode_ipa(word))
-        })
+    let atoms = pyac_atoms(surface)?;
+    let words = atoms
+        .into_iter()
+        .map(encode_atom)
         .collect::<Result<Vec<_>, _>>()
         .ok()?;
     (!words.is_empty()).then_some(words)
+}
+
+/// One atom's HNUC identity, accepting the default and IPA spellings.
+fn encode_atom(atom: &str) -> Result<u16, pyac_vliw_core::word_code::WordError> {
+    pyac_vliw_core::word_code::encode(atom).or_else(|_| pyac_vliw_core::word_code::encode_ipa(atom))
+}
+
+/// Split a spelling into atoms using the tokenizer's own rule.
+///
+/// Deliberately not a whitespace split: that only works when the caller happened to
+/// separate every atom. A vowel-initial atom is reported by
+/// [`first_word_length`] as length zero, which means "step past the vowel and
+/// re-derive", exactly the skip `encode_sentence` makes.
+///
+/// # When a spelling is not Pyac at all
+///
+/// An IPA reading (`ʰdi˦s`, `kjut`) is a *spelling alias* for an atom, not a run to be
+/// cut: its glyphs are outside the Pyac alphabet, so the shape rule cannot segment it.
+/// Shape segmentation is tried first; the moment it meets a glyph sequence it cannot
+/// cut, the spelling is treated as a whitespace-separated list and each piece goes to
+/// [`encode_atom`], which accepts IPA.
+pub(super) fn pyac_atoms(surface: &str) -> Option<Vec<&str>> {
+    if let Some(atoms) = segment_by_shape(surface) {
+        return Some(atoms);
+    }
+    let atoms: Vec<&str> = surface.split_whitespace().collect();
+    (!atoms.is_empty()).then_some(atoms)
+}
+
+/// Cut a spelling where the tokenizer would, or `None` if it is not Pyac glyphs.
+fn segment_by_shape(surface: &str) -> Option<Vec<&str>> {
+    let bytes = surface.as_bytes();
+    let mut atoms = Vec::new();
+    let mut index = 0usize;
+    while index < bytes.len() {
+        while index < bytes.len() && !pyac_vliw_core::text_encode::is_letter(bytes[index]) {
+            index += 1;
+        }
+        if index >= bytes.len() {
+            break;
+        }
+        let length = pyac_vliw_core::text_encode::first_word_length(&bytes[index..])?;
+        if length == 0 {
+            index += 1;
+            continue;
+        }
+        let end = index + length;
+        atoms.push(&surface[index..end]);
+        index = end;
+    }
+    (!atoms.is_empty()).then_some(atoms)
 }
 
 fn normalize_pyac_word(word: &str) -> String {

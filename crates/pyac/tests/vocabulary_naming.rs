@@ -345,6 +345,43 @@ fn cited_pyac_keys(text: &str) -> impl Iterator<Item = &str> {
         })
 }
 
+/// Split a cited spelling into atoms the way the parser does.
+///
+/// A Pyac key is not a whitespace-separated list of atoms: `kfenpcat` and
+/// `kfen pcat` are the same two-atom key, because a word's length follows from its
+/// glyph shape and the scan is forward-only. Splitting on whitespace instead makes
+/// `kfenpcat` one eight-glyph "word", which no single atom can be, and the audit then
+/// rejects a citation the compiler accepts.
+fn pyac_atoms(spelling: &str) -> Vec<&str> {
+    let bytes = spelling.as_bytes();
+    let mut atoms = Vec::new();
+    let mut index = 0usize;
+    while index < bytes.len() {
+        while index < bytes.len() && !pyac_vliw_core::text_encode::is_letter(bytes[index]) {
+            index += 1;
+        }
+        if index >= bytes.len() {
+            break;
+        }
+        let Some(length) = pyac_vliw_core::text_encode::first_word_length(&bytes[index..]) else {
+            // Not a glyph shape any atom has; keep the rest as one atom so the
+            // caller's `word_code::encode` reports the real problem rather than
+            // silently dropping it.
+            atoms.push(&spelling[index..]);
+            break;
+        };
+        if length == 0 {
+            // Vowel-initial: the C steps past the vowel and re-derives.
+            index += 1;
+            continue;
+        }
+        let end = index + length;
+        atoms.push(&spelling[index..end]);
+        index = end;
+    }
+    atoms
+}
+
 fn key_spelling(key: &[u16]) -> String {
     key.iter()
         .map(|word| {
@@ -410,8 +447,8 @@ fn cited_concept_senses_resolve_to_exact_source_links() {
             contents.as_str()
         };
         for spelling in cited_pyac_keys(contents) {
-            let key = spelling
-                .split_whitespace()
+            let key = pyac_atoms(spelling)
+                .into_iter()
                 .map(|word| {
                     pyac_vliw_core::word_code::encode(word).unwrap_or_else(|error| {
                         panic!(

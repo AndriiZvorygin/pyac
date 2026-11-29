@@ -111,8 +111,8 @@ pub(super) fn search(args: &[String]) -> Result<bool, String> {
 
 /// Add a new compound after checking its atoms, source links, and source round trip.
 ///
-/// **compound**, Pyac key `pcat nyif` (Open English WordNet 2025
-/// `n:06757091-n`): *"the meaning of a word or expression"*.
+/// **compound**, Pyac key `hnontcic` (Open English WordNet 2025
+/// `n:05878802-n`): *"a whole formed by a union of two or more elements or parts"*.
 pub(super) fn add_compound(args: &[String]) -> Result<bool, String> {
     let request = AddCompound::parse(args)?;
     let volume_path = dictionary_path()?;
