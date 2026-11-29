@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::io::Write;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use pyac::dictionary::{
     DictionaryFileReader, DictionaryVolumeEntry, LexicalForm, SourceGloss, SourceLink,
@@ -111,7 +111,7 @@ pub(super) fn search(args: &[String]) -> Result<bool, String> {
 
 /// Add a new compound after checking its atoms, source links, and source round trip.
 ///
-/// **compound**, Pyac key `kfenpcat` (Open English WordNet 2025
+/// **compound**, Pyac key `pcat nyif` (Open English WordNet 2025
 /// `n:06757091-n`): *"the meaning of a word or expression"*.
 pub(super) fn add_compound(args: &[String]) -> Result<bool, String> {
     let request = AddCompound::parse(args)?;
@@ -196,19 +196,14 @@ pub(super) fn add_compound(args: &[String]) -> Result<bool, String> {
         return Err("generated glyph source does not reproduce its volume and index".to_owned());
     }
 
-    for (name, body) in &files {
-        let path = source_dir.join(name);
-        let bytes = body.as_bytes();
-        if fs::read(&path).ok().as_deref() != Some(bytes) {
-            atomic_write(&path, bytes)
-                .map_err(|error| format!("cannot write {}: {error}", path.display()))?;
-        }
-    }
-    atomic_write(&volume_path, &compiled_volume)
-        .map_err(|error| format!("cannot write {}: {error}", volume_path.display()))?;
+    write_rebuilt_source(
+        &source_dir.to_path_buf(),
+        &volume_path,
+        &files,
+        &compiled_volume,
+        &compiled_index,
+    )?;
     let index_path = companion_index_path(&volume_path);
-    atomic_write(&index_path, &compiled_index)
-        .map_err(|error| format!("cannot write {}: {error}", index_path.display()))?;
 
     let layer = layer_of(&request.spelling);
     println!(
@@ -324,6 +319,217 @@ fn lexical_form(language: &str, surface: &str) -> LexicalForm {
         surface: surface.to_owned(),
         normalized: surface.nfc().collect(),
     }
+}
+
+/// Write the regenerated shards, volume and companion index.
+///
+/// Only files whose bytes changed are touched, so an unchanged run leaves the tree
+/// alone and `git status` stays quiet.
+fn write_rebuilt_source(
+    source_dir: &Path,
+    volume_path: &Path,
+    files: &BTreeMap<String, String>,
+    compiled_volume: &[u8],
+    compiled_index: &[u8],
+) -> Result<(), String> {
+    for (name, body) in files {
+        let path = source_dir.join(name);
+        let bytes = body.as_bytes();
+        if fs::read(&path).ok().as_deref() != Some(bytes) {
+            atomic_write(&path, bytes)
+                .map_err(|error| format!("cannot write {}: {error}", path.display()))?;
+        }
+    }
+    atomic_write(volume_path, compiled_volume)
+        .map_err(|error| format!("cannot write {}: {error}", volume_path.display()))?;
+    let index_path = companion_index_path(volume_path);
+    atomic_write(&index_path, compiled_index)
+        .map_err(|error| format!("cannot write {}: {error}", index_path.display()))?;
+    Ok(())
+}
+
+/// Link every unlinked content entry to the WordNet sense that fits it best.
+///
+/// **link**, Pyac key `rwoc hl6n`: *"the means of connection between things linked in
+/// series"*. The candidate ranking lives in `pyac_linker`; this reads the volume,
+/// plans, optionally applies, and reports.
+pub(super) fn link(args: &[String]) -> Result<bool, String> {
+    let mut dry_run = false;
+    let mut only: Option<String> = None;
+    let mut graph_directory: Option<PathBuf> = None;
+
+    let mut index = 2;
+    while index < args.len() {
+        match args[index].as_str() {
+            "--dry-run" => dry_run = true,
+            "--only" => {
+                index += 1;
+                only = Some(
+                    args.get(index)
+                        .ok_or_else(|| "--only needs an entry spelling".to_owned())?
+                        .clone(),
+                );
+            }
+            "--wordnet" => {
+                index += 1;
+                graph_directory = Some(PathBuf::from(
+                    args.get(index)
+                        .ok_or_else(|| "--wordnet needs a directory".to_owned())?,
+                ));
+            }
+            other => {
+                return Err(format!(
+                    "unknown option {other:?}; use `pyac dict link [--dry-run] [--only <spelling>] [--wordnet <dir>]`"
+                ));
+            }
+        }
+        index += 1;
+    }
+
+    let directory = match graph_directory.or_else(super::wordnet::default_directory) {
+        Some(directory) => directory,
+        None => {
+            return Err(
+                "no Open English WordNet JSON directory; pass `--wordnet <dir>`".to_owned(),
+            );
+        }
+    };
+    let graph =
+        super::wordnet::WordNetGraph::open(&directory).map_err(|error| error.to_string())?;
+
+    let volume_path = dictionary_path()?;
+    let source_dir = volume_path
+        .parent()
+        .ok_or_else(|| "dictionary volume has no parent directory".to_owned())?
+        .to_path_buf();
+    if !source_dir.join("hze2t.pya").is_file() {
+        return Err(format!(
+            "glyph source is not beside {}",
+            volume_path.display()
+        ));
+    }
+
+    let mut files = read_source_parts(&source_dir)?;
+    let authored = assemble_parts(&files).map_err(|error| error.to_string())?;
+    let mut volume = parse_glyph_source(&authored).map_err(|error| error.to_string())?;
+    let (current_bytes, _) = encode_dictionary_with_index(&volume)
+        .map_err(|error| format!("current glyph source is invalid: {error}"))?;
+    let published = fs::read(&volume_path)
+        .map_err(|error| format!("cannot read {}: {error}", volume_path.display()))?;
+    let is_lfs_pointer = published.starts_with(b"version https://git-lfs.github.com/spec/v1\n");
+    if !is_lfs_pointer && current_bytes != published {
+        return Err(
+            "glyph source and compiled volume differ; reconcile them before linking".to_owned(),
+        );
+    }
+
+    let report = super::linker::plan(&volume, &graph, spell_key);
+
+    println!(
+        "WordNet: {} synsets, {} lemmas",
+        graph.synset_count(),
+        graph.lemma_count()
+    );
+    println!(
+        "Entries: {} already linked, {} grammar, {} without a surface, {} with no lemma",
+        report.already_linked, report.grammar_skipped, report.no_surface, report.no_lemma
+    );
+    println!(
+        "Linkable: {}, unresolved: {}",
+        report.linked_count(),
+        report.unresolved.len()
+    );
+
+    let show: Vec<&super::linker::Decision> = match &only {
+        None => report.applied.iter().collect(),
+        Some(spelling) => report
+            .applied
+            .iter()
+            .filter(|decision| &decision.spelling == spelling)
+            .collect(),
+    };
+    for decision in &show {
+        let Some(best) = decision.chosen() else {
+            continue;
+        };
+        let runner_up = decision
+            .candidates
+            .get(1)
+            .map_or(0, |candidate| candidate.known_ancestors);
+        println!(
+            "  {} -> {} (score {}, fit {}‰, next {})  {}",
+            decision.spelling,
+            best.identifier,
+            best.known_ancestors,
+            best.specificity(),
+            runner_up,
+            best.definition.as_deref().unwrap_or("")
+        );
+        if best.known_ancestors > 0 {
+            let anchors: Vec<&str> = best.anchors.iter().take(4).map(String::as_str).collect();
+            println!("      known ancestors: {}", anchors.join(", "));
+        }
+    }
+
+    if only.is_some() && show.is_empty() {
+        return Err(format!(
+            "{:?} is not in the linkable set; it may already be linked, be a grammar atom, or have no lemma",
+            only.unwrap_or_default()
+        ));
+    }
+
+    if dry_run {
+        println!("Dry run: nothing written.");
+        return Ok(true);
+    }
+
+    let accepted = match &only {
+        None => super::linker::chosen_keys(&report),
+        Some(spelling) => report
+            .applied
+            .iter()
+            .filter(|decision| &decision.spelling == spelling)
+            .filter(|decision| decision.chosen().is_some())
+            .map(|decision| decision.key.clone())
+            .collect(),
+    };
+    if accepted.is_empty() {
+        println!("Nothing to link.");
+        return Ok(true);
+    }
+
+    let applied = super::linker::apply(&mut volume, &report, &accepted);
+    if applied == 0 {
+        println!("Nothing to link.");
+        return Ok(true);
+    }
+
+    let (expected_volume, expected_index) = encode_dictionary_with_index(&volume)
+        .map_err(|error| format!("linked volume is invalid: {error}"))?;
+    let apportioned = apportion_volume(&volume).map_err(|error| error.to_string())?;
+    files = apportioned.files.into_iter().collect();
+    let rebuilt_source = assemble_parts(&files).map_err(|error| error.to_string())?;
+    let rebuilt_volume = parse_glyph_source(&rebuilt_source).map_err(|error| error.to_string())?;
+    let (compiled_volume, compiled_index) = encode_dictionary_with_index(&rebuilt_volume)
+        .map_err(|error| format!("generated glyph source is invalid: {error}"))?;
+    if compiled_volume != expected_volume || compiled_index != expected_index {
+        return Err("generated glyph source does not reproduce its volume and index".to_owned());
+    }
+
+    write_rebuilt_source(
+        &source_dir,
+        &volume_path,
+        &files,
+        &compiled_volume,
+        &compiled_index,
+    )?;
+
+    println!(
+        "Linked {applied} entries; rebuilt {} and {}.",
+        volume_path.display(),
+        companion_index_path(&volume_path).display()
+    );
+    Ok(true)
 }
 
 fn add_usage() -> String {
