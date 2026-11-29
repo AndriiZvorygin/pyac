@@ -250,6 +250,31 @@ The linked executable locates `dictionary/reference.pyac` relative to its
 repository, so it works from any current directory without copying the volume.
 Each match prints its language forms and linked English source glosses.
 
+Before adding a compound, search both existing forms and definitions. The
+search lists exact phrase matches and candidate entries for each query term; it
+is lexical matching and does not infer ontology relations:
+
+```sh
+pyac dict search for en "computer address"
+pyac dict search for en "email address"
+```
+
+Add a compound through the same case-based CLI. The key is a quoted sequence of
+existing Pyac atoms. Repeat `form`, `link`, and `gloss` cases as needed; every
+entry needs at least one versioned source link and one gloss linked to that
+source:
+
+```sh
+pyac dict add compound from pyac "atom atom" as en "surface" \
+  link wordnet "release" "n:12345678-n" exact-sense \
+  gloss en wordnet "release" "n:12345678-n" "exact source gloss"
+```
+
+The command checks that each atom has a canonical entry, computes the required
+glyph layer, inserts the entry in canonical order, and rebuilds the source,
+volume, and companion index. Before writing, it verifies that the generated
+glyph source recompiles byte-for-byte to the proposed volume and index.
+
 `DictionaryFileReader::open(source)` stays generic and does not access a
 companion. It can read entries by key by scanning the volume; form, source, and
 operation lookups return `MissingIndex`. Path-based consumers use

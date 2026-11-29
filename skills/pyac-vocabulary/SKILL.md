@@ -133,20 +133,32 @@ other lengths carry an explicit count.
 - **`cargo test` does not build benches or examples.** Run
   `cargo build --release --all-targets` and `cargo bench -p pyac --no-run`.
 
-## Adding an entry
+## Searching for and adding a compound
 
-Edit the entry in the numbered file matching its computed layer, or its root-level
-`<verb>.pya` file if it carries operation records. Layers come from the spelling:
-16 → 19 → 24 → 28 → 32, with 33 as the fallback. Each entry's layer is the maximum
-over its key and component keys. Then:
+Search existing translations and definitions before choosing compound atoms:
 
 ```sh
-cargo run --release --bin pyac-dictionary -- compile dictionary /tmp/v.pyac
-cmp /tmp/v.pyac dictionary/reference.pyac   # must differ only by your entry
+pyac dict search for en "computer address"
+pyac dict search for en "email address"
 ```
 
-Then regenerate the published volume and re-baseline the LFS artifact — a format
-change means the shipped bytes change.
+Search results show exact phrase matches and per-term candidates with their
+linked glosses. This is lexical evidence; it does not infer ontology relations.
+
+Add a compound using canonical atoms, an English form, at least one versioned
+concept link, and an exact linked source gloss:
+
+```sh
+pyac dict add compound from pyac "atom atom" as en "surface" \
+  link wordnet "release" "n:12345678-n" exact-sense \
+  gloss en wordnet "release" "n:12345678-n" "exact source gloss"
+```
+
+Repeat `form`, `link`, and `gloss` cases to add aliases and citations. The Rust
+CLI verifies each atom has a canonical entry, chooses the numbered glyph layer,
+inserts the new entry in canonical order, and regenerates the volume and index.
+It checks that recompiling the generated glyph source reproduces both proposed
+artifacts byte-for-byte before writing them.
 
 ## Where the rules live
 
