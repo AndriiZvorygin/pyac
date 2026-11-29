@@ -151,10 +151,28 @@ pub fn classify_identity(value: u16) -> Option<WordClass> {
 
 /// Pack a spelling into its 16-bit identity.
 pub fn encode(word: &str) -> Result<u16, WordError> {
-    let bytes = word.as_bytes();
-    if !(2..=5).contains(&bytes.len()) || !bytes.is_ascii() {
+    let input = word.as_bytes();
+    if !(2..=5).contains(&input.len()) || !input.is_ascii() {
         return Err(WordError::UnsupportedLength);
     }
+    // Glyph Pyac's default tone spelling uses `u`/`i` where the historical
+    // compact spelling used `2`/`7`. These aliases are meaningful only in the
+    // positional tone field; the same letters remain vowels everywhere else.
+    let mut normalized = [0u8; 5];
+    normalized[..input.len()].copy_from_slice(input);
+    let tone_index = match input.len() {
+        3 => Some(2),
+        5 => Some(3),
+        _ => None,
+    };
+    if let Some(index) = tone_index {
+        normalized[index] = match normalized[index] {
+            b'u' => b'2',
+            b'i' => b'7',
+            glyph => glyph,
+        };
+    }
+    let bytes = &normalized[..input.len()];
     let class = classify(bytes)?;
     let mut value: u32 = match class {
         WordClass::ShortGrammar => 0x1e,
@@ -411,10 +429,11 @@ pub fn encode_ipa(ipa: &str) -> Result<u16, WordError> {
 
 /// Decode a 16-bit word identity to the ASCII reading aid for its tone marks.
 ///
-/// This keeps the canonical ASCII spelling except that low tone `2` becomes
-/// `u` and high tone `7` becomes `i`. For example, `tyo2t` becomes `tyout` and
-/// `tyo7t` becomes `tyoit`. This is an approximation for reading aloud, not IPA
-/// and not a dictionary key. The output buffer must hold the result.
+/// This is the default glyph Pyac spelling: low tone `2` becomes `u` and high
+/// tone `7` becomes `i`. For example, `tyo2t` becomes `tyout` and `tyo7t`
+/// becomes `tyoit`. It is an approximation for reading aloud, not IPA. The
+/// older `2`/`7` forms remain accepted by [`encode`]. The output buffer must
+/// hold the result.
 pub fn decode_tone_approximation(value: u16, out: &mut [u8]) -> Result<usize, WordError> {
     let mut spelling = [0u8; 5];
     let length = decode(value, &mut spelling)?;
@@ -430,6 +449,44 @@ pub fn decode_tone_approximation(value: u16, out: &mut [u8]) -> Result<usize, Wo
         };
     }
     Ok(length)
+}
+
+/// Parse the default glyph Pyac tone spelling and encode its 16-bit identity.
+///
+/// The approximation differs from canonical ASCII only in the tone slot:
+/// `u` means low tone and `i` means high tone. It is accepted only when the
+/// ordinary codec followed by [`decode_tone_approximation`] reproduces the
+/// input exactly. [`encode`] also accepts this spelling directly.
+pub fn encode_tone_approximation(reading: &str) -> Result<u16, WordError> {
+    let bytes = reading.as_bytes();
+    if !(2..=5).contains(&bytes.len()) || !bytes.is_ascii() {
+        return Err(WordError::UnsupportedLength);
+    }
+
+    let mut spelling = [0u8; 5];
+    spelling[..bytes.len()].copy_from_slice(bytes);
+    let tone_index = match bytes.len() {
+        3 => Some(2),
+        5 => Some(3),
+        _ => None,
+    };
+    if let Some(index) = tone_index {
+        spelling[index] = match spelling[index] {
+            b'u' => b'2',
+            b'i' => b'7',
+            glyph => glyph,
+        };
+    }
+
+    let canonical =
+        core::str::from_utf8(&spelling[..bytes.len()]).map_err(|_| WordError::UnsupportedGlyph)?;
+    let identity = encode(canonical)?;
+    let mut round_trip = [0u8; 5];
+    let round_trip_len = decode_tone_approximation(identity, &mut round_trip)?;
+    if &round_trip[..round_trip_len] != bytes {
+        return Err(WordError::UnsupportedGlyph);
+    }
+    Ok(identity)
 }
 
 /// ASCII glyph and its one-to-one IPA rendering. `1` and `3` are vowel-field

@@ -100,6 +100,29 @@ fn a_new_case_word_key_is_quoted_as_data() {
 }
 
 #[test]
+fn glyph_source_uses_u_and_i_tone_spellings_and_reparses_them() {
+    let mut entry = empty_entry();
+    entry.key = vec![
+        pyac_vliw_core::word_code::encode("tyo2t").expect("encode low tone word"),
+        pyac_vliw_core::word_code::encode("tyo7t").expect("encode high tone word"),
+    ];
+    entry.lexical_forms.push(LexicalForm {
+        language: "en".into(),
+        surface: "tone word".into(),
+        normalized: "tone word".into(),
+    });
+
+    let source = decode_pyac_source(&volume(entry.clone())).expect("render glyph source");
+    assert!(source.contains("tyout tyoit na tlat kwon ksuh"));
+    let parsed = parse_glyph_source(&source).expect("parse new glyph tone spelling");
+    assert_eq!(parsed.entries[0].key, entry.key);
+
+    let historical = source.replace("tyout tyoit na", "tyo2t tyo7t na");
+    let parsed = parse_glyph_source(&historical).expect("parse historical tone spellings");
+    assert_eq!(parsed.entries[0].key, entry.key);
+}
+
+#[test]
 fn a_lexical_form_round_trips() {
     let mut entry = empty_entry();
     entry.lexical_forms.push(LexicalForm {

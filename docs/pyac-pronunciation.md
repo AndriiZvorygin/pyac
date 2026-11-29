@@ -27,9 +27,12 @@ slash delimiters and sequences that collapse to another canonical spelling are
 rejected. IPA input converts one word at a time; dictionary source keys remain
 ASCII.
 
-A separate `word_code::decode_tone_approximation` reading aid renders `tyo2t` as
-`tyout` and `tyo7t` as `tyoit`. That mode replaces the low/high tone marks with
-`u`/`i`; it is an approximation, not IPA or a canonical spelling.
+Glyph `.pya` output uses the bidirectional tone spelling:
+`word_code::decode_tone_approximation` renders `tyo2t` as `tyout` and `tyo7t`
+as `tyoit`, and the ordinary word parser accepts those spellings as the same
+HNUCs. In the tone position, `u` means low tone and `i` means high tone; in
+vowel positions they retain their ordinary vowel values. The historical `2`/`7`
+forms remain accepted as input. This spelling is an ASCII approximation, not IPA.
 
 The complete alphabetic correspondence is:
 
@@ -46,17 +49,19 @@ The complete alphabetic correspondence is:
 | `i` | /i/ | `r` | /r/ |  |  |
 
 This makes the ASCII form a compact, web-safe spelling of the phoneme sequence.
-The HNUC word codec is a separate positional packing: it maps glyph codes into
-the 16-bit identity and decodes those fields back, without a word-by-word
-pronunciation lookup. The dictionary continues to use canonical ASCII Pyac
-spellings as keys.
+The HNUC word codec is a positional packing: it maps glyph codes into the 16-bit
+identity and decodes those fields back, without a word-by-word pronunciation
+lookup. Glyph `.pya` source uses `u`/`i` in the tone position; legacy `2`/`7`
+spellings and their IPA tone values resolve to the same HNUCs.
 
 The historical language specification also describes an IPA script. The Rust
 core implements both IPA decoding and its exact inverse for word-level HNUC
 conversion. It is not a second input spelling for dictionary source keys.
 
-Tone and extended glyphs follow their HNUC positions: `2` is low tone /˨/, `7`
-is high tone /˦/, `6` is /ə/, `1` and `3` are vowel values /ɪ/ and /æ/, and `4`
-and `8` are click consonants /ǀ/ and /ǁ/. These position-specific assignments
-are why the IPA conversion decodes the HNUC first instead of replacing bytes
-blindly. Reserved/error glyphs without a phonemic value are rejected.
+Tone and extended glyphs follow their HNUC positions: legacy `2` is low tone
+/˨/ and legacy `7` is high tone /˦/; glyph `.pya` writes those tones as `u` and
+`i` in the tone field. `6` is /ə/, `1` and `3` are vowel values /ɪ/ and /æ/, and
+`4` and `8` are click consonants /ǀ/ and /ǁ/. These position-specific
+assignments are why the IPA conversion decodes the HNUC first instead of
+replacing bytes blindly. Reserved/error glyphs without a phonemic value are
+rejected.

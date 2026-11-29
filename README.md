@@ -88,9 +88,9 @@ sound), so `ca` is pronounced approximately /ʃä/. The IPA form is a
 glyph-by-glyph pronunciation rendering, not a translation or a separate
 dictionary identity. The word codec packs glyph codes by position into an HNUC
 and reads those fields back; it does not look up each word in a pronunciation
-table. The Rust word codec converts between HNUCs, canonical ASCII spellings,
-and raw IPA; a separate ASCII tone reading aid is available too. Dictionary
-source keys remain canonical ASCII spellings. See [the pronunciation
+table. The Rust word codec converts between HNUCs, glyph-default ASCII spellings,
+raw IPA, and historical `2`/`7` aliases. Glyph `.pya` source writes low/high
+tones as `u`/`i`; older `2`/`7` source remains accepted. See [the pronunciation
 guide](docs/pyac-pronunciation.md) for the correspondence table and format
 boundary.
 

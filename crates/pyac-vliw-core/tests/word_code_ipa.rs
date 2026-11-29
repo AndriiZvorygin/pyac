@@ -1,5 +1,5 @@
 use pyac_vliw_core::word_code::{
-    WordError, decode_ipa, decode_tone_approximation, encode, encode_ipa,
+    WordError, decode_ipa, decode_tone_approximation, encode, encode_ipa, encode_tone_approximation,
 };
 
 fn spell_ipa(word: &str) -> String {
@@ -79,4 +79,12 @@ fn ipa_input_round_trips_exactly_to_the_same_word_identity() {
 fn ipa_input_rejects_noncanonical_aliases_and_wrappers() {
     assert_eq!(encode_ipa("tjo̞˨z"), Err(WordError::UnsupportedGlyph));
     assert_eq!(encode_ipa("/tjo̞˨t/"), Err(WordError::UnsupportedGlyph));
+}
+
+#[test]
+fn tone_approximation_is_an_interchangeable_spelling() {
+    assert_eq!(encode_tone_approximation("tyout"), encode("tyo2t"));
+    assert_eq!(encode_tone_approximation("tyoit"), encode("tyo7t"));
+    assert_eq!(encode("tyout"), encode("tyo2t"));
+    assert_eq!(encode("tyoit"), encode("tyo7t"));
 }

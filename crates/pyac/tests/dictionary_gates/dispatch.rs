@@ -106,7 +106,8 @@ fn spelling(key: &[u16]) -> String {
     key.iter()
         .map(|word| {
             let mut bytes = [0u8; 8];
-            let length = pyac_vliw_core::word_code::decode(*word, &mut bytes).expect("spell key");
+            let length = pyac_vliw_core::word_code::decode_tone_approximation(*word, &mut bytes)
+                .expect("spell key");
             std::str::from_utf8(&bytes[..length])
                 .expect("word spelling is UTF-8")
                 .to_owned()

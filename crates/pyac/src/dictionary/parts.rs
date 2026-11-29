@@ -488,7 +488,8 @@ fn key_spelling(words: &[u16]) -> Option<String> {
     let mut spellings = Vec::with_capacity(words.len());
     for word in words {
         let mut bytes = [0u8; 8];
-        let length = pyac_vliw_core::word_code::decode(*word, &mut bytes).ok()?;
+        let length =
+            pyac_vliw_core::word_code::decode_tone_approximation(*word, &mut bytes).ok()?;
         spellings.push(std::str::from_utf8(&bytes[..length]).ok()?.to_owned());
     }
     Some(spellings.join(" "))
