@@ -81,6 +81,17 @@ storage sections, and the index-word dispatch that resolves a verb by its case
 and noun-class signature. Rust is the normative implementation — see
 `docs/parity-gate.md`.
 
+## Pyac spelling and pronunciation
+
+Pyac's ASCII spellings represent phonemes. For example, `c` is /ʃ/ (the “sh”
+sound), so `ca` is pronounced approximately /ʃä/. The IPA form is a
+glyph-by-glyph pronunciation rendering, not a translation or a separate
+dictionary identity. The word codec packs glyph codes by position into an HNUC
+and reads those fields back; it does not look up each word in a pronunciation
+table. The current Rust codec accepts ASCII spellings and HNUCs; it does not yet
+parse IPA strings. See [the pronunciation guide](docs/pyac-pronunciation.md)
+for the correspondence table and format boundary.
+
 ## Relation to `pyash`
 
 `pyash` is the general-intelligence operating system project this was extracted

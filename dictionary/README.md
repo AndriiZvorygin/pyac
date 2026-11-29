@@ -3,6 +3,11 @@
 The Pyac spelling is the identity of each entry. This directory carries the
 authored glyph source and the compiled volume:
 
+The glyphs use an ASCII spelling with a defined phonemic reading (`c` is /ʃ/,
+for example). See [the pronunciation guide](../docs/pyac-pronunciation.md) for
+the IPA correspondence and the distinction between pronunciation and the
+dictionary key.
+
 | file | role |
 |---|---|
 | `hze2t.pya` | the two profile sentences required by the volume |
