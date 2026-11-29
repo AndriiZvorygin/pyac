@@ -1,4 +1,5 @@
-//! Assign each unlinked dictionary entry the WordNet sense it best fits.
+//! Add WordNet citations and their exact glosses where a dictionary entry has an
+//! English surface in Open English WordNet.
 //!
 //! **link**, Pyac key `rwoc hl6n` (`pyash dict from pyac rwoc hl6n`): *"the means of
 //! connection between things linked in series"* — the same verb the source records
@@ -19,13 +20,16 @@
 //! that hangs off a branch it has no words for. The measure is mechanical, stable
 //! across runs, and prefers the sense that fits the vocabulary as built.
 //!
-//! A candidate scoring zero is never applied: a guess with no support is exactly what
-//! auto-application must not write into the source of truth.
+//! An exact English lemma match is evidence. Ancestor coverage ranks senses when it
+//! exists; WordNet's sense order breaks ties and supplies a choice when the dictionary
+//! has no prior WordNet anchors. An optional unique SUMO crosswalk can recover a
+//! missing lemma. Every citation written here gets its exact WordNet definition.
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
-use pyac::dictionary::{DictionaryVolume, DictionaryVolumeEntry, SourceLink};
+use pyac::dictionary::{DictionaryVolume, DictionaryVolumeEntry, SourceGloss, SourceLink};
 
+use super::sumo::SumoCrosswalk;
 use super::wordnet::WordNetGraph;
 
 /// How far up a hypernym chain a candidate's ancestry is walked.
@@ -50,8 +54,12 @@ pub struct Candidate {
     pub total_ancestors: usize,
     /// The ancestor ids that carried the score, sorted, for a reviewer to check.
     pub anchors: Vec<String>,
-    /// How many of the entry's languages map to this synset.
-    pub language_agreement: usize,
+    /// How many English forms of the entry map to this synset.
+    pub surface_agreement: usize,
+    /// Position in the WordNet sense list for the matching English lemma.
+    pub sense_order: usize,
+    /// Whether this target was recovered through a unique SUMO crosswalk record.
+    pub via_sumo_crosswalk: bool,
 }
 
 impl Candidate {
@@ -90,23 +98,20 @@ impl Decision {
     /// `hallucinogenic` each have a single sense, and refusing them because the
     /// adjective relation graph is empty would be the tool inventing an ambiguity.
     ///
-    /// With more than one candidate the score is required to be positive: an
-    /// unsupported pick among several is exactly the guess auto-application must not
-    /// write into the source of truth.
+    /// A direct lemma match is evidence even when existing links cannot distinguish
+    /// the senses. In that case, WordNet's own sense ordering breaks the tie.
     pub fn chosen(&self) -> Option<&Candidate> {
-        let best = self.candidates.first()?;
-        match self.candidates.len() {
-            1 => Some(best),
-            _ => (best.known_ancestors > 0).then_some(best),
-        }
+        self.candidates.first()
     }
 }
 
 /// What a link pass found, for the caller to report.
 #[derive(Debug, Default)]
 pub struct LinkReport {
-    /// Entries that already carried a WordNet link, and were skipped.
+    /// Entries that already carry a WordNet link but have no paired source gloss.
     pub already_linked: usize,
+    /// Entries that already carry at least one paired citation and gloss.
+    pub already_covered: usize,
     /// Grammar entries — a surface ending in `_` — skipped by decision.
     pub grammar_skipped: usize,
     /// Entries with no lexical form to look up.
@@ -117,6 +122,8 @@ pub struct LinkReport {
     pub unresolved: Vec<String>,
     /// The decisions with at least one supported candidate.
     pub applied: Vec<Decision>,
+    /// Entries whose selected target came from the optional SUMO crosswalk.
+    pub sumo_matches: usize,
 }
 
 impl LinkReport {
@@ -149,24 +156,12 @@ pub fn has_wordnet_link(entry: &DictionaryVolumeEntry) -> bool {
         .any(|link| link.dataset.eq_ignore_ascii_case("wordnet"))
 }
 
-/// The surfaces to look up, preferring English, then any other language.
-///
-/// English WordNet can only resolve English forms, so another language is tried only
-/// when the entry has no English one — it will usually miss, and that miss is
-/// reported rather than guessed around.
+/// The English surfaces WordNet can actually resolve.
 fn lookup_surfaces(entry: &DictionaryVolumeEntry) -> Vec<String> {
-    let english: Vec<String> = entry
-        .lexical_forms
-        .iter()
-        .filter(|form| form.language.eq_ignore_ascii_case("en"))
-        .map(|form| form.surface.clone())
-        .collect();
-    if !english.is_empty() {
-        return english;
-    }
     entry
         .lexical_forms
         .iter()
+        .filter(|form| form.language.eq_ignore_ascii_case("en"))
         .map(|form| form.surface.clone())
         .collect()
 }
@@ -208,6 +203,7 @@ fn ancestors(graph: &WordNetGraph, identifier: &str) -> BTreeSet<String> {
 /// Returns `None` when no surface resolves to a lemma at all.
 fn score_entry(
     graph: &WordNetGraph,
+    sumo: Option<&SumoCrosswalk>,
     entry: &DictionaryVolumeEntry,
     known: &BTreeSet<String>,
     spelling: &str,
@@ -217,21 +213,60 @@ fn score_entry(
     }
 
     let mut identifiers: BTreeSet<String> = BTreeSet::new();
-    let mut agreement: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    let mut surface_matches: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    let mut sense_order: BTreeMap<String, usize> = BTreeMap::new();
+    let mut crosswalk_matches = BTreeSet::new();
     let mut resolved_any = false;
 
-    for form in &entry.lexical_forms {
+    for (surface_index, form) in entry
+        .lexical_forms
+        .iter()
+        .filter(|form| form.language.eq_ignore_ascii_case("en"))
+        .enumerate()
+    {
         let hits = graph.synsets_for_surface(&form.surface);
-        if hits.is_empty() {
-            continue;
+        if !hits.is_empty() {
+            resolved_any = true;
         }
-        resolved_any = true;
-        for synset in hits {
+        for (sense_index, synset) in hits.into_iter().enumerate() {
             identifiers.insert(synset.id.clone());
-            agreement
+            surface_matches
                 .entry(synset.id.clone())
                 .or_default()
-                .insert(form.language.clone());
+                .insert(form.surface.to_lowercase());
+            let order = surface_index
+                .saturating_mul(100_000)
+                .saturating_add(sense_index);
+            sense_order
+                .entry(synset.id.clone())
+                .and_modify(|best| *best = (*best).min(order))
+                .or_insert(order);
+        }
+        if graph.synsets_for_surface(&form.surface).is_empty() {
+            let Some(sumo) = sumo else {
+                continue;
+            };
+            let hits = sumo.synsets_for_surface(&form.surface);
+            for (sense_index, target) in hits.into_iter().enumerate() {
+                let Some(synset) = graph.synset(target) else {
+                    continue;
+                };
+                resolved_any = true;
+                identifiers.insert(synset.id.clone());
+                surface_matches
+                    .entry(synset.id.clone())
+                    .or_default()
+                    .insert(form.surface.to_lowercase());
+                crosswalk_matches.insert(synset.id.clone());
+                let order = surface_index
+                    .saturating_mul(100_000)
+                    .saturating_add(50_000)
+                    .saturating_add(sense_index);
+                sense_order
+                    .entry(synset.id.clone())
+                    .and_modify(|best| *best = (*best).min(order))
+                    .or_insert(order);
+            }
         }
     }
 
@@ -254,7 +289,9 @@ fn score_entry(
                 known_ancestors: anchors.len(),
                 total_ancestors: reachable.len(),
                 anchors,
-                language_agreement: agreement.get(&id).map_or(0, BTreeSet::len),
+                surface_agreement: surface_matches.get(&id).map_or(0, BTreeSet::len),
+                sense_order: sense_order.get(&id).copied().unwrap_or(usize::MAX),
+                via_sumo_crosswalk: crosswalk_matches.contains(&id),
                 identifier: synset
                     .map(|synset| synset.citation.clone())
                     .unwrap_or_else(|| id.clone()),
@@ -262,14 +299,22 @@ fn score_entry(
         })
         .collect();
 
-    // Best score first, then the tighter fit, then the sense the most languages agree
-    // on, then the id, so the order is total and two runs on the same input agree.
+    candidates.retain(|candidate| {
+        candidate
+            .definition
+            .as_ref()
+            .is_some_and(|definition| !definition.trim().is_empty())
+    });
+
+    // Rank by supported ancestors, tighter fit, number of matching English forms,
+    // WordNet sense order, then id for a stable total order.
     candidates.sort_by(|left, right| {
         right
             .known_ancestors
             .cmp(&left.known_ancestors)
             .then(right.specificity().cmp(&left.specificity()))
-            .then(right.language_agreement.cmp(&left.language_agreement))
+            .then(right.surface_agreement.cmp(&left.surface_agreement))
+            .then(left.sense_order.cmp(&right.sense_order))
             .then(left.identifier.cmp(&right.identifier))
     });
 
@@ -280,20 +325,18 @@ fn score_entry(
     })
 }
 
-/// The synsets the dictionary already cites, in WordNet's own id spelling.
+/// The synsets the dictionary already cites from this exact release.
 ///
 /// A snapshot taken before any decision, so applying one link cannot change the score
 /// of the next. Without it the result would depend on entry order.
 ///
-/// The volume spells an id `n:06646237-n` and WordNet's JSON keys on `06646237-n`, so
-/// the citation is stripped to the bare id here. Comparing the two spellings directly
-/// matches nothing and every candidate scores zero, which reads as "no evidence"
-/// rather than as the bug it is.
+/// Sense ids can change between releases, so an id from another WordNet generation is
+/// not an anchor in this graph.
 fn known_synsets(volume: &DictionaryVolume) -> BTreeSet<String> {
     let mut known = BTreeSet::new();
     for entry in &volume.entries {
         for link in &entry.source_links {
-            if link.dataset.eq_ignore_ascii_case("wordnet") {
+            if link.dataset.eq_ignore_ascii_case("wordnet") && link.release == RELEASE {
                 known.insert(bare_synset_id(&link.identifier).to_owned());
             }
         }
@@ -309,19 +352,23 @@ fn bare_synset_id(identifier: &str) -> &str {
     }
 }
 
-/// Plan a link for every unlinked entry. Applies nothing.
+/// Plan a WordNet link or missing WordNet gloss for every English lemma match.
 pub fn plan(
     volume: &DictionaryVolume,
     graph: &WordNetGraph,
+    sumo: Option<&SumoCrosswalk>,
     spelling_of: impl Fn(&[u16]) -> Result<String, String>,
 ) -> LinkReport {
     let known = known_synsets(volume);
     let mut report = LinkReport::default();
 
     for entry in &volume.entries {
+        if has_paired_source_gloss(entry) {
+            report.already_covered += 1;
+            continue;
+        }
         if has_wordnet_link(entry) {
             report.already_linked += 1;
-            continue;
         }
         if is_grammar(entry) {
             report.grammar_skipped += 1;
@@ -335,9 +382,16 @@ pub fn plan(
             report.no_surface += 1;
             continue;
         };
-        match score_entry(graph, entry, &known, &spelling) {
+        match score_entry(graph, sumo, entry, &known, &spelling) {
             None => report.no_lemma += 1,
-            Some(decision) if decision.chosen().is_some() => report.applied.push(decision),
+            Some(decision) if decision.chosen().is_some() => {
+                report.sumo_matches += usize::from(
+                    decision
+                        .chosen()
+                        .is_some_and(|candidate| candidate.via_sumo_crosswalk),
+                );
+                report.applied.push(decision);
+            }
             Some(decision) => report.unresolved.push(decision.spelling),
         }
     }
@@ -345,44 +399,142 @@ pub fn plan(
     report
 }
 
-/// Attach the chosen link to every entry in `accepted`.
+fn has_paired_source_gloss(entry: &DictionaryVolumeEntry) -> bool {
+    entry.source_links.iter().any(|link| {
+        entry.source_glosses.iter().any(|gloss| {
+            gloss.dataset == link.dataset
+                && gloss.release == link.release
+                && gloss.identifier == link.identifier
+        })
+    })
+}
+
+/// Attach the chosen link and matching gloss to every entry in `accepted`, then add
+/// missing glosses for all existing links to this exact WordNet release.
 ///
 /// `accepted` is a set of entry keys, so a reviewer can approve a subset — by default
 /// the caller passes every key the report chose for. Matching on the key rather than
 /// the spelling keeps the write aligned with what was reviewed even when two entries
 /// share an English form.
 ///
-/// Returns how many links were written.
+/// Counts new source links and source glosses.
+#[derive(Debug, Default)]
+pub struct Applied {
+    pub links: usize,
+    pub glosses: usize,
+}
+
 pub fn apply(
     volume: &mut DictionaryVolume,
     report: &LinkReport,
     accepted: &BTreeSet<Vec<u16>>,
-) -> usize {
-    let mut chosen: BTreeMap<&[u16], &str> = BTreeMap::new();
+    graph: &WordNetGraph,
+) -> Applied {
+    let mut chosen: BTreeMap<&[u16], &Candidate> = BTreeMap::new();
     for decision in &report.applied {
         let Some(best) = decision.chosen() else {
             continue;
         };
         if accepted.contains(&decision.key) {
-            chosen.insert(decision.key.as_slice(), best.identifier.as_str());
+            chosen.insert(decision.key.as_slice(), best);
         }
     }
 
-    let mut applied = 0usize;
+    let mut applied = Applied::default();
     for entry in &mut volume.entries {
-        if has_wordnet_link(entry) || is_grammar(entry) {
+        if is_grammar(entry) {
             continue;
         }
-        let Some(identifier) = chosen.get(entry.key.as_slice()).map(|id| (*id).to_owned()) else {
+        let Some(candidate) = chosen.get(entry.key.as_slice()).copied() else {
             continue;
         };
-        entry.source_links.push(SourceLink {
-            dataset: "wordnet".to_owned(),
-            release: RELEASE.to_owned(),
-            identifier,
-            relation: "exact-sense".to_owned(),
-        });
-        applied += 1;
+        let identifier = candidate.identifier.clone();
+        let matching: Vec<String> = entry
+            .source_links
+            .iter()
+            .filter(|link| {
+                link.dataset.eq_ignore_ascii_case("wordnet")
+                    && link.release == RELEASE
+                    && link.identifier == identifier
+            })
+            .map(|link| link.dataset.clone())
+            .collect();
+        if matching.is_empty() {
+            entry.source_links.push(SourceLink {
+                dataset: "wordnet".to_owned(),
+                release: RELEASE.to_owned(),
+                identifier: identifier.clone(),
+                relation: "exact-sense".to_owned(),
+            });
+            applied.links += 1;
+        }
+        if matching.len() <= 1
+            && !entry.source_glosses.iter().any(|gloss| {
+                matching
+                    .first()
+                    .is_some_and(|dataset| gloss.dataset == *dataset)
+                    && gloss.release == RELEASE
+                    && gloss.identifier == identifier
+            })
+        {
+            if let Some(text) = candidate.definition.as_ref() {
+                entry.source_glosses.push(SourceGloss {
+                    language: "en".to_owned(),
+                    text: text.clone(),
+                    dataset: matching
+                        .first()
+                        .cloned()
+                        .unwrap_or_else(|| "wordnet".to_owned()),
+                    release: RELEASE.to_owned(),
+                    identifier,
+                });
+                applied.glosses += 1;
+            }
+        }
+    }
+
+    for entry in &mut volume.entries {
+        let citations: Vec<(String, String)> = entry
+            .source_links
+            .iter()
+            .filter(|link| link.dataset.eq_ignore_ascii_case("wordnet") && link.release == RELEASE)
+            .map(|link| (link.dataset.clone(), link.identifier.clone()))
+            .collect();
+        for (dataset, identifier) in citations {
+            let matches = entry
+                .source_links
+                .iter()
+                .filter(|link| {
+                    link.dataset == dataset
+                        && link.release == RELEASE
+                        && link.identifier == identifier
+                })
+                .count();
+            if matches != 1
+                || entry.source_glosses.iter().any(|gloss| {
+                    gloss.dataset == dataset
+                        && gloss.release == RELEASE
+                        && gloss.identifier == identifier
+                })
+            {
+                continue;
+            }
+            let Some(text) = graph
+                .synset(&identifier)
+                .and_then(|synset| synset.definition.as_ref())
+                .filter(|text| !text.trim().is_empty())
+            else {
+                continue;
+            };
+            entry.source_glosses.push(SourceGloss {
+                language: "en".to_owned(),
+                text: text.clone(),
+                dataset,
+                release: RELEASE.to_owned(),
+                identifier,
+            });
+            applied.glosses += 1;
+        }
     }
     applied
 }

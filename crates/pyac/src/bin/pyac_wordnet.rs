@@ -292,13 +292,8 @@ fn cite(id: &str) -> String {
     }
 }
 
-/// Where the WordNet JSON install usually lives, for the CLI's default.
-///
-/// The sibling `pyash` checkout is the only place this dataset exists, and it is
-/// **not** a dependency of this repository — a caller may pass any directory.
+/// Optional caller-selected location for the WordNet JSON dataset.
 pub fn default_directory() -> Option<std::path::PathBuf> {
-    let home = std::env::var_os("HOME")?;
-    let candidate = std::path::PathBuf::from(home)
-        .join("pyac/pyash/know/wordnet/open-english-wordnet-2025-json");
+    let candidate = std::path::PathBuf::from(std::env::var_os("PYAC_WORDNET_JSON")?);
     candidate.is_dir().then_some(candidate)
 }
