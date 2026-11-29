@@ -19,6 +19,13 @@ For example:
 | `x` | /x/ | the consonant in Scottish *loch* |
 | `y` | /j/ | “y” in *you* |
 
+`word_code::decode_ipa` returns the raw IPA transcription without slash
+delimiters. It renders `tyo2t` as `tjo̞˨t` (conventionally `/tjo̞˨t/`): the `2`
+is a low tone, not a vowel. A separate `word_code::decode_tone_approximation`
+reading aid renders `tyo2t` as `tyout` and `tyo7t` as `tyoit`. That mode replaces
+the low/high tone marks with `u`/`i`; it is an approximation, not IPA or a
+canonical spelling.
+
 The complete alphabetic correspondence is:
 
 | ASCII | IPA | ASCII | IPA | ASCII | IPA |
@@ -39,8 +46,12 @@ the 16-bit identity and decodes those fields back, without a word-by-word
 pronunciation lookup. The dictionary continues to use canonical ASCII Pyac
 spellings as keys.
 
-The historical language specification also describes an IPA script. In this
-Rust extraction, `pyac-vliw-core::word_code` currently encodes and decodes the
-ASCII spelling and HNUC identity; it does not accept IPA strings as dictionary
-keys. The correspondence above records how the spelling is pronounced, not an
-additional source form.
+The historical language specification also describes an IPA script. The Rust
+core now exposes `word_code::decode_ipa` to render a word identity as raw IPA
+text. It is a decoder, not a second input spelling for dictionary keys.
+
+Tone and extended glyphs follow their HNUC positions: `2` is low tone /˨/, `7`
+is high tone /˦/, `6` is /ə/, `1` and `3` are vowel values /ɪ/ and /æ/, and `4`
+and `8` are click consonants /ǀ/ and /ǁ/. These position-specific assignments
+are why the IPA conversion decodes the HNUC first instead of replacing bytes
+blindly. Reserved/error glyphs without a phonemic value are rejected.
