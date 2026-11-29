@@ -16,7 +16,7 @@ The last form uses the system locale. Locale priority is LC_ALL, LC_MESSAGES,
 then LANG; C/POSIX defaults to English. A locale such as fr_CA.UTF-8 selects
 the dictionary's `fr` forms. For Pyac, the Rust codec accepts default u/i,
 historical 2/7 tone spellings, and supported IPA forms. Each result also lists
-its linked English WordNet glosses.
+its linked English source glosses.
 
 The dictionary volume is found from PYAC_REFERENCE_VOLUME, the current
 directory's dictionary/reference.pyac, the linked executable's repository,
@@ -139,14 +139,19 @@ fn run(args: &[String]) -> Result<bool, String> {
         for gloss in entry
             .source_glosses
             .iter()
-            .filter(|gloss| gloss.dataset.eq_ignore_ascii_case("wordnet") && gloss.language == "en")
+            .filter(|gloss| gloss.language == "en")
         {
             if seen_glosses.insert((
                 gloss.release.as_str(),
                 gloss.identifier.as_str(),
                 gloss.text.as_str(),
             )) {
-                println!("  WordNet {}: {}", gloss.identifier, gloss.text);
+                let source = match gloss.dataset.to_ascii_lowercase().as_str() {
+                    "wordnet" => "WordNet",
+                    "wiktionary" => "Wiktionary",
+                    _ => &gloss.dataset,
+                };
+                println!("  {source} {}: {}", gloss.identifier, gloss.text);
             }
         }
     }

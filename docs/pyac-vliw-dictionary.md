@@ -136,12 +136,13 @@ identity.
 | --- | --- |
 | Concept-sense | `kfen pcat`, Open English WordNet 2025 `n:06614825-n`: the meaning of a word or expression. The Pyac key is the identity of this meaning. |
 | Computer address | `hdiis`, Open English WordNet 2025 `n:06367922-n`: the computer-science code used to locate stored information; used by the derived index. |
+| Email address | `hmet hdiis`, SUMO `EmailAddress` (`equivalent-to`) and Wiktionary `e-mail_address`; a unique identifier for receiving e-mail. |
 | Pyac key | The canonical atom or compound in the declaration; the unique identity of one meaning, corresponding to the **identifier** concept `hdif tyec` (`n:07285306-n`). |
 | Dictionary entry | The paragraph or map keyed by that Pyac key. It contains translations, alternate Pyac word forms, exact source links and glosses, and optional program links. |
 | Translation | A text surface tagged with its language and the `ryan` predicate. Every language other than Pyac uses this row. |
 | Pyac word form | An alternate Pyac key vector tagged with `tlat hfam`; it records another Pyac form for the same meaning. |
 | Source link | A versioned external identifier and explicit mapping relation, such as a WordNet synset, COW record, or SUMO concept. Links document correspondence; they do not add another meaning to the key. |
-| Interim definition | The exact gloss from the linked WordNet sense. It is displayed as a source-derived definition until a native Pyash definition is available. |
+| Interim definition | An exact definition or gloss from a linked source. It is displayed as source-derived text until a native Pyash definition is available. |
 | Native definition | The canonical Pyash sentence paragraph in the entry. It is the compositional Pyash definition when present; its absence does not make the entry unavailable. |
 
 A language-plus-surface lookup may return multiple Pyac keys. This represents
@@ -247,7 +248,7 @@ pyac --help
 
 The linked executable locates `dictionary/reference.pyac` relative to its
 repository, so it works from any current directory without copying the volume.
-Each match prints its language forms and linked English WordNet glosses.
+Each match prints its language forms and linked English source glosses.
 
 `DictionaryFileReader::open(source)` stays generic and does not access a
 companion. It can read entries by key by scanning the volume; form, source, and
@@ -269,10 +270,10 @@ Other language aliases remain explicit translation rows.
 ## 5. Definition paragraphs and program links
 
 An interim definition is the exact gloss attached to one of the entry's linked
-WordNet synsets, stored as quoted source data with its language and an `atindex`
+source rows, stored as quoted source data with its language and an `atindex`
 reference to the source-link row. The index must resolve within the same entry.
-This gives every linked sense a readable definition while the vocabulary is
-still being built. A native Pyash definition is semantic Pyash sentences, not
+This gives a linked sense a readable definition while the vocabulary is still
+being built. A native Pyash definition is semantic Pyash sentences, not
 an English gloss blob, JSON description, or executable code hidden in a
 quote. It is lowered through the ordinary sentence-to-VLIW path and remains
 printable as Pyash. A native definition may express its meaning through other
