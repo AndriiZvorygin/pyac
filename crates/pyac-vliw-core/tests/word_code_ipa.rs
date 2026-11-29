@@ -1,4 +1,6 @@
-use pyac_vliw_core::word_code::{WordError, decode_ipa, decode_tone_approximation, encode};
+use pyac_vliw_core::word_code::{
+    WordError, decode_ipa, decode_tone_approximation, encode, encode_ipa,
+};
 
 fn spell_ipa(word: &str) -> String {
     let identity = encode(word).expect("ASCII Pyac spelling encodes");
@@ -51,4 +53,30 @@ fn rejects_reserved_word_markers_without_an_ipa_sound() {
 fn tone_approximation_uses_vowels_for_the_tone_marks() {
     assert_eq!(spell_tone_approximation("tyo2t"), "tyout");
     assert_eq!(spell_tone_approximation("tyo7t"), "tyoit");
+}
+
+#[test]
+fn ipa_input_round_trips_exactly_to_the_same_word_identity() {
+    for (ascii, ipa) in [
+        ("ca", "ʃä"),
+        ("tyo2t", "tjo̞˨t"),
+        ("tyo7t", "tjo̞˦t"),
+        ("hfa7k", "ʰfä˦k"),
+        ("m1", "mɪ"),
+        ("m3", "mæ"),
+        ("4a", "ǀä"),
+        ("8a", "ǁä"),
+    ] {
+        assert_eq!(
+            encode_ipa(ipa),
+            encode(ascii),
+            "IPA input must preserve the exact HNUC: {ipa}"
+        );
+    }
+}
+
+#[test]
+fn ipa_input_rejects_noncanonical_aliases_and_wrappers() {
+    assert_eq!(encode_ipa("tjo̞˨z"), Err(WordError::UnsupportedGlyph));
+    assert_eq!(encode_ipa("/tjo̞˨t/"), Err(WordError::UnsupportedGlyph));
 }

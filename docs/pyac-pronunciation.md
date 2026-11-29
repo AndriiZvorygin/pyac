@@ -19,12 +19,17 @@ For example:
 | `x` | /x/ | the consonant in Scottish *loch* |
 | `y` | /j/ | “y” in *you* |
 
-`word_code::decode_ipa` returns the raw IPA transcription without slash
-delimiters. It renders `tyo2t` as `tjo̞˨t` (conventionally `/tjo̞˨t/`): the `2`
-is a low tone, not a vowel. A separate `word_code::decode_tone_approximation`
-reading aid renders `tyo2t` as `tyout` and `tyo7t` as `tyoit`. That mode replaces
-the low/high tone marks with `u`/`i`; it is an approximation, not IPA or a
-canonical spelling.
+`word_code::decode_ipa` returns raw IPA without slash delimiters, and
+`word_code::encode_ipa` parses that same form back into an HNUC. For example,
+`tyo2t` decodes as `tjo̞˨t` (conventionally `/tjo̞˨t/`) and that IPA parses to the
+same identity. Input must match the decoder's exact canonical transcription;
+slash delimiters and sequences that collapse to another canonical spelling are
+rejected. IPA input converts one word at a time; dictionary source keys remain
+ASCII.
+
+A separate `word_code::decode_tone_approximation` reading aid renders `tyo2t` as
+`tyout` and `tyo7t` as `tyoit`. That mode replaces the low/high tone marks with
+`u`/`i`; it is an approximation, not IPA or a canonical spelling.
 
 The complete alphabetic correspondence is:
 
@@ -47,8 +52,8 @@ pronunciation lookup. The dictionary continues to use canonical ASCII Pyac
 spellings as keys.
 
 The historical language specification also describes an IPA script. The Rust
-core now exposes `word_code::decode_ipa` to render a word identity as raw IPA
-text. It is a decoder, not a second input spelling for dictionary keys.
+core implements both IPA decoding and its exact inverse for word-level HNUC
+conversion. It is not a second input spelling for dictionary source keys.
 
 Tone and extended glyphs follow their HNUC positions: `2` is low tone /˨/, `7`
 is high tone /˦/, `6` is /ə/, `1` and `3` are vowel values /ɪ/ and /æ/, and `4`
