@@ -4,6 +4,24 @@ Status: Rust writes dictionary profile v7. The `.pyac` volume holds the profile
 and entries; its digest-bound `.idx.pyac` companion holds lookup indexes.
 Readers accept v7 only; earlier profile versions are rejected.
 
+**Index**, Pyac key `lwat txik` (Open English WordNet 2025 `n:06503777-n`),
+names the alphabetical listing concept. Here the companion index is the derived
+lookup structure for the dictionary's canonical keys, surfaces, source links,
+definitions, and operation signatures.
+
+A **concept-sense**, Pyac key `kfen pcat` (Open English WordNet 2025
+`n:06614825-n`), is the meaning of a word or expression. A **definition**, Pyac
+key `pcat nyif` (`n:06757091-n`), is its concise explanation. A **link**, Pyac
+key `rwoc hl6n` (`n:13814904-n`), records a connection to cited evidence.
+Definition retrieval is a lexical **search**, Pyac key `tsoc fret`
+(`v:01318273-v`).
+
+The **computer address**, Pyac key `hdiis` (Open English WordNet 2025
+`n:06367922-n`), is the computer-science code used to locate stored
+information. That sense fits the derived index. A canonical Pyac entry's
+spelling identifies its concept-sense; the corresponding **identifier**, Pyac
+key `hdif tyec` (`n:07285306-n`), is the symbol that establishes identity.
+
 The accepted-vocabulary source is the glyph file tree under `dictionary/`, with
 v7 profile metadata and semantically typed entry rows. Rust compiles it into
 `dictionary/reference.pyac` and writes the derived index to
@@ -116,7 +134,9 @@ identity.
 
 | Term | Meaning |
 | --- | --- |
-| Pyac key | The canonical atom or compound in the declaration; the unique identity of one meaning. |
+| Concept-sense | `kfen pcat`, Open English WordNet 2025 `n:06614825-n`: the meaning of a word or expression. The Pyac key is the identity of this meaning. |
+| Computer address | `hdiis`, Open English WordNet 2025 `n:06367922-n`: the computer-science code used to locate stored information; used by the derived index. |
+| Pyac key | The canonical atom or compound in the declaration; the unique identity of one meaning, corresponding to the **identifier** concept `hdif tyec` (`n:07285306-n`). |
 | Dictionary entry | The paragraph or map keyed by that Pyac key. It contains translations, alternate Pyac word forms, exact source links and glosses, and optional program links. |
 | Translation | A text surface tagged with its language and the `ryan` predicate. Every language other than Pyac uses this row. |
 | Pyac word form | An alternate Pyac key vector tagged with `tlat hfam`; it records another Pyac form for the same meaning. |
@@ -144,13 +164,14 @@ does not collapse senses: if a lexical surface is shared, exact surface lookup
 still returns every linked Pyac key.
 
 Each volume declares its language identifiers and normalization policy in
-ordinary VLIW sentences. Translation text is retained exactly. The companion
-derives the lookup key by applying NFC to that text; other aliases are separate
-translation rows. Pyac word forms remain key vectors and are not converted to
-text during encoding or decoding.
+ordinary VLIW sentences. Translation text is retained exactly, and its derived
+surface lookup follows the normalization rules in Section 4. A canonical
+entry's Pyac spelling remains its word vector; a `pyac` surface query is parsed
+by the Rust word codec and looked up against that vector. Glyph spellings and
+their supported IPA forms use that same conversion.
 
-The Pyac key itself identifies the entry; a second arbitrary concept or entry
-ID is unnecessary. External database identifiers remain quoted data inside
+The canonical Pyac spelling itself identifies the entry; a second arbitrary
+concept or entry ID is unnecessary. External database identifiers remain quoted data inside
 VLIW source-link sentences. Version-specific identifiers, such as WordNet
 3.0 and 3.1 crosswalk targets, may both be recorded when they refer to the
 same keyed meaning. SUMO and other ontology links may have distinct explicit
@@ -172,15 +193,38 @@ authored and linked as a language-specific definition record.
 Profile v7 stores indexes in a companion whose path replaces the volume
 extension with `.idx.pyac` (for example, `reference.pyac` pairs with
 `reference.idx.pyac`). It is an ordinary `.pyac` pack. Its first sentence stores
-the SHA-256 digest of the complete volume; canonical, surface, source, and
-operation-signature rows follow.
+the SHA-256 digest of the complete volume, followed by an index-schema marker;
+canonical, surface, source, relationship, definition-term, and
+operation-signature rows follow. A schema mismatch rebuilds the companion.
 
-Canonical rows map each Pyac key to its entry start. Surface, source, and
-operation rows map their complete search key to a posting list of canonical
-Pyac keys. Each key in a posting list has a length prefix, so a list can contain
-multiple keys and multiword keys without ambiguity. Long rows continue across
-codelets. The companion is rebuilt from the volume whenever it is missing or
-its digest does not match.
+Canonical rows map each Pyac spelling to its entry start. Surface, source, and
+operation rows map their complete computer address to a posting list of
+canonical Pyac spellings. Relationship rows match the complete `(dataset, release, identifier,
+relation)` tuple. They do not infer transitive or broader relationships.
+
+Definition-term rows are derived from linked source glosses. Query text is
+Unicode-lowercased, normalized to NFC, and split at non-alphanumeric characters.
+The requested language must match exactly, and every distinct query token must
+occur in the union of that entry's source glosses for the language. This gives
+deterministic lexical retrieval; it does not rank by semantic similarity or
+expand through an ontology graph. A source gloss is a **definition**, Pyac key
+`pcat nyif` (Open English WordNet 2025 `n:06757091-n`); each external concept is
+identified by its Pyac key and may carry a versioned **link**, Pyac key
+`rwoc hl6n` (Open English WordNet 2025 `n:13814904-n`).
+
+Each key in a posting list has a length prefix, so a list can contain multiple
+keys and multiword keys without ambiguity. Long rows continue across codelets.
+The companion is rebuilt from the volume whenever it is missing, its digest
+does not match, or its schema is outdated.
+
+The CLI exposes the same exact operations:
+
+```sh
+cargo run --release --bin pyac-dictionary -- \
+  definition-search dictionary/reference.pyac en "meaning of a word"
+cargo run --release --bin pyac-dictionary -- \
+  relation dictionary/reference.pyac wordnet "Open English WordNet 2025" n:06757091-n exact-sense
+```
 
 `DictionaryFileReader::open(source)` stays generic and does not access a
 companion. It can read entries by key by scanning the volume; form, source, and
@@ -188,10 +232,16 @@ operation lookups return `MissingIndex`. Path-based consumers use
 `DictionaryFileReader::open_with_index(path)`, which validates the digest and
 rebuilds a missing or stale companion beside the volume. The v7 reader derives entry boundaries from declarations.
 
-The source surface is retained exactly. The companion derives its lookup key
-from the current surface normalized to NFC. Case folding, transliteration, or
-other aliases are represented as additional translation rows; the reader does
-not guess them.
+The source surface is retained exactly. For non-Pyac languages, the companion
+normalizes to NFC, maps hyphens and dash characters to spaces, and collapses
+whitespace; matching remains case-sensitive. Thus `computer address` and
+`computer-address` find the same surface rows. For `pyac`, the companion runs
+each whitespace-separated word through the Rust word codec and indexes its
+default glyph spelling. Historical tone digits `2`/`7`, default `u`/`i`, and
+supported IPA spellings therefore resolve to the same Pyac word form. Each
+canonical entry's own word vector is looked up directly through the canonical
+index. Explicit alternate Pyac word forms are indexed from `tlat hfam` rows.
+Other language aliases remain explicit translation rows.
 
 ## 5. Definition paragraphs and program links
 

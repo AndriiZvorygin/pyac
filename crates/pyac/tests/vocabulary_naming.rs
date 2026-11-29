@@ -12,8 +12,9 @@
 //!
 //! These are source-text checks, not behaviour checks.
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 fn read(relative: &str) -> String {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(relative);
@@ -235,19 +236,28 @@ fn the_dispatch_discriminator_is_called_noun_class() {
 fn vocabulary_words_cite_their_compound() {
     // (file, english word, Pyac compound)
     let expected = [
-        ("src/dictionary/decode.rs", "read", "tyac"),
+        ("src/dictionary/decode.rs", "read", "tyac hkuc"),
         ("src/dictionary/render.rs", "decode", "hkom tyac"),
         ("src/dictionary/pyac.rs", "decode", "hkom tyac"),
-        ("src/dictionary/source/document.rs", "parse", "flis"),
+        ("src/dictionary/pyac.rs", "word form", "tlat hfam"),
+        ("src/dictionary/source/document.rs", "parse", "drec tyif"),
         ("src/dictionary/volume.rs", "encode", "kfon"),
-        ("src/bin/pyac_dictionary/source.rs", "compile", "hk6n"),
+        ("src/bin/pyac_dictionary/source.rs", "compile", "kcot hk6n"),
         (
             "src/bin/pyac_dictionary/source.rs",
             "apportion",
             "syap plon",
         ),
-        ("src/bin/pyac_dictionary/checks.rs", "verify", "pfen"),
-        ("src/bin/pyac_dictionary/checks.rs", "criterion", "rwun"),
+        (
+            "src/bin/pyac_dictionary/checks.rs",
+            "validation",
+            "syan hpot",
+        ),
+        (
+            "src/bin/pyac_dictionary/checks.rs",
+            "criterion",
+            "hwaf rwun",
+        ),
         ("src/bin/pyac_dictionary/query.rs", "examine", "hzi7n"),
         ("src/bin/pyac_dictionary/query.rs", "export", "hfat sroc"),
         ("src/bin/pyac_dictionary/query.rs", "entry", "nyit lwat"),
@@ -255,6 +265,25 @@ fn vocabulary_words_cite_their_compound() {
         ("src/dictionary/model.rs", "word form", "tlat hfam"),
         ("src/dictionary/model.rs", "link", "rwoc hl6n"),
         ("src/dictionary/model.rs", "concept-sense", "kfen pcat"),
+        ("src/dictionary/words.rs", "word form", "tlat hfam"),
+        ("src/dictionary/words.rs", "identifier", "hdif tyec"),
+        ("src/dictionary/index_pack.rs", "index", "lwat txik"),
+        ("src/dictionary/index_pack.rs", "computer address", "hdiis"),
+        (
+            "src/dictionary/reader_entries.rs",
+            "identifier",
+            "hdif tyec",
+        ),
+        ("src/dictionary/reader_lookup.rs", "search", "tsoc fret"),
+        ("src/dictionary/reader_lookup.rs", "definition", "pcat nyif"),
+        ("src/dictionary/reader_lookup.rs", "link", "rwoc hl6n"),
+        ("src/bin/pyac_dictionary/query.rs", "search", "tsoc fret"),
+        (
+            "src/bin/pyac_dictionary/query.rs",
+            "definition",
+            "pcat nyif",
+        ),
+        ("src/bin/pyac_dictionary/query.rs", "link", "rwoc hl6n"),
         (
             "src/dictionary/volume.rs",
             "operation-signature",
@@ -274,4 +303,151 @@ fn vocabulary_words_cite_their_compound() {
              put the compound in the comment at first use (see AGENTS.md)"
         );
     }
+}
+
+fn collect_text_files(directory: &Path, files: &mut Vec<PathBuf>) {
+    for entry in fs::read_dir(directory).unwrap_or_else(|error| {
+        panic!(
+            "cannot enumerate {} for the vocabulary-link audit: {error}",
+            directory.display()
+        )
+    }) {
+        let path = entry
+            .expect("read vocabulary-link audit directory entry")
+            .path();
+        if path.is_dir() {
+            if !matches!(
+                path.file_name().and_then(|name| name.to_str()),
+                Some(".git" | "target")
+            ) {
+                collect_text_files(&path, files);
+            }
+        } else if matches!(
+            path.extension().and_then(|extension| extension.to_str()),
+            Some("md" | "rs")
+        ) {
+            files.push(path);
+        }
+    }
+}
+
+fn cited_pyac_keys(text: &str) -> impl Iterator<Item = &str> {
+    text.match_indices("Pyac key `")
+        .filter_map(|(start, marker)| {
+            let key_start = start + marker.len();
+            let tail = &text[key_start..];
+            let end = tail.find('`')?;
+            Some(&tail[..end])
+        })
+}
+
+fn key_spelling(key: &[u16]) -> String {
+    key.iter()
+        .map(|word| {
+            let mut buffer = [0u8; 8];
+            let length = pyac_vliw_core::word_code::decode_tone_approximation(*word, &mut buffer)
+                .expect("cited key word decodes");
+            String::from_utf8_lossy(&buffer[..length]).into_owned()
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// A spelling citation is a reference to a real, source-backed concept-sense.
+/// This catches comments or documentation that carry an attractive-looking key
+/// but point outside the authored dictionary or at an entry with no exact sense
+/// link. It validates citations; the explicit inventory above still covers the
+/// concepts that code is expected to name.
+#[test]
+fn cited_concept_senses_resolve_to_exact_source_links() {
+    let crate_root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let workspace_root = crate_root.join("../..");
+    let dictionary_root = workspace_root.join("dictionary");
+    let mut parts = BTreeMap::new();
+    for entry in fs::read_dir(&dictionary_root).expect("read dictionary source directory") {
+        let path = entry.expect("read dictionary source entry").path();
+        if path.extension().is_some_and(|extension| extension == "pya") {
+            let name = path
+                .file_name()
+                .expect("dictionary source has a filename")
+                .to_string_lossy()
+                .into_owned();
+            let contents = fs::read_to_string(&path).expect("read dictionary glyph source");
+            parts.insert(name, contents);
+        }
+    }
+    let source = pyac::dictionary::assemble_parts(&parts).expect("assemble authored dictionary");
+    let volume = pyac::dictionary::parse_glyph_source(&source).expect("parse authored dictionary");
+    let known = volume
+        .entries
+        .iter()
+        .map(|entry| entry.key.clone())
+        .collect::<BTreeSet<_>>();
+
+    let mut text_files = Vec::new();
+    collect_text_files(&workspace_root, &mut text_files);
+    let mut cited = BTreeSet::new();
+    for path in text_files {
+        let contents = fs::read_to_string(&path).unwrap_or_else(|error| {
+            panic!(
+                "cannot read {} for the vocabulary-link audit: {error}",
+                path.display()
+            )
+        });
+        let citation_text;
+        let contents = if path.extension().is_some_and(|extension| extension == "rs") {
+            citation_text = contents
+                .lines()
+                .filter(|line| line.trim_start().starts_with("//"))
+                .collect::<Vec<_>>()
+                .join("\n");
+            citation_text.as_str()
+        } else {
+            contents.as_str()
+        };
+        for spelling in cited_pyac_keys(contents) {
+            let key = spelling
+                .split_whitespace()
+                .map(|word| {
+                    pyac_vliw_core::word_code::encode(word).unwrap_or_else(|error| {
+                        panic!(
+                            "{} cites unencodable Pyac key `{spelling}`: {error:?}",
+                            path.display()
+                        )
+                    })
+                })
+                .collect::<Vec<_>>();
+            assert!(
+                !key.is_empty(),
+                "{} cites an empty Pyac key",
+                path.display()
+            );
+            assert!(
+                known.contains(&key),
+                "{} cites `{spelling}`, which is not a dictionary key",
+                path.display()
+            );
+            cited.insert(key);
+        }
+    }
+    assert!(
+        !cited.is_empty(),
+        "the vocabulary-link audit found no explicit Pyac key citations"
+    );
+    let mut unlinked = Vec::new();
+    for entry in &volume.entries {
+        if cited.contains(&entry.key) {
+            if !entry
+                .source_links
+                .iter()
+                .any(|link| link.dataset == "wordnet" && link.relation == "exact-sense")
+            {
+                unlinked.push(key_spelling(&entry.key));
+            }
+        }
+    }
+    assert!(
+        unlinked.is_empty(),
+        "cited keys have no exact WordNet concept-sense link: {unlinked:?}"
+    );
 }

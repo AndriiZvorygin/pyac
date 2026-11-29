@@ -38,8 +38,9 @@ use fields::{Field, decode_signature, decode_slot, is_record_sentence, read_fiel
 
 /// Read every entry of a v7 volume into the editable model.
 ///
-/// **read**, Pyac key `tyac` (`pyash dict from pyac tyac`): *"interpret something
-/// that is written or printed"*. This is the deserialize step, not `decode` —
+/// **read**, Pyac key `tyac hkuc` (Open English WordNet 2025 `v:00628065-v`):
+/// *"look at, interpret, and say out loud something that is written or printed"*.
+/// This is the deserialize step, not `decode` —
 /// `decode` is reserved for turning the coded volume into ordinary source text
 /// (`hkom tyac`, *"convert code into ordinary language"*).
 pub fn read_volume<R: Read + Seek>(source: R) -> Result<DictionaryVolume, DictionaryVolumeError> {

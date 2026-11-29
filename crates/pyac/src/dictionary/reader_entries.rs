@@ -87,6 +87,28 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         Ok(rows)
     }
 
+    /// Resolve one entry offset to its canonical Pyac identifier.
+    ///
+    /// **identifier**, Pyac key `hdif tyec` (Open English WordNet 2025
+    /// `n:07285306-n`): *"a symbol that establishes the identity of what bears
+    /// it"*. The sidecar keeps canonical rows sorted by offset, so indexed
+    /// volumes resolve this without copying the full key table.
+    pub fn canonical_key_at_offset(
+        &mut self,
+        offset: u32,
+    ) -> Result<Option<Vec<u16>>, DictionaryReadError> {
+        if (self.version_five || self.version_seven)
+            && let Some(index) = &self.sidecar_index
+        {
+            return Ok(index.canonical_key_at_offset(offset).map(<[u16]>::to_vec));
+        }
+        Ok(self
+            .canonical_keys_with_offsets()?
+            .into_iter()
+            .find(|(_, candidate)| *candidate == offset)
+            .map(|(key, _)| key))
+    }
+
     pub(super) fn next_entry_start_after(
         &mut self,
         wanted: u32,

@@ -130,6 +130,74 @@ pub(super) fn source_entries(args: &[String]) -> Result<Value, Box<dyn std::erro
     }))
 }
 
+/// Find entries whose linked definition contains every query term.
+///
+/// **search**, Pyac key `tsoc fret` (Open English WordNet 2025
+/// `v:01318273-v`): *"try to locate or discover, or try to establish the
+/// existence of"*.
+/// **definition**, Pyac key `pcat nyif` (Open English WordNet 2025
+/// `n:06757091-n`): *"a concise explanation of the meaning of a word or
+/// phrase or symbol"*.
+pub(super) fn definition_search(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
+    if args.len() != 4 {
+        return Err(usage().into());
+    }
+    let path = Path::new(&args[1]);
+    let size = fs::metadata(path)?.len();
+    let open_start = Instant::now();
+    let mut reader = open_reader(path)?;
+    let open_ms = open_start.elapsed().as_secs_f64() * 1000.0;
+    let lookup_start = Instant::now();
+    let offsets = reader.search_definitions(&args[2], &args[3])?;
+    let matches = keyed_hits(&mut reader, &offsets)?;
+    let lookup_ns = lookup_start.elapsed().as_nanos();
+    Ok(json!({
+        "command": "definition-search", "path": path, "language": args[2], "query": args[3],
+        "matches": matches, "volumeBytes": size, "openMs": open_ms, "lookupNs": lookup_ns
+    }))
+}
+
+/// Find entries connected to one exact external identifier by one exact relation.
+///
+/// **link**, Pyac key `rwoc hl6n` (Open English WordNet 2025
+/// `n:13814904-n`): *"the means of connection between things linked in series"*.
+pub(super) fn relation(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
+    if args.len() != 6 {
+        return Err(usage().into());
+    }
+    let path = Path::new(&args[1]);
+    let size = fs::metadata(path)?.len();
+    let open_start = Instant::now();
+    let mut reader = open_reader(path)?;
+    let open_ms = open_start.elapsed().as_secs_f64() * 1000.0;
+    let lookup_start = Instant::now();
+    let offsets = reader.lookup_source_relation(&args[2], &args[3], &args[4], &args[5])?;
+    let matches = keyed_hits(&mut reader, &offsets)?;
+    let lookup_ns = lookup_start.elapsed().as_nanos();
+    Ok(json!({
+        "command": "relation", "path": path, "dataset": args[2], "release": args[3],
+        "identifier": args[4], "relation": args[5], "matches": matches,
+        "volumeBytes": size, "openMs": open_ms, "lookupNs": lookup_ns
+    }))
+}
+
+fn keyed_hits(
+    reader: &mut DictionaryFileReader<File>,
+    offsets: &[u32],
+) -> Result<Vec<Value>, pyac::dictionary::DictionaryReadError> {
+    offsets
+        .iter()
+        .map(|offset| {
+            let key = reader.canonical_key_at_offset(*offset)?.ok_or(
+                pyac::dictionary::DictionaryReadError::InvalidRecord(
+                    "lookup posting has no canonical key",
+                ),
+            )?;
+            Ok(json!({"offset": offset, "key": key}))
+        })
+        .collect()
+}
+
 /// List every key with its English forms.
 ///
 /// **export**, Pyac key `hfat sroc` (`pyash dict from pyac "hfat sroc"`):

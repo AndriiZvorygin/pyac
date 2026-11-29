@@ -7,8 +7,11 @@ use super::super::reader_codec::{
     RecordSubject, expect_end, expect_word, read_sentence_v4, take_record_subject, take_text,
     take_uint32, take_vector, validate_header,
 };
-use super::super::words::{ESSIVE, LOCATIVE, SOURCE, TEXT_QUOTE};
-use super::{OperationRecord, SidecarIndex, SourceRecord, SurfaceRecord};
+use super::super::words::{DESTINATION, ESSIVE, LOCATIVE, SOURCE, TEXT_QUOTE};
+use super::{
+    DefinitionTermRecord, INDEX_SCHEMA, OperationRecord, RelationRecord, SidecarIndex,
+    SourceRecord, SurfaceRecord,
+};
 
 pub fn decode_index_pack(bytes: &[u8]) -> Result<SidecarIndex, DictionaryReadError> {
     if bytes.len() < HEADER_BYTES {
@@ -44,38 +47,93 @@ pub fn decode_index_pack(bytes: &[u8]) -> Result<SidecarIndex, DictionaryReadErr
             RecordSubject::Text(tag) => {
                 let first = take_text(&sentence.words, &mut cursor)?;
                 if sentence.words.get(cursor) == Some(&LOCATIVE) {
-                    if digest_seen || phase != 0 || tag != "source-sha256" {
-                        return Err(invalid("sidecar digest record is misplaced"));
-                    }
                     cursor += 1;
                     expect_end(&sentence.words, &mut cursor)?;
-                    if first.len() != 64 || !first.bytes().all(|byte| byte.is_ascii_hexdigit()) {
-                        return Err(invalid("sidecar digest is not a SHA-256 hex string"));
+                    match tag.as_str() {
+                        "source-sha256" if !digest_seen && phase == 0 => {
+                            if first.len() != 64
+                                || !first.bytes().all(|byte| byte.is_ascii_hexdigit())
+                            {
+                                return Err(invalid("sidecar digest is not a SHA-256 hex string"));
+                            }
+                            index.digest = first;
+                            digest_seen = true;
+                        }
+                        "index-schema" if digest_seen && phase == 0 && index.schema.is_empty() => {
+                            if first != INDEX_SCHEMA {
+                                return Err(invalid("sidecar schema is unsupported"));
+                            }
+                            index.schema = first;
+                        }
+                        _ => return Err(invalid("sidecar metadata record is misplaced")),
                     }
-                    index.digest = first;
-                    digest_seen = true;
                 } else {
                     if !digest_seen {
                         return Err(invalid("sidecar digest must be the first record"));
                     }
                     expect_word(&sentence.words, &mut cursor, ESSIVE)?;
                     if sentence.words.get(cursor) == Some(&TEXT_QUOTE) {
-                        if phase > 3 {
-                            return Err(invalid("source rows are out of order"));
+                        let second = take_text(&sentence.words, &mut cursor)?;
+                        match sentence.words.get(cursor).copied() {
+                            Some(DESTINATION) if second == "definition-term" => {
+                                if phase > 5 {
+                                    return Err(invalid("definition-term rows are out of order"));
+                                }
+                                phase = 5;
+                                cursor += 1;
+                                let keys = take_key_postings_at(
+                                    &sentence.words,
+                                    &mut cursor,
+                                    "definition-term postings",
+                                )?;
+                                expect_word(&sentence.words, &mut cursor, LOCATIVE)?;
+                                expect_end(&sentence.words, &mut cursor)?;
+                                append_definition_term(&mut index, tag, first, keys)?;
+                            }
+                            Some(SOURCE) => {
+                                let release = second;
+                                cursor += 1;
+                                if sentence.words.get(cursor) == Some(&TEXT_QUOTE) {
+                                    if phase > 4 {
+                                        return Err(invalid("relationship rows are out of order"));
+                                    }
+                                    phase = 4;
+                                    let relation = take_text(&sentence.words, &mut cursor)?;
+                                    expect_word(&sentence.words, &mut cursor, DESTINATION)?;
+                                    let keys = take_key_postings_at(
+                                        &sentence.words,
+                                        &mut cursor,
+                                        "relationship postings",
+                                    )?;
+                                    expect_word(&sentence.words, &mut cursor, LOCATIVE)?;
+                                    expect_end(&sentence.words, &mut cursor)?;
+                                    append_relation(
+                                        &mut index, tag, first, release, relation, keys,
+                                    )?;
+                                } else {
+                                    if phase > 3 {
+                                        return Err(invalid("source rows are out of order"));
+                                    }
+                                    phase = 3;
+                                    let keys = take_key_postings_at(
+                                        &sentence.words,
+                                        &mut cursor,
+                                        "source postings",
+                                    )?;
+                                    expect_word(&sentence.words, &mut cursor, LOCATIVE)?;
+                                    expect_end(&sentence.words, &mut cursor)?;
+                                    append_source(&mut index, tag, first, release, keys)?;
+                                }
+                            }
+                            _ => return Err(invalid("unknown text sidecar record")),
                         }
-                        phase = 3;
-                        let release = take_text(&sentence.words, &mut cursor)?;
-                        expect_word(&sentence.words, &mut cursor, SOURCE)?;
-                        let keys = take_key_postings(&sentence.words, &mut cursor)?;
-                        expect_word(&sentence.words, &mut cursor, LOCATIVE)?;
-                        expect_end(&sentence.words, &mut cursor)?;
-                        append_source(&mut index, tag, first, release, keys)?;
                     } else {
                         if phase > 2 {
                             return Err(invalid("surface rows are out of order"));
                         }
                         phase = 2;
-                        let keys = take_key_postings(&sentence.words, &mut cursor)?;
+                        let keys =
+                            take_key_postings_at(&sentence.words, &mut cursor, "surface postings")?;
                         expect_word(&sentence.words, &mut cursor, LOCATIVE)?;
                         expect_end(&sentence.words, &mut cursor)?;
                         append_surface(&mut index, tag, first, keys)?;
@@ -102,11 +160,12 @@ pub fn decode_index_pack(bytes: &[u8]) -> Result<SidecarIndex, DictionaryReadErr
                 index.canonical.push((key, offset));
             }
             RecordSubject::Uint16Vector(signature) => {
-                if !digest_seen || phase > 4 {
+                if !digest_seen || phase > 6 {
                     return Err(invalid("operation rows are out of order"));
                 }
-                phase = 4;
-                let keys = take_key_postings(&sentence.words, &mut cursor)?;
+                phase = 6;
+                let keys =
+                    take_key_postings_at(&sentence.words, &mut cursor, "operation postings")?;
                 expect_word(&sentence.words, &mut cursor, LOCATIVE)?;
                 expect_end(&sentence.words, &mut cursor)?;
                 append_operation(&mut index, signature, keys)?;
@@ -155,6 +214,15 @@ fn take_key_postings(
         return Err(invalid("posting vector has trailing words"));
     }
     Ok(keys)
+}
+
+fn take_key_postings_at(
+    words: &[u16],
+    cursor: &mut usize,
+    context: &'static str,
+) -> Result<Vec<Vec<u16>>, DictionaryReadError> {
+    take_key_postings(words, cursor)
+        .map_err(|error| DictionaryReadError::Context(context.into(), Box::new(error)))
 }
 
 fn append_surface(
@@ -214,6 +282,86 @@ fn append_source(
         }
         _ => {
             index.sources.push(record);
+            Ok(())
+        }
+    }
+}
+
+fn append_relation(
+    index: &mut SidecarIndex,
+    identifier: String,
+    dataset: String,
+    release: String,
+    relation: String,
+    keys: Vec<Vec<u16>>,
+) -> Result<(), DictionaryReadError> {
+    let record = RelationRecord {
+        identifier,
+        dataset,
+        release,
+        relation,
+        keys,
+    };
+    match index.relations.last_mut() {
+        Some(previous)
+            if (
+                previous.identifier.as_str(),
+                previous.dataset.as_str(),
+                previous.release.as_str(),
+                previous.relation.as_str(),
+            ) == (
+                record.identifier.as_str(),
+                record.dataset.as_str(),
+                record.release.as_str(),
+                record.relation.as_str(),
+            ) =>
+        {
+            append_keys(&mut previous.keys, record.keys)
+        }
+        Some(previous)
+            if (
+                previous.identifier.as_str(),
+                previous.dataset.as_str(),
+                previous.release.as_str(),
+                previous.relation.as_str(),
+            ) >= (
+                record.identifier.as_str(),
+                record.dataset.as_str(),
+                record.release.as_str(),
+                record.relation.as_str(),
+            ) =>
+        {
+            Err(invalid("relationship sidecar rows are not sorted"))
+        }
+        _ => {
+            index.relations.push(record);
+            Ok(())
+        }
+    }
+}
+
+fn append_definition_term(
+    index: &mut SidecarIndex,
+    term: String,
+    language: String,
+    keys: Vec<Vec<u16>>,
+) -> Result<(), DictionaryReadError> {
+    let record = DefinitionTermRecord {
+        term,
+        language,
+        keys,
+    };
+    match index.definition_terms.last_mut() {
+        Some(previous) if previous.term == record.term && previous.language == record.language => {
+            append_keys(&mut previous.keys, record.keys)
+        }
+        Some(previous)
+            if (&previous.term, &previous.language) >= (&record.term, &record.language) =>
+        {
+            Err(invalid("definition-term sidecar rows are not sorted"))
+        }
+        _ => {
+            index.definition_terms.push(record);
             Ok(())
         }
     }

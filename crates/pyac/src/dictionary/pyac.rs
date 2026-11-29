@@ -56,8 +56,9 @@ fn spell(word: u16) -> String {
 
 /// The record head: the key, and the closing nominative case.
 ///
-/// **word**, Pyac key `tlat` (`pyash dict from pyac tlat`): *"a unit of language
-/// that native speakers can identify"*. An entry's key is a word.
+/// **word form**, Pyac key `tlat hfam` (`pyash dict from pyac tlat hfam`): *"the
+/// phonological or orthographic sound or appearance of a word"*. The entry head
+/// writes the form of its canonical Pyac key.
 ///
 /// # `wo` is not decoration
 ///
