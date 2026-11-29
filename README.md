@@ -83,8 +83,9 @@ pyac dict from en computer-address
 pyac dict from computer-address
 ```
 
-The last request uses the system locale to select a language. `pyac help` and
-`pyac --help` print the lookup tutorial.
+The last request uses the system locale to select a language. Results include
+their English WordNet glosses. `pyac help` and `pyac --help` print the lookup
+tutorial.
 
 `compile` takes about 6.5 s for 64,599 entries. Its volume output is **byte-identical**
 to the published artifact and it writes the derived `.idx.pyac` companion. The

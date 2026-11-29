@@ -4,6 +4,7 @@ use super::reader::{DictionaryFileReader, DictionaryReadError};
 use super::reader_codec::{
     RecordSubject, read_sentence, read_sentence_v4, take_record_subject, take_text,
 };
+use super::volume::DictionaryVolumeEntry;
 use super::words::{
     COMITATIVE, DECLARATIVE, DESTINATION, DICTIONARY_ENTRY, ESSIVE, INSTRUMENTAL, REALIS, SOURCE,
     TEXT_QUOTE,
@@ -214,6 +215,34 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         self.lexical_forms_for_key(key, "en")
     }
 
+    /// Read one **concept-sense**, Pyac key `kfen pcat` (Open English WordNet
+    /// 2025 `n:06614825-n`), with its lexical forms and linked source glosses.
+    pub fn entry_data_for_key(
+        &mut self,
+        key: &[u16],
+    ) -> Result<Option<DictionaryVolumeEntry>, DictionaryReadError> {
+        if !self.version_seven {
+            return Err(DictionaryReadError::InvalidRecord(
+                "structured entry reads require a v7 dictionary",
+            ));
+        }
+        let Some(range) = self.location(key)? else {
+            return Ok(None);
+        };
+        let sentences = self.sentences_at(range)?;
+        let Some((declaration, rows)) = sentences.split_first() else {
+            return Err(DictionaryReadError::InvalidRecord(
+                "entry block has no declaration",
+            ));
+        };
+        if v7_declaration_key(declaration)?.as_deref() != Some(key) {
+            return Err(DictionaryReadError::InvalidRecord(
+                "entry declaration does not match its canonical computer address",
+            ));
+        }
+        Ok(Some(super::decode::decode_entry(key, &[], rows)?))
+    }
+
     /// Read the lexical **word forms**, Pyac key `tlat hfam` (Open English
     /// WordNet 2025 `n:06301417-n`), recorded for one entry and language.
     pub fn lexical_forms_for_key(
@@ -222,21 +251,9 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         wanted_language: &str,
     ) -> Result<Vec<String>, DictionaryReadError> {
         if self.version_seven {
-            let Some(range) = self.location(key)? else {
+            let Some(entry) = self.entry_data_for_key(key)? else {
                 return Ok(Vec::new());
             };
-            let sentences = self.sentences_at(range)?;
-            let Some((declaration, rows)) = sentences.split_first() else {
-                return Err(DictionaryReadError::InvalidRecord(
-                    "entry block has no declaration",
-                ));
-            };
-            if v7_declaration_key(declaration)?.as_deref() != Some(key) {
-                return Err(DictionaryReadError::InvalidRecord(
-                    "entry declaration does not match its canonical computer address",
-                ));
-            }
-            let entry = super::decode::decode_entry(key, &[], rows)?;
             let mut seen = std::collections::HashSet::new();
             return Ok(entry
                 .lexical_forms

@@ -233,6 +233,27 @@ fn pyac_cli_uses_case_labeled_queries_and_system_locale() {
     volume.metadata.languages = vec!["en".to_owned(), "fr".to_owned(), "pyac".to_owned()];
     volume.entries[0].key =
         vec![pyac_vliw_core::word_code::encode("hdiis").expect("encode computer address")];
+    volume.entries[0].source_links[0].release = "OEWN 2025".to_owned();
+    volume.entries[0].source_links[0].identifier = "n:06367922-n".to_owned();
+    volume.entries[0].source_glosses[0].language = "en".to_owned();
+    volume.entries[0].source_glosses[0].text =
+        "(computer science) the code that identifies where a piece of information is stored"
+            .to_owned();
+    volume.entries[0].source_glosses[0].release = "OEWN 2025".to_owned();
+    volume.entries[0].source_glosses[0].identifier = "n:06367922-n".to_owned();
+    volume.entries[0].source_links.push(SourceLink {
+        dataset: "wordnet".to_owned(),
+        release: "OEWN 2025".to_owned(),
+        identifier: "v:00899077-v".to_owned(),
+        relation: "exact-sense".to_owned(),
+    });
+    volume.entries[0].source_glosses.push(SourceGloss {
+        language: "en".to_owned(),
+        text: "speak to; He addressed the crowd outside the window".to_owned(),
+        dataset: "wordnet".to_owned(),
+        release: "OEWN 2025".to_owned(),
+        identifier: "v:00899077-v".to_owned(),
+    });
     volume.entries[0].lexical_forms.extend([
         LexicalForm {
             language: "en".to_owned(),
@@ -290,6 +311,14 @@ fn pyac_cli_uses_case_labeled_queries_and_system_locale() {
         assert!(
             stdout.contains(expected),
             "lookup omitted {expected}: {stdout}"
+        );
+        assert!(stdout.contains(
+            "WordNet n:06367922-n: (computer science) the code that identifies where a piece of information is stored"
+        ));
+        assert!(
+            stdout.contains(
+                "WordNet v:00899077-v: speak to; He addressed the crowd outside the window"
+            )
         );
     }
 

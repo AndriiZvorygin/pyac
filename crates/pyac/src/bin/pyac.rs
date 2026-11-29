@@ -15,7 +15,8 @@ Use the `from` case to identify the lookup source:
 The last form uses the system locale. Locale priority is LC_ALL, LC_MESSAGES,
 then LANG; C/POSIX defaults to English. A locale such as fr_CA.UTF-8 selects
 the dictionary's `fr` forms. For Pyac, the Rust codec accepts default u/i,
-historical 2/7 tone spellings, and supported IPA forms.
+historical 2/7 tone spellings, and supported IPA forms. Each result also lists
+its linked English WordNet glosses.
 
 The dictionary volume is found from PYAC_REFERENCE_VOLUME, the current
 directory's dictionary/reference.pyac, the linked executable's repository,
@@ -114,13 +115,39 @@ fn run(args: &[String]) -> Result<bool, String> {
             .map_err(|error| error.to_string())?
             .ok_or_else(|| "lookup result has no canonical computer address".to_owned())?;
         let spelling = spell_key(&key)?;
-        let forms = reader
-            .lexical_forms_for_key(&key, &display_language)
+        let entry = reader
+            .entry_data_for_key(&key)
             .map_err(|error| error.to_string())?;
+        let entry = entry.ok_or_else(|| "lookup result has no entry data".to_owned())?;
+        let mut seen_forms = std::collections::HashSet::new();
+        let forms = entry
+            .lexical_forms
+            .iter()
+            .filter(|form| form.language == display_language)
+            .filter_map(|form| {
+                seen_forms
+                    .insert(form.surface.as_str())
+                    .then_some(form.surface.as_str())
+            })
+            .collect::<Vec<_>>();
         if forms.is_empty() {
             println!("{spelling}");
         } else {
             println!("{spelling}: {}", forms.join(", "));
+        }
+        let mut seen_glosses = std::collections::HashSet::new();
+        for gloss in entry
+            .source_glosses
+            .iter()
+            .filter(|gloss| gloss.dataset.eq_ignore_ascii_case("wordnet") && gloss.language == "en")
+        {
+            if seen_glosses.insert((
+                gloss.release.as_str(),
+                gloss.identifier.as_str(),
+                gloss.text.as_str(),
+            )) {
+                println!("  WordNet {}: {}", gloss.identifier, gloss.text);
+            }
         }
     }
     Ok(true)
