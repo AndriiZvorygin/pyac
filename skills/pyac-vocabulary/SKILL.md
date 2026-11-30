@@ -109,6 +109,15 @@ sentence cases, moods, clause markers, and runtime number/type/structure
 markers. The `c3` source-row `atindex` marker is a local relation and has no
 dictionary root.
 
+The broader grammar-atom inventory uses the same trailing-underscore marker as
+`pyac_linker::is_grammar`. Audit new candidates with
+`cargo run --release -p pyac --example link_grammar_roots -- audit dictionary`.
+For a generated source pass, use `apply` with a separate output directory,
+review the glyph diff, compile it, then apportion the volume and check the
+source round-trip before copying the shards into `dictionary/`. The script
+preserves existing explicit links and reports any grammar atom without a
+resolved root rather than writing a partial source set.
+
 ## Values
 
 **Text** is a `zi` frame: `zi.kyit.<payload>.kyit.zi`. `kyit` is the text noun
