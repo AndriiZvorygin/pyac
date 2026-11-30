@@ -36,6 +36,8 @@ mod dispatch;
 mod glyph;
 #[path = "dictionary_gates/parts.rs"]
 mod parts;
+#[path = "dictionary_gates/reachability.rs"]
+mod reachability;
 #[path = "dictionary_gates/source.rs"]
 mod source;
 #[path = "dictionary_gates/tablet.rs"]

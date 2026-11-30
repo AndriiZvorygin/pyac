@@ -82,6 +82,21 @@ pub(super) fn pyac_surface_words(surface: &str) -> Option<Vec<u16>> {
 /// accepts **is** an IPA reading, and lowering it is decoding the identity it just
 /// produced back to glyphs.
 pub fn canonical_pyac_spelling(surface: &str) -> Option<String> {
+    // A single atom names itself. Some atoms are also grammar at a sentence head — `do`
+    // is the 16-bit number opener, `po`/`pu`/`tl6h` are width words — so encoding the
+    // surface as a *sentence* reads them as syntax and returns the wrong spelling: `do`
+    // comes back as the quote header word, `po` as itself plus that word. One atom is
+    // that atom, and the case is settled before the sentence reading is tried.
+    let trimmed = surface.trim();
+    if !trimmed.is_empty() && !trimmed.contains(char::is_whitespace) {
+        if let Ok(identity) = pyac_vliw_core::word_code::encode(trimmed) {
+            return Some(spell_words(&[identity]));
+        }
+        if let Ok(identity) = pyac_vliw_core::word_code::encode_ipa(trimmed) {
+            return Some(spell_words(&[identity]));
+        }
+    }
+
     if let Some(words) = encode_words(surface) {
         return Some(spell_words(&words));
     }
