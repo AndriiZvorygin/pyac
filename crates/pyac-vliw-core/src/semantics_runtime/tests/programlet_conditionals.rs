@@ -19,7 +19,7 @@ fn scans_sectioned_programlets_with_inline_conditional_bodies() {
             0x000b, 0x243e, 0x8a64, 0x295e, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         ],
         [
-            0x0019, 0x225e, 0x4930, 0x24de, 0xa828, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0x0019, 0x225e, 0x4930, 0x24de, 0x2d9e, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         ],
         [
             0x0051, 0x225e, 0xaaa2, 0x8918, 0x24de, 0xe8c9, 0x4e27, 0, 0, 0, 0, 0, 0, 0, 0, 0,

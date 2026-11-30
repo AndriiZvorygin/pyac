@@ -41,7 +41,8 @@ pub(super) fn vector_from_quote(
     }
     let header_word = tokens.word_at_word_index(start_word_index, 0);
     let header = quote_header(header_word);
-    if header.valid == 0 || header.sort != 6 || !matches!(header.scalar_bytes, 4 | 8) {
+    if header.valid == 0 || !matches!((header.sort, header.scalar_bytes), (4, 2) | (6, 4) | (6, 8))
+    {
         return Err(ERROR_UNSUPPORTED);
     }
     if header_word & 0x0700 == 0 {
@@ -66,21 +67,37 @@ pub(super) fn vector_from_quote(
             .checked_div(words_per_lane as u32)
             .ok_or(ERROR_MALFORMED)? as usize
     };
-    if length == 0 || length > MAX_VECTOR_LANES || cursor + length * words_per_lane != end {
+    let kind = match (header.sort, header.scalar_bytes) {
+        (4, 2) => VALUE_VECTOR_U16,
+        (6, 4) => VALUE_VECTOR_FLOAT32,
+        (6, 8) => VALUE_VECTOR_FLOAT64,
+        _ => return Err(ERROR_UNSUPPORTED),
+    };
+    let max_length = if kind == VALUE_VECTOR_U16 {
+        RESULT_WORDS
+    } else {
+        MAX_VECTOR_LANES
+    };
+    if length == 0 || length > max_length || cursor + length * words_per_lane != end {
         return Err(ERROR_VECTOR_WIDTH);
     }
 
-    let kind = if header.scalar_bytes == 4 {
-        VALUE_VECTOR_FLOAT32
-    } else {
-        VALUE_VECTOR_FLOAT64
-    };
     let mut value = ProgramletVectorValue {
         kind,
         length,
         ..ProgramletVectorValue::EMPTY
     };
-    if kind == VALUE_VECTOR_FLOAT32 {
+    if kind == VALUE_VECTOR_U16 {
+        let mut lane = 0;
+        while lane < length {
+            array_put!(
+                &mut value.values,
+                lane,
+                tokens.word_at_word_index(start_word_index, cursor + lane) & 0xffff
+            );
+            lane += 1;
+        }
+    } else if kind == VALUE_VECTOR_FLOAT32 {
         write_float32_lane!(tokens, start_word_index, cursor, length, value, 0);
         write_float32_lane!(tokens, start_word_index, cursor, length, value, 1);
         write_float32_lane!(tokens, start_word_index, cursor, length, value, 2);
@@ -123,9 +140,9 @@ pub(super) fn vector_from_quote(
     Ok(value)
 }
 
-/// Read one element from a counted float-array quote without copying the full
-/// array into the 16-lane programlet vector frame.
-pub(super) fn vector_quote_lane(
+/// Select one element from a counted array quote without copying the full array
+/// into the 16-lane programlet vector frame.
+pub(super) fn select_quote_element(
     tokens: &SentenceView<'_, impl VliwWord>,
     start_word_index: usize,
     token_count: usize,
@@ -136,7 +153,8 @@ pub(super) fn vector_quote_lane(
     }
     let header_word = tokens.word_at_word_index(start_word_index, 0);
     let header = quote_header(header_word);
-    if header.valid == 0 || header.sort != 6 || !matches!(header.scalar_bytes, 4 | 8) {
+    if header.valid == 0 || !matches!((header.sort, header.scalar_bytes), (4, 2) | (6, 4) | (6, 8))
+    {
         return Err(ERROR_UNSUPPORTED);
     }
     if header_word & 0x0700 == 0 {
@@ -169,6 +187,13 @@ pub(super) fn vector_quote_lane(
     }
     if lane >= length {
         return Err(ERROR_VECTOR_WIDTH);
+    }
+    if header.sort == 4 && header.scalar_bytes == 2 {
+        return Ok(ProgramletNumber {
+            bits: tokens.word_at_word_index(start_word_index, payload_offset + lane) & 0xffff,
+            high: 0,
+            kind: VALUE_UNSIGNED,
+        });
     }
     #[cfg(not(feature = "shader-f64"))]
     if header.scalar_bytes == 8 {

@@ -1,7 +1,7 @@
 use super::float::is_finite_f32;
 #[cfg(feature = "shader-f64")]
 use super::float::is_finite_f64;
-use super::programlet_vector_values::{read_programlet_float, write_programlet_float};
+use super::programlet_vector_values::{read_programlet_float, write_programlet_scalar};
 use super::*;
 
 const STANDARD_DEVIATION_FIRST: u32 = 0xe833;
@@ -167,7 +167,7 @@ pub(super) fn apply_programlet_standard_deviation(
         }
         _ => return Err(ERROR_UNSUPPORTED),
     };
-    write_programlet_float(
+    write_programlet_scalar(
         tokens,
         sentence.field(DESTINATION).ok_or(ERROR_MALFORMED)?,
         symbols,

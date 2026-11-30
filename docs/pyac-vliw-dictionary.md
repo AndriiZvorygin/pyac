@@ -118,7 +118,7 @@ boundary.
 are intentional: interior `in`, surface `on`, and under `under` all use the
 perlative case `lwah`. The existing programlet `fromindex` and `toindex` fields
 remain range controls; they do not allocate the unassigned sequence-axis cells.
-A single indexed read uses the existing locative case `lwoh` for its position;
+A single-element selection uses the existing locative case `lwoh` for its position;
 `c3` remains specific to source-link row indexing.
 These identities are encoded directly and are not inferred or translated
 during encoding or decoding.

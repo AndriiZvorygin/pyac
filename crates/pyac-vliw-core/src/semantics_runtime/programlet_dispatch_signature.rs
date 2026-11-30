@@ -35,6 +35,7 @@ pub(super) fn canonical_type(value_type: u32) -> Result<SignatureType, u32> {
         VALUE_UNSIGNED | VALUE_SIGNED | VALUE_NUMBER => Ok(SignatureType::new(NUMBER_TYPE, 0, 1)),
         VALUE_BOOLEAN => Ok(SignatureType::new(BOOLEAN_TYPE, 0, 1)),
         VALUE_FLOAT32 | VALUE_FLOAT64 | VALUE_FLOAT => Ok(SignatureType::new(FLOAT_TYPE, 0, 1)),
+        VALUE_VECTOR_U16 => Ok(SignatureType::new(VECTOR_TYPE, NUMBER_TYPE, 2)),
         VALUE_VECTOR_FLOAT32 | VALUE_VECTOR_FLOAT64 | VALUE_VECTOR_FLOAT => {
             Ok(SignatureType::new(VECTOR_TYPE, FLOAT_TYPE, 2))
         }

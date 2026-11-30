@@ -50,6 +50,16 @@ pub fn execute_shared_programlet(
         pyac_vliw_core::VALUE_FLOAT64 => {
             PyacValue::Float64(u64::from(result.values[0]) | (u64::from(result.values[1]) << 32))
         }
+        pyac_vliw_core::VALUE_VECTOR_U16
+            if result_length > 0 && result_length <= pyac_vliw_core::RESULT_WORDS =>
+        {
+            PyacValue::Vector(VectorElements::Numbers(
+                result.values[..result_length]
+                    .iter()
+                    .map(|value| *value as u16)
+                    .collect(),
+            ))
+        }
         pyac_vliw_core::VALUE_VECTOR_FLOAT32
             if result_length > 0 && result_length <= pyac_vliw_core::MAX_VECTOR_LANES =>
         {

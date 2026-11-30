@@ -4,9 +4,14 @@
 # (HNUC 495f). The selected position is marked locative `lwoh` (HNUC 615f),
 # because it identifies the position of the selection. Range iteration
 # keeps the existing `fromindex`/`toindex` signature fields.
+# The input name is `hwus` (text); `dlek flut` denotes the vector-float type,
+# not a lexical compound. `sric ksuh` initiates the ceremony; `sric prah` closes
+# its definition. `fe` is the distinct return marker.
+# Other linked terms: `dlek` (vector), `flut` (float), `hgut` (count),
+# `hnap` (answer), and `hwus` (text).
 # The caller packages Unicode scalar values as exact float32 integers; this
 # program owns the indexed selection. This is a bootstrap probe, not the tokenizer.
-gi kcut na dlek flut gi hzit lwah do gi hgut lwoh flut gi hnap ma sric ksuh
-dlek flut gi hzit lwah tsah ti lwoh ti do lwoh flut gi hnap ma kcut tu
-gi hnap na hwit
+gi kcut na dlek flut gi hwus lwah do gi hgut lwoh flut gi hnap ma sric ksuh
+dlek flut gi hwus lwah tsah ti lwoh ti do lwoh flut gi hnap ma kcut tu
+gi hnap na fe
 gi kcut na sric prah

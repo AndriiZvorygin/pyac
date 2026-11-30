@@ -60,7 +60,7 @@ pub(crate) fn read_programlet_float(
     })
 }
 
-pub(crate) fn write_programlet_float(
+pub(crate) fn write_programlet_scalar(
     tokens: &SentenceView<'_, impl VliwWord>,
     output: SentenceField,
     symbols: &mut [u32; MAX_PROGRAMLET_SYMBOL_WORDS],

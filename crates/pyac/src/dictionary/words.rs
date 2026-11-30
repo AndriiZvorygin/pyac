@@ -55,8 +55,8 @@ pub(super) const REALIS: u16 = 0x217e;
 pub(super) const DEONTIC: u16 = 0x295e;
 /// Conditional mood.
 pub(super) const CONDITIONAL: u16 = 0x29be;
-/// Return mood (`hwit`).
-pub(super) const MOOD_RETURN: u16 = 0xa828;
+/// Return mood (`fe`, `finally_GRAMMAR`).
+pub(super) const MOOD_RETURN: u16 = 0x2d9e;
 /// The moods that close a sentence. `hwus` is not one of them: it is the text verb,
 /// and a record's verb may be any word or none.
 pub(super) const MOODS: [u16; 6] = [

@@ -332,7 +332,7 @@ pub(super) fn apply_programlet_vector_action(
         }
         if verb == MAXIMUM_FIRST && output_kind == VALUE_NUMBER {
             let index = maximum_index(&vector)?;
-            write_programlet_float(
+            write_programlet_scalar(
                 tokens,
                 output,
                 symbols,
@@ -348,7 +348,7 @@ pub(super) fn apply_programlet_vector_action(
             return Ok(());
         }
         let result = reduce_vector(&vector, verb)?;
-        write_programlet_float(
+        write_programlet_scalar(
             tokens,
             output,
             symbols,

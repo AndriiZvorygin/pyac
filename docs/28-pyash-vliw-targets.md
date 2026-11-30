@@ -159,7 +159,8 @@ index and lane order across the completion marker. Continuation cannot consume
 the next sentence. Text vectors have at most 16 members; each member is a
 normal text or length-framed paragraph quote, not a numeric-sort payload.
 Programlet frames support up to 64 scalar locals and 8 named floating-vector
-locals, each bounded by the 16-lane vector limit. Generic `float` and
+locals, each bounded by the 16-lane vector limit. U16 vectors can hold up to 32
+values in the programlet frame and return buffer. Generic `float` and
 `vec float` ceremony types bind to the concrete float32 or float64 precision
 carried by the invocation; the called routine preserves that precision.
 
@@ -168,14 +169,15 @@ vector widths use quote thickness 6 and a 16-bit logical element count
 (1-65,535), followed by typed payload. Text arrays use letter sort, thickness
 6, the sequence bit, a string count, then individually framed members. Indexed
 continuation applies to both. The wire and dictionary codecs preserve these
-counts, but the shared Rust VLIW vector consumers currently reject widths above
-`MAX_VECTOR_LANES` (16), and programlet vector locals/results have the same cap.
-The programlet `kcut` selection operation can choose one lane from a counted
-float32 quote up to 65,535 elements without copying it into a local vector;
-float64 is available when the build enables `shader-f64`. Storage-backed scalar
-product can also traverse a descriptor-sized numeric vector, but that is a
-specialized reduction, not general storage indexing. Wide vector locals,
-arithmetic, and sequence-valued results remain unsupported.
+counts, but ordinary float-vector consumers reject widths above
+`MAX_VECTOR_LANES` (16). Programlet u16 vectors can hold up to 32 values, matching
+the fixed result buffer. The programlet `kcut` selection operation can choose
+one element from a counted uint16 or float32 quote up to 65,535 elements without
+copying it into a local vector; float64 selection is available when the build
+enables `shader-f64`. Storage-backed scalar product can also traverse a
+descriptor-sized numeric vector, but that is a specialized reduction, not
+general storage indexing. Wide float-vector locals and arithmetic, and
+arbitrary-length sequence-valued results remain unsupported.
 
 ## 10. Scalar product (dot product)
 
