@@ -205,15 +205,16 @@ A transport MAY batch codelets but MUST preserve their bytes and order.
 
 The Rust sentence encoder and decoder accept the assigned case identities in
 the twelve-context by three-axis compositional grid documented in
-`pyac-vliw-dictionary.md`, along with established sentence and dictionary-row
-cases. Grid cells with the same grammatical case reuse one identity; the eight
+`pyac-vliw-dictionary.md`, along with established sentence and programlet-range
+cases. Grid cells with the same grammatical case reuse one identity; the five
 unassigned cells have no invented HNUCs. Each accepted case is a field boundary:
 its preceding value words form one field, and the case word closes it. The
 encoder and decoder share one case-role table, so every accepted identity has a
 stable role bit and survives encode/decode unchanged. The established
-`fromindex` and `toindex` words also remain field cases for programlet range
-signatures; `c3` remains the dictionary source-link row `atindex` marker. None
-of those local roles allocate the unassigned sequence-axis cells.
+`fromindex` (`tloh`) and `toindex` (`srah`) words also remain field cases for
+programlet range signatures. The compositional sequence context uses the
+source, locative, and destination cases; source-gloss citations use the locative
+case `lwoh` with a zero-based row number.
 
 The sentence representation still holds at most ten fields. A sentence with
 more fields, an unrecognized case, an empty field, or a repeated case role is

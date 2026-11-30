@@ -56,8 +56,6 @@ pub(super) enum WordClass {
 }
 /// Sentence-field case words, by HNUC. The compositional grid reuses its
 /// assigned grammatical cases; unassigned cells do not receive invented words.
-/// `c3` remains the local `atindex` marker for dictionary source-link rows; it
-/// is not assigned to the canonical sequence-way grid cell here.
 pub(crate) const CASE_WORDS: &[u32] = &[
     0x24de, // nominative
     0x245e, // accusative
@@ -78,9 +76,8 @@ pub(crate) const CASE_WORDS: &[u32] = &[
     0x4957, // elative
     0x4157, // illative
     0x615f, // locative
-    0x6357, // programlet range start
-    0x4e4f, // programlet range end
-    0x3dbe, // c3: source-link row atindex relation
+    0x6357, // tloh: multiplicative case; programlet `fromindex` role
+    0x4e4f, // srah: programlet `toindex` role
     // Additional assigned cells in the canonical compositional grid.
     0x415f, // delative
     0x495f, // perlative (interior `in`, surface `on`, under `under`)

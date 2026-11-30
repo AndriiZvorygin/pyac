@@ -150,8 +150,8 @@ mod tests {
     #[test]
     fn assigned_compositional_case_words_are_grammar() {
         // Reused cells share the same case identity. The canonical grid leaves
-        // quantity way/destination, all limit cells, and all sequence cells
-        // unassigned; those cells must not be filled with arbitrary local codes.
+        // quantity way/destination and all limit cells unassigned; those cells
+        // must not be filled with arbitrary local codes.
         const CASES: &[u32] = &[
             0x24de, 0x245e, 0x255e, 0x28be, 0x215e, 0x243e, 0x207e, 0x287e, 0x490f, 0x4927, 0x414f,
             0x267e, 0x2d5e, 0x265e, 0x313e, 0x4127, 0x4957, 0x4157, 0x615f, 0x415f, 0x495f, 0x594f,
@@ -184,6 +184,7 @@ mod tests {
             ("pwah", 0x4927),
             ("nwah", 0x4937),
             ("twoh", 0x6157),
+            ("lwoh", 0x615f),
         ];
         for &(spelling, expected) in ASSIGNED_GRID_WORDS {
             assert_eq!(
@@ -194,15 +195,17 @@ mod tests {
             assert!(is_grammar(expected), "case spelling is grammar: {spelling}");
         }
 
-        // `lwoh` is the pre-existing locative case for the selected position; it
-        // avoids using the sequence-axis `atindex` cell.
+        // `lwoh` is the pre-existing locative case for a position and fills the
+        // sequence-way cell without inventing another case word.
         assert_eq!(crate::word_code::encode("lwoh"), Ok(0x615f));
     }
 
     #[test]
-    fn dictionary_source_link_atindex_marker_remains_grammar() {
+    fn sequence_position_uses_locative_case_not_a_synthetic_marker() {
+        assert_eq!(crate::word_code::encode("lwoh"), Ok(0x615f));
+        assert!(is_grammar(0x615f));
         assert_eq!(crate::word_code::encode("c3"), Ok(0x3dbe));
-        assert!(is_grammar(0x3dbe));
+        assert!(!is_grammar(0x3dbe));
     }
 
     /// A dependent clause is `la … ko` around a sub-sentence. The marker words are

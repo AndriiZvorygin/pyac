@@ -81,15 +81,17 @@ There is no per-entry `prah`: the next `ksuh` starts the next entry, and the
 volume boundary ends the last one.
 
 Source-link rows carry external citation data once. A source gloss row has the
-shape `<language> swih <gloss> ka do <decimal-digit-words> c3 pcat nyif li`;
-`c3` is the `atindex` case and the zero-based number selects a preceding
-source-link row in the same entry. This
+shape `<language> swih <gloss> ka do <decimal-digit-words> lwoh pcat nyif li`;
+`lwoh` is the locative case: it places the gloss at the zero-based position of
+a preceding source-link row in the same entry. This
 preserves the gloss-to-citation link without repeating dataset, release, or
 identifier text. The volume writer serializes source-link rows in canonical
 `(dataset, release, identifier, relation)` order.
 
-This source-link `atindex` is a local dictionary-row relation. It does not
-assign the sequence-way cell in the general compositional case grid.
+The sequence context uses the ordinary source (`so`), locative (`lwoh`), and
+destination (`ma`) cases for from-index, at-index, and to-index relations. The
+programlet loop controls `fromindex` (`tloh`) and `toindex` (`srah`) remain
+special runtime field roles, separate from the compositional Sequence row.
 
 Word and grammatical forms use mirrored links. The grammar-word entry `do`
 points to the lexical concept `hnuc` with an accusative `tlat hfam` vector; the
@@ -102,9 +104,9 @@ plus the runtime number, type, coordination, quantifier, quote, demonstrative,
 paragraph, and return markers that have lexical roots. The coverage gate
 enumerates the 59 runtime pairs and checks both directions. More broadly,
 grammar atoms are marked by an English translation ending in `_`; all 490 such
-entries now have reciprocal lexical-root links, checked by the same gate. `c3`
-is intentionally outside both inventories because it is a local `atindex`
-relation for source-link rows, not a dictionary word.
+entries now have reciprocal lexical-root links, checked by the same gate. Each
+case used by the runtime or compositional grid has a dictionary grammar entry
+and a reciprocal lexical-root link.
 
 To extend the links after adding grammar atoms, run
 `cargo run --release -p pyac --example link_grammar_roots -- audit dictionary`.
@@ -121,7 +123,7 @@ computed from the entry key alone.
 
 The source parser recognizes the assigned terms of the twelve-context,
 three-axis case grid. Cells that share a grammatical case reuse that case
-identity. The eight unassigned cells remain unassigned; the core does not invent
+identity. The five unassigned cells remain unassigned; the core does not invent
 local HNUCs for them. The core treats each listed assigned HNUC as a case
 boundary.
 
@@ -136,16 +138,15 @@ boundary.
 | Person | `fromperson` — `so` / source `313e` | `with` — `mwah` / comitative `490f` | `for` — `yi` / dative `207e` |
 | Social | `fromgroup` — `so` / source `313e` | `among` — `sai` / associative `453e` | `intogroup` — `pwah` / benefactive `4927` |
 | Discourse | `fromtext` — `so` / source `313e` | `accordingto` — `nwah` / evidential `4937` | `totext` — `twoh` / quotative `6157` |
-| Quantity | `times` — multiplicative case `fromindex` (`6357`) | unassigned | unassigned |
+| Quantity | `times` — `tloh` / multiplicative (`6357`) | unassigned | unassigned |
 | Limit | unassigned | unassigned | unassigned |
-| Sequence | unassigned | unassigned | unassigned |
+| Sequence | `from index` — `so` / source (`313e`) | `at index` — `lwoh` / locative (`615f`) | `to index` — `ma` / destination (`243e`) |
 
 `inside` aliases to `in`, and `along` aliases to `on`. Repeated case identities
 are intentional: interior `in`, surface `on`, and under `under` all use the
-perlative case `lwah`. The existing programlet `fromindex` and `toindex` fields
-remain range controls; they do not allocate the unassigned sequence-axis cells.
-A single-element selection uses the existing locative case `lwoh` for its position;
-`c3` remains specific to source-link row indexing.
+perlative case `lwah`. The programlet `fromindex` and `toindex` words remain
+range controls outside this compositional grid. A single-element selection and
+a source gloss's citation position both use the existing locative case `lwoh`.
 These identities are encoded directly and are not inferred or translated
 during encoding or decoding.
 

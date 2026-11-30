@@ -6,9 +6,9 @@ use pyac_vliw_core::word_code;
 /// Structural words the source uses as keys, which are not spellings the codec
 /// can encode.
 ///
-/// `fromindex` is the multiplicative-case atom (`multiplicative_case_`, 0x6357):
-/// a role name in the grammar, not a Pyac word. It appears as a key component in
-/// the reference source, so the parser must resolve it the way the encoder does.
+/// `fromindex` is the programlet range-start role, represented by the established
+/// multiplicative-case word `tloh` (0x6357). The role name appears in authored
+/// signatures, so the parser resolves it to that word identity.
 /// The same table lives in `program/library/vliw/sentence.mjs`
 /// (`ROLE_ENTRIES`), and this is the minimal subset that keys need.
 pub(super) const STRUCTURAL_KEYS: [(&str, u16); 1] = [

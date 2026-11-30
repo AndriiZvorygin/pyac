@@ -132,8 +132,8 @@ fn runtime_grammar_words_have_reciprocal_lexical_root_links() {
     };
 
     // Every sentence case, mood, clause marker, and runtime type/structure
-    // marker with a lexical root in the dictionary. `c3` is deliberately
-    // excluded: it is a local source-row index case, not a dictionary word.
+    // marker has a lexical root. Source-gloss positions use the existing
+    // locative case `lwoh`, rather than a synthetic case marker.
     let pairs = [
         ("na", "hnak"),
         ("ka", "hkak"),
@@ -315,7 +315,7 @@ fn a_source_gloss_atindex_must_resolve_inside_its_entry() {
         "lyin kwon na zi.kyit.fixture.kyit.zi ka ve 2 1 0 swih zi.kyit.en.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/8.kyit.zi mwah hwus li\n",
         "ca na tlat kwon ksuh\n",
         "zi.kyit.wordnet.kyit.zi swih zi.kyit.release.kyit.zi so zi.kyit.n:1.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li\n",
-        "zi.kyit.en.kyit.zi swih zi.kyit.gloss.kyit.zi ka do hyik c3 pcat nyif li\n",
+        "zi.kyit.en.kyit.zi swih zi.kyit.gloss.kyit.zi ka do hyik lwoh pcat nyif li\n",
         "prah\n",
     );
     let error = pyac::dictionary::parse_glyph_source(source)
