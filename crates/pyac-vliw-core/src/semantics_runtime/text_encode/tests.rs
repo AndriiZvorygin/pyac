@@ -149,13 +149,13 @@ mod tests {
 
     #[test]
     fn assigned_compositional_case_words_are_grammar() {
-        // Reused cells share the same case identity. The canonical grid leaves
-        // quantity way/destination and all limit cells unassigned; those cells
-        // must not be filled with arbitrary local codes.
+        // Reused cells share the same case identity; all 36 compositional
+        // cells now have assigned case words.
         const CASES: &[u32] = &[
             0x24de, 0x245e, 0x255e, 0x28be, 0x215e, 0x243e, 0x207e, 0x287e, 0x490f, 0x4927, 0x414f,
             0x267e, 0x2d5e, 0x265e, 0x313e, 0x4127, 0x4957, 0x4157, 0x615f, 0x415f, 0x495f, 0x594f,
-            0x5c8f, 0x8257, 0x480f, 0x5957, 0x4757, 0x5f17, 0x453e, 0x4937, 0x6157, 0x6357,
+            0x5c8f, 0x8257, 0x480f, 0x5957, 0x4757, 0x5f17, 0x453e, 0x4937, 0x6157, 0x6357, 0x5117,
+            0x5127, 0x5067, 0x4baf, 0x6127, 0x5167, 0x619f, 0x598f,
         ];
         for &case in CASES {
             assert!(is_grammar(case as u16), "case HNUC 0x{case:04x} is grammar");
@@ -185,6 +185,14 @@ mod tests {
             ("nwah", 0x4937),
             ("twoh", 0x6157),
             ("lwoh", 0x615f),
+            ("kwuh", 0x5117),
+            ("pwuh", 0x5127),
+            ("fyuh", 0x5067),
+            ("jlah", 0x4baf),
+            ("pwoh", 0x6127),
+            ("fwuh", 0x5167),
+            ("dwoh", 0x619f),
+            ("bweh", 0x598f),
         ];
         for &(spelling, expected) in ASSIGNED_GRID_WORDS {
             assert_eq!(
@@ -195,13 +203,15 @@ mod tests {
             assert!(is_grammar(expected), "case spelling is grammar: {spelling}");
         }
 
-        // `lwoh` is the pre-existing locative case for a position and fills the
-        // sequence-way cell without inventing another case word.
-        assert_eq!(crate::word_code::encode("lwoh"), Ok(0x615f));
+        // Sequence-way has its own vocabulary-backed case identity.
+        assert_eq!(crate::word_code::encode("pwoh"), Ok(0x6127));
+        assert_eq!(crate::word_code::encode("pweh"), Ok(0x5927));
     }
 
     #[test]
-    fn sequence_position_uses_locative_case_not_a_synthetic_marker() {
+    fn source_gloss_index_uses_sequence_way_case() {
+        assert_eq!(crate::word_code::encode("pwoh"), Ok(0x6127));
+        assert!(is_grammar(0x6127));
         assert_eq!(crate::word_code::encode("lwoh"), Ok(0x615f));
         assert!(is_grammar(0x615f));
         assert_eq!(crate::word_code::encode("c3"), Ok(0x3dbe));

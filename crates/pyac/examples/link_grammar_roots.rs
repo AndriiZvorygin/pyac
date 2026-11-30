@@ -40,6 +40,17 @@ const ROOT_OVERRIDES: &[(&str, &[&str])] = &[
     ("pyah", &["pyan"]),
     ("kcuh", &["kcut nyim"]),
     ("xei", &["pfus"]),
+    ("dzeh", &["bwit hkuc"]),
+    ("kwuh", &["ksan hteut"]),
+    ("pwuh", &["nwun"]),
+    ("fyuh", &["klok hxit"]),
+    ("kfuh", &["rwoc rwuc"]),
+    ("jlah", &["hsuk"]),
+    ("pwoh", &["kwek"]),
+    ("fwuh", &["syat"]),
+    ("pweh", &["hcos"]),
+    ("dwoh", &["dlain gjat"]),
+    ("bweh", &["myoc hdun"]),
 ];
 
 struct LinkPlan {

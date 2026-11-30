@@ -132,8 +132,8 @@ fn runtime_grammar_words_have_reciprocal_lexical_root_links() {
     };
 
     // Every sentence case, mood, clause marker, and runtime type/structure
-    // marker has a lexical root. Source-gloss positions use the existing
-    // locative case `lwoh`, rather than a synthetic case marker.
+    // marker has a lexical root. Source-gloss positions use Sequence-way
+    // `pwoh`; quantity cases and context have their own lexical roots.
     let pairs = [
         ("na", "hnak"),
         ("ka", "hkak"),
@@ -168,6 +168,17 @@ fn runtime_grammar_words_have_reciprocal_lexical_root_links() {
         ("sai", "swaf"),
         ("nwah", "tcik"),
         ("twoh", "kwik"),
+        ("dzeh", "bwit hkuc"),
+        ("kwuh", "ksan hteut"),
+        ("pwuh", "nwun"),
+        ("fyuh", "klok hxit"),
+        ("kfuh", "rwoc rwuc"),
+        ("jlah", "hsuk"),
+        ("pwoh", "kwek"),
+        ("fwuh", "syat"),
+        ("pweh", "hcos"),
+        ("dwoh", "dlain gjat"),
+        ("bweh", "myoc hdun"),
         ("li", "hyit"),
         ("tu", "htim"),
         ("cu", "hcut"),
@@ -197,32 +208,38 @@ fn runtime_grammar_words_have_reciprocal_lexical_root_links() {
     ];
     assert_eq!(
         pairs.len(),
-        59,
+        70,
         "keep the grammar vocabulary inventory explicit"
     );
 
-    for (grammar, root) in pairs {
+    for (grammar, root_spelling) in pairs {
         let grammar = pyac_vliw_core::word_code::encode(grammar)
             .unwrap_or_else(|error| panic!("encode grammar word: {error:?}"));
-        let root = pyac_vliw_core::word_code::encode(root)
-            .unwrap_or_else(|error| panic!("encode lexical root: {error:?}"));
+        let root = root_spelling
+            .split_whitespace()
+            .map(|word| {
+                pyac_vliw_core::word_code::encode(word).unwrap_or_else(|error| {
+                    panic!("encode lexical root {root_spelling:?}: {error:?}")
+                })
+            })
+            .collect::<Vec<_>>();
         let grammar_entry = volume
             .entries
             .iter()
             .find(|entry| entry.key == [grammar])
             .unwrap_or_else(|| panic!("missing grammar entry {grammar:#06x}"));
         assert!(
-            grammar_entry.word_forms.contains(&vec![root]),
-            "grammar entry {grammar:#06x} lacks its tlat hfam link to {root:#06x}"
+            grammar_entry.word_forms.contains(&root),
+            "grammar entry {grammar:#06x} lacks its tlat hfam link to {root_spelling}"
         );
         let root_entry = volume
             .entries
             .iter()
-            .find(|entry| entry.key == [root])
-            .unwrap_or_else(|| panic!("missing lexical root {root:#06x}"));
+            .find(|entry| entry.key == root)
+            .unwrap_or_else(|| panic!("missing lexical root {root_spelling}"));
         assert!(
             root_entry.grammatical_forms.contains(&grammar),
-            "lexical root {root:#06x} lacks its hgaf hfam link to {grammar:#06x}"
+            "lexical root {root_spelling} lacks its hgaf hfam link to {grammar:#06x}"
         );
     }
 }
@@ -244,7 +261,7 @@ fn every_marked_grammar_atom_has_a_reciprocal_root_link() {
         .collect::<Vec<_>>();
     assert_eq!(
         grammar_entries.len(),
-        490,
+        501,
         "update the grammar atom inventory"
     );
 
@@ -315,7 +332,7 @@ fn a_source_gloss_atindex_must_resolve_inside_its_entry() {
         "lyin kwon na zi.kyit.fixture.kyit.zi ka ve 2 1 0 swih zi.kyit.en.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/8.kyit.zi mwah hwus li\n",
         "ca na tlat kwon ksuh\n",
         "zi.kyit.wordnet.kyit.zi swih zi.kyit.release.kyit.zi so zi.kyit.n:1.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li\n",
-        "zi.kyit.en.kyit.zi swih zi.kyit.gloss.kyit.zi ka do hyik lwoh pcat nyif li\n",
+        "zi.kyit.en.kyit.zi swih zi.kyit.gloss.kyit.zi ka do hyik pwoh pcat nyif li\n",
         "prah\n",
     );
     let error = pyac::dictionary::parse_glyph_source(source)

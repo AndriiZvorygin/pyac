@@ -38,9 +38,10 @@ pub(super) const DESTINATION: u16 = 0x243e;
 pub(super) const INSTRUMENTAL: u16 = 0x287e;
 /// Comitative case (`mwah`), the "with" role.
 pub(super) const COMITATIVE: u16 = 0x490f;
-/// Locative case (`lwoh`), the "at" role. Source glosses use it to identify
-/// their zero-based source-link row.
+/// Locative case (`lwoh`), the "at" role.
 pub(super) const LOCATIVE: u16 = 0x615f;
+/// Sequence-way case (`pwoh`, `atindex`), for a zero-based source-link row.
+pub(super) const SEQUENCE_WAY_CASE: u16 = 0x6127;
 /// Numeric literal word (`do`), which prefixes the zero-based source-link index.
 pub(super) const NUMBER_WORD: u16 = 0x327e;
 /// Decimal digit words (`zron` through `twun`) used to spell numeric literals.

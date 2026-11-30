@@ -54,8 +54,8 @@ pub(super) enum WordClass {
     /// Any other word, appended as a lexical value.
     Lexical,
 }
-/// Sentence-field case words, by HNUC. The compositional grid reuses its
-/// assigned grammatical cases; unassigned cells do not receive invented words.
+/// Sentence-field case words, by HNUC. The compositional grid reuses existing
+/// case identities and has explicit assigned words for every cell.
 pub(crate) const CASE_WORDS: &[u32] = &[
     0x24de, // nominative
     0x245e, // accusative
@@ -91,6 +91,15 @@ pub(crate) const CASE_WORDS: &[u32] = &[
     0x453e, // associative
     0x4937, // evidential (`nwah`)
     0x6157, // quotative
+    // Limit and Sequence rows of the compositional case grid.
+    0x5117, // kwuh: limit source (`atleast`)
+    0x5127, // pwuh: limit way (`exactly`)
+    0x5067, // fyuh: limit destination (`atmost`)
+    0x4baf, // jlah: sequence source (`fromindex`)
+    0x6127, // pwoh: sequence way (`atindex`)
+    0x5167, // fwuh: sequence destination (`toindex`)
+    0x619f, // dwoh: quantity way (`by`, step/stride)
+    0x598f, // bweh: quantity destination (`per`, per-unit target)
 ];
 /// Mood words, by HNUC, from `perspective_word_sequence`.
 pub(super) const PERSPECTIVE_WORDS: &[u32] = &[
