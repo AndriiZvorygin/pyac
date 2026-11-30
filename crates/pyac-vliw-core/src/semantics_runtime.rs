@@ -483,7 +483,8 @@ use programlet_frame::{
     frame_row_is_valid, frame_row_mut, load_frame_row, store_frame_row,
 };
 use programlet_numeric_types::{
-    compare_programlet_numbers, number_kind_matches, programlet_type_matches,
+    compare_programlet_numbers, comparison_operands_compatible, number_kind_matches,
+    programlet_type_matches,
 };
 pub use programlet_sections::{
     has_programlet_section_header, is_numeric_programlet, is_numeric_programlet_at,

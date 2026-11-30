@@ -319,6 +319,122 @@ fn conditional_uses_all_three_pyash_numeric_comparators() {
 }
 
 #[test]
+fn compares_finite_float32_values_in_programlet_conditions() {
+    for (operator, left, right, expected) in [
+        (EQUALLY, 1.5f32, 1.5f32, true),
+        (EQUALLY, 1.5f32, 2.0f32, false),
+        (TINY, 1.5f32, 2.0f32, true),
+        (TINY, 2.0f32, 1.5f32, false),
+        (GIANT, 2.0f32, 1.5f32, true),
+        (GIANT, 1.5f32, 2.0f32, false),
+    ] {
+        let left_bits = left.to_bits();
+        let right_bits = right.to_bits();
+        let codelet = [
+            0x0511,
+            0xd01d,
+            left_bits & 0xffff,
+            left_bits >> 16,
+            NOMINATIVE,
+            0xd01d,
+            right_bits & 0xffff,
+            right_bits >> 16,
+            SOURCE,
+            operator,
+            DEONTIC,
+            0,
+            0,
+            0,
+            0,
+            0,
+        ];
+        let result = interpret(&[codelet]);
+        assert_eq!(result.error, 0, "operator 0x{operator:04x}");
+        assert_eq!(result.value_kind, VALUE_BOOLEAN);
+        assert_eq!(
+            result.values[0],
+            u32::from(expected),
+            "operator 0x{operator:04x}"
+        );
+    }
+}
+
+#[cfg(feature = "shader-f64")]
+#[test]
+fn compares_finite_float64_values_in_programlet_conditions() {
+    let left_bits = 1.5f64.to_bits();
+    let right_bits = 2.0f64.to_bits();
+    let codelet = [
+        0x5041,
+        0xd81d,
+        left_bits as u16 as u32,
+        (left_bits >> 16) as u16 as u32,
+        (left_bits >> 32) as u16 as u32,
+        (left_bits >> 48) as u16 as u32,
+        NOMINATIVE,
+        0xd81d,
+        right_bits as u16 as u32,
+        (right_bits >> 16) as u16 as u32,
+        (right_bits >> 32) as u16 as u32,
+        (right_bits >> 48) as u16 as u32,
+        SOURCE,
+        TINY,
+        DEONTIC,
+        0,
+    ];
+
+    let result = interpret(&[codelet]);
+    assert_eq!(result.error, 0);
+    assert_eq!(result.value_kind, VALUE_BOOLEAN);
+    assert_eq!(result.values[0], 1);
+}
+
+#[test]
+fn rejects_non_finite_and_mixed_float_comparisons() {
+    let nan_bits = f32::NAN.to_bits();
+    let non_finite = [
+        0x0511,
+        0xd01d,
+        nan_bits & 0xffff,
+        nan_bits >> 16,
+        NOMINATIVE,
+        0xd01d,
+        0,
+        0x3f80,
+        SOURCE,
+        EQUALLY,
+        DEONTIC,
+        0,
+        0,
+        0,
+        0,
+        0,
+    ];
+    assert_eq!(interpret(&[non_finite]).error, ERROR_FLOAT_DOMAIN);
+
+    let finite_bits = 1.0f32.to_bits();
+    let mixed_precision = [
+        0x0291,
+        0xd01d,
+        finite_bits & 0xffff,
+        finite_bits >> 16,
+        NOMINATIVE,
+        NUMBER_QUOTE,
+        1,
+        SOURCE,
+        EQUALLY,
+        DEONTIC,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+    ];
+    assert_eq!(interpret(&[mixed_precision]).error, ERROR_UNSUPPORTED);
+}
+
+#[test]
 fn returns_a_boolean_from_a_canonical_comparison_branch() {
     let codelets = [
         [

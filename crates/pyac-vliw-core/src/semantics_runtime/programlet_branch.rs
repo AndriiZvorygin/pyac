@@ -87,7 +87,7 @@ pub(super) fn programlet_branch(
         if right_error != 0 {
             return right_error;
         }
-        if (left.kind == VALUE_BOOLEAN) != (right.kind == VALUE_BOOLEAN) {
+        if !comparison_operands_compatible(left, right) {
             return ERROR_UNSUPPORTED;
         }
         let ordering = compare_programlet_numbers(left, right);
