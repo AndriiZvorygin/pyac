@@ -167,9 +167,13 @@ Variable-length collections use arrays. Numeric arrays of unsupported fixed
 vector widths use quote thickness 6 and a 16-bit logical element count
 (1-65,535), followed by typed payload. Text arrays use letter sort, thickness
 6, the sequence bit, a string count, then individually framed members. Indexed
-continuation applies to both. The JavaScript lowerer/decoder executes arrays
-through 65,535 elements; the shared Rust `CoreResult` ABI currently returns at
-most 16 lanes, so large-array execution remains a transport-capacity gap.
+continuation applies to both. The wire and dictionary codecs preserve these
+counts, but the shared Rust VLIW vector consumers currently reject widths above
+`MAX_VECTOR_LANES` (16), and programlet vector locals/results have the same cap.
+The storage-backed scalar-product path can traverse a descriptor-sized numeric
+vector, but that is a specialized reduction, not general array indexing. Large
+arrays therefore have an existing representation without a general programlet
+read, local, or sequence-return path.
 
 ## 10. Scalar product (dot product)
 
