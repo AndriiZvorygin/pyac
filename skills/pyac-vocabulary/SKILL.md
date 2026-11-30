@@ -102,6 +102,12 @@ Mirror grammar and lexical form links: the grammar token's entry has a
 `tlat hfam` row targeting the lexical key with `ka`; the lexical entry has
 `wo <token> ka hgaf hfam li` back to the token. Both forms are indexed, so a
 lookup by either Pyac spelling can find the other entry and its source citations.
+When a runtime grammar token is added, identify its lexical root from the local
+dictionary concept and mirror both rows. Update the complete runtime grammar
+inventory gate in `crates/pyac/tests/dictionary_gates/glyph.rs`; it covers
+sentence cases, moods, clause markers, and runtime number/type/structure
+markers. The `c3` source-row `atindex` marker is a local relation and has no
+dictionary root.
 
 ## Values
 

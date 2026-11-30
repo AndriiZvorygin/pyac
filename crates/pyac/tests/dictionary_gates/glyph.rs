@@ -126,6 +126,108 @@ fn word_and_grammatical_forms_are_reciprocal_pyac_links() {
 }
 
 #[test]
+fn runtime_grammar_words_have_reciprocal_lexical_root_links() {
+    let Some(volume) = fixtures::volume() else {
+        return;
+    };
+
+    // Every sentence case, mood, clause marker, and runtime type/structure
+    // marker with a lexical root in the dictionary. `c3` is deliberately
+    // excluded: it is a local source-row index case, not a dictionary word.
+    let pairs = [
+        ("na", "hnak"),
+        ("ka", "hkak"),
+        ("ta", "htak"),
+        ("wu", "hwik"),
+        ("ti", "hnik"),
+        ("ma", "htac"),
+        ("yi", "htik"),
+        ("yu", "hyak"),
+        ("mwah", "hmak"),
+        ("pwah", "hpak"),
+        ("swih", "swik"),
+        ("da", "hpin"),
+        ("te", "hwin"),
+        ("ga", "hnac"),
+        ("so", "hsuk"),
+        ("pwih", "hpik"),
+        ("twah", "hlak"),
+        ("twih", "hlik"),
+        ("lwoh", "kwek"),
+        ("tloh", "tlik"),
+        ("srah", "syat"),
+        ("lwih", "twak"),
+        ("lwah", "lwak"),
+        ("sweh", "bwik"),
+        ("bveh", "bvik"),
+        ("tsiih", "tsef"),
+        ("myah", "htuk"),
+        ("tweh", "twik"),
+        ("txih", "twek"),
+        ("kxeh", "kxak"),
+        ("sai", "swaf"),
+        ("nwah", "tcik"),
+        ("twoh", "kwik"),
+        ("li", "hyit"),
+        ("tu", "htim"),
+        ("cu", "hcut"),
+        ("si", "hsit"),
+        ("ri", "hyut"),
+        ("di", "htam"),
+        ("ksuh", "ksim"),
+        ("prah", "tyaf"),
+        ("la", "hyan"),
+        ("ko", "hkuk"),
+        ("do", "hnuc"),
+        ("fe", "hwit"),
+        ("no", "htut"),
+        ("wa", "hwan"),
+        ("ba", "hnam"),
+        ("gi", "hnim"),
+        ("ve", "dlek"),
+        ("zi", "kyit"),
+        ("wo", "tlat"),
+        ("bluh", "bluin"),
+        ("po", "pluc"),
+        ("pu", "hpac"),
+        ("tl6h", "tlom"),
+        ("fyih", "hlin"),
+        ("tc6h", "tyus"),
+        ("tsah", "hmat"),
+    ];
+    assert_eq!(
+        pairs.len(),
+        59,
+        "keep the grammar vocabulary inventory explicit"
+    );
+
+    for (grammar, root) in pairs {
+        let grammar = pyac_vliw_core::word_code::encode(grammar)
+            .unwrap_or_else(|error| panic!("encode grammar word: {error:?}"));
+        let root = pyac_vliw_core::word_code::encode(root)
+            .unwrap_or_else(|error| panic!("encode lexical root: {error:?}"));
+        let grammar_entry = volume
+            .entries
+            .iter()
+            .find(|entry| entry.key == [grammar])
+            .unwrap_or_else(|| panic!("missing grammar entry {grammar:#06x}"));
+        assert!(
+            grammar_entry.word_forms.contains(&vec![root]),
+            "grammar entry {grammar:#06x} lacks its tlat hfam link to {root:#06x}"
+        );
+        let root_entry = volume
+            .entries
+            .iter()
+            .find(|entry| entry.key == [root])
+            .unwrap_or_else(|| panic!("missing lexical root {root:#06x}"));
+        assert!(
+            root_entry.grammatical_forms.contains(&grammar),
+            "lexical root {root:#06x} lacks its hgaf hfam link to {grammar:#06x}"
+        );
+    }
+}
+
+#[test]
 fn glyph_source_rejects_prior_profile_versions() {
     let ca = pyac_vliw_core::word_code::encode("ca").expect("encode Pyac form key");
     let source = format!(

@@ -97,6 +97,13 @@ points to the lexical concept `hnuc` with an accusative `tlat hfam` vector; the
 The index follows each form link in lookup, so searching either spelling can
 show the other entry and its citations. At the beginning of a row, `ka` also
 distinguishes a typed `wo <root>` value from `wo <key> na`, which opens an entry.
+The dictionary mirrors every runtime sentence case, mood, and clause marker,
+plus the runtime number, type, coordination, quantifier, quote, demonstrative,
+paragraph, and return markers that have lexical roots. The coverage gate
+enumerates these 59 pairs and checks both directions; add the pair there when
+adding a runtime grammar word. `c3` is intentionally outside this inventory
+because it is a local `atindex` relation for source-link rows, not a dictionary
+word.
 
 The v8 source does not emit `hxik pfun` component-vector rows. Entry layer is
 computed from the entry key alone.
