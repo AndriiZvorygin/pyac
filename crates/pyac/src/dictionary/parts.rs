@@ -518,7 +518,9 @@ fn layer_for_portion(name: &str) -> Option<u16> {
 
 #[cfg(test)]
 mod tests {
-    use super::{LineShape, layer_for_portion, layer_of, line_shape, portion_file_name};
+    use super::{
+        LineShape, encode_line, layer_for_portion, layer_of, line_shape, portion_file_name,
+    };
     use std::collections::BTreeMap;
 
     #[test]
@@ -551,7 +553,12 @@ mod tests {
             let mut entries = BTreeMap::<String, u16>::new();
             let mut current = None;
             for line in body.lines() {
-                match line_shape(line).expect("each committed glyph line classifies") {
+                match line_shape(line).unwrap_or_else(|| {
+                    let encoded = encode_line(line, 1)
+                        .map(|(_, sentence)| sentence.words)
+                        .map_err(|error| format!("{error:?}"));
+                    panic!("unclassified line in {name}: {line}; encoding: {encoded:?}")
+                }) {
                     LineShape::Entry(key) => {
                         current = Some(key.clone());
                         entries.insert(key.clone(), layer_of(&key));

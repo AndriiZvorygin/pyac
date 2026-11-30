@@ -401,7 +401,21 @@ pub use sentence_encode::{
     Codelets, EncodeError, EncodeField, EncodeSentence, EncodedWord, SentenceWords, is_field_case,
     is_sentence_mood, validate as validate_encode,
 };
+pub(crate) use text_encode::GRAMMATICAL_CASE_WORDS;
 pub use text_encode::{ParseError, encode_sentence, first_word_length};
+
+/// The uniqueness bit assigned to one grammatical case, or zero when it is not
+/// a case recognized as a sentence field boundary.
+pub(crate) const fn case_role_bit(case: u32) -> u64 {
+    let mut index = 0;
+    while index < GRAMMATICAL_CASE_WORDS.len() {
+        if GRAMMATICAL_CASE_WORDS[index] == case {
+            return 1u64 << index;
+        }
+        index += 1;
+    }
+    0
+}
 #[cfg(test)]
 #[path = "semantics_runtime/sentence_parse_state.rs"]
 mod sentence_parse_state;

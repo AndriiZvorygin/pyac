@@ -41,6 +41,7 @@ pub use errors::{CODELET_PAYLOAD, CODELET_WIDTH, ParseError};
 pub use glyph::{first_word_length, is_letter};
 pub use numbers::NumberFormat;
 use numbers::number_digit;
+pub(super) use words::CASE_WORDS as GRAMMATICAL_CASE_WORDS;
 pub use words::is_grammar;
 
 use builder::Builder;

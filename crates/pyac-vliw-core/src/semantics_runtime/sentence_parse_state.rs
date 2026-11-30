@@ -4,7 +4,7 @@ use super::*;
 pub(super) struct SentenceParseState {
     pub(super) value_start: usize,
     pub(super) clause_depth: usize,
-    pub(super) seen_roles: u32,
+    pub(super) seen_roles: u64,
     pub(super) field_count: usize,
     pub(super) verb_start: usize,
     pub(super) verb_length: usize,
@@ -68,19 +68,7 @@ pub(super) fn advance_sentence_parse(
         return transition;
     }
 
-    let role_bit = match token {
-        NOMINATIVE => 1 << 0,
-        ACCUSATIVE => 1 << 1,
-        ESSIVE => 1 << 2,
-        DESTINATION => 1 << 3,
-        SOURCE => 1 << 4,
-        COMITATIVE => 1 << 5,
-        INSTRUMENTAL => 1 << 6,
-        FROM_INDEX => 1 << 7,
-        TO_INDEX => 1 << 8,
-        LOCATIVE => 1 << 9,
-        _ => 0,
-    };
+    let role_bit = case_role_bit(token);
     if role_bit != 0 {
         if state.value_start >= index
             || state.field_count >= MAX_SENTENCE_FIELDS

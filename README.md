@@ -88,6 +88,16 @@ The last request uses the system locale to select a language. Results include
 their linked English source glosses. `pyac help` and `pyac --help` print the
 lookup tutorial.
 
+The same CLI has a bounded English-to-Pyac sentence path. It emits a complete
+`.pyac` pack only when the full paragraph resolves; see
+[`docs/pyac-sentence-lowering.md`](docs/pyac-sentence-lowering.md) for the
+supported grammar and refusal behavior:
+
+```sh
+pyac lower from en text "the dog sees the cat." to file /tmp/result.pyac
+pyac lower from en text "the dog that sees the cat sleeps." to file /tmp/result.pyac
+```
+
 `compile` takes about 6.5 s for 64,601 entries. Its volume output is **byte-identical**
 to the published artifact and it writes the derived `.idx.pyac` companion. The
 glyph source is checked in, so a clone can build without fetching the LFS volume.

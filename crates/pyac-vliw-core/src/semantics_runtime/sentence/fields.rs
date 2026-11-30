@@ -7,7 +7,7 @@ use super::names::is_root_name;
 pub(crate) struct FieldBuilder {
     fields: [SentenceField; MAX_SENTENCE_FIELDS],
     field_count: usize,
-    seen_roles: u32,
+    seen_roles: u64,
     value_start: usize,
     verb_start: usize,
     verb_length: usize,
@@ -33,19 +33,7 @@ impl FieldBuilder {
         offset: usize,
         end: usize,
     ) -> u32 {
-        let role_bit = match token {
-            NOMINATIVE => 1 << 0,
-            ACCUSATIVE => 1 << 1,
-            ESSIVE => 1 << 2,
-            DESTINATION => 1 << 3,
-            SOURCE => 1 << 4,
-            COMITATIVE => 1 << 5,
-            INSTRUMENTAL => 1 << 6,
-            FROM_INDEX => 1 << 7,
-            TO_INDEX => 1 << 8,
-            LOCATIVE => 1 << 9,
-            _ => 0,
-        };
+        let role_bit = case_role_bit(token);
         if role_bit != 0 {
             let field_index = self.field_count;
             if self.value_start >= offset
