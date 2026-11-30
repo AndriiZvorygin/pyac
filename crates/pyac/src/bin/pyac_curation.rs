@@ -5,8 +5,8 @@ use std::path::{Path, PathBuf};
 
 use pyac::dictionary::{
     DictionaryFileReader, DictionaryVolumeEntry, LexicalForm, SourceGloss, SourceLink,
-    apportion_volume, assemble_parts, companion_index_path, encode_dictionary_with_index, layer_of,
-    parse_glyph_source,
+    apportion_volume, assemble_parts, canonical_pyac_spelling, companion_index_path,
+    encode_dictionary_with_index, layer_of, parse_glyph_source,
 };
 use unicode_normalization::UnicodeNormalization;
 
@@ -611,6 +611,163 @@ pub(super) fn link(args: &[String]) -> Result<bool, String> {
         "Added {} source links and {} source glosses; rebuilt {} and {}.",
         applied.links,
         applied.glosses,
+        volume_path.display(),
+        companion_index_path(&volume_path).display()
+    );
+    Ok(true)
+}
+
+/// Remove one cited source link, and the gloss that came with it, from an entry.
+///
+/// **delete**, Pyac key `dlas` (`pyash dict from pyac dlas`): *"cut or eliminate"*.
+///
+/// The inverse of `link`. A citation and its gloss are one fact recorded twice — the
+/// link names the external sense, the gloss carries its text — so removing only one
+/// leaves an entry that cites a sense with no gloss, or glosses a sense it no longer
+/// cites. Both go.
+///
+/// The spelling resolves through [`canonical_pyac_spelling`], the same lowering a
+/// lookup uses, so an entry can be named by any accepted spelling: joined or spaced,
+/// Pyac glyphs or IPA.
+pub(super) fn unlink(args: &[String]) -> Result<bool, String> {
+    let mut apply_changes = false;
+    let mut spelling: Option<String> = None;
+    let mut dataset: Option<String> = None;
+    let mut identifier: Option<String> = None;
+
+    let mut index = 2;
+    while index < args.len() {
+        match args[index].as_str() {
+            "for" => {
+                index += 1;
+                spelling = Some(
+                    args.get(index)
+                        .ok_or_else(|| "the `for` case needs an entry spelling".to_owned())?
+                        .clone(),
+                );
+            }
+            "from" => {
+                index += 1;
+                dataset = Some(
+                    args.get(index)
+                        .ok_or_else(|| "the `from` case needs a dataset name".to_owned())?
+                        .to_ascii_lowercase(),
+                );
+            }
+            "source" => {
+                index += 1;
+                identifier = Some(
+                    args.get(index)
+                        .ok_or_else(|| "the `source` case needs an identifier".to_owned())?
+                        .clone(),
+                );
+            }
+            "apply" => apply_changes = true,
+            other => {
+                return Err(format!(
+                    "unknown case {other:?}; use `pyac dict unlink for <spelling> from <dataset> source <identifier> [apply]`"
+                ));
+            }
+        }
+        index += 1;
+    }
+
+    let spelling = spelling.ok_or_else(|| {
+        "use `pyac dict unlink for <spelling> from <dataset> source <identifier> [apply]`"
+            .to_owned()
+    })?;
+    let dataset = dataset.ok_or_else(|| "the `from` case needs a dataset name".to_owned())?;
+    let identifier =
+        identifier.ok_or_else(|| "the `source` case needs an identifier".to_owned())?;
+
+    let volume_path = dictionary_path()?;
+    let source_dir = volume_path
+        .parent()
+        .ok_or_else(|| "dictionary volume has no parent directory".to_owned())?
+        .to_path_buf();
+    if !source_dir.join("hze2t.pya").is_file() {
+        return Err(format!(
+            "glyph source is not beside {}",
+            volume_path.display()
+        ));
+    }
+
+    let mut files = read_source_parts(&source_dir)?;
+    let authored = assemble_parts(&files).map_err(|error| error.to_string())?;
+    let mut volume = parse_glyph_source(&authored).map_err(|error| error.to_string())?;
+    let (current_bytes, _) = encode_dictionary_with_index(&volume)
+        .map_err(|error| format!("current glyph source is invalid: {error}"))?;
+    let published = fs::read(&volume_path)
+        .map_err(|error| format!("cannot read {}: {error}", volume_path.display()))?;
+    let is_lfs_pointer = published.starts_with(b"version https://git-lfs.github.com/spec/v1\n");
+    if !is_lfs_pointer && current_bytes != published {
+        return Err(
+            "glyph source and compiled volume differ; reconcile them before unlinking".to_owned(),
+        );
+    }
+
+    // The spelling lowers to canonical Pyac, then to the entry key it names.
+    let key = {
+        let canonical = canonical_pyac_spelling(&spelling)
+            .ok_or_else(|| format!("{spelling:?} is not a Pyac spelling"))?;
+        canonical
+            .split(' ')
+            .map(pyac_vliw_core::word_code::encode)
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|error| format!("{spelling:?} is not a Pyac spelling: {error:?}"))?
+    };
+
+    let Some(entry) = volume.entries.iter_mut().find(|entry| entry.key == key) else {
+        return Err(format!("{} is not a dictionary entry", spelling));
+    };
+
+    let before_links = entry.source_links.len();
+    let before_glosses = entry.source_glosses.len();
+    entry.source_links.retain(|link| {
+        !(link.dataset.eq_ignore_ascii_case(&dataset) && link.identifier == identifier)
+    });
+    entry.source_glosses.retain(|gloss| {
+        !(gloss.dataset.eq_ignore_ascii_case(&dataset) && gloss.identifier == identifier)
+    });
+    let removed_links = before_links - entry.source_links.len();
+    let removed_glosses = before_glosses - entry.source_glosses.len();
+
+    if removed_links == 0 && removed_glosses == 0 {
+        return Err(format!(
+            "{spelling} carries no {dataset} citation {identifier}"
+        ));
+    }
+
+    println!(
+        "{spelling}: {identifier} -> removed {removed_links} link(s) and {removed_glosses} gloss(es)"
+    );
+
+    if !apply_changes {
+        println!("Preview only; add `apply` to save.");
+        return Ok(true);
+    }
+
+    let (expected_volume, expected_index) = encode_dictionary_with_index(&volume)
+        .map_err(|error| format!("edited volume is invalid: {error}"))?;
+    let apportioned = apportion_volume(&volume).map_err(|error| error.to_string())?;
+    files = apportioned.files.into_iter().collect();
+    let rebuilt_source = assemble_parts(&files).map_err(|error| error.to_string())?;
+    let rebuilt_volume = parse_glyph_source(&rebuilt_source).map_err(|error| error.to_string())?;
+    let (compiled_volume, compiled_index) = encode_dictionary_with_index(&rebuilt_volume)
+        .map_err(|error| format!("generated glyph source is invalid: {error}"))?;
+    if compiled_volume != expected_volume || compiled_index != expected_index {
+        return Err("generated glyph source does not reproduce its volume and index".to_owned());
+    }
+
+    write_rebuilt_source(
+        &source_dir,
+        &volume_path,
+        &files,
+        &compiled_volume,
+        &compiled_index,
+    )?;
+    println!(
+        "Rebuilt {} and {}.",
         volume_path.display(),
         companion_index_path(&volume_path).display()
     );
