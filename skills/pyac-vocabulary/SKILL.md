@@ -76,7 +76,8 @@ A declaration opens an entry; ownerless data rows follow. A declaration uses
 ```
 <key> na tlat kwon ksuh
 <language text> swih <surface text> so ryan li
-<alternate Pyac key vector> so tlat hfam li
+<alternate Pyac key vector> ka tlat hfam li
+wo <grammatical-form word> ka hgaf hfam li
 ```
 
 The supported row predicates and fields are:
@@ -84,8 +85,8 @@ The supported row predicates and fields are:
 | predicate | fields | record |
 | --- | --- | --- |
 | `ryan` | language text `swih`, surface text `so` | translation |
-| `tlat hfam` | alternate Pyac key vector `so` | word form |
-| `hgaf tlat` | typed word root `wo <root>` with accusative `ka` | grammar-word link; indexed as a Pyac spelling |
+| `tlat hfam` | alternate Pyac key vector `ka` | word form |
+| `hgaf hfam` | typed word root `wo <root>` with accusative `ka` | grammatical-form link; indexed as a Pyac spelling |
 | `rwoc hl6n` | dataset, release, identifier, relation | source link or key reference |
 | `pcat nyif` | source gloss fields or `la … ko` clause | definition |
 | `hxik pfun` | component key vector `so` | component |
@@ -96,6 +97,11 @@ The supported row predicates and fields are:
 
 Case words: `na` nominative, `ka` accusative, `swih` essive, `so` source, `ma`
 destination, `yu` instrumental, `mwah` comitative. Data rows end in `li`.
+
+Mirror grammar and lexical form links: the grammar token's entry has a
+`tlat hfam` row targeting the lexical key with `ka`; the lexical entry has
+`wo <token> ka hgaf hfam li` back to the token. Both forms are indexed, so a
+lookup by either Pyac spelling can find the other entry and its source citations.
 
 ## Values
 

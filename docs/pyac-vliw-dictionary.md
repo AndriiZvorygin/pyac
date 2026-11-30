@@ -74,7 +74,8 @@ After the pack header, codelets appear in this order:
 Each entry begins with `<key> na tlat kwon ksuh`. That declaration owns the
 following rows through the next declaration. Data rows omit the owner key and
 end in a semantic predicate such as `ryan` (translation), `tlat hfam` (alternate
-Pyac word form), or `rwoc hl6n` (link). The v7 entries section begins after
+Pyac word form, with its target in the accusative), `hgaf hfam` (grammatical
+form), or `rwoc hl6n` (link). The v7 entries section begins after
 profile metadata and ends at the pack's actual file length.
 There is no per-entry `prah`: the next `ksuh` starts the next entry, and the
 volume boundary ends the last one.
@@ -90,12 +91,12 @@ identifier text. The volume writer serializes source-link rows in canonical
 This source-link `atindex` is a local dictionary-row relation. It does not
 assign the sequence-way cell in the general compositional case grid.
 
-A grammar-word association is a typed word value, for example
-`wo do ka hgaf tlat li`. Here `wo do` is the word root, `ka` closes its value,
-and `hgaf tlat` names the grammatical-word relation. The word root is indexed
-as a Pyac spelling, so `pyac dict from pyac do` can find the linked entry. At
-the beginning of a row, the following case distinguishes this typed value from
-`wo <key> na`, which opens an entry declaration.
+Word and grammatical forms use mirrored links. The grammar-word entry `do`
+points to the lexical concept `hnuc` with an accusative `tlat hfam` vector; the
+`hnuc` entry points back with `wo do ka hgaf hfam li`. Both targets use `ka`.
+The index follows each form link in lookup, so searching either spelling can
+show the other entry and its citations. At the beginning of a row, `ka` also
+distinguishes a typed `wo <root>` value from `wo <key> na`, which opens an entry.
 
 The v7 source does not emit `hxik pfun` component-vector rows. Entry layer is
 computed from the entry key alone.
@@ -161,7 +162,8 @@ identity.
 | Dictionary entry | The paragraph or map keyed by that Pyac key. It contains translations, alternate Pyac word forms, exact source links and glosses, and optional program links. |
 | Translation | A text surface tagged with its language and the `ryan` predicate. Every language other than Pyac uses this row. |
 | Pyac word form | An alternate Pyac key vector tagged with `tlat hfam`; it records another Pyac form for the same meaning. |
-| Grammar word | `hgaf tlat`, cited in Zim Wiktionary `en_all_nopic_2026-08` `grammatical_word` as a synonym of function word. The entry's `wo <root> ka hgaf tlat` row associates a grammar token with its dictionary meaning. |
+| Grammar word | `hgaf tlat`, cited in Zim Wiktionary `en_all_nopic_2026-08` `grammatical_word` as a synonym of function word. This names the concept; it is not the form-link predicate. |
+| Grammatical form | `hgaf hfam`, cited in Zim Wiktionary `en_all_nopic_2026-08` `grammatical_form`. It links a lexical entry back to a grammar token, mirroring the token entry's `tlat hfam` link. |
 | Source link | A versioned external identifier and explicit mapping relation, such as a WordNet synset, COW record, or SUMO concept. Links document correspondence; they do not add another meaning to the key. |
 | Interim definition | An exact definition or gloss from a linked source. It is displayed as source-derived text until a native Pyash definition is available. |
 | Native definition | The canonical Pyash sentence paragraph in the entry. It is the compositional Pyash definition when present; its absence does not make the entry unavailable. |
@@ -311,8 +313,9 @@ each whitespace-separated word through the Rust word codec and indexes its
 default glyph spelling. Historical tone digits `2`/`7`, default `u`/`i`, and
 supported IPA spellings therefore resolve to the same Pyac word form. Each
 canonical entry's own word vector is looked up directly through the canonical
-index. Explicit alternate Pyac word forms are indexed from `tlat hfam` rows.
-Other language aliases remain explicit translation rows.
+index. Explicit alternate Pyac word forms are indexed from `tlat hfam` rows;
+grammatical-form links from `hgaf hfam` add the mirrored Pyac spelling. Other
+language aliases remain explicit translation rows.
 
 ## 5. Definition paragraphs and program links
 
@@ -430,11 +433,11 @@ prah
 ```
 
 The declaration owns the following rows. A translation row uses the `ryan`
-predicate and carries a language plus surface text. An alternate Pyac word form
-uses a key vector and the `tlat hfam` predicate. Source links, `atindex`-linked
-glosses, tasks, references, and operation signatures each use their own
-predicate. The parser rejects retired component-vector rows and unsupported
-predicate and field combinations.
+predicate and carries a language plus surface text. A word form uses a key
+vector with `ka tlat hfam`; its grammatical counterpart uses a typed word with
+`ka hgaf hfam`. Source links, `atindex`-linked glosses, tasks, references, and
+operation signatures each use their own predicate. The parser rejects retired
+component-vector rows and unsupported predicate and field combinations.
 
 For standalone volumes, editing the `.pya` source and rebuilding the `.pyac`
 volume is the supported add/update workflow. The compiler derives entry
@@ -503,8 +506,9 @@ For each proposed entry:
    sequence are the entry identity.
 2. Resolve external concepts by exact versioned source identifier and record
    the mapping relation. Give each distinct meaning a distinct Pyac key.
-3. Store non-Pyac forms as language-tagged translation rows. Store alternate
-   Pyac forms as key vectors under `tlat hfam`.
+3. Store non-Pyac forms as language-tagged translation rows. Mirror grammar
+   forms: use a `tlat hfam` key vector on the grammar-token entry and a
+   `hgaf hfam` typed-word row on the lexical concept entry.
 4. Link source definitions to their exact source records. Use native definition
    rows for Pyac definitions and ensure referenced keys resolve.
 5. Describe operation signatures by verb, mood, grammatical cases, and value

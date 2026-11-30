@@ -88,9 +88,10 @@ pub(super) const TEXT_VERB: u16 = 0x8a28;
 /// spelling-to-identity mapping.
 pub(super) const DICTIONARY_ENTRY: [u16; 2] = [43370, 27682]; // tlat kwon
 pub(super) const WORD_FORM: [u16; 2] = [43370, 2400]; // tlat hfam
-/// **grammatical word**, Pyac key `hgaf tlat` (Zim Wiktionary
-/// `en_all_nopic_2026-08`, `grammatical_word`): a function word.
-pub(super) const GRAMMAR_WORD: [u16; 2] = [0xc990, 0xa96a]; // hgaf tlat
+/// **grammatical form**, Pyac key `hgaf hfam` (Zim Wiktionary
+/// `en_all_nopic_2026-08`, `grammatical_form`): an inflected or otherwise
+/// grammatically marked form of a word.
+pub(super) const GRAMMATICAL_FORM: [u16; 2] = [0xc990, 0x0960]; // hgaf hfam
 pub(super) const TRANSLATION: [u16; 1] = [26894]; // ryan
 pub(super) const SOURCE_LINK: [u16; 2] = [60462, 27992]; // rwoc hl6n
 pub(super) const DEFINITION: [u16; 2] = [43428, 51206]; // pcat nyif

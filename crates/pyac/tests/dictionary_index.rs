@@ -9,8 +9,9 @@ fn entry(key: &[u16], start: u32) -> DictionaryEntry {
         codelet_start: start,
         codelet_count: 1,
         lexical_forms: Vec::new(),
+        word_forms: Vec::new(),
         source_links: Vec::new(),
-        grammar_words: Vec::new(),
+        grammatical_forms: Vec::new(),
         task_keys: Vec::new(),
         references: Vec::new(),
         operation_signatures: Vec::new(),
@@ -65,6 +66,20 @@ fn normalized_surface_lookup_returns_every_sense_without_duplicate_entries() {
     assert_eq!(keys, [&[11][..], &[12][..],]);
     assert_eq!(index.by_surface("EN", "lead").count(), 0);
     assert_eq!(index.by_surface("en", "Lead").count(), 0);
+}
+
+#[test]
+fn grammatical_forms_require_the_mirrored_pyac_word_form() {
+    let do_word = pyac_vliw_core::word_code::encode("do").expect("encode grammar token");
+    let hnuc = pyac_vliw_core::word_code::encode("hnuc").expect("encode lexical key");
+    let mut number = entry(&[hnuc], 0);
+    number.grammatical_forms.push(do_word);
+    let grammar_token = entry(&[do_word], 1);
+
+    assert!(matches!(
+        DictionaryIndex::new(2, vec![number, grammar_token]),
+        Err(DictionaryIndexError::UnmirroredGrammaticalForm { .. })
+    ));
 }
 
 #[test]

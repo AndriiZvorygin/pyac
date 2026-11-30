@@ -79,11 +79,42 @@ impl DictionaryIndex {
                     });
                 }
             }
+            for form in &entry.word_forms {
+                if form.is_empty() || super::index_pack::pyac_word_form_surface(form).is_none() {
+                    return Err(DictionaryIndexError::InvalidWordForm {
+                        key: entry.key.clone(),
+                        form: form.clone(),
+                    });
+                }
+            }
+            for grammatical_form in &entry.grammatical_forms {
+                let reference = vec![*grammatical_form];
+                let Ok(form_entry_index) =
+                    entries.binary_search_by(|candidate| candidate.key.cmp(&reference))
+                else {
+                    return Err(DictionaryIndexError::MissingReference {
+                        key: entry.key.clone(),
+                        reference,
+                    });
+                };
+                let form_entry = &entries[form_entry_index];
+                if !form_entry.word_forms.iter().any(|form| form == &entry.key) {
+                    return Err(DictionaryIndexError::UnmirroredGrammaticalForm {
+                        key: entry.key.clone(),
+                        form: form_entry.key.clone(),
+                    });
+                }
+            }
         }
 
         let surface_count = entries
             .iter()
-            .map(|entry| entry.lexical_forms.len() + entry.grammar_words.len() + 1)
+            .map(|entry| {
+                entry.lexical_forms.len()
+                    + entry.word_forms.len()
+                    + entry.grammatical_forms.len()
+                    + 1
+            })
             .sum();
         let source_count = entries.iter().map(|entry| entry.source_links.len()).sum();
         let operation_count = entries
@@ -101,6 +132,15 @@ impl DictionaryIndex {
                     normalized: super::index_pack::normalize_surface(&form.language, &form.surface),
                 });
             }
+            for word_form in &entry.word_forms {
+                if let Some(surface) = super::index_pack::pyac_word_form_surface(word_form) {
+                    surface_postings.push(SurfacePosting {
+                        entry_index,
+                        language: "pyac".to_owned(),
+                        normalized: super::index_pack::normalize_surface("pyac", &surface),
+                    });
+                }
+            }
             if let Some(surface) = super::index_pack::pyac_word_form_surface(&entry.key) {
                 surface_postings.push(SurfacePosting {
                     entry_index,
@@ -108,8 +148,10 @@ impl DictionaryIndex {
                     normalized: super::index_pack::normalize_surface("pyac", &surface),
                 });
             }
-            for grammar_word in &entry.grammar_words {
-                if let Some(surface) = super::index_pack::pyac_word_form_surface(&[*grammar_word]) {
+            for grammatical_form in &entry.grammatical_forms {
+                if let Some(surface) =
+                    super::index_pack::pyac_word_form_surface(&[*grammatical_form])
+                {
                     surface_postings.push(SurfacePosting {
                         entry_index,
                         language: "pyac".to_owned(),

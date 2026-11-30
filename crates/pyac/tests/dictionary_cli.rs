@@ -59,6 +59,7 @@ fn fixture() -> DictionaryVolume {
                     normalized: "lexique".to_owned(),
                 },
             ],
+            word_forms: Vec::new(),
             source_links: vec![SourceLink {
                 dataset: "wordnet".to_owned(),
                 release: "OEWN 2025".to_owned(),
@@ -72,7 +73,7 @@ fn fixture() -> DictionaryVolume {
                 release: "OEWN 2025".to_owned(),
                 identifier: "n:06311813-n".to_owned(),
             }],
-            grammar_words: Vec::new(),
+            grammatical_forms: Vec::new(),
             task_keys: Vec::new(),
             references: Vec::new(),
             operation_signatures: vec![OperationSignature {
@@ -190,7 +191,7 @@ fn surface_lookup_normalizes_computer_address_and_pyac_spelling_aliases() {
     fs::create_dir_all(&directory).expect("create temp directory");
     let volume_path = directory.join("dictionary.pyac");
     let mut volume = fixture();
-    volume.metadata.languages = vec!["en".to_owned(), "fr".to_owned(), "pyac".to_owned()];
+    volume.metadata.languages = vec!["en".to_owned(), "fr".to_owned()];
     let pyac_words = vec![
         pyac_vliw_core::word_code::encode("kyut").expect("encode computer atom"),
         pyac_vliw_core::word_code::encode("hdiis").expect("encode address atom"),
@@ -245,8 +246,6 @@ fn pyac_cli_uses_case_labeled_queries_and_system_locale() {
         pyac_vliw_core::word_code::encode("kyut").expect("encode computer atom"),
         pyac_vliw_core::word_code::encode("hdiis").expect("encode address atom"),
     ];
-    volume.entries[0].grammar_words =
-        vec![pyac_vliw_core::word_code::encode("do").expect("encode grammar-word root")];
     volume.entries[0].source_links[0].release = "OEWN 2025".to_owned();
     volume.entries[0].source_links[0].identifier = "n:06367922-n".to_owned();
     volume.entries[0].source_glosses[0].language = "en".to_owned();
@@ -278,11 +277,6 @@ fn pyac_cli_uses_case_labeled_queries_and_system_locale() {
             &["dict", "from", "pyac", "kyut", "hdiis"][..],
             "en_CA.UTF-8",
             "computer address",
-        ),
-        (
-            &["dict", "from", "pyac", "do"][..],
-            "en_CA.UTF-8",
-            "grammar word: do",
         ),
         (
             &["dict", "from", "computer-address"][..],
@@ -332,6 +326,85 @@ fn pyac_cli_uses_case_labeled_queries_and_system_locale() {
     assert!(help.contains("pyac dict from pyac hdiis"));
     assert!(help.contains("pyac dict from pyac kyut hdiis"));
     assert!(help.contains("system locale"));
+    fs::remove_dir_all(directory).expect("remove temp directory");
+}
+
+#[test]
+fn pyac_lookup_follows_mirrored_grammar_forms_to_canonical_citations() {
+    let directory = temporary_directory();
+    fs::create_dir_all(&directory).expect("create temp directory");
+    let volume_path = directory.join("dictionary.pyac");
+    let hnuc = pyac_vliw_core::word_code::encode("hnuc").expect("encode number concept");
+    let do_word = pyac_vliw_core::word_code::encode("do").expect("encode grammar token");
+
+    let mut volume = fixture();
+    volume.metadata.languages = vec!["en".to_owned()];
+    let mut number = volume.entries.remove(0);
+    number.key = vec![hnuc];
+    number.lexical_forms = vec![LexicalForm {
+        language: "en".to_owned(),
+        surface: "number".to_owned(),
+        normalized: "number".to_owned(),
+    }];
+    number.source_links = vec![SourceLink {
+        dataset: "wordnet".to_owned(),
+        release: "fixture".to_owned(),
+        identifier: "n:00000001-n".to_owned(),
+        relation: "exact-sense".to_owned(),
+    }];
+    number.source_glosses = vec![SourceGloss {
+        language: "en".to_owned(),
+        text: "a test numeric concept".to_owned(),
+        dataset: "wordnet".to_owned(),
+        release: "fixture".to_owned(),
+        identifier: "n:00000001-n".to_owned(),
+    }];
+    number.grammatical_forms = vec![do_word];
+    number.task_keys.clear();
+    number.references.clear();
+    number.operation_signatures.clear();
+    number.definition = None;
+
+    let mut grammar_token = number.clone();
+    grammar_token.key = vec![do_word];
+    grammar_token.word_forms = vec![vec![hnuc]];
+    grammar_token.source_links.clear();
+    grammar_token.source_glosses.clear();
+    grammar_token.grammatical_forms.clear();
+
+    volume.entries = vec![grammar_token, number];
+    fs::write(
+        &volume_path,
+        encode_dictionary(&volume).expect("encode reciprocal form links"),
+    )
+    .expect("write volume");
+
+    for query in ["do", "hnuc"] {
+        let output = Command::new(env!("CARGO_BIN_EXE_pyac"))
+            .args(["dict", "from", "pyac", query])
+            .env("PYAC_REFERENCE_VOLUME", &volume_path)
+            .env("LC_ALL", "en_CA.UTF-8")
+            .current_dir(&directory)
+            .output()
+            .expect("run Pyac grammar-form lookup");
+        assert!(
+            output.status.success(),
+            "lookup failed: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        assert!(stdout.contains("do"), "missing grammar token: {stdout}");
+        assert!(stdout.contains("hnuc"), "missing lexical key: {stdout}");
+        assert!(stdout.contains("word form: hnuc"), "missing tlat hfam: {stdout}");
+        assert!(
+            stdout.contains("grammatical form: do"),
+            "missing hgaf hfam: {stdout}"
+        );
+        assert!(
+            stdout.contains("WordNet n:00000001-n: a test numeric concept"),
+            "canonical citation was not shown through {query}: {stdout}"
+        );
+    }
     fs::remove_dir_all(directory).expect("remove temp directory");
 }
 
@@ -386,9 +459,10 @@ fn sidecar_postings_frame_multiple_multiword_keys_across_codelets() {
                     surface: "forme partagée".to_owned(),
                     normalized: "forme partagée".to_owned(),
                 }],
+                word_forms: Vec::new(),
                 source_links: Vec::new(),
                 source_glosses: Vec::new(),
-                grammar_words: Vec::new(),
+                grammatical_forms: Vec::new(),
                 task_keys: Vec::new(),
                 references: Vec::new(),
                 operation_signatures: Vec::new(),

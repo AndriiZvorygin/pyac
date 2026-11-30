@@ -176,9 +176,10 @@ pub(super) fn add_compound(args: &[String]) -> Result<bool, String> {
     volume.entries.push(DictionaryVolumeEntry {
         key: request.key.clone(),
         lexical_forms: request.forms,
+        word_forms: Vec::new(),
         source_links: request.links,
         source_glosses: request.glosses,
-        grammar_words: Vec::new(),
+        grammatical_forms: Vec::new(),
         task_keys: Vec::new(),
         references: Vec::new(),
         operation_signatures: Vec::new(),
