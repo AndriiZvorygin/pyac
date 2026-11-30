@@ -48,6 +48,7 @@ const ROOT_OVERRIDES: &[(&str, &[&str])] = &[
     ("jlah", &["hsuk"]),
     ("pwoh", &["kwek"]),
     ("fwuh", &["syat"]),
+    ("srah", &["twik"]),
     ("pweh", &["hcos"]),
     ("dwoh", &["dlain gjat"]),
     ("bweh", &["myoc hdun"]),

@@ -3,18 +3,15 @@
 use super::errors::SourceError;
 use pyac_vliw_core::word_code;
 
-/// Structural words the source uses as keys, which are not spellings the codec
-/// can encode.
-///
-/// `fromindex` is the programlet range-start role, represented by the established
-/// multiplicative-case word `tloh` (0x6357). The role name appears in authored
-/// signatures, so the parser resolves it to that word identity.
+/// Structural role names the source uses as keys, which are not spellings the
+/// codec can encode. Programlet `fromindex`/`toindex` resolve to the Sequence
+/// source/destination words `jlah`/`fwuh`; Quantity `tloh` and Time `srah` keep
+/// their own case meanings.
 /// The same table lives in `program/library/vliw/sentence.mjs`
 /// (`ROLE_ENTRIES`), and this is the minimal subset that keys need.
-pub(super) const STRUCTURAL_KEYS: [(&str, u16); 1] = [
-    // `multiplicative_case_`. A case word, not a spellable word, so the codec
-    // cannot derive it.
-    ("fromindex", 0x6357),
+pub(super) const STRUCTURAL_KEYS: [(&str, u16); 2] = [
+    ("fromindex", 0x4baf), // `jlah`, Sequence source.
+    ("toindex", 0x5167),   // `fwuh`, Sequence destination.
 ];
 /// Resolve one key word: structural roles first, then the codec.
 pub(super) fn key_word(word: &str) -> Option<u16> {
@@ -41,4 +38,15 @@ pub(super) fn key_for_name(name: &str, line: usize) -> Result<Vec<u16>, SourceEr
             })
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn programlet_range_names_use_the_sequence_cases() {
+        assert_eq!(key_word("fromindex"), Some(0x4baf));
+        assert_eq!(key_word("toindex"), Some(0x5167));
+    }
 }

@@ -79,7 +79,7 @@ pub(super) fn parse_embedding_row_binding(
         ))
         || (signature.case_count == 4
             && case_type(&signature, LOCATIVE) == Some(TYPE_NAME)
-            && case_type(&signature, MULTIPLICATIVE) == Some(TYPE_UINT16));
+            && case_type(&signature, FROM_INDEX) == Some(TYPE_UINT16));
     if signature.error != 0
         || signature.mood != DEONTIC
         || case_type(&signature, SOURCE) != Some(TYPE_NAME)
@@ -106,7 +106,7 @@ pub(super) fn parse_embedding_row_binding(
     } else {
         let name = named_value(location, words, start, group_len)?;
         if signature.case_count == 4 {
-            let position = case_value(words, start, group_len, MULTIPLICATIVE)?;
+            let position = case_value(words, start, group_len, FROM_INDEX)?;
             if position.length != 2
                 || token_at(words, start, group_len, position.start) != Some(0x881d)
             {

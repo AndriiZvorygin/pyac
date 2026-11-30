@@ -14,7 +14,7 @@ pub(super) const WEIGHTS: u32 = 0x6844;
 pub(super) const NUMBER_QUOTE: u32 = 0x881d;
 pub(super) const DESTINATION: u32 = 0x243e;
 pub(super) const LOCATIVE: u32 = 0x615f;
-pub(super) const MULTIPLICATIVE: u32 = 0x6357;
+pub(super) const FROM_INDEX: u32 = 0x4baf;
 pub(super) const INSTRUMENTAL: u32 = 0x287e;
 pub(super) const SCALAR_WORD: u32 = 0x0d62;
 pub(super) const PRODUCE_WORD: u32 = 0x8944;
@@ -146,7 +146,7 @@ pub(super) fn append_embedding_lookup_from_index_at(
             LOCATIVE,
             NUMBER_QUOTE,
             u32::from(position),
-            MULTIPLICATIVE,
+            FROM_INDEX,
             LOOKUP_FIRST,
             LOOKUP_SECOND,
             DEONTIC,

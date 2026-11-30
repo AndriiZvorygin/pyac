@@ -76,8 +76,7 @@ pub(crate) const CASE_WORDS: &[u32] = &[
     0x4957, // elative
     0x4157, // illative
     0x615f, // locative
-    0x6357, // tloh: multiplicative case; programlet `fromindex` role
-    0x4e4f, // srah: programlet `toindex` role
+    0x6357, // tloh: multiplicative case (Quantity source)
     // Additional assigned cells in the canonical compositional grid.
     0x415f, // delative
     0x495f, // perlative (interior `in`, surface `on`, under `under`)
@@ -85,6 +84,7 @@ pub(crate) const CASE_WORDS: &[u32] = &[
     0x5c8f, // subessive
     0x8257, // antessive
     0x480f, // temporal
+    0x4e4f, // srah: time destination (`until`)
     0x5957, // terminative
     0x4757, // exessive
     0x5f17, // to_case

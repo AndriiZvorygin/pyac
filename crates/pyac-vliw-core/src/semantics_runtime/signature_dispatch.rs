@@ -294,7 +294,7 @@ pub(super) fn select_signature_route(
                     ))
                     || (signature.case_count == 4
                         && case_type(&signature, LOCATIVE) == Some(TYPE_NAME)
-                        && case_type(&signature, MULTIPLICATIVE) == Some(TYPE_UINT16)))
+                        && case_type(&signature, FROM_INDEX) == Some(TYPE_UINT16)))
                 && case_type(&signature, SOURCE) == Some(TYPE_NAME)
                 && case_type(&signature, DESTINATION) == Some(TYPE_NAME) =>
         {

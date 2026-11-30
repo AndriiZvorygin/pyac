@@ -154,8 +154,8 @@ mod tests {
         const CASES: &[u32] = &[
             0x24de, 0x245e, 0x255e, 0x28be, 0x215e, 0x243e, 0x207e, 0x287e, 0x490f, 0x4927, 0x414f,
             0x267e, 0x2d5e, 0x265e, 0x313e, 0x4127, 0x4957, 0x4157, 0x615f, 0x415f, 0x495f, 0x594f,
-            0x5c8f, 0x8257, 0x480f, 0x5957, 0x4757, 0x5f17, 0x453e, 0x4937, 0x6157, 0x6357, 0x5117,
-            0x5127, 0x5067, 0x4baf, 0x6127, 0x5167, 0x619f, 0x598f,
+            0x5c8f, 0x8257, 0x480f, 0x4e4f, 0x5957, 0x4757, 0x5f17, 0x453e, 0x4937, 0x6157, 0x6357,
+            0x5117, 0x5127, 0x5067, 0x4baf, 0x6127, 0x5167, 0x619f, 0x598f,
         ];
         for &case in CASES {
             assert!(is_grammar(case as u16), "case HNUC 0x{case:04x} is grammar");
@@ -174,6 +174,7 @@ mod tests {
             ("bveh", 0x5c8f),
             ("tsiih", 0x8257),
             ("myah", 0x480f),
+            ("srah", 0x4e4f),
             ("tweh", 0x5957),
             ("txih", 0x4757),
             ("swih", 0x414f),
@@ -206,6 +207,16 @@ mod tests {
         // Sequence-way has its own vocabulary-backed case identity.
         assert_eq!(crate::word_code::encode("pwoh"), Ok(0x6127));
         assert_eq!(crate::word_code::encode("pweh"), Ok(0x5927));
+        assert_eq!(crate::word_code::encode("jlah"), Ok(0x4baf));
+        assert_eq!(crate::word_code::encode("fwuh"), Ok(0x5167));
+        assert!(
+            is_grammar(0x6357),
+            "tloh remains the Quantity multiplicative case"
+        );
+        assert!(
+            is_grammar(0x4e4f),
+            "srah is the time-destination `until` case"
+        );
     }
 
     #[test]

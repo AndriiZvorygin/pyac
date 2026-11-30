@@ -654,7 +654,7 @@ fn preposition_at(tokens: &[Token], start: usize) -> Option<(usize, u16)> {
         "beneath" => 0x5c8f,       // subessive: Pyac `bveh`
         "since" => 0x8257,         // antessive: Pyac `tsiih`
         "during" => 0x480f,        // temporal: Pyac `myah`
-        "until" => 0x5957,         // terminative: Pyac `tweh`
+        "until" => 0x4e4f,         // temporal destination: Pyac `srah`
         "with" => 0x490f,          // comitative: Pyac `mwah`
         "for" => 0x207e,           // dative: Pyac `yi`
         "among" => 0x453e,         // associative: Pyac `sai`
