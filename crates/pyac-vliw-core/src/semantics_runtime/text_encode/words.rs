@@ -54,8 +54,10 @@ pub(super) enum WordClass {
     /// Any other word, appended as a lexical value.
     Lexical,
 }
-/// Sentence-field case words, by HNUC. This includes the grammatical-case
-/// sequence plus the two existing programlet range-field words.
+/// Sentence-field case words, by HNUC. The compositional grid reuses its
+/// assigned grammatical cases; unassigned cells do not receive invented words.
+/// `c3` remains the local `atindex` marker for dictionary source-link rows; it
+/// is not assigned to the canonical sequence-way grid cell here.
 pub(crate) const CASE_WORDS: &[u32] = &[
     0x24de, // nominative
     0x245e, // accusative
@@ -78,33 +80,20 @@ pub(crate) const CASE_WORDS: &[u32] = &[
     0x615f, // locative
     0x6357, // programlet range start
     0x4e4f, // programlet range end
-    // The rest of the normative 12-context x 3-axis compositional grid. These
-    // locally assigned grammar words fill cells for which this core had no case
-    // identity. `nwah` is the established Pyac word for the discourse-way cell.
-    0x3c3e, // onto
-    0x383e, // fromunder
-    0x3c5e, // under
-    0x385e, // beneath
-    0x3c7e, // since
-    0x387e, // during
-    0x3c9e, // until
-    0x389e, // fromstate
-    0x3cbe, // become
-    0x38be, // fromperson
-    0x3cde, // fromgroup
-    0x38de, // among
-    0x3d3e, // intogroup
-    0x393e, // fromtext
-    0x4937, // accordingto (nwah)
-    0x3d5e, // totext
-    0x395e, // times
-    0x3d7e, // per
-    0x397e, // atleast
-    0x3d9e, // exactly
-    0x399e, // atmost
-    0x35be, // fromindex
-    0x3dbe, // atindex
-    0x39be, // toindex
+    0x3dbe, // c3: source-link row atindex relation
+    // Additional assigned cells in the canonical compositional grid.
+    0x415f, // delative
+    0x495f, // perlative (interior `in`, surface `on`, under `under`)
+    0x594f, // sublative
+    0x5c8f, // subessive
+    0x8257, // antessive
+    0x480f, // temporal
+    0x5957, // terminative
+    0x4757, // exessive
+    0x5f17, // to_case
+    0x453e, // associative
+    0x4937, // evidential (`nwah`)
+    0x6157, // quotative
 ];
 /// Mood words, by HNUC, from `perspective_word_sequence`.
 pub(super) const PERSPECTIVE_WORDS: &[u32] = &[

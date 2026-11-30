@@ -85,35 +85,43 @@ preserves the gloss-to-citation link without repeating dataset, release, or
 identifier text. The volume writer serializes source-link rows in canonical
 `(dataset, release, identifier, relation)` order.
 
+This source-link `atindex` is a local dictionary-row relation. It does not
+assign the sequence-way cell in the general compositional case grid.
+
 The v7 source does not emit `hxik pfun` component-vector rows. Entry layer is
 computed from the entry key alone.
 
 ### Compositional case grid
 
-The source parser recognizes the full twelve-context, three-axis case grid from
-the sentence-and-grammar specification. Existing local case identities are
-reused where their meanings match exactly. The remaining cells have explicit
-local grammar-word assignments; the core treats each listed HNUC as a case
+The source parser recognizes the assigned terms of the twelve-context,
+three-axis case grid. Cells that share a grammatical case reuse that case
+identity. The eight unassigned cells remain unassigned; the core does not invent
+local HNUCs for them. The core treats each listed assigned HNUC as a case
 boundary.
 
 | Context | Source axis | Way axis | Destination axis |
 |---|---|---|---|
-| Space | `from` — `so` `313e` | `at` — `lwoh` `615f` | `to` — `ma` `243e` |
-| Interior | `outof` — elative `4957` | `in` — location `2d5e` | `into` — illative `4157` |
-| Surface | `offof` — ablative `4127` | `on` — adpositional `267e` | `onto` — local `m3` `3c3e` |
-| Under | `fromunder` — local `m1` `383e` | `under` — local `k3` `3c5e` | `beneath` — local `k1` `385e` |
-| Time | `since` — local `y3` `3c7e` | `during` — local `y1` `387e` | `until` — local `p3` `3c9e` |
-| State | `fromstate` — local `p1` `389e` | `as` — essive `414f` | `become` — local `w3` `3cbe` |
-| Person | `fromperson` — local `w1` `38be` | `with` — comitative `490f` | `for` — benefactive `4927` |
-| Social | `fromgroup` — local `n3` `3cde` | `among` — local `n1` `38de` | `intogroup` — local `s3` `3d3e` |
-| Discourse | `fromtext` — local `s1` `393e` | `accordingto` — `nwah` `4937` | `totext` — local `t3` `3d5e` |
-| Quantity | `times` — local `t1` `395e` | `by` — instrumental `287e` | `per` — local `l3` `3d7e` |
-| Limit | `atleast` — local `l1` `397e` | `exactly` — local `f3` `3d9e` | `atmost` — local `f1` `399e` |
-| Sequence | `fromindex` — local `c6` `35be` | `atindex` — local `c3` `3dbe` | `toindex` — local `c1` `39be` |
+| Space | `from` — `so` / source `313e` | `at` — `ga` / way `265e` | `to` — `ma` / destination `243e` |
+| Interior | `outof` — `twah` / elative `4957` | `in` — `lwah` / perlative `495f` | `into` — `twih` / illative `4157` |
+| Surface | `offof` — `lwih` / delative `415f` | `on` — `lwah` / perlative `495f` | `onto` — `sweh` / sublative `594f` |
+| Under | `fromunder` — `pwih` / ablative `4127` | `under` — `lwah` / perlative `495f` | `beneath` — `bveh` / subessive `5c8f` |
+| Time | `since` — `tsiih` / antessive `8257` | `during` — `myah` / temporal `480f` | `until` — `tweh` / terminative `5957` |
+| State | `fromstate` — `txih` / exessive `4757` | `as` — `swih` / essive `414f` | `become` — `kxeh` / to-case `5f17` |
+| Person | `fromperson` — `so` / source `313e` | `with` — `mwah` / comitative `490f` | `for` — `yi` / dative `207e` |
+| Social | `fromgroup` — `so` / source `313e` | `among` — `sai` / associative `453e` | `intogroup` — `pwah` / benefactive `4927` |
+| Discourse | `fromtext` — `so` / source `313e` | `accordingto` — `nwah` / evidential `4937` | `totext` — `twoh` / quotative `6157` |
+| Quantity | `times` — multiplicative case `fromindex` (`6357`) | unassigned | unassigned |
+| Limit | unassigned | unassigned | unassigned |
+| Sequence | unassigned | unassigned | unassigned |
 
-`inside` aliases to `in`, and `along` aliases to `on`. The local tokens are
-grammar identities in this Rust implementation; they are not inferred or
-translated during encoding or decoding.
+`inside` aliases to `in`, and `along` aliases to `on`. Repeated case identities
+are intentional: interior `in`, surface `on`, and under `under` all use the
+perlative case `lwah`. The existing programlet `fromindex` and `toindex` fields
+remain range controls; they do not allocate the unassigned sequence-axis cells.
+A single indexed read uses the existing locative case `lwoh` for its position;
+`c3` remains specific to source-link row indexing.
+These identities are encoded directly and are not inferred or translated
+during encoding or decoding.
 
 Entries are sorted by the unsigned numeric HNUC sequence of the exact canonical
 Pyac key, lexicographically, with a shorter prefix first. The

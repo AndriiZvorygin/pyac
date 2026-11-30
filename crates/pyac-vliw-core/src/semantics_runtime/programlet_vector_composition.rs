@@ -197,10 +197,11 @@ pub(super) fn is_programlet_vector_select(
     {
         return false;
     }
-    match sentence.field(SOURCE) {
-        Some(field) => programlet_field_is_vector(tokens, field, symbols, arguments, vector_slots),
-        None => false,
-    }
+    matches!(
+        (sentence.field(PERLATIVE), sentence.field(LOCATIVE)),
+        (Some(collection), Some(_))
+            if programlet_field_is_vector(tokens, collection, symbols, arguments, vector_slots)
+    )
 }
 
 pub(super) fn apply_programlet_vector_select(
@@ -219,7 +220,7 @@ pub(super) fn apply_programlet_vector_select(
     }
     let vector = read_programlet_vector(
         tokens,
-        sentence.field(SOURCE).ok_or(ERROR_MALFORMED)?,
+        sentence.field(PERLATIVE).ok_or(ERROR_MALFORMED)?,
         symbols,
         arguments,
         frame_index,
