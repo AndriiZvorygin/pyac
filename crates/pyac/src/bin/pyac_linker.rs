@@ -87,6 +87,12 @@ pub struct Decision {
     pub spelling: String,
     /// Every candidate, best first.
     pub candidates: Vec<Candidate>,
+    /// How many of this entry's candidate senses another entry already cites.
+    ///
+    /// A concept-sense names one meaning, so a sense already claimed is not available
+    /// to this entry. When every candidate is claimed the entry stays unlinked rather
+    /// than duplicating a citation.
+    pub claimed_elsewhere: usize,
 }
 
 impl Decision {
@@ -120,6 +126,10 @@ pub struct LinkReport {
     pub no_lemma: usize,
     /// Entries where every candidate scored zero, so nothing was applied.
     pub unresolved: Vec<String>,
+    /// Entries whose every candidate sense is already cited by another entry.
+    ///
+    /// Left unlinked deliberately: a second citation would give one meaning two names.
+    pub claimed_elsewhere: Vec<String>,
     /// The decisions with at least one supported candidate.
     pub applied: Vec<Decision>,
     /// Entries whose selected target came from the optional SUMO crosswalk.
@@ -274,6 +284,13 @@ fn score_entry(
         return None;
     }
 
+    // A concept-sense names one meaning, so a candidate another entry already cites is
+    // not available here. Without this the pass links every entry whose surface matches
+    // an already-cited one to the same sense — the defect that produced 1,721 duplicate
+    // citations in an earlier run and had to be undone.
+    let claimed_elsewhere = identifiers.iter().filter(|id| known.contains(*id)).count();
+    identifiers.retain(|id| !known.contains(id));
+
     let mut candidates: Vec<Candidate> = identifiers
         .into_iter()
         .map(|id| {
@@ -322,6 +339,7 @@ fn score_entry(
         key: entry.key.clone(),
         spelling: spelling.to_owned(),
         candidates,
+        claimed_elsewhere,
     })
 }
 
@@ -391,6 +409,9 @@ pub fn plan(
                         .is_some_and(|candidate| candidate.via_sumo_crosswalk),
                 );
                 report.applied.push(decision);
+            }
+            Some(decision) if decision.candidates.is_empty() && decision.claimed_elsewhere > 0 => {
+                report.claimed_elsewhere.push(decision.spelling);
             }
             Some(decision) => report.unresolved.push(decision.spelling),
         }

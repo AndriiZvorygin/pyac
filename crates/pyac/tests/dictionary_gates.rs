@@ -28,6 +28,8 @@ mod common;
 #[path = "dictionary_gates/fixtures.rs"]
 mod fixtures;
 
+#[path = "dictionary_gates/citations.rs"]
+mod citations;
 #[path = "dictionary_gates/dispatch.rs"]
 mod dispatch;
 #[path = "dictionary_gates/glyph.rs"]

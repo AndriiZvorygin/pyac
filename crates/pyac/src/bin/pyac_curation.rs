@@ -490,9 +490,10 @@ pub(super) fn link(args: &[String]) -> Result<bool, String> {
         report.already_linked, report.grammar_skipped, report.no_surface, report.no_lemma
     );
     println!(
-        "WordNet matches: {}, unresolved: {}",
+        "WordNet matches: {}, unresolved: {}, already claimed by another entry: {}",
         report.linked_count(),
-        report.unresolved.len()
+        report.unresolved.len(),
+        report.claimed_elsewhere.len()
     );
     if let Some(sumo) = &sumo {
         println!(
