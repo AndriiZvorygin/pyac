@@ -381,8 +381,9 @@ word-sense disambiguation remain separate.
 
 ### Pyash VLIW authentication sentence
 
-Binary Housekeeper upload concatenates two independently framed `.pyac` packs:
-an authentication sentence followed by the exact job pack. The sentence is:
+Binary Housekeeper upload concatenates two legacy Housekeeper transport frames:
+an authentication sentence followed by a frame carrying the exact canonical job
+pack. The sentence is:
 
 ```text
 su name identity ob text "<username>"
@@ -395,10 +396,13 @@ su name identity ob text "<username>"
 Words encode little-endian values. HMAC-SHA-256 covers the UTF-8 bytes of
 `pyac-vliw-upload-v1\0<username>\0<host-id>\0<nonce-hex>\0<handle-id>\0<job-sha256-hex>`
 using the key in machine-local `configure/secret.pya`; the job digest covers
-the complete following pack. The key is declared by `exists su name gpu
+the complete following transport frame. The key is declared by `exists su name gpu
 authentication key ob text "<secret>" be text ya`. Receivers validate both
 frame boundaries, the identity sentence, digest, and HMAC before queue
-admission. The client posts raw concatenated bytes to `/submit-pyac` as
+admission. The second frame's payload is the canonical `.pyac` pack, including
+its sentence header. The Rust worker removes the legacy outer transport frame
+and validates that inner pack; the transport magic is not part of `.pyac` and
+never reaches execution. The client posts raw concatenated bytes to `/submit-pyac` as
 `application/vnd.pyac-vliw-upload`, without JSON or Base64. Housekeeper stores
 the verified pack by content hash and forwards raw bytes to the resident Rust
 runtime; peers verify the shared-secret signature independently. Queue status

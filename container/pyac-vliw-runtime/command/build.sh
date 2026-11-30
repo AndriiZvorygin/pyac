@@ -3,11 +3,11 @@ set -euo pipefail
 cd "$(dirname "$0")/../../.."
 
 usage() {
-  printf 'usage: %s [swac|mriczo] [verify|deploy]\n' "$0" >&2
+  printf 'usage: %s [swac|mriczo] [deploy|verify]\n' "$0" >&2
   exit 2
 }
 host="${1:-}"
-mode="${2:-verify}"
+mode="${2:-deploy}"
 if [[ $# -gt 0 ]]; then
   case "$host" in swac | mriczo) ;; *) usage ;; esac
   case "$mode" in verify | deploy) ;; *) usage ;; esac

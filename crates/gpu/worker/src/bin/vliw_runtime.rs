@@ -28,7 +28,7 @@ use tokio::time::timeout;
 const MAX_REQUEST_BYTES: usize = ((u32::MAX as u64 * 4).div_ceil(3) + 64 * 1024) as usize;
 const DEFAULT_TIMEOUT_SECONDS: u64 = 1800;
 
-use pack_validation::{MAX_PACK_BYTES, validate_pack};
+use pack_validation::{MAX_PACK_BYTES, validate_housekeeper_pack, validate_pack};
 
 enum RuntimeBackend {
     Vulkan(gpu_worker::GpuRuntime),
@@ -184,7 +184,7 @@ async fn execute_raw_pack(
         .and_then(|value| value.to_str().ok())
         .unwrap_or_default()
         .to_owned();
-    let (job_id, pack) = validate_pack(job_id, body.to_vec())?;
+    let (job_id, pack) = validate_housekeeper_pack(job_id, body.to_vec())?;
     execute_pack(state, job_id, pack, request_decode_started).await
 }
 
