@@ -72,6 +72,12 @@ it. Name the entry by any accepted spelling; preview first, then apply:
   pyac dict unlink for hwit from wordnet source n:00560761-n
   pyac dict unlink for hwit from wordnet source n:00560761-n apply
 
+Cite a specific sense when inference picks the wrong one. The gloss is the sense's
+own definition, so a cited entry matches an inferred one:
+
+  pyac dict cite for hwit from wordnet "/path/to/open-english-wordnet-2025-json" \
+    source v:02008888-v apply
+
 Add Wiktionary article citations to uncovered entries and fill definitions for existing
 Wiktionary citations:
 
@@ -123,6 +129,7 @@ fn run(args: &[String]) -> Result<bool, String> {
             Some("add") => return curation::add_compound(args),
             Some("link") => return curation::link(args),
             Some("unlink") => return curation::unlink(args),
+            Some("cite") => return curation::cite(args),
             _ => {}
         }
     }

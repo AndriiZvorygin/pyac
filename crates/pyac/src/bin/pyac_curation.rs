@@ -774,6 +774,196 @@ pub(super) fn unlink(args: &[String]) -> Result<bool, String> {
     Ok(true)
 }
 
+/// Attach a named external sense, with its gloss, to an existing entry.
+///
+/// **cite**, Pyac key `rwoc hl6n` — the same **link** verb the source records use.
+/// Where `link` infers the best sense and `unlink` removes one, `cite` writes an
+/// explicitly chosen sense. It exists because the inference can be wrong: `hwit`
+/// ("return") has the American-football return among its candidate senses, and the
+/// ancestry score prefers it, so the only way to record the general sense is to name
+/// it.
+///
+/// The gloss is the sense's own WordNet definition, the same text `link` writes, so a
+/// cited entry is indistinguishable from an inferred one.
+pub(super) fn cite(args: &[String]) -> Result<bool, String> {
+    let mut apply_changes = false;
+    let mut spelling: Option<String> = None;
+    let mut graph_directory: Option<PathBuf> = None;
+    let mut dataset: Option<String> = None;
+    let mut identifier: Option<String> = None;
+
+    let mut index = 2;
+    while index < args.len() {
+        match args[index].as_str() {
+            "for" => {
+                index += 1;
+                spelling = Some(
+                    args.get(index)
+                        .ok_or_else(|| "the `for` case needs an entry spelling".to_owned())?
+                        .clone(),
+                );
+            }
+            "from" => {
+                index += 1;
+                match args.get(index).map(String::as_str) {
+                    Some("wordnet") => {
+                        index += 1;
+                        dataset = Some("wordnet".to_owned());
+                        graph_directory =
+                            Some(PathBuf::from(args.get(index).ok_or_else(|| {
+                                "`from wordnet` needs a data directory".to_owned()
+                            })?));
+                    }
+                    Some(other) => {
+                        return Err(format!(
+                            "the `from` case supports `wordnet <directory>`, not {other:?}"
+                        ));
+                    }
+                    None => return Err("the `from` case needs a dataset".to_owned()),
+                }
+            }
+            "source" => {
+                index += 1;
+                identifier = Some(
+                    args.get(index)
+                        .ok_or_else(|| "the `source` case needs an identifier".to_owned())?
+                        .clone(),
+                );
+            }
+            "apply" => apply_changes = true,
+            other => {
+                return Err(format!(
+                    "unknown case {other:?}; use `pyac dict cite for <spelling> from wordnet <directory> source <identifier> [apply]`"
+                ));
+            }
+        }
+        index += 1;
+    }
+
+    let spelling = spelling.ok_or_else(|| {
+        "use `pyac dict cite for <spelling> from wordnet <directory> source <identifier> [apply]`"
+            .to_owned()
+    })?;
+    let dataset = dataset.ok_or_else(|| "the `from` case needs a dataset".to_owned())?;
+    let identifier =
+        identifier.ok_or_else(|| "the `source` case needs an identifier".to_owned())?;
+
+    let directory = match graph_directory.or_else(super::wordnet::default_directory) {
+        Some(directory) => directory,
+        None => {
+            return Err(
+                "no WordNet JSON directory; use `from wordnet <directory>` or set PYAC_WORDNET_JSON"
+                    .to_owned(),
+            );
+        }
+    };
+    let graph =
+        super::wordnet::WordNetGraph::open(&directory).map_err(|error| error.to_string())?;
+    let synset = graph
+        .synset(&identifier)
+        .ok_or_else(|| format!("{identifier} is not a synset in {}", directory.display()))?;
+    let citation = synset.citation.clone();
+    let definition = synset
+        .definition
+        .clone()
+        .ok_or_else(|| format!("{identifier} has no definition to cite"))?;
+
+    let volume_path = dictionary_path()?;
+    let source_dir = volume_path
+        .parent()
+        .ok_or_else(|| "dictionary volume has no parent directory".to_owned())?
+        .to_path_buf();
+    if !source_dir.join("hze2t.pya").is_file() {
+        return Err(format!(
+            "glyph source is not beside {}",
+            volume_path.display()
+        ));
+    }
+
+    let mut files = read_source_parts(&source_dir)?;
+    let authored = assemble_parts(&files).map_err(|error| error.to_string())?;
+    let mut volume = parse_glyph_source(&authored).map_err(|error| error.to_string())?;
+    let (current_bytes, _) = encode_dictionary_with_index(&volume)
+        .map_err(|error| format!("current glyph source is invalid: {error}"))?;
+    let published = fs::read(&volume_path)
+        .map_err(|error| format!("cannot read {}: {error}", volume_path.display()))?;
+    let is_lfs_pointer = published.starts_with(b"version https://git-lfs.github.com/spec/v1\n");
+    if !is_lfs_pointer && current_bytes != published {
+        return Err(
+            "glyph source and compiled volume differ; reconcile them before citing".to_owned(),
+        );
+    }
+
+    let key = {
+        let canonical = canonical_pyac_spelling(&spelling)
+            .ok_or_else(|| format!("{spelling:?} is not a Pyac spelling"))?;
+        canonical
+            .split(' ')
+            .map(pyac_vliw_core::word_code::encode)
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|error| format!("{spelling:?} is not a Pyac spelling: {error:?}"))?
+    };
+
+    let Some(entry) = volume.entries.iter_mut().find(|entry| entry.key == key) else {
+        return Err(format!("{} is not a dictionary entry", spelling));
+    };
+
+    if entry
+        .source_links
+        .iter()
+        .any(|link| link.dataset.eq_ignore_ascii_case(&dataset) && link.identifier == citation)
+    {
+        println!("{spelling} already cites {citation}; nothing to do.");
+        return Ok(true);
+    }
+
+    println!("{spelling}: cite {citation} — {definition}");
+    entry.source_links.push(SourceLink {
+        dataset: dataset.clone(),
+        release: "Open English WordNet 2025".to_owned(),
+        identifier: citation.clone(),
+        relation: "exact-sense".to_owned(),
+    });
+    entry.source_glosses.push(SourceGloss {
+        language: "en".to_owned(),
+        text: definition,
+        dataset,
+        release: "Open English WordNet 2025".to_owned(),
+        identifier: citation,
+    });
+
+    if !apply_changes {
+        println!("Preview only; add `apply` to save.");
+        return Ok(true);
+    }
+
+    let (expected_volume, expected_index) = encode_dictionary_with_index(&volume)
+        .map_err(|error| format!("edited volume is invalid: {error}"))?;
+    let apportioned = apportion_volume(&volume).map_err(|error| error.to_string())?;
+    files = apportioned.files.into_iter().collect();
+    let rebuilt_source = assemble_parts(&files).map_err(|error| error.to_string())?;
+    let rebuilt_volume = parse_glyph_source(&rebuilt_source).map_err(|error| error.to_string())?;
+    let (compiled_volume, compiled_index) = encode_dictionary_with_index(&rebuilt_volume)
+        .map_err(|error| format!("generated glyph source is invalid: {error}"))?;
+    if compiled_volume != expected_volume || compiled_index != expected_index {
+        return Err("generated glyph source does not reproduce its volume and index".to_owned());
+    }
+
+    write_rebuilt_source(
+        &source_dir,
+        &volume_path,
+        &files,
+        &compiled_volume,
+        &compiled_index,
+    )?;
+    println!(
+        "Rebuilt {} and {}.",
+        volume_path.display(),
+        companion_index_path(&volume_path).display()
+    );
+    Ok(true)
+}
+
 fn link_wiktionary(args: &[String]) -> Result<bool, String> {
     let mut apply_changes = false;
     let mut only: Option<String> = None;
