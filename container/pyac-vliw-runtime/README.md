@@ -30,22 +30,30 @@ toolchain and crates. The cubin and runtime binary are built in a multi-stage
 Docker build; the runtime image contains only compiled artifacts, never a
 compiler or toolchain.
 
-Build and deploy in one step:
+Build, deploy, and benchmark the candidate through Housekeeper in one step:
 
 ```sh
 bash container/pyac-vliw-runtime/command/build.sh mriczo deploy
 ```
 
-Or through the gated quiz, which is what the branch suite uses:
+The canary builds a real framed PyAC pack for a 768x768 row-major float32
+projection, submits it to Housekeeper, and checks all 768 GPU outputs bit for
+bit against the Rust CPU interpreter. One warmup job is followed by five timed
+jobs. It reports the CPU execution median and the Housekeeper end-to-end wall
+median; that wall time includes job admission, queueing, service handling, GPU
+work, and readback.
+
+Run only the Housekeeper-routed projection measurement against the active VLIW
+service with:
 
 ```sh
-PYA_VLIW_DEPLOY_TEST=deploy node --test quiz/vliw_cuda_deploy.test.mjs
+bash container/pyac-vliw-runtime/command/projection-bench.sh
 ```
 
-The quiz is skipped by default so an ordinary quiz run stays fast and
-offline-safe, and it skips with a reason when Docker or `ptxas` is missing. A
-dirty tree builds and verifies the image but refuses to deploy unless
-`PYA_VLIW_ALLOW_DIRTY_DEPLOY=1` is set.
+Set `PYAC_PROJECTION_BENCH_ITERATIONS` to change the timed job count and
+`PYAC_GPU_HOUSEKEEPER_URL` or `PYAC_GPU_TARGET_HOST_ID` to target another
+Housekeeper host. The request is admitted by Housekeeper with discharge
+disabled; the script never opens a direct GPU-service endpoint.
 
 Build only; the script prints `CUDA_IMAGE` and the cubin hash:
 
@@ -67,19 +75,17 @@ Manual `docker build` must pass the tool context:
 `--build-context cuda-tools=/usr/local/cuda/bin` and `--network=host`; the
 builder's embedded DNS does not resolve the package archive on Mriczo.
 
-The build prints the image tag and cubin hash. This controlled
-deployment test requires a prior Vulkan container and saved cache on the
-destination. It changes only the VLIW route, caps the temporary CUDA container
-at 1 GiB of host memory, validates readiness within 60 seconds, and submits
-host-pinned jobs with discharge disabled. It runs the **full configured VLIW
-conformance matrix**, including typed dispatch and expected errors; “canary”
-describes the temporary deployment/rollback, not a reduced test subset. The
-default `verify` mode restores the prior container and verifies readiness. The
-`deploy` mode keeps CUDA selected only after the full suite passes and retains
-the previous Vulkan container as a stopped rollback target. `rollback` restores
-that retained container and verifies readiness. If a transition fails,
-Housekeeper keeps only VLIW held for recovery. Do not compile a cache during
-startup or reuse an artifact from a different GPU architecture.
+The build prints the image tag and cubin hash. This controlled deployment
+requires a prior runtime container and a verified rollback target. It changes
+only the VLIW route, caps the temporary CUDA container at 1 GiB of host memory,
+validates readiness within 60 seconds, and submits the 768x768 projection
+through Housekeeper with discharge disabled. The default `verify` mode restores
+the prior container after all outputs match. The `deploy` mode retains CUDA only
+after the Housekeeper benchmark passes and keeps the previous runtime as a
+stopped rollback target. `rollback` restores that retained container and
+verifies readiness. If a transition fails, Housekeeper keeps only VLIW held for
+recovery. Do not compile a cache during startup or reuse an artifact from a
+different GPU architecture.
 
 CUDA cubin is the validated route for current full-signature dispatcher work.
 The prior Vulkan source/cache checkpoint is `fc77719f6`; canonical typed
@@ -100,9 +106,9 @@ still reject a particular allocation with an explicit error.
   `jobSpec.kind` is `pyac-pack-execute` and `jobSpec.payload.packBase64` is the
   canonical PyAC pack. Housekeeper uses the raw pack endpoint to avoid base64
   expansion. Immutable storage descriptors and payload bytes are bound as
-  separate read-only GPU inputs; named rank-one float32/float64 storage vectors
-  participate in dot products beyond the inline lane limit. Independent
-  `myocpfun` sections are dispatched as
+  separate read-only GPU inputs; named rank-one float32/float64 vectors and
+  rank-two float matrices participate in dot products beyond the inline lane
+  limit. Independent `myocpfun` sections are dispatched as
   separate workgroups.
 - The response includes `ok`, `backend`, `device`, and typed `values`. For a
   sectioned pack it also includes named `sections` and `completionOrder`; those

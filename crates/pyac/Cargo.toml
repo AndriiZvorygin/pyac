@@ -17,6 +17,10 @@ path = "src/bin/pyac-dictionary.rs"
 name = "pyac"
 path = "src/bin/pyac.rs"
 
+[[bin]]
+name = "pyac-projection-bench"
+path = "src/bin/pyac-projection-bench.rs"
+
 [[bench]]
 name = "dictionary_index"
 harness = false

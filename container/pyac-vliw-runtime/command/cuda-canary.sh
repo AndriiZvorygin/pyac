@@ -155,10 +155,9 @@ restore() {
 }
 trap restore EXIT
 switch_runtime switch
-PYA_GPU_HOUSEKEEPER_URL="http://$host:18886" \
-PYA_VLIW_CONFORMANCE_HOST="$host" \
-PYA_VLIW_CONFORMANCE_BACKEND=rust-cuda-cubin \
-  node command/vliw_gpu_conformance.mjs
+PYAC_GPU_HOUSEKEEPER_URL="http://$host:18886" \
+PYAC_GPU_TARGET_HOST_ID="$host" \
+  bash container/pyac-vliw-runtime/command/projection-bench.sh
 
 if [[ "$mode" == deploy ]]; then
   trap - EXIT

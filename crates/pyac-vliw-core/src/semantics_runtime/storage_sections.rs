@@ -45,9 +45,16 @@ fn storage_metadata(
     };
     let tokens = SentenceView::new(words, start, token_count);
     let mut sentence = ParsedSentence::empty();
-    if parse_sentence(&tokens, &mut sentence) != 0
-        || sentence.mood != MOOD_DEFINITION
-        || sentence.verb_length != 2
+    if parse_sentence(&tokens, &mut sentence) != 0 || sentence.mood != MOOD_DEFINITION {
+        return Ok(None);
+    }
+    if sentence.verb_length == 2
+        && tokens.token(sentence.verb_start) == Some(SECTION_PART)
+        && tokens.token(sentence.verb_start + 1) == Some(SECTION_MODULE)
+    {
+        return named_storage_metadata(&tokens, &sentence, next).map(Some);
+    }
+    if sentence.verb_length != 2
         || tokens.token(sentence.verb_start) != Some(STORAGE_GATHER)
         || tokens.token(sentence.verb_start + 1) != Some(STORAGE_COMPUTER)
     {
@@ -87,6 +94,128 @@ fn storage_metadata(
         rank: 1,
         shape: [element_count, 1, 1, 1, 1, 1, 1, 1],
     }))
+}
+
+/// Read the canonical `pfun myoc` storage sentence. It carries a named type and
+/// shape, unlike the older `kcot kyut` byte-range descriptor.
+fn named_storage_metadata(
+    tokens: &SentenceView<'_, impl VliwWord>,
+    sentence: &ParsedSentence,
+    next_codelet: usize,
+) -> Result<StorageMetadata, u32> {
+    let (Some(name), Some(source), Some(byte_length), Some(essence), Some(shape)) = (
+        sentence.field(NOMINATIVE),
+        sentence.field(SOURCE),
+        sentence.field(INSTRUMENTAL),
+        sentence.field(ESSIVE),
+        sentence.field(COMITATIVE),
+    ) else {
+        return Err(ERROR_MALFORMED);
+    };
+    if name.length < 2 || tokens.token(name.start) != Some(NAME_TYPE) {
+        return Err(ERROR_MALFORMED);
+    }
+    let source_header = numeric::quote_header(tokens.token(source.start).ok_or(ERROR_MALFORMED)?);
+    let source_length = tokens.token(source.start + 1).ok_or(ERROR_MALFORMED)? as usize;
+    if source_header.valid == 0
+        || source_header.sort != 0
+        || source_header.scalar_bytes != 2
+        || source_header.explicit == 0
+        || source_length == 0
+        || source.length != source_length + 2
+    {
+        return Err(ERROR_MALFORMED);
+    }
+    let name_word_index = tokens.word_index(name.start + 1);
+    let name_length = name.length - 1;
+
+    let (mut byte_width, element_type) = storage_element_type(tokens, essence)?;
+    let (dimensions, rank) = u16_vector(tokens, shape)?;
+    if rank == 0 {
+        return Err(ERROR_MALFORMED);
+    }
+    let mut element_count = 1u32;
+    let mut extents = [1u32; 8];
+    for (index, dimension) in dimensions[..rank].iter().enumerate() {
+        if *dimension == 0 {
+            return Err(ERROR_MALFORMED);
+        }
+        element_count = element_count
+            .checked_mul(u32::from(*dimension))
+            .ok_or(ERROR_MALFORMED)?;
+        extents[index] = u32::from(*dimension);
+    }
+    let (declared_bytes, byte_count) = u16_vector(tokens, byte_length)?;
+    if byte_count != 2 {
+        return Err(ERROR_MALFORMED);
+    }
+    let byte_length = u32::from(declared_bytes[0]) | (u32::from(declared_bytes[1]) << 16);
+    if byte_width == 0 {
+        byte_width = if element_count.checked_mul(4) == Some(byte_length) {
+            4
+        } else if element_count.checked_mul(8) == Some(byte_length) {
+            8
+        } else {
+            return Err(ERROR_MALFORMED);
+        };
+    }
+    if element_count.checked_mul(byte_width) != Some(byte_length) {
+        return Err(ERROR_MALFORMED);
+    }
+
+    Ok(StorageMetadata {
+        next_codelet,
+        name_word_index,
+        name_length,
+        byte_length,
+        element_width: byte_width,
+        element_count,
+        element_type,
+        rank: rank as u32,
+        shape: extents,
+    })
+}
+
+fn storage_element_type(
+    tokens: &SentenceView<'_, impl VliwWord>,
+    essence: SentenceField,
+) -> Result<(u32, u32), u32> {
+    if essence.length == 2 && tokens.token(essence.start) == Some(NAME_TYPE) {
+        if tokens.token(essence.start + 1) != Some(FLOAT_TYPE) {
+            return Err(ERROR_UNSUPPORTED);
+        }
+        // Named float width is resolved after byte length and shape are known.
+        return Ok((0, FLOAT_TYPE));
+    }
+    let (element_type, width) = element_type_of(tokens, essence).ok_or(ERROR_MALFORMED)?;
+    Ok((width, element_type))
+}
+
+fn u16_vector(
+    tokens: &SentenceView<'_, impl VliwWord>,
+    field: SentenceField,
+) -> Result<([u16; 8], usize), u32> {
+    let header = tokens.token(field.start).ok_or(ERROR_MALFORMED)?;
+    let info = numeric::quote_header(header);
+    if info.valid == 0 || info.sort != 4 || info.scalar_bytes != 2 {
+        return Err(ERROR_UNSUPPORTED);
+    }
+    let explicit = info.explicit != 0;
+    let count = if explicit {
+        tokens.token(field.start + 1).ok_or(ERROR_MALFORMED)? as usize
+    } else {
+        info.fixed_length as usize
+    };
+    let values_start = field.start + 1 + usize::from(explicit);
+    if count == 0 || count > 8 || field.length != 1 + usize::from(explicit) + count {
+        return Err(ERROR_MALFORMED);
+    }
+    let mut values = [0u16; 8];
+    for index in 0..count {
+        let value = tokens.token(values_start + index).ok_or(ERROR_MALFORMED)?;
+        values[index] = u16::try_from(value).map_err(|_| ERROR_MALFORMED)?;
+    }
+    Ok((values, count))
 }
 
 /// Read `num <value>` as a byte offset.
@@ -145,7 +274,9 @@ fn has_nearby_storage_verb(words: &[u16], codelet_count: usize, start: usize) ->
     for codelet in start..end {
         for slot in 1..CODELET_WORDS {
             let token = u32::from(words[codelet * CODELET_WORDS + slot]);
-            if prior == STORAGE_GATHER && token == STORAGE_COMPUTER {
+            if (prior == STORAGE_GATHER && token == STORAGE_COMPUTER)
+                || (prior == SECTION_PART && token == SECTION_MODULE)
+            {
                 return true;
             }
             prior = token;
@@ -183,6 +314,19 @@ pub fn scan_storage_sections(
             .ok_or(ERROR_MALFORMED)?;
         if payload_end > codelet_count || found >= output.len() || found >= STORAGE_MAX_SECTIONS {
             return Err(ERROR_FRAME_CAPACITY);
+        }
+        if metadata.name_length != 0 {
+            for prior in &output[..found] {
+                if prior.name_length != metadata.name_length {
+                    continue;
+                }
+                let same_name = (0..metadata.name_length).all(|index| {
+                    words[prior.name_word_index + index] == words[metadata.name_word_index + index]
+                });
+                if same_name {
+                    return Err(ERROR_DUPLICATE_SIGNATURE);
+                }
+            }
         }
         // Payload words begin at slot 1 of each payload codelet: slot 0 is the
         // codelet header, which is not part of the payload.
@@ -278,6 +422,55 @@ mod tests {
         scan_storage_sections(words, codelet_count, &mut sections)
     }
 
+    fn canonical_matrix_descriptor(
+        byte_length: u32,
+        rows: u16,
+        columns: u16,
+    ) -> std::vec::Vec<u16> {
+        let weight_name = crate::word_code::encode("psin").expect("weight atom");
+        let float_name = crate::word_code::encode("flut").expect("float atom");
+        let pfun = crate::word_code::encode("pfun").expect("storage verb");
+        let myoc = crate::word_code::encode("myoc").expect("storage verb");
+        let tokens = [
+            NAME_TYPE,
+            u32::from(weight_name),
+            NOMINATIVE,
+            0x0e1d,
+            1,
+            u32::from(b'x'),
+            SOURCE,
+            0x891d,
+            byte_length & 0xffff,
+            byte_length >> 16,
+            INSTRUMENTAL,
+            NAME_TYPE,
+            u32::from(float_name),
+            ESSIVE,
+            0x891d,
+            u32::from(rows),
+            u32::from(columns),
+            COMITATIVE,
+            u32::from(pfun),
+            u32::from(myoc),
+            MOOD_DEFINITION,
+        ];
+        let boundaries = [2usize, 6, 10, 13, 17, 20];
+        let codelet_count = tokens.len().div_ceil(CODELET_WORDS - 1);
+        let mut words = std::vec![0u16; codelet_count * CODELET_WORDS];
+        for (index, token) in tokens.iter().enumerate() {
+            let codelet = index / (CODELET_WORDS - 1);
+            let slot = index % (CODELET_WORDS - 1) + 1;
+            words[codelet * CODELET_WORDS + slot] = *token as u16;
+            let final_chunk = codelet + 1 == codelet_count;
+            let is_boundary = boundaries.contains(&index);
+            if is_boundary == final_chunk {
+                words[codelet * CODELET_WORDS] |= 1 << slot;
+            }
+        }
+        words[(codelet_count - 1) * CODELET_WORDS] |= 1;
+        words
+    }
+
     #[test]
     fn a_descriptor_delimits_its_payload_by_byte_range() {
         // 64 bytes of uint8, at 30 payload bytes per codelet, needs 3 codelets.
@@ -371,5 +564,29 @@ mod tests {
         assert_eq!(result, Ok(1), "sections: {sections:?}");
         assert_eq!(sections[0].byte_length, 70_000);
         assert_eq!(sections[0].element_count, 70_000);
+    }
+
+    #[test]
+    fn scans_canonical_named_rank_two_float_storage() {
+        let descriptor = canonical_matrix_descriptor(768 * 768 * 4, 768, 768);
+        let mut words = descriptor.clone();
+        let metadata_codelets = words.len() / CODELET_WORDS;
+        let payload_codelets = (768 * 768 * 4usize).div_ceil((CODELET_WORDS - 1) * 2);
+        words.resize((metadata_codelets + payload_codelets) * CODELET_WORDS, 0);
+        let mut sections = [StorageSectionRange::default(); STORAGE_MAX_SECTIONS];
+        let count = scan_storage_sections(&words, words.len() / CODELET_WORDS, &mut sections)
+            .expect("canonical storage packet is valid");
+        assert_eq!(count, 1);
+        let section = sections[0];
+        assert_eq!(section.name_length, 1);
+        assert_eq!(
+            words[section.name_word_index],
+            crate::word_code::encode("psin").unwrap()
+        );
+        assert_eq!(section.rank, 2);
+        assert_eq!(&section.shape[..2], &[768, 768]);
+        assert_eq!(section.element_type, FLOAT_TYPE);
+        assert_eq!(section.element_width, 4);
+        assert_eq!(section.byte_length, 768 * 768 * 4);
     }
 }
