@@ -50,8 +50,8 @@ use literals::{
     vector_width,
 };
 use words::{
-    NAME_WORD, NOMINATIVE_WORD, NUMBER_QUOTE, NUMBER_WORD, VECTOR_WORD, WIDTH_WORDS, WORD_QUOTE,
-    WordClass, classify,
+    CASE_WORDS, NAME_WORD, NOMINATIVE_WORD, NUMBER_QUOTE, NUMBER_WORD, VECTOR_WORD, WIDTH_WORDS,
+    WORD_QUOTE, WordClass, classify,
 };
 
 /// Encode one PyAC sentence into `codelets`, returning how many were filled.
@@ -296,6 +296,15 @@ pub fn encode_sentence_with(
         // `do` (16-bit) opens a numeric literal, and `po`/`pu`/`tl6h` type it at
         // another width. Everything numeric after the opener belongs to that
         // literal, so the digits arrive already in written order.
+        // In a typed-name field, `do gi <name>` instead marks a numeric local;
+        // the explicit name marker makes that form unambiguous with a literal.
+        if honuc == NUMBER_WORD
+            && peek_word(letters, index).is_some_and(|(next, _)| next == NAME_WORD)
+        {
+            builder.push(honuc, false)?;
+            at_value = false;
+            continue;
+        }
         let width_word = honuc == NUMBER_WORD || WIDTH_WORDS.contains(&honuc);
         if width_word {
             // A width word that is not `do` also names the type on the codelet.
@@ -318,6 +327,47 @@ pub fn encode_sentence_with(
                 continue;
             }
             in_number = false;
+        }
+
+        // A typed `this` argument reference is a five-word value:
+        // `this genitive <case-role> genitive <type>`. The case spelling inside
+        // the reference names the argument role; it is not a sentence boundary.
+        // Keep this syntax generic for any assigned case and the supported scalar
+        // number/boolean types.
+        if honuc == super::THIS_WORD {
+            let mut reference = [honuc; 5];
+            let mut cursor = index;
+            let mut complete = true;
+            for word in &mut reference[1..] {
+                let Some((next, after)) = peek_word(letters, cursor) else {
+                    complete = false;
+                    break;
+                };
+                *word = next;
+                cursor = after;
+            }
+            if complete
+                && reference[1] == super::GENITIVE_CASE
+                && CASE_WORDS.contains(&reference[2])
+                && reference[3] == super::GENITIVE_CASE
+                && matches!(reference[4], super::NUMBER_TYPE | super::BOOLEAN_TYPE)
+            {
+                for word in reference {
+                    builder.push(word, false)?;
+                }
+                index = cursor;
+                at_value = false;
+                continue;
+            }
+        }
+
+        // `hwit` is a return mood only as the terminal word. It also occurs as
+        // lexical dictionary vocabulary, so it must not enter the generic
+        // grammar classifier used by dictionary key rendering.
+        if honuc == super::MOOD_RETURN && !letters[index..].iter().any(|byte| is_letter(*byte)) {
+            builder.push(honuc, true)?;
+            at_value = true;
+            continue;
         }
 
         match classify(honuc) {

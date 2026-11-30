@@ -40,7 +40,8 @@ pub(super) const INSTRUMENTAL: u16 = 0x287e;
 pub(super) const COMITATIVE: u16 = 0x490f;
 /// Locative case (`lwoh`), the "at" role.
 pub(super) const LOCATIVE: u16 = 0x615f;
-/// Sequence case (`c3`), the `atindex` cell in the compositional case grid.
+/// Local dictionary source-link row index case (`c3`, `atindex`). This is not
+/// the unassigned sequence-way cell in the compositional case grid.
 pub(super) const AT_INDEX: u16 = 0x3dbe;
 /// Numeric literal word (`do`), which prefixes the zero-based source-link index.
 pub(super) const NUMBER_WORD: u16 = 0x327e;

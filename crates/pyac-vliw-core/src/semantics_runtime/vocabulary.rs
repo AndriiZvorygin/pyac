@@ -109,8 +109,14 @@ pub(crate) const SOURCE: u32 = 0x313e;
 
 pub(crate) const DESTINATION: u32 = 0x243e;
 
+/// Locative case: Pyac `lwoh`, “the place where an action occurs” (HNUC `0x615f`).
 pub(crate) const LOCATIVE: u32 = 0x615f;
 
+/// Perlative case: Pyac `lwah`, the path across or through which motion proceeds
+/// (HNUC `0x495f`). In the interior context it expresses `in`.
+pub(crate) const PERLATIVE: u32 = 0x495f;
+
+/// Multiplicative case (`fromindex`, `0x6357`); also used by programlet range starts.
 pub(crate) const MULTIPLICATIVE: u32 = 0x6357;
 
 pub(crate) const COMITATIVE: u32 = 0x490f;
@@ -209,6 +215,7 @@ pub(crate) const MOOD_RETURN: u32 = 0xa828;
 
 pub(crate) const ESSIVE: u32 = 0x414f;
 
+/// Programlet range-start role, sharing the multiplicative-case identity.
 pub(crate) const FROM_INDEX: u32 = 0x6357;
 
 pub(crate) const TO_INDEX: u32 = 0x4e4f;

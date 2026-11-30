@@ -203,14 +203,17 @@ A transport MAY batch codelets but MUST preserve their bytes and order.
 
 ### 4.2.1 Sentence field cases
 
-The Rust sentence encoder and decoder accept the full case inventory authored by
-the dictionary source, including every cell in the twelve-context by three-axis
-compositional grid documented in `pyac-vliw-dictionary.md`. Each case is a field
-boundary: its preceding value words form one field, and the case word closes it.
-The encoder and decoder share one case-role table, so every accepted case has a
-unique role bit and survives encode/decode unchanged. The established
+The Rust sentence encoder and decoder accept the assigned case identities in
+the twelve-context by three-axis compositional grid documented in
+`pyac-vliw-dictionary.md`, along with established sentence and dictionary-row
+cases. Grid cells with the same grammatical case reuse one identity; the eight
+unassigned cells have no invented HNUCs. Each accepted case is a field boundary:
+its preceding value words form one field, and the case word closes it. The
+encoder and decoder share one case-role table, so every accepted identity has a
+stable role bit and survives encode/decode unchanged. The established
 `fromindex` and `toindex` words also remain field cases for programlet range
-signatures; they are not additional cells in the compositional grid.
+signatures; `c3` remains the dictionary source-link row `atindex` marker. None
+of those local roles allocate the unassigned sequence-axis cells.
 
 The sentence representation still holds at most ten fields. A sentence with
 more fields, an unrecognized case, an empty field, or a repeated case role is

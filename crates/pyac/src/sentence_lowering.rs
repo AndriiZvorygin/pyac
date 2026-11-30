@@ -633,10 +633,10 @@ fn preposition_at(tokens: &[Token], start: usize) -> Option<(usize, u16)> {
     let first = tokens.get(start)?.form.as_str();
     let second = tokens.get(start + 1).map(|token| token.form.as_str());
     let pair = match (first, second) {
-        ("out", Some("of")) => Some((2, 0x4957)), // elative: out of
-        ("off", Some("of")) => Some((2, 0x4127)), // ablative: off of
-        ("from", Some("under")) => Some((2, 0x383e)), // source-under
-        ("according", Some("to")) => Some((2, 0x4937)), // discourse-way
+        ("out", Some("of")) => Some((2, 0x4957)), // elative: Pyac `twah`
+        ("off", Some("of")) => Some((2, 0x415f)), // delative: Pyac `lwih`
+        ("from", Some("under")) => Some((2, 0x4127)), // ablative: Pyac `pwih`
+        ("according", Some("to")) => Some((2, 0x4937)), // evidential: Pyac `nwah`
         _ => None,
     };
     if pair.is_some() {
@@ -646,19 +646,19 @@ fn preposition_at(tokens: &[Token], start: usize) -> Option<(usize, u16)> {
         "of" => 0x215e,            // genitive
         "from" => 0x313e,          // source
         "to" => 0x243e,            // destination
-        "at" => 0x615f,            // space-way: at
-        "in" | "inside" => 0x2d5e, // interior-way: in
-        "on" | "along" => 0x267e,  // surface-way: on
-        "into" => 0x4157,          // interior-destination
-        "under" => 0x3c5e,         // under-way
-        "beneath" => 0x385e,       // under-destination
-        "since" => 0x3c7e,         // time-source
-        "during" => 0x387e,        // time-way
-        "until" => 0x3c9e,         // time-destination
-        "with" => 0x490f,          // comitative
-        "for" => 0x4927,           // benefactive
-        "among" => 0x38de,         // social-way
-        "by" => 0x287e,            // instrumental
+        "at" => 0x265e,            // space-way: Pyac `ga`
+        "in" | "inside" => 0x495f, // perlative: Pyac `lwah` (interior-way)
+        "on" | "along" => 0x495f,  // perlative: Pyac `lwah` (surface-way)
+        "into" => 0x4157,          // illative: Pyac `twih`
+        "under" => 0x495f,         // perlative: Pyac `lwah` (under-way)
+        "beneath" => 0x5c8f,       // subessive: Pyac `bveh`
+        "since" => 0x8257,         // antessive: Pyac `tsiih`
+        "during" => 0x480f,        // temporal: Pyac `myah`
+        "until" => 0x5957,         // terminative: Pyac `tweh`
+        "with" => 0x490f,          // comitative: Pyac `mwah`
+        "for" => 0x207e,           // dative: Pyac `yi`
+        "among" => 0x453e,         // associative: Pyac `sai`
+        "by" => 0x287e,            // instrumental: Pyac `yu`
         _ => return None,
     };
     Some((1, case_word))

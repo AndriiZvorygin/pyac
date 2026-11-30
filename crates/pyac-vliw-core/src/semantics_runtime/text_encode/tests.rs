@@ -124,48 +124,44 @@ mod tests {
     }
 
     #[test]
-    fn the_full_compositional_case_grid_is_grammar() {
-        // The 19 established cases plus the 24 grammar words needed to complete
-        // the 12-context x 3-axis grid. Reused cells are already cases; the new
-        // local assignments are listed here so their boundary behavior cannot
-        // silently drift back to lexical payload.
+    fn assigned_compositional_case_words_are_grammar() {
+        // Reused cells share the same case identity. The canonical grid leaves
+        // quantity way/destination, all limit cells, and all sequence cells
+        // unassigned; those cells must not be filled with arbitrary local codes.
         const CASES: &[u32] = &[
             0x24de, 0x245e, 0x255e, 0x28be, 0x215e, 0x243e, 0x207e, 0x287e, 0x490f, 0x4927, 0x414f,
-            0x267e, 0x2d5e, 0x265e, 0x313e, 0x4127, 0x4957, 0x4157, 0x615f, 0x3c3e, 0x383e, 0x3c5e,
-            0x385e, 0x3c7e, 0x387e, 0x3c9e, 0x389e, 0x3cbe, 0x38be, 0x3cde, 0x38de, 0x3d3e, 0x393e,
-            0x4937, 0x3d5e, 0x395e, 0x3d7e, 0x397e, 0x3d9e, 0x399e, 0x35be, 0x3dbe, 0x39be,
+            0x267e, 0x2d5e, 0x265e, 0x313e, 0x4127, 0x4957, 0x4157, 0x615f, 0x415f, 0x495f, 0x594f,
+            0x5c8f, 0x8257, 0x480f, 0x5957, 0x4757, 0x5f17, 0x453e, 0x4937, 0x6157, 0x6357,
         ];
         for &case in CASES {
             assert!(is_grammar(case as u16), "case HNUC 0x{case:04x} is grammar");
         }
 
-        const NEW_CASE_WORDS: &[(&str, u16)] = &[
-            ("m3", 0x3c3e),
-            ("m1", 0x383e),
-            ("k3", 0x3c5e),
-            ("k1", 0x385e),
-            ("y3", 0x3c7e),
-            ("y1", 0x387e),
-            ("p3", 0x3c9e),
-            ("p1", 0x389e),
-            ("w3", 0x3cbe),
-            ("w1", 0x38be),
-            ("n3", 0x3cde),
-            ("n1", 0x38de),
-            ("s3", 0x3d3e),
-            ("s1", 0x393e),
+        const ASSIGNED_GRID_WORDS: &[(&str, u16)] = &[
+            ("so", 0x313e),
+            ("ga", 0x265e),
+            ("ma", 0x243e),
+            ("twah", 0x4957),
+            ("lwah", 0x495f),
+            ("twih", 0x4157),
+            ("lwih", 0x415f),
+            ("sweh", 0x594f),
+            ("pwih", 0x4127),
+            ("bveh", 0x5c8f),
+            ("tsiih", 0x8257),
+            ("myah", 0x480f),
+            ("tweh", 0x5957),
+            ("txih", 0x4757),
+            ("swih", 0x414f),
+            ("kxeh", 0x5f17),
+            ("mwah", 0x490f),
+            ("yi", 0x207e),
+            ("sai", 0x453e),
+            ("pwah", 0x4927),
             ("nwah", 0x4937),
-            ("t3", 0x3d5e),
-            ("t1", 0x395e),
-            ("l3", 0x3d7e),
-            ("l1", 0x397e),
-            ("f3", 0x3d9e),
-            ("f1", 0x399e),
-            ("c6", 0x35be),
-            ("c3", 0x3dbe),
-            ("c1", 0x39be),
+            ("twoh", 0x6157),
         ];
-        for &(spelling, expected) in NEW_CASE_WORDS {
+        for &(spelling, expected) in ASSIGNED_GRID_WORDS {
             assert_eq!(
                 crate::word_code::encode(spelling).expect("case spelling encodes"),
                 expected,
@@ -173,6 +169,16 @@ mod tests {
             );
             assert!(is_grammar(expected), "case spelling is grammar: {spelling}");
         }
+
+        // `lwoh` is a pre-existing locative case used for the position where an
+        // indexed read occurs; it avoids using the sequence-axis `atindex` cell.
+        assert_eq!(crate::word_code::encode("lwoh"), Ok(0x615f));
+    }
+
+    #[test]
+    fn dictionary_source_link_atindex_marker_remains_grammar() {
+        assert_eq!(crate::word_code::encode("c3"), Ok(0x3dbe));
+        assert!(is_grammar(0x3dbe));
     }
 
     /// A dependent clause is `la … ko` around a sub-sentence. The marker words are
@@ -224,6 +230,48 @@ mod tests {
             clause[0][0] & (1 << 3),
             0,
             "`la` opens a value position, so `gi` opens the name and `li` stays a key"
+        );
+    }
+
+    #[test]
+    fn return_mood_spelling_remains_data_before_a_later_case() {
+        let mut codelets = [[0u32; CODELET_WIDTH]; 4];
+        let count = encode_sentence("cyin hwit na tlat kwon ksuh", &mut codelets)
+            .expect("the authored lexical use of `hwit` encodes");
+        let mut words = std::vec::Vec::new();
+        for codelet in &codelets[..count] {
+            words.extend_from_slice(codelet);
+        }
+
+        let (decoded, _) = crate::decode_sentence(&words, count, 0)
+            .expect("the lexical `hwit` stays inside the nominative field");
+        let nominative = decoded.field(NOMINATIVE_WORD).expect("nominative field");
+        assert_eq!(nominative.length, 2);
+        assert_eq!(words[nominative.start + 2], 0xa828);
+        assert_eq!(decoded.mood(), 0x5217);
+    }
+
+    #[test]
+    fn typed_this_reference_keeps_its_case_role_inside_the_value() {
+        let mut codelets = [[0u32; CODELET_WIDTH]; 4];
+        let count = encode_sentence(
+            "dlek flut hzit lwah tsah ti lwoh ti do lwoh flut hnap ma kcut tu",
+            &mut codelets,
+        )
+        .expect("the case role inside a typed argument reference is value data");
+        let mut words = std::vec::Vec::new();
+        for codelet in &codelets[..count] {
+            words.extend_from_slice(codelet);
+        }
+
+        let (decoded, _) = crate::decode_sentence(&words, count, 0)
+            .expect("the typed argument reference remains one locative value");
+        let position = decoded.field(0x615f).expect("locative position field");
+        assert_eq!(position.length, 5);
+        assert!(
+            words
+                .windows(5)
+                .any(|reference| { reference == [0x4a57, 0x215e, 0x615f, 0x215e, 0x327e] })
         );
     }
 

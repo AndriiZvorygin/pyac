@@ -212,16 +212,16 @@ fn hyphenated_compound_resolves_as_one_exact_phrase() {
 }
 
 #[test]
-fn locative_oblique_keeps_the_in_relation_in_its_pyac_case() {
+fn perlative_oblique_keeps_the_in_relation_in_its_pyac_case() {
     let (directory, mut reader) = reader();
     let lowered = lower_english_paragraph(&mut reader, "en", "The dog sees the cat in the house.")
-        .expect("the locative phrase lowers as a grammatical field");
+        .expect("the perlative phrase lowers as a grammatical field");
 
     let clause = &lowered.sentences[0].clause;
     assert_eq!(clause.obliques.len(), 1);
     assert_eq!(clause.obliques[0].phrase.surface, "house");
     assert_eq!(clause.obliques[0].phrase.key, [word("hyac")]);
-    assert_eq!(clause.obliques[0].case_word, 0x2d5e);
+    assert_eq!(clause.obliques[0].case_word, 0x495f);
 
     let pack = pyac::decode_pack(&lowered.bytes).expect("canonical Pyac pack");
     let flat_words = pack
@@ -237,7 +237,7 @@ fn locative_oblique_keeps_the_in_relation_in_its_pyac_case() {
             .iter()
             .map(|field| field.case)
             .collect::<Vec<_>>(),
-        [u32::from(word("na")), u32::from(word("ka")), 0x2d5e,]
+        [u32::from(word("na")), u32::from(word("ka")), 0x495f,]
     );
     fs::remove_dir_all(directory).expect("remove fixture directory");
 }
@@ -260,8 +260,8 @@ fn multiple_obliques_preserve_their_distinct_case_relations() {
             .iter()
             .map(|oblique| oblique.case_word)
             .collect::<Vec<_>>(),
-        [0x2d5e, 0x490f],
-        "in is interior-way; with is comitative"
+        [0x495f, 0x490f],
+        "in/on/under use the shared perlative identity; with is comitative"
     );
     assert_eq!(clause.obliques[0].phrase.surface, "house");
     assert_eq!(clause.obliques[1].phrase.surface, "cat");
@@ -280,7 +280,7 @@ fn multiple_obliques_preserve_their_distinct_case_relations() {
             .iter()
             .map(|field| field.case)
             .collect::<Vec<_>>(),
-        [u32::from(word("na")), 0x2d5e, 0x490f]
+        [u32::from(word("na")), 0x495f, 0x490f]
     );
     fs::remove_dir_all(directory).expect("remove fixture directory");
 }

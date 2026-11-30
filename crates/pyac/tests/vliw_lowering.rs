@@ -1,0 +1,70 @@
+//! Pyac VLIW source fixtures for the sentence-lowering bootstrap.
+
+use pyac::{PyacValue, WORDS_PER_CODELET, decode_pack, encode_pack, execute_pack};
+use pyac_vliw_core::text_encode::encode_sentence;
+
+fn append_sentence(source: &str, codelets: &mut Vec<[u16; WORDS_PER_CODELET]>) {
+    let mut encoded = [[0u32; WORDS_PER_CODELET]; 32];
+    let count = encode_sentence(source, &mut encoded)
+        .unwrap_or_else(|error| panic!("could not encode Pyac source `{source}`: {error:?}"));
+    for words in &encoded[..count] {
+        codelets.push(std::array::from_fn(|index| words[index] as u16));
+    }
+}
+
+fn program() -> Vec<[u16; WORDS_PER_CODELET]> {
+    let mut codelets = Vec::new();
+    for line in include_str!("vliw_lowering/character_at.pya").lines() {
+        let source = line.trim();
+        if !source.is_empty() && !source.starts_with('#') {
+            append_sentence(source, &mut codelets);
+        }
+    }
+    codelets
+}
+
+/// The host adapter only serializes text as numeric Unicode values; it makes
+/// no token, dictionary, or grammatical decisions.
+fn append_character_vector_invocation(
+    text: &str,
+    index_word: &str,
+    codelets: &mut Vec<[u16; WORDS_PER_CODELET]>,
+) {
+    let values = text
+        .chars()
+        .map(|character| character as u32 as f32)
+        .collect::<Vec<_>>();
+    let mut source = format!("fyih pu ve {}", values.len());
+    for value in values {
+        source.push(' ');
+        source.push_str(&value.to_bits().to_string());
+    }
+    source.push_str(" lwah do ");
+    source.push_str(index_word);
+    source.push_str(" lwoh flut gi hnap ma kcut tu");
+    append_sentence(&source, codelets);
+}
+
+#[test]
+fn vliw_program_reads_a_character_lane_from_the_supplied_text_vector() {
+    for (index_word, expected) in [("hyik", 111.0f32), ("tyut", 103.0f32)] {
+        let mut codelets = program();
+        append_character_vector_invocation("dog", index_word, &mut codelets);
+        let words = codelets
+            .iter()
+            .flat_map(|codelet| codelet.iter().copied().map(u32::from))
+            .collect::<Vec<_>>();
+        let mut cursor = 0;
+        while cursor < codelets.len() {
+            let (_, length) = pyac_vliw_core::decode_sentence(&words, codelets.len(), cursor)
+                .unwrap_or_else(|error| panic!("decode sentence at codelet {cursor}: {error}"));
+            cursor += length.div_ceil(15);
+        }
+        let bytes = encode_pack(&codelets).expect("VLIW input pack encodes");
+        let pack = decode_pack(&bytes).expect("VLIW input pack decodes");
+
+        let result = execute_pack(&pack).expect("the VLIW program executes");
+
+        assert_eq!(result, [PyacValue::Float32(expected.to_bits())]);
+    }
+}
