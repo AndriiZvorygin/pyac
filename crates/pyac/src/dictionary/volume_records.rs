@@ -136,8 +136,9 @@ pub(super) fn encode_entry_v7(
         codelet_count: u32::try_from(output.len())
             .map_err(|_| DictionaryVolumeError::TooManyCodelets)?,
         lexical_forms: entry.lexical_forms.clone(),
+        word_forms: entry.word_forms.clone(),
         source_links: entry.source_links.clone(),
-        grammar_words: entry.grammar_words.clone(),
+        grammatical_forms: entry.grammatical_forms.clone(),
         task_keys: entry.task_keys.clone(),
         references: entry.references.clone(),
         operation_signatures: entry.operation_signatures.clone(),

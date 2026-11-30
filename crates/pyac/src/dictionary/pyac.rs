@@ -36,7 +36,7 @@ use super::volume::{DictionaryVolume, DictionaryVolumeEntry};
 use super::volume_records::PROFILE_VERSION_V7;
 use super::words::{
     ACCUSATIVE, AT_INDEX, CLAUSE_TAIL, COMITATIVE, DECLARATIVE, DEFINITION, DEPENDENT_CLAUSE,
-    DESTINATION, DICTIONARY_ENTRY, ESSIVE, GRAMMAR_WORD, INSTRUMENTAL, NOMINATIVE,
+    DESTINATION, DICTIONARY_ENTRY, ESSIVE, GRAMMATICAL_FORM, INSTRUMENTAL, NOMINATIVE,
     OPERATION_ARGUMENT, OPERATION_RESULT, OPERATION_SIGNATURE, PARAGRAPH, REALIS, SOURCE,
     SOURCE_LINK, TASK, TEXT_VERB, TRANSLATION, WORD_FORM, WORD_NOUN_CLASS,
 };
@@ -212,44 +212,35 @@ fn write_declaration(key: &[u16], out: &mut String) -> Result<(), DecodeError> {
 fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), DecodeError> {
     let tail = spell(REALIS);
     for form in &entry.lexical_forms {
-        if form.language == "pyac" {
-            let alternate = form
-                .surface
-                .split_whitespace()
-                .map(|word| {
-                    pyac_vliw_core::word_code::encode(word)
-                        .map_err(|_| DecodeError::UnspellableKey { hnuc: 0 })
-                })
-                .collect::<Result<Vec<_>, _>>()?;
-            if alternate.is_empty() {
-                return Err(DecodeError::EmptyKey);
-            }
-            let _ = writeln!(
-                out,
-                "{} {} {} {} {}",
-                vector(&alternate),
-                spell(SOURCE),
-                spell(WORD_FORM[0]),
-                spell(WORD_FORM[1]),
-                tail
-            );
-        } else {
-            let predicate = TRANSLATION
-                .iter()
-                .map(|word| spell(*word))
-                .collect::<Vec<_>>()
-                .join(" ");
-            let _ = writeln!(
-                out,
-                "{} {} {} {} {} {}",
-                frame(&form.language),
-                spell(ESSIVE),
-                frame(&form.surface),
-                spell(SOURCE),
-                predicate,
-                tail
-            );
+        let predicate = TRANSLATION
+            .iter()
+            .map(|word| spell(*word))
+            .collect::<Vec<_>>()
+            .join(" ");
+        let _ = writeln!(
+            out,
+            "{} {} {} {} {} {}",
+            frame(&form.language),
+            spell(ESSIVE),
+            frame(&form.surface),
+            spell(SOURCE),
+            predicate,
+            tail
+        );
+    }
+    for word_form in &entry.word_forms {
+        if word_form.is_empty() {
+            return Err(DecodeError::EmptyKey);
         }
+        let _ = writeln!(
+            out,
+            "{} {} {} {} {}",
+            vector(word_form),
+            spell(ACCUSATIVE),
+            spell(WORD_FORM[0]),
+            spell(WORD_FORM[1]),
+            tail
+        );
     }
     for link in &entry.source_links {
         let _ = writeln!(
@@ -325,14 +316,14 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
             tail
         );
     }
-    for grammar_word in &entry.grammar_words {
+    for grammatical_form in &entry.grammatical_forms {
         let _ = writeln!(
             out,
             "wo {} {} {} {} {}",
-            spell(*grammar_word),
+            spell(*grammatical_form),
             spell(ACCUSATIVE),
-            spell(GRAMMAR_WORD[0]),
-            spell(GRAMMAR_WORD[1]),
+            spell(GRAMMATICAL_FORM[0]),
+            spell(GRAMMATICAL_FORM[1]),
             tail
         );
     }

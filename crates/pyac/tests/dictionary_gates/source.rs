@@ -32,7 +32,7 @@ fn the_authored_parts_parse_at_full_scale() {
             !entry.lexical_forms.is_empty()
                 || !entry.source_links.is_empty()
                 || !entry.source_glosses.is_empty()
-                || !entry.grammar_words.is_empty()
+                || !entry.grammatical_forms.is_empty()
                 || !entry.task_keys.is_empty()
                 || !entry.references.is_empty()
                 || !entry.operation_signatures.is_empty()

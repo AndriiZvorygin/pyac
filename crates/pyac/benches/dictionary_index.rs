@@ -20,13 +20,14 @@ fn main() {
                 surface: format!("term-{index:06}"),
                 normalized: format!("term-{index:06}"),
             }],
+            word_forms: Vec::new(),
             source_links: vec![SourceLink {
                 dataset: "wordnet".into(),
                 release: "2025".into(),
                 identifier: format!("n:{index:08}"),
                 relation: "same-sense".into(),
             }],
-            grammar_words: Vec::new(),
+            grammatical_forms: Vec::new(),
             task_keys: Vec::new(),
             references: Vec::new(),
             operation_signatures: vec![OperationSignature {

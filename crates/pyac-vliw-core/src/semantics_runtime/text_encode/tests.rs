@@ -92,12 +92,12 @@ mod tests {
         // The following accusative `ka` distinguishes this typed word value from
         // `wo <key> na`, which is a dictionary record head.
         let mut codelets = [[0u32; CODELET_WIDTH]; 4];
-        let count = encode_sentence("wo do ka hgaf tlat li", &mut codelets)
+        let count = encode_sentence("wo do ka hgaf hfam li", &mut codelets)
             .expect("typed word field encodes");
         assert_eq!(count, 1);
         assert_eq!(
             &codelets[0][1..=6],
-            &[0x30be, 0x327e, 0x245e, 0xc990, 0xa96a, 0x217e]
+            &[0x30be, 0x327e, 0x245e, 0xc990, 0x0960, 0x217e]
         );
         assert_eq!(codelets[0][0] & (1 << 2), 0, "the typed root is data");
         assert_ne!(

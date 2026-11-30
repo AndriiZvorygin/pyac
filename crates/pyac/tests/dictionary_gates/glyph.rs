@@ -33,10 +33,10 @@ fn compact_semantic_rows_round_trip_verbatim() {
     let ca = pyac_vliw_core::word_code::encode("ca").expect("encode Pyac form key");
     let source = format!(
         "lyin kwon na zi.kyit.reference.kyit.zi ka hwus li\n\
-         lyin kwon na zi.kyit.fixture.kyit.zi ka ve 2 1 0 swih zi.kyit.fr,pyac.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/7.kyit.zi mwah hwus li\n\
+         lyin kwon na zi.kyit.fixture.kyit.zi ka ve 2 1 0 swih zi.kyit.fr.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/7.kyit.zi mwah hwus li\n\
          ca na tlat kwon ksuh\n\
          zi.kyit.fr.kyit.zi swih zi.kyit.hello.kyit.zi so ryan li\n\
-         ve 1 {ca} so tlat hfam li\n\
+         ve 1 {ca} ka tlat hfam li\n\
          prah\n"
     );
 
@@ -58,47 +58,71 @@ fn compact_semantic_rows_round_trip_verbatim() {
 }
 
 #[test]
-fn typed_grammar_word_rows_parse_and_round_trip() {
+fn word_and_grammatical_forms_are_reciprocal_pyac_links() {
     use pyac::dictionary::{DictionaryEntry, DictionaryIndex};
 
-    let source = concat!(
-        "lyin kwon na zi.kyit.reference.kyit.zi ka hwus li\n",
-        "lyin kwon na zi.kyit.fixture.kyit.zi ka ve 2 1 0 swih zi.kyit.en.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/7.kyit.zi mwah hwus li\n",
-        "hnuc na tlat kwon ksuh\n",
-        "wo do ka hgaf tlat li\n",
-        "prah\n",
-    );
-    let parsed = pyac::dictionary::parse_glyph_source(source)
-        .expect("a typed grammar-word value is a valid dictionary row");
+    let hnuc = pyac_vliw_core::word_code::encode("hnuc").expect("encode number concept");
     let do_word = pyac_vliw_core::word_code::encode("do").expect("encode grammar word");
-    assert_eq!(parsed.entries[0].grammar_words, vec![do_word]);
-    let rendered = pyac::dictionary::decode_pyac_source(&parsed).expect("render grammar word");
-    assert!(rendered.contains("wo do ka hgaf tlat li"));
+    let source = format!(
+        concat!(
+            "lyin kwon na zi.kyit.reference.kyit.zi ka hwus li\n",
+            "lyin kwon na zi.kyit.fixture.kyit.zi ka ve 2 1 0 swih zi.kyit.en.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/7.kyit.zi mwah hwus li\n",
+            "wo do na tlat kwon ksuh\n",
+            "ve 1 {hnuc} ka tlat hfam li\n",
+            "hnuc na tlat kwon ksuh\n",
+            "wo do ka hgaf hfam li\n",
+            "prah\n",
+        ),
+        hnuc = hnuc,
+    );
+    let parsed = pyac::dictionary::parse_glyph_source(&source)
+        .expect("word and grammatical-form links use accusative targets");
+    assert_eq!(parsed.entries[0].word_forms, vec![vec![hnuc]]);
+    assert_eq!(parsed.entries[1].grammatical_forms, vec![do_word]);
+    let rendered = pyac::dictionary::decode_pyac_source(&parsed).expect("render both forms");
+    assert!(rendered.contains(&format!("ve 1 {hnuc} ka tlat hfam li")));
+    assert!(rendered.contains("wo do ka hgaf hfam li"));
 
-    let rebuilt = pyac::dictionary::encode_dictionary(&parsed).expect("compile grammar word row");
+    let rebuilt = pyac::dictionary::encode_dictionary(&parsed).expect("compile both form links");
     let decoded = pyac::dictionary::read_volume(std::io::Cursor::new(rebuilt))
-        .expect("decode grammar word row");
-    assert_eq!(decoded.entries[0].grammar_words, vec![do_word]);
+        .expect("decode both form links");
+    assert_eq!(decoded.entries[0].word_forms, vec![vec![hnuc]]);
+    assert_eq!(decoded.entries[1].grammatical_forms, vec![do_word]);
+    let decoded_source = pyac::dictionary::decode_pyac_source(&decoded).expect("render decoded");
+    assert!(decoded_source.contains(&format!("ve 1 {hnuc} ka tlat hfam li")));
+    assert!(decoded_source.contains("wo do ka hgaf hfam li"));
 
-    let index = DictionaryIndex::new(
-        1,
-        vec![DictionaryEntry {
-            key: decoded.entries[0].key.clone(),
-            codelet_start: 0,
+    let indexed_entries = decoded
+        .entries
+        .iter()
+        .enumerate()
+        .map(|(index, entry)| DictionaryEntry {
+            key: entry.key.clone(),
+            codelet_start: index as u32,
             codelet_count: 1,
-            lexical_forms: Vec::new(),
-            source_links: Vec::new(),
-            grammar_words: decoded.entries[0].grammar_words.clone(),
+            lexical_forms: entry.lexical_forms.clone(),
+            word_forms: entry.word_forms.clone(),
+            source_links: entry.source_links.clone(),
+            grammatical_forms: entry.grammatical_forms.clone(),
             task_keys: Vec::new(),
             references: Vec::new(),
             operation_signatures: Vec::new(),
-        }],
-    )
-    .expect("index grammar word spelling");
-    assert_eq!(
-        index.by_surface("pyac", "do").next().unwrap().key,
-        decoded.entries[0].key
-    );
+        })
+        .collect();
+    let index = DictionaryIndex::new(decoded.entries.len(), indexed_entries)
+        .expect("index both directions of the form relation");
+    let do_hits = index
+        .by_surface("pyac", "do")
+        .map(|entry| entry.key.as_slice())
+        .collect::<Vec<_>>();
+    assert!(do_hits.iter().any(|key| *key == [do_word]));
+    assert!(do_hits.iter().any(|key| *key == [hnuc]));
+    let hnuc_hits = index
+        .by_surface("pyac", "hnuc")
+        .map(|entry| entry.key.as_slice())
+        .collect::<Vec<_>>();
+    assert!(hnuc_hits.iter().any(|key| *key == [hnuc]));
+    assert!(hnuc_hits.iter().any(|key| *key == [do_word]));
 }
 
 #[test]
@@ -108,7 +132,7 @@ fn glyph_source_rejects_prior_profile_versions() {
         "lyin kwon na zi.kyit.reference.kyit.zi ka hwus li\n\
          lyin kwon na zi.kyit.fixture.kyit.zi ka ve 2 1 0 swih zi.kyit.pyac.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/6.kyit.zi mwah hwus li\n\
          ca na tlat kwon ksuh\n\
-         ve 1 {ca} so tlat hfam li\n\
+         ve 1 {ca} ka tlat hfam li\n\
          prah\n"
     );
     assert!(
@@ -218,9 +242,10 @@ fn a_definition_body_renders_as_a_clause_and_re_encodes() {
     volume.entries = vec![DictionaryVolumeEntry {
         key: vec![0x6909],
         lexical_forms: Vec::new(),
+        word_forms: Vec::new(),
         source_links: Vec::new(),
         source_glosses: Vec::new(),
-        grammar_words: Vec::new(),
+        grammatical_forms: Vec::new(),
         task_keys: Vec::new(),
         references: Vec::new(),
         operation_signatures: Vec::new(),

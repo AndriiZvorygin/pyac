@@ -21,10 +21,10 @@ use pyac_vliw_core::text_encode::CODELET_WIDTH;
 pub(super) use encode::encode_index_pack;
 pub(super) use path::load_or_rebuild;
 
-pub(super) const INDEX_SCHEMA: &str = "definition-terms-source-relations-surface-aliases/3";
+pub(super) const INDEX_SCHEMA: &str = "definition-terms-source-relations-surface-aliases/4";
 
-/// Normalize a lexical **word form**, Pyac key `tlat hfam` (Open English
-/// WordNet 2025 `n:06301417-n`), for derived lookup postings.
+/// Normalize a language-tagged **translation** surface for derived lookup
+/// postings. Pyac spellings use the separate `tlat hfam` word-form relation.
 ///
 /// The Pyac branch stores the canonical spelling, so a posting written from the
 /// dictionary and a posting derived from a query are the same string for the same
@@ -152,8 +152,7 @@ fn spell_words(words: &[u16]) -> String {
         .join(" ")
 }
 
-/// Render a canonical **word form**, Pyac key `tlat hfam` (Open English
-/// WordNet 2025 `n:06301417-n`), for language-tagged surface retrieval.
+/// Render a canonical Pyac word-form vector for surface retrieval.
 pub(super) fn pyac_word_form_surface(key: &[u16]) -> Option<String> {
     let mut surface = String::new();
     for (position, word) in key.iter().enumerate() {

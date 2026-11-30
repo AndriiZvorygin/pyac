@@ -64,6 +64,7 @@ pub fn source_to_volume(
                         normalized: form.normalized,
                     })
                     .collect(),
+                word_forms: Vec::new(),
                 source_links: entry
                     .source_links
                     .into_iter()
@@ -85,7 +86,7 @@ pub fn source_to_volume(
                         identifier: gloss.identifier,
                     })
                     .collect(),
-                grammar_words: Vec::new(),
+                grammatical_forms: Vec::new(),
                 task_keys: entry.task_keys,
                 references: entry.references,
                 operation_signatures: entry

@@ -26,8 +26,8 @@ use super::volume::{
 };
 use super::words::{
     ACCUSATIVE, AT_INDEX, CLAUSE_TAIL, COMITATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION,
-    ESSIVE, GRAMMAR_WORD, INSTRUMENTAL, OPERATION_ARGUMENT, OPERATION_RESULT, OPERATION_SIGNATURE,
-    REALIS, SOURCE, SOURCE_LINK, TASK, TRANSLATION, WORD_FORM,
+    ESSIVE, GRAMMATICAL_FORM, INSTRUMENTAL, OPERATION_ARGUMENT, OPERATION_RESULT,
+    OPERATION_SIGNATURE, REALIS, SOURCE, SOURCE_LINK, TASK, TRANSLATION, WORD_FORM,
 };
 use crate::WORDS_PER_CODELET;
 use unicode_normalization::UnicodeNormalization;
@@ -127,9 +127,10 @@ pub(super) fn decode_entry(
     let mut entry = DictionaryVolumeEntry {
         key: key.to_vec(),
         lexical_forms: Vec::new(),
+        word_forms: Vec::new(),
         source_links: Vec::new(),
         source_glosses: Vec::new(),
-        grammar_words: Vec::new(),
+        grammatical_forms: Vec::new(),
         task_keys: Vec::new(),
         references: Vec::new(),
         operation_signatures: Vec::new(),
@@ -161,17 +162,11 @@ pub(super) fn decode_entry(
         let fields = record.fields.as_slice();
         let predicate = record.predicate.as_slice();
         match (cases.as_slice(), fields) {
-            ([SOURCE], [Field::Vector(_, alternate)]) if predicate == WORD_FORM => {
-                let surface = spell_key_words(alternate)?;
-                let normalized = surface.nfc().collect();
-                entry.lexical_forms.push(super::model::LexicalForm {
-                    language: "pyac".to_owned(),
-                    surface,
-                    normalized,
-                });
+            ([ACCUSATIVE], [Field::Vector(_, alternate)]) if predicate == WORD_FORM => {
+                entry.word_forms.push(alternate.clone());
             }
-            ([ACCUSATIVE], [Field::Word(_, grammar_word)]) if predicate == GRAMMAR_WORD => {
-                entry.grammar_words.push(*grammar_word);
+            ([ACCUSATIVE], [Field::Word(_, grammatical_form)]) if predicate == GRAMMATICAL_FORM => {
+                entry.grammatical_forms.push(*grammatical_form);
             }
             ([ESSIVE, SOURCE], [Field::Text(_, language), Field::Text(_, surface)])
                 if predicate == TRANSLATION && language != "pyac" =>
@@ -292,29 +287,6 @@ pub(super) fn decode_entry(
         }
     }
     Ok(entry)
-}
-
-fn spell_key_words(words: &[u16]) -> Result<String, DictionaryVolumeError> {
-    if words.is_empty() {
-        return Err(DictionaryVolumeError::InvalidEntry(
-            "Pyac word form must contain at least one key word",
-        ));
-    }
-    let mut spellings = Vec::with_capacity(words.len());
-    for word in words {
-        let mut bytes = [0u8; 8];
-        let length = pyac_vliw_core::word_code::decode(*word, &mut bytes).map_err(|_| {
-            DictionaryVolumeError::InvalidEntry("Pyac word form contains an unspellable key")
-        })?;
-        spellings.push(
-            std::str::from_utf8(&bytes[..length])
-                .map_err(|_| {
-                    DictionaryVolumeError::InvalidEntry("Pyac word form contains invalid UTF-8")
-                })?
-                .to_owned(),
-        );
-    }
-    Ok(spellings.join(" "))
 }
 
 fn is_native_definition_row(sentence: &Sentence) -> bool {

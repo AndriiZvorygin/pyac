@@ -243,8 +243,8 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         Ok(Some(super::decode::decode_entry(key, &[], rows)?))
     }
 
-    /// Read the lexical **word forms**, Pyac key `tlat hfam` (Open English
-    /// WordNet 2025 `n:06301417-n`), recorded for one entry and language.
+    /// Read language-tagged translation surfaces recorded for one entry and
+    /// language. Alternate Pyac forms are stored separately under `tlat hfam`.
     pub fn lexical_forms_for_key(
         &mut self,
         key: &[u16],

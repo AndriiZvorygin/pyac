@@ -26,6 +26,14 @@ pub enum DictionaryIndexError {
         surface: String,
         normalized: String,
     },
+    InvalidWordForm {
+        key: Vec<u16>,
+        form: Vec<u16>,
+    },
+    UnmirroredGrammaticalForm {
+        key: Vec<u16>,
+        form: Vec<u16>,
+    },
     EmptySourceField {
         key: Vec<u16>,
         field: &'static str,
@@ -68,6 +76,13 @@ impl Display for DictionaryIndexError {
                 formatter,
                 "entry {key:?} normalized form must be the NFC form of its exact surface"
             ),
+            Self::InvalidWordForm { key, form } => {
+                write!(formatter, "entry {key:?} has an invalid Pyac word form {form:?}")
+            }
+            Self::UnmirroredGrammaticalForm { key, form } => write!(
+                formatter,
+                "entry {key:?} grammatical form {form:?} has no reciprocal tlat hfam link"
+            ),
             Self::EmptySourceField { key, field } => {
                 write!(formatter, "entry {key:?} has an empty source-link {field}")
             }
@@ -89,8 +104,7 @@ impl Display for DictionaryIndexError {
 
 impl std::error::Error for DictionaryIndexError {}
 
-/// **word form**, Pyac key `tlat hfam` (`pyash dict from pyac tlat hfam`):
-/// *"the phonological or orthographic sound or appearance of a word"*.
+/// Language-tagged **translation** surface, Pyac key `ryan`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LexicalForm {
     pub language: String,
@@ -125,9 +139,14 @@ pub struct DictionaryEntry {
     pub codelet_start: u32,
     pub codelet_count: u32,
     pub lexical_forms: Vec<LexicalForm>,
+    /// Alternate Pyac **word forms**, Pyac key `tlat hfam` (Open English
+    /// WordNet 2025 `n:06301417-n`): *"the phonological or orthographic sound
+    /// or appearance of a word"*.
+    pub word_forms: Vec<Vec<u16>>,
     pub source_links: Vec<SourceLink>,
-    /// **grammatical word**, Pyac key `hgaf tlat`, indexed as a Pyac spelling.
-    pub grammar_words: Vec<u16>,
+    /// **grammatical form**, Pyac key `hgaf hfam` (Zim Wiktionary
+    /// `en_all_nopic_2026-08`, `grammatical_form`), indexed as a Pyac spelling.
+    pub grammatical_forms: Vec<u16>,
     pub task_keys: Vec<Vec<u16>>,
     pub references: Vec<Vec<u16>>,
     pub operation_signatures: Vec<OperationSignature>,

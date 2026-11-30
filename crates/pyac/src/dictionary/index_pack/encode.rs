@@ -68,8 +68,17 @@ pub fn encode_index_pack(
                 .or_default()
                 .insert(entry.key.clone());
         }
-        for grammar_word in &entry.grammar_words {
-            if let Some(surface) = super::pyac_word_form_surface(&[*grammar_word]) {
+        for word_form in &entry.word_forms {
+            if let Some(surface) = super::pyac_word_form_surface(word_form) {
+                let normalized = normalize_surface("pyac", &surface);
+                surfaces
+                    .entry((normalized.encode_utf16().collect(), "pyac".to_owned()))
+                    .or_default()
+                    .insert(entry.key.clone());
+            }
+        }
+        for grammatical_form in &entry.grammatical_forms {
+            if let Some(surface) = super::pyac_word_form_surface(&[*grammatical_form]) {
                 surfaces
                     .entry((
                         normalize_surface("pyac", &surface).encode_utf16().collect(),
