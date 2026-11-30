@@ -122,3 +122,87 @@ pub(super) fn vector_from_quote(
     }
     Ok(value)
 }
+
+/// Read one element from a counted float-array quote without copying the full
+/// array into the 16-lane programlet vector frame.
+pub(super) fn vector_quote_lane(
+    tokens: &SentenceView<'_, impl VliwWord>,
+    start_word_index: usize,
+    token_count: usize,
+    lane: usize,
+) -> Result<ProgramletNumber, u32> {
+    if !tokens.word_span_is_valid(start_word_index, token_count) {
+        return Err(ERROR_MALFORMED);
+    }
+    let header_word = tokens.word_at_word_index(start_word_index, 0);
+    let header = quote_header(header_word);
+    if header.valid == 0 || header.sort != 6 || !matches!(header.scalar_bytes, 4 | 8) {
+        return Err(ERROR_UNSUPPORTED);
+    }
+    if header_word & 0x0700 == 0 {
+        return Err(ERROR_UNSUPPORTED);
+    }
+    let words_per_lane = header.scalar_bytes as usize / 2;
+    let (length, payload_offset) = if header.explicit != 0 {
+        if token_count < 2 {
+            return Err(ERROR_MALFORMED);
+        }
+        (
+            tokens.word_at_word_index(start_word_index, 1) as usize,
+            2usize,
+        )
+    } else {
+        (
+            header
+                .fixed_length
+                .checked_div(words_per_lane as u32)
+                .ok_or(ERROR_MALFORMED)? as usize,
+            1usize,
+        )
+    };
+    let payload_words = length.checked_mul(words_per_lane).ok_or(ERROR_MALFORMED)?;
+    if length == 0
+        || length > MAX_U16 as usize
+        || payload_offset.checked_add(payload_words) != Some(token_count)
+    {
+        return Err(ERROR_VECTOR_WIDTH);
+    }
+    if lane >= length {
+        return Err(ERROR_VECTOR_WIDTH);
+    }
+    #[cfg(not(feature = "shader-f64"))]
+    if header.scalar_bytes == 8 {
+        return Err(ERROR_UNSUPPORTED);
+    }
+
+    let lane_offset = payload_offset + lane * words_per_lane;
+    let low = tokens.word_at_word_index(start_word_index, lane_offset)
+        | (tokens.word_at_word_index(start_word_index, lane_offset + 1) << 16);
+    let value = if header.scalar_bytes == 4 {
+        if low & 0x7f80_0000 == 0x7f80_0000 {
+            return Err(ERROR_FLOAT_DOMAIN);
+        }
+        ProgramletNumber {
+            bits: low,
+            high: 0,
+            kind: VALUE_FLOAT32,
+        }
+    } else {
+        #[cfg(feature = "shader-f64")]
+        {
+            let high = tokens.word_at_word_index(start_word_index, lane_offset + 2)
+                | (tokens.word_at_word_index(start_word_index, lane_offset + 3) << 16);
+            if high & 0x7ff0_0000 == 0x7ff0_0000 {
+                return Err(ERROR_FLOAT_DOMAIN);
+            }
+            ProgramletNumber {
+                bits: low,
+                high,
+                kind: VALUE_FLOAT64,
+            }
+        }
+        #[cfg(not(feature = "shader-f64"))]
+        unreachable!()
+    };
+    Ok(value)
+}

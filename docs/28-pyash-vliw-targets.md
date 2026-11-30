@@ -170,10 +170,12 @@ vector widths use quote thickness 6 and a 16-bit logical element count
 continuation applies to both. The wire and dictionary codecs preserve these
 counts, but the shared Rust VLIW vector consumers currently reject widths above
 `MAX_VECTOR_LANES` (16), and programlet vector locals/results have the same cap.
-The storage-backed scalar-product path can traverse a descriptor-sized numeric
-vector, but that is a specialized reduction, not general array indexing. Large
-arrays therefore have an existing representation without a general programlet
-read, local, or sequence-return path.
+The programlet `kcut` selection operation can read one lane from a counted
+float32 quote up to 65,535 elements without copying it into a local vector;
+float64 is available when the build enables `shader-f64`. Storage-backed scalar
+product can also traverse a descriptor-sized numeric vector, but that is a
+specialized reduction, not general storage indexing. Wide vector locals,
+arithmetic, and sequence-valued results remain unsupported.
 
 ## 10. Scalar product (dot product)
 

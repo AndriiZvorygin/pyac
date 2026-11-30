@@ -4,7 +4,13 @@ use pyac::{PyacValue, WORDS_PER_CODELET, decode_pack, encode_pack, execute_pack}
 use pyac_vliw_core::text_encode::encode_sentence;
 
 fn append_sentence(source: &str, codelets: &mut Vec<[u16; WORDS_PER_CODELET]>) {
-    let mut encoded = [[0u32; WORDS_PER_CODELET]; 32];
+    let capacity = source
+        .split_whitespace()
+        .count()
+        .saturating_mul(2)
+        .div_ceil(15)
+        + 4;
+    let mut encoded = vec![[0u32; WORDS_PER_CODELET]; capacity];
     let count = encode_sentence(source, &mut encoded)
         .unwrap_or_else(|error| panic!("could not encode Pyac source `{source}`: {error:?}"));
     for words in &encoded[..count] {
@@ -27,7 +33,7 @@ fn program() -> Vec<[u16; WORDS_PER_CODELET]> {
 /// no token, dictionary, or grammatical decisions.
 fn append_character_vector_invocation(
     text: &str,
-    index_word: &str,
+    index_words: &str,
     codelets: &mut Vec<[u16; WORDS_PER_CODELET]>,
 ) {
     let values = text
@@ -40,16 +46,25 @@ fn append_character_vector_invocation(
         source.push_str(&value.to_bits().to_string());
     }
     source.push_str(" lwah do ");
-    source.push_str(index_word);
+    source.push_str(index_words);
     source.push_str(" lwoh flut gi hnap ma kcut tu");
     append_sentence(&source, codelets);
 }
 
 #[test]
 fn vliw_program_reads_a_character_lane_from_the_supplied_text_vector() {
-    for (index_word, expected) in [("hyik", 111.0f32), ("tyut", 103.0f32)] {
+    let mut cases = vec![
+        ("dog".to_owned(), "hyik", 111.0f32),
+        ("dog".to_owned(), "tyut", 103.0f32),
+        ("abcdefghijklmnopq".to_owned(), "hyik hlis", 113.0f32),
+    ];
+    let mut maximum_array = "a".repeat(65_534);
+    maximum_array.push('z');
+    cases.push((maximum_array, "hlis hfak hfak tyin ksas", 122.0f32));
+
+    for (text, index_words, expected) in cases {
         let mut codelets = program();
-        append_character_vector_invocation("dog", index_word, &mut codelets);
+        append_character_vector_invocation(&text, index_words, &mut codelets);
         let words = codelets
             .iter()
             .flat_map(|codelet| codelet.iter().copied().map(u32::from))

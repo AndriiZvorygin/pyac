@@ -4,7 +4,7 @@ use super::programlet_vector_storage::{read_vector_words, write_vector_words};
 use super::*;
 #[path = "programlet_vector_values/quote.rs"]
 mod quote;
-use quote::vector_from_quote;
+use quote::{vector_from_quote, vector_quote_lane};
 
 #[path = "programlet_vector_values/floats.rs"]
 mod floats;
@@ -121,12 +121,35 @@ fn vector_quote_shape(
             .checked_div(words_per_lane as u32)
             .ok_or(ERROR_MALFORMED)? as usize
     };
-    if length == 0 || length > MAX_VECTOR_LANES || cursor + length * words_per_lane != end {
+    let payload_words = length.checked_mul(words_per_lane).ok_or(ERROR_MALFORMED)?;
+    if length == 0 || length > MAX_U16 as usize || cursor.checked_add(payload_words) != Some(end) {
         return Err(ERROR_VECTOR_WIDTH);
     }
     #[cfg(not(feature = "shader-f64"))]
     if header.scalar_bytes == 8 {
         return Err(ERROR_UNSUPPORTED);
+    }
+    // Validate the whole counted quote once when the invocation captures it.
+    // Later indexed reads can then access one lane without rescanning the array.
+    let mut lane = 0;
+    while lane < length {
+        let lane_start = cursor + lane * words_per_lane;
+        let low = sentence_at!(*tokens, lane_start) | (sentence_at!(*tokens, lane_start + 1) << 16);
+        if header.scalar_bytes == 4 {
+            if low & 0x7f80_0000 == 0x7f80_0000 {
+                return Err(ERROR_FLOAT_DOMAIN);
+            }
+        } else {
+            #[cfg(feature = "shader-f64")]
+            {
+                let high = sentence_at!(*tokens, lane_start + 2)
+                    | (sentence_at!(*tokens, lane_start + 3) << 16);
+                if high & 0x7ff0_0000 == 0x7ff0_0000 {
+                    return Err(ERROR_FLOAT_DOMAIN);
+                }
+            }
+        }
+        lane += 1;
     }
     Ok((
         if header.scalar_bytes == 4 {
@@ -300,6 +323,68 @@ pub(super) fn read_programlet_vector(
         kind: slot.value_kind,
         length: slot.length as usize,
         values: read_local_vector_values(vector_values, frame_index, index),
+    })
+}
+
+pub(super) fn read_programlet_vector_lane(
+    tokens: &SentenceView<'_, impl VliwWord>,
+    field: SentenceField,
+    symbols: &[u32; MAX_PROGRAMLET_SYMBOL_WORDS],
+    arguments: &[ProgramletArgument; MAX_PROGRAMLET_ARGUMENTS],
+    frame_index: usize,
+    slots: &[ProgramletVectorSlot; MAX_PROGRAMLET_VECTOR_LOCAL_SLOTS],
+    vector_values: &[u32; MAX_PROGRAMLET_VECTOR_VALUE_WORDS],
+    lane: usize,
+) -> Result<ProgramletNumber, u32> {
+    if field.length > 0 && quote_header(sentence_at!(*tokens, field.start)).valid != 0 {
+        let (_, length) = vector_quote_shape(tokens, field)?;
+        if length > MAX_VECTOR_LANES {
+            return vector_quote_lane(tokens, tokens.word_index(field.start), field.length, lane);
+        }
+    } else {
+        let name = name_from_field(tokens, field)?;
+        if let Some(index) = find_argument(tokens, name, symbols, arguments) {
+            let argument = array_at!(*arguments, index);
+            if argument.vector_source_kind == VECTOR_SOURCE_QUOTE
+                && argument.vector_length as usize > MAX_VECTOR_LANES
+            {
+                let source_start = argument.vector_source_index as usize;
+                let source_length = argument.vector_source_length as usize;
+                if !tokens.word_span_is_valid(source_start, source_length) {
+                    return Err(ERROR_MALFORMED);
+                }
+                return vector_quote_lane(tokens, source_start, source_length, lane);
+            }
+        }
+    }
+
+    let vector = read_programlet_vector(
+        tokens,
+        field,
+        symbols,
+        arguments,
+        frame_index,
+        slots,
+        vector_values,
+    )?;
+    if lane >= vector.length {
+        return Err(ERROR_VECTOR_WIDTH);
+    }
+    Ok(if vector.kind == VALUE_VECTOR_FLOAT32 {
+        ProgramletNumber {
+            bits: array_at!(vector.values, lane),
+            high: 0,
+            kind: VALUE_FLOAT32,
+        }
+    } else {
+        #[cfg(not(feature = "shader-f64"))]
+        return Err(ERROR_UNSUPPORTED);
+        #[cfg(feature = "shader-f64")]
+        ProgramletNumber {
+            bits: array_at!(vector.values, lane * 2),
+            high: array_at!(vector.values, lane * 2 + 1),
+            kind: VALUE_FLOAT64,
+        }
     })
 }
 
