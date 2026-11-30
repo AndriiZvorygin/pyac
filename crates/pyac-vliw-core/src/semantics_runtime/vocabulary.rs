@@ -116,7 +116,7 @@ pub(crate) const LOCATIVE: u32 = 0x615f;
 /// (HNUC `0x495f`). In the interior context it expresses `in`.
 pub(crate) const PERLATIVE: u32 = 0x495f;
 
-/// Multiplicative case (`fromindex`, `0x6357`); also used by programlet range starts.
+/// Multiplicative case (`tloh`, `0x6357`), used by the Quantity source cell.
 pub(crate) const MULTIPLICATIVE: u32 = 0x6357;
 
 pub(crate) const COMITATIVE: u32 = 0x490f;
@@ -216,10 +216,11 @@ pub(crate) const MOOD_RETURN: u32 = 0x2d9e;
 
 pub(crate) const ESSIVE: u32 = 0x414f;
 
-/// Programlet range-start role, sharing the multiplicative-case identity.
-pub(crate) const FROM_INDEX: u32 = 0x6357;
+/// Sequence-source case (`jlah`, `0x4baf`), also the programlet `fromindex` role.
+pub(crate) const FROM_INDEX: u32 = 0x4baf;
 
-pub(crate) const TO_INDEX: u32 = 0x4e4f;
+/// Sequence-destination case (`fwuh`, `0x5167`), also the programlet `toindex` role.
+pub(crate) const TO_INDEX: u32 = 0x5167;
 
 pub(crate) const GENITIVE_CASE: u32 = 0x215e;
 

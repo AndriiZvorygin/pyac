@@ -3,7 +3,7 @@
 # The collection is marked with interior-way `in`, the perlative case `lwah`
 # (HNUC 495f). The selected position is marked locative `lwoh` (HNUC 615f),
 # because it identifies the position of the selection. Range iteration
-# keeps the existing `fromindex`/`toindex` signature fields.
+# uses Sequence-source `jlah`/Sequence-destination `fwuh` for `fromindex`/`toindex`.
 # The input name is `hwus` (text); `dlek flut` denotes the vector-float type,
 # not a lexical compound. `sric ksuh` initiates the ceremony definition; bare
 # `prah` closes it. `fe` is the distinct return marker.

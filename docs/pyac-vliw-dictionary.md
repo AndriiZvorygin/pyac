@@ -88,10 +88,12 @@ preserves the gloss-to-citation link without repeating dataset, release, or
 identifier text. The volume writer serializes source-link rows in canonical
 `(dataset, release, identifier, relation)` order.
 
-The compositional Sequence context uses its dedicated source (`jlah`), way
-(`pwoh`), and destination (`fwuh`) cases. The programlet loop controls
-`fromindex` (`tloh`) and `toindex` (`srah`) remain special runtime field roles,
-separate from those compositional cases.
+The compositional Sequence context uses its source (`jlah`), way (`pwoh`), and
+destination (`fwuh`) cases. Programlet loop bounds reuse the Sequence source
+and destination identities for `fromindex` and `toindex`. The Quantity source
+uses multiplicative `tloh`. The Time destination uses `srah` for temporal
+endpoints such as “until”; `tweh` names the terminative case. Both grammar-word
+entries link to the `twik` concept root.
 
 Word and grammatical forms use mirrored links. The grammar-word entry `do`
 points to the lexical concept `hnuc` with an accusative `tlat hfam` vector; the
@@ -132,7 +134,7 @@ listed case HNUC as a field boundary.
 | Interior | `interior_context_` — `nu` | `outof` — `twah` / elative `4957` | `in` — `lwah` / perlative `495f` | `into` — `twih` / illative `4157` |
 | Surface | `surface_context_` — `pi` | `offof` — `lwih` / delative `415f` | `on` — `lwah` / perlative `495f` | `onto` — `sweh` / sublative `594f` |
 | Under | `under_context_` — `ce` | `fromunder` — `pwih` / ablative `4127` | `under` — `lwah` / perlative `495f` | `beneath` — `bveh` / subessive `5c8f` |
-| Time | `time_context_` — `se` | `since` — `tsiih` / antessive `8257` | `during` — `myah` / temporal `480f` | `until` — `tweh` / terminative `5957` |
+| Time | `time_context_` — `se` | `since` — `tsiih` / antessive `8257` | `during` — `myah` / temporal `480f` | `until` — `srah` / temporal destination (`4e4f`); terminative case — `tweh` (`5957`) |
 | State | `state_context_` — `ro` | `fromstate` — `txih` / exessive `4757` | `as` — `swih` / essive `414f` | `become` — `kxeh` / to-case `5f17` |
 | Person | `person_context_` — `pa` | `fromperson` — `so` / source `313e` | `with` — `mwah` / comitative `490f` | `for` — `yi` / dative `207e` |
 | Social | `social_context_` — `co` | `fromgroup` — `so` / source `313e` | `among` — `sai` / associative `453e` | `intogroup` — `pwah` / benefactive `4927` |
@@ -145,9 +147,9 @@ listed case HNUC as a field boundary.
 are intentional: interior `in`, surface `on`, and under `under` all use the
 perlative case `lwah`. The Quantity row uses the existing multiplicative case
 `tloh` as its source, with dedicated quantity-way `dwoh` and
-quantity-destination `bweh` cases. The programlet `fromindex` and `toindex`
-words remain range controls outside the Sequence case row. A single-element
-selection uses the locative case `lwoh`; a source gloss's citation position uses
+quantity-destination `bweh` cases. Programlet `fromindex` and `toindex` bounds
+reuse the Sequence source and destination cases. A single-element selection
+uses the locative case `lwoh`; a source gloss's citation position uses
 Sequence-way case `pwoh`. These identities are encoded directly and are not
 inferred or translated during encoding or decoding.
 

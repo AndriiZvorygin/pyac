@@ -118,6 +118,7 @@ fn is_case(role: u32) -> bool {
             | SOURCE
             | COMITATIVE
             | INSTRUMENTAL
+            | MULTIPLICATIVE
             | FROM_INDEX
             | TO_INDEX
     )

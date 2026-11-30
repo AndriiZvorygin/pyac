@@ -210,11 +210,11 @@ cases. Grid cells with the same grammatical case reuse one identity; all 36
 canonical grid cells have assigned HNUCs. Each accepted case is a field boundary:
 its preceding value words form one field, and the case word closes it. The
 encoder and decoder share one case-role table, so every accepted identity has a
-stable role bit and survives encode/decode unchanged. The established
-`fromindex` (`tloh`) and `toindex` (`srah`) words also remain field cases for
-programlet range signatures. The Quantity, Limit, and Sequence contexts use
-their assigned grammar words; source-gloss citations use Sequence-way case
-`pwoh` with a zero-based row number.
+stable role bit and survives encode/decode unchanged. Programlet `fromindex`
+and `toindex` bounds use the Sequence source (`jlah`) and destination (`fwuh`)
+case identities. The Quantity, Limit, and Sequence contexts use their assigned
+grammar words; source-gloss citations use Sequence-way case `pwoh` with a
+zero-based row number.
 
 The sentence representation still holds at most ten fields. A sentence with
 more fields, an unrecognized case, an empty field, or a repeated case role is
@@ -225,10 +225,11 @@ front end or semantic-role mapping.
 
 When a dictionary key begins with a spelling that is also a case word, the
 authored glyph declaration MUST use the `wo` word quote so the key remains data.
-The quote is framing; it does not become part of the canonical key. The
-`srah`/`tloh` entries exercise this rule because those spellings also serve the
-`toindex`/multiplicative range roles. The published volume is rebuilt from the
-quoted source and remains byte-identical to the compiler output.
+The quote is framing; it does not become part of the canonical key. The `jlah`,
+`fwuh`, `srah`, and `tloh` entries exercise this rule because they are Sequence
+source, Sequence destination, Time destination, and Quantity multiplicative
+cases. The published volume is rebuilt from the quoted source and remains
+byte-identical to the compiler output.
 
 ### 4.3 Compatibility table
 
@@ -410,9 +411,8 @@ ob name hwas by name lyac dlek be kl6m psas do
 
 Its signature is `SOURCE name`, `DESTINATION name`, `LOCATIVE uint16|name`,
 and `do`. A literal uint16 selects a zero-based row; a named selector reads
-one uint16 from immutable rank-one `number_` storage. Add
-`MULTIPLICATIVE uint16` to select a zero-based position in that named sequence.
-In Pyash, that case is `fromindex num <position>`:
+one uint16 from immutable rank-one `number_` storage. Add Sequence-source
+`fromindex uint16` to select a zero-based position in that named sequence:
 
 ```pya
 from name pset gjat at name lwat txik fromindex num 0 to name lyac dlek be tsoc hsat do
