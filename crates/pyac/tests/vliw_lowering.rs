@@ -52,7 +52,7 @@ fn append_character_vector_invocation(
 }
 
 #[test]
-fn vliw_program_reads_a_character_lane_from_the_supplied_text_vector() {
+fn vliw_program_selects_a_character_lane_from_the_supplied_text_vector() {
     let mut cases = vec![
         ("dog".to_owned(), "hyik", 111.0f32),
         ("dog".to_owned(), "tyut", 103.0f32),

@@ -2,10 +2,10 @@
 # `v:00676526-v`: *"pick out, select, or choose from a number of alternatives"*.
 # The collection is marked with interior-way `in`, the perlative case `lwah`
 # (HNUC 495f). The selected position is marked locative `lwoh` (HNUC 615f),
-# because it identifies the position where the read occurs. Range iteration
+# because it identifies the position of the selection. Range iteration
 # keeps the existing `fromindex`/`toindex` signature fields.
 # The caller packages Unicode scalar values as exact float32 integers; this
-# program owns the indexed read. This is a bootstrap probe, not the tokenizer.
+# program owns the indexed selection. This is a bootstrap probe, not the tokenizer.
 gi kcut na dlek flut gi hzit lwah do gi hgut lwoh flut gi hnap ma sric ksuh
 dlek flut gi hzit lwah tsah ti lwoh ti do lwoh flut gi hnap ma kcut tu
 gi hnap na hwit

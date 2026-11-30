@@ -170,7 +170,7 @@ vector widths use quote thickness 6 and a 16-bit logical element count
 continuation applies to both. The wire and dictionary codecs preserve these
 counts, but the shared Rust VLIW vector consumers currently reject widths above
 `MAX_VECTOR_LANES` (16), and programlet vector locals/results have the same cap.
-The programlet `kcut` selection operation can read one lane from a counted
+The programlet `kcut` selection operation can choose one lane from a counted
 float32 quote up to 65,535 elements without copying it into a local vector;
 float64 is available when the build enables `shader-f64`. Storage-backed scalar
 product can also traverse a descriptor-sized numeric vector, but that is a
