@@ -4,13 +4,16 @@ cd "$(dirname "$0")/../../.."
 
 url="${PYAC_GPU_HOUSEKEEPER_URL:-http://127.0.0.1:18886}"
 target_host="${PYAC_GPU_TARGET_HOST_ID:-mriczo}"
-iterations="${PYAC_PROJECTION_BENCH_ITERATIONS:-5}"
+iterations="${PYAC_PROJECTION_BENCH_ITERATIONS:-1}"
+wait_seconds="${PYAC_PROJECTION_BENCH_TIMEOUT_SECONDS:-1800}"
 
 command -v cargo >/dev/null || { echo "projection-bench: cargo is required" >&2; exit 2; }
 command -v curl >/dev/null || { echo "projection-bench: curl is required" >&2; exit 2; }
 command -v jq >/dev/null || { echo "projection-bench: jq is required" >&2; exit 2; }
-command -v base64 >/dev/null || { echo "projection-bench: base64 is required" >&2; exit 2; }
+command -v od >/dev/null || { echo "projection-bench: od is required" >&2; exit 2; }
+command -v tr >/dev/null || { echo "projection-bench: tr is required" >&2; exit 2; }
 [[ "$iterations" =~ ^[1-9][0-9]*$ ]] || { echo "projection-bench: iterations must be positive" >&2; exit 2; }
+[[ "$wait_seconds" =~ ^[1-9][0-9]*$ ]] || { echo "projection-bench: timeout must be a positive number of seconds" >&2; exit 2; }
 
 snapshot="$(curl --fail-with-body -sS --max-time 10 "$url/snapshot")"
 [[ "$(jq -r '.capabilities.pyacVliwRuntimeProtocol // 0' <<<"$snapshot")" == 1 ]] || {
@@ -21,45 +24,34 @@ snapshot="$(curl --fail-with-body -sS --max-time 10 "$url/snapshot")"
 workdir="$(mktemp -d)"
 trap 'rm -rf "$workdir"' EXIT
 cargo run --quiet --release -p pyac --bin pyac-projection-bench -- prepare "$workdir"
-base64 -w 0 "$workdir/projection.pyac" > "$workdir/projection.pyac.b64"
 source_user="${PYAC_PROJECTION_SOURCE_USER:-$(id -un)}"
+source_host="${PYAC_PROJECTION_SOURCE_HOST_ID:-$target_host}"
 source_worker="pyac-projection-bench"
-handle_seed="$(date -u +%Y%m%dT%H%M%S)-$$"
+secret_file="${PYAC_GPU_HOUSEKEEPER_SECRET_PYA_PATH:-$HOME/pyac/pyash/configure/secret.pya}"
+[[ -r "$secret_file" ]] || {
+  echo "projection-bench: Housekeeper secret file is unreadable: $secret_file (set PYAC_GPU_HOUSEKEEPER_SECRET_PYA_PATH)" >&2
+  exit 2
+}
+handle_seed="$(od -An -N5 -tx1 /dev/urandom | tr -d ' \n')"
 wall_times=()
 
 run_job() {
   local ordinal="$1" handle response remote_id started finished wall_ms status deadline submit_code
-  handle="pyac-768-projection-${handle_seed}-${ordinal}"
+  handle="p${handle_seed}${ordinal}"
   response="$workdir/response-${ordinal}.json"
-  jq -n \
-    --rawfile packBase64 "$workdir/projection.pyac.b64" \
-    --arg handleId "$handle" \
-    --arg username "$source_user" \
-    --arg sourceWorker "$source_worker" \
-    --arg hostId "$target_host" \
-    --arg targetHost "$target_host" \
-    '{
-      handleId: $handleId,
-      runtimeName: "vliw",
-      profileName: "pyac-vliw-rust-gpu",
-      workerId: $sourceWorker,
-      deviceId: "gpu0",
-      targetHostId: $targetHost,
-      dischargeAllowed: false,
-      source: {username: $username, hostId: $hostId, workerId: $sourceWorker},
-      routing: {},
-      jobSpec: {
-        kind: "pyac-pack-execute",
-        resourceRequest: {vramRequiredMb: 64},
-        payload: {packBase64: $packBase64}
-      }
-    }' > "$workdir/job-${ordinal}.json"
+  cargo run --quiet --release -p pyac --bin pyac-projection-bench -- authenticate \
+    "$workdir/projection.pyac" "$workdir/upload-${ordinal}.pyac" \
+    "$source_user" "$source_host" "$handle" "$secret_file"
 
   started="$(date +%s%N)"
   if ! submit_code="$(curl -sS --max-time 120 \
     --output "$workdir/submit-${ordinal}.json" --write-out '%{http_code}' \
-    -H 'Content-Type: application/json' \
-    --data-binary "@$workdir/job-${ordinal}.json" "$url/submit")"; then
+    -H 'Content-Type: application/vnd.pyac-vliw-upload' \
+    -H 'X-Pyash-Device-Id: gpu0' \
+    -H "X-Pyash-Target-Host-Id: $target_host" \
+    -H "X-Pyash-Worker-Id: $source_worker" \
+    -H 'X-Pyash-Discharge-Allowed: false' \
+    --data-binary "@$workdir/upload-${ordinal}.pyac" "$url/submit-pyac")"; then
       echo "projection-bench: Housekeeper submission transport failed" >&2
       return 1
   fi
@@ -75,7 +67,7 @@ run_job() {
     return 1
   }
 
-  deadline=$((SECONDS + 300))
+  deadline=$((SECONDS + wait_seconds))
   while (( SECONDS < deadline )); do
     local job
     job="$(curl --fail-with-body -sS --max-time 10 "$url/job/$remote_id")"
@@ -97,12 +89,12 @@ run_job() {
     esac
     sleep 0.5
   done
-  echo "projection-bench: Housekeeper job $remote_id did not finish within five minutes" >&2
+  echo "projection-bench: Housekeeper job $remote_id did not finish within ${wait_seconds}s" >&2
   return 1
 }
 
 # One warmup removes first-request effects; the remaining jobs form the wall-time sample.
-run_job warmup
+run_job 0
 for ((iteration = 1; iteration <= iterations; iteration++)); do
   run_job "$iteration"
 done

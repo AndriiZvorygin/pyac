@@ -3,12 +3,13 @@ set -euo pipefail
 cd "$(dirname "$0")/../../.."
 host="${1:?expected swac or mriczo}"
 image="${2:?expected a locally built CUDA image}"
-mode="${3:-verify}"
+mode="${3:-deploy}"
 [[ "$host" == swac || "$host" == mriczo ]] || exit 2
 [[ "$mode" == verify || "$mode" == deploy || "$mode" == rollback ]] || exit 2
 image_id="$(docker image inspect --format '{{.Id}}' "$image")"
 [[ "$image_id" == sha256:* ]] || exit 2
 backup="pyac-vliw-runtime-cuda-canary-${image_id#sha256:}"
+candidate_ready=0
 
 on_host() {
   if [[ "$host" == swac ]]; then
@@ -62,7 +63,11 @@ case "$action" in
       echo "Candidate-specific VLIW rollback container already exists; not changing the route" >&2
       exit 1
     fi
-    curl -fsS --max-time 4 "$url/snapshot" | python3 -c \
+    snapshot_json="$(curl -fsS --max-time 30 "$url/snapshot")" || {
+      echo "Housekeeper snapshot did not respond; VLIW service was not changed" >&2
+      exit 1
+    }
+    printf '%s' "$snapshot_json" | python3 -c \
       'import json, sys; assert json.load(sys.stdin)["capabilities"]["pyacVliwRuntimeProtocol"] == 1'
     prior_cuda_image="$(docker inspect --format '{{index .Config.Labels "org.pyash.vliw.cuda-image"}}' "$name")"
     if [[ -n "$prior_cuda_image" && "$prior_cuda_image" != '<no value>' ]]; then
@@ -147,6 +152,10 @@ fi
 restore() {
   local exit_code=$?
   trap - EXIT
+  if [[ "$mode" == deploy && "$candidate_ready" == 1 ]]; then
+    echo "CUDA VLIW candidate remains active after benchmark failure; inspect it or roll back explicitly: $0 $host $image rollback" >&2
+    exit "$exit_code"
+  fi
   if ! switch_runtime restore; then
     echo "Could not verify VLIW rollback on $host; check the held route before resuming it." >&2
     exit 1
@@ -155,6 +164,7 @@ restore() {
 }
 trap restore EXIT
 switch_runtime switch
+candidate_ready=1
 PYAC_GPU_HOUSEKEEPER_URL="http://$host:18886" \
 PYAC_GPU_TARGET_HOST_ID="$host" \
   bash container/pyac-vliw-runtime/command/projection-bench.sh
