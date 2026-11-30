@@ -126,6 +126,8 @@ pub struct DictionaryEntry {
     pub codelet_count: u32,
     pub lexical_forms: Vec<LexicalForm>,
     pub source_links: Vec<SourceLink>,
+    /// **grammatical word**, Pyac key `hgaf tlat`, indexed as a Pyac spelling.
+    pub grammar_words: Vec<u16>,
     pub task_keys: Vec<Vec<u16>>,
     pub references: Vec<Vec<u16>>,
     pub operation_signatures: Vec<OperationSignature>,

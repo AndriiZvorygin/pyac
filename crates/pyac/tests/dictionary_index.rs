@@ -10,6 +10,7 @@ fn entry(key: &[u16], start: u32) -> DictionaryEntry {
         codelet_count: 1,
         lexical_forms: Vec::new(),
         source_links: Vec::new(),
+        grammar_words: Vec::new(),
         task_keys: Vec::new(),
         references: Vec::new(),
         operation_signatures: Vec::new(),

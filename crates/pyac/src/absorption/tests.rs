@@ -28,6 +28,7 @@ fn entry(key: Vec<u16>, surface: &str) -> DictionaryVolumeEntry {
         }],
         source_links: Vec::new(),
         source_glosses: Vec::new(),
+        grammar_words: Vec::new(),
         task_keys: Vec::new(),
         references: Vec::new(),
         operation_signatures: Vec::new(),

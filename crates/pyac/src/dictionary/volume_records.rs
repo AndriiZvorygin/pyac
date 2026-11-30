@@ -137,6 +137,7 @@ pub(super) fn encode_entry_v7(
             .map_err(|_| DictionaryVolumeError::TooManyCodelets)?,
         lexical_forms: entry.lexical_forms.clone(),
         source_links: entry.source_links.clone(),
+        grammar_words: entry.grammar_words.clone(),
         task_keys: entry.task_keys.clone(),
         references: entry.references.clone(),
         operation_signatures: entry.operation_signatures.clone(),

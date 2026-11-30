@@ -26,8 +26,8 @@ use super::volume::{
 };
 use super::words::{
     ACCUSATIVE, AT_INDEX, CLAUSE_TAIL, COMITATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION,
-    ESSIVE, INSTRUMENTAL, OPERATION_ARGUMENT, OPERATION_RESULT, OPERATION_SIGNATURE, REALIS,
-    SOURCE, SOURCE_LINK, TASK, TRANSLATION, WORD_FORM,
+    ESSIVE, GRAMMAR_WORD, INSTRUMENTAL, OPERATION_ARGUMENT, OPERATION_RESULT, OPERATION_SIGNATURE,
+    REALIS, SOURCE, SOURCE_LINK, TASK, TRANSLATION, WORD_FORM,
 };
 use crate::WORDS_PER_CODELET;
 use unicode_normalization::UnicodeNormalization;
@@ -129,6 +129,7 @@ pub(super) fn decode_entry(
         lexical_forms: Vec::new(),
         source_links: Vec::new(),
         source_glosses: Vec::new(),
+        grammar_words: Vec::new(),
         task_keys: Vec::new(),
         references: Vec::new(),
         operation_signatures: Vec::new(),
@@ -168,6 +169,9 @@ pub(super) fn decode_entry(
                     surface,
                     normalized,
                 });
+            }
+            ([ACCUSATIVE], [Field::Word(_, grammar_word)]) if predicate == GRAMMAR_WORD => {
+                entry.grammar_words.push(*grammar_word);
             }
             ([ESSIVE, SOURCE], [Field::Text(_, language), Field::Text(_, surface)])
                 if predicate == TRANSLATION && language != "pyac" =>

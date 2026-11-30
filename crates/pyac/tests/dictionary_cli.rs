@@ -72,6 +72,7 @@ fn fixture() -> DictionaryVolume {
                 release: "OEWN 2025".to_owned(),
                 identifier: "n:06311813-n".to_owned(),
             }],
+            grammar_words: Vec::new(),
             task_keys: Vec::new(),
             references: Vec::new(),
             operation_signatures: vec![OperationSignature {
@@ -244,6 +245,8 @@ fn pyac_cli_uses_case_labeled_queries_and_system_locale() {
         pyac_vliw_core::word_code::encode("kyut").expect("encode computer atom"),
         pyac_vliw_core::word_code::encode("hdiis").expect("encode address atom"),
     ];
+    volume.entries[0].grammar_words =
+        vec![pyac_vliw_core::word_code::encode("do").expect("encode grammar-word root")];
     volume.entries[0].source_links[0].release = "OEWN 2025".to_owned();
     volume.entries[0].source_links[0].identifier = "n:06367922-n".to_owned();
     volume.entries[0].source_glosses[0].language = "en".to_owned();
@@ -275,6 +278,11 @@ fn pyac_cli_uses_case_labeled_queries_and_system_locale() {
             &["dict", "from", "pyac", "kyut", "hdiis"][..],
             "en_CA.UTF-8",
             "computer address",
+        ),
+        (
+            &["dict", "from", "pyac", "do"][..],
+            "en_CA.UTF-8",
+            "grammar word: do",
         ),
         (
             &["dict", "from", "computer-address"][..],
@@ -380,6 +388,7 @@ fn sidecar_postings_frame_multiple_multiword_keys_across_codelets() {
                 }],
                 source_links: Vec::new(),
                 source_glosses: Vec::new(),
+                grammar_words: Vec::new(),
                 task_keys: Vec::new(),
                 references: Vec::new(),
                 operation_signatures: Vec::new(),

@@ -37,6 +37,7 @@ fn entry(key: &str, surface: &str, part_of_speech: char) -> DictionaryVolumeEntr
             relation: "exact-sense".to_owned(),
         }],
         source_glosses: Vec::new(),
+        grammar_words: Vec::new(),
         task_keys: Vec::new(),
         references: Vec::new(),
         operation_signatures: Vec::new(),

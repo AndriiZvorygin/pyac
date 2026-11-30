@@ -220,6 +220,9 @@ fn run(args: &[String]) -> Result<bool, String> {
         } else {
             println!("{spelling}: {}", forms.join(", "));
         }
+        for grammar_word in &entry.grammar_words {
+            println!("  grammar word: {}", spell_key(&[*grammar_word])?);
+        }
         let mut seen_glosses = std::collections::HashSet::new();
         for gloss in entry
             .source_glosses

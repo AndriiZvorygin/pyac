@@ -26,6 +26,7 @@ fn main() {
                 identifier: format!("n:{index:08}"),
                 relation: "same-sense".into(),
             }],
+            grammar_words: Vec::new(),
             task_keys: Vec::new(),
             references: Vec::new(),
             operation_signatures: vec![OperationSignature {

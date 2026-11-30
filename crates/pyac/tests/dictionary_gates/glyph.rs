@@ -58,6 +58,50 @@ fn compact_semantic_rows_round_trip_verbatim() {
 }
 
 #[test]
+fn typed_grammar_word_rows_parse_and_round_trip() {
+    use pyac::dictionary::{DictionaryEntry, DictionaryIndex};
+
+    let source = concat!(
+        "lyin kwon na zi.kyit.reference.kyit.zi ka hwus li\n",
+        "lyin kwon na zi.kyit.fixture.kyit.zi ka ve 2 1 0 swih zi.kyit.en.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/7.kyit.zi mwah hwus li\n",
+        "hnuc na tlat kwon ksuh\n",
+        "wo do ka hgaf tlat li\n",
+        "prah\n",
+    );
+    let parsed = pyac::dictionary::parse_glyph_source(source)
+        .expect("a typed grammar-word value is a valid dictionary row");
+    let do_word = pyac_vliw_core::word_code::encode("do").expect("encode grammar word");
+    assert_eq!(parsed.entries[0].grammar_words, vec![do_word]);
+    let rendered = pyac::dictionary::decode_pyac_source(&parsed).expect("render grammar word");
+    assert!(rendered.contains("wo do ka hgaf tlat li"));
+
+    let rebuilt = pyac::dictionary::encode_dictionary(&parsed).expect("compile grammar word row");
+    let decoded = pyac::dictionary::read_volume(std::io::Cursor::new(rebuilt))
+        .expect("decode grammar word row");
+    assert_eq!(decoded.entries[0].grammar_words, vec![do_word]);
+
+    let index = DictionaryIndex::new(
+        1,
+        vec![DictionaryEntry {
+            key: decoded.entries[0].key.clone(),
+            codelet_start: 0,
+            codelet_count: 1,
+            lexical_forms: Vec::new(),
+            source_links: Vec::new(),
+            grammar_words: decoded.entries[0].grammar_words.clone(),
+            task_keys: Vec::new(),
+            references: Vec::new(),
+            operation_signatures: Vec::new(),
+        }],
+    )
+    .expect("index grammar word spelling");
+    assert_eq!(
+        index.by_surface("pyac", "do").next().unwrap().key,
+        decoded.entries[0].key
+    );
+}
+
+#[test]
 fn glyph_source_rejects_prior_profile_versions() {
     let ca = pyac_vliw_core::word_code::encode("ca").expect("encode Pyac form key");
     let source = format!(
@@ -176,6 +220,7 @@ fn a_definition_body_renders_as_a_clause_and_re_encodes() {
         lexical_forms: Vec::new(),
         source_links: Vec::new(),
         source_glosses: Vec::new(),
+        grammar_words: Vec::new(),
         task_keys: Vec::new(),
         references: Vec::new(),
         operation_signatures: Vec::new(),

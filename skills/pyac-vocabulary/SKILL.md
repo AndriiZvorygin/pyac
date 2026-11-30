@@ -85,6 +85,7 @@ The supported row predicates and fields are:
 | --- | --- | --- |
 | `ryan` | language text `swih`, surface text `so` | translation |
 | `tlat hfam` | alternate Pyac key vector `so` | word form |
+| `hgaf tlat` | typed word root `wo <root>` with accusative `ka` | grammar-word link; indexed as a Pyac spelling |
 | `rwoc hl6n` | dataset, release, identifier, relation | source link or key reference |
 | `pcat nyif` | source gloss fields or `la … ko` clause | definition |
 | `hxik pfun` | component key vector `so` | component |
