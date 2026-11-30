@@ -100,10 +100,19 @@ distinguishes a typed `wo <root>` value from `wo <key> na`, which opens an entry
 The dictionary mirrors every runtime sentence case, mood, and clause marker,
 plus the runtime number, type, coordination, quantifier, quote, demonstrative,
 paragraph, and return markers that have lexical roots. The coverage gate
-enumerates these 59 pairs and checks both directions; add the pair there when
-adding a runtime grammar word. `c3` is intentionally outside this inventory
-because it is a local `atindex` relation for source-link rows, not a dictionary
-word.
+enumerates the 59 runtime pairs and checks both directions. More broadly,
+grammar atoms are marked by an English translation ending in `_`; all 490 such
+entries now have reciprocal lexical-root links, checked by the same gate. `c3`
+is intentionally outside both inventories because it is a local `atindex`
+relation for source-link rows, not a dictionary word.
+
+To extend the links after adding grammar atoms, run
+`cargo run --release -p pyac --example link_grammar_roots -- audit dictionary`.
+The tool matches the unmarked English form to dictionary roots, uses the
+shortest exact Pyac key for unique matches, and keeps gloss-based overrides for
+homonyms. Apply into a separate source directory, inspect it, compile it, then
+apportion the compiled volume and compare the resulting glyph files before
+replacing the authored shards.
 
 The v8 source does not emit `hxik pfun` component-vector rows. Entry layer is
 computed from the entry key alone.

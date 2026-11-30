@@ -228,6 +228,56 @@ fn runtime_grammar_words_have_reciprocal_lexical_root_links() {
 }
 
 #[test]
+fn every_marked_grammar_atom_has_a_reciprocal_root_link() {
+    let Some(volume) = fixtures::volume() else {
+        return;
+    };
+    let grammar_entries = volume
+        .entries
+        .iter()
+        .filter(|entry| {
+            entry
+                .lexical_forms
+                .iter()
+                .any(|form| form.language == "en" && form.surface.ends_with('_'))
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(
+        grammar_entries.len(),
+        490,
+        "update the grammar atom inventory"
+    );
+
+    for grammar in grammar_entries {
+        let [grammar_word] = grammar.key.as_slice() else {
+            panic!("grammar atom keys must be one Pyac word: {:?}", grammar.key);
+        };
+        assert!(
+            !grammar.word_forms.is_empty(),
+            "grammar atom {:?} has no tlat hfam root link",
+            grammar.key
+        );
+        for root_key in &grammar.word_forms {
+            let root = volume
+                .entries
+                .iter()
+                .find(|entry| entry.key == *root_key)
+                .unwrap_or_else(|| {
+                    panic!(
+                        "grammar atom {:?} targets missing root {root_key:?}",
+                        grammar.key
+                    )
+                });
+            assert!(
+                root.grammatical_forms.contains(grammar_word),
+                "root {root_key:?} lacks its hgaf hfam link back to {:?}",
+                grammar.key
+            );
+        }
+    }
+}
+
+#[test]
 fn glyph_source_rejects_prior_profile_versions() {
     let ca = pyac_vliw_core::word_code::encode("ca").expect("encode Pyac form key");
     let source = format!(
