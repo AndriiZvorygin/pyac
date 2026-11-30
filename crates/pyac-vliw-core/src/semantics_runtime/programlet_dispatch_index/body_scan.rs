@@ -60,6 +60,9 @@ fn close_matches_verb(
     verb_start: usize,
     verb_length: usize,
 ) -> Result<bool, u32> {
+    if sentence.field_count == 0 && sentence.verb_length == 0 {
+        return Ok(true);
+    }
     let field = sentence.field(NOMINATIVE).ok_or(ERROR_MALFORMED)?;
     let mut closing_verb = NameSpan::EMPTY;
     let status = name_span(tokens, field, false, &mut closing_verb);

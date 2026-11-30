@@ -265,8 +265,10 @@ Level one is the six moods:
 | `ret` | return control | run loop |
 
 `def` never executes; a run loop that reaches it rejects the sentence. `prah`
-closes a definition at load and an invoked frame at run time. `ya` initializes
-declarations and frame slots. Only the `do` class is consulted for execution.
+closes a definition at load and an invoked frame at run time. A bare `prah`
+closes the active routine; named close sentences may repeat their matching verb
+and subject. `ya` initializes declarations and frame slots. Only the `do` class
+is consulted for execution.
 
 Level two is keyed by verb. The execution (`do`) key is ordered be-verb HNUCs
 plus `(case, noun-class)` pairs sorted by unsigned HNUC, so case source order

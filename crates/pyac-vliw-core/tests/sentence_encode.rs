@@ -13,6 +13,7 @@ const NA: u32 = 0x24de; // nominative
 const KA: u32 = 0x245e; // accusative
 const PYAN: u32 = 0x6904; // love
 const LI: u32 = 0x217e; // realis
+const PRAH: u32 = 0x4e27; // definition close
 
 fn sentence<'a>(fields: &'a [EncodeField<'a>], verb: &'a [u32]) -> EncodeSentence<'a> {
     EncodeSentence {
@@ -39,6 +40,30 @@ fn the_base_form_carries_no_tag() {
     // Payload slots: 1=sa, 2=na, 3=pyan, 4=li. Boundaries sit on the case word
     // and the mood, so the header is 1 (complete) | 1<<2 | 1<<4 = 0x15.
     assert_eq!(codelets[0][..5], [0x0015, SA, NA, PYAN, LI]);
+}
+
+#[test]
+fn a_bare_prah_closes_the_active_definition() {
+    let sentence = EncodeSentence {
+        fields: &[],
+        verb: &[],
+        mood: PRAH,
+    };
+    validate_encode(&sentence).expect("bare close is valid");
+
+    let codelets: Vec<_> = Codelets::new(&sentence).collect();
+    assert_eq!(codelets.len(), 1);
+    assert_eq!(codelets[0][..2], [0x0003, PRAH]);
+
+    let words = codelets[0]
+        .iter()
+        .copied()
+        .map(u32::from)
+        .collect::<Vec<_>>();
+    let (decoded, _) = decode_sentence(&words, 1, 0).expect("bare close decodes");
+    assert_eq!(decoded.fields().len(), 0);
+    assert_eq!(decoded.verb().1, 0);
+    assert_eq!(decoded.mood(), PRAH);
 }
 
 #[test]

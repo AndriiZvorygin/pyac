@@ -31,7 +31,7 @@ pub struct EncodeField<'a> {
 pub struct EncodeSentence<'a> {
     /// Fields in the order they should appear.
     pub fields: &'a [EncodeField<'a>],
-    /// The verb words. May be empty only for a return mood, matching a decoder rule.
+    /// The verb words. May be empty for return, or for a fieldless paragraph close.
     pub verb: &'a [u32],
     /// The mood word that terminates the sentence.
     pub mood: u32,
@@ -77,9 +77,13 @@ pub fn validate(sentence: &EncodeSentence<'_>) -> Result<(), EncodeError> {
     if sentence.fields.len() > MAX_SENTENCE_FIELDS {
         return Err(EncodeError::TooManyFields);
     }
-    // The decoder rejects a return mood carrying a verb, and any other mood
-    // without one, so a request that breaks that rule can never decode.
-    let verb_required = sentence.mood != MOOD_RETURN;
+    // Return has no verb. A bare paragraph-close marker also has no fields or
+    // verb; a named close sentence keeps its matching verb.
+    let verb_required = match sentence.mood {
+        MOOD_RETURN => false,
+        MOOD_PARAGRAPH => !sentence.fields.is_empty(),
+        _ => true,
+    };
     if verb_required == sentence.verb.is_empty() {
         return Err(EncodeError::MalformedVerb);
     }
