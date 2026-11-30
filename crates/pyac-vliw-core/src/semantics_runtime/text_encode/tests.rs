@@ -285,6 +285,22 @@ mod tests {
     }
 
     #[test]
+    fn bare_prah_encodes_as_a_definition_close() {
+        let mut codelets = [[0u32; CODELET_WIDTH]; 4];
+        let count = encode_sentence("prah", &mut codelets).expect("bare close encodes");
+        let words = codelets[..count]
+            .iter()
+            .flat_map(|codelet| codelet.iter().copied())
+            .collect::<std::vec::Vec<_>>();
+
+        let (decoded, _) = crate::decode_sentence(&words, count, 0).expect("bare close decodes");
+
+        assert_eq!(decoded.fields().len(), 0);
+        assert_eq!(decoded.verb_length, 0);
+        assert_eq!(decoded.mood(), 0x4e27);
+    }
+
+    #[test]
     fn typed_this_reference_keeps_its_case_role_inside_the_value() {
         let mut codelets = [[0u32; CODELET_WIDTH]; 4];
         let count = encode_sentence(

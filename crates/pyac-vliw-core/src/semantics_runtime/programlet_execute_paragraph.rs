@@ -46,27 +46,31 @@ pub(super) fn close_programlet_paragraph(
         )
     };
     let result_values = array_at!(frames.result_values, frame_index);
+    let bare_close = sentence.field_count == 0 && sentence.verb_length == 0;
     if has_returned == 0
-        || sentence.field_count != 1
-        || sentence.verb_length != 1
-        || sentence_at!(*sentence_view, sentence.verb_start) != CEREMONY
+        || (!bare_close
+            && (sentence.field_count != 1
+                || sentence.verb_length != 1
+                || sentence_at!(*sentence_view, sentence.verb_start) != CEREMONY))
     {
         return ERROR_MALFORMED;
     }
-    let Some(su) = sentence.field(NOMINATIVE) else {
-        return ERROR_MALFORMED;
-    };
-    let mut closing_name = NameSpan::EMPTY;
-    let name_error = name_span(sentence_view, su, false, &mut closing_name);
-    if name_error != 0 {
-        return name_error;
-    }
-    let routine_name = NameSpan {
-        start: routine_name_offset as usize,
-        length: routine_name_length as usize,
-    };
-    if !names_equal(sentence_view, closing_name, symbol_words, routine_name) {
-        return ERROR_MALFORMED;
+    if !bare_close {
+        let Some(su) = sentence.field(NOMINATIVE) else {
+            return ERROR_MALFORMED;
+        };
+        let mut closing_name = NameSpan::EMPTY;
+        let name_error = name_span(sentence_view, su, false, &mut closing_name);
+        if name_error != 0 {
+            return name_error;
+        }
+        let routine_name = NameSpan {
+            start: routine_name_offset as usize,
+            length: routine_name_length as usize,
+        };
+        if !names_equal(sentence_view, closing_name, symbol_words, routine_name) {
+            return ERROR_MALFORMED;
+        }
     }
     if loop_active != 0 && loop_remaining > 1 {
         let mut current = array_at!(frames.controls, frame_index);
