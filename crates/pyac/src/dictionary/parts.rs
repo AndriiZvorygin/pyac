@@ -457,7 +457,7 @@ fn line_shape(line: &str) -> Option<LineShape> {
         return Some(LineShape::OperationContinuation);
     }
     if ends_with_predicate(words, &LEGACY_COMPONENT) {
-        // Component rows are not part of the v7 source model. Keeping them out of
+        // Component rows are not part of the v8 source model. Keeping them out of
         // generic records makes an old-format row fail the apportionment shape gate.
         return Some(LineShape::Other);
     }

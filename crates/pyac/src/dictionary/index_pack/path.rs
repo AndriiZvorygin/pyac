@@ -6,7 +6,7 @@ use sha2::{Digest, Sha256};
 
 use super::super::decode::read_volume_with_offsets;
 use super::super::reader::{DictionaryFileReader, DictionaryReadError};
-use super::super::volume_records::PROFILE_VERSION_V7;
+use super::super::volume_records::PROFILE_VERSION_V8;
 use super::{INDEX_SCHEMA, SidecarIndex, decode_index_pack, encode_index_pack};
 
 pub fn load_or_rebuild<R: std::io::Read + std::io::Seek>(
@@ -24,9 +24,9 @@ pub fn load_or_rebuild<R: std::io::Read + std::io::Seek>(
         return Ok(index);
     }
 
-    if reader.profile_version() != PROFILE_VERSION_V7 {
+    if reader.profile_version() != PROFILE_VERSION_V8 {
         return Err(DictionaryReadError::InvalidRecord(
-            "sidecar indexes require a v7 volume",
+            "sidecar indexes require a v8 volume",
         ));
     }
     let (volume, rows) = read_volume_with_offsets(Cursor::new(volume_bytes))?;

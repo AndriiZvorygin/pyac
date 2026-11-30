@@ -41,7 +41,7 @@ use super::super::reader_codec::{
     take_record_subject, take_text, take_vector,
 };
 use super::super::volume::{DictionaryMetadata, DictionaryVolume, DictionaryVolumeError};
-use super::super::volume_records::{PROFILE_SUBJECT, PROFILE_VERSION_V7};
+use super::super::volume_records::{PROFILE_SUBJECT, PROFILE_VERSION_V8};
 use super::super::words::{ACCUSATIVE, COMITATIVE, DECLARATIVE, DICTIONARY_ENTRY, ESSIVE, SOURCE};
 use crate::WORDS_PER_CODELET;
 
@@ -287,8 +287,8 @@ fn read_profile_metadata(words: &[u16], kind: String) -> Result<DictionaryMetada
         .map_err(|_| GlyphError::Shape("metadata: profile version"))?;
     expect_word(words, &mut cursor, COMITATIVE)
         .map_err(|_| GlyphError::Shape("metadata: profile version case"))?;
-    if version != PROFILE_VERSION_V7 {
-        return Err(GlyphError::Shape("glyph source must declare profile v7"));
+    if version != PROFILE_VERSION_V8 {
+        return Err(GlyphError::Shape("glyph source must declare profile v8"));
     }
     let _ = malformed;
 

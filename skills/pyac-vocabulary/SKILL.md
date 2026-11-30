@@ -75,7 +75,7 @@ A declaration opens an entry; ownerless data rows follow. A declaration uses
 
 ```
 <key> na tlat kwon ksuh
-<language text> swih <surface text> so ryan li
+<language text> swih <surface text> ka ryan li
 <alternate Pyac key vector> ka tlat hfam li
 wo <grammatical-form word> ka hgaf hfam li
 ```
@@ -84,7 +84,7 @@ The supported row predicates and fields are:
 
 | predicate | fields | record |
 | --- | --- | --- |
-| `ryan` | language text `swih`, surface text `so` | translation |
+| `ryan` | language text `swih`, surface text `ka` | translation |
 | `tlat hfam` | alternate Pyac key vector `ka` | word form |
 | `hgaf hfam` | typed word root `wo <root>` with accusative `ka` | grammatical-form link; indexed as a Pyac spelling |
 | `rwoc hl6n` | dataset, release, identifier, relation | source link or key reference |

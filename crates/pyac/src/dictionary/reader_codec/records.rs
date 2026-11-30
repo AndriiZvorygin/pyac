@@ -4,7 +4,7 @@ use super::super::reader::{DictionaryReadError, DictionarySection};
 use super::super::volume::DictionaryMetadata;
 use super::super::volume_records::{
     CONTENTS_SUBJECT, INDEX_SUBJECT, PROFILE_SUBJECT, PROFILE_VERSION, PROFILE_VERSION_V5,
-    PROFILE_VERSION_V7,
+    PROFILE_VERSION_V8,
 };
 use super::super::words::{
     ACCUSATIVE, COMITATIVE, DESTINATION, ESSIVE, INSTRUMENTAL, LOCATIVE, NUMBER_QUOTE, SOURCE,
@@ -70,7 +70,7 @@ pub(crate) fn parse_metadata(
         (toc_count, profile_version, entry_count)
     };
     expect_end(words, &mut cursor)?;
-    if profile_version != PROFILE_VERSION_V7 || languages.iter().any(String::is_empty) {
+    if profile_version != PROFILE_VERSION_V8 || languages.iter().any(String::is_empty) {
         return Err(DictionaryReadError::InvalidRecord(
             "unsupported profile revision or invalid language list",
         ));

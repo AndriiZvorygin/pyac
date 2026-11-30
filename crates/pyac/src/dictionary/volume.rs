@@ -1,7 +1,7 @@
 use std::fmt::{Display, Formatter};
 
 use super::operation::OperationSignature;
-use super::volume_records::{encode_entry_v7, profile_records_v7};
+use super::volume_records::{encode_entry_v8, profile_records_v8};
 use super::{DictionaryIndex, DictionaryIndexError, LexicalForm, SourceGloss, SourceLink};
 use crate::{PyacError, WORDS_PER_CODELET, encode_pack};
 use unicode_normalization::UnicodeNormalization;
@@ -384,11 +384,11 @@ fn encode_dictionary_parts(
             "every source gloss language must be declared by the volume",
         ));
     }
-    let (marker, metadata) = profile_records_v7(&metadata_copy)?;
+    let (marker, metadata) = profile_records_v8(&metadata_copy)?;
     // Encode each entry once; the sidecar rows use the resulting starts.
     let mut encoded_entries = input_entries
         .iter()
-        .map(encode_entry_v7)
+        .map(encode_entry_v8)
         .collect::<Result<Vec<_>, _>>()?;
     let entries_start = marker.len() + metadata.len();
     let mut actual_entries = Vec::with_capacity(encoded_entries.len());
