@@ -372,11 +372,12 @@ fn key_spelling(key: &[u16]) -> String {
 
 /// A spelling citation is a reference to a real, source-backed concept-sense.
 /// This catches comments or documentation that carry an attractive-looking key
-/// but point outside the authored dictionary or at an entry with no exact sense
-/// link. It validates citations; the explicit inventory above still covers the
-/// concepts that code is expected to name.
+/// but point outside the authored dictionary or at an entry with no external
+/// source link and linked English gloss. WordNet, Wiktionary, SUMO, COW, and
+/// other recorded sources are valid evidence; authored project glosses alone
+/// are not external evidence.
 #[test]
-fn cited_concept_senses_resolve_to_exact_source_links() {
+fn cited_concept_senses_resolve_to_external_source_links_and_glosses() {
     let crate_root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let workspace_root = crate_root.join("../..");
     let dictionary_root = workspace_root.join("dictionary");
@@ -455,17 +456,27 @@ fn cited_concept_senses_resolve_to_exact_source_links() {
     let mut unlinked = Vec::new();
     for entry in &volume.entries {
         if cited.contains(&entry.key) {
-            if !entry
+            let external_links = entry
                 .source_links
                 .iter()
-                .any(|link| link.dataset == "wordnet" && link.relation == "exact-sense")
-            {
+                .filter(|link| link.dataset != "pyash-curated")
+                .collect::<Vec<_>>();
+            let has_linked_english_gloss = entry.source_glosses.iter().any(|gloss| {
+                gloss.language == "en"
+                    && !gloss.text.trim().is_empty()
+                    && external_links.iter().any(|link| {
+                        link.dataset == gloss.dataset
+                            && link.release == gloss.release
+                            && link.identifier == gloss.identifier
+                    })
+            });
+            if external_links.is_empty() || !has_linked_english_gloss {
                 unlinked.push(key_spelling(&entry.key));
             }
         }
     }
     assert!(
         unlinked.is_empty(),
-        "cited keys have no exact WordNet concept-sense link: {unlinked:?}"
+        "cited keys have no external source link with an English source gloss: {unlinked:?}"
     );
 }

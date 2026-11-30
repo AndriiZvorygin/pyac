@@ -201,6 +201,31 @@ sentence-specific golden fixture before execution.
 
 A transport MAY batch codelets but MUST preserve their bytes and order.
 
+### 4.2.1 Sentence field cases
+
+The Rust sentence encoder and decoder accept the full case inventory authored by
+the dictionary source, including every cell in the twelve-context by three-axis
+compositional grid documented in `pyac-vliw-dictionary.md`. Each case is a field
+boundary: its preceding value words form one field, and the case word closes it.
+The encoder and decoder share one case-role table, so every accepted case has a
+unique role bit and survives encode/decode unchanged. The established
+`fromindex` and `toindex` words also remain field cases for programlet range
+signatures; they are not additional cells in the compositional grid.
+
+The sentence representation still holds at most ten fields. A sentence with
+more fields, an unrecognized case, an empty field, or a repeated case role is
+rejected. Clause markers `la` and `ko` are parsed separately from field
+boundaries; they do not increase the field count. This is case-word support in
+the sentence codec, not a claim that every source-language construction has a
+front end or semantic-role mapping.
+
+When a dictionary key begins with a spelling that is also a case word, the
+authored glyph declaration MUST use the `wo` word quote so the key remains data.
+The quote is framing; it does not become part of the canonical key. The
+`srah`/`tloh` entries exercise this rule because those spellings also serve the
+`toindex`/multiplicative range roles. The published volume is rebuilt from the
+quoted source and remains byte-identical to the compiler output.
+
 ### 4.3 Compatibility table
 
 An implementation MUST carry an auditable compatibility table with, at

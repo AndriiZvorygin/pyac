@@ -54,19 +54,7 @@ pub enum EncodeError {
 ///
 /// Mirrors `FieldBuilder::accept_boundary`; if that list grows, this must too.
 pub const fn is_field_case(case: u32) -> bool {
-    matches!(
-        case,
-        NOMINATIVE
-            | ACCUSATIVE
-            | ESSIVE
-            | DESTINATION
-            | SOURCE
-            | COMITATIVE
-            | INSTRUMENTAL
-            | FROM_INDEX
-            | TO_INDEX
-            | LOCATIVE
-    )
+    case_role_bit(case) != 0
 }
 
 /// Whether `mood` is a mood the decoder accepts as a sentence terminator.
@@ -77,20 +65,8 @@ pub const fn is_sentence_mood(mood: u32) -> bool {
     )
 }
 
-const fn case_bit(case: u32) -> u32 {
-    match case {
-        NOMINATIVE => 1 << 0,
-        ACCUSATIVE => 1 << 1,
-        ESSIVE => 1 << 2,
-        DESTINATION => 1 << 3,
-        SOURCE => 1 << 4,
-        COMITATIVE => 1 << 5,
-        INSTRUMENTAL => 1 << 6,
-        FROM_INDEX => 1 << 7,
-        TO_INDEX => 1 << 8,
-        LOCATIVE => 1 << 9,
-        _ => 0,
-    }
+const fn case_bit(case: u32) -> u64 {
+    case_role_bit(case)
 }
 
 /// Validate a sentence before streaming it, so a bad request fails once up front.
@@ -107,7 +83,7 @@ pub fn validate(sentence: &EncodeSentence<'_>) -> Result<(), EncodeError> {
     if verb_required == sentence.verb.is_empty() {
         return Err(EncodeError::MalformedVerb);
     }
-    let mut seen_cases: u32 = 0;
+    let mut seen_cases: u64 = 0;
     for field in sentence.fields {
         if !is_field_case(field.case) || field.value.is_empty() {
             return Err(EncodeError::MalformedField);

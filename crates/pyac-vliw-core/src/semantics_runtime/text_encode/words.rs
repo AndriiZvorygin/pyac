@@ -54,8 +54,9 @@ pub(super) enum WordClass {
     /// Any other word, appended as a lexical value.
     Lexical,
 }
-/// Grammatical case words, by HNUC, from `grammaticalCase_word_sequence`.
-pub(super) const CASE_WORDS: &[u32] = &[
+/// Sentence-field case words, by HNUC. This includes the grammatical-case
+/// sequence plus the two existing programlet range-field words.
+pub(crate) const CASE_WORDS: &[u32] = &[
     0x24de, // nominative
     0x245e, // accusative
     0x255e, // topic
@@ -75,6 +76,8 @@ pub(super) const CASE_WORDS: &[u32] = &[
     0x4957, // elative
     0x4157, // illative
     0x615f, // locative
+    0x6357, // programlet range start
+    0x4e4f, // programlet range end
     // The rest of the normative 12-context x 3-axis compositional grid. These
     // locally assigned grammar words fill cells for which this core had no case
     // identity. `nwah` is the established Pyac word for the discourse-way cell.

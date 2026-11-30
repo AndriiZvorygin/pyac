@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 
+mod absorption;
 pub mod catalog;
 pub mod dictionary;
 pub mod iwsp;
@@ -7,6 +8,7 @@ pub mod literal;
 pub mod pack_header;
 mod pack_view;
 pub mod semantic;
+pub mod sentence_lowering;
 mod storage;
 
 pub use storage::{PyacStorageSections, StorageSectionError, prepare_storage_sections};
