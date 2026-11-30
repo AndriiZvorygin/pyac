@@ -35,8 +35,8 @@ use super::render::DecodeError;
 use super::volume::{DictionaryVolume, DictionaryVolumeEntry};
 use super::volume_records::PROFILE_VERSION_V8;
 use super::words::{
-    ACCUSATIVE, AT_INDEX, CLAUSE_TAIL, COMITATIVE, DECLARATIVE, DEFINITION, DEPENDENT_CLAUSE,
-    DESTINATION, DICTIONARY_ENTRY, ESSIVE, GRAMMATICAL_FORM, INSTRUMENTAL, NOMINATIVE,
+    ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, DECLARATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION,
+    DICTIONARY_ENTRY, ESSIVE, GRAMMATICAL_FORM, INSTRUMENTAL, LOCATIVE, NOMINATIVE,
     OPERATION_ARGUMENT, OPERATION_RESULT, OPERATION_SIGNATURE, PARAGRAPH, REALIS, SOURCE,
     SOURCE_LINK, TASK, TEXT_VERB, TRANSLATION, WORD_FORM, WORD_NOUN_CLASS,
 };
@@ -288,7 +288,7 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
             frame(&gloss.text),
             spell(ACCUSATIVE),
             glyph_words::spell_number(index),
-            spell(AT_INDEX),
+            spell(LOCATIVE),
             spell(DEFINITION[0]),
             spell(DEFINITION[1]),
             tail

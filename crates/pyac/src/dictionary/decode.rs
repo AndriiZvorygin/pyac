@@ -25,8 +25,8 @@ use super::volume::{
     DictionaryMetadata, DictionaryVolume, DictionaryVolumeEntry, DictionaryVolumeError,
 };
 use super::words::{
-    ACCUSATIVE, AT_INDEX, CLAUSE_TAIL, COMITATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION,
-    ESSIVE, GRAMMATICAL_FORM, INSTRUMENTAL, OPERATION_ARGUMENT, OPERATION_RESULT,
+    ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION, ESSIVE,
+    GRAMMATICAL_FORM, INSTRUMENTAL, LOCATIVE, OPERATION_ARGUMENT, OPERATION_RESULT,
     OPERATION_SIGNATURE, REALIS, SOURCE, SOURCE_LINK, TASK, TRANSLATION, WORD_FORM,
 };
 use crate::WORDS_PER_CODELET;
@@ -193,7 +193,7 @@ pub(super) fn decode_entry(
                 relation: relation.clone(),
             }),
             (
-                [ESSIVE, ACCUSATIVE, AT_INDEX],
+                [ESSIVE, ACCUSATIVE, LOCATIVE],
                 [
                     Field::Text(_, language),
                     Field::Text(_, text),
