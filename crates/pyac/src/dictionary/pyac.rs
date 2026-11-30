@@ -36,8 +36,8 @@ use super::volume::{DictionaryVolume, DictionaryVolumeEntry};
 use super::volume_records::PROFILE_VERSION_V8;
 use super::words::{
     ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, DECLARATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION,
-    DICTIONARY_ENTRY, ESSIVE, GRAMMATICAL_FORM, INSTRUMENTAL, LOCATIVE, NOMINATIVE,
-    OPERATION_ARGUMENT, OPERATION_RESULT, OPERATION_SIGNATURE, PARAGRAPH, REALIS, SOURCE,
+    DICTIONARY_ENTRY, ESSIVE, GRAMMATICAL_FORM, INSTRUMENTAL, NOMINATIVE, OPERATION_ARGUMENT,
+    OPERATION_RESULT, OPERATION_SIGNATURE, PARAGRAPH, REALIS, SEQUENCE_WAY_CASE, SOURCE,
     SOURCE_LINK, TASK, TEXT_VERB, TRANSLATION, WORD_FORM, WORD_NOUN_CLASS,
 };
 
@@ -288,7 +288,7 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
             frame(&gloss.text),
             spell(ACCUSATIVE),
             glyph_words::spell_number(index),
-            spell(LOCATIVE),
+            spell(SEQUENCE_WAY_CASE),
             spell(DEFINITION[0]),
             spell(DEFINITION[1]),
             tail

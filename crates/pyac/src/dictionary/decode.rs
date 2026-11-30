@@ -26,8 +26,8 @@ use super::volume::{
 };
 use super::words::{
     ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION, ESSIVE,
-    GRAMMATICAL_FORM, INSTRUMENTAL, LOCATIVE, OPERATION_ARGUMENT, OPERATION_RESULT,
-    OPERATION_SIGNATURE, REALIS, SOURCE, SOURCE_LINK, TASK, TRANSLATION, WORD_FORM,
+    GRAMMATICAL_FORM, INSTRUMENTAL, OPERATION_ARGUMENT, OPERATION_RESULT, OPERATION_SIGNATURE,
+    REALIS, SEQUENCE_WAY_CASE, SOURCE, SOURCE_LINK, TASK, TRANSLATION, WORD_FORM,
 };
 use crate::WORDS_PER_CODELET;
 use unicode_normalization::UnicodeNormalization;
@@ -193,7 +193,7 @@ pub(super) fn decode_entry(
                 relation: relation.clone(),
             }),
             (
-                [ESSIVE, ACCUSATIVE, LOCATIVE],
+                [ESSIVE, ACCUSATIVE, SEQUENCE_WAY_CASE],
                 [
                     Field::Text(_, language),
                     Field::Text(_, text),

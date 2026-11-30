@@ -81,17 +81,17 @@ There is no per-entry `prah`: the next `ksuh` starts the next entry, and the
 volume boundary ends the last one.
 
 Source-link rows carry external citation data once. A source gloss row has the
-shape `<language> swih <gloss> ka do <decimal-digit-words> lwoh pcat nyif li`;
-`lwoh` is the locative case: it places the gloss at the zero-based position of
-a preceding source-link row in the same entry. This
+shape `<language> swih <gloss> ka do <decimal-digit-words> pwoh pcat nyif li`;
+`pwoh` is the Sequence way case (`atindex`): it places the gloss at the
+zero-based position of a preceding source-link row in the same entry. This
 preserves the gloss-to-citation link without repeating dataset, release, or
 identifier text. The volume writer serializes source-link rows in canonical
 `(dataset, release, identifier, relation)` order.
 
-The sequence context uses the ordinary source (`so`), locative (`lwoh`), and
-destination (`ma`) cases for from-index, at-index, and to-index relations. The
-programlet loop controls `fromindex` (`tloh`) and `toindex` (`srah`) remain
-special runtime field roles, separate from the compositional Sequence row.
+The compositional Sequence context uses its dedicated source (`jlah`), way
+(`pwoh`), and destination (`fwuh`) cases. The programlet loop controls
+`fromindex` (`tloh`) and `toindex` (`srah`) remain special runtime field roles,
+separate from those compositional cases.
 
 Word and grammatical forms use mirrored links. The grammar-word entry `do`
 points to the lexical concept `hnuc` with an accusative `tlat hfam` vector; the
@@ -102,11 +102,11 @@ distinguishes a typed `wo <root>` value from `wo <key> na`, which opens an entry
 The dictionary mirrors every runtime sentence case, mood, and clause marker,
 plus the runtime number, type, coordination, quantifier, quote, demonstrative,
 paragraph, and return markers that have lexical roots. The coverage gate
-enumerates the 59 runtime pairs and checks both directions. More broadly,
-grammar atoms are marked by an English translation ending in `_`; all 490 such
+enumerates the 70 runtime pairs and checks both directions. More broadly,
+grammar atoms are marked by an English translation ending in `_`; all 501 such
 entries now have reciprocal lexical-root links, checked by the same gate. Each
-case used by the runtime or compositional grid has a dictionary grammar entry
-and a reciprocal lexical-root link.
+context and case term in the compositional grid has a dictionary entry and a
+reciprocal lexical-root link.
 
 To extend the links after adding grammar atoms, run
 `cargo run --release -p pyac --example link_grammar_roots -- audit dictionary`.
@@ -123,32 +123,33 @@ computed from the entry key alone.
 
 The source parser recognizes the assigned terms of the twelve-context,
 three-axis case grid. Cells that share a grammatical case reuse that case
-identity. The five unassigned cells remain unassigned; the core does not invent
-local HNUCs for them. The core treats each listed assigned HNUC as a case
-boundary.
+identity. All 36 canonical cells have assigned words, and the core treats each
+listed case HNUC as a field boundary.
 
-| Context | Source axis | Way axis | Destination axis |
-|---|---|---|---|
-| Space | `from` — `so` / source `313e` | `at` — `ga` / way `265e` | `to` — `ma` / destination `243e` |
-| Interior | `outof` — `twah` / elative `4957` | `in` — `lwah` / perlative `495f` | `into` — `twih` / illative `4157` |
-| Surface | `offof` — `lwih` / delative `415f` | `on` — `lwah` / perlative `495f` | `onto` — `sweh` / sublative `594f` |
-| Under | `fromunder` — `pwih` / ablative `4127` | `under` — `lwah` / perlative `495f` | `beneath` — `bveh` / subessive `5c8f` |
-| Time | `since` — `tsiih` / antessive `8257` | `during` — `myah` / temporal `480f` | `until` — `tweh` / terminative `5957` |
-| State | `fromstate` — `txih` / exessive `4757` | `as` — `swih` / essive `414f` | `become` — `kxeh` / to-case `5f17` |
-| Person | `fromperson` — `so` / source `313e` | `with` — `mwah` / comitative `490f` | `for` — `yi` / dative `207e` |
-| Social | `fromgroup` — `so` / source `313e` | `among` — `sai` / associative `453e` | `intogroup` — `pwah` / benefactive `4927` |
-| Discourse | `fromtext` — `so` / source `313e` | `accordingto` — `nwah` / evidential `4937` | `totext` — `twoh` / quotative `6157` |
-| Quantity | `times` — `tloh` / multiplicative (`6357`) | unassigned | unassigned |
-| Limit | unassigned | unassigned | unassigned |
-| Sequence | `from index` — `so` / source (`313e`) | `at index` — `lwoh` / locative (`615f`) | `to index` — `ma` / destination (`243e`) |
+| Context | Context word | Source axis | Way axis | Destination axis |
+|---|---|---|---|---|
+| Space | `space_context_` — `to` | `from` — `so` / source `313e` | `at` — `ga` / way `265e` | `to` — `ma` / destination `243e` |
+| Interior | `interior_context_` — `nu` | `outof` — `twah` / elative `4957` | `in` — `lwah` / perlative `495f` | `into` — `twih` / illative `4157` |
+| Surface | `surface_context_` — `pi` | `offof` — `lwih` / delative `415f` | `on` — `lwah` / perlative `495f` | `onto` — `sweh` / sublative `594f` |
+| Under | `under_context_` — `ce` | `fromunder` — `pwih` / ablative `4127` | `under` — `lwah` / perlative `495f` | `beneath` — `bveh` / subessive `5c8f` |
+| Time | `time_context_` — `se` | `since` — `tsiih` / antessive `8257` | `during` — `myah` / temporal `480f` | `until` — `tweh` / terminative `5957` |
+| State | `state_context_` — `ro` | `fromstate` — `txih` / exessive `4757` | `as` — `swih` / essive `414f` | `become` — `kxeh` / to-case `5f17` |
+| Person | `person_context_` — `pa` | `fromperson` — `so` / source `313e` | `with` — `mwah` / comitative `490f` | `for` — `yi` / dative `207e` |
+| Social | `social_context_` — `co` | `fromgroup` — `so` / source `313e` | `among` — `sai` / associative `453e` | `intogroup` — `pwah` / benefactive `4927` |
+| Discourse | `discourse_context_` — `xa` | `fromtext` — `so` / source `313e` | `accordingto` — `nwah` / evidential `4937` | `totext` — `twoh` / quotative `6157` |
+| Quantity | `quantity_context_` — `pweh` (`5927`) | `times` — `tloh` / multiplicative (`6357`) | `by` — `quantity_way_case_` — `dwoh` (`619f`) | `per` — `quantity_destination_case_` — `bweh` (`598f`) |
+| Limit | `limit_context_` — `dzeh` (`5a9f`) | `atleast` — `limit_source_case_` — `kwuh` (`5117`) | `exactly` — `limit_way_case_` — `pwuh` (`5127`) | `atmost` — `limit_destination_case_` — `fyuh` (`5067`) |
+| Sequence | `sequence_context_` — `kfuh` (`5417`) | `fromindex` — `sequence_source_case_` — `jlah` (`4baf`) | `atindex` — `sequence_way_case_` — `pwoh` (`6127`) | `toindex` — `sequence_destination_case_` — `fwuh` (`5167`) |
 
 `inside` aliases to `in`, and `along` aliases to `on`. Repeated case identities
 are intentional: interior `in`, surface `on`, and under `under` all use the
-perlative case `lwah`. The programlet `fromindex` and `toindex` words remain
-range controls outside this compositional grid. A single-element selection and
-a source gloss's citation position both use the existing locative case `lwoh`.
-These identities are encoded directly and are not inferred or translated
-during encoding or decoding.
+perlative case `lwah`. The Quantity row uses the existing multiplicative case
+`tloh` as its source, with dedicated quantity-way `dwoh` and
+quantity-destination `bweh` cases. The programlet `fromindex` and `toindex`
+words remain range controls outside the Sequence case row. A single-element
+selection uses the locative case `lwoh`; a source gloss's citation position uses
+Sequence-way case `pwoh`. These identities are encoded directly and are not
+inferred or translated during encoding or decoding.
 
 Entries are sorted by the unsigned numeric HNUC sequence of the exact canonical
 Pyac key, lexicographically, with a shorter prefix first. The

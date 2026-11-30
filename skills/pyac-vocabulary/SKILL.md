@@ -106,8 +106,8 @@ When a runtime grammar token is added, identify its lexical root from the local
 dictionary concept and mirror both rows. Update the complete runtime grammar
 inventory gate in `crates/pyac/tests/dictionary_gates/glyph.rs`; it covers
 sentence cases, moods, clause markers, and runtime number/type/structure
-markers. Source-gloss citation positions use the existing locative case
-`lwoh`; the codec has no synthetic `c3` case.
+markers. Source-gloss citation positions use the Sequence way case `pwoh`; the
+codec has no synthetic `c3` case.
 
 The broader grammar-atom inventory uses the same trailing-underscore marker as
 `pyac_linker::is_grammar`. Audit new candidates with

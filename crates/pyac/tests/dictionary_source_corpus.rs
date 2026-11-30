@@ -205,7 +205,7 @@ fn a_source_gloss_round_trips() {
     let volume = volume(entry);
     let source = decode_pyac_source(&volume).expect("renders source gloss");
     assert!(
-        source.contains("zi.kyit.en.kyit.zi swih zi.kyit.a sense-specific gloss.kyit.zi ka do zron lwoh pcat nyif li"),
+        source.contains("zi.kyit.en.kyit.zi swih zi.kyit.a sense-specific gloss.kyit.zi ka do zron pwoh pcat nyif li"),
         "the gloss carries language, text, and its zero-based source-link index only: {source}"
     );
     assert!(!source.contains("zi.kyit.wordnet.kyit.zi so"));
@@ -241,7 +241,7 @@ fn a_gloss_indexes_the_canonical_source_link_order() {
         .expect("read canonical source-link order");
     let rendered = decode_pyac_source(&decoded).expect("render indexed gloss");
     assert!(
-        rendered.contains("zi.kyit.en.kyit.zi swih zi.kyit.gloss for the second ordered source.kyit.zi ka do hyik lwoh pcat nyif li"),
+        rendered.contains("zi.kyit.en.kyit.zi swih zi.kyit.gloss for the second ordered source.kyit.zi ka do hyik pwoh pcat nyif li"),
         "the gloss index follows the canonical source-link rows: {rendered}"
     );
     round_trips("indexed source gloss", volume(entry));
