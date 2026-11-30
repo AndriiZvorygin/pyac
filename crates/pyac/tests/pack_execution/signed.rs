@@ -22,7 +22,7 @@ const MULTIPLY_LOCAL_PROGRAMLET: [[u16; WORDS_PER_CODELET]; 6] = [
         0xec90, 0x295e, 0x0000, 0x0000, 0x0000,
     ],
     [
-        0x0019, 0x225e, 0x4930, 0x24de, 0xa828, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0x0019, 0x225e, 0x4930, 0x24de, 0x2d9e, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     ],
     [
         0x0051, 0x225e, 0xaa90, 0x8918, 0x24de, 0xe8c9, 0x4e27, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -48,7 +48,7 @@ const NESTED_SIGNED_PROGRAMLET: [[u16; WORDS_PER_CODELET]; 10] = [
         0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
     ],
     [
-        0x0019, 0x225e, 0x4930, 0x24de, 0xa828, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0x0019, 0x225e, 0x4930, 0x24de, 0x2d9e, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     ],
     [
         0x0051, 0x225e, 0xaa90, 0x892a, 0x24de, 0xe8c9, 0x4e27, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -101,7 +101,7 @@ const NUMERIC_OPERATOR_PROGRAMLET: [[u16; WORDS_PER_CODELET]; 13] = [
         0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
     ],
     [
-        0x0019, 0x225e, 0x4930, 0x24de, 0xa828, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0x0019, 0x225e, 0x4930, 0x24de, 0x2d9e, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     ],
     [
         0x0051, 0x225e, 0xaa90, 0x8918, 0x24de, 0xe8c9, 0x4e27, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -129,7 +129,7 @@ const SIGNED_COMPARISON_PROGRAMLET: [[u16; WORDS_PER_CODELET]; 9] = [
         0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
     ],
     [
-        0x0019, 0x225e, 0x4930, 0x24de, 0xa828, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0x0019, 0x225e, 0x4930, 0x24de, 0x2d9e, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     ],
     SIGNED_INVERT_PROGRAMLET[4],
     SIGNED_INVERT_PROGRAMLET[5],
@@ -149,7 +149,7 @@ const SIGNED_INVERT_PROGRAMLET: [[u16; WORDS_PER_CODELET]; 6] = [
         0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
     ],
     [
-        0x0019, 0x225e, 0xaa90, 0x24de, 0xa828, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0x0019, 0x225e, 0xaa90, 0x24de, 0x2d9e, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     ],
     [
         0x0051, 0x225e, 0xaa90, 0x8918, 0x24de, 0xe8c9, 0x4e27, 0, 0, 0, 0, 0, 0, 0, 0, 0,

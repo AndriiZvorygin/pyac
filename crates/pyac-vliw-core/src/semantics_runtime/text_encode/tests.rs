@@ -90,10 +90,9 @@ mod tests {
     /// **Verbs are optional for copula sentences.** A sentence is a verb then a
     /// mood, and the verb may be zero words long.
     ///
-    /// This exists because the parser used to allow that only under `MOOD_RETURN`
-    /// (`hwit`), which made `<key> na <destination> lwoh li` malformed — so an index
-    /// row had to carry a false verb to be legal. `hwit` is not special; it was the
-    /// first mood that needed a verbless sentence.
+    /// This guards against the old parser restriction that allowed an empty verb
+    /// only under `MOOD_RETURN` (`fe`). Copula sentences may omit the verb under any
+    /// mood; `fe` marks return and does not own the general zero-verb rule.
     #[test]
     fn a_copula_sentence_needs_no_verb() {
         // `syan na li` — a subject, its case, and the mood. Nothing between.
@@ -170,8 +169,8 @@ mod tests {
             assert!(is_grammar(expected), "case spelling is grammar: {spelling}");
         }
 
-        // `lwoh` is a pre-existing locative case used for the position where an
-        // indexed read occurs; it avoids using the sequence-axis `atindex` cell.
+        // `lwoh` is the pre-existing locative case for the selected position; it
+        // avoids using the sequence-axis `atindex` cell.
         assert_eq!(crate::word_code::encode("lwoh"), Ok(0x615f));
     }
 
@@ -234,7 +233,7 @@ mod tests {
     }
 
     #[test]
-    fn return_mood_spelling_remains_data_before_a_later_case() {
+    fn hwit_remains_lexical_data_before_a_later_case() {
         let mut codelets = [[0u32; CODELET_WIDTH]; 4];
         let count = encode_sentence("cyin hwit na tlat kwon ksuh", &mut codelets)
             .expect("the authored lexical use of `hwit` encodes");
@@ -249,6 +248,40 @@ mod tests {
         assert_eq!(nominative.length, 2);
         assert_eq!(words[nominative.start + 2], 0xa828);
         assert_eq!(decoded.mood(), 0x5217);
+    }
+
+    #[test]
+    fn fe_remains_lexical_data_before_a_later_case() {
+        let mut codelets = [[0u32; CODELET_WIDTH]; 4];
+        let count = encode_sentence("cyin fe na tlat kwon ksuh", &mut codelets)
+            .expect("the authored lexical use of `fe` encodes");
+        let mut words = std::vec::Vec::new();
+        for codelet in &codelets[..count] {
+            words.extend_from_slice(codelet);
+        }
+
+        let (decoded, _) = crate::decode_sentence(&words, count, 0)
+            .expect("nonterminal `fe` stays inside the nominative field");
+        let nominative = decoded.field(NOMINATIVE_WORD).expect("nominative field");
+        assert_eq!(nominative.length, 2);
+        assert_eq!(words[nominative.start + 2], 0x2d9e);
+        assert_eq!(decoded.mood(), 0x5217);
+    }
+
+    #[test]
+    fn fe_is_the_terminal_return_mood_marker() {
+        let mut codelets = [[0u32; CODELET_WIDTH]; 4];
+        let count = encode_sentence("gi hnap na fe", &mut codelets).expect("encodable");
+        let mut words = std::vec::Vec::new();
+        for codelet in &codelets[..count] {
+            words.extend_from_slice(codelet);
+        }
+
+        let (decoded, _) = crate::decode_sentence(&words, count, 0)
+            .expect("terminal Pyac `fe` is the return mood");
+
+        assert_eq!(decoded.mood(), 0x2d9e);
+        assert_eq!(decoded.verb_length, 0);
     }
 
     #[test]

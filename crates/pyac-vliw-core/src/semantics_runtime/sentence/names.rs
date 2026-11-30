@@ -115,6 +115,8 @@ pub(crate) fn typed_name_span(
     }
     *kind = if has_vector && has_float {
         VALUE_VECTOR_FLOAT
+    } else if has_vector && has_number {
+        VALUE_VECTOR_U16
     } else if has_float {
         VALUE_FLOAT
     } else if has_boolean {

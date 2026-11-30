@@ -211,7 +211,8 @@ pub(crate) const MOOD_DEFINITION: u32 = 0x5217;
 
 pub(crate) const MOOD_PARAGRAPH: u32 = 0x4e27;
 
-pub(crate) const MOOD_RETURN: u32 = 0xa828;
+/// Return marker `fe`, HNUC `0x2d9e` (`finally_GRAMMAR`).
+pub(crate) const MOOD_RETURN: u32 = 0x2d9e;
 
 pub(crate) const ESSIVE: u32 = 0x414f;
 

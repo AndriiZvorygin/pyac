@@ -361,7 +361,7 @@ pub fn encode_sentence_with(
             }
         }
 
-        // `hwit` is a return mood only as the terminal word. It also occurs as
+        // `fe` is a return mood only as the terminal word. It also occurs as
         // lexical dictionary vocabulary, so it must not enter the generic
         // grammar classifier used by dictionary key rendering.
         if honuc == super::MOOD_RETURN && !letters[index..].iter().any(|byte| is_letter(*byte)) {

@@ -102,7 +102,10 @@ pub(super) fn close_programlet_paragraph(
         return 0;
     }
     if *depth == 1 {
-        if matches!(result_kind, VALUE_VECTOR_FLOAT32 | VALUE_VECTOR_FLOAT64) {
+        if matches!(
+            result_kind,
+            VALUE_VECTOR_U16 | VALUE_VECTOR_FLOAT32 | VALUE_VECTOR_FLOAT64
+        ) {
             result.value_kind = result_kind;
             result.length = result_length;
             result.consumed_codelets = codelet_count as u32;
@@ -123,7 +126,10 @@ pub(super) fn close_programlet_paragraph(
         length: return_name_length as usize,
     };
     let caller = array_at!(frames.controls, caller_index);
-    if matches!(result_kind, VALUE_VECTOR_FLOAT32 | VALUE_VECTOR_FLOAT64) {
+    if matches!(
+        result_kind,
+        VALUE_VECTOR_U16 | VALUE_VECTOR_FLOAT32 | VALUE_VECTOR_FLOAT64
+    ) {
         let mut vector_slots = array_at!(frames.vector_slots, caller_index);
         if let Err(error) = write_programlet_vector_result(
             symbol_words,

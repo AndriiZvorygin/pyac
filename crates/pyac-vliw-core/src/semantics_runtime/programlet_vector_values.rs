@@ -4,11 +4,11 @@ use super::programlet_vector_storage::{read_vector_words, write_vector_words};
 use super::*;
 #[path = "programlet_vector_values/quote.rs"]
 mod quote;
-use quote::{vector_from_quote, vector_quote_lane};
+use quote::{select_quote_element, vector_from_quote};
 
 #[path = "programlet_vector_values/floats.rs"]
 mod floats;
-pub(super) use floats::{read_programlet_float, write_programlet_float};
+pub(super) use floats::{read_programlet_float, write_programlet_scalar};
 
 fn read_local_vector_values(
     backing: &[u32; MAX_PROGRAMLET_VECTOR_VALUE_WORDS],
@@ -99,7 +99,8 @@ fn vector_quote_shape(
     }
     let header_word = sentence_at!(*tokens, field.start);
     let header = quote_header(header_word);
-    if header.valid == 0 || header.sort != 6 || !matches!(header.scalar_bytes, 4 | 8) {
+    if header.valid == 0 || !matches!((header.sort, header.scalar_bytes), (4, 2) | (6, 4) | (6, 8))
+    {
         return Err(ERROR_UNSUPPORTED);
     }
     if header_word & 0x0700 == 0 {
@@ -122,6 +123,12 @@ fn vector_quote_shape(
             .ok_or(ERROR_MALFORMED)? as usize
     };
     let payload_words = length.checked_mul(words_per_lane).ok_or(ERROR_MALFORMED)?;
+    let kind = match (header.sort, header.scalar_bytes) {
+        (4, 2) => VALUE_VECTOR_U16,
+        (6, 4) => VALUE_VECTOR_FLOAT32,
+        (6, 8) => VALUE_VECTOR_FLOAT64,
+        _ => return Err(ERROR_UNSUPPORTED),
+    };
     if length == 0 || length > MAX_U16 as usize || cursor.checked_add(payload_words) != Some(end) {
         return Err(ERROR_VECTOR_WIDTH);
     }
@@ -130,16 +137,17 @@ fn vector_quote_shape(
         return Err(ERROR_UNSUPPORTED);
     }
     // Validate the whole counted quote once when the invocation captures it.
-    // Later indexed reads can then access one lane without rescanning the array.
+    // Later lane selections can then access one element without rescanning the array.
     let mut lane = 0;
     while lane < length {
         let lane_start = cursor + lane * words_per_lane;
-        let low = sentence_at!(*tokens, lane_start) | (sentence_at!(*tokens, lane_start + 1) << 16);
-        if header.scalar_bytes == 4 {
+        if kind == VALUE_VECTOR_FLOAT32 {
+            let low =
+                sentence_at!(*tokens, lane_start) | (sentence_at!(*tokens, lane_start + 1) << 16);
             if low & 0x7f80_0000 == 0x7f80_0000 {
                 return Err(ERROR_FLOAT_DOMAIN);
             }
-        } else {
+        } else if kind == VALUE_VECTOR_FLOAT64 {
             #[cfg(feature = "shader-f64")]
             {
                 let high = sentence_at!(*tokens, lane_start + 2)
@@ -151,14 +159,7 @@ fn vector_quote_shape(
         }
         lane += 1;
     }
-    Ok((
-        if header.scalar_bytes == 4 {
-            VALUE_VECTOR_FLOAT32
-        } else {
-            VALUE_VECTOR_FLOAT64
-        },
-        length,
-    ))
+    Ok((kind, length))
 }
 
 pub(super) fn programlet_vector_argument_reference(
@@ -187,7 +188,7 @@ pub(super) fn programlet_vector_argument_reference(
         let mut argument = array_at!(*arguments, index);
         if !matches!(
             argument.value_kind,
-            VALUE_VECTOR_FLOAT32 | VALUE_VECTOR_FLOAT64
+            VALUE_VECTOR_U16 | VALUE_VECTOR_FLOAT32 | VALUE_VECTOR_FLOAT64
         ) || argument.vector_source_kind == 0
         {
             return Err(ERROR_UNSUPPORTED);
@@ -225,7 +226,8 @@ pub(super) fn programlet_field_is_vector(
     }
     let header = quote_header(sentence_at!(*tokens, field.start));
     if header.valid != 0 {
-        return header.sort == 6 && (sentence_at!(*tokens, field.start) & 0x0700) != 0;
+        return matches!((header.sort, header.scalar_bytes), (4, 2) | (6, 4) | (6, 8))
+            && (sentence_at!(*tokens, field.start) & 0x0700) != 0;
     }
     let Ok(name) = name_from_field(tokens, field) else {
         return false;
@@ -233,7 +235,7 @@ pub(super) fn programlet_field_is_vector(
     if let Some(index) = find_argument(tokens, name, symbols, arguments) {
         if matches!(
             array_at!(*arguments, index).value_kind,
-            VALUE_VECTOR_FLOAT32 | VALUE_VECTOR_FLOAT64
+            VALUE_VECTOR_U16 | VALUE_VECTOR_FLOAT32 | VALUE_VECTOR_FLOAT64
         ) {
             return true;
         }
@@ -288,9 +290,14 @@ pub(super) fn read_programlet_vector(
         let argument = array_at!(*arguments, index);
         if !matches!(
             argument.value_kind,
-            VALUE_VECTOR_FLOAT32 | VALUE_VECTOR_FLOAT64
+            VALUE_VECTOR_U16 | VALUE_VECTOR_FLOAT32 | VALUE_VECTOR_FLOAT64
         ) || argument.vector_length == 0
-            || argument.vector_length as usize > MAX_VECTOR_LANES
+            || argument.vector_length as usize
+                > if argument.value_kind == VALUE_VECTOR_U16 {
+                    RESULT_WORDS
+                } else {
+                    MAX_VECTOR_LANES
+                }
         {
             return Err(ERROR_UNSUPPORTED);
         }
@@ -326,7 +333,7 @@ pub(super) fn read_programlet_vector(
     })
 }
 
-pub(super) fn read_programlet_vector_lane(
+pub(super) fn select_programlet_vector_element(
     tokens: &SentenceView<'_, impl VliwWord>,
     field: SentenceField,
     symbols: &[u32; MAX_PROGRAMLET_SYMBOL_WORDS],
@@ -339,7 +346,12 @@ pub(super) fn read_programlet_vector_lane(
     if field.length > 0 && quote_header(sentence_at!(*tokens, field.start)).valid != 0 {
         let (_, length) = vector_quote_shape(tokens, field)?;
         if length > MAX_VECTOR_LANES {
-            return vector_quote_lane(tokens, tokens.word_index(field.start), field.length, lane);
+            return select_quote_element(
+                tokens,
+                tokens.word_index(field.start),
+                field.length,
+                lane,
+            );
         }
     } else {
         let name = name_from_field(tokens, field)?;
@@ -353,7 +365,7 @@ pub(super) fn read_programlet_vector_lane(
                 if !tokens.word_span_is_valid(source_start, source_length) {
                     return Err(ERROR_MALFORMED);
                 }
-                return vector_quote_lane(tokens, source_start, source_length, lane);
+                return select_quote_element(tokens, source_start, source_length, lane);
             }
         }
     }
@@ -370,21 +382,30 @@ pub(super) fn read_programlet_vector_lane(
     if lane >= vector.length {
         return Err(ERROR_VECTOR_WIDTH);
     }
-    Ok(if vector.kind == VALUE_VECTOR_FLOAT32 {
-        ProgramletNumber {
+    if vector.kind == VALUE_VECTOR_U16 {
+        return Ok(ProgramletNumber {
+            bits: array_at!(vector.values, lane),
+            high: 0,
+            kind: VALUE_UNSIGNED,
+        });
+    }
+    if vector.kind == VALUE_VECTOR_FLOAT32 {
+        return Ok(ProgramletNumber {
             bits: array_at!(vector.values, lane),
             high: 0,
             kind: VALUE_FLOAT32,
-        }
-    } else {
-        #[cfg(not(feature = "shader-f64"))]
+        });
+    }
+    if vector.kind != VALUE_VECTOR_FLOAT64 {
         return Err(ERROR_UNSUPPORTED);
-        #[cfg(feature = "shader-f64")]
-        ProgramletNumber {
-            bits: array_at!(vector.values, lane * 2),
-            high: array_at!(vector.values, lane * 2 + 1),
-            kind: VALUE_FLOAT64,
-        }
+    }
+    #[cfg(not(feature = "shader-f64"))]
+    return Err(ERROR_UNSUPPORTED);
+    #[cfg(feature = "shader-f64")]
+    Ok(ProgramletNumber {
+        bits: array_at!(vector.values, lane * 2),
+        high: array_at!(vector.values, lane * 2 + 1),
+        kind: VALUE_FLOAT64,
     })
 }
 
@@ -404,9 +425,14 @@ pub(super) fn write_programlet_vector(
     if error != 0 {
         return Err(error);
     }
+    let max_length = if result.kind == VALUE_VECTOR_U16 {
+        RESULT_WORDS
+    } else {
+        MAX_VECTOR_LANES
+    };
     if !programlet_type_matches(expected_kind, result.kind)
         || result.length == 0
-        || result.length > MAX_VECTOR_LANES
+        || result.length > max_length
     {
         return Err(ERROR_UNSUPPORTED);
     }
@@ -488,9 +514,14 @@ pub(super) fn write_programlet_vector_result(
     vector_values: &mut [u32; MAX_PROGRAMLET_VECTOR_VALUE_WORDS],
     frame_index: usize,
 ) -> Result<(), u32> {
+    let max_length = if result_kind == VALUE_VECTOR_U16 {
+        RESULT_WORDS
+    } else {
+        MAX_VECTOR_LANES
+    };
     if !programlet_type_matches(expected_kind, result_kind)
         || result_length == 0
-        || result_length as usize > MAX_VECTOR_LANES
+        || result_length as usize > max_length
     {
         return Err(ERROR_UNSUPPORTED);
     }

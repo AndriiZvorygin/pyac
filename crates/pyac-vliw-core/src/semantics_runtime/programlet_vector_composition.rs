@@ -4,7 +4,7 @@ use super::float::is_finite_f64;
 use super::programlet_values::number_value;
 use super::programlet_vector_values::{
     find_programlet_vector_slot, programlet_field_is_vector, read_programlet_vector,
-    read_programlet_vector_lane, write_local_vector_values, write_programlet_float,
+    select_programlet_vector_element, write_local_vector_values, write_programlet_scalar,
     write_programlet_vector_lane,
 };
 use super::scalar_product::{PRODUCE_WORD, SCALAR_WORD};
@@ -173,7 +173,7 @@ pub(super) fn apply_programlet_dot_product_store(
             frame_index,
         )
     } else {
-        write_programlet_float(
+        write_programlet_scalar(
             tokens,
             destination,
             symbols,
@@ -235,7 +235,7 @@ pub(super) fn apply_programlet_vector_select(
         return Err(ERROR_UNSUPPORTED);
     }
     let lane = index.bits as usize;
-    let value = read_programlet_vector_lane(
+    let value = select_programlet_vector_element(
         tokens,
         sentence.field(PERLATIVE).ok_or(ERROR_MALFORMED)?,
         symbols,
@@ -245,12 +245,17 @@ pub(super) fn apply_programlet_vector_select(
         vector_values,
         lane,
     )?;
-    write_programlet_float(
+    let expected_kind = if matches!(value.kind, VALUE_FLOAT32 | VALUE_FLOAT64) {
+        VALUE_FLOAT
+    } else {
+        VALUE_NUMBER
+    };
+    write_programlet_scalar(
         tokens,
         sentence.field(DESTINATION).ok_or(ERROR_MALFORMED)?,
         symbols,
         symbol_used,
-        VALUE_FLOAT,
+        expected_kind,
         value,
         slots,
     )

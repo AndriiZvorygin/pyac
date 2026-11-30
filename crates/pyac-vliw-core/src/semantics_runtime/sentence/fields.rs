@@ -67,10 +67,9 @@ impl FieldBuilder {
             // carry that case, so a copula is representable; nothing here needs to
             // forbid it.
             //
-            // The guard that used to live here allowed a zero-length verb only under
-            // `MOOD_RETURN`, and required a verb under every other mood. That
-            // contradicted the spec: `hwit` is not special, it was simply the first
-            // mood that needed a verbless sentence.
+            // The old guard allowed a zero-length verb only under `MOOD_RETURN`.
+            // Copula sentences may omit the verb under any mood; `fe` marks return
+            // but does not own the general zero-verb rule.
             let verb_length = offset - self.value_start;
             if self.mood != 0 || offset + 1 != end {
                 return ERROR_MALFORMED;

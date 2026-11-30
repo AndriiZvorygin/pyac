@@ -506,8 +506,8 @@ use programlet_vector_composition::{
 };
 use programlet_vector_values::{
     ProgramletVectorValue, programlet_field_is_vector, programlet_vector_argument_reference,
-    read_programlet_float, read_programlet_vector, write_programlet_float, write_programlet_vector,
-    write_programlet_vector_result,
+    read_programlet_float, read_programlet_vector, write_programlet_scalar,
+    write_programlet_vector, write_programlet_vector_result,
 };
 use sentence::{
     SentenceView, collect_sentence, collect_sentence_at, contains_marked_token,
