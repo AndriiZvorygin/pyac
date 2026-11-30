@@ -76,6 +76,8 @@ following rows through the next declaration. Data rows omit the owner key and
 end in a semantic predicate such as `ryan` (translation), `tlat hfam` (alternate
 Pyac word form), or `rwoc hl6n` (link). The v7 entries section begins after
 profile metadata and ends at the pack's actual file length.
+There is no per-entry `prah`: the next `ksuh` starts the next entry, and the
+volume boundary ends the last one.
 
 Source-link rows carry external citation data once. A source gloss row has the
 shape `<language> swih <gloss> ka do <decimal-digit-words> c3 pcat nyif li`;

@@ -5,8 +5,9 @@
 # because it identifies the position of the selection. Range iteration
 # keeps the existing `fromindex`/`toindex` signature fields.
 # The input name is `hwus` (text); `dlek flut` denotes the vector-float type,
-# not a lexical compound. `sric ksuh` initiates the ceremony; `sric prah` closes
-# its definition. `fe` is the distinct return marker.
+# not a lexical compound. `sric ksuh` initiates the ceremony definition. Its
+# matching close sentence repeats the verb `sric` and ends in `prah`, the close
+# marker. `fe` is the distinct return marker.
 # Other linked terms: `dlek` (vector), `flut` (float), `hgut` (count),
 # `hnap` (answer), and `hwus` (text).
 # The caller packages Unicode scalar values as exact float32 integers; this
