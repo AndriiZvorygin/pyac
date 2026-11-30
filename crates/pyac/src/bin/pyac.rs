@@ -66,6 +66,12 @@ repository does not depend on the sibling pyash checkout.
 An optional SUMO crosswalk input contributes only unique mappings to one OEWN synset;
 the saved citation and gloss still identify that exact WordNet sense.
 
+Remove a citation an entry should not carry, together with the gloss that describes
+it. Name the entry by any accepted spelling; preview first, then apply:
+
+  pyac dict unlink for hwit from wordnet source n:00560761-n
+  pyac dict unlink for hwit from wordnet source n:00560761-n apply
+
 Add Wiktionary article citations to uncovered entries and fill definitions for existing
 Wiktionary citations:
 
@@ -116,6 +122,7 @@ fn run(args: &[String]) -> Result<bool, String> {
             Some("search") => return curation::search(args),
             Some("add") => return curation::add_compound(args),
             Some("link") => return curation::link(args),
+            Some("unlink") => return curation::unlink(args),
             _ => {}
         }
     }
