@@ -77,7 +77,10 @@ impl Display for DictionaryIndexError {
                 "entry {key:?} normalized form must be the NFC form of its exact surface"
             ),
             Self::InvalidWordForm { key, form } => {
-                write!(formatter, "entry {key:?} has an invalid Pyac word form {form:?}")
+                write!(
+                    formatter,
+                    "entry {key:?} has an invalid Pyac word form {form:?}"
+                )
             }
             Self::UnmirroredGrammaticalForm { key, form } => write!(
                 formatter,

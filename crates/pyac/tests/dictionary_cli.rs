@@ -115,10 +115,10 @@ fn edited_volume_rebuilds_its_companion_and_still_supports_key_reads_alone() {
     assert_eq!(before.len(), 1);
 
     // Change the surface while leaving the companion stale. Its digest forces
-    // open_with_index to rebuild the lookup postings from the v7 rows.
+    // open_with_index to rebuild the lookup postings from the v8 rows.
     editable.entries[0].lexical_forms[0].surface = "vacciné".to_owned();
     editable.entries[0].lexical_forms[0].normalized = "vacciné".to_owned();
-    let edited = encode_dictionary(&editable).expect("encode changed v7 volume");
+    let edited = encode_dictionary(&editable).expect("encode changed v8 volume");
     let decoded = read_volume(std::io::Cursor::new(edited.clone())).expect("decode edited volume");
     let edited_form = decoded.entries[0]
         .lexical_forms
@@ -395,7 +395,10 @@ fn pyac_lookup_follows_mirrored_grammar_forms_to_canonical_citations() {
         let stdout = String::from_utf8_lossy(&output.stdout);
         assert!(stdout.contains("do"), "missing grammar token: {stdout}");
         assert!(stdout.contains("hnuc"), "missing lexical key: {stdout}");
-        assert!(stdout.contains("word form: hnuc"), "missing tlat hfam: {stdout}");
+        assert!(
+            stdout.contains("word form: hnuc"),
+            "missing tlat hfam: {stdout}"
+        );
         assert!(
             stdout.contains("grammatical form: do"),
             "missing hgaf hfam: {stdout}"

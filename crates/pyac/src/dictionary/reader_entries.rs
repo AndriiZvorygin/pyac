@@ -20,7 +20,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     /// actually readable; `entry_count` alone cannot tell a corrupt record from
     /// a missing one.
     pub fn canonical_keys(&mut self) -> Result<Vec<Vec<u16>>, DictionaryReadError> {
-        if self.version_five || self.version_seven {
+        if self.version_five || self.version_eight {
             if let Some(index) = &self.sidecar_index {
                 return Ok(index.canonical_keys());
             }
@@ -56,7 +56,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     pub fn canonical_keys_with_offsets(
         &mut self,
     ) -> Result<Vec<(Vec<u16>, u32)>, DictionaryReadError> {
-        if self.version_five || self.version_seven {
+        if self.version_five || self.version_eight {
             if let Some(index) = &self.sidecar_index {
                 return Ok(index.canonical_rows());
             }
@@ -98,7 +98,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         &mut self,
         offset: u32,
     ) -> Result<Option<Vec<u16>>, DictionaryReadError> {
-        if (self.version_five || self.version_seven)
+        if (self.version_five || self.version_eight)
             && let Some(index) = &self.sidecar_index
         {
             return Ok(index.canonical_key_at_offset(offset).map(<[u16]>::to_vec));
@@ -135,8 +135,8 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         let mut rows = Vec::with_capacity(self.entry_count);
         while ordinal < end {
             let sentence = read_sentence(&mut self.source, ordinal, end)?;
-            let key = if self.version_seven {
-                v7_declaration_key(&sentence)?
+            let key = if self.version_eight {
+                v8_declaration_key(&sentence)?
             } else {
                 entry_marker_key(&sentence)?
             };
@@ -221,9 +221,9 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         &mut self,
         key: &[u16],
     ) -> Result<Option<DictionaryVolumeEntry>, DictionaryReadError> {
-        if !self.version_seven {
+        if !self.version_eight {
             return Err(DictionaryReadError::InvalidRecord(
-                "structured entry reads require a v7 dictionary",
+                "structured entry reads require a v8 dictionary",
             ));
         }
         let Some(range) = self.location(key)? else {
@@ -235,7 +235,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 "entry block has no declaration",
             ));
         };
-        if v7_declaration_key(declaration)?.as_deref() != Some(key) {
+        if v8_declaration_key(declaration)?.as_deref() != Some(key) {
             return Err(DictionaryReadError::InvalidRecord(
                 "entry declaration does not match its canonical computer address",
             ));
@@ -250,7 +250,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         key: &[u16],
         wanted_language: &str,
     ) -> Result<Vec<String>, DictionaryReadError> {
-        if self.version_seven {
+        if self.version_eight {
             let Some(entry) = self.entry_data_for_key(key)? else {
                 return Ok(Vec::new());
             };
@@ -341,7 +341,7 @@ fn entry_marker_key(
     Ok(Some(key))
 }
 
-pub(super) fn v7_declaration_key(
+pub(super) fn v8_declaration_key(
     sentence: &super::reader_codec::Sentence,
 ) -> Result<Option<Vec<u16>>, DictionaryReadError> {
     if sentence.words.last() != Some(&DECLARATIVE) {
@@ -350,14 +350,14 @@ pub(super) fn v7_declaration_key(
     let mut cursor = 0;
     let RecordSubject::Name(key) = take_record_subject(sentence, &mut cursor)? else {
         return Err(DictionaryReadError::InvalidRecord(
-            "v7 entry declaration subject is not a Pyac key",
+            "v8 entry declaration subject is not a Pyac key",
         ));
     };
     if sentence.words.get(cursor..)
         != Some(&[DICTIONARY_ENTRY[0], DICTIONARY_ENTRY[1], DECLARATIVE])
     {
         return Err(DictionaryReadError::InvalidRecord(
-            "v7 declaration does not name a dictionary entry",
+            "v8 declaration does not name a dictionary entry",
         ));
     }
     Ok(Some(key))

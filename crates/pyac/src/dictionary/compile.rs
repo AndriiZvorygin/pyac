@@ -35,7 +35,7 @@ pub fn source_to_volume(
         .map(|entry| {
             if !entry.component_keys.is_empty() {
                 return Err(DictionaryVolumeError::InvalidEntry(
-                    "component rows are retired from glyph profile v7",
+                    "component rows are retired from glyph profile v8",
                 ));
             }
             let definition = entry

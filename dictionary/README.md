@@ -13,7 +13,7 @@ dictionary key.
 | `hze2t.pya` | the two profile sentences required by the volume |
 | `tlut_tyas_01.pya` … `tlut_tyas_05.pya` | entries grouped by computed glyph layer |
 | `<verb>.pya` | operation records for signatures with that verb |
-| `reference.pyac` | compiled v7 volume, tracked through Git LFS |
+| `reference.pyac` | compiled v8 volume, tracked through Git LFS |
 | `reference.idx.pyac` | derived lookup companion, git-ignored |
 
 The source tree has 64,601 entries across five numbered portions, plus 96

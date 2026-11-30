@@ -33,7 +33,7 @@ use std::fmt::Write;
 use super::glyph_words;
 use super::render::DecodeError;
 use super::volume::{DictionaryVolume, DictionaryVolumeEntry};
-use super::volume_records::PROFILE_VERSION_V7;
+use super::volume_records::PROFILE_VERSION_V8;
 use super::words::{
     ACCUSATIVE, AT_INDEX, CLAUSE_TAIL, COMITATIVE, DECLARATIVE, DEFINITION, DEPENDENT_CLAUSE,
     DESTINATION, DICTIONARY_ENTRY, ESSIVE, GRAMMATICAL_FORM, INSTRUMENTAL, NOMINATIVE,
@@ -187,7 +187,7 @@ fn write_profile(
         spell(SOURCE),
         frame(&metadata.normalization_policy),
         spell(DESTINATION),
-        frame(PROFILE_VERSION_V7),
+        frame(PROFILE_VERSION_V8),
         spell(COMITATIVE)
     );
     Ok(())
@@ -223,7 +223,7 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
             frame(&form.language),
             spell(ESSIVE),
             frame(&form.surface),
-            spell(SOURCE),
+            spell(ACCUSATIVE),
             predicate,
             tail
         );
@@ -373,7 +373,7 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
     // words. The body is ordinary Pyac, so it is spelled from its own codelets.
     //
     // The clause marker makes a native definition a clause-valued row. The retired
-    // v6 component row had a vector shape and is rejected by the v7 parser.
+    // v6 component row had a vector shape and is rejected by the v8 parser.
     if let Some(definition) = &entry.definition {
         let _ = writeln!(
             out,
