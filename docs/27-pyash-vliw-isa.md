@@ -340,6 +340,17 @@ same width. Negative values return the shared float-domain error. LayerNorm is
 composable from these primitives and ordinary vector operations; it adds no
 fused opcode.
 
+### Indexed counted-float reads
+
+The existing `kcut` selection sentence reads one lane from a counted type-6
+float32 array quote, or float64 when the build enables `shader-f64`. The
+collection uses the perlative case `lwah` (`0x495f`); the zero-based lane index
+uses the locative case `lwoh`
+(`0x615f`). It returns the selected scalar without copying the full array into
+a programlet-local vector. The count may be 1 through 65,535. Ordinary vector
+locals and vector arithmetic remain limited to 16 lanes; this read does not
+provide a wide local array or a sequence-valued result.
+
 ### Independent named sections
 
 A packet MAY contain up to 64 independent sections, each delimited by matching

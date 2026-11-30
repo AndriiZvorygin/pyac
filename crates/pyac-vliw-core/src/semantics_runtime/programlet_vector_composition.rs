@@ -4,7 +4,8 @@ use super::float::is_finite_f64;
 use super::programlet_values::number_value;
 use super::programlet_vector_values::{
     find_programlet_vector_slot, programlet_field_is_vector, read_programlet_vector,
-    write_local_vector_values, write_programlet_float, write_programlet_vector_lane,
+    read_programlet_vector_lane, write_local_vector_values, write_programlet_float,
+    write_programlet_vector_lane,
 };
 use super::scalar_product::{PRODUCE_WORD, SCALAR_WORD};
 use super::*;
@@ -218,15 +219,6 @@ pub(super) fn apply_programlet_vector_select(
     if sentence.field_count != 3 {
         return Err(ERROR_MALFORMED);
     }
-    let vector = read_programlet_vector(
-        tokens,
-        sentence.field(PERLATIVE).ok_or(ERROR_MALFORMED)?,
-        symbols,
-        arguments,
-        frame_index,
-        vector_slots,
-        vector_values,
-    )?;
     let mut index = ProgramletNumber::EMPTY;
     let error = resolve_programlet_value(
         tokens,
@@ -243,27 +235,16 @@ pub(super) fn apply_programlet_vector_select(
         return Err(ERROR_UNSUPPORTED);
     }
     let lane = index.bits as usize;
-    if lane >= vector.length {
-        return Err(ERROR_VECTOR_WIDTH);
-    }
-    let value = if vector.kind == VALUE_VECTOR_FLOAT32 {
-        ProgramletNumber {
-            bits: array_at!(vector.values, lane),
-            high: 0,
-            kind: VALUE_FLOAT32,
-        }
-    } else {
-        #[cfg(not(feature = "shader-f64"))]
-        return Err(ERROR_UNSUPPORTED);
-        #[cfg(feature = "shader-f64")]
-        {
-            ProgramletNumber {
-                bits: array_at!(vector.values, lane * 2),
-                high: array_at!(vector.values, lane * 2 + 1),
-                kind: VALUE_FLOAT64,
-            }
-        }
-    };
+    let value = read_programlet_vector_lane(
+        tokens,
+        sentence.field(PERLATIVE).ok_or(ERROR_MALFORMED)?,
+        symbols,
+        arguments,
+        frame_index,
+        vector_slots,
+        vector_values,
+        lane,
+    )?;
     write_programlet_float(
         tokens,
         sentence.field(DESTINATION).ok_or(ERROR_MALFORMED)?,
