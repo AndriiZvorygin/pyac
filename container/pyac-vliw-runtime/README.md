@@ -1,20 +1,19 @@
 # Rust PyAC VLIW Runtime
 
-This service owns the Rust/WGPU Vulkan interpreter process and its shader. The
-Python GPU Housekeeper remains the scheduler: it performs normal GPU admission,
-starts this container on demand, submits canonical `pyac-pack-execute` packs,
-and stops the service after its idle grace. VLIW runtime updates do not rebuild
-or restart Housekeeper.
+This service owns the Rust VLIW interpreter process and its selected backend
+(Vulkan or CUDA cubin). GPU Housekeeper is a separate scheduler: it admits jobs,
+starts and stops this container, and remains running while the worker is
+updated. Updating the worker does not rebuild or restart Housekeeper.
 
 ## CUDA validation and deployment
 
 The CUDA image runs the same Rust semantics core, including typed dispatch,
-from an offline-assembled `sm_86` cubin. The standard image still defaults to
-Vulkan; Mriczo's Housekeeper-managed VLIW runtime is now persistently using the
-validated CUDA image. SWAC's VLIW route remains held pending a verified
-rollback target there. Housekeeper uses the same `pyac-pack-execute` protocol
-for both backends. The CUDA image includes only the runtime, cubin, and build
-metadata: there is no PTX, compiler, or fallback to Vulkan or CPU.
+from an offline-assembled `sm_86` cubin. The CUDA and Vulkan images are separate
+deployment paths; use the CUDA commands below for cubin changes. Host-specific
+verification history is recorded in `docs/rust-vliw-verification-ledger.md`.
+Housekeeper uses the same `pyac-pack-execute` execution protocol for both
+backends. The CUDA image includes only the runtime, cubin, and build metadata:
+there is no PTX, compiler, or fallback to Vulkan or CPU.
 
 PyAC v1 codelet inputs stay 16-bit through CPU and CUDA execution. The shared
 semantics core reads either `u16` or `u32` sources and widens one word only when
@@ -30,19 +29,38 @@ toolchain and crates. The cubin and runtime binary are built in a multi-stage
 Docker build; the runtime image contains only compiled artifacts, never a
 compiler or toolchain.
 
-Build, replace the VLIW service container, and benchmark it through the still-
-running Housekeeper in one step:
+The repo workflow checklist is [the VLIW GPU deployment skill](../../skills/vliw-gpu-deployment/SKILL.md).
+
+### Normal CUDA deployment
+
+Build only (no service replacement):
+
+```sh
+bash container/pyac-vliw-runtime/command/build.sh
+```
+
+Build, replace the VLIW worker container, and benchmark it through the
+still-running Housekeeper:
 
 ```sh
 bash container/pyac-vliw-runtime/command/build.sh mriczo
 ```
 
-The default mode is `deploy`: after a successful comparison, the new CUDA
-container remains active and the previous container stays stopped for rollback.
-The service container is replaced directly; Housekeeper is not restarted. The
-benchmark uses Housekeeper's authenticated raw `/submit-pyac` endpoint. It reads
-the shared key from `~/pyac/pyash/configure/secret.pya` by default; set
-`PYAC_GPU_HOUSEKEEPER_SECRET_PYA_PATH` when the key is stored elsewhere.
+Passing a host runs the CUDA canary; its default mode is `deploy`. The worker
+container is replaced directly while Housekeeper holds and resumes only VLIW
+admission. Housekeeper itself is not restarted. After the canary reaches worker
+readiness, `deploy` keeps the candidate active even if a benchmark check fails,
+so the failure can be inspected without another reload. The previous worker is
+kept stopped as the rollback target. A failure before candidate readiness
+restores the previous worker automatically.
+
+The canary requires an existing `pyac-vliw-runtime` container and a verified
+rollback target. It submits through Housekeeper's authenticated raw
+`/submit-pyac` endpoint, not its JSON `/submit` endpoint. The sender wraps the
+canonical `.pyac` pack in Housekeeper's legacy transport frame; the Rust worker
+unwraps that frame before decoding the unchanged canonical pack. The shared key
+defaults to `~/pyac/pyash/configure/secret.pya`; set
+`PYAC_GPU_HOUSEKEEPER_SECRET_PYA_PATH` if it is elsewhere.
 
 The canary builds a real framed PyAC pack for a 768x768 row-major float32
 projection, submits it to Housekeeper, and checks all 768 GPU outputs bit for
@@ -51,31 +69,27 @@ job by default. It reports the CPU execution median and Housekeeper wall time
 median; that wall time includes job admission, queueing, service handling, GPU
 work, and readback.
 
-Run only the Housekeeper-routed projection measurement against the active VLIW
-service with:
+To measure the already active worker without replacing its container, run:
 
 ```sh
 bash container/pyac-vliw-runtime/command/projection-bench.sh
 ```
 
-Set `PYAC_PROJECTION_BENCH_ITERATIONS` to change the timed job count and
+The default is one warmup plus one timed job. Set
+`PYAC_PROJECTION_BENCH_ITERATIONS` to change the timed job count,
+`PYAC_PROJECTION_BENCH_TIMEOUT_SECONDS` to change the per-job queue wait, and
 `PYAC_GPU_HOUSEKEEPER_URL` or `PYAC_GPU_TARGET_HOST_ID` to target another
 Housekeeper host. `PYAC_GPU_HOUSEKEEPER_SECRET_PYA_PATH` selects the local key
 file. The request is admitted by Housekeeper with discharge disabled; the
 script never opens a direct GPU-service endpoint.
 
-Build only; the script prints `CUDA_IMAGE` and the cubin hash:
+The build tags the image `cuda-sm86-<cubin-sha>` and records the source revision
+and checkout state in `cubin.metadata.pya`. To build and verify without retaining
+the new worker, or to manage an already-built image directly:
 
 ```sh
-bash container/pyac-vliw-runtime/command/build.sh
-```
-
-The script tags the image `cuda-sm86-<cubin-sha>`, passes the source revision
-and clean/dirty state into `cubin.metadata.pya`, and then runs the canary. Use
-`verify` to restore after measurement, or `rollback` to restore the prior
-container after a retained deployment:
-
-```sh
+bash container/pyac-vliw-runtime/command/build.sh mriczo verify
+bash container/pyac-vliw-runtime/command/cuda-canary.sh mriczo <CUDA_IMAGE> verify
 bash container/pyac-vliw-runtime/command/cuda-canary.sh swac <CUDA_IMAGE> verify
 bash container/pyac-vliw-runtime/command/cuda-canary.sh mriczo <CUDA_IMAGE>
 bash container/pyac-vliw-runtime/command/cuda-canary.sh mriczo <CUDA_IMAGE> rollback
@@ -85,25 +99,15 @@ Manual `docker build` must pass the tool context:
 `--build-context cuda-tools=/usr/local/cuda/bin` and `--network=host`; the
 builder's embedded DNS does not resolve the package archive on Mriczo.
 
-The build prints the image tag and cubin hash. This controlled deployment
-requires a prior runtime container and a verified rollback target. It pauses
-only VLIW admission through Housekeeper's control API, replaces the worker
-container directly, validates the CUDA backend within 60 seconds, and submits the
-768x768 projection with discharge disabled. The default `deploy` mode retains
-the candidate only after all outputs match and keeps the previous container as
-a stopped rollback target. `verify` restores after a successful measurement;
-`rollback` restores a retained deployment. If a transition fails, only VLIW
-admission stays held for recovery. Do not compile a cache during startup or
-reuse an artifact from a different GPU architecture.
-
-CUDA cubin is the validated route for current full-signature dispatcher work.
-The prior Vulkan source/cache checkpoint is `fc77719f6`; canonical typed
-signature dispatch was added in `a72c6bcf2`. Vulkan remains a legacy route for
-already-built artifacts until a post-dispatch Vulkan artifact passes the same
-conformance matrix. The latest RTX 3090 CUDA result and exact artifact hashes
-are in `documentation/reference/rust-vliw-verification-ledger.md`. Use `deploy`
-to persist the verified backend; the default verification mode restores the
-previous runtime.
+`verify` restores the old worker after the canary, whether the comparison passes
+or fails. `deploy` keeps the candidate active once it is ready, even when the
+comparison fails; inspect the result and run the printed rollback command if the
+old worker should be restored. `rollback` requires the candidate image tag from
+the deployment and restores its matching stopped backup. To repeat measurements
+on an already deployed image, run `projection-bench.sh` instead of deploying the
+same image again. If rollback cannot be verified, VLIW admission stays held for
+recovery. Do not compile a cache during startup or reuse an artifact from a
+different GPU architecture.
 
 The internal HTTP contract is protocol version 1. The framed pack's uint32
 `total_bytes` field is the wire-format ceiling; the former 16 MiB software cap
@@ -130,7 +134,13 @@ Housekeeper's private Docker network. The Housekeeper's API remains the only
 job admission path. GPU access is granted to this container, while per-device
 execution admission remains in Housekeeper.
 
-## Install or update on an NVIDIA Housekeeper host
+## Legacy Vulkan install/update path
+
+Use this section only when intentionally deploying the Vulkan image. It is a
+separate workflow from the CUDA/cubin commands above. For CUDA updates, use
+`command/build.sh <host>` and the Housekeeper-routed canary.
+`command/deploy.sh` builds and installs the Vulkan pipeline-cache path; do not
+use it to deploy or roll back a CUDA cubin.
 
 The first rollout has two steps so Housekeeper never points at a missing
 container:

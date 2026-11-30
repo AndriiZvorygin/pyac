@@ -1,0 +1,110 @@
+---
+name: vliw-gpu-deployment
+description: Build, deploy, verify, measure, and roll back the Rust PyAC VLIW CUDA worker through GPU Housekeeper. Use for CUDA cubin changes or GPU service tests.
+---
+
+# Deploying the VLIW GPU worker
+
+This repository owns the Rust VLIW worker and its CUDA cubin. GPU Housekeeper is
+a separate scheduler and job queue. A worker deployment replaces the
+`pyac-vliw-runtime` container; it does not rebuild or restart Housekeeper.
+
+## Pick the command for the task
+
+Run these from the repository root on Mriczo. The host needs Docker and CUDA
+12.8 `ptxas` at `/usr/local/cuda/bin/ptxas`.
+
+```sh
+# Build the CUDA image only. This does not replace a running worker.
+bash container/pyac-vliw-runtime/command/build.sh
+
+# Build, replace the worker, and run the Housekeeper canary. deploy is default.
+bash container/pyac-vliw-runtime/command/build.sh mriczo
+
+# Build and temporarily verify; restore the previous worker at the end.
+bash container/pyac-vliw-runtime/command/build.sh mriczo verify
+
+# Measure the already active worker without replacing its container.
+bash container/pyac-vliw-runtime/command/projection-bench.sh
+
+# Restore the stopped worker saved by a retained deployment.
+bash container/pyac-vliw-runtime/command/cuda-canary.sh mriczo <CUDA_IMAGE> rollback
+```
+
+`build.sh` prints the image tag and full cubin SHA-256. The image tag includes
+the cubin hash. Pass that printed tag to `cuda-canary.sh` when managing an
+already-built image. A canary requires an existing worker and a verified
+rollback target; it stops before switching if those checks fail.
+
+## What deployment does
+
+The canary asks Housekeeper to hold VLIW admission and drain active VLIW jobs,
+then stops and renames the worker container. It starts the image with the new
+cubin, checks that `/health` reports `rust-cuda-cubin` and the expected device
+within 60 seconds, and resumes VLIW admission through Housekeeper. Housekeeper
+stays running throughout.
+
+After readiness, the canary submits a 768×768 projection through Housekeeper,
+checks all 768 float32 outputs bit-for-bit against the Rust CPU interpreter,
+and reports CPU time, CUDA kernel time, and Housekeeper wall time. Housekeeper
+wall time includes admission and queue delays; use `kernelGpuMs` to inspect GPU
+compute time. The default run is one warmup and one timed job.
+
+`deploy` is deliberately persistent: once the new worker is ready, it remains
+active even if the comparison fails. Inspect the error and use the printed
+rollback command if the previous worker should be restored. A failure before
+candidate readiness triggers automatic recovery. If recovery cannot be
+verified, VLIW admission stays held for manual recovery.
+
+`verify` is the temporary mode: it restores the previous worker after the
+canary, whether the comparison passes or fails. `rollback` restores the stopped
+backup from a retained deployment. Do not run the same retained image through
+the canary again: its rollback container name is already reserved. Use
+`projection-bench.sh` for repeat measurements without another worker reload.
+
+## Housekeeper submission format
+
+The canary uses the authenticated raw `/submit-pyac` endpoint. Do not send
+`packBase64` to JSON `/submit`: Housekeeper validates that path using its older
+transport framing. The raw upload carries an authentication frame and a job
+frame. The job frame wraps the canonical `.pyac` bytes; the Rust worker removes
+the outer legacy transport frame and validates the inner canonical pack before
+execution.
+
+The client reads the shared key from
+`~/pyac/pyash/configure/secret.pya`. Set
+`PYAC_GPU_HOUSEKEEPER_SECRET_PYA_PATH` to select another key file. Never print
+or commit the key. Housekeeper jobs remain the only route to GPU execution;
+port 18887 is private to the Docker network.
+
+## Benchmark controls and checks
+
+- `PYAC_PROJECTION_BENCH_ITERATIONS` sets timed jobs (default `1`).
+- `PYAC_PROJECTION_BENCH_TIMEOUT_SECONDS` sets the per-job Housekeeper queue
+  wait (default `1800`).
+- `PYAC_GPU_HOUSEKEEPER_URL` and `PYAC_GPU_TARGET_HOST_ID` select the
+  Housekeeper endpoint and destination.
+- `PYAC_GPU_HOUSEKEEPER_SECRET_PYA_PATH` selects the local authentication key.
+
+Housekeeper may have other GPU jobs ahead of the projection. The benchmark
+waits for its own job; do not restart Housekeeper or cancel unrelated queued
+work to shorten the measurement.
+
+For local checks after worker changes:
+
+```sh
+cargo fmt --all --check
+cargo test --release -p pyac-vliw-gpu-worker --bin pyac-vliw-runtime
+cargo build --release -p pyac --bin pyac-projection-bench
+bash -n container/pyac-vliw-runtime/command/build.sh \
+  container/pyac-vliw-runtime/command/cuda-canary.sh \
+  container/pyac-vliw-runtime/command/projection-bench.sh
+```
+
+For deployment status, check the worker container and query health from the
+Housekeeper container; the worker has no host-published port:
+
+```sh
+docker inspect pyac-vliw-runtime --format '{{.State.Status}} {{.Image}}'
+docker exec gpu-housekeeper python3 -c 'import json,urllib.request; r=json.load(urllib.request.urlopen("http://pyac-vliw-runtime:18887/health", timeout=3)); print(json.dumps({k:r.get(k) for k in ("ready","backend","device")}))'
+```

@@ -11,6 +11,7 @@ agent at this index.
 | skill | when to read it |
 |---|---|
 | [pyac-vocabulary](pyac-vocabulary/SKILL.md) | adding or editing a dictionary entry, changing the source grammar, touching the volume format, rendering a volume to source, or debugging a word/quote/vector round-trip |
+| [vliw-gpu-deployment](vliw-gpu-deployment/SKILL.md) | building or deploying a CUDA cubin, measuring the active VLIW worker through Housekeeper, or restoring a prior worker image |
 
 Each `SKILL.md` opens with YAML frontmatter (`name`, `description`) because some
 tools use it for discovery. Nothing in the body depends on it.
