@@ -1,0 +1,348 @@
+//! Build a canonical storage-backed 768x768 matrix-vector projection pack and
+//! compare a Housekeeper result with the Rust CPU interpreter. Its row operation
+//! is the **dot product**, Pyac key `kl6m psas`: the sum of pairwise products of
+//! corresponding vector components (the dictionary cites SUMO `MultiplicationFn`).
+
+use std::error::Error;
+use std::fs;
+use std::path::Path;
+use std::time::Instant;
+
+use pyac::{PyacValue, decode_pack, encode_pack, execute_pack};
+use serde_json::{Value, json};
+
+const WIDTH: usize = 768;
+const INPUT_NAME: u16 = 0x4123;
+const OUTPUT_NAME: u16 = 0x4567;
+const WEIGHTS_NAME: u16 = 0x6844;
+const NAME_TYPE: u32 = 0x225e;
+const TEXT_QUOTE: u32 = 0x0e1d;
+const NUMBER_QUOTE: u32 = 0x881d;
+const NOMINATIVE: u32 = 0x24de;
+const ACCUSATIVE: u32 = 0x245e;
+const SOURCE: u32 = 0x313e;
+const DESTINATION: u32 = 0x243e;
+const LOCATIVE: u32 = 0x615f;
+const INSTRUMENTAL: u32 = 0x287e;
+const COMITATIVE: u32 = 0x490f;
+const ESSIVE: u32 = 0x414f;
+const FLOAT_TYPE: u32 = 0xaa6c;
+const STORAGE_PART: u32 = 0x6a84;
+const STORAGE_MODULE: u32 = 0xec01;
+const DEFINITION: u32 = 0x5217;
+const SCALAR_WORD: u32 = 0x0d62;
+const PRODUCE_WORD: u32 = 0x8944;
+const DEONTIC: u32 = 0x295e;
+const CODELET_WORDS: usize = 16;
+const PAYLOAD_WORDS: usize = CODELET_WORDS - 1;
+
+fn main() {
+    if let Err(error) = run() {
+        eprintln!("projection-bench: {error}");
+        std::process::exit(1);
+    }
+}
+
+fn run() -> Result<(), Box<dyn Error>> {
+    let mut args = std::env::args().skip(1);
+    match args.next().as_deref() {
+        Some("prepare") => {
+            let directory = args.next().ok_or("prepare requires an output directory")?;
+            if args.next().is_some() {
+                return Err("too many prepare arguments".into());
+            }
+            prepare(Path::new(&directory))
+        }
+        Some("verify") => {
+            let directory = args.next().ok_or("verify requires the benchmark directory")?;
+            let response = args.next().ok_or("verify requires a Housekeeper response file")?;
+            let wall_ms = args
+                .next()
+                .ok_or("verify requires Housekeeper wall time in milliseconds")?
+                .parse::<f64>()?;
+            if args.next().is_some() {
+                return Err("too many verify arguments".into());
+            }
+            verify(Path::new(&directory), Path::new(&response), wall_ms)
+        }
+        _ => Err("usage: pyac-projection-bench prepare <directory> | verify <directory> <response.json> <housekeeper-wall-ms>".into()),
+    }
+}
+
+fn prepare(directory: &Path) -> Result<(), Box<dyn Error>> {
+    fs::create_dir_all(directory)?;
+    let pack_bytes = projection_pack()?;
+    let pack = decode_pack(&pack_bytes)?;
+    let warmup = float_results(&execute_pack(&pack)?)?;
+    if warmup.len() != WIDTH {
+        return Err(format!(
+            "CPU projection returned {} rows, expected {WIDTH}",
+            warmup.len()
+        )
+        .into());
+    }
+
+    for iteration in 0..7 {
+        let actual = float_results(&execute_pack(&pack)?)?;
+        if actual != warmup {
+            return Err(format!("CPU projection changed at iteration {iteration}").into());
+        }
+    }
+    let mut timings_ms = Vec::with_capacity(7);
+    for _ in 0..7 {
+        let started = Instant::now();
+        let actual = float_results(&execute_pack(&pack)?)?;
+        timings_ms.push(started.elapsed().as_secs_f64() * 1000.0);
+        if actual != warmup {
+            return Err("CPU projection result changed during timing".into());
+        }
+        std::hint::black_box(actual);
+    }
+    timings_ms.sort_by(f64::total_cmp);
+    let cpu_median_ms = timings_ms[timings_ms.len() / 2];
+
+    fs::write(directory.join("projection.pyac"), &pack_bytes)?;
+    fs::write(
+        directory.join("expected.json"),
+        serde_json::to_vec(&json!({
+            "width": WIDTH,
+            "rows": WIDTH,
+            "packBytes": pack_bytes.len(),
+            "cpuMedianMs": cpu_median_ms,
+            "values": warmup,
+        }))?,
+    )?;
+    println!(
+        "PREPARED projection={}x{} pack_bytes={} cpu_median_ms={:.3}",
+        WIDTH,
+        WIDTH,
+        pack_bytes.len(),
+        cpu_median_ms,
+    );
+    Ok(())
+}
+
+fn verify(
+    directory: &Path,
+    response_path: &Path,
+    housekeeper_wall_ms: f64,
+) -> Result<(), Box<dyn Error>> {
+    let expected: Value = serde_json::from_slice(&fs::read(directory.join("expected.json"))?)?;
+    let response: Value = serde_json::from_slice(&fs::read(response_path)?)?;
+    let result = find_execution_result(&response)
+        .ok_or_else(|| format!("Housekeeper response has no VLIW result: {response}"))?;
+    let backend = result["backend"].as_str().unwrap_or("unknown");
+    let device = result["device"].as_str().unwrap_or("unknown");
+    if backend != "rust-cuda-cubin" {
+        return Err(format!("expected rust-cuda-cubin, received {backend}").into());
+    }
+    if !device.contains("RTX 3090") {
+        return Err(format!("expected RTX 3090, received {device}").into());
+    }
+    let expected_values = expected["values"]
+        .as_array()
+        .ok_or("CPU expected values missing")?;
+    let actual_values = result["values"].as_array().ok_or("GPU values missing")?;
+    if actual_values.len() != expected_values.len() {
+        return Err(format!(
+            "GPU returned {} rows; CPU returned {}",
+            actual_values.len(),
+            expected_values.len()
+        )
+        .into());
+    }
+    for (index, (actual, expected)) in actual_values.iter().zip(expected_values).enumerate() {
+        let actual = actual
+            .as_f64()
+            .ok_or_else(|| format!("GPU row {index} is not numeric"))? as f32;
+        let expected = expected
+            .as_f64()
+            .ok_or_else(|| format!("CPU row {index} is not numeric"))?
+            as f32;
+        if actual.to_bits() != expected.to_bits() {
+            return Err(format!(
+                "row {index} differs: CPU {expected:?} ({:#010x}), GPU {actual:?} ({:#010x})",
+                expected.to_bits(),
+                actual.to_bits()
+            )
+            .into());
+        }
+    }
+    println!(
+        "PASS projection={}x{} device=\"{}\" rows={} cpu_median_ms={:.3} housekeeper_wall_ms={:.3}{}",
+        expected["width"].as_u64().unwrap_or(0),
+        expected["width"].as_u64().unwrap_or(0),
+        device,
+        actual_values.len(),
+        expected["cpuMedianMs"].as_f64().unwrap_or(0.0),
+        housekeeper_wall_ms,
+        kernel_timing(result)
+            .map(|ms| format!(" cuda_kernel_ms={ms:.3}"))
+            .unwrap_or_default(),
+    );
+    Ok(())
+}
+
+fn kernel_timing(result: &Value) -> Option<f64> {
+    result.get("runtimeTimingMs")?.get("kernelGpuMs")?.as_f64()
+}
+
+fn find_execution_result(value: &Value) -> Option<&Value> {
+    if value.get("values").is_some_and(Value::is_array)
+        && value.get("backend").is_some_and(Value::is_string)
+    {
+        return Some(value);
+    }
+    match value {
+        Value::Object(object) => object.values().find_map(find_execution_result),
+        Value::Array(array) => array.iter().find_map(find_execution_result),
+        _ => None,
+    }
+}
+
+fn float_results(values: &[PyacValue]) -> Result<Vec<f64>, Box<dyn Error>> {
+    values
+        .iter()
+        .enumerate()
+        .map(|(index, value)| match value {
+            PyacValue::Float32(bits) => Ok(f64::from(f32::from_bits(*bits))),
+            other => Err(format!("row {index} returned {other:?}, expected float32").into()),
+        })
+        .collect()
+}
+
+fn projection_pack() -> Result<Vec<u8>, Box<dyn Error>> {
+    let input = (0..WIDTH)
+        .map(|lane| (lane % 11) as f32 / 13.0 - 0.25)
+        .collect::<Vec<_>>();
+    let matrix = (0..WIDTH * WIDTH)
+        .map(|index| ((index * 7 + index / WIDTH * 3) % 17) as f32 / 19.0 - 0.4)
+        .collect::<Vec<_>>();
+
+    let mut codelets = Vec::with_capacity(81_000);
+    for row in 0..WIDTH {
+        let tokens = [
+            NAME_TYPE,
+            u32::from(INPUT_NAME),
+            ACCUSATIVE,
+            NAME_TYPE,
+            u32::from(OUTPUT_NAME),
+            DESTINATION,
+            NUMBER_QUOTE,
+            row as u32,
+            LOCATIVE,
+            NAME_TYPE,
+            u32::from(WEIGHTS_NAME),
+            INSTRUMENTAL,
+            SCALAR_WORD,
+            PRODUCE_WORD,
+            DEONTIC,
+        ];
+        let mut codelet = [0u16; CODELET_WORDS];
+        for (index, token) in tokens.into_iter().enumerate() {
+            codelet[index + 1] = token as u16;
+        }
+        codelet[0] = 1 | (1 << 3) | (1 << 6) | (1 << 9) | (1 << 12) | (1 << 15);
+        codelets.push(codelet);
+    }
+    append_storage_section(
+        &mut codelets,
+        INPUT_NAME,
+        &input,
+        &[WIDTH as u16],
+        "input.bin",
+    )?;
+    append_storage_section(
+        &mut codelets,
+        WEIGHTS_NAME,
+        &matrix,
+        &[WIDTH as u16, WIDTH as u16],
+        "weights.bin",
+    )?;
+    Ok(encode_pack(&codelets)?)
+}
+
+fn append_storage_section(
+    codelets: &mut Vec<[u16; CODELET_WORDS]>,
+    name: u16,
+    values: &[f32],
+    dimensions: &[u16],
+    locator: &str,
+) -> Result<(), Box<dyn Error>> {
+    let byte_length = u32::try_from(values.len() * 4)?;
+    let mut tokens = vec![NAME_TYPE, u32::from(name), NOMINATIVE, TEXT_QUOTE];
+    let locator: Vec<u16> = locator.encode_utf16().collect();
+    tokens.push(locator.len() as u32);
+    tokens.extend(locator.iter().map(|unit| u32::from(*unit)));
+    tokens.push(SOURCE);
+    push_u16_vector(
+        &mut tokens,
+        &[byte_length as u16, (byte_length >> 16) as u16],
+    );
+    tokens.push(INSTRUMENTAL);
+    tokens.extend([NAME_TYPE, FLOAT_TYPE, ESSIVE]);
+    push_u16_vector(&mut tokens, dimensions);
+    tokens.extend([
+        COMITATIVE,
+        u32::from(STORAGE_PART),
+        u32::from(STORAGE_MODULE),
+        DEFINITION,
+    ]);
+
+    let mut boundaries = Vec::new();
+    for (index, token) in tokens.iter().enumerate() {
+        if matches!(
+            *token,
+            NOMINATIVE | SOURCE | INSTRUMENTAL | ESSIVE | COMITATIVE | DEFINITION
+        ) {
+            boundaries.push(index);
+        }
+    }
+    let codelet_count = tokens.len().div_ceil(PAYLOAD_WORDS);
+    for chunk_index in 0..codelet_count {
+        let start = chunk_index * PAYLOAD_WORDS;
+        let chunk = &tokens[start..(start + PAYLOAD_WORDS).min(tokens.len())];
+        let final_chunk = chunk_index + 1 == codelet_count;
+        let mut codelet = [0u16; CODELET_WORDS];
+        codelet[0] = u16::from(final_chunk);
+        for (offset, token) in chunk.iter().enumerate() {
+            let index = start + offset;
+            let slot = offset + 1;
+            codelet[slot] = *token as u16;
+            let is_boundary = boundaries.contains(&index);
+            if is_boundary == final_chunk {
+                codelet[0] |= 1 << slot;
+            }
+        }
+        codelets.push(codelet);
+    }
+
+    let mut bytes = Vec::with_capacity(values.len() * 4);
+    for value in values {
+        bytes.extend_from_slice(&value.to_le_bytes());
+    }
+    for chunk in bytes.chunks(PAYLOAD_WORDS * 2) {
+        let mut codelet = [0u16; CODELET_WORDS];
+        for (index, byte) in chunk.iter().enumerate() {
+            codelet[1 + index / 2] |= u16::from(*byte) << ((index % 2) * 8);
+        }
+        codelets.push(codelet);
+    }
+    Ok(())
+}
+
+fn push_u16_vector(tokens: &mut Vec<u32>, values: &[u16]) {
+    let thickness = match values.len() {
+        2 => 1,
+        4 => 2,
+        8 => 3,
+        16 => 4,
+        3 => 7,
+        _ => 6,
+    };
+    tokens.push((4 << 13) | (1 << 11) | (thickness << 8) | 0x1d);
+    if thickness == 6 {
+        tokens.push(values.len() as u32);
+    }
+    tokens.extend(values.iter().map(|value| u32::from(*value)));
+}
