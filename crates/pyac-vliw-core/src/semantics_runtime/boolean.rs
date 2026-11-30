@@ -78,10 +78,9 @@ pub(super) fn evaluate_boolean_leaf_with_env(
             if right_error != 0 {
                 return Err(right_error);
             }
-            if (left.kind == VALUE_BOOLEAN) != (right.kind == VALUE_BOOLEAN) {
-                return Err(ERROR_UNSUPPORTED);
-            }
-            if comparator != EQUALLY && left.kind == VALUE_BOOLEAN {
+            if !comparison_operands_compatible(left, right)
+                || (comparator != EQUALLY && left.kind == VALUE_BOOLEAN)
+            {
                 return Err(ERROR_UNSUPPORTED);
             }
             let ordering = compare_programlet_numbers(left, right);

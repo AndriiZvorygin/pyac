@@ -339,9 +339,11 @@ two-codelet group. The CPU executor evaluates the inline equality; WebGPU
 validates the same group through the Rust semantic decoder, then compares the
 two operands and selects an arm in WGSL. Both return only the selected unsigned
 result. The bounded programlet evaluator also accepts `not`/`and`/`or`
-predicates whose comparison leaves resolve numeric or boolean arguments and
-local slots in the active frame. The expression stack is bounded to eight
-levels and preserves short-circuit evaluation. Nested conditional branches,
+predicates whose comparison leaves resolve numeric, boolean, and finite float32
+or float64 arguments and local slots in the active frame. Float operands must
+have the same precision; mixed float/integer, mixed-precision, and non-finite
+comparisons are rejected. The expression stack is bounded to eight levels and
+preserves short-circuit evaluation. Nested conditional branches,
 side-effecting arms, and conditional code generation for other backends remain
 unsupported. CPU true/false coverage is in
 `rust/pyac/tests/pack_execution.rs`; the Rust GPU conformance matrix includes
@@ -535,7 +537,7 @@ core and Rust pack executor.
 | --- | --- | --- | --- |
 | Scalar values | unsigned/signed `num` and `bool` literals/results | codelet values plus typed numeric/boolean programlet arguments, locals, and returns on CPU and GPU | wider integer widths and additional local value families |
 | Pure scalar verbs | `plus`, `subtract`, `multiply`, `divide`, `exponential`, `invert`, `xor`, `remains` | shared codelet semantics and bounded programlet writes; negative signed operands are rejected where the existing arithmetic contract is unsigned | additional verbs only where Pyash defines deterministic pure semantics |
-| Comparisons | `equally`, `tiny`, `giant` | shared codelet predicates and programlet comparisons against literals, arguments, and locals, including signed and boolean values; standalone numeric/boolean literal comparisons return typed booleans | additional comparison forms only where the Pyash execution contract defines them |
+| Comparisons | `equally`, `tiny`, `giant` | shared codelet predicates and programlet comparisons against literals, arguments, and locals, including signed, boolean, and finite same-precision floating-point values; standalone literal comparisons return typed booleans | additional comparison forms only where the Pyash execution contract defines them |
 | Boolean composition | `not`, `and`, `or` over boolean-producing sentences, as specified in `documentation/specifications/02-core-execution.md` | VLIW sentence lowering and shared Rust CPU/GPU runtime support nested boolean facts and literal/argument/local comparison leaves, bounded to depth 8; `and`/`or` short-circuit | additional pure boolean-producing leaf forms only where the contract defines them |
 | Local quantities | initialized numeric/boolean variables and constant quantities; typed writes; constants reject writes; frame discarded at return | CPU and GPU execute typed declarations, operator writes, boolean writes, local `ret`, and frame isolation | date/vector/text locals and shared mutable program state |
 | Ceremony calls | typed outputs and bounded calls; each call gets a fresh frame | nested calls execute with up to 8 arguments and call depth 8; depth overflow is an explicit error | broader signatures, general recursion semantics, and larger configurable limits |

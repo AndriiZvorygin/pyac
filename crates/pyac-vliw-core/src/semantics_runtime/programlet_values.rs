@@ -373,12 +373,26 @@ pub(super) fn comparison_operand(
         start,
         length,
     };
-    let error = resolve_programlet_value(tokens, field, symbols, arguments, slots, value);
-    if error != 0 {
-        return error;
+    if let Ok(float) = read_programlet_float(tokens, field, symbols, arguments, slots) {
+        *value = float;
+    } else {
+        let error = resolve_programlet_value(tokens, field, symbols, arguments, slots, value);
+        if error != 0 {
+            return error;
+        }
     }
-    if !matches!(value.kind, VALUE_UNSIGNED | VALUE_SIGNED | VALUE_BOOLEAN) {
-        return ERROR_UNSUPPORTED;
+    match value.kind {
+        VALUE_UNSIGNED | VALUE_SIGNED | VALUE_BOOLEAN => 0,
+        VALUE_FLOAT32 if f32::from_bits(value.bits).is_finite() => 0,
+        VALUE_FLOAT32 => ERROR_FLOAT_DOMAIN,
+        #[cfg(feature = "shader-f64")]
+        VALUE_FLOAT64
+            if f64::from_bits(((value.high as u64) << 32) | value.bits as u64).is_finite() =>
+        {
+            0
+        }
+        #[cfg(feature = "shader-f64")]
+        VALUE_FLOAT64 => ERROR_FLOAT_DOMAIN,
+        _ => ERROR_UNSUPPORTED,
     }
-    0
 }
