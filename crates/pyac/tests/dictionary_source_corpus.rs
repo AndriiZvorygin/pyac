@@ -22,6 +22,7 @@ fn empty_entry() -> DictionaryVolumeEntry {
         lexical_forms: vec![],
         source_links: vec![],
         source_glosses: vec![],
+        grammar_words: vec![],
         task_keys: vec![],
         references: vec![],
         operation_signatures: vec![],

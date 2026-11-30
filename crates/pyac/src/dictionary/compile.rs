@@ -85,6 +85,7 @@ pub fn source_to_volume(
                         identifier: gloss.identifier,
                     })
                     .collect(),
+                grammar_words: Vec::new(),
                 task_keys: entry.task_keys,
                 references: entry.references,
                 operation_signatures: entry

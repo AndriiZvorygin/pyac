@@ -136,8 +136,10 @@ pub fn encode_sentence_with(
         let honuc = u32::from(word_code::encode(word).map_err(|_| ParseError::Unencodable)?);
         index += length;
 
-        // `wo` at a value position opens the record head: the **word** noun class,
-        // because a dictionary entry's key is a word.
+        // At a value position, `wo <root> na` opens the record head: the **word**
+        // noun class, because a dictionary entry's key is a word. When the next
+        // token after that root is another case, `wo <root> <case>` is instead a
+        // typed word value. The following case disambiguates the two forms.
         //
         // `wo` quotes what follows: either the next grammar word, or the next run of
         // roots. So the head's first word is always data, whatever its class —
@@ -147,8 +149,25 @@ pub fn encode_sentence_with(
         // what makes the head's payload start quoted.
         //
         // This must come before the escape below: at a value position a `wo` is the
-        // head, and anywhere else it is the escape.
+        // head unless the next field case closes a typed word value.
         if honuc == WORD_QUOTE && at_value {
+            let typed_word_value = peek_word(letters, index)
+                .and_then(|(root, after_root)| {
+                    peek_word(letters, after_root).map(|(case, _)| (root, after_root, case))
+                })
+                .is_some_and(|(_, _, case)| {
+                    classify(case) == WordClass::Case && case != NOMINATIVE_WORD
+                });
+            if typed_word_value {
+                let Some((root, after_root)) = peek_word(letters, index) else {
+                    return Err(ParseError::BadGlyph);
+                };
+                builder.push(honuc, false)?;
+                builder.push(root, false)?;
+                index = after_root;
+                at_value = false;
+                continue;
+            }
             builder.push(honuc, false)?;
             in_word = true;
             quoted_next = true;

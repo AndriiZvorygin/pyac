@@ -80124,10 +80124,9 @@ zi.kyit.sumo.kyit.zi swih zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312
 zi.kyit.wordnet.kyit.zi swih zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.a:02977097-a.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi swih zi.kyit.of or relating to a grammatical paradigm.kyit.zi ka do hyik c3 pcat nyif li
 hgaf tlat na tlat kwon ksuh
-zi.kyit.en.kyit.zi swih zi.kyit.compound morphology.kyit.zi so ryan li
-zi.kyit.sumo.kyit.zi swih zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.FieldOfStudy.kyit.zi ma zi.kyit.instance-of.kyit.zi yu rwoc hl6n li
-zi.kyit.wordnet.kyit.zi swih zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:06188226-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
-zi.kyit.en.kyit.zi swih zi.kyit.the part of grammar that deals with combinations of simple words into compound words.kyit.zi ka do hyik c3 pcat nyif li
+zi.kyit.en.kyit.zi swih zi.kyit.grammatical word.kyit.zi so ryan li
+zi.kyit.wiktionary.kyit.zi swih zi.kyit.en_all_nopic_2026-08.kyit.zi so zi.kyit.grammatical_word.kyit.zi ma zi.kyit.exact-term.kyit.zi yu rwoc hl6n li
+zi.kyit.en.kyit.zi swih zi.kyit.(linguistics) Synonym of function word.kyit.zi ka do zron c3 pcat nyif li
 hgaic na tlat kwon ksuh
 zi.kyit.en.kyit.zi swih zi.kyit.exultation.kyit.zi so ryan li
 hgaic cyus na tlat kwon ksuh

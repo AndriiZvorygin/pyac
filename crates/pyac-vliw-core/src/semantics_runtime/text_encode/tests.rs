@@ -87,6 +87,31 @@ mod tests {
         }
     }
 
+    #[test]
+    fn a_typed_word_value_is_not_mistaken_for_a_record_head() {
+        // The following accusative `ka` distinguishes this typed word value from
+        // `wo <key> na`, which is a dictionary record head.
+        let mut codelets = [[0u32; CODELET_WIDTH]; 4];
+        let count = encode_sentence("wo do ka hgaf tlat li", &mut codelets)
+            .expect("typed word field encodes");
+        assert_eq!(count, 1);
+        assert_eq!(
+            &codelets[0][1..=6],
+            &[0x30be, 0x327e, 0x245e, 0xc990, 0xa96a, 0x217e]
+        );
+        assert_eq!(codelets[0][0] & (1 << 2), 0, "the typed root is data");
+        assert_ne!(
+            codelets[0][0] & (1 << 3),
+            0,
+            "the accusative closes its field"
+        );
+        assert_ne!(
+            codelets[0][0] & (1 << 6),
+            0,
+            "the realis mood closes the row"
+        );
+    }
+
     /// **Verbs are optional for copula sentences.** A sentence is a verb then a
     /// mood, and the verb may be zero words long.
     ///

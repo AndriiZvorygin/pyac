@@ -83,7 +83,7 @@ impl DictionaryIndex {
 
         let surface_count = entries
             .iter()
-            .map(|entry| entry.lexical_forms.len() + 1)
+            .map(|entry| entry.lexical_forms.len() + entry.grammar_words.len() + 1)
             .sum();
         let source_count = entries.iter().map(|entry| entry.source_links.len()).sum();
         let operation_count = entries
@@ -107,6 +107,15 @@ impl DictionaryIndex {
                     language: "pyac".to_owned(),
                     normalized: super::index_pack::normalize_surface("pyac", &surface),
                 });
+            }
+            for grammar_word in &entry.grammar_words {
+                if let Some(surface) = super::index_pack::pyac_word_form_surface(&[*grammar_word]) {
+                    surface_postings.push(SurfacePosting {
+                        entry_index,
+                        language: "pyac".to_owned(),
+                        normalized: super::index_pack::normalize_surface("pyac", &surface),
+                    });
+                }
             }
             for link_index in 0..entry.source_links.len() {
                 source_postings.push(SourcePosting {

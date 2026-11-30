@@ -28,6 +28,9 @@ pub struct DictionaryVolumeEntry {
     /// **concept-sense**, Pyac key `kfen pcat`: *"the meaning of a word or
     /// expression"*.
     pub source_glosses: Vec<SourceGloss>,
+    /// **grammatical word**, Pyac key `hgaf tlat`, cited by the repo's Zim
+    /// Wiktionary release as a synonym of *function word*.
+    pub grammar_words: Vec<u16>,
     pub task_keys: Vec<Vec<u16>>,
     pub references: Vec<Vec<u16>>,
     /// **operation-signature**, Pyac key `nyak srim` (`pyash dict from pyac nyak
@@ -181,6 +184,8 @@ fn canonicalize_entry(entry: &mut DictionaryVolumeEntry) {
             ))
     });
     entry.source_glosses.dedup();
+    entry.grammar_words.sort_unstable();
+    entry.grammar_words.dedup();
     entry.task_keys.sort();
     entry.task_keys.dedup();
     entry.references.sort();

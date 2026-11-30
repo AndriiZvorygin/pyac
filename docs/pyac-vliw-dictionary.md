@@ -90,6 +90,13 @@ identifier text. The volume writer serializes source-link rows in canonical
 This source-link `atindex` is a local dictionary-row relation. It does not
 assign the sequence-way cell in the general compositional case grid.
 
+A grammar-word association is a typed word value, for example
+`wo do ka hgaf tlat li`. Here `wo do` is the word root, `ka` closes its value,
+and `hgaf tlat` names the grammatical-word relation. The word root is indexed
+as a Pyac spelling, so `pyac dict from pyac do` can find the linked entry. At
+the beginning of a row, the following case distinguishes this typed value from
+`wo <key> na`, which opens an entry declaration.
+
 The v7 source does not emit `hxik pfun` component-vector rows. Entry layer is
 computed from the entry key alone.
 
@@ -154,6 +161,7 @@ identity.
 | Dictionary entry | The paragraph or map keyed by that Pyac key. It contains translations, alternate Pyac word forms, exact source links and glosses, and optional program links. |
 | Translation | A text surface tagged with its language and the `ryan` predicate. Every language other than Pyac uses this row. |
 | Pyac word form | An alternate Pyac key vector tagged with `tlat hfam`; it records another Pyac form for the same meaning. |
+| Grammar word | `hgaf tlat`, cited in Zim Wiktionary `en_all_nopic_2026-08` `grammatical_word` as a synonym of function word. The entry's `wo <root> ka hgaf tlat` row associates a grammar token with its dictionary meaning. |
 | Source link | A versioned external identifier and explicit mapping relation, such as a WordNet synset, COW record, or SUMO concept. Links document correspondence; they do not add another meaning to the key. |
 | Interim definition | An exact definition or gloss from a linked source. It is displayed as source-derived text until a native Pyash definition is available. |
 | Native definition | The canonical Pyash sentence paragraph in the entry. It is the compositional Pyash definition when present; its absence does not make the entry unavailable. |

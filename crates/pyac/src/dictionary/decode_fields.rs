@@ -3,7 +3,7 @@
 use super::super::operation::{ArgumentSlot, OperationParameter, OperationSignature};
 use super::super::reader_codec::{Sentence, take_number, take_text, take_uint32, take_vector};
 use super::super::volume::DictionaryVolumeError;
-use super::super::words::{MOODS, NUMBER_QUOTE, TEXT_QUOTE};
+use super::super::words::{MOODS, NUMBER_QUOTE, TEXT_QUOTE, WORD_NOUN_CLASS};
 
 fn fail(message: String) -> DictionaryVolumeError {
     DictionaryVolumeError::InvalidEntry(Box::leak(message.into_boxed_str()))
@@ -15,6 +15,7 @@ pub(super) enum Field {
     Vector(u16, Vec<u16>),
     Number(u16, u16),
     Uint32(u16, #[allow(dead_code)] u32),
+    Word(u16, u16),
 }
 
 impl Field {
@@ -23,7 +24,8 @@ impl Field {
             Field::Text(case, _)
             | Field::Vector(case, _)
             | Field::Number(case, _)
-            | Field::Uint32(case, _) => *case,
+            | Field::Uint32(case, _)
+            | Field::Word(case, _) => *case,
         }
     }
 }
@@ -94,6 +96,7 @@ pub(super) fn read_fields(sentence: &Sentence) -> Result<ParsedRecord, Dictionar
             Value::Vector(vector) => Field::Vector(case, vector),
             Value::Number(number) => Field::Number(case, number),
             Value::Uint32(number) => Field::Uint32(case, number),
+            Value::Word(word) => Field::Word(case, word),
         });
     }
     let predicate_end = words.len().saturating_sub(1);
@@ -131,6 +134,7 @@ enum Value {
     Vector(Vec<u16>),
     Number(u16),
     Uint32(u32),
+    Word(u16),
 }
 
 fn read_value(words: &[u16], cursor: &mut usize) -> Result<Value, DictionaryVolumeError> {
@@ -149,6 +153,14 @@ fn read_value(words: &[u16], cursor: &mut usize) -> Result<Value, DictionaryVolu
         return take_number(words, cursor)
             .map(Value::Number)
             .map_err(|error| fail(error.to_string()));
+    }
+    if header == WORD_NOUN_CLASS {
+        *cursor += 1;
+        let word = *words
+            .get(*cursor)
+            .ok_or_else(|| fail("typed word value is truncated".to_owned()))?;
+        *cursor += 1;
+        return Ok(Value::Word(word));
     }
     let quote = crate::literal::decode_quote_header(header);
     let is_uint16_vector = quote.is_some_and(|item| item.sort == 4 && item.scalar_bytes == 2);

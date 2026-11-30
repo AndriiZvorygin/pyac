@@ -36,9 +36,9 @@ use super::volume::{DictionaryVolume, DictionaryVolumeEntry};
 use super::volume_records::PROFILE_VERSION_V7;
 use super::words::{
     ACCUSATIVE, AT_INDEX, CLAUSE_TAIL, COMITATIVE, DECLARATIVE, DEFINITION, DEPENDENT_CLAUSE,
-    DESTINATION, DICTIONARY_ENTRY, ESSIVE, INSTRUMENTAL, NOMINATIVE, OPERATION_ARGUMENT,
-    OPERATION_RESULT, OPERATION_SIGNATURE, PARAGRAPH, REALIS, SOURCE, SOURCE_LINK, TASK, TEXT_VERB,
-    TRANSLATION, WORD_FORM, WORD_NOUN_CLASS,
+    DESTINATION, DICTIONARY_ENTRY, ESSIVE, GRAMMAR_WORD, INSTRUMENTAL, NOMINATIVE,
+    OPERATION_ARGUMENT, OPERATION_RESULT, OPERATION_SIGNATURE, PARAGRAPH, REALIS, SOURCE,
+    SOURCE_LINK, TASK, TEXT_VERB, TRANSLATION, WORD_FORM, WORD_NOUN_CLASS,
 };
 
 /// The vector grammar word, `ve`.
@@ -322,6 +322,17 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
             spell(DESTINATION),
             spell(SOURCE_LINK[0]),
             spell(SOURCE_LINK[1]),
+            tail
+        );
+    }
+    for grammar_word in &entry.grammar_words {
+        let _ = writeln!(
+            out,
+            "wo {} {} {} {} {}",
+            spell(*grammar_word),
+            spell(ACCUSATIVE),
+            spell(GRAMMAR_WORD[0]),
+            spell(GRAMMAR_WORD[1]),
             tail
         );
     }
