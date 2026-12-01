@@ -4,6 +4,7 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
+use pyac::PyacValue;
 use pyac::dictionary::{
     DictionaryFileReader, assemble_parts, companion_index_path, encode_dictionary_with_index,
     is_glyph_source, parse_glyph_source, parse_source, read_volume,
@@ -18,7 +19,7 @@ mod query;
 mod source;
 
 fn usage() -> &'static str {
-    "usage:\n  pyac-dictionary compile <source.pya|parts-directory> <volume.pyac>  # source in, volume out.\n  pyac-dictionary apportion <volume.pyac> <directory>  # volume out to glyph source files.\n  pyac-dictionary examine <volume.pyac>\n  pyac-dictionary surface <volume.pyac> <language> <surface>\n  pyac-dictionary surface-entries <volume.pyac> <language> <surface>\n  pyac-dictionary source <volume.pyac> <dataset> <release> <identifier>\n  pyac-dictionary source-entries <volume.pyac> <dataset> <release> <identifier>\n  pyac-dictionary relation <volume.pyac> <dataset> <release> <identifier> <relation>\n  pyac-dictionary definition-search <volume.pyac> <language> <query>\n  pyac-dictionary key <volume.pyac> <hnuc[,hnuc...]>\n  pyac-dictionary entry <volume.pyac> <hnuc[,hnuc...]>\n  pyac-dictionary decode <volume.pyac> [out.pya] [--glyph]  # the inverse of compile: the volume as source text.\n  pyac-dictionary verify <volume.pyac>  # every canonical key must read back.\n  pyac-dictionary export <volume.pyac>  # every key with its English forms.\n  pyac-dictionary parity-probe  # emit CPU references for scalar, dependency, section, and vector-lane CUDA fixtures.\n  pyac-dictionary criterion <volume.pyac> <iterations> surface <language> <surface>"
+    "usage:\n  pyac-dictionary compile <source.pya|parts-directory> <volume.pyac>  # source in, volume out.\n  pyac-dictionary apportion <volume.pyac> <directory>  # volume out to glyph source files.\n  pyac-dictionary examine <volume.pyac>\n  pyac-dictionary surface <volume.pyac> <language> <surface>\n  pyac-dictionary surface-entries <volume.pyac> <language> <surface>\n  pyac-dictionary source <volume.pyac> <dataset> <release> <identifier>\n  pyac-dictionary source-entries <volume.pyac> <dataset> <release> <identifier>\n  pyac-dictionary relation <volume.pyac> <dataset> <release> <identifier> <relation>\n  pyac-dictionary definition-search <volume.pyac> <language> <query>\n  pyac-dictionary key <volume.pyac> <hnuc[,hnuc...]>\n  pyac-dictionary entry <volume.pyac> <hnuc[,hnuc...]>\n  pyac-dictionary decode <volume.pyac> [out.pya] [--glyph]  # the inverse of compile: the volume as source text.\n  pyac-dictionary verify <volume.pyac>  # every canonical key must read back.\n  pyac-dictionary export <volume.pyac>  # every key with its English forms.\n  pyac-dictionary parity-probe  # emit CPU references for scalar, dependency, section, and vector/storage CUDA fixtures.\n  pyac-dictionary criterion <volume.pyac> <iterations> surface <language> <surface>"
 }
 
 fn binary_bytes() -> io::Result<u64> {
@@ -330,6 +331,44 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
+    let (storage_maximum_index_pack_bytes, storage_maximum_index_result) =
+        extremum_storage_probe(0x327e, [0xa9b2, 0xa831])?;
+    let [PyacValue::Unsigned(storage_maximum_index)] = storage_maximum_index_result.as_slice()
+    else {
+        return Err(io::Error::other(format!(
+            "CPU storage maximum-index probe returned unexpected values: {storage_maximum_index_result:?}"
+        ))
+        .into());
+    };
+    if *storage_maximum_index != 65_533 {
+        return Err(io::Error::other(format!(
+            "CPU storage maximum-index probe returned {storage_maximum_index}, expected first tie at 65,533"
+        ))
+        .into());
+    }
+    let storage_maximum_index_pack_hex = storage_maximum_index_pack_bytes
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect::<String>();
+    let (storage_minimum_value_pack_bytes, storage_minimum_value_result) =
+        extremum_storage_probe(0xaa6c, [0xeb44, 0xa831])?;
+    let [PyacValue::Float32(storage_minimum_bits)] = storage_minimum_value_result.as_slice() else {
+        return Err(io::Error::other(format!(
+            "CPU storage minimum-value probe returned unexpected values: {storage_minimum_value_result:?}"
+        ))
+        .into());
+    };
+    if f32::from_bits(*storage_minimum_bits) != -100.0 {
+        return Err(io::Error::other(format!(
+            "CPU storage minimum-value probe returned {}, expected -100",
+            f32::from_bits(*storage_minimum_bits)
+        ))
+        .into());
+    }
+    let storage_minimum_value_pack_hex = storage_minimum_value_pack_bytes
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect::<String>();
     Ok(json!({
         "result": {"type": "unsigned", "value": value},
         "packHex": pack_hex,
@@ -352,7 +391,11 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         "minimumIndexResult": {"type": "unsigned", "value": minimum_index},
         "minimumIndexPackHex": minimum_index_pack_hex,
         "minimumValueResult": {"type": "float32", "value": f32::from_bits(*minimum_bits)},
-        "minimumValuePackHex": minimum_value_pack_hex
+        "minimumValuePackHex": minimum_value_pack_hex,
+        "storageMaximumIndexResult": {"type": "unsigned", "value": storage_maximum_index},
+        "storageMaximumIndexPackHex": storage_maximum_index_pack_hex,
+        "storageMinimumValueResult": {"type": "float32", "value": f32::from_bits(*storage_minimum_bits)},
+        "storageMinimumValuePackHex": storage_minimum_value_pack_hex
     }))
 }
 
@@ -696,6 +739,169 @@ fn vector_f64_lane_probe_codelets(divisor: f64) -> Vec<[u16; pyac::WORDS_PER_COD
     invocation.extend([DESTINATION, ROUTINE_FIRST, ROUTINE_SECOND, DEONTIC]);
     append_sentence(&mut codelets, &invocation);
     codelets
+}
+
+fn extremum_storage_probe(
+    output_type: u16,
+    verb: [u16; 2],
+) -> Result<(Vec<u8>, Vec<PyacValue>), Box<dyn std::error::Error>> {
+    const WORDS: usize = pyac::WORDS_PER_CODELET;
+    const PAYLOAD_WORDS: usize = WORDS - 1;
+    const NAME: u16 = 0x225e;
+    const NOMINATIVE: u16 = 0x24de;
+    const SOURCE: u16 = 0x313e;
+    const DESTINATION: u16 = 0x243e;
+    const DEONTIC: u16 = 0x295e;
+    const DEFINITION: u16 = 0x5217;
+    const RETURN: u16 = 0x2d9e;
+    const CEREMONY: u16 = 0xe8c9;
+    const PARAGRAPH: u16 = 0x4e27;
+    const VECTOR: u16 = 0x2ede;
+    const FLOAT_CLASS: u16 = 0x4067;
+    const FLOAT32_WIDTH: u16 = 0x289e;
+    const NAME_MARKER: u16 = 0x225e;
+    const TEXT_QUOTE: u16 = 0x0e1d;
+    const INSTRUMENTAL: u16 = 0x287e;
+    const COMITATIVE: u16 = 0x490f;
+    const ESSIVE: u16 = 0x414f;
+    const STORAGE_PART: u16 = 0x6a84;
+    const STORAGE_MODULE: u16 = 0xec01;
+    const ROUTINE_FIRST: u16 = 0xeb0b;
+    const ROUTINE_SECOND: u16 = 0x49b3;
+    const INPUT: u16 = 0xa8a0;
+    const RESULT: u16 = 0xaa90;
+    const LANES: usize = 65_535;
+
+    fn append_sentence(codelets: &mut Vec<[u16; WORDS]>, tokens: &[u16]) {
+        let boundaries = tokens
+            .iter()
+            .enumerate()
+            .filter(|(_, token)| {
+                matches!(
+                    **token,
+                    NOMINATIVE
+                        | SOURCE
+                        | DESTINATION
+                        | INSTRUMENTAL
+                        | ESSIVE
+                        | COMITATIVE
+                        | DEFINITION
+                        | RETURN
+                        | PARAGRAPH
+                        | DEONTIC
+                )
+            })
+            .map(|(index, _)| index)
+            .collect::<Vec<_>>();
+        for (chunk_index, chunk) in tokens.chunks(PAYLOAD_WORDS).enumerate() {
+            let final_codelet = chunk_index + 1 == tokens.len().div_ceil(PAYLOAD_WORDS);
+            let mut codelet = [0u16; WORDS];
+            codelet[0] = u16::from(final_codelet);
+            let offset = chunk_index * PAYLOAD_WORDS;
+            codelet[1..chunk.len() + 1].copy_from_slice(chunk);
+            for (slot, _) in chunk.iter().enumerate() {
+                if boundaries.contains(&(offset + slot)) == final_codelet {
+                    codelet[0] |= 1 << (slot + 1);
+                }
+            }
+            codelets.push(codelet);
+        }
+    }
+
+    fn typed_name(kind: &[u16], root: u16) -> Vec<u16> {
+        let mut field = kind.to_vec();
+        field.extend([NAME_MARKER, root]);
+        field
+    }
+
+    fn append_u16_vector(tokens: &mut Vec<u16>, values: &[u16]) {
+        let thickness = match values.len() {
+            2 => 1,
+            3 => 7,
+            4 => 2,
+            8 => 3,
+            16 => 4,
+            _ => 6,
+        };
+        tokens.push((4 << 13) | (1 << 11) | (thickness << 8) | 0x1d);
+        if thickness == 6 {
+            tokens.push(values.len() as u16);
+        }
+        tokens.extend_from_slice(values);
+    }
+
+    fn append_storage_section(codelets: &mut Vec<[u16; WORDS]>, name: u16, values: &[f32]) {
+        let byte_length = values.len() * 4;
+        let mut locator = "extremum-input.bin".encode_utf16().collect::<Vec<_>>();
+        let mut metadata = vec![NAME, name, NOMINATIVE, TEXT_QUOTE, locator.len() as u16];
+        metadata.append(&mut locator);
+        metadata.push(SOURCE);
+        append_u16_vector(
+            &mut metadata,
+            &[byte_length as u16, (byte_length >> 16) as u16],
+        );
+        metadata.extend([INSTRUMENTAL, FLOAT_CLASS, FLOAT32_WIDTH, ESSIVE]);
+        append_u16_vector(&mut metadata, &[values.len() as u16]);
+        metadata.extend([COMITATIVE, STORAGE_PART, STORAGE_MODULE, DEFINITION]);
+        append_sentence(codelets, &metadata);
+
+        let mut bytes = Vec::with_capacity(byte_length);
+        for value in values {
+            bytes.extend_from_slice(&value.to_le_bytes());
+        }
+        for chunk in bytes.chunks(PAYLOAD_WORDS * 2) {
+            let mut codelet = [0u16; WORDS];
+            for (index, byte) in chunk.iter().enumerate() {
+                codelet[1 + index / 2] |= u16::from(*byte) << ((index % 2) * 8);
+            }
+            codelets.push(codelet);
+        }
+    }
+
+    let mut codelets = Vec::new();
+    let vector_type = [FLOAT_CLASS, FLOAT32_WIDTH, VECTOR];
+    let mut definition = vec![NAME, ROUTINE_FIRST, ROUTINE_SECOND, NOMINATIVE];
+    definition.extend(typed_name(&vector_type, INPUT));
+    definition.push(SOURCE);
+    definition.extend(typed_name(&[output_type], RESULT));
+    definition.extend([DESTINATION, CEREMONY, DEFINITION]);
+    append_sentence(&mut codelets, &definition);
+
+    let mut extremum = vec![NAME, INPUT, SOURCE];
+    extremum.extend(typed_name(&[output_type], RESULT));
+    extremum.extend([DESTINATION, verb[0], verb[1], DEONTIC]);
+    append_sentence(&mut codelets, &extremum);
+    append_sentence(&mut codelets, &[NAME, RESULT, NOMINATIVE, RETURN]);
+    append_sentence(
+        &mut codelets,
+        &[
+            NAME,
+            ROUTINE_FIRST,
+            ROUTINE_SECOND,
+            NOMINATIVE,
+            CEREMONY,
+            PARAGRAPH,
+        ],
+    );
+
+    let mut invocation = typed_name(&vector_type, INPUT);
+    invocation.push(SOURCE);
+    invocation.extend(typed_name(&[output_type], RESULT));
+    invocation.extend([DESTINATION, ROUTINE_FIRST, ROUTINE_SECOND, DEONTIC]);
+    append_sentence(&mut codelets, &invocation);
+
+    let mut values = (0..LANES)
+        .map(|index| (index % 13) as f32)
+        .collect::<Vec<_>>();
+    let selected_extremum = if verb[0] == 0xeb44 { -100.0 } else { 100.0 };
+    values[65_533] = selected_extremum;
+    values[65_534] = selected_extremum;
+    append_storage_section(&mut codelets, INPUT, &values);
+
+    let pack = pyac::encode_pack(&codelets)?;
+    let decoded = pyac::decode_pack(&pack)?;
+    let expected = pyac::execute_pack(&decoded)?;
+    Ok((pack, expected))
 }
 
 /// **minimum**, Pyac compound `psec bwit` (*"the smallest possible quantity"*),

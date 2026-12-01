@@ -1,8 +1,9 @@
 use super::float::is_finite_f32;
 #[cfg(feature = "shader-f64")]
 use super::float::is_finite_f64;
-use super::programlet_frame::VECTOR_SOURCE_QUOTE;
-use super::programlet_vector_values::{f32_quote_input_at, programlet_vector_argument_reference};
+use super::programlet_vector_values::{
+    programlet_vector_argument_reference, select_programlet_vector_argument_element,
+};
 use super::*;
 
 #[path = "programlet_vector_actions/float_math.rs"]
@@ -15,6 +16,39 @@ pub(super) const SUBTRACT_VERB: u32 = 0xabd2;
 pub(super) const EXPONENTIAL_VERB: u32 = 0x8c29;
 pub(super) const DIVIDE_VERB: u32 = 0x8893;
 const SUM_VERB: u32 = 0xbc8a;
+
+struct ProgramletF32ArgumentInput<'tokens, 'borrow, 'working, 'storage, W: VliwWord> {
+    tokens: SentenceView<'tokens, W>,
+    argument: ProgramletArgument,
+    vector_values: &'borrow [u32; MAX_PROGRAMLET_VECTOR_VALUE_WORDS],
+    working_storage: &'borrow WorkingStorageView<'working>,
+    storage: StorageView<'storage>,
+}
+
+impl<W: VliwWord> ProgramletF32Input for ProgramletF32ArgumentInput<'_, '_, '_, '_, W> {
+    fn length(&self) -> usize {
+        self.argument.vector_length as usize
+    }
+
+    fn lane_bits(&self, lane: usize) -> Result<u32, u32> {
+        let value = select_programlet_vector_argument_element(
+            &self.tokens,
+            self.argument,
+            self.vector_values,
+            self.working_storage,
+            &self.storage,
+            None,
+            lane,
+        )?;
+        if value.kind != VALUE_FLOAT32 {
+            return Err(ERROR_UNSUPPORTED);
+        }
+        if value.bits & 0x7f80_0000 == 0x7f80_0000 {
+            return Err(ERROR_FLOAT_DOMAIN);
+        }
+        Ok(value.bits)
+    }
+}
 /// Apply the **exponential function**, Pyac key `gyik twok`: *"a function in
 /// which an independent variable appears as an exponent"*.
 pub fn programlet_exponential_f32(value: f32) -> Result<f32, u32> {
@@ -385,7 +419,7 @@ pub(super) fn apply_programlet_vector_action(
             storage,
         )?;
         if argument.value_kind == VALUE_VECTOR_FLOAT32
-            && argument.vector_source_kind == VECTOR_SOURCE_QUOTE
+            && argument.vector_length as usize > MAX_VECTOR_LANES
         {
             let mut output_name = NameSpan::EMPTY;
             let mut output_kind = 0;
@@ -395,11 +429,13 @@ pub(super) fn apply_programlet_vector_action(
                 return Err(output_error);
             }
             if matches!(output_kind, VALUE_NUMBER | VALUE_FLOAT) {
-                let input = f32_quote_input_at(
-                    tokens,
-                    argument.vector_source_index as usize,
-                    argument.vector_source_length as usize,
-                )?;
+                let input = ProgramletF32ArgumentInput {
+                    tokens: *tokens,
+                    argument,
+                    vector_values,
+                    working_storage,
+                    storage: *storage,
+                };
                 let (extremum_bits, extremum_index) =
                     if let Some(executor) = lane_executor.as_deref_mut() {
                         if verb == MINIMUM_FIRST {

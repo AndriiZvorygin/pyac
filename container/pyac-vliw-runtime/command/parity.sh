@@ -132,6 +132,16 @@ probes = [
         probe["minimumValueResult"],
         probe["minimumValuePackHex"],
     ),
+    (
+        "storage-vector-argmax",
+        probe["storageMaximumIndexResult"],
+        probe["storageMaximumIndexPackHex"],
+    ),
+    (
+        "storage-vector-minimum-value",
+        probe["storageMinimumValueResult"],
+        probe["storageMinimumValuePackHex"],
+    ),
     ("post-reduction-scalar", probe["result"], probe["packHex"]),
     (
         "vector-f64-divide-by-zero",
@@ -248,6 +258,8 @@ for ordinal, case in enumerate(probes):
                 "vector-maximum-value",
                 "vector-argmin",
                 "vector-minimum-value",
+                "storage-vector-argmax",
+                "storage-vector-minimum-value",
             } and result.get("cudaVectorLaneCount", 0) != 65535:
                 raise RuntimeError(
                     f"{name}: expected all 65,535 CUDA extremum-reduction input lanes, got "
