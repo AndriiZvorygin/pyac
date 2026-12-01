@@ -2053,6 +2053,120 @@ fn counted_float64_quote_minimum_value_supports_full_width() {
 }
 
 #[test]
+#[cfg(feature = "shader-f64")]
+fn counted_external_float64_storage_supports_minimum_value_and_first_argmin() {
+    const LANES: usize = MAX_U16 as usize;
+    let mut values = std::vec![1.0f64; LANES];
+    values[65_533] = -100.0;
+    values[65_534] = -100.0;
+    let payload = values
+        .iter()
+        .flat_map(|value| {
+            let bits = value.to_bits();
+            [bits as u32, (bits >> 32) as u32]
+        })
+        .collect::<std::vec::Vec<_>>();
+    let descriptors = [
+        1,
+        0,
+        1,
+        0,
+        (LANES * 8) as u32,
+        8,
+        LANES as u32,
+        FLOAT_TYPE,
+        1,
+        LANES as u32,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+    ];
+    let storage_names = [LOGITS_NAME];
+    let storage = StorageView::new(&descriptors, &storage_names, &payload);
+
+    for (output_type, expected_kind, expected_value) in [
+        (NUMBER_TYPE, VALUE_UNSIGNED, 65_533),
+        (FLOAT_TYPE, VALUE_FLOAT64, (-100.0f64).to_bits() as u32),
+    ] {
+        let mut words = std::vec::Vec::new();
+        let input_type = [FLOAT_CLASS, 0x6b57, VECTOR_GRAMMAR];
+        append_extremum_reduction_program(
+            &mut words,
+            typed_name(&input_type, &[LOGITS_NAME]),
+            output_type,
+            &[0xeb44, 0xa831],
+        );
+        let codelet_count = words.len() / CODELET_WORDS;
+        let mut directory = [0; PROGRAMLET_ROUTINE_DIRECTORY_WORDS];
+        build_programlet_routine_directory_words(&words, 0, codelet_count, &mut directory)
+            .expect("routine directory");
+
+        let mut sequential_symbols = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+        let mut sequential_frames = ProgramletStack::EMPTY;
+        let mut sequential_payload = [];
+        let mut sequential_working = WorkingStorageView::new(&[], &[], &mut sequential_payload);
+        let expected =
+            execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage(
+                &words,
+                0,
+                codelet_count,
+                DEFAULT_PROGRAMLET_STEP_BUDGET,
+                &directory,
+                0,
+                &storage,
+                &mut sequential_working,
+                &mut sequential_symbols,
+                &mut sequential_frames,
+            );
+        assert_eq!(expected.error, 0, "sequential f64 storage: {expected:?}");
+        assert_eq!(expected.value_kind, expected_kind);
+        if expected_kind == VALUE_FLOAT64 {
+            assert_eq!(expected.values[0], expected_value);
+            assert_eq!(expected.values[1], (values[65_533].to_bits() >> 32) as u32);
+        } else {
+            assert_eq!(expected.values[0], expected_value);
+        }
+
+        let mut parallel_symbols = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+        let mut parallel_frames = ProgramletStack::EMPTY;
+        let mut parallel_scratch = DependencyExecutionScratch::EMPTY;
+        let mut parallel_payload = [];
+        let mut parallel_working = WorkingStorageView::new(&[], &[], &mut parallel_payload);
+        let mut dependency_executor = SequentialDependencyActionExecutor;
+        let mut lane_executor = CountingLaneExecutor {
+            calls: 0,
+            lanes: 0,
+            wide_calls: 0,
+            wide_lanes: 0,
+        };
+        let actual = execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_worker_executors(
+            &words,
+            0,
+            codelet_count,
+            DEFAULT_PROGRAMLET_STEP_BUDGET,
+            &directory,
+            0,
+            &storage,
+            &mut parallel_working,
+            &mut parallel_symbols,
+            &mut parallel_frames,
+            &mut parallel_scratch,
+            &mut dependency_executor,
+            &mut lane_executor,
+        );
+        assert_eq!(actual.error, expected.error, "lane worker: {actual:?}");
+        assert_eq!(actual.value_kind, expected.value_kind);
+        assert_eq!(actual.values, expected.values);
+        assert_eq!(lane_executor.calls, 1);
+        assert_eq!(lane_executor.lanes, LANES);
+    }
+}
+
+#[test]
 fn counted_quote_exponential_maps_to_working_storage_at_full_width() {
     const LANES: usize = MAX_U16 as usize;
     let values = (0..LANES)
