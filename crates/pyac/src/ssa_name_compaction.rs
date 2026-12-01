@@ -41,6 +41,26 @@ pub struct SsaNameCompaction {
     pub codelets_after: usize,
 }
 
+/// Select the next unused single-word Pyac **root**, key `tlat hbis`
+/// (*"etymon, root"*), in one generated-name scope. Candidate progression
+/// follows the codec's legal HNUC sequence; dictionary order is not involved.
+pub fn next_generated_ssa_root(
+    after: u16,
+    scope: u32,
+    names_in_scope: &[SsaNameInScope<'_>],
+) -> Option<u16> {
+    let mut candidate = word_code::next_legal_root(after)?;
+    loop {
+        let occupied = names_in_scope
+            .iter()
+            .any(|name| name.scope == scope && name.roots == [candidate]);
+        if !occupied {
+            return Some(candidate);
+        }
+        candidate = word_code::next_legal_root(candidate)?;
+    }
+}
+
 /// Invalid structural input to the generated-name compactor.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SsaNameCompactionError {

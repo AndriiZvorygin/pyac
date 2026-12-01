@@ -1,5 +1,6 @@
 use pyac::ssa_name_compaction::{
     GeneratedSsaName, SsaNameInScope, SsaNameOccurrence, compact_generated_ssa_name,
+    next_generated_ssa_root,
 };
 use pyac_vliw_core::{
     BindingIdentity, Codelets, EncodeField, EncodeSentence, VersionedBinding, word_code,
@@ -32,6 +33,28 @@ fn candidate<'a>(roots: &'a [u16], identity: VersionedBinding) -> GeneratedSsaNa
         headnoun: roots[1],
         authored: false,
     }
+}
+
+#[test]
+fn generated_root_advances_through_the_legal_sequence_and_skips_scope_collisions() {
+    let first = word_code::first_legal_root().expect("codec has a root");
+    let second = word_code::next_legal_root(first).expect("codec has another root");
+    let third = word_code::next_legal_root(second).expect("codec has a third root");
+    let occupied = [
+        SsaNameInScope {
+            identity: make_identity(2, 0),
+            scope: 1,
+            roots: &[second],
+        },
+        SsaNameInScope {
+            identity: make_identity(3, 0),
+            scope: 2,
+            roots: &[third],
+        },
+    ];
+
+    assert_eq!(next_generated_ssa_root(first, 1, &occupied), Some(third));
+    assert_eq!(next_generated_ssa_root(first, 2, &occupied), Some(second));
 }
 
 #[test]
