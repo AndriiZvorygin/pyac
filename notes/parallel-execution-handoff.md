@@ -23,13 +23,16 @@ vector `plus` and vector `maximum`, vector-by-scalar `multiply`, `subtract`, and
 interpreter resolves cases: `source` + `comitative` → `destination` for
 binary/scalar actions, and `source` → `destination` for `exponential`. All six
 elementwise operations are deployed and pass the Housekeeper parity gate. A
-staged float32 maximum reduction also returns its first matching index or
-maximum value; it reads counted type-6 quotes directly, so this path is not
+staged float32 maximum reduction and **minimum**, Pyac key `psec bwit`
+(*"the smallest possible quantity"*), each return their first matching index
+or extremum value. Both read counted type-6 quotes directly, so neither path is
 limited by the 16-lane local vector frame. CPU sequential-equivalence tests
-pass through the full 65,535-lane count, and Housekeeper fixtures now execute
-all 65,535 lanes for both reduction outputs, with a trailing scalar request for
-CUDA context health. Other vector and storage operations remain on the
-sequential path. The CUDA worker sets a 32 KiB context stack limit at
+pass through the full 65,535-lane count; Housekeeper fixtures check both outputs
+for both operations at full width, with a trailing scalar request for CUDA
+context health. Minimum reuses the deployed maximum kernel by sign-bit
+inversion, preserving exact float32 ordering and first-tie behavior. Other
+vector and storage operations remain on the sequential path. The CUDA worker
+sets a 32 KiB context stack limit at
 initialization because the compiled section interpreter entry uses a 9.4 KiB
 frame; the default context setting caused `CUresult 700` during section runs.
 Same-target scalar
@@ -120,7 +123,9 @@ completion scheduling, language-derived effect channels, cooperative section
 scheduling, and inter-procedural call summaries remain open. Vector lane
 execution in the source tree covers float32 vector `plus` and `maximum`, scalar
 `multiply`, `subtract`, and `divide`, and `exponential`; other elementwise
-operations and reductions besides maximum still execute sequentially.
+operations, `sum`, and variance still execute sequentially; minimum (`psec
+bwit`, *"the smallest possible quantity"*) now shares the staged maximum
+reduction path by sign-bit inversion.
 
 ## What is parallel today
 
@@ -132,7 +137,7 @@ Three execution modes, three different grains:
 | `execute_pyac_programlet` | one invocation runs the whole programlet | `threads(1)` | sequential fallback |
 | `execute_pyac_dependency_wave` | one thread per ready scalar action | one 64-thread block; host waits between waves | implemented for bounded local scalar runs, including singleton waves |
 | float32 vector `plus`, `maximum` / scalar `multiply`, `subtract`, `divide`, `exponential` lane worker | one thread per vector lane | one 64-thread block; interpreter waits before continuing | six operations parity-verified through Housekeeper |
-| float32 vector `maximum` reduction / argmax | one thread reduces each contiguous group; staged partials | one block per group, repeated launches until one result | accepts counted type-6 quotes through 65,535 lanes; CPU and Housekeeper parity at full count |
+| float32 vector `maximum` / **minimum** (`psec bwit`, "the smallest possible quantity") reduction; argmax / argmin | one thread reduces each contiguous group; staged partials | one block per group, repeated launches until one result | accepts counted type-6 quotes through 65,535 lanes; CPU and Housekeeper parity at full count |
 | `execute_pyac_sections` | one thread per section (≤64) | one thread per CUDA block | works across sections; each section body is sequential |
 
 The 768-wide projection also uses `execute_pyac_parallel_loop`, with one thread
