@@ -14,6 +14,30 @@ pub trait ProgramletF32Input {
     fn lane_bits(&self, lane: usize) -> Result<u32, u32>;
 }
 
+/// Operation selected by a validated Pyac vector sentence.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ProgramletF32Operation {
+    Add,
+    Maximum,
+    Minimum,
+    Multiply,
+    Subtract,
+    Divide,
+    Exponential,
+}
+
+/// Mutable lane view for an elementwise float32 vector action.
+///
+/// One object owns the read and write path so invocation working-storage
+/// inputs and outputs can be mapped safely, including in-place operations.
+pub trait ProgramletF32Map {
+    fn length(&self) -> usize;
+
+    fn input_lane_bits(&mut self, input: usize, lane: usize) -> Result<u32, u32>;
+
+    fn write_lane_bits(&mut self, lane: usize, bits: u32) -> Result<(), u32>;
+}
+
 impl ProgramletF32Input for &[u32] {
     fn length(&self) -> usize {
         <[u32]>::len(self)
@@ -27,6 +51,19 @@ impl ProgramletF32Input for &[u32] {
 /// Worker for independent float32 vector lanes.
 pub trait ProgramletLaneExecutor {
     fn add_f32(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32>;
+
+    /// Apply one elementwise operation to wide float32 inputs and stream its
+    /// result to the declared destination. The default implementation is the
+    /// sequential reference; device workers can batch the lanes into one
+    /// kernel launch without widening the interpreter's local vector frame.
+    fn map_wide_f32(
+        &mut self,
+        lanes: &mut dyn ProgramletF32Map,
+        scalar: Option<u32>,
+        operation: ProgramletF32Operation,
+    ) -> Result<(), u32> {
+        apply_wide_f32(lanes, scalar, operation)
+    }
 
     #[cfg(feature = "shader-f64")]
     fn add_f64(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32> {
@@ -256,6 +293,96 @@ pub trait ProgramletLaneExecutor {
         }
         Ok(())
     }
+}
+
+fn apply_wide_f32(
+    lanes: &mut dyn ProgramletF32Map,
+    scalar: Option<u32>,
+    operation: ProgramletF32Operation,
+) -> Result<(), u32> {
+    let length = lanes.length();
+    if length == 0 {
+        return Err(ERROR_VECTOR_WIDTH);
+    }
+    let vector_operand = matches!(
+        operation,
+        ProgramletF32Operation::Add
+            | ProgramletF32Operation::Maximum
+            | ProgramletF32Operation::Minimum
+    );
+    if vector_operand {
+        if scalar.is_some() {
+            return Err(ERROR_MALFORMED);
+        }
+    } else if matches!(
+        operation,
+        ProgramletF32Operation::Multiply
+            | ProgramletF32Operation::Subtract
+            | ProgramletF32Operation::Divide
+    ) {
+        if scalar.is_none() {
+            return Err(ERROR_MALFORMED);
+        }
+    } else if operation == ProgramletF32Operation::Exponential {
+        if scalar.is_some() {
+            return Err(ERROR_MALFORMED);
+        }
+    } else {
+        return Err(ERROR_UNSUPPORTED);
+    }
+
+    // Validate the full operation before changing the destination, matching
+    // the small-vector path's all-or-nothing sentence behavior.
+    for write in [false, true] {
+        for lane in 0..length {
+            let left_bits = lanes.input_lane_bits(0, lane)?;
+            let left = f32::from_bits(left_bits);
+            if !left.is_finite() {
+                return Err(ERROR_FLOAT_DOMAIN);
+            }
+            let right = if vector_operand {
+                let bits = lanes.input_lane_bits(1, lane)?;
+                let value = f32::from_bits(bits);
+                if !value.is_finite() {
+                    return Err(ERROR_FLOAT_DOMAIN);
+                }
+                Some(value)
+            } else {
+                scalar.map(f32::from_bits)
+            };
+            let value = match operation {
+                ProgramletF32Operation::Add => left + right.ok_or(ERROR_MALFORMED)?,
+                ProgramletF32Operation::Maximum => {
+                    let right = right.ok_or(ERROR_MALFORMED)?;
+                    if right > left { right } else { left }
+                }
+                ProgramletF32Operation::Minimum => {
+                    let right = right.ok_or(ERROR_MALFORMED)?;
+                    if right < left { right } else { left }
+                }
+                ProgramletF32Operation::Multiply => left * right.ok_or(ERROR_MALFORMED)?,
+                ProgramletF32Operation::Subtract => left - right.ok_or(ERROR_MALFORMED)?,
+                ProgramletF32Operation::Divide => {
+                    let divisor = right.ok_or(ERROR_MALFORMED)?;
+                    if divisor == 0.0 {
+                        return Err(ERROR_DIVISION_BY_ZERO);
+                    }
+                    left / divisor
+                }
+                ProgramletF32Operation::Exponential => super::programlet_exponential_f32(left)?,
+            };
+            if !value.is_finite()
+                && !(operation == ProgramletF32Operation::Subtract
+                    && value.to_bits() == f32::NEG_INFINITY.to_bits())
+            {
+                return Err(ERROR_FLOAT_DOMAIN);
+            }
+            if write {
+                lanes.write_lane_bits(lane, value.to_bits())?;
+            }
+        }
+    }
+    Ok(())
 }
 
 #[cfg(feature = "shader-f64")]

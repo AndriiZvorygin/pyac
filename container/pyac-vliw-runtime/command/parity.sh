@@ -142,6 +142,11 @@ probes = [
         probe["storageMinimumValueResult"],
         probe["storageMinimumValuePackHex"],
     ),
+    (
+        "vector-wide-exponential",
+        probe["wideExponentialResult"],
+        probe["wideExponentialPackHex"],
+    ),
     ("post-reduction-scalar", probe["result"], probe["packHex"]),
     (
         "vector-f64-divide-by-zero",
@@ -262,12 +267,26 @@ for ordinal, case in enumerate(probes):
                 "storage-vector-minimum-value",
             } and result.get("cudaVectorLaneCount", 0) != 65535:
                 raise RuntimeError(
-                    f"{name}: expected all 65,535 CUDA extremum-reduction input lanes, got "
+                    f"{name}: expected all 65,535 CUDA vector lanes, got "
                     f"{result.get('cudaVectorLaneCount', 0)}"
+                )
+            if name == "vector-wide-exponential" and result.get("cudaVectorLaneCount", 0) != 131070:
+                raise RuntimeError(
+                    f"{name}: expected two full-width CUDA exponential maps (131,070 lanes), got "
+                    f"{result.get('cudaVectorLaneCount', 0)}"
+                )
+            display_values = actual
+            if name == "vector-wide-exponential":
+                vector = actual[0]
+                lanes = vector.get("values", [])
+                display_values = (
+                    f"float32 lanes={len(lanes)} first={lanes[0]} last={lanes[-1]}"
+                    if lanes
+                    else "float32 lanes=0"
                 )
             print(
                 f"CUDA_PARITY_OK case={name} device={result.get('device', 'unknown')} "
-                f"values={actual} dependency_waves={result.get('cudaDependencyWaveCount', 0)} "
+                f"values={display_values} dependency_waves={result.get('cudaDependencyWaveCount', 0)} "
                 f"dependency_actions={result.get('cudaDependencyActionCount', 0)} "
                 f"vector_lanes={result.get('cudaVectorLaneCount', 0)}"
             )

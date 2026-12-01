@@ -1,8 +1,12 @@
 use super::float::is_finite_f32;
 #[cfg(feature = "shader-f64")]
 use super::float::is_finite_f64;
+use super::programlet_frame::{
+    VECTOR_SOURCE_QUOTE, VECTOR_SOURCE_STORAGE, VECTOR_SOURCE_WORKING_STORAGE,
+};
 use super::programlet_vector_values::{
-    programlet_vector_argument_reference, select_programlet_vector_argument_element,
+    find_programlet_vector_slot, programlet_vector_argument_reference,
+    select_programlet_vector_argument_element,
 };
 use super::*;
 
@@ -47,6 +51,55 @@ impl<W: VliwWord> ProgramletF32Input for ProgramletF32ArgumentInput<'_, '_, '_, 
             return Err(ERROR_FLOAT_DOMAIN);
         }
         Ok(value.bits)
+    }
+}
+
+struct ProgramletF32ArgumentMap<'tokens, 'borrow, 'view, 'working, 'external, W: VliwWord> {
+    tokens: SentenceView<'tokens, W>,
+    input: ProgramletArgument,
+    other: Option<ProgramletArgument>,
+    vector_values: &'borrow [u32; MAX_PROGRAMLET_VECTOR_VALUE_WORDS],
+    working_storage: &'view mut WorkingStorageView<'working>,
+    storage: StorageView<'external>,
+    output_binding: usize,
+    length: usize,
+}
+
+impl<W: VliwWord> ProgramletF32Map for ProgramletF32ArgumentMap<'_, '_, '_, '_, '_, W> {
+    fn length(&self) -> usize {
+        self.length
+    }
+
+    fn input_lane_bits(&mut self, input: usize, lane: usize) -> Result<u32, u32> {
+        let argument = match input {
+            0 => self.input,
+            1 => self.other.ok_or(ERROR_MALFORMED)?,
+            _ => return Err(ERROR_UNSUPPORTED),
+        };
+        let value = select_programlet_vector_argument_element(
+            &self.tokens,
+            argument,
+            self.vector_values,
+            &*self.working_storage,
+            &self.storage,
+            None,
+            lane,
+        )?;
+        if value.kind != VALUE_FLOAT32 {
+            return Err(ERROR_UNSUPPORTED);
+        }
+        if value.bits & 0x7f80_0000 == 0x7f80_0000 {
+            return Err(ERROR_FLOAT_DOMAIN);
+        }
+        Ok(value.bits)
+    }
+
+    fn write_lane_bits(&mut self, lane: usize, bits: u32) -> Result<(), u32> {
+        if lane >= self.length {
+            return Err(ERROR_VECTOR_WIDTH);
+        }
+        self.working_storage
+            .write_float32(self.output_binding, lane, bits)
     }
 }
 /// Apply the **exponential function**, Pyac key `gyik twok`: *"a function in
@@ -365,7 +418,7 @@ pub(super) fn apply_programlet_vector_action(
     slots: &mut [NumericLocalSlot; MAX_PROGRAMLET_LOCAL_SLOTS],
     vector_slots: &mut [ProgramletVectorSlot; MAX_PROGRAMLET_VECTOR_LOCAL_SLOTS],
     vector_values: &mut [u32; MAX_PROGRAMLET_VECTOR_VALUE_WORDS],
-    working_storage: &WorkingStorageView<'_>,
+    working_storage: &mut WorkingStorageView<'_>,
     storage: &StorageView<'_>,
     mut lane_executor: Option<&mut dyn ProgramletLaneExecutor>,
 ) -> Result<(), u32> {
@@ -475,6 +528,147 @@ pub(super) fn apply_programlet_vector_action(
                 )?;
                 return Ok(());
             }
+        }
+    }
+    let wide_operation = match verb {
+        PLUS => Some(ProgramletF32Operation::Add),
+        MAXIMUM_FIRST => Some(ProgramletF32Operation::Maximum),
+        MINIMUM_FIRST => Some(ProgramletF32Operation::Minimum),
+        MULTIPLY => Some(ProgramletF32Operation::Multiply),
+        SUBTRACT_VERB => Some(ProgramletF32Operation::Subtract),
+        DIVIDE_VERB => Some(ProgramletF32Operation::Divide),
+        EXPONENTIAL_VERB => Some(ProgramletF32Operation::Exponential),
+        _ => None,
+    };
+    if let Some(operation) = wide_operation {
+        let wide_argument = programlet_vector_argument_reference(
+            tokens,
+            source,
+            symbols,
+            arguments,
+            frame_index,
+            vector_slots,
+            working_storage,
+            storage,
+        )?;
+        if wide_argument.value_kind == VALUE_VECTOR_FLOAT32
+            && wide_argument.vector_length as usize > MAX_VECTOR_LANES
+        {
+            let length = wide_argument.vector_length as usize;
+            if !matches!(
+                wide_argument.vector_source_kind,
+                VECTOR_SOURCE_QUOTE | VECTOR_SOURCE_STORAGE | VECTOR_SOURCE_WORKING_STORAGE
+            ) || (wide_argument.vector_source_kind == VECTOR_SOURCE_STORAGE
+                && wide_argument.vector_source_frame != 1)
+            {
+                return Err(ERROR_UNSUPPORTED);
+            }
+
+            let vector_operand = matches!(verb, PLUS | MAXIMUM_FIRST | MINIMUM_FIRST);
+            let other_argument = if vector_operand {
+                let field = sentence.field(COMITATIVE).ok_or(ERROR_MALFORMED)?;
+                let argument = programlet_vector_argument_reference(
+                    tokens,
+                    field,
+                    symbols,
+                    arguments,
+                    frame_index,
+                    vector_slots,
+                    working_storage,
+                    storage,
+                )?;
+                if argument.value_kind != VALUE_VECTOR_FLOAT32
+                    || argument.vector_length as usize != length
+                {
+                    return Err(if argument.value_kind != VALUE_VECTOR_FLOAT32 {
+                        ERROR_UNSUPPORTED
+                    } else {
+                        ERROR_VECTOR_WIDTH
+                    });
+                }
+                if !matches!(
+                    argument.vector_source_kind,
+                    VECTOR_SOURCE_QUOTE | VECTOR_SOURCE_STORAGE | VECTOR_SOURCE_WORKING_STORAGE
+                ) || (argument.vector_source_kind == VECTOR_SOURCE_STORAGE
+                    && argument.vector_source_frame != 1)
+                {
+                    return Err(ERROR_UNSUPPORTED);
+                }
+                Some(argument)
+            } else {
+                None
+            };
+            let scalar = if vector_operand || verb == EXPONENTIAL_VERB {
+                None
+            } else {
+                Some(read_programlet_float(
+                    tokens,
+                    sentence.field(COMITATIVE).ok_or(ERROR_MALFORMED)?,
+                    symbols,
+                    arguments,
+                    slots,
+                )?)
+            };
+            if let Some(scalar) = scalar
+                && !vector_precision_matches(VALUE_VECTOR_FLOAT32, scalar.kind)
+            {
+                return Err(ERROR_UNSUPPORTED);
+            }
+            if verb == EXPONENTIAL_VERB && sentence.field(COMITATIVE).is_some() {
+                return Err(ERROR_MALFORMED);
+            }
+            let mut output_name = NameSpan::EMPTY;
+            let mut output_kind = 0;
+            let output_error =
+                typed_output_name(tokens, output, &mut output_name, &mut output_kind);
+            if output_error != 0 {
+                return Err(output_error);
+            }
+            if !programlet_type_matches(output_kind, VALUE_VECTOR_FLOAT32) {
+                return Err(ERROR_UNSUPPORTED);
+            }
+            let output_slot =
+                find_programlet_vector_slot(tokens, output_name, symbols, vector_slots)
+                    .ok_or(ERROR_MALFORMED)?;
+            let output_slot = array_at!(*vector_slots, output_slot);
+            if output_slot.value_kind != VALUE_VECTOR_FLOAT32
+                || output_slot.length as usize != length
+                || output_slot.storage_binding == 0
+            {
+                return Err(ERROR_UNSUPPORTED);
+            }
+            let binding = output_slot.storage_binding as usize - 1;
+            let descriptor = *working_storage
+                .bindings()
+                .get(binding)
+                .ok_or(ERROR_MALFORMED)?;
+            if descriptor.value_kind != VALUE_VECTOR_FLOAT32 || descriptor.length as usize != length
+            {
+                return Err(ERROR_MALFORMED);
+            }
+            if working_storage.read_float32(binding, 0).is_none()
+                || working_storage.read_float32(binding, length - 1).is_none()
+            {
+                return Err(ERROR_MALFORMED);
+            }
+
+            let mut lanes = ProgramletF32ArgumentMap {
+                tokens: *tokens,
+                input: wide_argument,
+                other: other_argument,
+                vector_values: &*vector_values,
+                working_storage,
+                storage: *storage,
+                output_binding: binding,
+                length,
+            };
+            if let Some(executor) = lane_executor.as_deref_mut() {
+                executor.map_wide_f32(&mut lanes, scalar.map(|value| value.bits), operation)?;
+            } else {
+                let mut sequential = SequentialProgramletLaneExecutor;
+                sequential.map_wide_f32(&mut lanes, scalar.map(|value| value.bits), operation)?;
+            }
+            return Ok(());
         }
     }
     let vector = read_programlet_vector(
