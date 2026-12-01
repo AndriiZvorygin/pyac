@@ -131,9 +131,11 @@ Unsupported operations become opaque and keep source order.
   Runtime scheduling may use compact structural ids internally; those ids do not
   replace source-level Pyac names or enter the volume. This preserves the
   readable glyph and `.pyac` relationship without a side name table. The core
-  now exposes `first_legal_root` and `next_legal_root`, which scan ascending
-  packed HNUC identities and skip grammar and invalid identities. SSA rewriting
-  and measured codelet-aware headnoun compaction remain to be implemented.
+  now exposes `first_legal_root`, `next_legal_root`, and
+  `next_unassigned_legal_root`. They scan ascending packed HNUC identities,
+  skip grammar and invalid identities, and let a caller skip names already
+  used in its scope. These are naming primitives; an SSA source rewrite and
+  measured codelet-aware headnoun compaction remain to be implemented.
 - **Concurrency is inferred, never declared.** No tense, aspect, or mood is
   overloaded to mean "safe concurrent". The vocabulary lesson from `sric`
   ("ceremony" used as "result") applies: a word that means one thing in the
