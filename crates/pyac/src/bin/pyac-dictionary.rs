@@ -389,6 +389,11 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
+    let (wide_f64_minimum_pack_bytes, wide_f64_minimum_result) = wide_float64_minimum_probe()?;
+    let wide_f64_minimum_pack_hex = wide_f64_minimum_pack_bytes
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect::<String>();
     Ok(json!({
         "result": {"type": "unsigned", "value": value},
         "packHex": pack_hex,
@@ -423,7 +428,9 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         "wideF64SumResult": wide_f64_sum_result,
         "wideF64SumPackHex": wide_f64_sum_pack_hex,
         "wideF64ArgmaxResult": wide_f64_argmax_result,
-        "wideF64ArgmaxPackHex": wide_f64_argmax_pack_hex
+        "wideF64ArgmaxPackHex": wide_f64_argmax_pack_hex,
+        "wideF64MinimumResult": wide_f64_minimum_result,
+        "wideF64MinimumPackHex": wide_f64_minimum_pack_hex
     }))
 }
 
@@ -786,15 +793,26 @@ fn wide_counted_sum_probe() -> Result<(Vec<u8>, Value), Box<dyn std::error::Erro
 
 /// Use the existing float64 reduction surface over a counted full-width quote.
 fn wide_float64_sum_probe() -> Result<(Vec<u8>, Value), Box<dyn std::error::Error>> {
-    wide_float64_reduction_probe(false)
+    wide_float64_reduction_probe(WideFloat64Reduction::Sum)
 }
 
 fn wide_float64_argmax_probe() -> Result<(Vec<u8>, Value), Box<dyn std::error::Error>> {
-    wide_float64_reduction_probe(true)
+    wide_float64_reduction_probe(WideFloat64Reduction::MaximumIndex)
+}
+
+fn wide_float64_minimum_probe() -> Result<(Vec<u8>, Value), Box<dyn std::error::Error>> {
+    wide_float64_reduction_probe(WideFloat64Reduction::MinimumValue)
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum WideFloat64Reduction {
+    Sum,
+    MaximumIndex,
+    MinimumValue,
 }
 
 fn wide_float64_reduction_probe(
-    maximum_index: bool,
+    reduction: WideFloat64Reduction,
 ) -> Result<(Vec<u8>, Value), Box<dyn std::error::Error>> {
     const WORDS: usize = pyac::WORDS_PER_CODELET;
     const PAYLOAD_WORDS: usize = WORDS - 1;
@@ -814,6 +832,8 @@ fn wide_float64_reduction_probe(
     const NUMBER: u16 = 0x327e;
     const MAXIMUM_FIRST: u16 = 0xa9b2;
     const MAXIMUM_SECOND: u16 = 0xa831;
+    const MINIMUM_FIRST: u16 = 0xeb44;
+    const MINIMUM_SECOND: u16 = 0xa831;
     const ROUTINE: [u16; 2] = [0xeb0b, 0x49b3];
     const INPUT: u16 = 0xa8a0;
     const OUTPUT: u16 = 0x4930;
@@ -851,7 +871,7 @@ fn wide_float64_reduction_probe(
 
     let mut codelets = Vec::new();
     let vector_type = [FLOAT_CLASS, VECTOR];
-    let output_type: &[u16] = if maximum_index {
+    let output_type: &[u16] = if reduction == WideFloat64Reduction::MaximumIndex {
         &[NUMBER]
     } else {
         &[FLOAT_CLASS]
@@ -866,10 +886,14 @@ fn wide_float64_reduction_probe(
     let mut sum = vec![NAME, INPUT, SOURCE];
     sum.extend(typed_name(output_type, OUTPUT));
     sum.push(DESTINATION);
-    if maximum_index {
-        sum.extend([MAXIMUM_FIRST, MAXIMUM_SECOND]);
-    } else {
-        sum.push(SUM);
+    match reduction {
+        WideFloat64Reduction::Sum => sum.push(SUM),
+        WideFloat64Reduction::MaximumIndex => {
+            sum.extend([MAXIMUM_FIRST, MAXIMUM_SECOND]);
+        }
+        WideFloat64Reduction::MinimumValue => {
+            sum.extend([MINIMUM_FIRST, MINIMUM_SECOND]);
+        }
     }
     sum.push(DEONTIC);
     append_sentence(&mut codelets, &sum);
@@ -884,16 +908,24 @@ fn wide_float64_reduction_probe(
     let mut quote = vec![0xde1d, LANES as u16];
     let mut expected = 0.0f64;
     for lane in 0..LANES {
-        let value = if maximum_index {
-            if lane == 65_533 || lane == 65_534 {
-                100.0
-            } else {
-                -1.0
+        let value = match reduction {
+            WideFloat64Reduction::Sum => (lane % 4) as f64 / 4.0 - 0.25,
+            WideFloat64Reduction::MaximumIndex => {
+                if lane == 65_533 || lane == 65_534 {
+                    100.0
+                } else {
+                    -1.0
+                }
             }
-        } else {
-            (lane % 4) as f64 / 4.0 - 0.25
+            WideFloat64Reduction::MinimumValue => {
+                if lane == 65_533 || lane == 65_534 {
+                    -100.0
+                } else {
+                    (lane % 13) as f64
+                }
+            }
         };
-        if !maximum_index {
+        if reduction == WideFloat64Reduction::Sum {
             expected += value;
         }
         let bits = value.to_bits();
@@ -912,7 +944,7 @@ fn wide_float64_reduction_probe(
     let pack = pyac::encode_pack(&codelets)?;
     let decoded = pyac::decode_pack(&pack)?;
     let output = pyac::execute_pack(&decoded)?;
-    if maximum_index {
+    if reduction == WideFloat64Reduction::MaximumIndex {
         let [PyacValue::Unsigned(value)] = output.as_slice() else {
             return Err(io::Error::other(format!(
                 "CPU wide float64 maximum-index probe returned unexpected values: {output:?}"
@@ -933,9 +965,16 @@ fn wide_float64_reduction_probe(
             ))
             .into());
         };
-        if f64::from_bits(*value) != expected || expected != 8191.5 {
+        let expected_value = if reduction == WideFloat64Reduction::MinimumValue {
+            -100.0
+        } else {
+            8191.5
+        };
+        if f64::from_bits(*value) != expected_value
+            || expected_value != expected && reduction == WideFloat64Reduction::Sum
+        {
             return Err(io::Error::other(format!(
-                "CPU wide float64 sum probe returned {}, expected {expected}",
+                "CPU wide float64 reduction probe returned {}, expected {expected_value}",
                 f64::from_bits(*value)
             ))
             .into());
