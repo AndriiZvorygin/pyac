@@ -72,36 +72,55 @@ pub const VALUE_STORAGE_REFERENCE: u32 = 16;
 
 pub(crate) const MAX_PROGRAMLET_VECTOR_LOCAL_SLOTS: usize = 8;
 
-pub const ERROR_UNSUPPORTED: u32 = 1;
-
-pub const ERROR_DIVISION_BY_ZERO: u32 = 2;
-
-pub const ERROR_MALFORMED: u32 = 3;
-
-pub const ERROR_VECTOR_WIDTH: u32 = 4;
-
-pub const ERROR_BRANCH: u32 = 5;
-
-pub const ERROR_FRAME_CAPACITY: u32 = 6;
-
-pub const ERROR_CONSTANT_WRITE: u32 = 7;
-
-pub const ERROR_STEP_BUDGET: u32 = 8;
-
-pub const ERROR_PROGRAM_CAPACITY: u32 = 9;
-
-pub const ERROR_CALL_DEPTH: u32 = 10;
-
-pub const ERROR_FLOAT_DOMAIN: u32 = 11;
-
-pub const ERROR_FIXED16_DOMAIN: u32 = 12;
-
-pub const ERROR_DUPLICATE_SIGNATURE: u32 = 13;
-
 /// Store two Pyac HNUCs in one result-word error field, first word high.
 pub const fn pack_error_word_pair(first: u16, second: u16) -> u32 {
     ((first as u32) << 16) | second as u32
 }
+
+/// Keep a complete cause label when a parallel reduction encounters multiple
+/// failures; packed word pairs are identities, not bit flags.
+pub const fn preserve_first_runtime_error(current: u32, candidate: u32) -> u32 {
+    if current == 0 { candidate } else { current }
+}
+
+/// Pyac `hput kruk` (*unsupported*): a form lacks support in this runtime.
+pub const ERROR_UNSUPPORTED: u32 = pack_error_word_pair(0xaa20, 0x2ac2);
+
+/// Pyac `dvis zron` (*division, zero*): division has a zero divisor.
+pub const ERROR_DIVISION_BY_ZERO: u32 = pack_error_word_pair(0x8893, 0x6cd4);
+
+/// Pyac `hwot hfam` (*distorted form*): the runtime value shape is malformed.
+pub const ERROR_MALFORMED: u32 = pack_error_word_pair(0xac28, 0x0960);
+
+/// Pyac `dlek gjat` (*vector magnitude*): vector lane extents are incompatible.
+pub const ERROR_VECTOR_WIDTH: u32 = pack_error_word_pair(0x2b73, 0xa9b2);
+
+/// Pyac `gyot crac` (*conditional branch*): a branch form cannot be executed.
+pub const ERROR_BRANCH: u32 = pack_error_word_pair(0xac12, 0xe9cd);
+
+/// Pyac `tram hkot` (*frame capacity*): the invocation frame is full.
+pub const ERROR_FRAME_CAPACITY: u32 = pack_error_word_pair(0x09ca, 0xac10);
+
+/// Pyac `htem hnuc` (*constant quantity*): a constant was written.
+pub const ERROR_CONSTANT_WRITE: u32 = pack_error_word_pair(0x0b50, 0xea30);
+
+/// Pyac `tyis bjet` (*progress budget*): the execution step budget was spent.
+pub const ERROR_STEP_BUDGET: u32 = pack_error_word_pair(0x880a, 0xabb1);
+
+/// Pyac `hrom hkot` (*program capacity*): a routine or section limit was reached.
+pub const ERROR_PROGRAM_CAPACITY: u32 = pack_error_word_pair(0x0c70, 0xac10);
+
+/// Pyac `hrom kcin` (*program depth*): nested calls exceeded the supported depth.
+pub const ERROR_CALL_DEPTH: u32 = pack_error_word_pair(0x0c70, 0x68a2);
+
+/// Pyac `hlin bwit` (*floating-point boundary*): a float left its finite domain.
+pub const ERROR_FLOAT_DOMAIN: u32 = pack_error_word_pair(0x6858, 0xa831);
+
+/// Pyac `hgot hnuc` (*fixed-point number*): a fixed-point result left its domain.
+pub const ERROR_FIXED16_DOMAIN: u32 = pack_error_word_pair(0xac90, 0xea30);
+
+/// Pyac `nyis hkup` (*duplicate copy*): an operation signature was repeated.
+pub const ERROR_DUPLICATE_SIGNATURE: u32 = pack_error_word_pair(0x8806, 0x4a10);
 
 /// Pyac `klok hwit` (“excess return”), HNUCs `0x2c62 0xa828`.
 pub const ERROR_EXCESS_RETURN: u32 = pack_error_word_pair(0x2c62, 0xa828);

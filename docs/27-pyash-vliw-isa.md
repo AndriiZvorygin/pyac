@@ -350,6 +350,29 @@ high half. It does not silently fall back to sequential execution for an
 invalid V1 return layout. The source-order reference API remains available for
 CPU equivalence checks.
 
+The same representation applies to every runtime cause in the result field.
+These are complete labels, not bit flags: when a reduction propagates a cause,
+it preserves the first nonzero label instead of combining labels with a bitwise
+operation.
+
+| Runtime cause | Pyac label |
+| --- | --- |
+| Unsupported runtime form | `hput kruk` |
+| Division by zero | `dvis zron` |
+| Malformed value or programlet | `hwot hfam` |
+| Incompatible vector lane extents | `dlek gjat` |
+| Unsupported conditional branch | `gyot crac` |
+| Frame capacity exceeded | `tram hkot` |
+| Write to a constant | `htem hnuc` |
+| Execution step budget exhausted | `tyis bjet` |
+| Routine or section capacity exceeded | `hrom hkot` |
+| Call depth exceeded | `hrom kcin` |
+| Non-finite floating-point value | `hlin bwit` |
+| Fixed-point result outside its domain | `hgot hnuc` |
+| Duplicate operation signature | `nyis hkup` |
+| Excess return | `klok hwit` |
+| Inadequate return | `pret hwit` |
+
 ### IWSP float-vector compositions
 
 These are ordinary typed sentences, with no transformer-specific opcodes. See

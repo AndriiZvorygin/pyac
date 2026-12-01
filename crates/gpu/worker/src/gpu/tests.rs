@@ -84,6 +84,34 @@ fn renders_packed_pyac_return_errors() {
 }
 
 #[test]
+fn renders_runtime_error_word_pairs_without_a_generic_error_label() {
+    let cases = [
+        (pyac_vliw_core::ERROR_UNSUPPORTED, "hput kruk"),
+        (pyac_vliw_core::ERROR_DIVISION_BY_ZERO, "dvis zron"),
+        (pyac_vliw_core::ERROR_MALFORMED, "hwot hfam"),
+        (pyac_vliw_core::ERROR_VECTOR_WIDTH, "dlek gjat"),
+        (pyac_vliw_core::ERROR_BRANCH, "gyot crac"),
+        (pyac_vliw_core::ERROR_FRAME_CAPACITY, "tram hkot"),
+        (pyac_vliw_core::ERROR_CONSTANT_WRITE, "htem hnuc"),
+        (pyac_vliw_core::ERROR_STEP_BUDGET, "tyis bjet"),
+        (pyac_vliw_core::ERROR_PROGRAM_CAPACITY, "hrom hkot"),
+        (pyac_vliw_core::ERROR_CALL_DEPTH, "hrom kcin"),
+        (pyac_vliw_core::ERROR_FLOAT_DOMAIN, "hlin bwit"),
+        (pyac_vliw_core::ERROR_FIXED16_DOMAIN, "hgot hnuc"),
+        (pyac_vliw_core::ERROR_DUPLICATE_SIGNATURE, "nyis hkup"),
+        (pyac_vliw_core::ERROR_EXCESS_RETURN, "klok hwit"),
+        (pyac_vliw_core::ERROR_INADEQUATE_RETURN, "pret hwit"),
+    ];
+    let mut output = result_record(pyac_vliw_core::VALUE_UNSIGNED, 0);
+    for (error, words) in cases {
+        output[1] = error;
+        let message = decode_programlet_result(6, &output).unwrap_err();
+        assert!(message.contains(words), "{message} should contain {words}");
+        assert!(!message.contains("error"), "{message}");
+    }
+}
+
+#[test]
 fn decodes_float_vectors_from_programlet_and_section_results() {
     let mut programlet = [0; RESULT_STRIDE];
     programlet[0] = pyac_vliw_core::VALUE_VECTOR_FLOAT32;

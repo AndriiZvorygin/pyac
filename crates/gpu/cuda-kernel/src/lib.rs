@@ -6,7 +6,7 @@ use core::slice::{from_raw_parts, from_raw_parts_mut};
 use core::sync::atomic::{AtomicU32, Ordering};
 use pyac_vliw_core::{
     CODELET_WORDS, CoreResult, DEFAULT_PROGRAMLET_STEP_BUDGET, ERROR_DIVISION_BY_ZERO,
-    ERROR_FLOAT_DOMAIN, ERROR_MALFORMED, programlet_exponential_f32,
+    ERROR_FLOAT_DOMAIN, ERROR_MALFORMED, preserve_first_runtime_error, programlet_exponential_f32,
     programlet_exponential_f64,
     MAX_PROGRAMLET_SECTION_NAME_WORDS, MAX_PROGRAMLET_SECTIONS, MAX_PROGRAMLET_SYMBOL_WORDS,
     PROGRAMLET_ROUTINE_DIRECTORY_WORDS, DependencyExecutionScratch, ProgramletDependencyAction,
@@ -370,13 +370,13 @@ pub unsafe extern "ptx-kernel" fn execute_pyac_float32_maximum_reduce(
     let mut lane = start;
     while lane < end {
         if let Some(input_error_words) = input_error_words {
-            error |= input_error_words[lane];
+            error = preserve_first_runtime_error(error, input_error_words[lane]);
         }
         let index = indices.map_or(lane as u32, |indices| indices[lane]);
         let bits = values[lane];
         let value = f32::from_bits(bits);
         if index != u32::MAX && !value.is_finite() {
-            error |= ERROR_FLOAT_DOMAIN;
+            error = preserve_first_runtime_error(error, ERROR_FLOAT_DOMAIN);
         } else if index != u32::MAX
             && (best_index == u32::MAX
                 || value > f32::from_bits(best_bits)
