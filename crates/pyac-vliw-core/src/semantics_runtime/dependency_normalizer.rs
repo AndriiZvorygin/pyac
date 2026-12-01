@@ -42,6 +42,7 @@ pub struct DependencyGraphShape {
     pub node_count: usize,
     pub identity_count: usize,
     pub initially_fulfilled_count: usize,
+    pub step_count: u32,
 }
 
 /// Collect the named frame bindings the normalizer can resolve. Arguments are
@@ -274,6 +275,7 @@ pub fn normalize_programlet_dependency_nodes(
     let mut loop_reference = None;
 
     let mut node_count = 0usize;
+    let mut step_count = 0u32;
     let mut cursor = routine_start;
     while cursor < routine_end {
         if node_count == nodes.len() || node_count == MAX_DEPENDENCY_PROGRAMLET_NODES {
@@ -291,8 +293,11 @@ pub fn normalize_programlet_dependency_nodes(
         }
         let sentence_view = SentenceView::new(words, base_codelet + cursor, token_count);
         let mut sentence = ParsedSentence::empty();
-        let parse_error = parse_sentence(&sentence_view, &mut sentence);
+        let parse_error = parse_programlet_dependency_sentence(&sentence_view, &mut sentence);
         if parse_error != 0 {
+            if contains_marked_token(&sentence_view, CONDITIONAL) {
+                return Ok(None);
+            }
             return Err(parse_error);
         }
         if sentence.mood != DEONTIC {
@@ -402,6 +407,12 @@ pub fn normalize_programlet_dependency_nodes(
         }
         nodes[node_count] = node;
         node_count += 1;
+        step_count =
+            step_count.saturating_add(if contains_marked_token(&sentence_view, CONDITIONAL) {
+                2
+            } else {
+                1
+            });
         cursor = next_codelet;
     }
 
@@ -409,6 +420,7 @@ pub fn normalize_programlet_dependency_nodes(
         node_count,
         identity_count: identity_table.len(),
         initially_fulfilled_count,
+        step_count,
     }))
 }
 
@@ -472,10 +484,41 @@ pub(super) fn is_supported_local_action(
     sentence: &ParsedSentence,
     tokens: &SentenceView<'_, impl VliwWord>,
 ) -> bool {
-    if sentence.verb_length != 1
-        || contains_marked_token(tokens, CONDITIONAL)
-        || contains_marked_token(tokens, DEPENDENT_CLAUSE)
-    {
+    if contains_marked_token(tokens, CONDITIONAL) {
+        let mut arms = ProgramletConditionalActionArms {
+            conditional_at: 0,
+            first_start: 0,
+            first_end: 0,
+            first_action: ParsedSentence::empty(),
+            alternative_start: 0,
+            alternative_end: 0,
+            alternative: ParsedSentence::empty(),
+            has_alternative: false,
+        };
+        if parse_programlet_conditional_action_arms(tokens, &mut arms) != 0 || !arms.has_alternative
+        {
+            return false;
+        }
+        let (Some(first_tokens), Some(alternative_tokens), Some(first), Some(alternative)) = (
+            tokens.subview(arms.first_start, arms.first_end - arms.first_start),
+            tokens.subview(
+                arms.alternative_start,
+                arms.alternative_end - arms.alternative_start,
+            ),
+            rebase_programlet_sentence(arms.first_action, arms.first_start),
+            rebase_programlet_sentence(arms.alternative, arms.alternative_start),
+        ) else {
+            return false;
+        };
+        if !is_supported_local_action(&first, &first_tokens)
+            || !is_supported_local_action(&alternative, &alternative_tokens)
+        {
+            return false;
+        }
+        let mut effects = SentenceEffects::EMPTY;
+        return derive_sentence_effects(sentence, tokens, &mut effects) == 0 && !effects.opaque;
+    }
+    if sentence.verb_length != 1 || contains_marked_token(tokens, DEPENDENT_CLAUSE) {
         return false;
     }
     let verb = sentence_at!(*tokens, sentence.verb_start);

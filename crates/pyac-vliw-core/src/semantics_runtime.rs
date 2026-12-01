@@ -487,7 +487,9 @@ use programlet_actions::{
 };
 use programlet_arguments::{capture_programlet_arguments, validate_programlet_arguments};
 use programlet_branch::{
-    first_present_operand, programlet_branch, read_optional_programlet_number,
+    ProgramletConditionalActionArms, first_present_operand,
+    parse_programlet_conditional_action_arms, parse_programlet_dependency_sentence,
+    programlet_branch, read_optional_programlet_number, rebase_programlet_sentence,
     unsigned_programlet_operand,
 };
 use programlet_composition_actions::{

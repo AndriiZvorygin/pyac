@@ -128,7 +128,7 @@ fn execute_numeric_programlet_at_with_directory_view(
                 };
                 match scheduled {
                     Ok(Some(shape)) => {
-                        steps = steps.saturating_add(shape.node_count as u32);
+                        steps = steps.saturating_add(shape.step_count);
                         frame.program_counter = prefix_end as u32;
                         frame.action_started = 1;
                         array_put!(&mut frames.controls, frame_index, frame);

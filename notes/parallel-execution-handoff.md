@@ -13,7 +13,9 @@ scratch for flat local scalar actions. The normalizer uses frame/slot identities
 rather than spellings, treats accumulator `plus`/`subtract` as destination reads
 when `source` is absent, and treats `atindex` as contextual. Runtime binding
 collection is called from the interpreter. Unsupported vector, storage, and
-control forms stay opaque and execute through the sequential path.
+control forms stay opaque and execute through the sequential path. Same-target
+scalar conditionals are now a bounded exception: the predicate and both branch
+read sets are unioned, and each arm must write one matching typed destination.
 
 Ready scalar actions now cross a worker boundary. Before each wave, the core
 captures operands according to their grammatical cases and destination slots;
@@ -35,6 +37,14 @@ and its result matches source order. Repeated `plus` accumulator writes to one
 binding also match source order, with the next write waiting for the prior
 destination version while an independent write runs beside it.
 
+Conditional regression coverage checks both comparison outcomes, predicate and
+branch dependencies, a later reader waiting for the joined version, step-budget
+accounting, and fallback when branch targets differ. The CUDA worker now
+launches singleton as well as multi-action waves, so the selected branch can
+run on-device after its inputs become ready. The parity fixture and gate now
+expect three CUDA waves and five CUDA actions including the conditional; the
+deployed-service parity run is pending.
+
 The Housekeeper-routed CUDA parity probe passed on an RTX 3090: scalar `1 + 1`
 returns `2`; the dependency-wave fixture returns `11` with one reported CUDA
 dependency wave and three dispatched actions: source/comitative multiplication,
@@ -47,8 +57,9 @@ median CUDA-kernel time versus 19.56 ms CPU time; Housekeeper end-to-end time wa
 1.78 s, so the canary demonstrates parity and device-kernel timing, not an
 end-to-end speedup. Dependency-wave dispatch overhead has not been benchmarked.
 
-Conditional write-set unions, language-derived effect channels, lane-level
-section scheduling, and inter-procedural call summaries remain open.
+Broader vector and storage effects, a general dynamic ready queue,
+language-derived effect channels, lane-level section scheduling, and
+inter-procedural call summaries remain open.
 
 ## What is parallel today
 
@@ -58,7 +69,7 @@ Three execution modes, three different grains:
 |---|---|---|---|
 | `execute_pyac_pack` | one thread per codelet group | `threads(64)` | works |
 | `execute_pyac_programlet` | one invocation runs the whole programlet | `threads(1)` | sequential fallback |
-| `execute_pyac_dependency_wave` | one thread per ready scalar action | one 64-thread block; host waits between waves | implemented for bounded local scalar runs |
+| `execute_pyac_dependency_wave` | one thread per ready scalar action | one 64-thread block; host waits between waves | implemented for bounded local scalar runs, including singleton waves |
 | `execute_pyac_sections` | one active lane per section (≤64) | `threads(64)`, only `x % 64 == 0` survives | works, but 63/64 lanes idle |
 
 The 768-wide projection also uses `execute_pyac_parallel_loop`, with one thread
@@ -89,14 +100,15 @@ Unsupported operations become opaque and keep source order.
   case the compiler must reject. Shadowing in distinct scopes is fine, and many
   readers of one writer is fine. This is the rule that prevents harmful lazy
   naming without banning harmless reuse.
-- **SSA is the scheduled form, not the source form.** Authors keep descriptive
-  names; the compiled form carries dense numeric ids per version. A name table
-  travels with the volume so `decode` still reproduces descriptive names — the
-  readable round trip is a hard property of this repo, so an all-numeric
-  artifact without the table is not acceptable.
-  - Dense ids must not be bare numbers: a bare number is already a literal
-    (`do <digits>`), so a numeric reference needs its own marker. That is a
-    deliberate grammar decision, not an accident of "we ran out of words".
+- **SSA names keep the existing Pyac grammar.** Generated versions continue to
+  use `gi <root> <case>`. Keep the authored root when possible; when a new name
+  is needed, allocate the next legal root in the deterministic root sequence.
+  A legal headnoun compound may merge multiple roots when doing so saves
+  codelets. Do not serialize numeric references or add a new reference marker.
+  Runtime scheduling may use compact structural ids internally; those ids do not
+  replace source-level Pyac names or enter the volume. This preserves the
+  readable glyph and `.pyac` relationship without a side name table. There is
+  not yet a root allocator in this repository.
 - **Concurrency is inferred, never declared.** No tense, aspect, or mood is
   overloaded to mean "safe concurrent". The vocabulary lesson from `sric`
   ("ceremony" used as "result") applies: a word that means one thing in the
@@ -152,9 +164,10 @@ normalized explicitly.
 
 Enforce "at most one writer per reference per execution". The generic wave
 builder rejects duplicate writes to one version. Source writes to a mutable
-slot receive distinct versions and are ordered by WAW edges. Conditional
-exclusivity and branch write-set union are not implemented yet; such actions
-must remain opaque and sequential.
+slot receive distinct versions and are ordered by WAW edges. A bounded scalar
+conditional whose two branches each write the same typed target is one atomic
+node with the union of its predicate and branch reads. Different or unsupported
+write sets remain opaque and sequential; broader joins remain open.
 
 - Reject: two writers in the same dependency region with no ordered effect.
 - Permit: multiple readers; shadowing across scopes; both branches of one
@@ -192,7 +205,9 @@ CUDA thread and waits for the kernel before committing results. The CPU worker
 uses the same action evaluator. End-to-end tests compare this worker boundary
 with source-order execution and verify that a failing action does not partially
 commit its wave. The Housekeeper parity gate additionally checks
-that the dependency-wave fixture reports a CUDA wave and two CUDA actions.
+that the dependency-wave fixture reports three CUDA waves and at least five
+CUDA actions, including its conditional join. This expanded parity gate is
+pending a run against the newly deployed cubin.
 Ordered-channel and opaque-barrier graph tests cover the generic planner, but
 no language case currently derives a channel. The general dynamic ready queue,
 control-aware joins, and ordered effect channels are still needed.
@@ -208,7 +223,7 @@ dependency metadata and no φ machinery.
 
 The CUDA kernel launches one worker per loop index; the analyzer certifies the
 narrow body and range first. The RTX 3090 768x768 Housekeeper canary passes
-against CPU output. Its latest run measured 3.36 ms CUDA-kernel time and 19.25
+against CPU output. Its latest run measured 3.30 ms CUDA-kernel time and 19.56
 ms CPU time; upload and Housekeeper scheduling dominate end-to-end latency.
 
 Accumulators are the exception: read-modify-write on the same slot is serial

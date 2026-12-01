@@ -61,6 +61,20 @@ impl<'a, W: VliwWord> SentenceView<'a, W> {
         self.token_count
     }
 
+    pub(crate) fn subview(&self, start: usize, token_count: usize) -> Option<Self> {
+        if token_count == 0 || start > self.token_count || token_count > self.token_count - start {
+            return None;
+        }
+        let start_word_index = Self::word_index_from(self.start_word_index, start);
+        let view = Self {
+            words: self.words,
+            start_word_index,
+            token_count,
+        };
+        view.word_span_is_valid(start_word_index, token_count)
+            .then_some(view)
+    }
+
     pub(crate) fn token(&self, index: usize) -> Option<u32> {
         if index >= self.token_count {
             return None;

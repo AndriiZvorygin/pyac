@@ -58,6 +58,10 @@ pub(super) fn derive_sentence_effects(
     effects: &mut SentenceEffects,
 ) -> u32 {
     *effects = SentenceEffects::EMPTY;
+    if contains_marked_token(tokens, CONDITIONAL) {
+        derive_conditional_sentence_effects(tokens, effects);
+        return 0;
+    }
     let declares_binding = is_programlet_vector_declaration(sentence, tokens)
         || (sentence.mood == REALIS
             && sentence.verb_length == 1
@@ -152,6 +156,243 @@ pub(super) fn derive_sentence_effects(
         }
     }
     0
+}
+
+fn derive_conditional_sentence_effects(
+    tokens: &SentenceView<'_, impl VliwWord>,
+    effects: &mut SentenceEffects,
+) {
+    let mut arms = ProgramletConditionalActionArms {
+        conditional_at: 0,
+        first_start: 0,
+        first_end: 0,
+        first_action: ParsedSentence::empty(),
+        alternative_start: 0,
+        alternative_end: 0,
+        alternative: ParsedSentence::empty(),
+        has_alternative: false,
+    };
+    if parse_programlet_conditional_action_arms(tokens, &mut arms) != 0 || !arms.has_alternative {
+        effects.opaque = true;
+        return;
+    }
+    let (Some(first_tokens), Some(first_action)) = (
+        tokens.subview(arms.first_start, arms.first_end - arms.first_start),
+        rebase_programlet_sentence(arms.first_action, arms.first_start),
+    ) else {
+        effects.opaque = true;
+        return;
+    };
+    let (Some(alternative_tokens), Some(alternative_action)) = (
+        tokens.subview(
+            arms.alternative_start,
+            arms.alternative_end - arms.alternative_start,
+        ),
+        rebase_programlet_sentence(arms.alternative, arms.alternative_start),
+    ) else {
+        effects.opaque = true;
+        return;
+    };
+    if first_action.mood != DEONTIC || alternative_action.mood != DEONTIC {
+        effects.opaque = true;
+        return;
+    }
+
+    let mut first = SentenceEffects::EMPTY;
+    let mut alternative = SentenceEffects::EMPTY;
+    if derive_sentence_effects(&first_action, &first_tokens, &mut first) != 0
+        || derive_sentence_effects(&alternative_action, &alternative_tokens, &mut alternative) != 0
+        || first.opaque
+        || alternative.opaque
+        || first.loop_index_read
+        || alternative.loop_index_read
+    {
+        effects.opaque = true;
+        return;
+    }
+
+    let first_write = single_write(&first);
+    let alternative_write = single_write(&alternative);
+    let (Some(first_write), Some(alternative_write)) = (first_write, alternative_write) else {
+        effects.opaque = true;
+        return;
+    };
+    let (Some(first_destination), Some(alternative_destination)) = (
+        first_action.field(DESTINATION),
+        alternative_action.field(DESTINATION),
+    ) else {
+        effects.opaque = true;
+        return;
+    };
+    let mut first_output_kind = 0;
+    let mut first_output_name = NameSpan::EMPTY;
+    let mut alternative_output_kind = 0;
+    let mut alternative_output_name = NameSpan::EMPTY;
+    if first_write.case_role != alternative_write.case_role
+        || first_write.access != alternative_write.access
+        || first_write.lane != alternative_write.lane
+        || typed_name_span(
+            &first_tokens,
+            first_destination,
+            &mut first_output_name,
+            &mut first_output_kind,
+        ) != 0
+        || typed_name_span(
+            &alternative_tokens,
+            alternative_destination,
+            &mut alternative_output_name,
+            &mut alternative_output_kind,
+        ) != 0
+        || first_output_kind != alternative_output_kind
+        || !names_equal(
+            &first_tokens,
+            first_output_name,
+            &alternative_tokens,
+            alternative_output_name,
+        )
+    {
+        effects.opaque = true;
+        return;
+    }
+
+    if !append_conditional_predicate_reads(tokens, arms.conditional_at, effects) {
+        effects.opaque = true;
+        return;
+    }
+    if !append_arm_reads(effects, &first, arms.first_start)
+        || !append_arm_reads(effects, &alternative, arms.alternative_start)
+        || !append_effect(
+            effects,
+            SymbolicReferenceEffect {
+                name: NameSpan {
+                    start: arms.first_start + first_write.name.start,
+                    length: first_write.name.length,
+                },
+                ..first_write
+            },
+        )
+    {
+        effects.opaque = true;
+    }
+}
+
+fn single_write(effects: &SentenceEffects) -> Option<SymbolicReferenceEffect> {
+    let mut write = None;
+    for effect in effects.references[..effects.reference_count]
+        .iter()
+        .copied()
+    {
+        if effect.access == REFERENCE_WRITE {
+            if write.is_some() {
+                return None;
+            }
+            write = Some(effect);
+        }
+    }
+    write
+}
+
+fn append_arm_reads(
+    effects: &mut SentenceEffects,
+    arm: &SentenceEffects,
+    arm_start: usize,
+) -> bool {
+    for effect in arm.references[..arm.reference_count].iter().copied() {
+        if effect.access == REFERENCE_READ
+            && !append_effect(
+                effects,
+                SymbolicReferenceEffect {
+                    name: NameSpan {
+                        start: arm_start + effect.name.start,
+                        length: effect.name.length,
+                    },
+                    ..effect
+                },
+            )
+        {
+            return false;
+        }
+    }
+    true
+}
+
+fn append_conditional_predicate_reads(
+    tokens: &SentenceView<'_, impl VliwWord>,
+    conditional_at: usize,
+    effects: &mut SentenceEffects,
+) -> bool {
+    if conditional_at == 0
+        || matches!(
+            sentence_at!(*tokens, conditional_at - 1),
+            NEGATORY_QUANTIFIER | AND_GRAMMAR | OR_GRAMMAR
+        )
+    {
+        return false;
+    }
+    let mut accusative_at = None;
+    let mut source_at = None;
+    let mut index = 0;
+    while index < conditional_at {
+        if tokens.boundary(index) {
+            match sentence_at!(*tokens, index) {
+                ACCUSATIVE => accusative_at = Some(index),
+                SOURCE => source_at = Some(index),
+                _ => {}
+            }
+        }
+        index += 1;
+    }
+    let (Some(accusative_at), Some(source_at)) = (accusative_at, source_at) else {
+        return false;
+    };
+    if source_at <= accusative_at
+        || source_at + 2 != conditional_at
+        || !matches!(sentence_at!(*tokens, source_at + 1), EQUALLY | TINY | GIANT)
+    {
+        return false;
+    }
+    append_predicate_operand_read(tokens, 0, accusative_at, ACCUSATIVE, effects)
+        && append_predicate_operand_read(tokens, accusative_at + 1, source_at, SOURCE, effects)
+}
+
+fn append_predicate_operand_read(
+    tokens: &SentenceView<'_, impl VliwWord>,
+    start: usize,
+    end: usize,
+    case_role: u32,
+    effects: &mut SentenceEffects,
+) -> bool {
+    if start >= end {
+        return false;
+    }
+    let field = SentenceField {
+        role: case_role,
+        start,
+        length: end - start,
+    };
+    let mut name = NameSpan::EMPTY;
+    let mut kind = 0;
+    if typed_name_span(tokens, field, &mut name, &mut kind) == 0 {
+        return append_effect(
+            effects,
+            SymbolicReferenceEffect {
+                case_role,
+                access: REFERENCE_READ,
+                lane: LANE_WHOLE_VALUE,
+                name,
+            },
+        );
+    }
+    numeric::quote_header(sentence_at!(*tokens, start)).valid != 0
+}
+
+fn append_effect(effects: &mut SentenceEffects, effect: SymbolicReferenceEffect) -> bool {
+    if effects.reference_count == effects.references.len() {
+        return false;
+    }
+    array_put!(&mut effects.references, effects.reference_count, effect);
+    effects.reference_count += 1;
+    true
 }
 
 /// Identify the supported projection-loop body without changing its execution

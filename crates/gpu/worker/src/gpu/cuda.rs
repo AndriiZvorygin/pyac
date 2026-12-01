@@ -7,7 +7,7 @@ use pyac::{PyacPackView, decode_pack_view};
 use pyac_vliw_core::{
     DEFAULT_PROGRAMLET_STEP_BUDGET, DependencyActionExecutor, DependencyExecutionScratch,
     ERROR_UNSUPPORTED, ProgramletDependencyAction, ProgramletDependencyActionResult,
-    ProgramletStack, StorageView, WorkingStorageView, evaluate_programlet_dependency_action,
+    ProgramletStack, StorageView, WorkingStorageView,
     execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_executor,
     has_dependency_action_run,
 };
@@ -505,7 +505,7 @@ impl CudaDevice {
         if let Some(error) = executor.error.take() {
             return Err(error);
         }
-        if executor.parallel_wave_count == 0 {
+        if executor.cuda_wave_count == 0 {
             return Ok(None);
         }
         timing.kernel_gpu_ms = Some(executor.kernel_gpu_ms);
@@ -531,8 +531,8 @@ impl CudaDevice {
                 &working_payload,
             )),
         )?;
-        decoded["cudaDependencyWaveCount"] = Value::from(executor.parallel_wave_count);
-        decoded["cudaDependencyActionCount"] = Value::from(executor.parallel_action_count);
+        decoded["cudaDependencyWaveCount"] = Value::from(executor.cuda_wave_count);
+        decoded["cudaDependencyActionCount"] = Value::from(executor.cuda_action_count);
         Ok(Some(decoded))
     }
 
@@ -607,8 +607,8 @@ impl CudaDevice {
 struct CudaDependencyWaveExecutor<'a> {
     device: &'a CudaDevice,
     error: Option<String>,
-    parallel_wave_count: usize,
-    parallel_action_count: usize,
+    cuda_wave_count: usize,
+    cuda_action_count: usize,
     kernel_gpu_ms: f64,
     submit_wait_readback_ms: f64,
 }
@@ -618,8 +618,8 @@ impl<'a> CudaDependencyWaveExecutor<'a> {
         Self {
             device,
             error: None,
-            parallel_wave_count: 0,
-            parallel_action_count: 0,
+            cuda_wave_count: 0,
+            cuda_action_count: 0,
             kernel_gpu_ms: 0.0,
             submit_wait_readback_ms: 0.0,
         }
@@ -632,11 +632,11 @@ impl DependencyActionExecutor for CudaDependencyWaveExecutor<'_> {
         actions: &[ProgramletDependencyAction],
         results: &mut [ProgramletDependencyActionResult],
     ) -> Result<(), u32> {
-        if actions.len() >= 2 {
+        if !actions.is_empty() && actions.len() == results.len() {
             match self.device.execute_dependency_wave(actions, results) {
                 Ok((kernel_ms, submit_ms)) => {
-                    self.parallel_wave_count += 1;
-                    self.parallel_action_count += actions.len();
+                    self.cuda_wave_count += 1;
+                    self.cuda_action_count += actions.len();
                     self.kernel_gpu_ms += kernel_ms;
                     self.submit_wait_readback_ms += submit_ms;
                     Ok(())
@@ -646,9 +646,6 @@ impl DependencyActionExecutor for CudaDependencyWaveExecutor<'_> {
                     Err(ERROR_UNSUPPORTED)
                 }
             }
-        } else if actions.len() == 1 && results.len() == 1 {
-            results[0] = evaluate_programlet_dependency_action(actions[0]);
-            Ok(())
         } else {
             Err(ERROR_UNSUPPORTED)
         }

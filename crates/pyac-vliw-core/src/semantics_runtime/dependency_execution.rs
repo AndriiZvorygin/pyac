@@ -108,7 +108,7 @@ pub fn has_dependency_action_run(
         }
         let tokens = SentenceView::new(words, base_codelet + cursor, token_count);
         let mut sentence = ParsedSentence::empty();
-        if parse_sentence(&tokens, &mut sentence) != 0 {
+        if parse_programlet_dependency_sentence(&tokens, &mut sentence) != 0 {
             return false;
         }
         if sentence.mood == DEONTIC && is_supported_local_action(&sentence, &tokens) {
@@ -148,7 +148,7 @@ pub(super) fn supported_local_action_prefix_end(
         }
         let tokens = SentenceView::new(words, base_codelet + cursor, token_count);
         let mut sentence = ParsedSentence::empty();
-        let parse_error = parse_sentence(&tokens, &mut sentence);
+        let parse_error = parse_programlet_dependency_sentence(&tokens, &mut sentence);
         if parse_error != 0 {
             return Err(parse_error);
         }
@@ -244,7 +244,7 @@ pub fn execute_scheduled_local_actions_with_executor(
     else {
         return Ok(None);
     };
-    if shape.node_count == 0 || shape.node_count as u32 > step_budget {
+    if shape.node_count == 0 || shape.step_count > step_budget {
         return Ok(None);
     }
     if scratch.nodes[..shape.node_count]
@@ -294,7 +294,7 @@ pub fn execute_scheduled_local_actions_with_executor(
             let sentence_view =
                 SentenceView::new(words, base_codelet + sentence_start, token_count);
             let mut sentence = ParsedSentence::empty();
-            let parse_error = parse_sentence(&sentence_view, &mut sentence);
+            let parse_error = parse_programlet_dependency_sentence(&sentence_view, &mut sentence);
             if parse_error != 0 {
                 return Err(parse_error);
             }
