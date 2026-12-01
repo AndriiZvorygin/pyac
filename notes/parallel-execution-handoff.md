@@ -21,10 +21,9 @@ worker executes scalar actions; a separate lane worker now dispatches float32
 vector `plus` and vector-by-scalar `multiply`, `subtract`, and `divide` with one
 CUDA thread per lane after the interpreter resolves the operation's `source`,
 `comitative`, and `destination` cases. The four-operation fixture and kernels
-are implemented in the source tree; the currently running image has only the
-add and multiply kernels until a clean-image deployment passes. Other vector
-and storage operations remain on the sequential path. Same-target scalar
-conditionals are now a bounded exception:
+are deployed and pass the Housekeeper parity gate. Other vector and storage
+operations remain on the sequential path. Same-target scalar conditionals are
+now a bounded exception:
 the predicate and both branch read sets are unioned, and each arm must write
 one matching typed destination.
 
@@ -72,23 +71,18 @@ returns `2`; the dependency-wave fixture returns `9` with three CUDA waves and
 five CUDA actions. The five include the conditional join; the CUDA kernel
 evaluates its selected branch on-device, and the CPU baseline evaluates the same
 program in source order. The two-section CUDA result also matched the CPU
-reference by section index. The expanded parity suite runs a `.pyac` program
-that adds two float32 vectors, multiplies by a scalar, subtracts a scalar, and
-divides by a scalar. The source fixture now expects 64 CUDA lane executions;
-this four-operation fixture is awaiting a fresh deploy and parity run. The
-previously deployed add-and-multiply fixture launched sixteen CUDA lanes per
-operation and reported `cudaVectorLaneCount: 32` in total, with values matching
-the CPU fixture exactly. Its cubin SHA-256
-is `7711a7679e70708611010af5fb9a4d7b9ea3849db89f39203282028847c4f4b9`; the
-runtime image was rebuilt from clean revision
-`b210d601099dd0641d376688f10f1e6116674f25`. The VLIW service was reloaded
-independently and initialized the RTX 3090 runtime in 0.11 s. The 768x768
-projection canary passed at 3.510 ms CUDA-kernel time versus 19.350 ms CPU time;
-Housekeeper wall time was 1.824 s. The clean-image Housekeeper parity run passed
-the scalar, dependency-wave, sections, and combined vector fixtures. These
-measurements establish parity and device-kernel timing, not an end-to-end
-speedup. Dependency-wave and vector-lane dispatch overhead have not been
-benchmarked.
+reference by section index. The vector fixture adds two float32 vectors,
+multiplies by a scalar, subtracts a scalar, and divides by a scalar; all 64
+CUDA lane executions matched the CPU values exactly. Its cubin SHA-256 is
+`b2002af334d8356b88fcc96321fa2f3719812f9186a48d2ea3a3603a425b766d`, built
+from clean revision `7fe325863742686d9651b718e63329c8f7f860a2`. The VLIW service
+was independently reloaded and initialized the RTX 3090 runtime in 0.12 s. The
+768x768 projection canary passed at 3.313 ms CUDA-kernel time versus 19.395 ms
+CPU time; Housekeeper wall time was 1.901 s. The clean-image Housekeeper parity
+run passed the scalar, dependency-wave, sections, and four-operation vector
+fixtures. These measurements establish parity and device-kernel timing, not an
+end-to-end speedup. Dependency-wave and vector-lane dispatch overhead have not
+been benchmarked.
 
 Broader vector and storage effects, dynamic-producer and fine-grained
 completion scheduling, language-derived effect channels, cooperative section
@@ -106,7 +100,7 @@ Three execution modes, three different grains:
 | `execute_pyac_pack` | one thread per codelet group | `threads(64)` | works |
 | `execute_pyac_programlet` | one invocation runs the whole programlet | `threads(1)` | sequential fallback |
 | `execute_pyac_dependency_wave` | one thread per ready scalar action | one 64-thread block; host waits between waves | implemented for bounded local scalar runs, including singleton waves |
-| float32 vector `plus` / scalar `multiply`, `subtract`, `divide` lane worker | one thread per vector lane | one 64-thread block; interpreter waits before continuing | implemented in source for case-resolved `source` + `comitative` → `destination`; four-op deploy pending |
+| float32 vector `plus` / scalar `multiply`, `subtract`, `divide` lane worker | one thread per vector lane | one 64-thread block; interpreter waits before continuing | implemented and parity-verified for case-resolved `source` + `comitative` → `destination` |
 | `execute_pyac_sections` | one thread per section (≤64) | one thread per CUDA block | works across sections; each section body is sequential |
 
 The 768-wide projection also uses `execute_pyac_parallel_loop`, with one thread
@@ -213,8 +207,9 @@ before scheduling. The generic wave builder rejects duplicate writers to one
 version and unfulfilled reads.
 
 **Still needed:** operation-specific vector/storage signatures, per-lane effects,
-and worker actions that can execute those forms. The scalar worker deliberately
-keeps current vector and storage actions on the sequential path.
+and worker actions that can execute the remaining forms. The lane worker now
+handles case-resolved float32 addition and scalar multiply/subtract/divide;
+other vector and storage actions keep the sequential path.
 
 ### 2. Single-writer enforcement, control-aware
 
@@ -266,7 +261,9 @@ commit its wave. The Housekeeper parity gate additionally checks that the
 dependency-wave fixture reports three CUDA waves and at least five CUDA
 actions, including its conditional join. It also checks two independent
 sections by source index and all 16 float32 vector-add lanes. The clean-image
-parity gate passed against revision `f675720`.
+parity gate first passed against revision `f675720`; the current clean image
+also passes the expanded scalar, dependency-wave, section, and four-operation
+vector fixture at revision `7fe325863742686d9651b718e63329c8f7f860a2`.
 Ordered-channel and opaque-barrier graph tests cover the generic planner, but
 no language case currently derives a channel. Fine-grained completion
 scheduling, control-aware joins, and ordered effect channels are still needed.
@@ -282,8 +279,8 @@ dependency metadata and no φ machinery.
 
 The CUDA kernel launches one worker per loop index; the analyzer certifies the
 narrow body and range first. The RTX 3090 768x768 Housekeeper canary passes
-against CPU output. The latest clean-image run measured 3.305 ms CUDA-kernel
-time and 19.851 ms CPU time; upload and Housekeeper scheduling dominate
+against CPU output. The latest clean-image run measured 3.313 ms CUDA-kernel
+time and 19.395 ms CPU time; upload and Housekeeper scheduling dominate
 end-to-end latency.
 
 Accumulators are the exception: read-modify-write on the same slot is serial
