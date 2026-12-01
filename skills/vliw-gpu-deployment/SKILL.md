@@ -70,7 +70,9 @@ The maximum-reduction path reads a counted type-6 quote directly and supports
 its full 16-bit lane count without copying through the 16-lane local vector
 frame. This is specific to reduction; other local vector operations retain
 their own width limits. The Rust CPU regression exercises the full 65,535-lane
-boundary; the Housekeeper fixture keeps the GPU sample at 128 lanes.
+boundary; the Housekeeper fixtures keep the GPU sample at 128 lanes and check
+both argmax and maximum-value outputs. A final scalar request checks that the
+CUDA context remains usable after reductions.
 
 `deploy` is deliberately persistent: once the new worker is ready, it remains
 active even if the comparison fails. Inspect the error and use the printed

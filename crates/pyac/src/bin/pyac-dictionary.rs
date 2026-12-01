@@ -184,7 +184,7 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
-    let maximum_index_codelets = maximum_index_probe_codelets();
+    let maximum_index_codelets = maximum_probe_codelets(0x327e);
     let maximum_index_pack_bytes = pyac::encode_pack(&maximum_index_codelets).map_err(|error| {
         io::Error::other(format!("maximum-index pack encoding failed: {error}"))
     })?;
@@ -210,6 +210,33 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
+    let maximum_value_codelets = maximum_probe_codelets(0xaa6c);
+    let maximum_value_pack_bytes = pyac::encode_pack(&maximum_value_codelets).map_err(|error| {
+        io::Error::other(format!("maximum-value pack encoding failed: {error}"))
+    })?;
+    let maximum_value_pack = pyac::decode_pack(&maximum_value_pack_bytes).map_err(|error| {
+        io::Error::other(format!("maximum-value pack decoding failed: {error}"))
+    })?;
+    let maximum_value_values = pyac::execute_pack(&maximum_value_pack).map_err(|error| {
+        io::Error::other(format!("maximum-value CPU execution failed: {error}"))
+    })?;
+    let [pyac::PyacValue::Float32(maximum_bits)] = maximum_value_values.as_slice() else {
+        return Err(io::Error::other(format!(
+            "CPU maximum-value probe returned unexpected values: {maximum_value_values:?}"
+        ))
+        .into());
+    };
+    if f32::from_bits(*maximum_bits) != 100.0 {
+        return Err(io::Error::other(format!(
+            "CPU maximum-value probe returned {}, expected 100",
+            f32::from_bits(*maximum_bits)
+        ))
+        .into());
+    }
+    let maximum_value_pack_hex = maximum_value_pack_bytes
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect::<String>();
     Ok(json!({
         "result": {"type": "unsigned", "value": value},
         "packHex": pack_hex,
@@ -220,7 +247,9 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         "vectorLaneResult": vector_lane_result,
         "vectorLanePackHex": vector_lane_pack_hex,
         "maximumIndexResult": {"type": "unsigned", "value": maximum_index},
-        "maximumIndexPackHex": maximum_index_pack_hex
+        "maximumIndexPackHex": maximum_index_pack_hex,
+        "maximumValueResult": {"type": "float32", "value": f32::from_bits(*maximum_bits)},
+        "maximumValuePackHex": maximum_value_pack_hex
     }))
 }
 
@@ -402,7 +431,7 @@ fn vector_lane_worker_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
 
 /// A vector maximum reduction returns the first index when equal maxima occur
 /// on opposite sides of a CUDA reduction-group boundary.
-fn maximum_index_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
+fn maximum_probe_codelets(output_type: u16) -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     const NAME: u16 = 0x225e;
     const NOMINATIVE: u16 = 0x24de;
     const SOURCE: u16 = 0x313e;
@@ -414,7 +443,6 @@ fn maximum_index_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     const PARAGRAPH: u16 = 0x4e27;
     const VECTOR: u16 = 0x2b73;
     const FLOAT: u16 = 0xaa6c;
-    const NUMBER: u16 = 0x327e;
     const NAME_MARKER: u16 = 0x225e;
     const MAXIMUM_FIRST: u16 = 0xa9b2;
     const MAXIMUM_SECOND: u16 = 0xa831;
@@ -461,12 +489,12 @@ fn maximum_index_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     let mut definition = vec![NAME, ROUTINE_FIRST, ROUTINE_SECOND, NOMINATIVE];
     definition.extend(typed_name(&[VECTOR, FLOAT], INPUT));
     definition.push(SOURCE);
-    definition.extend(typed_name(&[NUMBER], RESULT));
+    definition.extend(typed_name(&[output_type], RESULT));
     definition.extend([DESTINATION, CEREMONY, DEFINITION]);
     append_sentence(&mut codelets, &definition);
 
     let mut maximum = vec![NAME, INPUT, SOURCE];
-    maximum.extend(typed_name(&[NUMBER], RESULT));
+    maximum.extend(typed_name(&[output_type], RESULT));
     maximum.extend([DESTINATION, MAXIMUM_FIRST, MAXIMUM_SECOND, DEONTIC]);
     append_sentence(&mut codelets, &maximum);
     append_sentence(&mut codelets, &[NAME, RESULT, NOMINATIVE, RETURN]);
@@ -493,7 +521,7 @@ fn maximum_index_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
         quote.extend([bits as u16, (bits >> 16) as u16]);
     }
     quote.push(SOURCE);
-    quote.extend(typed_name(&[NUMBER], RESULT));
+    quote.extend(typed_name(&[output_type], RESULT));
     quote.extend([DESTINATION, ROUTINE_FIRST, ROUTINE_SECOND, DEONTIC]);
     append_sentence(&mut codelets, &quote);
     codelets
