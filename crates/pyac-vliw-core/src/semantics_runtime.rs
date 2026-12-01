@@ -101,6 +101,15 @@ impl CoreResult {
     }
 }
 
+/// Validated counted-loop range for the supported lane-parallel projection
+/// form. The `end_index` is exclusive in the direction of travel.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ProgramletLoopPlan {
+    pub start_index: u32,
+    pub end_index: u32,
+    pub output_width: u32,
+}
+
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct NumericLocalSlot {
@@ -286,7 +295,7 @@ impl BooleanEvalFrame {
     };
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct NameSpan {
     pub(crate) start: usize,
     pub(crate) length: usize,
@@ -350,6 +359,8 @@ mod programlet_composition_actions;
 mod programlet_dispatch_index;
 #[path = "semantics_runtime/programlet_dispatch_signature.rs"]
 mod programlet_dispatch_signature;
+#[path = "semantics_runtime/programlet_effects.rs"]
+mod programlet_effects;
 #[path = "semantics_runtime/programlet_embedding_lookup.rs"]
 mod programlet_embedding_lookup;
 #[path = "semantics_runtime/programlet_entrypoints.rs"]
@@ -470,6 +481,8 @@ pub use programlet_entrypoints::{
     execute_numeric_programlet_at_with_directory_words,
     execute_numeric_programlet_at_with_directory_words_and_storage,
     execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage,
+    execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_at_loop_iteration,
+    plan_parallel_programlet_loop,
 };
 use programlet_execute_call::execute_programlet_call;
 use programlet_execute_declare::declare_programlet_local;
@@ -507,7 +520,7 @@ use programlet_values::{
 use programlet_vector_actions::{apply_programlet_vector_action, is_programlet_vector_action};
 use programlet_vector_composition::{
     apply_programlet_vector_select, declare_programlet_vector_local,
-    is_programlet_vector_declaration, is_programlet_vector_select,
+    is_programlet_dot_product_store, is_programlet_vector_declaration, is_programlet_vector_select,
 };
 use programlet_vector_values::{
     ProgramletVectorValue, programlet_field_is_vector, programlet_vector_argument_reference,

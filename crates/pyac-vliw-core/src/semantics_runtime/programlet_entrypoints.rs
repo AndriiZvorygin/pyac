@@ -113,3 +113,56 @@ pub fn execute_numeric_programlet_at_with_directory_words_and_storage_and_workin
         frames,
     )
 }
+
+/// Execute one selected iteration of a counted programlet loop. The caller
+/// must only run multiple iterations concurrently after proving their writes
+/// are disjoint.
+pub fn execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_at_loop_iteration(
+    words: &[impl VliwWord],
+    base_codelet: usize,
+    codelet_count: usize,
+    step_budget: u32,
+    routine_directory_words: &[u32],
+    directory_offset: usize,
+    storage: &StorageView<'_>,
+    working_storage: &mut WorkingStorageView<'_>,
+    symbol_words: &mut [u32; MAX_PROGRAMLET_SYMBOL_WORDS],
+    frames: &mut ProgramletStack,
+    loop_iteration: u32,
+) -> CoreResult {
+    programlet_execute::execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_at_loop_iteration(
+        words,
+        base_codelet,
+        codelet_count,
+        step_budget,
+        routine_directory_words,
+        directory_offset,
+        storage,
+        working_storage,
+        symbol_words,
+        frames,
+        loop_iteration,
+    )
+}
+
+/// Inspect a programlet and return a safe-to-parallelize loop plan only for
+/// supported, lane-disjoint dot-product bodies.
+pub fn plan_parallel_programlet_loop(
+    words: &[impl VliwWord],
+    base_codelet: usize,
+    codelet_count: usize,
+    routine_directory_words: &[u32],
+    directory_offset: usize,
+    storage: &StorageView<'_>,
+    working_storage: &WorkingStorageView<'_>,
+) -> Result<Option<ProgramletLoopPlan>, u32> {
+    programlet_execute::plan_parallel_programlet_loop(
+        words,
+        base_codelet,
+        codelet_count,
+        routine_directory_words,
+        directory_offset,
+        storage,
+        working_storage,
+    )
+}

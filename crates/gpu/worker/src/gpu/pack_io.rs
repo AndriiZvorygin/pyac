@@ -15,6 +15,7 @@ pub(super) struct PreparedPack<'a> {
     pub(super) working_storage_payload: Vec<u32>,
     pub(super) section_count: usize,
     pub(super) programlet: bool,
+    pub(super) parallel_loop: Option<pyac_vliw_core::ProgramletLoopPlan>,
     pub(super) result_records: usize,
 }
 
@@ -66,6 +67,9 @@ pub(super) fn prepare_pack(
         };
     working_storage_bindings.truncate(working_storage_binding_count.max(1));
     working_storage_names.truncate(working_storage_name_count.max(1));
+    #[cfg(feature = "cuda")]
+    let mut working_storage_payload = vec![0; working_payload_words.max(1)];
+    #[cfg(not(feature = "cuda"))]
     let working_storage_payload = vec![0; working_payload_words.max(1)];
     let result_records = if sectioned {
         section_count * SECTION_RESULT_STRIDE
@@ -79,6 +83,35 @@ pub(super) fn prepare_pack(
         programlet,
         &section_descriptors[..section_count],
     )?;
+    #[cfg(feature = "cuda")]
+    let parallel_loop = if programlet {
+        let storage_view = pyac_vliw_core::StorageView::new(
+            &storage.descriptors,
+            &storage.names,
+            &storage.payload,
+        );
+        let working_view = pyac_vliw_core::WorkingStorageView::new(
+            &working_storage_bindings[..working_storage_binding_count],
+            &working_storage_names[..working_storage_name_count],
+            &mut working_storage_payload,
+        );
+        pyac_vliw_core::plan_parallel_programlet_loop(
+            input_words,
+            0,
+            executable_count,
+            &dispatch_words,
+            0,
+            &storage_view,
+            &working_view,
+        )
+        .map_err(|error| {
+            format!("could not analyze programlet loop effects (core error {error})")
+        })?
+    } else {
+        None
+    };
+    #[cfg(not(feature = "cuda"))]
+    let parallel_loop = None;
     let mut section_words = Vec::with_capacity(section_count.max(1) * SECTION_DESCRIPTOR_STRIDE);
     for section in &section_descriptors[..section_count] {
         section_words.push(section.codelet_start);
@@ -105,6 +138,7 @@ pub(super) fn prepare_pack(
         working_storage_payload,
         section_count,
         programlet,
+        parallel_loop,
         result_records,
     })
 }

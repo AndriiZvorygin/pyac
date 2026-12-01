@@ -10,6 +10,7 @@ use pyac_vliw_core::{
     PROGRAMLET_ROUTINE_DIRECTORY_WORDS, ProgramletStack, RESULT_WORDS, StorageView,
     WORKING_STORAGE_BINDING_WORDS, WorkingStorageBinding, WorkingStorageView,
     execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage,
+    execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_at_loop_iteration,
     interpret_group_with_storage,
 };
 
@@ -145,6 +146,92 @@ pub unsafe extern "ptx-kernel" fn execute_pyac_programlet(
     let mut working = WorkingStorageView::new(bindings, working_names, working_payload);
     let result = unsafe { run_programlet(input, 0, count, directory, 0, &storage, &mut working) };
     write_result(result, unsafe { from_raw_parts_mut(output, RESULT_STRIDE) });
+}
+
+/// Execute the certified one-action, lane-disjoint projection loop with one
+/// CUDA thread per loop index. The host supplies a range returned by the core's
+/// `plan_parallel_programlet_loop` analysis.
+#[unsafe(no_mangle)]
+pub unsafe extern "ptx-kernel" fn execute_pyac_parallel_loop(
+    input: *const u16,
+    codelet_count: u32,
+    output: *mut u32,
+    directory: *const u32,
+    loop_start: u32,
+    loop_end: u32,
+    storage_descriptors: *const u32,
+    storage_descriptor_words: u32,
+    storage_names: *const u32,
+    storage_name_count: u32,
+    storage_payload: *const u32,
+    storage_payload_words: u32,
+    working_bindings: *const u32,
+    working_binding_count: u32,
+    working_names: *const u32,
+    working_name_count: u32,
+    working_payload: *mut u32,
+    working_payload_words: u32,
+) {
+    let index = unsafe { _block_idx_x() * _block_dim_x() + _thread_idx_x() } as usize;
+    let lane_count = loop_start.abs_diff(loop_end) as usize;
+    if index >= lane_count {
+        return;
+    }
+    let loop_index = if loop_start < loop_end {
+        loop_start + index as u32
+    } else {
+        loop_start - index as u32
+    };
+    let count = codelet_count as usize;
+    let input = unsafe { from_raw_parts(input, count * CODELET_WORDS) };
+    let directory = unsafe { from_raw_parts(directory, PROGRAMLET_ROUTINE_DIRECTORY_WORDS) };
+    let descriptors =
+        unsafe { from_raw_parts(storage_descriptors, storage_descriptor_words as usize) };
+    let names = unsafe { from_raw_parts(storage_names, storage_name_count as usize) };
+    let payload = unsafe { from_raw_parts(storage_payload, storage_payload_words as usize) };
+    let storage = StorageView::new(descriptors, names, payload);
+    let binding_words = unsafe {
+        from_raw_parts(
+            working_bindings,
+            working_binding_count as usize * WORKING_STORAGE_BINDING_WORDS,
+        )
+    };
+    let bindings = unsafe {
+        from_raw_parts(
+            binding_words.as_ptr().cast::<WorkingStorageBinding>(),
+            working_binding_count as usize,
+        )
+    };
+    let working_names = unsafe { from_raw_parts(working_names, working_name_count as usize) };
+    // SAFETY: the host launches this entry point only for a loop plan returned
+    // by the core analyzer. Each thread writes one distinct output lane, all
+    // inputs are immutable, and the allocation remains live until the launch
+    // completes.
+    let mut working = unsafe {
+        WorkingStorageView::new_parallel(
+            bindings,
+            working_names,
+            working_payload,
+            working_payload_words as usize,
+        )
+    };
+    let mut symbols = [0u32; MAX_PROGRAMLET_SYMBOL_WORDS];
+    let mut frames = ProgramletStack::EMPTY;
+    let result = execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_at_loop_iteration(
+        input,
+        0,
+        count,
+        DEFAULT_PROGRAMLET_STEP_BUDGET,
+        directory,
+        0,
+        &storage,
+        &mut working,
+        &mut symbols,
+        &mut frames,
+        loop_index,
+    );
+    let record = unsafe { from_raw_parts_mut(output.add(index * RESULT_STRIDE), RESULT_STRIDE) };
+    write_result(result, record);
 }
 
 #[unsafe(no_mangle)]

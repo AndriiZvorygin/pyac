@@ -1,0 +1,144 @@
+use super::*;
+
+#[test]
+fn output_destination_writes_and_sequence_toindex_reads() {
+    assert_eq!(
+        super::super::programlet_effects::case_access(DESTINATION, false),
+        Some(super::super::programlet_effects::REFERENCE_WRITE)
+    );
+    assert_eq!(
+        super::super::programlet_effects::case_access(TO_INDEX, false),
+        Some(super::super::programlet_effects::REFERENCE_READ)
+    );
+}
+
+#[test]
+fn derives_named_reads_and_writes_without_turning_toindex_into_an_output() {
+    let tokens = [
+        NAME_TYPE,
+        0x4ac6, // `nrup`
+        TO_INDEX,
+        NAME_TYPE,
+        0xeb0b, // `lyec`
+        SOURCE,
+        NAME_TYPE,
+        0x4930, // `hnap`
+        DESTINATION,
+        PLUS,
+        DEONTIC,
+    ];
+    let mut words = std::vec::Vec::new();
+    append_sentence(&mut words, &tokens, &[2, 5, 8, 10]);
+    let sentence_view = SentenceView::new(&words, 0, tokens.len());
+    let mut sentence = ParsedSentence::empty();
+    assert_eq!(parse_sentence(&sentence_view, &mut sentence), 0);
+
+    let mut effects = super::super::programlet_effects::SentenceEffects::EMPTY;
+    assert_eq!(
+        super::super::programlet_effects::derive_sentence_effects(
+            &sentence,
+            &sentence_view,
+            &mut effects,
+        ),
+        0
+    );
+    assert!(!effects.opaque);
+    assert_eq!(effects.reference_count, 3);
+
+    let toindex = effects
+        .references
+        .iter()
+        .find(|effect| effect.case_role == TO_INDEX)
+        .expect("toindex bound is a named read");
+    assert_eq!(
+        toindex.access,
+        super::super::programlet_effects::REFERENCE_READ
+    );
+    assert_eq!(toindex.name.length, 1);
+
+    let destination = effects
+        .references
+        .iter()
+        .find(|effect| effect.case_role == DESTINATION)
+        .expect("destination is the output reference");
+    assert_eq!(
+        destination.access,
+        super::super::programlet_effects::REFERENCE_WRITE
+    );
+}
+
+#[test]
+fn projection_effects_mark_current_loop_index_as_a_disjoint_output_lane() {
+    const INPUT: u32 = 0x4ac6;
+    const OUTPUT: u32 = 0x4930;
+    let tokens = [
+        NAME_TYPE,
+        INPUT,
+        ACCUSATIVE,
+        NAME_TYPE,
+        OUTPUT,
+        DESTINATION,
+        THIS_WORD,
+        GENITIVE_CASE,
+        FROM_INDEX,
+        GENITIVE_CASE,
+        NUMBER_TYPE,
+        LOCATIVE,
+        0x0d62,
+        0x8944,
+        DEONTIC,
+    ];
+    let mut words = std::vec::Vec::new();
+    append_sentence(&mut words, &tokens, &[2, 5, 11, 14]);
+    let sentence_view = SentenceView::new(&words, 0, tokens.len());
+    let mut sentence = ParsedSentence::empty();
+    assert_eq!(parse_sentence(&sentence_view, &mut sentence), 0);
+
+    let mut effects = super::super::programlet_effects::SentenceEffects::EMPTY;
+    assert_eq!(
+        super::super::programlet_effects::derive_sentence_effects(
+            &sentence,
+            &sentence_view,
+            &mut effects,
+        ),
+        0
+    );
+    assert!(!effects.opaque);
+    assert!(effects.loop_index_read);
+    assert_eq!(effects.reference_count, 2);
+
+    let input = effects
+        .references
+        .iter()
+        .find(|effect| effect.case_role == ACCUSATIVE)
+        .expect("projection input is a named read");
+    assert_eq!(
+        input.access,
+        super::super::programlet_effects::REFERENCE_READ
+    );
+
+    let output = effects
+        .references
+        .iter()
+        .find(|effect| effect.case_role == DESTINATION)
+        .expect("projection output is a named write");
+    assert_eq!(
+        output.access,
+        super::super::programlet_effects::REFERENCE_WRITE
+    );
+    assert_eq!(
+        output.lane,
+        super::super::programlet_effects::LANE_CURRENT_LOOP_INDEX
+    );
+}
+
+#[test]
+fn nominative_is_a_write_only_when_declaring_a_binding() {
+    use super::super::programlet_effects::{REFERENCE_READ, REFERENCE_WRITE, case_access};
+
+    assert_eq!(case_access(NOMINATIVE, true), Some(REFERENCE_WRITE));
+    assert_eq!(case_access(NOMINATIVE, false), Some(REFERENCE_READ));
+    assert_eq!(case_access(FROM_INDEX, true), Some(REFERENCE_READ));
+    assert_eq!(case_access(TO_INDEX, true), Some(REFERENCE_READ));
+    assert_eq!(case_access(SEQUENCE_WAY, true), Some(REFERENCE_READ));
+}

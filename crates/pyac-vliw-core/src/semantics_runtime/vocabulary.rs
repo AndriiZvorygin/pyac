@@ -226,6 +226,9 @@ pub(crate) const FROM_INDEX: u32 = 0x4baf;
 /// Sequence-destination case (`fwuh`, `0x5167`), also the programlet `toindex` role.
 pub(crate) const TO_INDEX: u32 = 0x5167;
 
+/// Sequence-way case, Pyac `pwoh` (`atindex`, HNUC `0x6127`).
+pub(crate) const SEQUENCE_WAY: u32 = 0x6127;
+
 pub(crate) const GENITIVE_CASE: u32 = 0x215e;
 
 pub(crate) const THIS_WORD: u32 = 0x4a57;

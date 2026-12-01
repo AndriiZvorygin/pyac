@@ -115,6 +115,8 @@ mod parser_equivalence;
 mod pluk_tlas;
 #[path = "tests/programlet.rs"]
 mod programlet;
+#[path = "tests/programlet_effects.rs"]
+mod programlet_effects;
 #[path = "tests/programlet_signature_dispatch.rs"]
 mod programlet_signature_dispatch;
 #[path = "tests/programlet_vectors.rs"]
