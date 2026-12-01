@@ -6,7 +6,7 @@ use core::slice::{from_raw_parts, from_raw_parts_mut};
 use core::sync::atomic::{AtomicU32, Ordering};
 use pyac_vliw_core::{
     CODELET_WORDS, CoreResult, DEFAULT_PROGRAMLET_STEP_BUDGET, ERROR_DIVISION_BY_ZERO,
-    ERROR_FLOAT_DOMAIN, ERROR_MALFORMED,
+    ERROR_FLOAT_DOMAIN, ERROR_MALFORMED, programlet_exponential_f32,
     MAX_PROGRAMLET_SECTION_NAME_WORDS, MAX_PROGRAMLET_SECTIONS, MAX_PROGRAMLET_SYMBOL_WORDS,
     PROGRAMLET_ROUTINE_DIRECTORY_WORDS, DependencyExecutionScratch, ProgramletDependencyAction,
     ProgramletDependencyActionResult, ProgramletStack, RESULT_WORDS, StorageView,
@@ -289,6 +289,35 @@ pub unsafe extern "ptx-kernel" fn execute_pyac_float32_divide_scalar_lanes(
     } else {
         values[index] = 0;
         error_words[index] = ERROR_FLOAT_DOMAIN;
+    }
+}
+
+/// Apply the interpreter's float32 exponential approximation to independent lanes.
+#[unsafe(no_mangle)]
+pub unsafe extern "ptx-kernel" fn execute_pyac_float32_exponential_lanes(
+    input: *const u32,
+    _unused: *const u32,
+    lane_count: u32,
+    output: *mut u32,
+    errors: *mut u32,
+) {
+    let index = unsafe { _block_idx_x() * _block_dim_x() + _thread_idx_x() } as usize;
+    let count = lane_count as usize;
+    if index >= count {
+        return;
+    }
+    let input = unsafe { from_raw_parts(input, count) };
+    let values = unsafe { from_raw_parts_mut(output, count) };
+    let error_words = unsafe { from_raw_parts_mut(errors, count) };
+    match programlet_exponential_f32(f32::from_bits(input[index])) {
+        Ok(value) => {
+            values[index] = value.to_bits();
+            error_words[index] = 0;
+        }
+        Err(error) => {
+            values[index] = 0;
+            error_words[index] = error;
+        }
     }
 }
 

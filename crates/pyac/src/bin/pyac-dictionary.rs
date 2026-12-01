@@ -196,8 +196,9 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
     }))
 }
 
-/// A `.pyac` program that adds two float32 vectors, then multiplies the result
-/// by a scalar. Both actions write sixteen independent lanes and return them.
+/// A `.pyac` program that applies vector add, scalar arithmetic, and
+/// exponentiation. Each action writes sixteen independent lanes and returns
+/// them.
 fn vector_lane_worker_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     const NAME: u16 = 0x225e;
     const NOMINATIVE: u16 = 0x24de;
@@ -215,6 +216,7 @@ fn vector_lane_worker_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     const MULTIPLY: u16 = 0xec90;
     const SUBTRACT: u16 = 0xabd2;
     const DIVIDE: u16 = 0x8893;
+    const EXPONENTIAL: u16 = 0x8c29;
     const LEFT: u16 = 0xa8a0;
     const RIGHT: u16 = 0x6844;
     const OUTPUT: u16 = 0x4930;
@@ -326,6 +328,11 @@ fn vector_lane_worker_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     divide.extend(typed_vector(OUTPUT));
     divide.extend([DESTINATION, DIVIDE, DEONTIC]);
     append_sentence(&mut codelets, &divide);
+
+    let mut exponential = vec![NAME, OUTPUT, SOURCE];
+    exponential.extend(typed_vector(OUTPUT));
+    exponential.extend([DESTINATION, EXPONENTIAL, DEONTIC]);
+    append_sentence(&mut codelets, &exponential);
 
     append_sentence(&mut codelets, &[NAME, OUTPUT, NOMINATIVE, RETURN]);
     append_sentence(

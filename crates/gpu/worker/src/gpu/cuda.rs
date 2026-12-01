@@ -24,7 +24,7 @@ use driver::{Buffer, Driver, Event, Handle, check};
 
 pub(crate) const BACKEND: &str = "rust-cuda-cubin";
 const LOAD_LIMIT: Duration = Duration::from_secs(59);
-const REQUIRED_KERNELS: [&CStr; 9] = [
+const REQUIRED_KERNELS: [&CStr; 10] = [
     c"execute_pyac_pack",
     c"execute_pyac_programlet",
     c"execute_pyac_sections",
@@ -34,6 +34,7 @@ const REQUIRED_KERNELS: [&CStr; 9] = [
     c"execute_pyac_float32_multiply_scalar_lanes",
     c"execute_pyac_float32_subtract_scalar_lanes",
     c"execute_pyac_float32_divide_scalar_lanes",
+    c"execute_pyac_float32_exponential_lanes",
 ];
 
 fn artifact(bytes: &[u8], expected: &str) -> Result<(), String> {
@@ -657,6 +658,14 @@ impl CudaDevice {
         self.execute_float32_lanes(input, &[scalar], output, 8)
     }
 
+    fn execute_float32_exponential(
+        &self,
+        input: &[u32],
+        output: &mut [u32],
+    ) -> Result<(f64, f64), CudaLaneFailure> {
+        self.execute_float32_lanes(input, input, output, 9)
+    }
+
     fn execute_float32_lanes(
         &self,
         left: &[u32],
@@ -911,6 +920,22 @@ impl ProgramletLaneExecutor for CudaProgramletLaneExecutor<'_> {
             .device
             .execute_float32_divide_scalar(input, scalar, output)
         {
+            Ok((kernel_ms, submit_ms)) => {
+                self.kernel_gpu_ms += kernel_ms;
+                self.submit_wait_readback_ms += submit_ms;
+                Ok(())
+            }
+            Err(CudaLaneFailure::Semantic(error)) => Err(error),
+            Err(CudaLaneFailure::Device(error)) => {
+                self.error = Some(error);
+                Err(ERROR_UNSUPPORTED)
+            }
+        }
+    }
+
+    fn exponential_f32(&mut self, input: &[u32], output: &mut [u32]) -> Result<(), u32> {
+        self.cuda_lane_count += input.len();
+        match self.device.execute_float32_exponential(input, output) {
             Ok((kernel_ms, submit_ms)) => {
                 self.kernel_gpu_ms += kernel_ms;
                 self.submit_wait_readback_ms += submit_ms;
