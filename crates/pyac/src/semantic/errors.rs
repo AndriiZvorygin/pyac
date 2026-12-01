@@ -43,6 +43,8 @@ pub enum SemanticError {
     UnsupportedProgramlet,
     ExcessReturn,
     InadequateReturn,
+    ProgramletVectorWidth,
+    ProgramletDuplicateSignature,
     ProgramletFrameCapacity,
     ProgramletConstantWrite,
     ProgramletStepBudget,
@@ -70,6 +72,8 @@ impl SemanticError {
             Self::UnsupportedProgramlet => "unsupported-programlet",
             Self::ExcessReturn => "excess-return",
             Self::InadequateReturn => "inadequate-return",
+            Self::ProgramletVectorWidth => "programlet-vector-width",
+            Self::ProgramletDuplicateSignature => "programlet-duplicate-signature",
             Self::ProgramletFrameCapacity => "programlet-frame-capacity",
             Self::ProgramletConstantWrite => "programlet-constant-write",
             Self::ProgramletStepBudget => "programlet-step-budget",
@@ -124,28 +128,30 @@ impl std::fmt::Display for SemanticError {
                 "conditional branch word {index} expected 0x{expected:04x}, got 0x{actual:04x}"
             ),
             Self::UnsupportedBranch => {
-                formatter.write_str("the conditional branch shape is not supported")
+                formatter.write_str("the conditional branch shape is not supported (`gyot crac`)")
             }
             Self::VectorWidthMismatch { left, right } => write!(
                 formatter,
-                "numeric vector arithmetic requires equal operand widths, got {left} and {right}"
+                "numeric vector arithmetic requires equal operand widths, got {left} and {right} (`dlek gjat`)"
             ),
             Self::UnsupportedCodelet => formatter.write_str("the codelet family is unsupported"),
-            Self::DivisionByZero => formatter.write_str("numeric division cannot divide by zero"),
+            Self::DivisionByZero => {
+                formatter.write_str("numeric division cannot divide by zero (`dvis zron`)")
+            }
             Self::NonFiniteFloat => {
-                formatter.write_str("f32 values and results must remain finite")
+                formatter.write_str("floating-point values and results must remain finite (`hlin bwit`)")
             }
             Self::Fixed16Domain => {
-                formatter.write_str("fixed16 result is outside the supported u16 range")
+                formatter.write_str("fixed-point result is outside the supported u16 range (`hgot hnuc`)")
             }
             Self::MalformedStorageSection => {
                 formatter.write_str("the PyAC storage section packet is malformed")
             }
             Self::MalformedProgramlet => {
-                formatter.write_str("the canonical Pyash programlet is malformed")
+                formatter.write_str("the canonical Pyash programlet is malformed (`hwot hfam`)")
             }
             Self::UnsupportedProgramlet => {
-                formatter.write_str("the canonical Pyash programlet form is not supported")
+                formatter.write_str("the canonical Pyash programlet form is not supported (`hput kruk`)")
             }
             Self::ExcessReturn => formatter.write_str(
                 "excess return (`klok hwit`): a V1 routine must end with exactly one zero-verb `fe` carrying one nominative result immediately before the paragraph close",
@@ -153,20 +159,26 @@ impl std::fmt::Display for SemanticError {
             Self::InadequateReturn => formatter.write_str(
                 "inadequate return (`pret hwit`): expected one zero-verb `fe` with one nominative result immediately before the paragraph close",
             ),
+            Self::ProgramletVectorWidth => {
+                formatter.write_str("programlet vector lane extent is unsupported (`dlek gjat`)")
+            }
+            Self::ProgramletDuplicateSignature => {
+                formatter.write_str("duplicate operation signature (`nyis hkup`)")
+            }
             Self::ProgramletFrameCapacity => {
-                formatter.write_str("the programlet runtime frame capacity was exceeded")
+                formatter.write_str("the programlet runtime frame capacity was exceeded (`tram hkot`)")
             }
             Self::ProgramletConstantWrite => {
-                formatter.write_str("a programlet attempted to write a constant quantity")
+                formatter.write_str("a programlet attempted to write a constant quantity (`htem hnuc`)")
             }
             Self::ProgramletStepBudget => {
-                formatter.write_str("the programlet execution step budget was exhausted")
+                formatter.write_str("the programlet execution step budget was exhausted (`tyis bjet`)")
             }
             Self::ProgramletProgramCapacity => {
-                formatter.write_str("the programlet exceeded a routine or section resource limit")
+                formatter.write_str("the programlet exceeded a routine or section resource limit (`hrom hkot`)")
             }
             Self::ProgramletCallDepth => {
-                formatter.write_str("the programlet call depth exceeded the supported limit")
+                formatter.write_str("the programlet call depth exceeded the supported limit (`hrom kcin`)")
             }
         }
     }

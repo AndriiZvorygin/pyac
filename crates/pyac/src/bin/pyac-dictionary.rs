@@ -184,7 +184,7 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
-    let vector_f64_lane_codelets = vector_f64_lane_probe_codelets();
+    let vector_f64_lane_codelets = vector_f64_lane_probe_codelets(2.0);
     let vector_f64_lane_pack_bytes = pyac::encode_pack(&vector_f64_lane_codelets)?;
     let vector_f64_lane_pack = pyac::decode_pack(&vector_f64_lane_pack_bytes)?;
     let vector_f64_lane_values = pyac::execute_pack(&vector_f64_lane_pack)?;
@@ -202,6 +202,23 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         "values": lanes.iter().map(|bits| f64::from_bits(*bits)).collect::<Vec<_>>()
     });
     let vector_f64_lane_pack_hex = vector_f64_lane_pack_bytes
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect::<String>();
+    let vector_f64_divide_by_zero_codelets = vector_f64_lane_probe_codelets(0.0);
+    let vector_f64_divide_by_zero_pack_bytes =
+        pyac::encode_pack(&vector_f64_divide_by_zero_codelets)?;
+    let vector_f64_divide_by_zero_pack = pyac::decode_pack(&vector_f64_divide_by_zero_pack_bytes)?;
+    let vector_f64_divide_by_zero_message = pyac::execute_pack(&vector_f64_divide_by_zero_pack)
+        .expect_err("float64 vector division by zero must fail")
+        .to_string();
+    if !vector_f64_divide_by_zero_message.contains("dvis zron") {
+        return Err(io::Error::other(format!(
+            "CPU float64 division-by-zero probe returned an unlabelled cause: {vector_f64_divide_by_zero_message}"
+        ))
+        .into());
+    }
+    let vector_f64_divide_by_zero_pack_hex = vector_f64_divide_by_zero_pack_bytes
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
@@ -322,6 +339,8 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         "vectorLanePackHex": vector_lane_pack_hex,
         "vectorF64LaneResult": vector_f64_lane_result,
         "vectorF64LanePackHex": vector_f64_lane_pack_hex,
+        "vectorF64DivideByZeroMessage": vector_f64_divide_by_zero_message,
+        "vectorF64DivideByZeroPackHex": vector_f64_divide_by_zero_pack_hex,
         "maximumIndexResult": {"type": "unsigned", "value": maximum_index},
         "maximumIndexPackHex": maximum_index_pack_hex,
         "maximumValueResult": {"type": "float32", "value": f32::from_bits(*maximum_bits)},
@@ -518,7 +537,7 @@ fn vector_lane_worker_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     codelets
 }
 
-fn vector_f64_lane_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
+fn vector_f64_lane_probe_codelets(divisor: f64) -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     const NAME: u16 = 0x225e;
     const NOMINATIVE: u16 = 0x24de;
     const SOURCE: u16 = 0x313e;
@@ -629,7 +648,7 @@ fn vector_f64_lane_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     minimum.extend([DESTINATION, MINIMUM_FIRST, MINIMUM_SECOND, DEONTIC]);
     append_sentence(&mut codelets, &minimum);
 
-    for (scalar, verb) in [(2.0f64, MULTIPLY), (3.0f64, SUBTRACT), (2.0f64, DIVIDE)] {
+    for (scalar, verb) in [(2.0f64, MULTIPLY), (3.0f64, SUBTRACT), (divisor, DIVIDE)] {
         let bits = scalar.to_bits();
         let mut action = vec![
             NAME,

@@ -1,5 +1,58 @@
 use super::*;
 
+#[test]
+fn runtime_error_words_are_packed_into_distinct_u32_codes() {
+    let cases = [
+        (ERROR_UNSUPPORTED, "hput", "kruk"),
+        (ERROR_DIVISION_BY_ZERO, "dvis", "zron"),
+        (ERROR_MALFORMED, "hwot", "hfam"),
+        (ERROR_VECTOR_WIDTH, "dlek", "gjat"),
+        (ERROR_BRANCH, "gyot", "crac"),
+        (ERROR_FRAME_CAPACITY, "tram", "hkot"),
+        (ERROR_CONSTANT_WRITE, "htem", "hnuc"),
+        (ERROR_STEP_BUDGET, "tyis", "bjet"),
+        (ERROR_PROGRAM_CAPACITY, "hrom", "hkot"),
+        (ERROR_CALL_DEPTH, "hrom", "kcin"),
+        (ERROR_FLOAT_DOMAIN, "hlin", "bwit"),
+        (ERROR_FIXED16_DOMAIN, "hgot", "hnuc"),
+        (ERROR_DUPLICATE_SIGNATURE, "nyis", "hkup"),
+        (ERROR_EXCESS_RETURN, "klok", "hwit"),
+        (ERROR_INADEQUATE_RETURN, "pret", "hwit"),
+    ];
+    let mut seen = [0; 15];
+    for (index, (error, first, second)) in cases.into_iter().enumerate() {
+        assert_eq!(
+            error,
+            pack_error_word_pair(
+                crate::word_code::encode(first).unwrap(),
+                crate::word_code::encode(second).unwrap(),
+            ),
+            "{first} {second}"
+        );
+        assert!(
+            !seen[..index].contains(&error),
+            "duplicate code for {first} {second}"
+        );
+        seen[index] = error;
+    }
+}
+
+#[test]
+fn parallel_error_propagation_preserves_one_complete_label() {
+    assert_eq!(
+        preserve_first_runtime_error(0, ERROR_EXCESS_RETURN),
+        ERROR_EXCESS_RETURN
+    );
+    assert_eq!(
+        preserve_first_runtime_error(ERROR_EXCESS_RETURN, ERROR_INADEQUATE_RETURN),
+        ERROR_EXCESS_RETURN
+    );
+    assert_eq!(
+        preserve_first_runtime_error(ERROR_EXCESS_RETURN, 0),
+        ERROR_EXCESS_RETURN
+    );
+}
+
 fn indexed_codelets(words: &[u32]) -> std::vec::Vec<[u32; CODELET_WORDS]> {
     let chunks = words.chunks(CODELET_WORDS - 1);
     let chunk_count = chunks.len();

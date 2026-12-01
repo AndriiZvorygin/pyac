@@ -293,6 +293,10 @@ write sets remain opaque and sequential; broader joins remain open.
   (`ERROR_INADEQUATE_RETURN`). Each identity occupies the existing u32 error
   field as two packed Pyac HNUCs. The source-order API remains the reference
   interpreter, not an implicit V1 fallback.
+- The same packed-word representation covers every runtime result cause; the
+  first word occupies the high half, and causes are labels rather than flags.
+  Reduction kernels preserve the first nonzero label without bitwise merging.
+  The full mapping is in ISA §5.2.1.
 
 ### 3. Counted-dependency scheduler
 

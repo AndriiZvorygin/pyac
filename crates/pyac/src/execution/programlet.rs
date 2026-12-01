@@ -143,6 +143,10 @@ pub fn programlet_error(error: u32) -> SemanticError {
     match error {
         pyac_vliw_core::ERROR_EXCESS_RETURN => SemanticError::ExcessReturn,
         pyac_vliw_core::ERROR_INADEQUATE_RETURN => SemanticError::InadequateReturn,
+        pyac_vliw_core::ERROR_MALFORMED => SemanticError::MalformedProgramlet,
+        pyac_vliw_core::ERROR_VECTOR_WIDTH => SemanticError::ProgramletVectorWidth,
+        pyac_vliw_core::ERROR_BRANCH => SemanticError::UnsupportedBranch,
+        pyac_vliw_core::ERROR_DUPLICATE_SIGNATURE => SemanticError::ProgramletDuplicateSignature,
         pyac_vliw_core::ERROR_DIVISION_BY_ZERO => SemanticError::DivisionByZero,
         pyac_vliw_core::ERROR_FLOAT_DOMAIN => SemanticError::NonFiniteFloat,
         pyac_vliw_core::ERROR_FIXED16_DOMAIN => SemanticError::Fixed16Domain,

@@ -65,6 +65,23 @@ def find_execution_result(value):
     return None
 
 
+def find_error_text(value):
+    if isinstance(value, str):
+        return value
+    if isinstance(value, dict):
+        text = []
+        for key in ("error", "message", "errorMessage", "detail"):
+            candidate = value.get(key)
+            if isinstance(candidate, str):
+                text.append(candidate)
+        for nested in value.values():
+            text.append(find_error_text(nested))
+        return " ".join(part for part in text if part)
+    if isinstance(value, list):
+        return " ".join(find_error_text(nested) for nested in value)
+    return ""
+
+
 def json_request(path, data=None, headers=None, method=None, timeout=30):
     request = urllib.request.Request(
         f"{url}{path}", data=data, headers=headers or {}, method=method
@@ -116,8 +133,16 @@ probes = [
         probe["minimumValuePackHex"],
     ),
     ("post-reduction-scalar", probe["result"], probe["packHex"]),
+    (
+        "vector-f64-divide-by-zero",
+        None,
+        probe["vectorF64DivideByZeroPackHex"],
+        "dvis zron",
+    ),
 ]
-for ordinal, (name, expected, pack_hex) in enumerate(probes):
+for ordinal, case in enumerate(probes):
+    name, expected, pack_hex = case[:3]
+    expected_error = case[3] if len(case) == 4 else None
     pack_path = work / f"{name}.pyac"
     upload_path = work / f"{name}.upload.pyac"
     pack_path.write_bytes(bytes.fromhex(pack_hex))
@@ -167,6 +192,10 @@ for ordinal, (name, expected, pack_hex) in enumerate(probes):
         job = json_request(f"/job/{remote_id}", timeout=30)
         status = job.get("status") or job.get("job", {}).get("status")
         if status in {"success", "succeeded", "complete", "completed"}:
+            if expected_error is not None:
+                raise RuntimeError(
+                    f"{name}: expected CUDA failure containing {expected_error}, job succeeded"
+                )
             result = find_execution_result(job)
             if result is None:
                 raise RuntimeError(f"{name}: no VLIW result in Housekeeper job: {job}")
@@ -224,8 +253,26 @@ for ordinal, (name, expected, pack_hex) in enumerate(probes):
                 f"vector_lanes={result.get('cudaVectorLaneCount', 0)}"
             )
             break
-        if status in {"fail", "failed", "error", "rejected", "cancelled", "canceled"}:
-            raise RuntimeError(f"{name}: Housekeeper job ended as {status}: {job}")
+        if status in {
+            "fail",
+            "failed",
+            "failure",
+            "error",
+            "rejected",
+            "cancelled",
+            "canceled",
+        }:
+            if expected_error is None:
+                raise RuntimeError(f"{name}: Housekeeper job ended as {status}: {job}")
+            actual_error = find_error_text(job)
+            if expected_error not in actual_error:
+                raise RuntimeError(
+                    f"{name}: CPU cause {expected_error!r}, CUDA route returned {actual_error!r}"
+                )
+            print(
+                f"CUDA_ERROR_PARITY_OK case={name} device={target_host} cause={expected_error}"
+            )
+            break
         time.sleep(0.5)
     else:
         raise TimeoutError(f"{name}: Housekeeper job {remote_id} exceeded {timeout_seconds}s")
