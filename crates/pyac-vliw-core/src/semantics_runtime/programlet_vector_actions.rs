@@ -7,7 +7,9 @@ use super::*;
 
 #[path = "programlet_vector_actions/float_math.rs"]
 mod float_math;
-use float_math::{exp_f32, exp_f64};
+use float_math::exp_f32;
+#[cfg(feature = "shader-f64")]
+use float_math::exp_f64;
 
 pub(super) const SUBTRACT_VERB: u32 = 0xabd2;
 pub(super) const EXPONENTIAL_VERB: u32 = 0x8c29;
@@ -17,6 +19,12 @@ const SUM_VERB: u32 = 0xbc8a;
 /// which an independent variable appears as an exponent"*.
 pub fn programlet_exponential_f32(value: f32) -> Result<f32, u32> {
     exp_f32(value)
+}
+
+/// **exponential function**, Pyac key `gyik twok`: apply its float64 form.
+#[cfg(feature = "shader-f64")]
+pub fn programlet_exponential_f64(value: f64) -> Result<f64, u32> {
+    exp_f64(value)
 }
 /// `gjat` = magnitude and `bwit` = boundary: the phrase `gjat bwit` is
 /// "maximum". The atom names say what the words mean; the local aliases say
@@ -126,7 +134,7 @@ fn apply_f64(
                 }
                 input / divisor
             }
-            EXPONENTIAL_VERB => exp_f64(input)?,
+            EXPONENTIAL_VERB => programlet_exponential_f64(input)?,
             _ => return Err(ERROR_UNSUPPORTED),
         };
         if !is_finite_f64(output)
@@ -640,7 +648,82 @@ pub(super) fn apply_programlet_vector_action(
         #[cfg(not(feature = "shader-f64"))]
         return Err(ERROR_UNSUPPORTED);
         #[cfg(feature = "shader-f64")]
-        apply_f64(&vector, scalar, other.as_ref(), verb)?
+        {
+            let mut worker_result = vector;
+            let worker_handled = if vector.length > 0
+                && let Some(executor) = lane_executor.as_deref_mut()
+            {
+                let word_count = vector.length * 2;
+                match (verb, other.as_ref(), scalar) {
+                    (PLUS, Some(other), _) => {
+                        executor.add_f64(
+                            &vector.values[..word_count],
+                            &other.values[..word_count],
+                            &mut worker_result.values[..word_count],
+                        )?;
+                        true
+                    }
+                    (MAXIMUM_FIRST, Some(other), None) => {
+                        executor.maximum_f64(
+                            &vector.values[..word_count],
+                            &other.values[..word_count],
+                            &mut worker_result.values[..word_count],
+                        )?;
+                        true
+                    }
+                    (MINIMUM_FIRST, Some(other), None) => {
+                        executor.minimum_f64(
+                            &vector.values[..word_count],
+                            &other.values[..word_count],
+                            &mut worker_result.values[..word_count],
+                        )?;
+                        true
+                    }
+                    (MULTIPLY, _, Some(scalar)) => {
+                        let bits = u64::from(scalar.bits) | (u64::from(scalar.high) << 32);
+                        executor.multiply_scalar_f64(
+                            &vector.values[..word_count],
+                            bits,
+                            &mut worker_result.values[..word_count],
+                        )?;
+                        true
+                    }
+                    (SUBTRACT_VERB, _, Some(scalar)) => {
+                        let bits = u64::from(scalar.bits) | (u64::from(scalar.high) << 32);
+                        executor.subtract_scalar_f64(
+                            &vector.values[..word_count],
+                            bits,
+                            &mut worker_result.values[..word_count],
+                        )?;
+                        true
+                    }
+                    (DIVIDE_VERB, _, Some(scalar)) => {
+                        let bits = u64::from(scalar.bits) | (u64::from(scalar.high) << 32);
+                        executor.divide_scalar_f64(
+                            &vector.values[..word_count],
+                            bits,
+                            &mut worker_result.values[..word_count],
+                        )?;
+                        true
+                    }
+                    (EXPONENTIAL_VERB, None, None) => {
+                        executor.exponential_f64(
+                            &vector.values[..word_count],
+                            &mut worker_result.values[..word_count],
+                        )?;
+                        true
+                    }
+                    _ => false,
+                }
+            } else {
+                false
+            };
+            if worker_handled {
+                worker_result
+            } else {
+                apply_f64(&vector, scalar, other.as_ref(), verb)?
+            }
+        }
     };
     write_programlet_vector(
         tokens,

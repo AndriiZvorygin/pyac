@@ -559,6 +559,8 @@ use programlet_values::{
     write_programlet_call_result,
 };
 pub use programlet_vector_actions::programlet_exponential_f32;
+#[cfg(feature = "shader-f64")]
+pub use programlet_vector_actions::programlet_exponential_f64;
 use programlet_vector_actions::{apply_programlet_vector_action, is_programlet_vector_action};
 use programlet_vector_composition::{
     apply_programlet_vector_select, declare_programlet_vector_local,

@@ -7,6 +7,7 @@ use core::sync::atomic::{AtomicU32, Ordering};
 use pyac_vliw_core::{
     CODELET_WORDS, CoreResult, DEFAULT_PROGRAMLET_STEP_BUDGET, ERROR_DIVISION_BY_ZERO,
     ERROR_FLOAT_DOMAIN, ERROR_MALFORMED, programlet_exponential_f32,
+    programlet_exponential_f64,
     MAX_PROGRAMLET_SECTION_NAME_WORDS, MAX_PROGRAMLET_SECTIONS, MAX_PROGRAMLET_SYMBOL_WORDS,
     PROGRAMLET_ROUTINE_DIRECTORY_WORDS, DependencyExecutionScratch, ProgramletDependencyAction,
     ProgramletDependencyActionResult, ProgramletStack, RESULT_WORDS, StorageView,
@@ -198,6 +199,92 @@ pub unsafe extern "ptx-kernel" fn execute_pyac_float32_add_lanes(
         error_words[index] = 0;
     } else {
         values[index] = 0;
+        error_words[index] = ERROR_FLOAT_DOMAIN;
+    }
+}
+
+/// Apply one float64 vector operation per CUDA thread. Operations are: 0 add,
+/// 1 maximum, 2 minimum, 3 scalar multiply, 4 scalar subtract, 5 scalar divide,
+/// and 6 exponential. Float64 payload lanes are low-word first.
+#[unsafe(no_mangle)]
+pub unsafe extern "ptx-kernel" fn execute_pyac_float64_lanes(
+    left: *const u32,
+    right: *const u32,
+    lane_count: u32,
+    operation: u32,
+    output: *mut u32,
+    errors: *mut u32,
+) {
+    let index = unsafe { _block_idx_x() * _block_dim_x() + _thread_idx_x() } as usize;
+    let count = lane_count as usize;
+    if index >= count {
+        return;
+    }
+    let left_words = unsafe { from_raw_parts(left, count * 2) };
+    let output_words = unsafe { from_raw_parts_mut(output, count * 2) };
+    let error_words = unsafe { from_raw_parts_mut(errors, count) };
+    let offset = index * 2;
+    let left_bits = u64::from(left_words[offset]) | (u64::from(left_words[offset + 1]) << 32);
+    let left_value = f64::from_bits(left_bits);
+    let right_value = if operation <= 2 {
+        let low = unsafe { *right.add(offset) };
+        let high = unsafe { *right.add(offset + 1) };
+        let bits = u64::from(low) | (u64::from(high) << 32);
+        Some(f64::from_bits(bits))
+    } else if matches!(operation, 3 | 4 | 5) {
+        let low = unsafe { *right };
+        let high = unsafe { *right.add(1) };
+        let bits = u64::from(low) | (u64::from(high) << 32);
+        Some(f64::from_bits(bits))
+    } else {
+        None
+    };
+    let value = match operation {
+        0 => left_value + right_value.unwrap_or(0.0),
+        1 => {
+            let right = right_value.unwrap_or(0.0);
+            if right > left_value { right } else { left_value }
+        }
+        2 => {
+            let right = right_value.unwrap_or(0.0);
+            if right < left_value { right } else { left_value }
+        }
+        3 => left_value * right_value.unwrap_or(0.0),
+        4 => left_value - right_value.unwrap_or(0.0),
+        5 => {
+            let divisor = right_value.unwrap_or(0.0);
+            if divisor == 0.0 {
+                output_words[offset] = 0;
+                output_words[offset + 1] = 0;
+                error_words[index] = ERROR_DIVISION_BY_ZERO;
+                return;
+            }
+            left_value / divisor
+        }
+        6 => match programlet_exponential_f64(left_value) {
+            Ok(value) => value,
+            Err(error) => {
+                output_words[offset] = 0;
+                output_words[offset + 1] = 0;
+                error_words[index] = error;
+                return;
+            }
+        },
+        _ => {
+            output_words[offset] = 0;
+            output_words[offset + 1] = 0;
+            error_words[index] = ERROR_MALFORMED;
+            return;
+        }
+    };
+    if value.is_finite() || (operation == 4 && value.to_bits() == f64::NEG_INFINITY.to_bits()) {
+        let bits = value.to_bits();
+        output_words[offset] = bits as u32;
+        output_words[offset + 1] = (bits >> 32) as u32;
+        error_words[index] = 0;
+    } else {
+        output_words[offset] = 0;
+        output_words[offset + 1] = 0;
         error_words[index] = ERROR_FLOAT_DOMAIN;
     }
 }

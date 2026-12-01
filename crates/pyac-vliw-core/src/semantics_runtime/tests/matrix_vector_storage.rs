@@ -211,6 +211,7 @@ fn embedding_lookup_checks_dynamic_index_bounds_and_dtype() {
     );
 }
 
+#[cfg(feature = "shader-f64")]
 #[test]
 fn matrix_vector_row_products_preserve_float64_precision() {
     let storage = storage_for_f64(&[1.5, -2.0], &[2.0, 3.0, 4.0, -1.0], 2, 2);

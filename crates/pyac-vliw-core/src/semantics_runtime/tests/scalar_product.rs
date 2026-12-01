@@ -359,6 +359,7 @@ fn computes_a_dot_product_from_payload_backed_vectors_beyond_inline_lane_limit()
     assert_eq!(f32::from_bits(result.values[0]), expected);
 }
 
+#[cfg(feature = "shader-f64")]
 #[test]
 fn computes_a_float64_dot_product_from_payload_backed_vectors_beyond_inline_lane_limit() {
     const LANES: usize = 17;
