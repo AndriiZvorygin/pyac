@@ -181,9 +181,10 @@ for ordinal, (name, expected, pack_hex) in enumerate(probes):
                     )
             elif actual != [expected]:
                 raise RuntimeError(f"{name}: CPU returned {[expected]}, CUDA returned {actual}")
-            if name == "dependency-wave" and result.get("cudaDependencyWaveCount", 0) < 3:
+            if name == "dependency-wave" and result.get("cudaDependencyWaveCount", 0) < 4:
                 raise RuntimeError(
-                    f"{name}: expected three CUDA dependency waves, got "
+                    f"{name}: expected four CUDA dependency waves, including the shared "
+                    f"Perlative route, got "
                     f"{result.get('cudaDependencyWaveCount', 0)}"
                 )
             if name == "dependency-wave" and result.get("cudaDependencyActionCount", 0) < 5:

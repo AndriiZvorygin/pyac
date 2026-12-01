@@ -122,8 +122,9 @@ elementwise operations (96 lanes), 65,535-lane argmax (first maximum at index
 request.
 
 Broader vector and storage effects, dynamic-producer and fine-grained
-completion scheduling, language-derived effect channels, cooperative section
-scheduling, and inter-procedural call summaries remain open. The current
+completion scheduling, automatic effect derivation for storage and I/O,
+cooperative section scheduling, and inter-procedural call summaries remain
+open. The current
 float32 lane worker covers vector `plus`, `maximum`, and `minimum` (compound
 `psec bwit`), vector-by-scalar `multiply`, `subtract`, and `divide`, plus
 `exponential`. Elementwise minimum uses the comitative (`mwah`) second vector
@@ -274,12 +275,12 @@ write sets remain opaque and sequential; broader joins remain open.
 - Reject: two writers in the same dependency region with no ordered effect.
 - Permit: multiple readers; shadowing across scopes; both branches of one
   conditional writing the same name.
-- **Return policy decision:** one terminal `fe` per flat routine. Branches
-  return values to the join; early or multiple `fe` sentences require explicit
-  control-flow lowering. The scheduler scans the complete routine before its
-  first action and accepts it only when one zero-verb `fe` sentence with one
-  nominative return field is immediately followed by the routine's closing
-  paragraph. Routines with any other return layout stay on the sequential path.
+- **V1 return rule:** one terminal `fe` per flat routine. Branches return values
+  to a join; early or multiple `fe` sentences are outside the V1 parallel
+  syntax. The scheduler scans the complete routine before its first action and
+  accepts it only when one zero-verb `fe` sentence with one nominative return
+  field is immediately followed by the routine's closing paragraph. Other
+  return layouts stay on the ordinary sequential interpreter path.
 
 ### 3. Counted-dependency scheduler
 
@@ -310,15 +311,17 @@ kernel, commits results, and releases successors. The CPU worker uses the same
 action evaluator. End-to-end tests compare this worker boundary with
 source-order execution and verify that a failing action does not partially
 commit its wave. The Housekeeper parity gate additionally checks that the
-dependency-wave fixture reports three CUDA waves and at least five CUDA
-actions, including its conditional join. It also checks two independent
-sections by source index and the vector fixture. The clean-image parity gate
+dependency-wave fixture reports four CUDA waves and at least five CUDA
+actions, including its conditional join and two otherwise independent actions
+ordered through a shared named Perlative (`lwah`) route. It also checks two
+independent sections by source index and the vector fixture. The clean-image parity gate
 first passed against revision `f675720`; revision
 `be635c60831ef36d5eb32597fa69748f1f0ef2f6` passed the five-operation, 80-lane
 fixture, and the current image passes all seven vector operations at 112 lanes.
-Ordered-channel and opaque-barrier graph tests cover the generic planner, but
-no language case currently derives a channel. Fine-grained completion
-scheduling, control-aware joins, and ordered effect channels are still needed.
+The normalizer now maps a named Perlative field to its stable version-zero
+binding identity; actions that name the same route receive a source-order edge.
+Fine-grained completion scheduling, broader control-aware joins, and automatic
+channel derivation for storage and I/O are still needed.
 
 ### 4. Loop-level parallelism — implemented for the certified projection form
 
@@ -387,14 +390,18 @@ Placement and guards:
   verbs carry their channel. Hand-annotation of every storage write is a failure
   mode — it becomes blanket serialisation with extra steps.
 - It must live in the analysable normal form so the scheduler can trust it.
-  Given this language, a case field naming the channel is the natural home; it
-  falls out of normalization like any other role.
+  V1 uses a case field naming the route: Perlative `lwah` means an effect passes
+  through a shared logical route. The route concept is Pyac `dwac hl6n` (OEWN
+  `n:06271913-n`, “a means of communication or access”). The normalizer resolves
+  its name to a stable version-zero binding identity; equal identities add a
+  source-order edge. Other cases keep their ordinary data-read meaning.
 - **Not a mood.** See the vocabulary rule above.
 - Effect channels **order**, they do not **exclude**. A genuine data race must
   still be caught as a reference conflict, not silently ordered into
   correctness.
 - An undeclared channel name is a typo that looks like a distinct channel and
-  silently un-serialises things — it must resolve to something.
+  silently un-serialises things — it must resolve to something. V1 declines
+  parallel scheduling when the named route does not resolve.
 
 **Decided: codelet order is authoritative for scheduling.** One source of truth
 for the schedule. "And then" lowers to a single shared effect channel rather than

@@ -646,8 +646,9 @@ fn section_scheduler_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
 /// A real programlet with a `MULTIPLY` action reading `SOURCE` (`so`, `0x313e`)
 /// and `COMITATIVE` (`mwah`, `0x490f`), an independent numeric write, a boolean
 /// copy, and a same-destination conditional join followed by a dependent sum.
-/// CUDA routes the independent actions and conditional through dependency waves;
-/// the CPU result remains the source-order baseline.
+/// The multiply and right accumulator share a named effect **channel**, Pyac
+/// `dwac hl6n` (OEWN `n:06271913-n`), through Perlative `lwah`. CUDA runs the
+/// resulting four waves; the CPU result remains the source-order baseline.
 fn dependency_scheduler_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     const NAME: u16 = 0x225e;
     const NOM: u16 = 0x24de;
@@ -656,6 +657,7 @@ fn dependency_scheduler_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> 
     const DEST: u16 = 0x243e;
     const SOURCE: u16 = 0x313e;
     const COMITATIVE: u16 = 0x490f;
+    const PERLATIVE: u16 = 0x495f;
     const REALIS: u16 = 0x217e;
     const DEONTIC: u16 = 0x295e;
     const RETURN: u16 = 0x2d9e;
@@ -680,6 +682,7 @@ fn dependency_scheduler_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> 
     const LEFT: u16 = 0xa8a0;
     const RIGHT: u16 = 0x6844;
     const FLAG: u16 = 0x6845;
+    const ROUTE: u16 = 0x5c60;
 
     fn append_sentence(codelets: &mut Vec<[u16; pyac::WORDS_PER_CODELET]>, tokens: &[u16]) {
         assert!(tokens.len() < pyac::WORDS_PER_CODELET);
@@ -690,6 +693,7 @@ fn dependency_scheduler_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> 
             DEST,
             SOURCE,
             COMITATIVE,
+            PERLATIVE,
             REALIS,
             DEONTIC,
             RETURN,
@@ -716,6 +720,7 @@ fn dependency_scheduler_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> 
             DEST,
             SOURCE,
             COMITATIVE,
+            PERLATIVE,
             REALIS,
             DEONTIC,
             RETURN,
@@ -738,7 +743,7 @@ fn dependency_scheduler_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> 
         }
     }
 
-    let mut codelets = Vec::with_capacity(11);
+    let mut codelets = Vec::with_capacity(12);
     append_sentence(
         &mut codelets,
         &[
@@ -782,12 +787,31 @@ fn dependency_scheduler_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> 
     append_sentence(
         &mut codelets,
         &[
+            NAME,
+            ROUTE,
+            NOM,
+            NUMBER_QUOTE,
+            0,
+            ACC,
+            NAME,
+            VARIABLE,
+            ESSIVE,
+            NUMBER_VERB,
+            REALIS,
+        ],
+    );
+    append_sentence(
+        &mut codelets,
+        &[
             NUMBER_QUOTE,
             2,
             SOURCE,
             NUMBER_QUOTE,
             3,
             COMITATIVE,
+            NAME,
+            ROUTE,
+            PERLATIVE,
             NUMBER,
             NAME,
             LEFT,
@@ -815,6 +839,9 @@ fn dependency_scheduler_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> 
             NUMBER_QUOTE,
             5,
             ACC,
+            NAME,
+            ROUTE,
+            PERLATIVE,
             NUMBER,
             NAME,
             RIGHT,
