@@ -95,21 +95,17 @@ fn expect_vector_float32_text(
     group_len: usize,
     offset: &mut usize,
 ) -> bool {
-    expect_text_start(words, start, group_len, offset, 14)
+    expect_text_start(words, start, group_len, offset, 10)
+        && expect(words, start, group_len, offset, b'f' as u32, false)
+        && expect(words, start, group_len, offset, b'y' as u32, false)
+        && expect(words, start, group_len, offset, b'i' as u32, false)
+        && expect(words, start, group_len, offset, b'h' as u32, false)
+        && expect(words, start, group_len, offset, b' ' as u32, false)
+        && expect(words, start, group_len, offset, b'p' as u32, false)
+        && expect(words, start, group_len, offset, b'u' as u32, false)
+        && expect(words, start, group_len, offset, b' ' as u32, false)
         && expect(words, start, group_len, offset, b'v' as u32, false)
         && expect(words, start, group_len, offset, b'e' as u32, false)
-        && expect(words, start, group_len, offset, b'c' as u32, false)
-        && expect(words, start, group_len, offset, b't' as u32, false)
-        && expect(words, start, group_len, offset, b'o' as u32, false)
-        && expect(words, start, group_len, offset, b'r' as u32, false)
-        && expect(words, start, group_len, offset, b' ' as u32, false)
-        && expect(words, start, group_len, offset, b'f' as u32, false)
-        && expect(words, start, group_len, offset, b'l' as u32, false)
-        && expect(words, start, group_len, offset, b'o' as u32, false)
-        && expect(words, start, group_len, offset, b'a' as u32, false)
-        && expect(words, start, group_len, offset, b't' as u32, false)
-        && expect(words, start, group_len, offset, b'3' as u32, false)
-        && expect(words, start, group_len, offset, b'2' as u32, false)
         && expect_text_end(words, start, group_len, offset)
 }
 

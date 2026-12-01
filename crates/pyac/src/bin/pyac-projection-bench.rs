@@ -40,9 +40,11 @@ const TO_INDEX: u32 = 0x5167;
 const GENITIVE_CASE: u32 = 0x215e;
 const THIS_WORD: u32 = 0x4a57;
 const NUMBER_TYPE: u32 = 0x327e;
-const VECTOR_TYPE: u32 = 0x2b73;
 const VARIABLE: u32 = 0xc8c4;
-const FLOAT_TYPE: u32 = 0xaa6c;
+const FLOAT_CLASS: u32 = 0x4067; // `fyih`, floating-point grammar class.
+const FLOAT32_WIDTH: u32 = 0x289e; // `pu`, 32-bit width.
+const VECTOR_GRAMMAR: u32 = 0x2ede; // `ve`, vector grammar marker.
+const FLOAT32_VECTOR_TYPE: [u32; 3] = [FLOAT_CLASS, FLOAT32_WIDTH, VECTOR_GRAMMAR];
 const STORAGE_PART: u32 = 0x6a84;
 const STORAGE_MODULE: u32 = 0xec01;
 const DEFINITION: u32 = 0x5217;
@@ -550,20 +552,11 @@ fn append_projection_program(codelets: &mut Vec<[u16; CODELET_WORDS]>) {
     let mut definition = vec![NAME_TYPE];
     definition.extend(ROUTINE_NAME);
     definition.push(NOMINATIVE);
-    definition.extend(typed_name(
-        &[VECTOR_TYPE, FLOAT_TYPE],
-        &[u32::from(INPUT_NAME)],
-    ));
+    definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[u32::from(INPUT_NAME)]));
     definition.push(SOURCE);
-    definition.extend(typed_name(
-        &[VECTOR_TYPE, FLOAT_TYPE],
-        &[u32::from(WEIGHTS_NAME)],
-    ));
+    definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[u32::from(WEIGHTS_NAME)]));
     definition.push(INSTRUMENTAL);
-    definition.extend(typed_name(
-        &[VECTOR_TYPE, FLOAT_TYPE],
-        &[u32::from(OUTPUT_NAME)],
-    ));
+    definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[u32::from(OUTPUT_NAME)]));
     definition.extend([DESTINATION, CEREMONY, DEFINITION_MOOD]);
     append_auto_sentence(codelets, &definition);
 
@@ -614,10 +607,7 @@ fn append_projection_program(codelets: &mut Vec<[u16; CODELET_WORDS]>) {
         WIDTH as u32,
         TO_INDEX,
     ];
-    invocation.extend(typed_name(
-        &[VECTOR_TYPE, FLOAT_TYPE],
-        &[u32::from(OUTPUT_NAME)],
-    ));
+    invocation.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[u32::from(OUTPUT_NAME)]));
     invocation.push(DESTINATION);
     invocation.extend(ROUTINE_NAME);
     invocation.push(DEONTIC);
@@ -635,7 +625,7 @@ fn append_mutable_output_vector(codelets: &mut Vec<[u16; CODELET_WORDS]>, name: 
     let mut tokens = vec![NAME_TYPE, name, NOMINATIVE, QUOTED_GRAMMAR, 0];
     for text in [
         b"state".as_slice(),
-        b"vector float32".as_slice(),
+        b"fyih pu ve".as_slice(),
         b"state".as_slice(),
     ] {
         tokens.extend([TEXT_QUOTE, text.len() as u32]);
@@ -710,7 +700,7 @@ fn append_storage_section(
         &[byte_length as u16, (byte_length >> 16) as u16],
     );
     tokens.push(INSTRUMENTAL);
-    tokens.extend([NAME_TYPE, FLOAT_TYPE, ESSIVE]);
+    tokens.extend([FLOAT_CLASS, FLOAT32_WIDTH, ESSIVE]);
     push_u16_vector(&mut tokens, dimensions);
     tokens.extend([
         COMITATIVE,

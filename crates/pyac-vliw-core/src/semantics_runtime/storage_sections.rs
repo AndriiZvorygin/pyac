@@ -243,13 +243,14 @@ fn field_offset(tokens: &SentenceView<'_, impl VliwWord>, field: SentenceField) 
     Some(value)
 }
 
-/// Read the element type from the essive field: root words naming a numeric type.
+/// Read the element type from the essive field using numeric grammar words.
 fn element_type_of(
     tokens: &SentenceView<'_, impl VliwWord>,
     field: SentenceField,
 ) -> Option<(u32, u32)> {
     let mut width = 0u32;
     let mut element_type = 0u32;
+    let mut is_float = false;
     for index in 0..field.length {
         let word = tokens.token(field.start + index)?;
         match word {
@@ -257,13 +258,18 @@ fn element_type_of(
             NUMBER_WIDTH_TYPE => width = 2,
             PLURAL_NUMBER_TYPE => width = 4,
             MULTAL_NUMBER_TYPE => width = 8,
-            FLOAT_CLASS => {}
+            FLOAT_CLASS => is_float = true,
             _ => return None,
         }
-        element_type = word;
+        if word != FLOAT_CLASS {
+            element_type = word;
+        }
     }
     if width == 0 {
         return None;
+    }
+    if is_float {
+        element_type = FLOAT_CLASS;
     }
     Some((element_type, width))
 }
@@ -428,7 +434,6 @@ mod tests {
         columns: u16,
     ) -> std::vec::Vec<u16> {
         let weight_name = crate::word_code::encode("psin").expect("weight atom");
-        let float_name = crate::word_code::encode("flut").expect("float atom");
         let pfun = crate::word_code::encode("pfun").expect("storage verb");
         let myoc = crate::word_code::encode("myoc").expect("storage verb");
         let tokens = [
@@ -443,8 +448,8 @@ mod tests {
             byte_length & 0xffff,
             byte_length >> 16,
             INSTRUMENTAL,
-            NAME_TYPE,
-            u32::from(float_name),
+            FLOAT_CLASS,
+            PLURAL_NUMBER_TYPE,
             ESSIVE,
             0x891d,
             u32::from(rows),
@@ -585,7 +590,7 @@ mod tests {
         );
         assert_eq!(section.rank, 2);
         assert_eq!(&section.shape[..2], &[768, 768]);
-        assert_eq!(section.element_type, FLOAT_TYPE);
+        assert_eq!(section.element_type, FLOAT_CLASS);
         assert_eq!(section.element_width, 4);
         assert_eq!(section.byte_length, 768 * 768 * 4);
     }

@@ -402,7 +402,7 @@ A v1 pack MAY end with immutable storage sections declared by the existing
 ```text
 exists su name weights from filename "weights.bin"
   by ve num <length-low-u16> <length-high-u16>
-  as name float with ve num <rows> <columns> be pfun myoc ya
+  as fyih pu with ve num <rows> <columns> be pfun myoc ya
 ```
 
 `from filename` is a compile-time locator and is omitted from the descriptor.
@@ -410,7 +410,8 @@ The two `by` words encode the exact uint32 byte length, low word first.
 `with ve num` has one to eight positive uint16 dimensions whose product times
 the element width MUST equal that length. Numeric-family storage widths are
 `paucal_number_` 8, `number_` 16, `plural_number_` 32, and `multal_number_`
-64 bits; `float` resolves to 32 or 64 bits from shape and payload length.
+64 bits; floating-point storage uses `fyih` plus its width word (`pu` for
+float32, `tl6h` for float64).
 
 Executable sentences MUST precede storage sections. Each descriptor is
 encoded as ordinary sentence codelets, followed by `ceil(byteLength / 32)`
