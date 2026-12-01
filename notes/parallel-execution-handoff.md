@@ -72,20 +72,16 @@ invalid V1 return layout.
 
 Ready scalar actions now cross a worker boundary. The core first validates the
 whole graph to guarantee fallback before mutation on cycles or malformed
-references. It then initializes the ready queue, captures operands according
-to their grammatical cases and destination slots, and dispatches one complete
-ready wave. The worker evaluates these independent records; the core commits
-the results only after the worker returns, then releases successor actions.
-The CPU reference evaluates each record with the same pure action function. In
-the CUDA worker, one CUDA thread evaluates each action in a ready wave, and an
-event wait provides the wave boundary before the host scheduler commits results
-and admits the next wave. The dependency graph is still statically derived from
-the bounded flat region; this is not yet a completion-driven queue over dynamic
-producers. The scheduler can now record each node's completion exactly once and
-release its successors independently, but the current executor still returns
-only after a whole ready wave finishes; the runtime therefore admits the next
-wave at a barrier. The CUDA programlet kernel remains the fallback for programs
-without a schedulable run; section bodies still use one active thread each.
+references. It captures operands according to their grammatical cases and
+destination slots, then either dispatches ready waves to the synchronous CPU
+reference or submits individual nodes to the CUDA worker. CUDA keeps up to eight
+actions in flight on separate streams, uses pinned asynchronous copies and
+per-action events, and lets the core commit each completed result and submit its
+newly-ready successors while unrelated actions remain in flight. The dependency
+graph is still statically derived from the bounded flat region; dynamic
+producer nodes are not supported yet. The CUDA programlet kernel remains the
+fallback for programs without a schedulable run; section bodies still use one
+active thread each.
 
 A core regression test compares scheduled execution against source-order
 execution for every admitted scalar operator (`plus`, `subtract`, `multiply`,
@@ -108,11 +104,10 @@ all seven float64 operations at four lanes each.
 
 Conditional regression coverage checks both comparison outcomes, predicate and
 branch dependencies, a later reader waiting for the joined version, step-budget
-accounting, and fallback when branch targets differ. The CUDA worker now
-launches singleton as well as multi-action waves, so the selected branch can
-run on-device after its inputs become ready. The parity fixture and gate require
-three CUDA waves and five CUDA actions including the conditional; parity passed
-against the deployed service. The gate also runs two independent named sections
+accounting, and fallback when branch targets differ. The CUDA worker submits the
+conditional as one action after its operands become ready. The parity fixture
+and gate require graph depth three and five CUDA actions including the
+conditional; parity passed against the deployed service. The gate also runs two independent named sections
 that return `1` and `2`; it compares results by source section index because
 CUDA reports section completion order (the observed values were `[2, 1]`).
 
@@ -154,10 +149,9 @@ elementwise operations (96 lanes), 65,535-lane argmax (first maximum at index
 65,533), 65,535-lane maximum-value reduction (100), and a trailing scalar
 request.
 
-Broader vector and storage effects, dynamic-producer and fine-grained
-completion scheduling, automatic effect derivation for storage and I/O,
-cooperative section scheduling, and inter-procedural call summaries remain
-open. The float32 and float64 lane worker covers vector `plus`, `maximum`, and
+Broader vector and storage effects, dynamic producers, automatic effect
+derivation for storage and I/O, cooperative section scheduling, and
+inter-procedural call summaries remain open. The float32 and float64 lane worker covers vector `plus`, `maximum`, and
 `minimum` (compound `psec bwit`), vector-by-scalar `multiply`, `subtract`, and
 `divide`, plus `exponential`. Elementwise minimum uses the comitative (`mwah`)
 second vector and reuses the maximum kernel by sign-bit inversion. `sum` and
@@ -171,7 +165,7 @@ Three execution modes, three different grains:
 |---|---|---|---|
 | `execute_pyac_pack` | one thread per codelet group | `threads(64)` | works |
 | `execute_pyac_programlet` | one invocation runs the whole programlet | `threads(1)` | sequential fallback |
-| `execute_pyac_dependency_wave` | one thread per ready scalar action | one 64-thread block; host waits between waves | implemented for bounded local scalar runs, including singleton waves |
+| `execute_pyac_dependency_wave` | one thread per ready scalar action | one action per nonblocking stream; up to eight in flight | per-action completion for bounded local scalar runs; graph depth is reported separately |
 | float32 and float64 vector `plus`, `maximum`, `minimum` / scalar `multiply`, `subtract`, `divide`, `exponential` lane worker | one thread per vector lane | one 64-thread block; interpreter waits before continuing | inline-width operations parity-verified for both precisions; full-width float32 chain exercises all seven actions with working-storage output |
 | float32 vector `maximum` / **minimum** reduction (`psec bwit` compound, "the smallest possible quantity"); argmax / argmin | one thread reduces each contiguous group; staged partials | one block per group, repeated launches until one result | accepts counted type-6 quotes and rank-1 external/working-storage vectors through 65,535 lanes; CPU equivalence covers all forms; SWAC parity covers quotes and external storage |
 | float64 vector `maximum` / **minimum** reduction; argmax / argmin | staged groups of eight lanes | one CUDA block per group, repeated launches until one result | counted type-6 quotes and rank-1 external storage through 65,535 lanes; CPU equivalence covers both; SWAC parity covers quote reductions plus external-storage argmin and minimum value |
@@ -186,13 +180,11 @@ inside. This does not provide lane cooperation within one section.
 The dataflow model in §5.2 is explicitly labelled **target contract, not
 implemented**: "the ready-work queue described below is the target model, not
 the implemented one." The current implementation derives and validates a
-bounded static graph for flat scalar actions, then discovers each ready wave
-incrementally. Per-node completion bookkeeping can release successors while an
-unrelated sibling is pending, and rejects duplicate completion. The synchronous
-worker interface still waits for an entire wave before returning, so the
-interpreter cannot yet dispatch a newly-ready successor while a sibling's GPU
-action remains in flight. Dynamic producers and end-to-end nonblocking worker
-scheduling remain open.
+bounded static graph for flat scalar actions, then discovers ready nodes
+incrementally. The CUDA path can complete one node and dispatch its successor
+while an unrelated sibling remains in flight; duplicate completions are
+rejected. The CPU reference retains synchronous waves and source-order
+equivalence. Dynamic producers and broader control-aware joins remain open.
 Unsupported operations become opaque and keep source order.
 
 ## The agreed model (from this design session)
@@ -354,17 +346,16 @@ overwriter). SSA-style versioning removes WAW and WAR, leaving only RAW.
 
 **Implemented for bounded flat scalar actions:** caller-owned scratch holds the
 normalized graph, stable topological order, and incremental ready-queue state.
-The graph is validated before any frame mutation. A single scheduler reserves a
-complete ready wave, submits one captured action per CUDA thread, waits for the
-kernel, commits results, and records each node completion separately. An
-individual completion can release its successors even while unrelated siblings
-remain pending; the current synchronous worker still imposes a wave barrier
-before those newly-ready actions are dispatched. The CPU worker uses the same
-action evaluator. End-to-end tests compare this worker boundary with
-source-order execution and verify that a failing action does not partially
-commit its wave. The Housekeeper parity gate additionally checks that the
-dependency-wave fixture reports four CUDA waves and at least five CUDA
-actions, including its conditional join and two otherwise independent actions
+The graph is validated before any frame mutation. The CUDA scheduler submits up
+to eight ready actions on separate streams, captures completion events, commits
+each successful result, and releases its successors immediately. Each CUDA
+action runs one captured operation on-device; the worker uses pinned buffers for
+asynchronous transfers. The CPU reference uses the same action evaluator and
+source-order equivalence tests. Tests also verify that a failing pipelined
+action cancels outstanding work, while the synchronous wave path preserves its
+all-or-nothing wave commit. The Housekeeper parity gate additionally checks that the
+dependency fixture reports graph depth four and at least five CUDA actions,
+including its conditional join and two otherwise independent actions
 ordered through a shared named Perlative (`lwah`) route. It also checks two
 independent sections by source index and the vector fixture. The clean-image parity gate
 first passed against revision `f675720`; revision
@@ -372,9 +363,8 @@ first passed against revision `f675720`; revision
 fixture, and the current image passes all seven vector operations at 112 lanes.
 The normalizer now maps a named Perlative field to its stable version-zero
 binding identity; actions that name the same route receive a source-order edge.
-Nonblocking per-action worker completion, dynamic producers, broader
-control-aware joins, and automatic channel derivation for storage and I/O are
-still needed.
+Dynamic producers, broader control-aware joins, and automatic channel
+derivation for storage and I/O are still needed.
 
 ### 4. Loop-level parallelism — implemented for the certified projection form
 
@@ -500,10 +490,11 @@ what makes SSA cheap (every intermediate gets a name; nothing to flatten).
 - Single-writer, observable side-effect order, and paragraph/codelet boundaries
   must survive reordering, per §5.2.
 - `CoreResult` is a fixed `[u32; RESULT_WORDS]` (32 words) returned by value
-  through the CUDA boundary. Scalar dependency waves use captured action records
-  and per-action results, so worker lanes do not mutate a shared
-  `ProgramletStack`. A host wait orders commits and later waves. Section-level
-  cooperation still needs shared working memory and synchronization.
+  through the CUDA boundary. Scalar dependency actions use captured action
+  records and per-action results, so worker lanes do not mutate a shared
+  `ProgramletStack`. Per-action completion events order commits and release
+  dependents. Section-level cooperation still needs shared working memory and
+  synchronization.
 - `no_std` core, two device targets; any synchronization must abstract across
   both.
 - Only the CUDA cubin is proven. Vulkan's pipeline cache is unproven; do not

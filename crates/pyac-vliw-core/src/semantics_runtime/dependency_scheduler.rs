@@ -446,6 +446,28 @@ pub fn take_dependency_ready_wave(
     Ok(ready_count)
 }
 
+/// Reserve the first currently-ready node for a completion-driven worker.
+/// Repeated calls fill the worker's bounded in-flight capacity without
+/// withholding a later successor until unrelated ready nodes finish.
+pub fn take_dependency_ready_node(
+    node_count: usize,
+    pending: &[u32],
+    scheduled: &mut [bool],
+) -> Result<Option<u32>, u32> {
+    if pending.len() < node_count || scheduled.len() < node_count {
+        return Err(ERROR_FRAME_CAPACITY);
+    }
+    let mut node = 0usize;
+    while node < node_count {
+        if !scheduled[node] && pending[node] == 0 {
+            scheduled[node] = true;
+            return Ok(Some(node as u32));
+        }
+        node += 1;
+    }
+    Ok(None)
+}
+
 /// Release successors after all work in `completed` has finished. Nodes in
 /// the same reserved wave cannot depend on one another, so only unscheduled
 /// targets have their pending counts decremented.
