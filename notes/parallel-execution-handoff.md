@@ -363,8 +363,10 @@ first passed against revision `f675720`; revision
 fixture, and the current image passes all seven vector operations at 112 lanes.
 The normalizer now maps a named Perlative field to its stable version-zero
 binding identity; actions that name the same route receive a source-order edge.
-Dynamic producers, broader control-aware joins, and automatic channel
-derivation for storage and I/O are still needed.
+The latest SWAC run reported maximum dependency concurrency 2 and one dispatch
+while another action remained in flight. Dynamic producers, broader
+control-aware joins, and automatic channel derivation for storage and I/O are
+still needed.
 
 ### 4. Loop-level parallelism — implemented for the certified projection form
 
