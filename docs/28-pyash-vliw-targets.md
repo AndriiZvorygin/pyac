@@ -257,6 +257,15 @@ requires 1-16 lanes; ties retain the first lane. This returns a value, not an
 index (`argmax`). Rust CPU/native Vulkan support float32/float64; WGSL supports
 float32.
 
+The Pyac compound `psec bwit` (`0xEB44 0xA831`) means minimum. With a second
+vector in the comitative case `mwah` (`0x490F`), it computes elementwise
+minimum; both vectors must have matching width and precision, and ties retain
+the source lane. Without that second vector, it reduces the input to its
+minimum scalar, while argmin returns the first matching index. The Rust CPU and
+CUDA paths support counted float32 reduction inputs through 65,535 lanes and
+pairwise local float32 vectors through 16 lanes; both match sequential
+first-tie behavior.
+
 ### 11.1 Pyash-composed stable exponential normalization
 
 Stable softmax is currently a Pyash ceremony composed from the primitives

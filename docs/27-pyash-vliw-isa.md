@@ -335,8 +335,13 @@ fulfilled; parallel execution requires proven independence.
 These are ordinary typed sentences, with no transformer-specific opcodes. See
 [the target contract](28-pyash-vliw-targets.md) for `kl6m psas` and `gjat
 bwit`. Dot product preserves precision and accepts equal, non-empty, finite
-float32 or float64 inputs; maximum with a comitative vector is elementwise,
-requires matching width and precision, and retains the source lane on ties.
+float32 or float64 inputs. Maximum with a comitative vector is elementwise,
+requires matching width and precision, and retains the source lane on ties. The
+compound `psec bwit` means minimum. With a second vector in the comitative
+case (`mwah`), it applies elementwise minimum with the same width, precision,
+and left-lane tie rules. Without a comitative vector, maximum and minimum
+reduce the source vector to one scalar; argmax and argmin return the first
+matching index.
 
 `dwic kwap` returns `sqrt(variance + epsilon)` at the input float width;
 epsilon defaults to zero. Both inputs MUST be finite, non-negative, and the
