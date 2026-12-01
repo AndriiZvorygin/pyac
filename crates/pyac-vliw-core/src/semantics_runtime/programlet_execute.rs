@@ -8,6 +8,8 @@ use conditional::{ConditionalSelection, select_conditional_sentence};
 mod entry;
 pub use entry::execute_numeric_programlet_at_with_directory_words_and_storage;
 pub use entry::execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage;
+pub use entry::execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_at_loop_iteration;
+pub use entry::plan_parallel_programlet_loop;
 use entry::{MoodClass, mood_class};
 
 fn execute_numeric_programlet_at_with_directory_view(
@@ -23,6 +25,7 @@ fn execute_numeric_programlet_at_with_directory_view(
     working_storage: &mut WorkingStorageView<'_>,
     symbol_words: &mut [u32; MAX_PROGRAMLET_SYMBOL_WORDS],
     frames: &mut ProgramletStack,
+    loop_iteration: Option<u32>,
 ) -> CoreResult {
     let mut symbol_used = match initialize_numeric_programlet(
         words,
@@ -37,6 +40,7 @@ fn execute_numeric_programlet_at_with_directory_view(
         directory_signature_used,
         &*working_storage,
         storage,
+        loop_iteration,
     ) {
         Ok(used) => used,
         Err(error) => return CoreResult::failure(error, 0),

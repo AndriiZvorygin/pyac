@@ -384,6 +384,19 @@ for the caller. The GPU kernel receives separate immutable storage descriptors
 and mutable working-storage descriptors/payload; it does not write into the
 pack's immutable sections.
 
+The CUDA worker has a narrow parallel fast path for this counted loop. Before
+dispatch, the Rust analyzer derives reference reads and writes from the parsed
+case roles and operation signature. Sequence-source `fromindex` and
+Sequence-destination `toindex` are loop-register reads; `DESTINATION` is the
+output, and the current loop index in `LOCATIVE` qualifies its lane. The path
+is admitted only when the body is a single dot-product store to that distinct
+lane, reads do not alias the output, and the declared loop bounds fit the
+output. One CUDA thread then runs the same Rust interpreter for one selected
+iteration. All other forms continue through the sequential programlet
+interpreter. This does not yet implement the general ready-work queue in §5.2.
+The CPU equivalence tests and RTX 3090 768-wide parity measurements are in the
+[verification ledger](rust-vliw-verification-ledger.md).
+
 ### Independent named sections
 
 A packet MAY contain up to 64 independent sections, each delimited by matching

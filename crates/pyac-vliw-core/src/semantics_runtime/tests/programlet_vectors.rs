@@ -673,6 +673,99 @@ fn programlet_loop_writes_each_wide_storage_matrix_projection_row() {
 }
 
 #[test]
+fn isolated_projection_loop_iterations_match_the_sequential_loop_result() {
+    const WIDTH: usize = 17;
+    let mut words = std::vec::Vec::new();
+    append_projection_program(&mut words, WIDTH as u32);
+    let codelet_count = words.len() / CODELET_WORDS;
+    let mut directory = [0; PROGRAMLET_ROUTINE_DIRECTORY_WORDS];
+    build_programlet_routine_directory_words(&words, 0, codelet_count, &mut directory)
+        .expect("routine directory");
+    let (storage_descriptors, storage_names, storage_payload) = projection_storage(WIDTH);
+    let storage = StorageView::new(&storage_descriptors, &storage_names, &storage_payload);
+    let mut bindings = [WorkingStorageBinding::EMPTY; 1];
+    let mut names = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+    let (binding_count, name_count, payload_words) =
+        discover_programlet_working_storage(&words, 0, codelet_count, &mut bindings, &mut names)
+            .expect("working storage layout");
+
+    let mut planning_payload = std::vec![0; payload_words];
+    let planning_view = WorkingStorageView::new(
+        &bindings[..binding_count],
+        &names[..name_count],
+        &mut planning_payload,
+    );
+    assert_eq!(
+        plan_parallel_programlet_loop(
+            &words,
+            0,
+            codelet_count,
+            &directory,
+            0,
+            &storage,
+            &planning_view,
+        ),
+        Ok(Some(ProgramletLoopPlan {
+            start_index: 0,
+            end_index: WIDTH as u32,
+            output_width: WIDTH as u32,
+        }))
+    );
+
+    let mut sequential_payload = std::vec![0; payload_words];
+    {
+        let mut symbols = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+        let mut frames = ProgramletStack::EMPTY;
+        let mut working = WorkingStorageView::new(
+            &bindings[..binding_count],
+            &names[..name_count],
+            &mut sequential_payload,
+        );
+        let result =
+            execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage(
+                &words,
+                0,
+                codelet_count,
+                DEFAULT_PROGRAMLET_STEP_BUDGET,
+                &directory,
+                0,
+                &storage,
+                &mut working,
+                &mut symbols,
+                &mut frames,
+            );
+        assert_eq!(result.error, 0, "{result:?}");
+    }
+
+    let mut split_payload = std::vec![0; payload_words];
+    for loop_iteration in 0..WIDTH as u32 {
+        let mut symbols = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+        let mut frames = ProgramletStack::EMPTY;
+        let mut working = WorkingStorageView::new(
+            &bindings[..binding_count],
+            &names[..name_count],
+            &mut split_payload,
+        );
+        let result = execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_at_loop_iteration(
+            &words,
+            0,
+            codelet_count,
+            DEFAULT_PROGRAMLET_STEP_BUDGET,
+            &directory,
+            0,
+            &storage,
+            &mut working,
+            &mut symbols,
+            &mut frames,
+            loop_iteration,
+        );
+        assert_eq!(result.error, 0, "iteration {loop_iteration}: {result:?}");
+    }
+
+    assert_eq!(split_payload, sequential_payload);
+}
+
+#[test]
 fn vector_call_argument_keeps_a_pointer_into_the_original_packet() {
     let mut words = std::vec::Vec::new();
     append_softmax(&mut words, &[1.0, 2.0, 3.0]);

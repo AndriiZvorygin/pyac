@@ -16,10 +16,11 @@ use driver::{Buffer, Driver, Event, Handle, check};
 
 pub(crate) const BACKEND: &str = "rust-cuda-cubin";
 const LOAD_LIMIT: Duration = Duration::from_secs(59);
-const REQUIRED_KERNELS: [&CStr; 3] = [
+const REQUIRED_KERNELS: [&CStr; 4] = [
     c"execute_pyac_pack",
     c"execute_pyac_programlet",
     c"execute_pyac_sections",
+    c"execute_pyac_parallel_loop",
 ];
 
 fn artifact(bytes: &[u8], expected: &str) -> Result<(), String> {
@@ -117,7 +118,7 @@ struct CudaDevice {
     ordinal: c_int,
     name: String,
     module: Handle,
-    kernels: [Handle; 3],
+    kernels: [Handle; 4],
 }
 
 impl CudaDevice {
@@ -162,7 +163,7 @@ impl CudaDevice {
                 .to_string_lossy()
                 .into_owned(),
             module: null_mut(),
-            kernels: [null_mut(); 3],
+            kernels: [null_mut(); 4],
         };
         unsafe {
             check((device.driver.set_current)(context), "set current context")?;
@@ -231,8 +232,13 @@ impl CudaDevice {
             mut working_storage_payload,
             section_count,
             programlet,
+            parallel_loop,
             result_records,
         } = prepared?;
+
+        let result_records = parallel_loop.map_or(result_records, |plan| {
+            plan.start_index.abs_diff(plan.end_index) as usize * RESULT_STRIDE
+        });
 
         let start = Instant::now();
         let driver = &self.driver;
@@ -266,7 +272,7 @@ impl CudaDevice {
             storage_names.len() as u32,
             storage_payload.len() as u32,
         );
-        let mut args: [*mut c_void; 16] = [
+        let mut args: [*mut c_void; 18] = [
             from_mut(&mut src).cast(),
             from_mut(&mut count).cast(),
             from_mut(&mut dst).cast(),
@@ -276,6 +282,8 @@ impl CudaDevice {
             from_mut(&mut storage_name_count).cast(),
             null_mut(),
             from_mut(&mut storage_payload_words).cast(),
+            null_mut(),
+            null_mut(),
             null_mut(),
             null_mut(),
             null_mut(),
@@ -303,6 +311,8 @@ impl CudaDevice {
             working_storage_name_count as u32,
             working_storage_payload.len() as u32,
         );
+        let mut loop_start = parallel_loop.map_or(0, |plan| plan.start_index);
+        let mut loop_end = parallel_loop.map_or(0, |plan| plan.end_index);
         let (entry, blocks, block_size) = if section_count > 0 {
             args[3] = from_mut(&mut descriptors).cast();
             args[4] = from_mut(&mut section_total).cast();
@@ -315,6 +325,24 @@ impl CudaDevice {
             args[11] = from_mut(&mut storage_payload_address).cast();
             args[12] = from_mut(&mut storage_payload_words).cast();
             (2, section_total, 1)
+        } else if let Some(plan) = parallel_loop {
+            let loop_count = plan.start_index.abs_diff(plan.end_index);
+            args[3] = from_mut(&mut directory).cast();
+            args[4] = from_mut(&mut loop_start).cast();
+            args[5] = from_mut(&mut loop_end).cast();
+            args[6] = from_mut(&mut storage_descriptor_address).cast();
+            args[7] = from_mut(&mut storage_descriptor_words).cast();
+            args[8] = from_mut(&mut storage_name_address).cast();
+            args[9] = from_mut(&mut storage_name_count).cast();
+            args[10] = from_mut(&mut storage_payload_address).cast();
+            args[11] = from_mut(&mut storage_payload_words).cast();
+            args[12] = from_mut(&mut working_binding_address).cast();
+            args[13] = from_mut(&mut working_binding_count).cast();
+            args[14] = from_mut(&mut working_name_address).cast();
+            args[15] = from_mut(&mut working_name_count).cast();
+            args[16] = from_mut(&mut working_payload_address).cast();
+            args[17] = from_mut(&mut working_payload_words).cast();
+            (3, loop_count.div_ceil(64), 64)
         } else if programlet {
             args[3] = from_mut(&mut directory).cast();
             args[4] = from_mut(&mut storage_descriptor_address).cast();
@@ -390,6 +418,18 @@ impl CudaDevice {
         timing.kernel_gpu_ms = Some(f64::from(gpu_ms));
         timing.kernel_timing_source = Some("cuda-event");
         timing.submit_wait_readback_ms = elapsed(start);
+        let output = if parallel_loop.is_some() {
+            let mut collapsed = output[..RESULT_STRIDE].to_vec();
+            for record in output.chunks_exact(RESULT_STRIDE) {
+                if record[1] != 0 {
+                    collapsed.copy_from_slice(record);
+                    break;
+                }
+            }
+            collapsed
+        } else {
+            output
+        };
         decode_pack_result(
             executable_codelets,
             &output,

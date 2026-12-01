@@ -60,6 +60,7 @@ pub(super) fn initialize_numeric_programlet(
     directory_signature_used: usize,
     working_storage: &WorkingStorageView<'_>,
     storage: &StorageView<'_>,
+    loop_iteration: Option<u32>,
 ) -> Result<usize, u32> {
     if codelet_count == 0
         || base_codelet > words.len() / CODELET_WORDS
@@ -113,7 +114,7 @@ pub(super) fn initialize_numeric_programlet(
     if output_error != 0 {
         return Err(output_error);
     }
-    let loop_remaining = match loop_iterations(&invocation, &invocation_view) {
+    let mut loop_remaining = match loop_iterations(&invocation, &invocation_view) {
         Ok(iterations) => iterations,
         Err(error) => return Err(error),
     };
@@ -134,8 +135,23 @@ pub(super) fn initialize_numeric_programlet(
     ) {
         return Err(error);
     }
-    let loop_cursor = optional_number_field(&invocation, FROM_INDEX, &invocation_view)?;
+    let mut loop_cursor = optional_number_field(&invocation, FROM_INDEX, &invocation_view)?;
     let loop_end = optional_number_field(&invocation, TO_INDEX, &invocation_view)?;
+    if let Some(index) = loop_iteration {
+        let (Some(start), Some(end)) = (loop_cursor, loop_end) else {
+            return Err(ERROR_UNSUPPORTED);
+        };
+        let inside_range = if start <= end {
+            index >= start && index < end
+        } else {
+            index <= start && index > end
+        };
+        if !inside_range {
+            return Err(ERROR_VECTOR_WIDTH);
+        }
+        loop_cursor = Some(index);
+        loop_remaining = 1;
+    }
     let mut loop_argument_index = invocation_argument_count as usize;
     if let Some(cursor) = loop_cursor
         && let Err(error) =

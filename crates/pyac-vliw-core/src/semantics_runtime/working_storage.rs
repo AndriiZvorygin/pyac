@@ -1,3 +1,5 @@
+#![allow(unsafe_code)]
+
 use super::programlet_symbols::ProgramletWordSource;
 use super::*;
 
@@ -27,7 +29,12 @@ impl WorkingStorageBinding {
 pub struct WorkingStorageView<'a> {
     bindings: &'a [WorkingStorageBinding],
     names: &'a [u32],
-    payload: &'a mut [u32],
+    payload: WorkingPayload<'a>,
+}
+
+enum WorkingPayload<'a> {
+    Exclusive(&'a mut [u32]),
+    Parallel { pointer: *mut u32, length: usize },
 }
 
 impl<'a> WorkingStorageView<'a> {
@@ -39,7 +46,30 @@ impl<'a> WorkingStorageView<'a> {
         Self {
             bindings,
             names,
-            payload,
+            payload: WorkingPayload::Exclusive(payload),
+        }
+    }
+
+    /// Build a view for one worker in a disjoint-lane execution.
+    ///
+    /// # Safety
+    /// Every concurrently constructed view over this payload must write only
+    /// disjoint lanes, and no caller may request `payload_words` while workers
+    /// are active. The caller must keep the allocation and metadata alive for
+    /// `'a` and must not access the payload until all workers finish.
+    pub unsafe fn new_parallel(
+        bindings: &'a [WorkingStorageBinding],
+        names: &'a [u32],
+        payload: *mut u32,
+        payload_words: usize,
+    ) -> Self {
+        Self {
+            bindings,
+            names,
+            payload: WorkingPayload::Parallel {
+                pointer: payload,
+                length: payload_words,
+            },
         }
     }
 
@@ -57,7 +87,18 @@ impl<'a> WorkingStorageView<'a> {
             return None;
         }
         let offset = (descriptor.payload_offset as usize).checked_add(lane)?;
-        self.payload.get(offset).copied()
+        match &self.payload {
+            WorkingPayload::Exclusive(payload) => payload.get(offset).copied(),
+            WorkingPayload::Parallel { pointer, length } => {
+                if offset >= *length || pointer.is_null() {
+                    return None;
+                }
+                // SAFETY: the constructor's contract keeps the payload live;
+                // this read is in bounds and loop-parallel candidates do not
+                // read lanes another worker writes.
+                Some(unsafe { *pointer.add(offset) })
+            }
+        }
     }
 
     pub fn write_float32(&mut self, binding: usize, lane: usize, bits: u32) -> Result<(), u32> {
@@ -68,13 +109,35 @@ impl<'a> WorkingStorageView<'a> {
         let offset = (descriptor.payload_offset as usize)
             .checked_add(lane)
             .ok_or(ERROR_MALFORMED)?;
-        let target = self.payload.get_mut(offset).ok_or(ERROR_MALFORMED)?;
-        *target = bits;
+        match &mut self.payload {
+            WorkingPayload::Exclusive(payload) => {
+                let target = payload.get_mut(offset).ok_or(ERROR_MALFORMED)?;
+                *target = bits;
+            }
+            WorkingPayload::Parallel { pointer, length } => {
+                if offset >= *length || pointer.is_null() {
+                    return Err(ERROR_MALFORMED);
+                }
+                // SAFETY: the constructor's caller proves every concurrent
+                // writer targets a distinct lane and retains the allocation.
+                unsafe { *pointer.add(offset) = bits };
+            }
+        }
         Ok(())
     }
 
     pub fn payload_words(&self) -> &[u32] {
-        self.payload
+        match &self.payload {
+            WorkingPayload::Exclusive(payload) => payload,
+            WorkingPayload::Parallel { pointer, length } => {
+                if *length == 0 || pointer.is_null() {
+                    return &[];
+                }
+                // SAFETY: callers of `new_parallel` promise not to request a
+                // whole-buffer view while workers may be writing.
+                unsafe { core::slice::from_raw_parts(*pointer, *length) }
+            }
+        }
     }
 }
 
