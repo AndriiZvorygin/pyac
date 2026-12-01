@@ -1381,3 +1381,24 @@ for binary and scalar operations, and `source` into `destination` for
 | Vector lanes | Float32: 112; float64: 28; CPU and CUDA values matched |
 | Dependency probe | Result `9`; 4 CUDA waves and 5 actions |
 | Deployment | Clean image retained on SWAC; VLIW service reloaded independently of Housekeeper |
+
+## 2026-12-01: Per-Node Dependency Completion Bookkeeping
+
+Added scheduler state for independently completing one node and releasing its
+successors while an unrelated ready sibling remains incomplete. Duplicate
+completion is rejected. The current worker interface still waits for an entire
+ready wave before returning, so this does not yet dispatch newly-ready GPU work
+while another action remains in flight.
+
+| Field | Evidence |
+| --- | --- |
+| Source revision / checkout | `601f3b72f5e46e088205490fb66db32ff93a5daa`; clean |
+| CPU checks | `cargo fmt --all`; `cargo test --release -q`; `cargo test --release -q --no-default-features -p pyac-vliw-core`; passed |
+| Scheduler regression | One node released its successor while its independent sibling was pending; duplicate completion returned `ERROR_MALFORMED` |
+| Runtime image | `liberit/pyac-vliw-runtime:cuda-sm86-ec6218738914f107`; image `sha256:6a6577ac8db9cabf4bdb49172825e3651ad2487f3b313e1e34c1c18141b7e3c7` |
+| CUDA cubin SHA-256 | `ec6218738914f1070eb68a69874c1be07c115d3790cadf7c5073ca584b4bbabb` |
+| GPU and route | SWAC Housekeeper -> SWAC NVIDIA GeForce RTX 3060, driver `535.247.01` -> Rust CUDA VLIW runtime |
+| Runtime readiness | VLIW service ready in 1.066 s; cubin initialization in 0.13 s; service was reloaded independently of Housekeeper |
+| Projection canary | 768x768 outputs matched; CPU median 19.793 ms; CUDA kernel median 3.572 ms; Housekeeper wall median 1,741 ms |
+| Housekeeper parity | All 20 execution probes and 3 expected-error probes passed; dependency fixture returned `9` with 4 CUDA waves and 5 actions |
+| Vector coverage | Float32 and float64 lane paths passed; vector reductions and storage paths passed through 65,535 lanes |
