@@ -714,6 +714,95 @@ fn scheduled_boolean_copies_match_source_order_for_truth_and_lie() {
 }
 
 #[test]
+fn scheduled_source_and_comitative_reads_wait_for_their_writers() {
+    const X: u32 = 0x4930;
+    const Y: u32 = 0x4ac6;
+    const Z: u32 = 0x6844;
+    let mut words = std::vec::Vec::new();
+    for (name, value) in [(X, 3), (Y, 4)] {
+        append_sentence(
+            &mut words,
+            &[
+                NUMBER_QUOTE,
+                value,
+                ACCUSATIVE,
+                NUMBER_TYPE,
+                NAME_TYPE,
+                name,
+                DESTINATION,
+                PLUS,
+                DEONTIC,
+            ],
+            &[2, 6, 8],
+        );
+    }
+    append_sentence(
+        &mut words,
+        &[
+            NUMBER_TYPE,
+            NAME_TYPE,
+            X,
+            SOURCE,
+            NUMBER_TYPE,
+            NAME_TYPE,
+            Y,
+            COMITATIVE,
+            NUMBER_TYPE,
+            NAME_TYPE,
+            Z,
+            DESTINATION,
+            MULTIPLY,
+            DEONTIC,
+        ],
+        &[3, 7, 11, 13],
+    );
+
+    let mut names = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+    names[..3].copy_from_slice(&[X, Y, Z]);
+    let mut sequential = initial_numeric_frame();
+    sequential.slots[0][9] = NumericLocalSlot {
+        name_offset: 2,
+        name_length: 1,
+        kind: 1,
+        value_kind: VALUE_UNSIGNED,
+        ..NumericLocalSlot::EMPTY
+    };
+    for sentence_index in 0..3 {
+        execute_action(&words, sentence_index, &names, &mut sequential);
+    }
+
+    let mut scheduled = initial_numeric_frame();
+    scheduled.slots[0][9] = NumericLocalSlot {
+        name_offset: 2,
+        name_length: 1,
+        kind: 1,
+        value_kind: VALUE_UNSIGNED,
+        ..NumericLocalSlot::EMPTY
+    };
+    let mut scratch = DependencyExecutionScratch::EMPTY;
+    let shape = execute_scheduled_local_actions(
+        &words,
+        0,
+        3,
+        0,
+        3,
+        0,
+        0,
+        32,
+        &names,
+        &mut scheduled,
+        &mut scratch,
+    )
+    .expect("the case-resolved dependency graph is valid")
+    .expect("all three numeric actions are schedulable");
+
+    assert_eq!(shape.node_count, 3);
+    assert_eq!(&scratch.wave_offsets[..3], &[0, 2, 3]);
+    assert_eq!(scheduled.slots[0][9].value, sequential.slots[0][9].value);
+    assert_eq!(scheduled.slots[0][9].value, 12);
+}
+
+#[test]
 fn main_programlet_path_schedules_independent_scalar_actions_and_matches_sequential() {
     struct BatchExecutor {
         largest_batch: usize,

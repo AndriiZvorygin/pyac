@@ -29,7 +29,9 @@ A core regression test compares scheduled execution against source-order
 execution for every admitted scalar operator (`plus`, `subtract`, `multiply`,
 `divide`, `exponential`, `xor`, `remains`, `invert`, and boolean copy), including
 accumulator reads and the supported source, instrumental, and comitative
-operand arrangements.
+operand arrangements. A separate dependency test has two independent writers
+feed named `SOURCE` and `COMITATIVE` operands; the planner emits waves `[0, 2, 3]`
+and its result matches source order.
 
 The Housekeeper-routed CUDA parity probe passed on an RTX 3090: scalar `1 + 1`
 returns `2`; the `SOURCE` (`so`) plus `COMITATIVE` (`mwah`) multiplication wave
