@@ -530,6 +530,72 @@ pub(super) fn apply_programlet_vector_action(
             }
         }
     }
+    if verb == SUM_VERB {
+        let argument = programlet_vector_argument_reference(
+            tokens,
+            source,
+            symbols,
+            arguments,
+            frame_index,
+            vector_slots,
+            working_storage,
+            storage,
+        )?;
+        if argument.value_kind == VALUE_VECTOR_FLOAT32
+            && argument.vector_length as usize > MAX_VECTOR_LANES
+        {
+            if sentence.field(COMITATIVE).is_some() {
+                return Err(ERROR_MALFORMED);
+            }
+            let mut output_name = NameSpan::EMPTY;
+            let mut output_kind = 0;
+            let output_error =
+                typed_output_name(tokens, output, &mut output_name, &mut output_kind);
+            if output_error != 0 {
+                return Err(output_error);
+            }
+            if !programlet_type_matches(output_kind, VALUE_FLOAT32) {
+                return Err(ERROR_UNSUPPORTED);
+            }
+
+            let input = ProgramletF32ArgumentInput {
+                tokens: *tokens,
+                argument,
+                vector_values: &*vector_values,
+                working_storage,
+                storage: *storage,
+            };
+            if input.length() == 0 {
+                return Err(ERROR_VECTOR_WIDTH);
+            }
+            let mut sum = f32::from_bits(input.lane_bits(0)?);
+            let mut lane = 1;
+            while lane < input.length() {
+                sum += f32::from_bits(input.lane_bits(lane)?);
+                if !is_finite_f32(sum) {
+                    return Err(ERROR_FLOAT_DOMAIN);
+                }
+                lane += 1;
+            }
+            if !is_finite_f32(sum) {
+                return Err(ERROR_FLOAT_DOMAIN);
+            }
+            write_programlet_scalar(
+                tokens,
+                output,
+                symbols,
+                symbol_used,
+                output_kind,
+                ProgramletNumber {
+                    bits: sum.to_bits(),
+                    high: 0,
+                    kind: VALUE_FLOAT32,
+                },
+                slots,
+            )?;
+            return Ok(());
+        }
+    }
     let wide_operation = match verb {
         PLUS => Some(ProgramletF32Operation::Add),
         MAXIMUM_FIRST => Some(ProgramletF32Operation::Maximum),
