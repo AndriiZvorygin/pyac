@@ -1956,6 +1956,29 @@ fn counted_quote_sum_supports_full_width_sequentially() {
 }
 
 #[test]
+#[cfg(feature = "shader-f64")]
+fn counted_float64_quote_sum_supports_full_width_sequentially() {
+    const LANES: usize = MAX_U16 as usize;
+    let values = (0..LANES)
+        .map(|lane| (lane % 4) as f64 / 4.0 - 0.25)
+        .collect::<std::vec::Vec<_>>();
+    let mut words = std::vec::Vec::new();
+    append_extremum_reduction_program(&mut words, f64_quote(&values), FLOAT_TYPE, &[0xbc8a]);
+
+    let result = run(&words);
+    let expected = values
+        .iter()
+        .copied()
+        .skip(1)
+        .fold(values[0], |sum, value| sum + value);
+    assert_eq!(result.error, 0, "wide float64 sequential sum: {result:?}");
+    assert_eq!(result.value_kind, VALUE_FLOAT64);
+    let actual = f64::from_bits(u64::from(result.values[0]) | (u64::from(result.values[1]) << 32));
+    assert_eq!(actual, expected);
+    assert_eq!(expected, 8191.5);
+}
+
+#[test]
 fn counted_quote_exponential_maps_to_working_storage_at_full_width() {
     const LANES: usize = MAX_U16 as usize;
     let values = (0..LANES)

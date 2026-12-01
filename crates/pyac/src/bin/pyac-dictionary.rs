@@ -379,6 +379,11 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
+    let (wide_f64_sum_pack_bytes, wide_f64_sum_result) = wide_float64_sum_probe()?;
+    let wide_f64_sum_pack_hex = wide_f64_sum_pack_bytes
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect::<String>();
     Ok(json!({
         "result": {"type": "unsigned", "value": value},
         "packHex": pack_hex,
@@ -409,7 +414,9 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         "wideLaneResult": wide_lane_result,
         "wideLanePackHex": wide_lane_pack_hex,
         "wideSumResult": wide_sum_result,
-        "wideSumPackHex": wide_sum_pack_hex
+        "wideSumPackHex": wide_sum_pack_hex,
+        "wideF64SumResult": wide_f64_sum_result,
+        "wideF64SumPackHex": wide_f64_sum_pack_hex
     }))
 }
 
@@ -767,6 +774,119 @@ fn wide_counted_sum_probe() -> Result<(Vec<u8>, Value), Box<dyn std::error::Erro
     Ok((
         pack,
         json!({"type": "float32", "value": f32::from_bits(*value)}),
+    ))
+}
+
+/// Run a wider-than-inline float64 sum through the interpreter entry point.
+fn wide_float64_sum_probe() -> Result<(Vec<u8>, Value), Box<dyn std::error::Error>> {
+    const WORDS: usize = pyac::WORDS_PER_CODELET;
+    const PAYLOAD_WORDS: usize = WORDS - 1;
+    const NAME: u16 = 0x225e;
+    const NOMINATIVE: u16 = 0x24de;
+    const SOURCE: u16 = 0x313e;
+    const DESTINATION: u16 = 0x243e;
+    const DEONTIC: u16 = 0x295e;
+    const DEFINITION: u16 = 0x5217;
+    const RETURN: u16 = 0x2d9e;
+    const CEREMONY: u16 = 0xe8c9;
+    const PARAGRAPH: u16 = 0x4e27;
+    const VECTOR: u16 = 0x2ede;
+    const FLOAT_CLASS: u16 = 0x4067;
+    const NAME_MARKER: u16 = 0x225e;
+    const SUM: u16 = 0xbc8a;
+    const ROUTINE: [u16; 2] = [0xeb0b, 0x49b3];
+    const INPUT: u16 = 0xa8a0;
+    const OUTPUT: u16 = 0x4930;
+    const LANES: usize = 65_535;
+
+    fn append_sentence(codelets: &mut Vec<[u16; WORDS]>, tokens: &[u16]) {
+        let boundaries = [
+            NOMINATIVE,
+            SOURCE,
+            DESTINATION,
+            DEFINITION,
+            RETURN,
+            PARAGRAPH,
+            DEONTIC,
+        ];
+        for (chunk_index, chunk) in tokens.chunks(PAYLOAD_WORDS).enumerate() {
+            let final_codelet = chunk_index + 1 == tokens.len().div_ceil(PAYLOAD_WORDS);
+            let mut codelet = [0; WORDS];
+            codelet[0] = u16::from(final_codelet);
+            codelet[1..chunk.len() + 1].copy_from_slice(chunk);
+            for (index, token) in chunk.iter().enumerate() {
+                if boundaries.contains(token) == final_codelet {
+                    codelet[0] |= 1 << (index + 1);
+                }
+            }
+            codelets.push(codelet);
+        }
+    }
+
+    fn typed_name(kind: &[u16], root: u16) -> Vec<u16> {
+        let mut field = kind.to_vec();
+        field.extend([NAME_MARKER, root]);
+        field
+    }
+
+    let mut codelets = Vec::new();
+    let vector_type = [FLOAT_CLASS, VECTOR];
+    let mut definition = vec![NAME, ROUTINE[0], ROUTINE[1], NOMINATIVE];
+    definition.extend(typed_name(&vector_type, INPUT));
+    definition.push(SOURCE);
+    definition.extend(typed_name(&[FLOAT_CLASS], OUTPUT));
+    definition.extend([DESTINATION, CEREMONY, DEFINITION]);
+    append_sentence(&mut codelets, &definition);
+
+    let mut sum = vec![NAME, INPUT, SOURCE];
+    sum.extend(typed_name(&[FLOAT_CLASS], OUTPUT));
+    sum.extend([DESTINATION, SUM, DEONTIC]);
+    append_sentence(&mut codelets, &sum);
+    append_sentence(&mut codelets, &[NAME, OUTPUT, NOMINATIVE, RETURN]);
+    append_sentence(
+        &mut codelets,
+        &[
+            NAME, ROUTINE[0], ROUTINE[1], NOMINATIVE, CEREMONY, PARAGRAPH,
+        ],
+    );
+
+    let mut quote = vec![0xde1d, LANES as u16];
+    let mut expected = 0.0f64;
+    for lane in 0..LANES {
+        let value = (lane % 4) as f64 / 4.0 - 0.25;
+        expected += value;
+        let bits = value.to_bits();
+        quote.extend([
+            bits as u16,
+            (bits >> 16) as u16,
+            (bits >> 32) as u16,
+            (bits >> 48) as u16,
+        ]);
+    }
+    quote.push(SOURCE);
+    quote.extend(typed_name(&[FLOAT_CLASS], OUTPUT));
+    quote.extend([DESTINATION, ROUTINE[0], ROUTINE[1], DEONTIC]);
+    append_sentence(&mut codelets, &quote);
+
+    let pack = pyac::encode_pack(&codelets)?;
+    let decoded = pyac::decode_pack(&pack)?;
+    let output = pyac::execute_pack(&decoded)?;
+    let [PyacValue::Float64(value)] = output.as_slice() else {
+        return Err(io::Error::other(format!(
+            "CPU wide float64 sum probe returned unexpected values: {output:?}"
+        ))
+        .into());
+    };
+    if f64::from_bits(*value) != expected || expected != 8191.5 {
+        return Err(io::Error::other(format!(
+            "CPU wide float64 sum probe returned {}, expected {expected}",
+            f64::from_bits(*value)
+        ))
+        .into());
+    }
+    Ok((
+        pack,
+        json!({"type": "float64", "value": f64::from_bits(*value)}),
     ))
 }
 
