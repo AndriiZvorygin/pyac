@@ -74,6 +74,10 @@ fn execute_numeric_programlet_at_with_directory_view(
 
     let mut depth = 1usize;
     let mut steps = 0u32;
+    let mut fe_layout_checked = [false; MAX_PROGRAMLET_CALL_DEPTH];
+    let mut fe_layout_valid = [false; MAX_PROGRAMLET_CALL_DEPTH];
+    let mut fe_layout_start = [0u32; MAX_PROGRAMLET_CALL_DEPTH];
+    let mut fe_layout_end = [0u32; MAX_PROGRAMLET_CALL_DEPTH];
     while depth > 0 {
         if steps >= step_budget {
             return CoreResult::failure(ERROR_STEP_BUDGET, steps);
@@ -84,7 +88,32 @@ fn execute_numeric_programlet_at_with_directory_view(
         if pc >= frame.routine_end as usize {
             return CoreResult::failure(ERROR_MALFORMED, steps);
         }
+        let routine_has_schedulable_fe = if frame.state == 1 && dependency_scratch.is_some() {
+            let routine_start = frame.routine_start;
+            let routine_end = frame.routine_end;
+            if !fe_layout_checked[frame_index]
+                || fe_layout_start[frame_index] != routine_start
+                || fe_layout_end[frame_index] != routine_end
+            {
+                fe_layout_start[frame_index] = routine_start;
+                fe_layout_end[frame_index] = routine_end;
+                fe_layout_valid[frame_index] =
+                    super::programlet_effects::has_single_terminal_fe_layout(
+                        words,
+                        base_codelet,
+                        codelet_count,
+                        routine_start as usize,
+                        routine_end as usize,
+                    )
+                    .unwrap_or(false);
+                fe_layout_checked[frame_index] = true;
+            }
+            fe_layout_valid[frame_index]
+        } else {
+            false
+        };
         if frame.state == 1
+            && routine_has_schedulable_fe
             && let Some(scratch) = dependency_scratch.as_mut()
         {
             let prefix_end = match supported_local_action_prefix_end(

@@ -54,6 +54,58 @@ impl SentenceEffects {
     };
 }
 
+/// The flat dependency-scheduling path accepts a routine only when exactly one
+/// zero-verb `fe` sentence is immediately followed by the routine close.
+pub(super) fn has_single_terminal_fe_layout(
+    words: &[impl VliwWord],
+    base_codelet: usize,
+    codelet_count: usize,
+    routine_start: usize,
+    routine_end: usize,
+) -> Result<bool, u32> {
+    if routine_start >= routine_end || routine_end > codelet_count {
+        return Ok(false);
+    }
+    let mut cursor = routine_start;
+    let mut previous_mood = 0;
+    let mut fe_seen = false;
+    while cursor < routine_end {
+        let (token_count, next_codelet) = collect_sentence_at(
+            words,
+            base_codelet + codelet_count,
+            base_codelet,
+            codelet_count,
+            cursor,
+        )?;
+        if next_codelet <= cursor || next_codelet > routine_end {
+            return Ok(false);
+        }
+        let tokens = SentenceView::new(words, base_codelet + cursor, token_count);
+        let mut sentence = ParsedSentence::empty();
+        let parse_error = parse_sentence(&tokens, &mut sentence);
+        if parse_error != 0 {
+            return Err(parse_error);
+        }
+        if sentence.mood == MOOD_RETURN {
+            if fe_seen
+                || sentence.verb_length != 0
+                || sentence.field_count != 1
+                || sentence.field(NOMINATIVE).is_none()
+            {
+                return Ok(false);
+            }
+            fe_seen = true;
+        } else if sentence.mood == MOOD_PARAGRAPH {
+            return Ok(fe_seen && previous_mood == MOOD_RETURN && next_codelet == routine_end);
+        } else if fe_seen {
+            return Ok(false);
+        }
+        previous_mood = sentence.mood;
+        cursor = next_codelet;
+    }
+    Ok(false)
+}
+
 /// Derive named-reference effects from a parsed sentence without assigning any
 /// runtime addresses. Literal fields add no references. Unrecognized value
 /// forms mark the sentence opaque so they cannot be reordered speculatively.
