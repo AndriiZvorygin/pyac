@@ -272,9 +272,10 @@ write sets remain opaque and sequential; broader joins remain open.
   conditional writing the same name.
 - **Return policy decision:** one terminal `fe` per flat routine. Branches
   return values to the join; early or multiple `fe` sentences require explicit
-  control-flow lowering. The bounded action runner accepts only a caller-selected
-  region of action sentences and does not yet validate the whole routine's
-  return structure.
+  control-flow lowering. The scheduler scans the complete routine before its
+  first action and accepts it only when one zero-verb `fe` sentence with one
+  nominative return field is immediately followed by the routine's closing
+  paragraph. Routines with any other return layout stay on the sequential path.
 
 ### 3. Counted-dependency scheduler
 

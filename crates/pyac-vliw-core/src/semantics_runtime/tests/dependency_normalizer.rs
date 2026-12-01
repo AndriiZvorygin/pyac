@@ -1394,4 +1394,86 @@ fn main_programlet_path_schedules_independent_scalar_actions_and_matches_sequent
     assert_eq!(&scratch.wave_offsets[..3], &[0, 2, 3]);
     assert_eq!(scratch.order[..3], [0, 1, 2]);
     assert_eq!(executor.largest_batch, 2);
+
+    let mut early_return_words = words.clone();
+    let mut unreachable_sentences = std::vec::Vec::new();
+    append_program_sentence(
+        &mut unreachable_sentences,
+        &[
+            NUMBER_QUOTE,
+            4,
+            ACCUSATIVE,
+            NUMBER_TYPE,
+            NAME_TYPE,
+            LEFT,
+            DESTINATION,
+            PLUS,
+            DEONTIC,
+        ],
+    );
+    append_program_sentence(
+        &mut unreachable_sentences,
+        &[NAME_TYPE, OUTPUT, NOMINATIVE, MOOD_RETURN],
+    );
+    let close_offset = 7 * CODELET_WORDS;
+    early_return_words.splice(close_offset..close_offset, unreachable_sentences);
+
+    let early_return_codelet_count = early_return_words.len() / CODELET_WORDS;
+    let mut early_return_directory = [0; PROGRAMLET_ROUTINE_DIRECTORY_WORDS];
+    build_programlet_routine_directory_words(
+        &early_return_words,
+        0,
+        early_return_codelet_count,
+        &mut early_return_directory,
+    )
+    .expect("routine with unreachable post-return sentences still indexes");
+    let mut early_return_sequential_symbols = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+    let mut early_return_sequential_frames = ProgramletStack::EMPTY;
+    let mut early_return_sequential_working = WorkingStorageView::new(&[], &[], &mut []);
+    let early_return_sequential =
+        execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage(
+            &early_return_words,
+            0,
+            early_return_codelet_count,
+            64,
+            &early_return_directory,
+            0,
+            &storage,
+            &mut early_return_sequential_working,
+            &mut early_return_sequential_symbols,
+            &mut early_return_sequential_frames,
+        );
+    let mut early_return_scheduled_symbols = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+    let mut early_return_scheduled_frames = ProgramletStack::EMPTY;
+    let mut early_return_scheduled_working = WorkingStorageView::new(&[], &[], &mut []);
+    let mut early_return_scratch = DependencyExecutionScratch::EMPTY;
+    let mut early_return_executor = BatchExecutor { largest_batch: 0 };
+    let early_return_scheduled = execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_executor(
+        &early_return_words,
+        0,
+        early_return_codelet_count,
+        64,
+        &early_return_directory,
+        0,
+        &storage,
+        &mut early_return_scheduled_working,
+        &mut early_return_scheduled_symbols,
+        &mut early_return_scheduled_frames,
+        &mut early_return_scratch,
+        &mut early_return_executor,
+    );
+    assert_eq!(
+        early_return_sequential.error, 0,
+        "{early_return_sequential:?}"
+    );
+    assert_eq!(
+        early_return_scheduled.error, 0,
+        "{early_return_scheduled:?}"
+    );
+    assert_eq!(
+        early_return_scheduled.values,
+        early_return_sequential.values
+    );
+    assert_eq!(early_return_scheduled.values[0], 7);
+    assert_eq!(early_return_executor.largest_batch, 0);
 }
