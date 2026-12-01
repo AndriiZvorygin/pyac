@@ -1,6 +1,7 @@
 use super::super::dependency_scheduler::{
     BindingIdentity, DependencyNode, ReferenceIdentityTable, VersionedBinding,
-    build_dependency_waves,
+    build_dependency_waves, complete_dependency_ready_wave, initialize_dependency_ready_queue,
+    take_dependency_ready_wave,
 };
 use super::*;
 
@@ -143,6 +144,50 @@ fn producer_dependencies_form_ready_waves_and_preserve_results() {
         }
     }
     assert_eq!(scheduled_values, sequential);
+}
+
+#[test]
+fn ready_queue_releases_successors_only_after_wave_completion() {
+    let edges = [
+        0, 0, 1, 0, // node 0 -> node 2
+        0, 0, 1, 0, // node 1 -> node 2
+        0, 0, 0, 1, // node 2 -> node 3
+        0, 0, 0, 0,
+    ];
+    let mut pending = [u32::MAX; 4];
+    let mut scheduled = [true; 4];
+    let mut ready = [u32::MAX; 4];
+
+    initialize_dependency_ready_queue(4, &edges, &mut pending, &mut scheduled)
+        .expect("initialize graph indegrees");
+    assert_eq!(pending, [0, 0, 2, 1]);
+    assert_eq!(
+        take_dependency_ready_wave(4, &pending, &mut scheduled, &mut ready),
+        Ok(2)
+    );
+    assert_eq!(&ready[..2], &[0, 1]);
+    assert_eq!(
+        take_dependency_ready_wave(4, &pending, &mut scheduled, &mut ready),
+        Ok(0),
+        "in-flight actions do not release their dependents"
+    );
+
+    complete_dependency_ready_wave(4, &edges, &mut pending, &scheduled, &ready[..2])
+        .expect("complete the first worker wave");
+    assert_eq!(pending, [0, 0, 0, 1]);
+    assert_eq!(
+        take_dependency_ready_wave(4, &pending, &mut scheduled, &mut ready),
+        Ok(1)
+    );
+    assert_eq!(ready[0], 2);
+    complete_dependency_ready_wave(4, &edges, &mut pending, &scheduled, &ready[..1])
+        .expect("complete the second worker wave");
+    assert_eq!(pending, [0, 0, 0, 0]);
+    assert_eq!(
+        take_dependency_ready_wave(4, &pending, &mut scheduled, &mut ready),
+        Ok(1)
+    );
+    assert_eq!(ready[0], 3);
 }
 
 #[test]

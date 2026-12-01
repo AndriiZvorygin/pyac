@@ -22,15 +22,19 @@ sequential path. Same-target scalar conditionals are now a bounded exception:
 the predicate and both branch read sets are unioned, and each arm must write
 one matching typed destination.
 
-Ready scalar actions now cross a worker boundary. Before each wave, the core
-captures operands according to their grammatical cases and destination slots;
-the worker evaluates these independent records; the core commits the results
-only after the worker returns. The CPU reference evaluates each record with the
-same pure action function. In the CUDA worker, one CUDA thread evaluates each
-action in a ready wave, and an event wait provides the wave boundary before the
-host scheduler commits results and admits the next wave. The CUDA programlet
-kernel remains the fallback for programs without a schedulable run; section
-bodies still use one active thread each.
+Ready scalar actions now cross a worker boundary. The core first validates the
+whole graph to guarantee fallback before mutation on cycles or malformed
+references. It then initializes the ready queue, captures operands according
+to their grammatical cases and destination slots, and dispatches one complete
+ready wave. The worker evaluates these independent records; the core commits
+the results only after the worker returns, then releases successor actions.
+The CPU reference evaluates each record with the same pure action function. In
+the CUDA worker, one CUDA thread evaluates each action in a ready wave, and an
+event wait provides the wave boundary before the host scheduler commits results
+and admits the next wave. The dependency graph is still statically derived from
+the bounded flat region; this is not yet a completion-driven queue over dynamic
+producers. The CUDA programlet kernel remains the fallback for programs without
+a schedulable run; section bodies still use one active thread each.
 
 A core regression test compares scheduled execution against source-order
 execution for every admitted scalar operator (`plus`, `subtract`, `multiply`,
@@ -63,9 +67,9 @@ end-to-end time was 1.79 s, so the canary demonstrates parity and device-kernel
 timing, not an end-to-end speedup. Dependency-wave dispatch overhead has not
 been benchmarked.
 
-Broader vector and storage effects, a general dynamic ready queue,
-language-derived effect channels, lane-level section scheduling, and
-inter-procedural call summaries remain open.
+Broader vector and storage effects, dynamic-producer and fine-grained
+completion scheduling, language-derived effect channels, lane-level section
+scheduling, and inter-procedural call summaries remain open.
 
 ## What is parallel today
 
@@ -84,9 +88,10 @@ section body is sequential inside.
 
 The dataflow model in §5.2 is explicitly labelled **target contract, not
 implemented**: "the ready-work queue described below is the target model, not
-the implemented one." The current implementation precomputes bounded static
-ready waves for supported flat scalar actions and dispatches each wave to CUDA
-threads. It is not yet the general dynamic queue described by that contract.
+the implemented one." The current implementation derives and validates a
+bounded static graph for flat scalar actions, then discovers each ready wave
+incrementally after the prior wave completes. It does not yet handle dynamic
+producers or schedule individual completions without a wave barrier.
 Unsupported operations become opaque and keep source order.
 
 ## The agreed model (from this design session)
@@ -217,17 +222,19 @@ Full hazard set: RAW (wait for producer), WAW (one writer), WAR (reader before
 overwriter). SSA-style versioning removes WAW and WAR, leaving only RAW.
 
 **Implemented for bounded flat scalar actions:** caller-owned scratch holds the
-normalized graph and waves. A single scheduler submits one captured action per
-CUDA thread and waits for the kernel before committing results. The CPU worker
-uses the same action evaluator. End-to-end tests compare this worker boundary
-with source-order execution and verify that a failing action does not partially
-commit its wave. The Housekeeper parity gate additionally checks
-that the dependency-wave fixture reports three CUDA waves and at least five
-CUDA actions, including its conditional join. This expanded parity gate passed
+normalized graph, stable topological order, and incremental ready-queue state.
+The graph is validated before any frame mutation. A single scheduler reserves a
+complete ready wave, submits one captured action per CUDA thread, waits for the
+kernel, commits results, and releases successors. The CPU worker uses the same
+action evaluator. End-to-end tests compare this worker boundary with
+source-order execution and verify that a failing action does not partially
+commit its wave. The Housekeeper parity gate additionally checks that the
+dependency-wave fixture reports three CUDA waves and at least five CUDA
+actions, including its conditional join. This expanded parity gate passed
 against the cubin built from revision `0302e79`.
 Ordered-channel and opaque-barrier graph tests cover the generic planner, but
-no language case currently derives a channel. The general dynamic ready queue,
-control-aware joins, and ordered effect channels are still needed.
+no language case currently derives a channel. Fine-grained completion
+scheduling, control-aware joins, and ordered effect channels are still needed.
 
 ### 4. Loop-level parallelism — implemented for the certified projection form
 
