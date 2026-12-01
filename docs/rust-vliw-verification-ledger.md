@@ -6,6 +6,30 @@ and exact test outcome. A queued or timed-out job is not a passing test. Entries
 are historical: compare the recorded source revision with `git rev-parse HEAD`
 before assuming the deployed artifact matches the checkout.
 
+## 2026-11-30: Counted-loop CUDA projection fast path
+
+Added case-aware read/write analysis and a conservative CUDA path for the
+independent counted dot-product loop. The core tests compare each selected
+iteration with the sequential interpreter; the deployed canary compares every
+lane of the 768x768 projection with the CPU reference bit-for-bit. This fast
+path runs one interpreter invocation per output lane, so it does not yet
+implement the general dependency queue described in ISA §5.2.
+
+| Field | Evidence |
+| --- | --- |
+| Source revision / checkout | `66635100cd5a39485ebdf2b99e28e3fc3740c8c2`; clean |
+| Host and route | Mriczo client -> Mriczo Housekeeper -> Rust CUDA cubin worker |
+| GPU | NVIDIA GeForce RTX 3090 |
+| Runtime image | `sha256:18d2f6851947808725c85815ea243f46bff435dd4cd5d37cfb54034fdeb8b01b` (`liberit/pyac-vliw-runtime:cuda-sm86-4222926b27927eff`); 90,331,236 bytes |
+| Cubin SHA-256 | `4222926b27927eff7064c9a923085d873174391475910fe7c912ecb179c772da` |
+| Runtime readiness | Cubin initialization 0.10 s; ready in 581 ms |
+| Projection parity | 768/768 float32 rows matched the CPU result bit-for-bit on both canary runs |
+| CPU median | 19.253 ms |
+| CUDA kernel median | 3.759 ms (5.12x faster than CPU compute) |
+| Housekeeper wall median | 1,824 ms (queue/service route dominates end-to-end latency) |
+| Deployment | Retained on Mriczo; previous CUDA worker preserved as rollback target |
+| Rollback | `bash container/pyac-vliw-runtime/command/cuda-canary.sh mriczo liberit/pyac-vliw-runtime:cuda-sm86-4222926b27927eff rollback` |
+
 ## 2026-11-30: Grammar-typed 768x768 projection
 
 Replaced the projection's lexical-root type tags with grammar words: typed
