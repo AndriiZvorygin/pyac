@@ -3,12 +3,13 @@ use super::super::dependency_execution::{
     DependencyActionExecutor, execute_scheduled_local_actions_with_executor,
 };
 use super::super::dependency_normalizer::{
+    MAX_DEPENDENCY_PROGRAMLET_BINDINGS, MAX_DEPENDENCY_PROGRAMLET_IDENTITIES,
     NamedDependencyBinding, collect_programlet_dependency_bindings,
     normalize_programlet_dependency_nodes,
 };
 use super::super::dependency_scheduler::{
-    BINDING_NUMERIC_LOCAL, BindingIdentity, DependencyNode, VersionedBinding,
-    build_dependency_waves,
+    BINDING_NUMERIC_LOCAL, BINDING_WORKING_STORAGE, BindingIdentity, DependencyNode,
+    VersionedBinding, build_dependency_waves,
 };
 use super::*;
 
@@ -126,6 +127,57 @@ fn frame_binding_collection_uses_slot_kind_and_mutability() {
     assert!(!bindings[1].writable, "permanent local is read-only");
     assert_eq!(bindings[2].identity.storage_kind, BINDING_VECTOR_LOCAL);
     assert!(bindings[2].writable);
+}
+
+#[test]
+fn aliased_working_storage_vectors_decline_dependency_normalization() {
+    let mut frames = ProgramletStack::EMPTY;
+    frames.vector_slots[0] = ProgramletVectorSlot {
+        name_offset: 0,
+        name_length: 1,
+        value_kind: VALUE_VECTOR_FLOAT32,
+        length: 4,
+        storage_binding: 1,
+    };
+    frames.vector_slots[1] = ProgramletVectorSlot {
+        name_offset: 1,
+        name_length: 1,
+        value_kind: VALUE_VECTOR_FLOAT32,
+        length: 4,
+        storage_binding: 1,
+    };
+    let mut names = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+    names[..2].copy_from_slice(&[0x4930, 0x4ac6]);
+    let mut bindings = [NamedDependencyBinding::default(); 2];
+    let binding_count = collect_programlet_dependency_bindings(&frames, 0, 0, &mut bindings)
+        .expect("working-storage bindings fit");
+    assert_eq!(binding_count, 2);
+    assert_eq!(bindings[0].identity.storage_kind, BINDING_WORKING_STORAGE);
+    assert_eq!(bindings[1].identity.storage_kind, BINDING_WORKING_STORAGE);
+    assert_eq!(bindings[0].identity, bindings[1].identity);
+
+    let mut nodes = [DependencyNode::EMPTY; 1];
+    let mut identities = [VersionedBinding::default(); MAX_DEPENDENCY_PROGRAMLET_IDENTITIES];
+    let mut initially_fulfilled = [0; MAX_DEPENDENCY_PROGRAMLET_IDENTITIES];
+    let mut versions = [0; MAX_DEPENDENCY_PROGRAMLET_BINDINGS];
+    assert!(
+        normalize_programlet_dependency_nodes(
+            &[0u32; CODELET_WORDS],
+            0,
+            1,
+            0,
+            1,
+            0,
+            &names,
+            &bindings[..binding_count],
+            &mut nodes,
+            &mut identities,
+            &mut initially_fulfilled,
+            &mut versions,
+        )
+        .expect("ambiguous storage aliases use sequential fallback")
+        .is_none()
+    );
 }
 
 #[test]
