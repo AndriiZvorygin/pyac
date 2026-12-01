@@ -81,8 +81,11 @@ the CUDA worker, one CUDA thread evaluates each action in a ready wave, and an
 event wait provides the wave boundary before the host scheduler commits results
 and admits the next wave. The dependency graph is still statically derived from
 the bounded flat region; this is not yet a completion-driven queue over dynamic
-producers. The CUDA programlet kernel remains the fallback for programs without
-a schedulable run; section bodies still use one active thread each.
+producers. The scheduler can now record each node's completion exactly once and
+release its successors independently, but the current executor still returns
+only after a whole ready wave finishes; the runtime therefore admits the next
+wave at a barrier. The CUDA programlet kernel remains the fallback for programs
+without a schedulable run; section bodies still use one active thread each.
 
 A core regression test compares scheduled execution against source-order
 execution for every admitted scalar operator (`plus`, `subtract`, `multiply`,
@@ -184,8 +187,12 @@ The dataflow model in §5.2 is explicitly labelled **target contract, not
 implemented**: "the ready-work queue described below is the target model, not
 the implemented one." The current implementation derives and validates a
 bounded static graph for flat scalar actions, then discovers each ready wave
-incrementally after the prior wave completes. It does not yet handle dynamic
-producers or schedule individual completions without a wave barrier.
+incrementally. Per-node completion bookkeeping can release successors while an
+unrelated sibling is pending, and rejects duplicate completion. The synchronous
+worker interface still waits for an entire wave before returning, so the
+interpreter cannot yet dispatch a newly-ready successor while a sibling's GPU
+action remains in flight. Dynamic producers and end-to-end nonblocking worker
+scheduling remain open.
 Unsupported operations become opaque and keep source order.
 
 ## The agreed model (from this design session)
@@ -349,7 +356,10 @@ overwriter). SSA-style versioning removes WAW and WAR, leaving only RAW.
 normalized graph, stable topological order, and incremental ready-queue state.
 The graph is validated before any frame mutation. A single scheduler reserves a
 complete ready wave, submits one captured action per CUDA thread, waits for the
-kernel, commits results, and releases successors. The CPU worker uses the same
+kernel, commits results, and records each node completion separately. An
+individual completion can release its successors even while unrelated siblings
+remain pending; the current synchronous worker still imposes a wave barrier
+before those newly-ready actions are dispatched. The CPU worker uses the same
 action evaluator. End-to-end tests compare this worker boundary with
 source-order execution and verify that a failing action does not partially
 commit its wave. The Housekeeper parity gate additionally checks that the
@@ -362,8 +372,9 @@ first passed against revision `f675720`; revision
 fixture, and the current image passes all seven vector operations at 112 lanes.
 The normalizer now maps a named Perlative field to its stable version-zero
 binding identity; actions that name the same route receive a source-order edge.
-Fine-grained completion scheduling, broader control-aware joins, and automatic
-channel derivation for storage and I/O are still needed.
+Nonblocking per-action worker completion, dynamic producers, broader
+control-aware joins, and automatic channel derivation for storage and I/O are
+still needed.
 
 ### 4. Loop-level parallelism — implemented for the certified projection form
 

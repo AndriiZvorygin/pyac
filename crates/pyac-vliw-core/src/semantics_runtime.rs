@@ -468,8 +468,8 @@ pub use dependency_scheduler::{
     BINDING_ARGUMENT, BINDING_EXTERNAL_STORAGE, BINDING_LOOP_REGISTER, BINDING_NUMERIC_LOCAL,
     BINDING_VECTOR_LOCAL, BINDING_WORKING_STORAGE, BindingIdentity, DependencyNode,
     MAX_DEPENDENCY_NODE_REFERENCES, ReferenceIdentityTable, VersionedBinding,
-    build_dependency_waves, complete_dependency_ready_wave, initialize_dependency_ready_queue,
-    take_dependency_ready_wave,
+    build_dependency_waves, complete_dependency_node, complete_dependency_ready_wave,
+    initialize_dependency_ready_queue, take_dependency_ready_wave,
 };
 pub use dispatch::{interpret_group, interpret_group_with_storage};
 use float::single_codelet;

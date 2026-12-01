@@ -1,7 +1,7 @@
 use super::super::dependency_scheduler::{
     BindingIdentity, DependencyNode, ReferenceIdentityTable, VersionedBinding,
-    build_dependency_waves, complete_dependency_ready_wave, initialize_dependency_ready_queue,
-    take_dependency_ready_wave,
+    build_dependency_waves, complete_dependency_node, complete_dependency_ready_wave,
+    initialize_dependency_ready_queue, take_dependency_ready_wave,
 };
 use super::*;
 
@@ -188,6 +188,49 @@ fn ready_queue_releases_successors_only_after_wave_completion() {
         Ok(1)
     );
     assert_eq!(ready[0], 3);
+}
+
+#[test]
+fn individual_completion_releases_successors_while_siblings_remain_in_flight() {
+    let edges = [
+        0, 0, 1, // node 0 -> node 2
+        0, 0, 0, // node 1 is independent
+        0, 0, 0,
+    ];
+    let mut pending = [u32::MAX; 3];
+    let mut scheduled = [false; 3];
+    let mut completed = [false; 3];
+    let mut ready = [u32::MAX; 3];
+    initialize_dependency_ready_queue(3, &edges, &mut pending, &mut scheduled)
+        .expect("initialize graph indegrees");
+
+    assert_eq!(
+        take_dependency_ready_wave(3, &pending, &mut scheduled, &mut ready),
+        Ok(2)
+    );
+    assert_eq!(&ready[..2], &[0, 1]);
+
+    complete_dependency_node(3, &edges, &mut pending, &scheduled, &mut completed, 0)
+        .expect("the first action completes independently");
+    assert!(completed[0]);
+    assert!(!completed[1], "the independent sibling remains in flight");
+    assert_eq!(pending, [0, 0, 0]);
+    assert_eq!(
+        take_dependency_ready_wave(3, &pending, &mut scheduled, &mut ready),
+        Ok(1)
+    );
+    assert_eq!(ready[0], 2);
+
+    complete_dependency_node(3, &edges, &mut pending, &scheduled, &mut completed, 2)
+        .expect("the successor can complete before the unrelated sibling");
+    complete_dependency_node(3, &edges, &mut pending, &scheduled, &mut completed, 1)
+        .expect("the unrelated sibling completes later");
+    assert!(completed.into_iter().all(|done| done));
+    assert_eq!(
+        complete_dependency_node(3, &edges, &mut pending, &scheduled, &mut completed, 0,),
+        Err(ERROR_MALFORMED),
+        "duplicate completion must not release successors twice"
+    );
 }
 
 #[test]

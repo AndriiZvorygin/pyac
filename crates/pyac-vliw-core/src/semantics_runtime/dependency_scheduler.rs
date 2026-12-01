@@ -482,6 +482,59 @@ pub fn complete_dependency_ready_wave(
     Ok(())
 }
 
+/// Commit one independently completed action to the ready queue. Unlike
+/// [`complete_dependency_ready_wave`], this releases that action's successors
+/// immediately, even if other previously admitted actions are still running.
+/// `completed` rejects premature duplicate completions; the single scheduler
+/// thread owns this state and updates it atomically with successor counts.
+pub fn complete_dependency_node(
+    node_count: usize,
+    edge_matrix: &[u8],
+    pending: &mut [u32],
+    scheduled: &[bool],
+    completed: &mut [bool],
+    source: u32,
+) -> Result<(), u32> {
+    let Some(edge_words) = node_count.checked_mul(node_count) else {
+        return Err(ERROR_FRAME_CAPACITY);
+    };
+    if edge_matrix.len() < edge_words
+        || pending.len() < node_count
+        || scheduled.len() < node_count
+        || completed.len() < node_count
+    {
+        return Err(ERROR_FRAME_CAPACITY);
+    }
+    let source = source as usize;
+    if source >= node_count || !scheduled[source] || completed[source] {
+        return Err(ERROR_MALFORMED);
+    }
+
+    // Check the full row before mutating queue state so a malformed edge or
+    // underflow cannot partially release successors.
+    let mut target = 0usize;
+    while target < node_count {
+        let edge = edge_matrix[source * node_count + target];
+        if edge > 1 || (edge != 0 && (source == target || scheduled[target])) {
+            return Err(ERROR_MALFORMED);
+        }
+        if edge != 0 && pending[target] == 0 {
+            return Err(ERROR_MALFORMED);
+        }
+        target += 1;
+    }
+
+    completed[source] = true;
+    target = 0;
+    while target < node_count {
+        if edge_matrix[source * node_count + target] != 0 {
+            pending[target] -= 1;
+        }
+        target += 1;
+    }
+    Ok(())
+}
+
 fn add_edge(
     edge_matrix: &mut [u8],
     node_count: usize,
