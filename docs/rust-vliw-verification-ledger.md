@@ -6,6 +6,28 @@ and exact test outcome. A queued or timed-out job is not a passing test. Entries
 are historical: compare the recorded source revision with `git rev-parse HEAD`
 before assuming the deployed artifact matches the checkout.
 
+## 2026-12-01: Perlative channels separated from value reads
+
+V1 normalization now classifies a named Perlative (`lwah`) route as an ordered
+effect channel without also adding that identity to the sentence's data-read
+set. Conditional arms preserve channel effects. The dependency-wave fixture
+still yields four waves and five actions, and CPU/CUDA results agree.
+
+| Field | Evidence |
+| --- | --- |
+| Source revision / checkout | `0b8c1e35c6023219f483103111012fe2777abeb6`; clean |
+| Host and route | Mriczo client -> SWAC Housekeeper -> SWAC Rust CUDA cubin worker |
+| GPU | NVIDIA GeForce RTX 3060 |
+| Runtime image | `sha256:5e9d1953512adcf5e5cc2d5e404d8a77a5828297401e4b26dc1d719f8046049e` (`liberit/pyac-vliw-runtime:cuda-sm86-bb11b22d242ffc6a`) |
+| Cubin SHA-256 | `bb11b22d242ffc6ab280d0d00e4053dd15eb4d79f2a863e6909ed06a165ede17` |
+| Runtime readiness | Cubin initialized in 0.12 s; service ready in 1,065 ms |
+| CPU checks | Full release suite with `PYAC_REFERENCE_VOLUME=dictionary/reference.pyac`; core suite with and without default features; all-targets release build; formatting; passed |
+| Projection canary | 768/768 outputs matched; CPU median 19.381 ms; CUDA kernel median 3.571 ms; Housekeeper wall 1,735 ms |
+| Housekeeper parity | All 20 successful fixtures passed; 3 expected error causes matched |
+| Dependency-wave case | Result `9`; 4 CUDA waves and 5 actions, including independent actions ordered through the shared Perlative route |
+| Deployment | Candidate built from clean source, retained on SWAC; VLIW runtime reloaded independently of Housekeeper |
+| Rollback | `bash container/pyac-vliw-runtime/command/cuda-canary.sh swac liberit/pyac-vliw-runtime:cuda-sm86-bb11b22d242ffc6a rollback` |
+
 ## 2026-12-01: Float64 external-storage extrema parity
 
 Added 65,535-lane rank-1 external-storage float64 fixtures for argmin and
