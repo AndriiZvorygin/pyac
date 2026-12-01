@@ -5,7 +5,8 @@ use core::arch::nvptx::{_block_dim_x, _block_idx_x, _thread_idx_x, trap};
 use core::slice::{from_raw_parts, from_raw_parts_mut};
 use core::sync::atomic::{AtomicU32, Ordering};
 use pyac_vliw_core::{
-    CODELET_WORDS, CoreResult, DEFAULT_PROGRAMLET_STEP_BUDGET, ERROR_FLOAT_DOMAIN, ERROR_MALFORMED,
+    CODELET_WORDS, CoreResult, DEFAULT_PROGRAMLET_STEP_BUDGET, ERROR_DIVISION_BY_ZERO,
+    ERROR_FLOAT_DOMAIN, ERROR_MALFORMED,
     MAX_PROGRAMLET_SECTION_NAME_WORDS, MAX_PROGRAMLET_SECTIONS, MAX_PROGRAMLET_SYMBOL_WORDS,
     PROGRAMLET_ROUTINE_DIRECTORY_WORDS, DependencyExecutionScratch, ProgramletDependencyAction,
     ProgramletDependencyActionResult, ProgramletStack, RESULT_WORDS, StorageView,
@@ -220,6 +221,68 @@ pub unsafe extern "ptx-kernel" fn execute_pyac_float32_multiply_scalar_lanes(
     let values = unsafe { from_raw_parts_mut(output, count) };
     let error_words = unsafe { from_raw_parts_mut(errors, count) };
     let value = f32::from_bits(input[index]) * f32::from_bits(scalar[0]);
+    if value.is_finite() {
+        values[index] = value.to_bits();
+        error_words[index] = 0;
+    } else {
+        values[index] = 0;
+        error_words[index] = ERROR_FLOAT_DOMAIN;
+    }
+}
+
+/// Subtract one float32 scalar from independent vector lanes.
+#[unsafe(no_mangle)]
+pub unsafe extern "ptx-kernel" fn execute_pyac_float32_subtract_scalar_lanes(
+    input: *const u32,
+    scalar: *const u32,
+    lane_count: u32,
+    output: *mut u32,
+    errors: *mut u32,
+) {
+    let index = unsafe { _block_idx_x() * _block_dim_x() + _thread_idx_x() } as usize;
+    let count = lane_count as usize;
+    if index >= count {
+        return;
+    }
+    let input = unsafe { from_raw_parts(input, count) };
+    let scalar = unsafe { from_raw_parts(scalar, 1) };
+    let values = unsafe { from_raw_parts_mut(output, count) };
+    let error_words = unsafe { from_raw_parts_mut(errors, count) };
+    let value = f32::from_bits(input[index]) - f32::from_bits(scalar[0]);
+    if value.is_finite() || value.to_bits() == f32::NEG_INFINITY.to_bits() {
+        values[index] = value.to_bits();
+        error_words[index] = 0;
+    } else {
+        values[index] = 0;
+        error_words[index] = ERROR_FLOAT_DOMAIN;
+    }
+}
+
+/// Divide independent float32 vector lanes by one scalar.
+#[unsafe(no_mangle)]
+pub unsafe extern "ptx-kernel" fn execute_pyac_float32_divide_scalar_lanes(
+    input: *const u32,
+    scalar: *const u32,
+    lane_count: u32,
+    output: *mut u32,
+    errors: *mut u32,
+) {
+    let index = unsafe { _block_idx_x() * _block_dim_x() + _thread_idx_x() } as usize;
+    let count = lane_count as usize;
+    if index >= count {
+        return;
+    }
+    let input = unsafe { from_raw_parts(input, count) };
+    let scalar = unsafe { from_raw_parts(scalar, 1) };
+    let values = unsafe { from_raw_parts_mut(output, count) };
+    let error_words = unsafe { from_raw_parts_mut(errors, count) };
+    let divisor = f32::from_bits(scalar[0]);
+    if divisor == 0.0 {
+        values[index] = 0;
+        error_words[index] = ERROR_DIVISION_BY_ZERO;
+        return;
+    }
+    let value = f32::from_bits(input[index]) / divisor;
     if value.is_finite() {
         values[index] = value.to_bits();
         error_words[index] = 0;

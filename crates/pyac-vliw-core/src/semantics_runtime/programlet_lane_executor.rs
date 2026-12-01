@@ -1,3 +1,4 @@
+use super::programlet_vector_actions::{DIVIDE_VERB, SUBTRACT_VERB};
 use super::*;
 
 /// Worker for independent float32 vector lanes.
@@ -16,6 +17,49 @@ pub trait ProgramletLaneExecutor {
         let scalar = f32::from_bits(scalar);
         for (input, output) in input.iter().zip(output) {
             let value = f32::from_bits(*input) * scalar;
+            if !value.is_finite() {
+                return Err(ERROR_FLOAT_DOMAIN);
+            }
+            *output = value.to_bits();
+        }
+        Ok(())
+    }
+
+    fn subtract_scalar_f32(
+        &mut self,
+        input: &[u32],
+        scalar: u32,
+        output: &mut [u32],
+    ) -> Result<(), u32> {
+        if input.len() != output.len() {
+            return Err(ERROR_MALFORMED);
+        }
+        let scalar = f32::from_bits(scalar);
+        for (input, output) in input.iter().zip(output) {
+            let value = f32::from_bits(*input) - scalar;
+            if !value.is_finite() && value.to_bits() != f32::NEG_INFINITY.to_bits() {
+                return Err(ERROR_FLOAT_DOMAIN);
+            }
+            *output = value.to_bits();
+        }
+        Ok(())
+    }
+
+    fn divide_scalar_f32(
+        &mut self,
+        input: &[u32],
+        scalar: u32,
+        output: &mut [u32],
+    ) -> Result<(), u32> {
+        if input.len() != output.len() {
+            return Err(ERROR_MALFORMED);
+        }
+        let scalar = f32::from_bits(scalar);
+        for (input, output) in input.iter().zip(output) {
+            if scalar == 0.0 {
+                return Err(ERROR_DIVISION_BY_ZERO);
+            }
+            let value = f32::from_bits(*input) / scalar;
             if !value.is_finite() {
                 return Err(ERROR_FLOAT_DOMAIN);
             }
@@ -73,7 +117,7 @@ pub fn has_programlet_vector_lane_candidate(
         }
         if sentence.mood == DEONTIC && sentence.verb_length == 1 {
             let verb = sentence_at!(view, sentence.verb_start);
-            if matches!(verb, PLUS | MULTIPLY)
+            if matches!(verb, PLUS | MULTIPLY | SUBTRACT_VERB | DIVIDE_VERB)
                 && sentence.field(SOURCE).is_some()
                 && sentence.field(COMITATIVE).is_some()
                 && sentence.field(DESTINATION).is_some()

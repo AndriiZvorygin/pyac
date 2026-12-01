@@ -7,9 +7,9 @@ use super::*;
 mod float_math;
 use float_math::{exp_f32, exp_f64};
 
-const SUBTRACT_VERB: u32 = 0xabd2;
+pub(super) const SUBTRACT_VERB: u32 = 0xabd2;
 const EXPONENTIAL_VERB: u32 = 0x8c29;
-const DIVIDE_VERB: u32 = 0x8893;
+pub(super) const DIVIDE_VERB: u32 = 0x8893;
 const SUM_VERB: u32 = 0xbc8a;
 /// `gjat` = magnitude and `bwit` = boundary: the phrase `gjat bwit` is
 /// "maximum". The atom names say what the words mean; the local aliases say
@@ -423,6 +423,22 @@ pub(super) fn apply_programlet_vector_action(
                 }
                 (MULTIPLY, _, Some(scalar)) => {
                     executor.multiply_scalar_f32(
+                        &vector.values[..vector.length],
+                        scalar.bits,
+                        &mut worker_result.values[..worker_result.length],
+                    )?;
+                    true
+                }
+                (SUBTRACT_VERB, _, Some(scalar)) => {
+                    executor.subtract_scalar_f32(
+                        &vector.values[..vector.length],
+                        scalar.bits,
+                        &mut worker_result.values[..worker_result.length],
+                    )?;
+                    true
+                }
+                (DIVIDE_VERB, _, Some(scalar)) => {
+                    executor.divide_scalar_f32(
                         &vector.values[..vector.length],
                         scalar.bits,
                         &mut worker_result.values[..worker_result.length],

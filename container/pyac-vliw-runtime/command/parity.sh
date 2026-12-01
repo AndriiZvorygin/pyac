@@ -170,9 +170,9 @@ for ordinal, (name, expected, pack_hex) in enumerate(probes):
                     f"{name}: expected all five actions, including the conditional join, "
                     f"on CUDA; got {result.get('cudaDependencyActionCount', 0)}"
                 )
-            if name == "vector-lanes" and result.get("cudaVectorLaneCount", 0) != 32:
+            if name == "vector-lanes" and result.get("cudaVectorLaneCount", 0) != 64:
                 raise RuntimeError(
-                    f"{name}: expected 32 CUDA vector lanes across add and scalar multiply, got "
+                    f"{name}: expected 64 CUDA vector lanes across add, multiply, subtract, and divide, got "
                     f"{result.get('cudaVectorLaneCount', 0)}"
                 )
             print(
