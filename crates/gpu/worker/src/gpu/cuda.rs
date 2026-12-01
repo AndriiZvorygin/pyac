@@ -1042,6 +1042,24 @@ impl ProgramletLaneExecutor for CudaProgramletLaneExecutor<'_> {
         }
     }
 
+    /// **Minimum**, Pyac compound `psec bwit` (*"the smallest possible quantity"*),
+    /// reuses the deployed maximum lane kernel through sign-bit inversion.
+    fn minimum_f32(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32> {
+        let flipped_left = left
+            .iter()
+            .map(|bits| bits ^ 0x8000_0000)
+            .collect::<Vec<_>>();
+        let flipped_right = right
+            .iter()
+            .map(|bits| bits ^ 0x8000_0000)
+            .collect::<Vec<_>>();
+        self.maximum_f32(&flipped_left, &flipped_right, output)?;
+        for bits in output {
+            *bits ^= 0x8000_0000;
+        }
+        Ok(())
+    }
+
     fn maximum_reduce_f32(&mut self, input: &dyn ProgramletF32Input) -> Result<(u32, u32), u32> {
         let mut lanes = Vec::with_capacity(input.length());
         for lane in 0..input.length() {
@@ -1062,7 +1080,7 @@ impl ProgramletLaneExecutor for CudaProgramletLaneExecutor<'_> {
         }
     }
 
-    /// Execute **minimum**, Pyac key `psec bwit` (*"the smallest possible
+    /// Execute **minimum**, Pyac compound `psec bwit` (*"the smallest possible
     /// quantity"*), by reducing sign-flipped IEEE-754 lanes with the deployed
     /// maximum kernel. Sign-bit inversion preserves exact ordering and ties.
     fn minimum_reduce_f32(&mut self, input: &dyn ProgramletF32Input) -> Result<(u32, u32), u32> {

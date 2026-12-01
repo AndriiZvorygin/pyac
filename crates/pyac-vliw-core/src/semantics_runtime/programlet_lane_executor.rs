@@ -57,7 +57,7 @@ pub trait ProgramletLaneExecutor {
         Ok((maximum_bits, maximum_index))
     }
 
-    /// Find the finite **minimum**, Pyac key `psec bwit` (*"the smallest
+    /// Find the finite **minimum**, Pyac compound `psec bwit` (*"the smallest
     /// possible quantity"*), and its first source index. Ties retain the
     /// earliest lane, matching the sequential vector action.
     fn minimum_reduce_f32(&mut self, input: &dyn ProgramletF32Input) -> Result<(u32, u32), u32> {
@@ -94,6 +94,23 @@ pub trait ProgramletLaneExecutor {
             let left = f32::from_bits(*left);
             let right = f32::from_bits(*right);
             let value = if right > left { right } else { left };
+            if !value.is_finite() {
+                return Err(ERROR_FLOAT_DOMAIN);
+            }
+            *output = value.to_bits();
+        }
+        Ok(())
+    }
+
+    /// Apply pairwise **minimum**, Pyac compound `psec bwit` (*"the smallest possible quantity"*).
+    fn minimum_f32(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32> {
+        if left.len() != right.len() || left.len() != output.len() {
+            return Err(ERROR_MALFORMED);
+        }
+        for ((left, right), output) in left.iter().zip(right).zip(output) {
+            let left = f32::from_bits(*left);
+            let right = f32::from_bits(*right);
+            let value = if right < left { right } else { left };
             if !value.is_finite() {
                 return Err(ERROR_FLOAT_DOMAIN);
             }
@@ -243,7 +260,7 @@ pub fn has_programlet_vector_lane_candidate(
             } else if maximum_action {
                 true
             } else if minimum_action {
-                sentence.field(COMITATIVE).is_none()
+                true
             } else {
                 sentence.field(COMITATIVE).is_some()
             };

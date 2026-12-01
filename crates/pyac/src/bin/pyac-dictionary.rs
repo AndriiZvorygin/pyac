@@ -329,6 +329,8 @@ fn vector_lane_worker_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     const PLUS: u16 = 0x8a64;
     const MAXIMUM_FIRST: u16 = 0xa9b2;
     const MAXIMUM_SECOND: u16 = 0xa831;
+    const MINIMUM_FIRST: u16 = 0xeb44;
+    const MINIMUM_SECOND: u16 = 0xa831;
     const MULTIPLY: u16 = 0xec90;
     const SUBTRACT: u16 = 0xabd2;
     const DIVIDE: u16 = 0x8893;
@@ -410,6 +412,13 @@ fn vector_lane_worker_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     maximum.extend([DESTINATION, MAXIMUM_FIRST, MAXIMUM_SECOND, DEONTIC]);
     append_sentence(&mut codelets, &maximum);
 
+    let mut minimum = vec![NAME, LEFT, SOURCE];
+    minimum.extend(typed_vector(RIGHT));
+    minimum.push(COMITATIVE);
+    minimum.extend(typed_vector(OUTPUT));
+    minimum.extend([DESTINATION, MINIMUM_FIRST, MINIMUM_SECOND, DEONTIC]);
+    append_sentence(&mut codelets, &minimum);
+
     let scalar = 2.0f32.to_bits();
     let mut multiply = vec![
         NAME,
@@ -486,7 +495,7 @@ fn vector_lane_worker_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     codelets
 }
 
-/// **minimum**, Pyac key `psec bwit` (*"the smallest possible quantity"*),
+/// **minimum**, Pyac compound `psec bwit` (*"the smallest possible quantity"*),
 /// and maximum fixtures exercise first-tie behavior at full counted width.
 fn extremum_probe_codelets(
     output_type: u16,
