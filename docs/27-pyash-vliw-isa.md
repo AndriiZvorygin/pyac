@@ -330,6 +330,17 @@ dynamic loops require an explicit continuation/jump reference and bounded
 termination. Calls enqueue a local frame and rejoin after declared outputs are
 fulfilled; parallel execution requires proven independence.
 
+### 5.2.1 Bounded parallel paragraph form
+
+The V1 parallel path accepts a flat action list followed by one terminal
+`fe` sentence with one nominative result and the paragraph close. This keeps
+the routine boundary and return value decidable before actions start. A
+Perlative (`lwah`) field on an action names a shared logical route, **channel**
+Pyac `dwac hl6n` (OEWN `n:06271913-n`, “a means of communication or access”).
+Actions that resolve to the same binding are ordered by codelet position;
+actions on different bindings remain eligible for the same wave. The CPU and
+CUDA dependency-wave paths implement this form.
+
 ### IWSP float-vector compositions
 
 These are ordinary typed sentences, with no transformer-specific opcodes. See

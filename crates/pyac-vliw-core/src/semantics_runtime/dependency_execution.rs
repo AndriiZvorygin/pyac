@@ -260,7 +260,7 @@ pub fn execute_scheduled_local_actions_with_executor(
     let wave_count = match build_dependency_waves(
         &scratch.nodes[..shape.node_count],
         &scratch.identities[..shape.identity_count],
-        &[],
+        &scratch.initially_fulfilled[..shape.initially_fulfilled_count],
         &scratch.initially_fulfilled[..shape.initially_fulfilled_count],
         &mut scratch.order,
         &mut scratch.wave_offsets,

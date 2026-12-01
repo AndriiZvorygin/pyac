@@ -323,6 +323,27 @@ pub fn normalize_programlet_dependency_nodes(
                 continue;
             };
             let binding = bindings[binding_index];
+            if effect.case_role == PERLATIVE {
+                // **channel**, Pyac compound `dwac hl6n` (OEWN
+                // `n:06271913-n`, “a means of communication or access”): the
+                // effect passes through this named route, so use its stable
+                // version-zero binding identity for ordering.
+                let channel = match identity_table.intern(VersionedBinding {
+                    binding: binding.identity,
+                    version: 0,
+                }) {
+                    Ok(reference) => reference,
+                    Err(ERROR_FRAME_CAPACITY) => return Ok(None),
+                    Err(error) => return Err(error),
+                };
+                if !node.channels[..node.channel_count as usize].contains(&channel) {
+                    if node.channel_count as usize == node.channels.len() {
+                        return Ok(None);
+                    }
+                    node.channels[node.channel_count as usize] = channel;
+                    node.channel_count += 1;
+                }
+            }
             if effect.access == REFERENCE_READ {
                 let reference = identity_table
                     .intern(VersionedBinding {
@@ -544,7 +565,7 @@ pub(super) fn is_supported_local_action(
     while index < sentence.field_count {
         if !matches!(
             array_at!(sentence.fields, index).role,
-            ACCUSATIVE | SOURCE | INSTRUMENTAL | COMITATIVE | DESTINATION
+            ACCUSATIVE | SOURCE | INSTRUMENTAL | COMITATIVE | PERLATIVE | DESTINATION
         ) {
             return false;
         }
