@@ -213,6 +213,8 @@ fn vector_lane_worker_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     const FLOAT: u16 = 0xaa6c;
     const PLUS: u16 = 0x8a64;
     const MULTIPLY: u16 = 0xec90;
+    const SUBTRACT: u16 = 0xabd2;
+    const DIVIDE: u16 = 0x8893;
     const LEFT: u16 = 0xa8a0;
     const RIGHT: u16 = 0x6844;
     const OUTPUT: u16 = 0x4930;
@@ -296,6 +298,34 @@ fn vector_lane_worker_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     multiply.extend(typed_vector(OUTPUT));
     multiply.extend([DESTINATION, MULTIPLY, DEONTIC]);
     append_sentence(&mut codelets, &multiply);
+
+    let scalar = 3.0f32.to_bits();
+    let mut subtract = vec![
+        NAME,
+        OUTPUT,
+        SOURCE,
+        0xd01d,
+        scalar as u16,
+        (scalar >> 16) as u16,
+    ];
+    subtract.push(COMITATIVE);
+    subtract.extend(typed_vector(OUTPUT));
+    subtract.extend([DESTINATION, SUBTRACT, DEONTIC]);
+    append_sentence(&mut codelets, &subtract);
+
+    let scalar = 2.0f32.to_bits();
+    let mut divide = vec![
+        NAME,
+        OUTPUT,
+        SOURCE,
+        0xd01d,
+        scalar as u16,
+        (scalar >> 16) as u16,
+    ];
+    divide.push(COMITATIVE);
+    divide.extend(typed_vector(OUTPUT));
+    divide.extend([DESTINATION, DIVIDE, DEONTIC]);
+    append_sentence(&mut codelets, &divide);
 
     append_sentence(&mut codelets, &[NAME, OUTPUT, NOMINATIVE, RETURN]);
     append_sentence(

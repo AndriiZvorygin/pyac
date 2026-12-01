@@ -6,7 +6,7 @@ use super::*;
 use pyac::{PyacPackView, decode_pack_view};
 use pyac_vliw_core::{
     DEFAULT_PROGRAMLET_STEP_BUDGET, DependencyActionExecutor, DependencyExecutionScratch,
-    ERROR_FLOAT_DOMAIN, ERROR_UNSUPPORTED, ProgramletDependencyAction,
+    ERROR_DIVISION_BY_ZERO, ERROR_FLOAT_DOMAIN, ERROR_UNSUPPORTED, ProgramletDependencyAction,
     ProgramletDependencyActionResult, ProgramletLaneExecutor, ProgramletStack, StorageView,
     WorkingStorageView,
     execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_worker_executors,
@@ -24,7 +24,7 @@ use driver::{Buffer, Driver, Event, Handle, check};
 
 pub(crate) const BACKEND: &str = "rust-cuda-cubin";
 const LOAD_LIMIT: Duration = Duration::from_secs(59);
-const REQUIRED_KERNELS: [&CStr; 7] = [
+const REQUIRED_KERNELS: [&CStr; 9] = [
     c"execute_pyac_pack",
     c"execute_pyac_programlet",
     c"execute_pyac_sections",
@@ -32,6 +32,8 @@ const REQUIRED_KERNELS: [&CStr; 7] = [
     c"execute_pyac_dependency_wave",
     c"execute_pyac_float32_add_lanes",
     c"execute_pyac_float32_multiply_scalar_lanes",
+    c"execute_pyac_float32_subtract_scalar_lanes",
+    c"execute_pyac_float32_divide_scalar_lanes",
 ];
 
 fn artifact(bytes: &[u8], expected: &str) -> Result<(), String> {
@@ -637,6 +639,24 @@ impl CudaDevice {
         self.execute_float32_lanes(input, &[scalar], output, 6)
     }
 
+    fn execute_float32_subtract_scalar(
+        &self,
+        input: &[u32],
+        scalar: u32,
+        output: &mut [u32],
+    ) -> Result<(f64, f64), CudaLaneFailure> {
+        self.execute_float32_lanes(input, &[scalar], output, 7)
+    }
+
+    fn execute_float32_divide_scalar(
+        &self,
+        input: &[u32],
+        scalar: u32,
+        output: &mut [u32],
+    ) -> Result<(f64, f64), CudaLaneFailure> {
+        self.execute_float32_lanes(input, &[scalar], output, 8)
+    }
+
     fn execute_float32_lanes(
         &self,
         left: &[u32],
@@ -731,6 +751,9 @@ impl CudaDevice {
         }
         if errors.contains(&ERROR_FLOAT_DOMAIN) {
             return Err(CudaLaneFailure::Semantic(ERROR_FLOAT_DOMAIN));
+        }
+        if errors.contains(&ERROR_DIVISION_BY_ZERO) {
+            return Err(CudaLaneFailure::Semantic(ERROR_DIVISION_BY_ZERO));
         }
         if errors.iter().any(|error| *error != 0) {
             return Err(CudaLaneFailure::Semantic(ERROR_UNSUPPORTED));
@@ -839,6 +862,54 @@ impl ProgramletLaneExecutor for CudaProgramletLaneExecutor<'_> {
         match self
             .device
             .execute_float32_multiply_scalar(input, scalar, output)
+        {
+            Ok((kernel_ms, submit_ms)) => {
+                self.kernel_gpu_ms += kernel_ms;
+                self.submit_wait_readback_ms += submit_ms;
+                Ok(())
+            }
+            Err(CudaLaneFailure::Semantic(error)) => Err(error),
+            Err(CudaLaneFailure::Device(error)) => {
+                self.error = Some(error);
+                Err(ERROR_UNSUPPORTED)
+            }
+        }
+    }
+
+    fn subtract_scalar_f32(
+        &mut self,
+        input: &[u32],
+        scalar: u32,
+        output: &mut [u32],
+    ) -> Result<(), u32> {
+        self.cuda_lane_count += input.len();
+        match self
+            .device
+            .execute_float32_subtract_scalar(input, scalar, output)
+        {
+            Ok((kernel_ms, submit_ms)) => {
+                self.kernel_gpu_ms += kernel_ms;
+                self.submit_wait_readback_ms += submit_ms;
+                Ok(())
+            }
+            Err(CudaLaneFailure::Semantic(error)) => Err(error),
+            Err(CudaLaneFailure::Device(error)) => {
+                self.error = Some(error);
+                Err(ERROR_UNSUPPORTED)
+            }
+        }
+    }
+
+    fn divide_scalar_f32(
+        &mut self,
+        input: &[u32],
+        scalar: u32,
+        output: &mut [u32],
+    ) -> Result<(), u32> {
+        self.cuda_lane_count += input.len();
+        match self
+            .device
+            .execute_float32_divide_scalar(input, scalar, output)
         {
             Ok((kernel_ms, submit_ms)) => {
                 self.kernel_gpu_ms += kernel_ms;

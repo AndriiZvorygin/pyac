@@ -209,7 +209,12 @@ fn append_vector_add(words: &mut std::vec::Vec<u32>, left: &[f32], right: &[f32]
     append_auto(words, &invocation);
 }
 
-fn append_vector_scalar_multiply(words: &mut std::vec::Vec<u32>, input: &[f32], scalar: f32) {
+fn append_vector_scalar_action(
+    words: &mut std::vec::Vec<u32>,
+    input: &[f32],
+    scalar: f32,
+    verb: u32,
+) {
     let routine = SOFTMAX_NAME;
     let mut definition = std::vec![NAME_TYPE, routine[0], routine[1], NOMINATIVE];
     definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[LOGITS_NAME]));
@@ -220,12 +225,12 @@ fn append_vector_scalar_multiply(words: &mut std::vec::Vec<u32>, input: &[f32], 
     definition.extend([DESTINATION, CEREMONY, MOOD_DEFINITION]);
     append_auto(words, &definition);
 
-    let mut multiply = std::vec![NAME_TYPE, LOGITS_NAME, SOURCE];
-    multiply.extend([0xd01d, scalar.to_bits() & 0xffff, scalar.to_bits() >> 16]);
-    multiply.push(COMITATIVE);
-    multiply.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[ANSWER_NAME]));
-    multiply.extend([DESTINATION, MULTIPLY, DEONTIC]);
-    append_auto(words, &multiply);
+    let mut action = std::vec![NAME_TYPE, LOGITS_NAME, SOURCE];
+    action.extend([0xd01d, scalar.to_bits() & 0xffff, scalar.to_bits() >> 16]);
+    action.push(COMITATIVE);
+    action.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[ANSWER_NAME]));
+    action.extend([DESTINATION, verb, DEONTIC]);
+    append_auto(words, &action);
 
     append_auto(words, &[NAME_TYPE, ANSWER_NAME, NOMINATIVE, MOOD_RETURN]);
     append_auto(
@@ -270,6 +275,28 @@ impl ProgramletLaneExecutor for CountingLaneExecutor {
         self.calls += 1;
         self.lanes += input.len();
         SequentialProgramletLaneExecutor.multiply_scalar_f32(input, scalar, output)
+    }
+
+    fn subtract_scalar_f32(
+        &mut self,
+        input: &[u32],
+        scalar: u32,
+        output: &mut [u32],
+    ) -> Result<(), u32> {
+        self.calls += 1;
+        self.lanes += input.len();
+        SequentialProgramletLaneExecutor.subtract_scalar_f32(input, scalar, output)
+    }
+
+    fn divide_scalar_f32(
+        &mut self,
+        input: &[u32],
+        scalar: u32,
+        output: &mut [u32],
+    ) -> Result<(), u32> {
+        self.calls += 1;
+        self.lanes += input.len();
+        SequentialProgramletLaneExecutor.divide_scalar_f32(input, scalar, output)
     }
 }
 
@@ -613,13 +640,16 @@ fn parallel_vector_add_worker_matches_sequential_programlet_result() {
     assert_eq!(lane_executor.lanes, 16);
 }
 
-#[test]
-fn parallel_vector_scalar_multiply_worker_matches_sequential_programlet_result() {
+fn assert_parallel_vector_scalar_action_matches_sequential(
+    input: &[f32],
+    scalar: f32,
+    verb: u32,
+    expected_error: u32,
+) {
     let mut words = std::vec::Vec::new();
-    let input = [1.0, -2.0, 0.5, 8.0, 2.0, 4.0, -3.0, 0.125];
-    append_vector_scalar_multiply(&mut words, &input, 2.5);
+    append_vector_scalar_action(&mut words, input, scalar, verb);
     let expected = run(&words);
-    assert_eq!(expected.error, 0, "{expected:?}");
+    assert_eq!(expected.error, expected_error, "{expected:?}");
 
     let codelet_count = words.len() / CODELET_WORDS;
     let mut directory = [0; PROGRAMLET_ROUTINE_DIRECTORY_WORDS];
@@ -649,15 +679,31 @@ fn parallel_vector_scalar_multiply_worker_matches_sequential_programlet_result()
         &mut lane_executor,
     );
 
-    assert_eq!(actual.error, 0, "{actual:?}");
-    assert_eq!(actual.value_kind, expected.value_kind);
-    assert_eq!(actual.length, expected.length);
-    assert_eq!(
-        &actual.values[..actual.length as usize],
-        &expected.values[..expected.length as usize]
-    );
+    assert_eq!(actual.error, expected.error, "{actual:?}");
+    if expected.error == 0 {
+        assert_eq!(actual.value_kind, expected.value_kind);
+        assert_eq!(actual.length, expected.length);
+        assert_eq!(
+            &actual.values[..actual.length as usize],
+            &expected.values[..expected.length as usize]
+        );
+    }
     assert_eq!(lane_executor.calls, 1);
     assert_eq!(lane_executor.lanes, input.len());
+}
+
+#[test]
+fn parallel_vector_scalar_arithmetic_matches_sequential_case_semantics() {
+    let input = [1.0, -2.0, 0.5, 8.0, 2.0, 4.0, -3.0, 0.125];
+    assert_parallel_vector_scalar_action_matches_sequential(&input, 2.5, MULTIPLY, 0);
+    assert_parallel_vector_scalar_action_matches_sequential(&input, 2.5, 0xabd2, 0);
+    assert_parallel_vector_scalar_action_matches_sequential(&input, 2.0, 0x8893, 0);
+    assert_parallel_vector_scalar_action_matches_sequential(
+        &input,
+        0.0,
+        0x8893,
+        ERROR_DIVISION_BY_ZERO,
+    );
 }
 
 #[test]
