@@ -6,6 +6,31 @@ and exact test outcome. A queued or timed-out job is not a passing test. Entries
 are historical: compare the recorded source revision with `git rev-parse HEAD`
 before assuming the deployed artifact matches the checkout.
 
+## 2026-12-01: Full-width float64 source-order sum
+
+Float64 `sum` (`kl6m psas`) now streams counted type-6 quote lanes through the
+full 65,535-lane width, matching the source-order CPU result without creating
+a width-sized vector temporary. It deliberately remains a sequential
+interpreter operation; the CUDA lane-worker count is zero for this fixture.
+The Housekeeper route sent the same full-width pack through the SWAC Rust CUDA
+worker and returned the exact scalar result.
+
+| Field | Evidence |
+| --- | --- |
+| Source revision / checkout | `03d4cffe053e496d972f31e0398dbbd65dfb1d52`; clean |
+| Host and route | Mriczo client -> SWAC Housekeeper -> SWAC Rust CUDA cubin worker |
+| GPU | NVIDIA GeForce RTX 3060 |
+| Runtime image | `sha256:a77badff3d03e10f1e5d95ee76a662e3c74ce3fd4478bdc1998fd9a014609ee9` (`liberit/pyac-vliw-runtime:cuda-sm86-888d8b40c8ac83f6`) |
+| Cubin SHA-256 | `888d8b40c8ac83f60af5af996c5aed1912e7ca83cd74ae3790f0682871df2921` |
+| Runtime readiness | Cubin initialized in 0.13 s; service ready in 1,071 ms |
+| CPU checks | `cargo test --release -q`; `cargo build --release --all-targets`; core no-default-features suite; `gpu_parity_shape`; parity-probe generation; passed |
+| Projection canary | 768/768 float32 outputs matched; CPU median 23.828 ms, CUDA kernel 3.308 ms, Housekeeper wall 1,731 ms |
+| Housekeeper parity | All 15 successful fixtures passed, including full-width float32 and float64 sums; 3 expected error causes matched |
+| Wide sums | Float32 and float64 each summed 65,535 counted-quote lanes to `8191.5`; both reported zero CUDA lane-worker executions |
+| Wide elementwise result | All seven float32 operations matched over 65,535 lanes; 458,745 CUDA lane executions |
+| Deployment | Clean image retained on SWAC; VLIW runtime reloaded independently of Housekeeper |
+| Rollback | `bash container/pyac-vliw-runtime/command/cuda-canary.sh swac liberit/pyac-vliw-runtime:cuda-sm86-888d8b40c8ac83f6 rollback` |
+
 ## 2026-12-01: Full-width sequential float32 sum
 
 Float32 `sum` (`kl6m psas`) now accepts a counted type-6 quote through the
