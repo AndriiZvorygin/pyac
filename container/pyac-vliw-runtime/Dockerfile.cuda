@@ -9,8 +9,13 @@
 FROM ubuntu:24.04 AS kernel-builder
 ARG SOURCE_REVISION=unknown
 ARG SOURCE_CHECKOUT=unknown
+ARG UBUNTU_MIRROR=http://archive.ubuntu.com/ubuntu
 ENV DEBIAN_FRONTEND=noninteractive
-RUN apt-get -o Acquire::ForceIPv4=true update \
+RUN sed -i \
+      -e "s|http://archive.ubuntu.com/ubuntu|${UBUNTU_MIRROR}|g" \
+      -e "s|http://security.ubuntu.com/ubuntu|${UBUNTU_MIRROR}|g" \
+      /etc/apt/sources.list.d/ubuntu.sources \
+    && apt-get -o Acquire::ForceIPv4=true update \
     && apt-get -o Acquire::ForceIPv4=true install -y --no-install-recommends \
        build-essential ca-certificates curl git \
     && rm -rf /var/lib/apt/lists/*
