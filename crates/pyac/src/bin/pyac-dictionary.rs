@@ -200,9 +200,9 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         ))
         .into());
     };
-    if *maximum_index != 63 {
+    if *maximum_index != 65_533 {
         return Err(io::Error::other(format!(
-            "CPU maximum-index probe returned {maximum_index}, expected first tie at 63"
+            "CPU maximum-index probe returned {maximum_index}, expected first tie at 65,533"
         ))
         .into());
     }
@@ -430,7 +430,7 @@ fn vector_lane_worker_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
 }
 
 /// A vector maximum reduction returns the first index when equal maxima occur
-/// on opposite sides of a CUDA reduction-group boundary.
+/// in the final two lanes of a maximum-width counted quote.
 fn maximum_probe_codelets(output_type: u16) -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     const NAME: u16 = 0x225e;
     const NOMINATIVE: u16 = 0x24de;
@@ -510,11 +510,11 @@ fn maximum_probe_codelets(output_type: u16) -> Vec<[u16; pyac::WORDS_PER_CODELET
         ],
     );
 
-    let mut values = (0..128)
+    let mut values = (0..65_535)
         .map(|index| (index % 13) as f32)
         .collect::<Vec<_>>();
-    values[63] = 100.0;
-    values[64] = 100.0;
+    values[65_533] = 100.0;
+    values[65_534] = 100.0;
     let mut quote = vec![0xd61d, values.len() as u16];
     for value in values {
         let bits = value.to_bits();

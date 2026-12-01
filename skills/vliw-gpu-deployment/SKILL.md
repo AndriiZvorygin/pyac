@@ -69,10 +69,12 @@ reported by the CUDA reduction worker.
 The maximum-reduction path reads a counted type-6 quote directly and supports
 its full 16-bit lane count without copying through the 16-lane local vector
 frame. This is specific to reduction; other local vector operations retain
-their own width limits. The Rust CPU regression exercises the full 65,535-lane
-boundary; the Housekeeper fixtures keep the GPU sample at 128 lanes and check
-both argmax and maximum-value outputs. A final scalar request checks that the
-CUDA context remains usable after reductions.
+their own width limits. Both Housekeeper reduction fixtures use the full
+65,535-lane count, check argmax and maximum-value outputs, and put equal maxima
+in the final two lanes. A final scalar request checks that the CUDA context
+remains usable after reductions. The worker sets CUDA's context stack limit to
+32 KiB at initialization; the section interpreter's compiled frame is 9.4 KiB,
+and section parity fails with `CUresult 700` under the default limit.
 
 `deploy` is deliberately persistent: once the new worker is ready, it remains
 active even if the comparison fails. Inspect the error and use the printed

@@ -26,11 +26,11 @@ snapshot="$(curl --fail-with-body -sS --max-time 10 "$url/snapshot")" || {
   exit 1
 }
 
-cpu_probe="$(cargo run --quiet --release --bin pyac-dictionary -- parity-probe)"
 workdir="$(mktemp -d)"
 trap 'rm -rf "$workdir"' EXIT
+cargo run --quiet --release --bin pyac-dictionary -- parity-probe > "$workdir/cpu-probe.json"
 
-python3 - "$url" "$cpu_probe" "$target_host" "$source_user" "$secret_file" "$workdir" "$timeout_seconds" <<'PY'
+python3 - "$url" "$workdir/cpu-probe.json" "$target_host" "$source_user" "$secret_file" "$workdir" "$timeout_seconds" <<'PY'
 import json
 import pathlib
 import secrets
@@ -39,9 +39,9 @@ import sys
 import time
 import urllib.request
 
-url, probe_json, target_host, source_user, secret_file, workdir, timeout_text = sys.argv[1:]
+url, probe_path, target_host, source_user, secret_file, workdir, timeout_text = sys.argv[1:]
 timeout_seconds = int(timeout_text)
-probe = json.loads(probe_json)
+probe = json.loads(pathlib.Path(probe_path).read_text())
 work = pathlib.Path(workdir)
 
 
@@ -186,9 +186,9 @@ for ordinal, (name, expected, pack_hex) in enumerate(probes):
                     f"{name}: expected 96 CUDA vector lanes across add, maximum, multiply, subtract, divide, and exponential, got "
                     f"{result.get('cudaVectorLaneCount', 0)}"
                 )
-            if name in {"vector-argmax", "vector-maximum-value"} and result.get("cudaVectorLaneCount", 0) != 128:
+            if name in {"vector-argmax", "vector-maximum-value"} and result.get("cudaVectorLaneCount", 0) != 65535:
                 raise RuntimeError(
-                    f"{name}: expected all 128 CUDA maximum-reduction input lanes, got "
+                    f"{name}: expected all 65,535 CUDA maximum-reduction input lanes, got "
                     f"{result.get('cudaVectorLaneCount', 0)}"
                 )
             print(

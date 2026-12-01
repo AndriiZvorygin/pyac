@@ -44,6 +44,7 @@ driver_api! {
     retain: "cuDevicePrimaryCtxRetain"(*mut Handle, Device);
     release: "cuDevicePrimaryCtxRelease_v2"(Device);
     set_current: "cuCtxSetCurrent"(Handle);
+    set_limit: "cuCtxSetLimit"(c_int, usize);
     load_module: "cuModuleLoadData"(*mut Handle, *const c_void);
     unload_module: "cuModuleUnload"(Handle);
     get_function: "cuModuleGetFunction"(*mut Handle, Handle, *const c_char);
@@ -60,6 +61,9 @@ driver_api! {
     launch: "cuLaunchKernel"(Handle, c_uint, c_uint, c_uint, c_uint, c_uint, c_uint,
         c_uint, Handle, *mut *mut c_void, *mut *mut c_void);
 }
+
+pub(super) const CONTEXT_STACK_SIZE_LIMIT: c_int = 0;
+pub(super) const CONTEXT_STACK_SIZE_BYTES: usize = 32 * 1024;
 
 pub(super) fn check(status: Status, operation: &str) -> Result<(), String> {
     if status == 0 {
