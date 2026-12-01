@@ -22,7 +22,7 @@ bash container/pyac-vliw-runtime/command/build.sh
 bash container/pyac-vliw-runtime/command/build.sh mriczo
 
 # Select another Ubuntu package mirror when the default archive is unreachable.
-PYAC_UBUNTU_MIRROR=https://mirrors.edge.kernel.org/ubuntu \
+PYAC_UBUNTU_MIRROR=http://mirrors.edge.kernel.org/ubuntu \
   bash container/pyac-vliw-runtime/command/build.sh mriczo
 
 # Build and temporarily verify; restore the previous worker at the end.
