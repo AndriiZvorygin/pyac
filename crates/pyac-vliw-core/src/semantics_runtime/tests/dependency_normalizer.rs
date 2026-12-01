@@ -356,6 +356,104 @@ fn perlative_channel_bindings_order_only_actions_using_the_same_route() {
 }
 
 #[test]
+fn conditional_arms_keep_perlative_channels_out_of_value_reads() {
+    const X: u32 = 0x4930;
+    const Y: u32 = 0x4ac6;
+    const ROUTE: u32 = 0x5c60;
+
+    let tokens = [
+        NUMBER_TYPE,
+        NAME_TYPE,
+        X,
+        ACCUSATIVE,
+        NUMBER_TYPE,
+        NAME_TYPE,
+        Y,
+        SOURCE,
+        TINY,
+        CONDITIONAL,
+        NUMBER_QUOTE,
+        2,
+        ACCUSATIVE,
+        NUMBER_TYPE,
+        NAME_TYPE,
+        X,
+        DESTINATION,
+        NAME_TYPE,
+        ROUTE,
+        PERLATIVE,
+        PLUS,
+        DEONTIC,
+        NUMBER_QUOTE,
+        2,
+        ACCUSATIVE,
+        NUMBER_TYPE,
+        NAME_TYPE,
+        X,
+        DESTINATION,
+        NAME_TYPE,
+        ROUTE,
+        PERLATIVE,
+        SUBTRACT,
+        DEONTIC,
+    ];
+    let boundaries = tokens
+        .iter()
+        .enumerate()
+        .filter_map(|(index, token)| {
+            matches!(
+                *token,
+                ACCUSATIVE | SOURCE | DESTINATION | PERLATIVE | CONDITIONAL | DEONTIC
+            )
+            .then_some(index)
+        })
+        .collect::<std::vec::Vec<_>>();
+    let mut words = std::vec::Vec::new();
+    for (chunk_index, chunk) in tokens.chunks(CODELET_WORDS - 1).enumerate() {
+        let final_codelet = chunk_index + 1 == tokens.len().div_ceil(CODELET_WORDS - 1);
+        let offset = chunk_index * (CODELET_WORDS - 1);
+        let mut codelet = [0; CODELET_WORDS];
+        codelet[0] = u32::from(final_codelet);
+        codelet[1..chunk.len() + 1].copy_from_slice(chunk);
+        for slot in 0..chunk.len() {
+            if boundaries.contains(&(offset + slot)) == final_codelet {
+                codelet[0] |= 1 << (slot + 1);
+            }
+        }
+        words.extend(codelet);
+    }
+
+    let codelet_count = words.len() / CODELET_WORDS;
+    let (token_count, _) = collect_sentence_at(&words, codelet_count, 0, codelet_count, 0)
+        .expect("conditional sentence boundaries");
+    let view = SentenceView::new(&words, 0, token_count);
+    let mut sentence = ParsedSentence::empty();
+    assert_eq!(
+        parse_programlet_dependency_sentence(&view, &mut sentence),
+        0
+    );
+    let mut effects = super::super::programlet_effects::SentenceEffects::EMPTY;
+    assert_eq!(
+        super::super::programlet_effects::derive_sentence_effects(&sentence, &view, &mut effects,),
+        0
+    );
+    assert!(!effects.opaque);
+    let channel = effects.references[..effects.reference_count]
+        .iter()
+        .find(|effect| effect.case_role == PERLATIVE)
+        .expect("conditional branch route effect");
+    assert_eq!(
+        channel.access,
+        super::super::programlet_effects::REFERENCE_CHANNEL
+    );
+    assert!(effects.references[..effects.reference_count].iter().all(
+        |effect| !(effect.name.length == 1
+            && view.token_unchecked(effect.name.start) == ROUTE
+            && effect.access == super::super::programlet_effects::REFERENCE_READ)
+    ));
+}
+
+#[test]
 fn packet_effects_normalize_to_structural_versions_and_ready_waves() {
     const X: u32 = 0x4930;
     const Y: u32 = 0x4ac6;
