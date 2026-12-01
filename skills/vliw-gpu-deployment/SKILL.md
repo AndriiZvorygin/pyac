@@ -21,6 +21,10 @@ bash container/pyac-vliw-runtime/command/build.sh
 # Build, replace the worker, and run the Housekeeper canary. deploy is default.
 bash container/pyac-vliw-runtime/command/build.sh mriczo
 
+# Select another Ubuntu package mirror when the default archive is unreachable.
+PYAC_UBUNTU_MIRROR=https://mirrors.edge.kernel.org/ubuntu \
+  bash container/pyac-vliw-runtime/command/build.sh mriczo
+
 # Build and temporarily verify; restore the previous worker at the end.
 bash container/pyac-vliw-runtime/command/build.sh mriczo verify
 

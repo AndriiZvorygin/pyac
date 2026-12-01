@@ -26,6 +26,7 @@ revision="$(git rev-parse HEAD)"
 checkout=clean
 [[ -z "$(git status --porcelain --untracked-files=no)" ]] || checkout=dirty
 base="liberit/pyac-vliw-runtime:cuda-sm86-build-${revision:0:12}"
+ubuntu_mirror="${PYAC_UBUNTU_MIRROR:-http://archive.ubuntu.com/ubuntu}"
 
 DOCKER_BUILDKIT=1 docker build \
   --network=host \
@@ -34,6 +35,7 @@ DOCKER_BUILDKIT=1 docker build \
   --build-context "cuda-tools=/usr/local/cuda/bin" \
   --build-arg "SOURCE_REVISION=$revision" \
   --build-arg "SOURCE_CHECKOUT=$checkout" \
+  --build-arg "UBUNTU_MIRROR=$ubuntu_mirror" \
   --tag "$base" \
   .
 
