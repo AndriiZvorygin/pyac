@@ -145,13 +145,18 @@ that breaks either is a real defect. There is no JSON form of the dictionary.
 
 ## The device path
 
-Only the CUDA cubin is proven. It needs Docker and `ptxas`:
+Only the CUDA cubin is proven. The build host needs Docker, CUDA 12.8 `ptxas`,
+and `nightly-2026-08-15` with `rust-src`, `llvm-tools`, and
+`llvm-bitcode-linker`. The script compiles locally and packages the fresh
+artifacts into the image:
 
 ```sh
-bash container/pyac-vliw-runtime/command/build.sh        # ~130 s, emits CUBIN_SHA256
-# run the image, then:
-bash container/pyac-vliw-runtime/command/parity.sh       # exits non-zero if GPU ≠ CPU
+bash container/pyac-vliw-runtime/command/build-and-deploy.sh --deploy --host mriczo
+bash container/pyac-vliw-runtime/command/parity.sh
 ```
+
+This reloads the Pyac VLIW service independently; Housekeeper remains running.
+The parity script sends its probes through Housekeeper to the reloaded worker.
 
 Verified on an RTX 3090: loads the cubin in 0.13 s at startup, `1 plus 1` returns
 `2` from the kernel. **Vulkan is not a supported backend** — the shader compiles

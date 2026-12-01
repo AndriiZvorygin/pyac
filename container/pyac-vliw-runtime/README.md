@@ -24,10 +24,12 @@ path converts at its own `u32` storage-buffer boundary and keeps the same pack
 format and runtime behavior.
 
 Build on Mriczo, not SWAC. The build needs Docker, the host CUDA 12.8
-`ptxas` at `/usr/local/cuda/bin/ptxas`, and network access for the pinned Rust
-toolchain and crates. The cubin and runtime binary are built in a multi-stage
-Docker build; the runtime image contains only compiled artifacts, never a
-compiler or toolchain.
+`ptxas` at `/usr/local/cuda/bin/ptxas`, and the installed Rust toolchain
+`nightly-2026-08-15` with `rust-src`, `llvm-tools`, and
+`llvm-bitcode-linker`. `command/build.sh` compiles the cubin and runtime binary
+on the host, then assembles the image from those artifacts. This keeps Ubuntu
+package mirrors out of the build path. The runtime image contains only compiled
+artifacts, never a compiler or toolchain.
 
 The repo workflow checklist is [the VLIW GPU deployment skill](../../skills/vliw-gpu-deployment/SKILL.md).
 

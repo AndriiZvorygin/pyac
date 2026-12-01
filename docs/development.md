@@ -95,16 +95,15 @@ presented as external evidence.
 
 ## The device path
 
-CUDA is proven; Vulkan is not. See `AGENTS.md`. The build is Docker-driven
-because it needs a pinned nightly with `rust-src` and `ptxas`:
+CUDA is proven; Vulkan is not. See `AGENTS.md`. The build uses the pinned host
+nightly with `rust-src` and CUDA 12.8 `ptxas`, then assembles a runtime image:
 
 ```sh
 bash container/pyac-vliw-runtime/command/build.sh
 ```
 
-The image compiles the cubin at build time and the runtime stage copies artifacts
-only. Keep it that way: service startup must not compile, and must stay under 60
-seconds.
+The script compiles the cubin before image assembly and packages only the worker,
+cubin, and metadata. Keep service startup under 60 seconds; it must not compile.
 
 ## Style
 
