@@ -392,6 +392,20 @@ impl ProgramletLaneExecutor for CountingLaneExecutor {
         SequentialProgramletLaneExecutor.minimum_reduce_f32(input)
     }
 
+    #[cfg(feature = "shader-f64")]
+    fn maximum_reduce_f64(&mut self, input: &dyn ProgramletF64Input) -> Result<(u64, u32), u32> {
+        self.calls += 1;
+        self.lanes += input.length();
+        SequentialProgramletLaneExecutor.maximum_reduce_f64(input)
+    }
+
+    #[cfg(feature = "shader-f64")]
+    fn minimum_reduce_f64(&mut self, input: &dyn ProgramletF64Input) -> Result<(u64, u32), u32> {
+        self.calls += 1;
+        self.lanes += input.length();
+        SequentialProgramletLaneExecutor.minimum_reduce_f64(input)
+    }
+
     fn multiply_scalar_f32(
         &mut self,
         input: &[u32],
@@ -1988,7 +2002,30 @@ fn counted_float64_quote_argmax_supports_full_width_and_first_tie() {
     append_argmax_program(&mut words, f64_quote(&values));
 
     let result = run(&words);
+    let (worker_result, calls, lanes) = run_with_counting_lane_executor(&words);
     assert_eq!(result.error, 0, "wide float64 argmax: {result:?}");
+    assert_eq!(worker_result, result);
+    assert_eq!(calls, 1);
+    assert_eq!(lanes, MAX_U16 as usize);
+    assert_eq!(result.value_kind, VALUE_UNSIGNED);
+    assert_eq!(result.values[0], 65_533);
+}
+
+#[test]
+#[cfg(feature = "shader-f64")]
+fn counted_float64_quote_argmin_supports_full_width_and_first_tie() {
+    let mut values = std::vec![1.0f64; MAX_U16 as usize];
+    values[65_533] = -100.0;
+    values[65_534] = -100.0;
+    let mut words = std::vec::Vec::new();
+    append_minimum_reduction_program(&mut words, f64_quote(&values), NUMBER_TYPE);
+
+    let result = run(&words);
+    let (worker_result, calls, lanes) = run_with_counting_lane_executor(&words);
+    assert_eq!(result.error, 0, "wide float64 argmin: {result:?}");
+    assert_eq!(worker_result, result);
+    assert_eq!(calls, 1);
+    assert_eq!(lanes, MAX_U16 as usize);
     assert_eq!(result.value_kind, VALUE_UNSIGNED);
     assert_eq!(result.values[0], 65_533);
 }
@@ -2005,7 +2042,11 @@ fn counted_float64_quote_minimum_value_supports_full_width() {
     append_minimum_reduction_program(&mut words, f64_quote(&values), FLOAT_TYPE);
 
     let result = run(&words);
+    let (worker_result, calls, lanes) = run_with_counting_lane_executor(&words);
     assert_eq!(result.error, 0, "wide float64 minimum: {result:?}");
+    assert_eq!(worker_result, result);
+    assert_eq!(calls, 1);
+    assert_eq!(lanes, MAX_U16 as usize);
     assert_eq!(result.value_kind, VALUE_FLOAT64);
     let actual = f64::from_bits(u64::from(result.values[0]) | (u64::from(result.values[1]) << 32));
     assert_eq!(actual, -100.0);

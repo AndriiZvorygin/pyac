@@ -392,6 +392,78 @@ pub unsafe extern "ptx-kernel" fn execute_pyac_float32_maximum_reduce(
     partial_errors[block] = error;
 }
 
+/// Reduce float64 values to their finite maximum and earliest matching index.
+///
+/// The worker stages contiguous groups just as for float32. Comparing the
+/// value and source index together preserves the interpreter's first-tie
+/// result independent of the staging boundaries.
+#[unsafe(no_mangle)]
+pub unsafe extern "ptx-kernel" fn execute_pyac_float64_maximum_reduce(
+    input_values: *const u64,
+    input_indices: *const u32,
+    input_errors: *const u32,
+    input_count: u32,
+    has_indices: u32,
+    has_errors: u32,
+    output_values: *mut u64,
+    output_indices: *mut u32,
+    output_errors: *mut u32,
+) {
+    const GROUP: usize = 8;
+    let block = unsafe { _block_idx_x() } as usize;
+    if unsafe { _thread_idx_x() } != 0 {
+        return;
+    }
+    let count = input_count as usize;
+    let output_count = count.div_ceil(GROUP);
+    let start = block * GROUP;
+    if block >= output_count {
+        return;
+    }
+    let end = (start + GROUP).min(count);
+    let values = unsafe { from_raw_parts(input_values, count) };
+    let indices = if has_indices == 0 {
+        None
+    } else {
+        Some(unsafe { from_raw_parts(input_indices, count) })
+    };
+    let input_error_words = if has_errors == 0 {
+        None
+    } else {
+        Some(unsafe { from_raw_parts(input_errors, count) })
+    };
+    let partial_values = unsafe { from_raw_parts_mut(output_values, output_count) };
+    let partial_indices = unsafe { from_raw_parts_mut(output_indices, output_count) };
+    let partial_errors = unsafe { from_raw_parts_mut(output_errors, output_count) };
+
+    let mut best_bits = 0u64;
+    let mut best_index = u32::MAX;
+    let mut error = 0;
+    let mut lane = start;
+    while lane < end {
+        if let Some(input_error_words) = input_error_words {
+            error = preserve_first_runtime_error(error, input_error_words[lane]);
+        }
+        let index = indices.map_or(lane as u32, |indices| indices[lane]);
+        let bits = values[lane];
+        let value = f64::from_bits(bits);
+        if index != u32::MAX && !value.is_finite() {
+            error = preserve_first_runtime_error(error, ERROR_FLOAT_DOMAIN);
+        } else if index != u32::MAX
+            && (best_index == u32::MAX
+                || value > f64::from_bits(best_bits)
+                || (value == f64::from_bits(best_bits) && index < best_index))
+        {
+            best_bits = bits;
+            best_index = index;
+        }
+        lane += 1;
+    }
+    partial_values[block] = best_bits;
+    partial_indices[block] = best_index;
+    partial_errors[block] = error;
+}
+
 /// Multiply one float32 scalar across independent vector lanes.
 #[unsafe(no_mangle)]
 pub unsafe extern "ptx-kernel" fn execute_pyac_float32_multiply_scalar_lanes(

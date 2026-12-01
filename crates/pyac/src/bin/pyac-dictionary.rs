@@ -394,6 +394,11 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
+    let (wide_f64_argmin_pack_bytes, wide_f64_argmin_result) = wide_float64_argmin_probe()?;
+    let wide_f64_argmin_pack_hex = wide_f64_argmin_pack_bytes
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect::<String>();
     Ok(json!({
         "result": {"type": "unsigned", "value": value},
         "packHex": pack_hex,
@@ -430,7 +435,9 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         "wideF64ArgmaxResult": wide_f64_argmax_result,
         "wideF64ArgmaxPackHex": wide_f64_argmax_pack_hex,
         "wideF64MinimumResult": wide_f64_minimum_result,
-        "wideF64MinimumPackHex": wide_f64_minimum_pack_hex
+        "wideF64MinimumPackHex": wide_f64_minimum_pack_hex,
+        "wideF64ArgminResult": wide_f64_argmin_result,
+        "wideF64ArgminPackHex": wide_f64_argmin_pack_hex
     }))
 }
 
@@ -804,10 +811,15 @@ fn wide_float64_minimum_probe() -> Result<(Vec<u8>, Value), Box<dyn std::error::
     wide_float64_reduction_probe(WideFloat64Reduction::MinimumValue)
 }
 
+fn wide_float64_argmin_probe() -> Result<(Vec<u8>, Value), Box<dyn std::error::Error>> {
+    wide_float64_reduction_probe(WideFloat64Reduction::MinimumIndex)
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum WideFloat64Reduction {
     Sum,
     MaximumIndex,
+    MinimumIndex,
     MinimumValue,
 }
 
@@ -871,7 +883,10 @@ fn wide_float64_reduction_probe(
 
     let mut codelets = Vec::new();
     let vector_type = [FLOAT_CLASS, VECTOR];
-    let output_type: &[u16] = if reduction == WideFloat64Reduction::MaximumIndex {
+    let output_type: &[u16] = if matches!(
+        reduction,
+        WideFloat64Reduction::MaximumIndex | WideFloat64Reduction::MinimumIndex
+    ) {
         &[NUMBER]
     } else {
         &[FLOAT_CLASS]
@@ -891,7 +906,7 @@ fn wide_float64_reduction_probe(
         WideFloat64Reduction::MaximumIndex => {
             sum.extend([MAXIMUM_FIRST, MAXIMUM_SECOND]);
         }
-        WideFloat64Reduction::MinimumValue => {
+        WideFloat64Reduction::MinimumIndex | WideFloat64Reduction::MinimumValue => {
             sum.extend([MINIMUM_FIRST, MINIMUM_SECOND]);
         }
     }
@@ -917,7 +932,7 @@ fn wide_float64_reduction_probe(
                     -1.0
                 }
             }
-            WideFloat64Reduction::MinimumValue => {
+            WideFloat64Reduction::MinimumIndex | WideFloat64Reduction::MinimumValue => {
                 if lane == 65_533 || lane == 65_534 {
                     -100.0
                 } else {
@@ -944,16 +959,19 @@ fn wide_float64_reduction_probe(
     let pack = pyac::encode_pack(&codelets)?;
     let decoded = pyac::decode_pack(&pack)?;
     let output = pyac::execute_pack(&decoded)?;
-    if reduction == WideFloat64Reduction::MaximumIndex {
+    if matches!(
+        reduction,
+        WideFloat64Reduction::MaximumIndex | WideFloat64Reduction::MinimumIndex
+    ) {
         let [PyacValue::Unsigned(value)] = output.as_slice() else {
             return Err(io::Error::other(format!(
-                "CPU wide float64 maximum-index probe returned unexpected values: {output:?}"
+                "CPU wide float64 extremum-index probe returned unexpected values: {output:?}"
             ))
             .into());
         };
         if *value != 65_533 {
             return Err(io::Error::other(format!(
-                "CPU wide float64 maximum-index probe returned {value}, expected 65,533"
+                "CPU wide float64 extremum-index probe returned {value}, expected 65,533"
             ))
             .into());
         }
