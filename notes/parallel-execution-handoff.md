@@ -96,11 +96,11 @@ matched the CPU values exactly. Its cubin SHA-256 is
 from clean revision `be635c60831ef36d5eb32597fa69748f1f0ef2f6`. The VLIW service
 was independently reloaded and initialized the RTX 3090 runtime in 0.12 s. The
 768x768 projection canary passed at 2.954 ms CUDA-kernel time versus 20.110 ms
-CPU time; Housekeeper wall time was 2.377 s. The latest clean-image build is
+CPU time; Housekeeper wall time was 2.377 s. The preceding clean-image build was
 revision `d247d5641296de64004bd70324c4f823b77d3c79`, with cubin SHA-256
 `f9b955015fada305497135c05ce14f283c3586cb45ead4611e483b705690c2f5`. It
 independently reloaded the VLIW service, which initialized on the RTX 3090 in
-0.16 s, and the Housekeeper parity suite passed all six vector operations (96
+0.16 s, and the Housekeeper parity suite passed six vector operations (96
 lanes) along with scalar, dependency-wave, and sections fixtures. The new
 projection canary measured 5.601 ms CUDA-kernel time versus 20.608 ms CPU time;
 the follow-up timed run measured 3.305 ms kernel time and 5.389 s Housekeeper
@@ -116,19 +116,19 @@ and the next allocation failed with `CUresult 700`. The worker now sets this
 limit to 32 KiB. After deployment, the VLIW service initialized the RTX 3090 in
 0.10 s, the 768x768 projection canary passed (3.328 ms CUDA-kernel versus
 19.717 ms CPU; 1.789 s Housekeeper wall time), and the full Housekeeper parity
-script passed: scalar, dependency-wave, two sections by source index, all six
+script passed: scalar, dependency-wave, two sections by source index, six
 elementwise operations (96 lanes), 65,535-lane argmax (first maximum at index
 65,533), 65,535-lane maximum-value reduction (100), and a trailing scalar
 request.
 
 Broader vector and storage effects, dynamic-producer and fine-grained
 completion scheduling, language-derived effect channels, cooperative section
-scheduling, and inter-procedural call summaries remain open. Vector lane
-execution in the source tree covers float32 vector `plus` and `maximum`, scalar
-`multiply`, `subtract`, and `divide`, and `exponential`; other elementwise
-operations, `sum`, and variance still execute sequentially; minimum (`psec
-bwit`, *"the smallest possible quantity"*) now shares the staged maximum
-reduction path by sign-bit inversion.
+scheduling, and inter-procedural call summaries remain open. The current
+float32 lane worker covers vector `plus`, `maximum`, and `minimum` (compound
+`psec bwit`), vector-by-scalar `multiply`, `subtract`, and `divide`, plus
+`exponential`. Elementwise minimum uses the comitative (`mwah`) second vector
+and reuses the maximum kernel by sign-bit inversion. `sum` and variance still
+execute sequentially.
 
 ## What is parallel today
 
@@ -257,9 +257,10 @@ version and unfulfilled reads.
 
 **Still needed:** operation-specific vector/storage signatures, per-lane effects,
 and worker actions that can execute the remaining forms. The lane worker now
-handles case-resolved float32 addition, vector maximum, scalar
-multiply/subtract/divide, and exponential. Other vector and storage actions
-keep the sequential path.
+handles case-resolved float32 addition, vector maximum and minimum, scalar
+multiply/subtract/divide, and exponential. Pairwise minimum uses compound
+`psec bwit`, with its second vector in the comitative (`mwah`) case. Other
+vector and storage actions keep the sequential path.
 
 ### 2. Single-writer enforcement, control-aware
 
@@ -314,7 +315,7 @@ actions, including its conditional join. It also checks two independent
 sections by source index and the vector fixture. The clean-image parity gate
 first passed against revision `f675720`; revision
 `be635c60831ef36d5eb32597fa69748f1f0ef2f6` passed the five-operation, 80-lane
-fixture, and the current image passes all six vector operations at 96 lanes.
+fixture, and the current image passes all seven vector operations at 112 lanes.
 Ordered-channel and opaque-barrier graph tests cover the generic planner, but
 no language case currently derives a channel. Fine-grained completion
 scheduling, control-aware joins, and ordered effect channels are still needed.
@@ -341,20 +342,20 @@ carrying one.
 ### 5. Lane-level parallelism inside a section
 
 The section interpreter remains single-threaded. The lane worker handles
-float32 vector `plus` and `maximum`, vector-by-scalar `multiply`, `subtract`,
-`divide`, and `exponential`:
+float32 vector `plus`, `maximum`, and `minimum` (compound `psec bwit`),
+vector-by-scalar `multiply`, `subtract`, `divide`, and `exponential`:
 the interpreter validates the ordinary case semantics, captures the vectors or
 scalar, and gives each lane's input to one CUDA thread. The kernel writes a
 private result lane, and the interpreter resumes after the launch completes.
-These paths need no shared scratch or reduction order. Float32 maximum reduction
-and argmax now use staged contiguous groups; equal maxima select the lowest
-source index, preserving the sequential result. Housekeeper fixtures check
-argmax ties across groups and scalar maximum output at 128 lanes; a scalar
-request afterward checks context health. Sum (`kl6m psas`)
-and variance remain serial because their parallel reduction order has not been
-defined. Other elementwise operations still run serially. Extending cooperation to them
-needs an operation-specific proof of disjoint writes or a defined reduction,
-plus synchronization that builds for both `nvptx64` and `spirv`.
+These paths need no shared scratch or reduction order. Float32 maximum and
+minimum reductions and argmax/argmin now use staged contiguous groups; equal
+extrema select the lowest source index, preserving the sequential result.
+Housekeeper fixtures check both full-width reduction values and indices. Sum
+(`kl6m psas`) and variance remain serial because their parallel reduction order
+has not been defined. Other elementwise operations still run serially.
+Extending cooperation to them needs an operation-specific proof of disjoint
+writes or a defined reduction, plus synchronization that builds for both
+`nvptx64` and `spirv`.
 
 Constraint: the core is `#![no_std]` and must keep building for `nvptx64` and
 `spirv`; `gpu_parity_shape` guards this. Synchronization must be abstracted so
