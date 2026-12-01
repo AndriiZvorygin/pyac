@@ -41,21 +41,22 @@ Conditional regression coverage checks both comparison outcomes, predicate and
 branch dependencies, a later reader waiting for the joined version, step-budget
 accounting, and fallback when branch targets differ. The CUDA worker now
 launches singleton as well as multi-action waves, so the selected branch can
-run on-device after its inputs become ready. The parity fixture and gate now
-expect three CUDA waves and five CUDA actions including the conditional; the
-deployed-service parity run is pending.
+run on-device after its inputs become ready. The parity fixture and gate require
+three CUDA waves and five CUDA actions including the conditional; parity passed
+against the deployed service.
 
 The Housekeeper-routed CUDA parity probe passed on an RTX 3090: scalar `1 + 1`
-returns `2`; the dependency-wave fixture returns `11` with one reported CUDA
-dependency wave and three dispatched actions: source/comitative multiplication,
-an independent numeric write, and boolean copy.
-The clean cubin built from revision
-`6440e22ff6843f32c8ac9e2559a8aa4bd14ddfc5` has SHA-256
-`def382c13c531b056a025dac3821f49d5f67325971662c8406e6d0e8c0f867fa`; the
-service loaded it in 0.12 s. The 768x768 projection canary passed at 3.30 ms
-median CUDA-kernel time versus 19.56 ms CPU time; Housekeeper end-to-end time was
-1.78 s, so the canary demonstrates parity and device-kernel timing, not an
-end-to-end speedup. Dependency-wave dispatch overhead has not been benchmarked.
+returns `2`; the dependency-wave fixture returns `9` with three CUDA waves and
+five CUDA actions. The five include the conditional join; the CUDA kernel
+evaluates its selected branch on-device, and the CPU baseline evaluates the same
+program in source order. The clean cubin built from revision
+`0302e790a0212ac28f1c985bc05e1f0701bdeeb8` has SHA-256
+`ae7d59af59b3e4d937c9c2401d3285de95d01afaf23496b73e3097884b480c6d`; the
+independent VLIW service reload took 0.12 s. Its 768x768 projection canary
+passed at 3.29 ms median CUDA-kernel time versus 19.18 ms CPU time; Housekeeper
+end-to-end time was 1.79 s, so the canary demonstrates parity and device-kernel
+timing, not an end-to-end speedup. Dependency-wave dispatch overhead has not
+been benchmarked.
 
 Broader vector and storage effects, a general dynamic ready queue,
 language-derived effect channels, lane-level section scheduling, and
@@ -102,9 +103,10 @@ Unsupported operations become opaque and keep source order.
   naming without banning harmless reuse.
 - **SSA names keep the existing Pyac grammar.** Generated versions continue to
   use `gi <root> <case>`. Keep the authored root when possible; when a new name
-  is needed, allocate the next legal root in the deterministic root sequence.
-  A legal headnoun compound may merge multiple roots when doing so saves
-  codelets. Do not serialize numeric references or add a new reference marker.
+  is needed, advance to the next legal dictionary root in the deterministic
+  sequence. Do not guess phonemes or append an ad-hoc suffix. A legal headnoun
+  compound may merge two or more roots when doing so saves codelets. Do not
+  serialize numeric references or add a new reference marker.
   Runtime scheduling may use compact structural ids internally; those ids do not
   replace source-level Pyac names or enter the volume. This preserves the
   readable glyph and `.pyac` relationship without a side name table. There is
@@ -206,8 +208,8 @@ uses the same action evaluator. End-to-end tests compare this worker boundary
 with source-order execution and verify that a failing action does not partially
 commit its wave. The Housekeeper parity gate additionally checks
 that the dependency-wave fixture reports three CUDA waves and at least five
-CUDA actions, including its conditional join. This expanded parity gate is
-pending a run against the newly deployed cubin.
+CUDA actions, including its conditional join. This expanded parity gate passed
+against the cubin built from revision `0302e79`.
 Ordered-channel and opaque-barrier graph tests cover the generic planner, but
 no language case currently derives a channel. The general dynamic ready queue,
 control-aware joins, and ordered effect channels are still needed.
