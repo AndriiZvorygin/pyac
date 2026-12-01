@@ -30,6 +30,29 @@ projection canary.
 | Deployment | Retained on Mriczo; prior CUDA worker is kept as the rollback target |
 | Rollback | `bash container/pyac-vliw-runtime/command/cuda-canary.sh mriczo liberit/pyac-vliw-runtime:cuda-sm86-8fe394fed2ae0d58 rollback` |
 
+## 2026-11-30: Compact typed 768x768 projection declaration
+
+Replaced the mutable output vector's private `zi` frame and repeated text
+markers with its native typed name, `fyih pu ve gi hnap`. The declaration is
+one codelet instead of three. The generated projection pack is 2,520,384 bytes,
+64 bytes smaller than the prior 2,520,448-byte pack.
+
+| Field | Evidence |
+| --- | --- |
+| Source revision / checkout | `bfc346ab18d71b46cb08f454c251ccff6a422c83`; clean |
+| Host and route | Mriczo client -> Mriczo Housekeeper -> Rust CUDA cubin worker |
+| GPU | NVIDIA GeForce RTX 3090 |
+| Runtime image | `sha256:91b1f52d385d083cd704bfe8330fae60ec6d26bd55c754780aad4c7d1559bc37` (`liberit/pyac-vliw-runtime:cuda-sm86-777df36888afbe79`) |
+| Cubin SHA-256 | `777df36888afbe79aad367aee0ed32b4b17bd2abe6e34be3a8de0f17c36a5d0d` |
+| Runtime readiness | Cubin initialization 0.10 s; ready in 846 ms |
+| Projection parity | 768/768 float32 rows matched the CPU result bit-for-bit |
+| CPU median | 20.018 ms |
+| CUDA kernel | 1,821.384 ms |
+| Kernel / CPU ratio | 91.0x slower on this interpreted projection workload |
+| Housekeeper wall | 3,404 ms timed job; 3,398 ms warmup |
+| Deployment | Retained on Mriczo; previous CUDA worker is kept as the rollback target |
+| Rollback | `bash container/pyac-vliw-runtime/command/cuda-canary.sh mriczo liberit/pyac-vliw-runtime:cuda-sm86-777df36888afbe79 rollback` |
+
 ## 2026-11-25: Deploy wired into the quiz suite
 
 Building and deploying the CUDA runtime is now a gated quiz,
