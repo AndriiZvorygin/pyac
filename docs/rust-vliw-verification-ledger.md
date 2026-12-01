@@ -6,6 +6,28 @@ and exact test outcome. A queued or timed-out job is not a passing test. Entries
 are historical: compare the recorded source revision with `git rev-parse HEAD`
 before assuming the deployed artifact matches the checkout.
 
+## 2026-12-01: Full-width float32 minimum reduction
+
+Added `psec bwit` minimum/argmin as a staged reduction. The CUDA worker flips
+the IEEE-754 sign bit around the existing maximum kernel, preserving ordered
+values and first-index ties without adding a new kernel entry point. CPU tests
+cover sequential equivalence, signed-zero ties, malformed comitative operands,
+and the full 65,535-lane count.
+
+| Field | Evidence |
+| --- | --- |
+| Source revision / checkout | `2648844b588b54659a5d9b181047dffaae80109f`; clean |
+| Host and route | Mriczo client -> Mriczo Housekeeper -> Rust CUDA cubin worker |
+| GPU | NVIDIA GeForce RTX 3090 |
+| Runtime image | `sha256:532c41b76863d673d5be72f720cc5c62078c58afca468304658432db67f07a34` (`liberit/pyac-vliw-runtime:cuda-sm86-68512d75c4f21c8a`) |
+| Cubin SHA-256 | `68512d75c4f21c8a5609b976ac7b0f386815e8b42583d2b2bfe393b1bdd38c92` |
+| Runtime readiness | Cubin initialization 0.15 s; ready in 944 ms |
+| Projection canary | 768/768 float32 outputs matched; CPU 21.601 ms, CUDA kernel 3.026 ms, Housekeeper wall 5,576 ms |
+| Housekeeper parity | Scalar, dependency waves (3 waves / 5 actions), sections, six vector operations (96 lanes), argmax and max value (65,535 lanes), argmin and min value (65,535 lanes), post-reduction scalar all passed |
+| Minimum outputs | Argmin index `65,533`; minimum value `-100.0`; both equal minima were in the last two lanes |
+| Deployment | Retained on Mriczo; previous CUDA image preserved for rollback |
+| Rollback | `bash container/pyac-vliw-runtime/command/cuda-canary.sh mriczo liberit/pyac-vliw-runtime:cuda-sm86-68512d75c4f21c8a rollback` |
+
 ## 2026-11-30: Counted-loop CUDA projection fast path
 
 Added case-aware read/write analysis and a conservative CUDA path for the
