@@ -1462,8 +1462,10 @@ temporarily removed and passed after restoration.
 
 | Field | Evidence |
 | --- | --- |
-| Source revision / checkout | `c2d77ba344fac006d6e2ec4bd7d7d6f2d86963fa`; clean at build time |
-| CPU checks | `cargo test --release -q`, `cargo test --release -q --no-default-features -p pyac-vliw-core`, `cargo build --release --all-targets -q`, `cargo fmt --all -- --check`, `git diff --check`; passed |
+| Runtime source revision / checkout | `c2d77ba344fac006d6e2ec4bd7d7d6f2d86963fa`; clean at build time |
+| Regression revision | `b942bc4`; adds a typed-destination regression and explanatory comment; no runtime behavior change |
+| CPU checks | On the regression revision, `cargo test --release -q` passed; core: 208 tests; `cargo test --release -q --no-default-features -p pyac-vliw-core`: 195 core tests; formatting and diff checks passed |
+| Build checks | `cargo build --release --all-targets -q` passed at runtime revision `c2d77ba` |
 | GPU and route | Mriczo client -> SWAC Housekeeper -> NVIDIA GeForce RTX 3060 -> Rust CUDA VLIW runtime |
 | Runtime image | `liberit/pyac-vliw-runtime:cuda-sm86-ef2523f52ae0affb` |
 | CUDA cubin SHA-256 | `ef2523f52ae0affb34fe244314088982926eb214716fe9a8e0a32f3097798044` |
