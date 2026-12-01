@@ -143,9 +143,9 @@ probes = [
         probe["storageMinimumValuePackHex"],
     ),
     (
-        "vector-wide-exponential",
-        probe["wideExponentialResult"],
-        probe["wideExponentialPackHex"],
+        "vector-wide-lane-ops",
+        probe["wideLaneResult"],
+        probe["wideLanePackHex"],
     ),
     ("post-reduction-scalar", probe["result"], probe["packHex"]),
     (
@@ -270,13 +270,13 @@ for ordinal, case in enumerate(probes):
                     f"{name}: expected all 65,535 CUDA vector lanes, got "
                     f"{result.get('cudaVectorLaneCount', 0)}"
                 )
-            if name == "vector-wide-exponential" and result.get("cudaVectorLaneCount", 0) != 131070:
+            if name == "vector-wide-lane-ops" and result.get("cudaVectorLaneCount", 0) != 458745:
                 raise RuntimeError(
-                    f"{name}: expected two full-width CUDA exponential maps (131,070 lanes), got "
+                    f"{name}: expected seven full-width CUDA elementwise maps (458,745 lanes), got "
                     f"{result.get('cudaVectorLaneCount', 0)}"
                 )
             display_values = actual
-            if name == "vector-wide-exponential":
+            if name == "vector-wide-lane-ops":
                 vector = actual[0]
                 lanes = vector.get("values", [])
                 display_values = (

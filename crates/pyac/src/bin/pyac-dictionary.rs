@@ -369,8 +369,8 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
-    let (wide_exponential_pack_bytes, wide_exponential_result) = wide_exponential_storage_probe()?;
-    let wide_exponential_pack_hex = wide_exponential_pack_bytes
+    let (wide_lane_pack_bytes, wide_lane_result) = wide_elementwise_storage_probe()?;
+    let wide_lane_pack_hex = wide_lane_pack_bytes
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
@@ -401,14 +401,14 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         "storageMaximumIndexPackHex": storage_maximum_index_pack_hex,
         "storageMinimumValueResult": {"type": "float32", "value": f32::from_bits(*storage_minimum_bits)},
         "storageMinimumValuePackHex": storage_minimum_value_pack_hex,
-        "wideExponentialResult": wide_exponential_result,
-        "wideExponentialPackHex": wide_exponential_pack_hex
+        "wideLaneResult": wide_lane_result,
+        "wideLanePackHex": wide_lane_pack_hex
     }))
 }
 
-/// Run the existing exponential vector sentence over 65,535 external-storage
-/// inputs and return its full working-storage vector for exact CUDA comparison.
-fn wide_exponential_storage_probe() -> Result<(Vec<u8>, Value), Box<dyn std::error::Error>> {
+/// Run all seven elementwise vector sentences over 65,535 external-storage
+/// lanes and return the final working-storage vector for exact CUDA comparison.
+fn wide_elementwise_storage_probe() -> Result<(Vec<u8>, Value), Box<dyn std::error::Error>> {
     const WORDS: usize = pyac::WORDS_PER_CODELET;
     const PAYLOAD_WORDS: usize = WORDS - 1;
     const NAME: u16 = 0x225e;
@@ -436,8 +436,13 @@ fn wide_exponential_storage_probe() -> Result<(Vec<u8>, Value), Box<dyn std::err
     const ROUTINE_FIRST: u16 = 0xeb0b;
     const ROUTINE_SECOND: u16 = 0x49b3;
     const INPUT: u16 = 0xa8a0;
-    const OUTPUT: u16 = 0x2b73;
-    const SECOND_OUTPUT: u16 = 0x6844;
+    const PLUS: u16 = 0x8a64;
+    const MULTIPLY: u16 = 0xec90;
+    const SUBTRACT: u16 = 0xabd2;
+    const DIVIDE: u16 = 0x8893;
+    const EXPONENTIAL: u16 = 0x8c29;
+    const MAXIMUM: [u16; 2] = [0xa9b2, 0xa831];
+    const MINIMUM: [u16; 2] = [0xeb44, 0xa831];
     const LANES: usize = 65_535;
 
     fn append_sentence(codelets: &mut Vec<[u16; WORDS]>, tokens: &[u16]) {
@@ -530,43 +535,79 @@ fn wide_exponential_storage_probe() -> Result<(Vec<u8>, Value), Box<dyn std::err
     }
 
     let vector_type = [FLOAT_CLASS, FLOAT32_WIDTH, VECTOR];
+    let mut output_roots = [0u16; 7];
+    output_roots[0] = 0x2b73;
+    for index in 1..output_roots.len() {
+        output_roots[index] =
+            pyac::ssa_name_compaction::next_generated_ssa_root(output_roots[index - 1], 0, &[])
+                .ok_or_else(|| io::Error::other("wide vector probe exhausted legal roots"))?;
+    }
     let mut codelets = Vec::new();
     let mut definition = vec![NAME, ROUTINE_FIRST, ROUTINE_SECOND, NOMINATIVE];
     definition.extend(typed_name(&vector_type, INPUT));
     definition.push(SOURCE);
-    definition.extend(typed_name(&vector_type, SECOND_OUTPUT));
+    definition.extend(typed_name(&vector_type, output_roots[6]));
     definition.extend([DESTINATION, CEREMONY, DEFINITION]);
     append_sentence(&mut codelets, &definition);
 
-    let mut output_storage = typed_name(&vector_type, OUTPUT);
-    output_storage.extend([
-        NOMINATIVE,
-        NUMBER_QUOTE,
-        LANES as u16,
-        INSTRUMENTAL,
-        VARIABLE,
-        REALIS,
-    ]);
-    append_sentence(&mut codelets, &output_storage);
-    let mut second_output_storage = typed_name(&vector_type, SECOND_OUTPUT);
-    second_output_storage.extend([
-        NOMINATIVE,
-        NUMBER_QUOTE,
-        LANES as u16,
-        INSTRUMENTAL,
-        VARIABLE,
-        REALIS,
-    ]);
-    append_sentence(&mut codelets, &second_output_storage);
-    let mut exponential = vec![NAME, INPUT, SOURCE];
-    exponential.extend(typed_name(&vector_type, OUTPUT));
-    exponential.extend([DESTINATION, 0x8c29, DEONTIC]);
-    append_sentence(&mut codelets, &exponential);
-    let mut second_exponential = vec![NAME, OUTPUT, SOURCE];
-    second_exponential.extend(typed_name(&vector_type, SECOND_OUTPUT));
-    second_exponential.extend([DESTINATION, 0x8c29, DEONTIC]);
-    append_sentence(&mut codelets, &second_exponential);
-    append_sentence(&mut codelets, &[NAME, SECOND_OUTPUT, NOMINATIVE, RETURN]);
+    for root in output_roots {
+        let mut output_storage = typed_name(&vector_type, root);
+        output_storage.extend([
+            NOMINATIVE,
+            NUMBER_QUOTE,
+            LANES as u16,
+            INSTRUMENTAL,
+            VARIABLE,
+            REALIS,
+        ]);
+        append_sentence(&mut codelets, &output_storage);
+    }
+    for (index, output_root) in output_roots.iter().copied().enumerate() {
+        let source_root = if index == 0 {
+            INPUT
+        } else {
+            output_roots[index - 1]
+        };
+        let mut action = vec![NAME, source_root, SOURCE];
+        let verb: &[u16] = match index {
+            0 => {
+                action.extend(typed_name(&vector_type, INPUT));
+                action.push(COMITATIVE);
+                &[PLUS]
+            }
+            1 => {
+                action.extend(typed_name(&vector_type, INPUT));
+                action.push(COMITATIVE);
+                &MAXIMUM
+            }
+            2 => {
+                action.extend(typed_name(&vector_type, INPUT));
+                action.push(COMITATIVE);
+                &MINIMUM
+            }
+            3..=5 => {
+                let scalar = match index {
+                    3 => 0.5f32,
+                    4 => 0.25f32,
+                    _ => 2.0f32,
+                };
+                let bits = scalar.to_bits();
+                action.extend([0xd01d, bits as u16, (bits >> 16) as u16, COMITATIVE]);
+                match index {
+                    3 => &[MULTIPLY],
+                    4 => &[SUBTRACT],
+                    _ => &[DIVIDE],
+                }
+            }
+            _ => &[EXPONENTIAL],
+        };
+        action.extend(typed_name(&vector_type, output_root));
+        action.push(DESTINATION);
+        action.extend_from_slice(verb);
+        action.push(DEONTIC);
+        append_sentence(&mut codelets, &action);
+    }
+    append_sentence(&mut codelets, &[NAME, output_roots[6], NOMINATIVE, RETURN]);
     append_sentence(
         &mut codelets,
         &[
@@ -581,12 +622,12 @@ fn wide_exponential_storage_probe() -> Result<(Vec<u8>, Value), Box<dyn std::err
 
     let mut invocation = typed_name(&vector_type, INPUT);
     invocation.push(SOURCE);
-    invocation.extend(typed_name(&vector_type, SECOND_OUTPUT));
+    invocation.extend(typed_name(&vector_type, output_roots[6]));
     invocation.extend([DESTINATION, ROUTINE_FIRST, ROUTINE_SECOND, DEONTIC]);
     append_sentence(&mut codelets, &invocation);
 
     let values = (0..LANES)
-        .map(|index| (index % 17) as f32 / 4.0 - 4.0)
+        .map(|index| (index % 17) as f32 / 4.0 - 2.0)
         .collect::<Vec<_>>();
     append_storage_section(&mut codelets, &values);
 
@@ -596,13 +637,13 @@ fn wide_exponential_storage_probe() -> Result<(Vec<u8>, Value), Box<dyn std::err
     let [PyacValue::Vector(pyac::literal::VectorElements::Float32(lanes))] = output.as_slice()
     else {
         return Err(io::Error::other(format!(
-            "CPU wide exponential probe returned unexpected values: {output:?}"
+            "CPU wide elementwise probe returned unexpected values: {output:?}"
         ))
         .into());
     };
     if lanes.len() != LANES {
         return Err(io::Error::other(format!(
-            "CPU wide exponential probe returned {} lanes, expected {LANES}",
+            "CPU wide elementwise probe returned {} lanes, expected {LANES}",
             lanes.len()
         ))
         .into());
