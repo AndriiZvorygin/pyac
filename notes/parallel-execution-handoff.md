@@ -21,10 +21,24 @@ waves. The CUDA programlet and section kernels use this entry point. Execution
 inside each wave is still serial, so this is scheduler integration and parity
 coverage, not lane-parallel sentence execution. Unsupported actions continue
 through ordinary dispatch. The 768x768 projection remains the actual
-thread-parallel fast path and matches CPU output bit-for-bit. CUDA parity for
-the new interpreter path is pending. Conditional write-set unions,
-effect-channel derivation, parallel workers per ready wave, lane-level section
-scheduling, and inter-procedural call summaries remain open.
+thread-parallel fast path and matches CPU output bit-for-bit.
+
+The integrated scheduler path has now passed the Housekeeper-routed CUDA parity
+probe on an RTX 3090: the scalar baseline returns `2`, and the independent-write
+then dependent-write programlet returns `7`, matching the CPU results. A clean
+build from revision `29d0a7e0e42272b581487650833f6ab4d955f6f4` produced cubin
+SHA-256
+`91a10c7a981132322ed50249577ca4d08069f73d97eab526c6d73b34d6518f33`; the
+service loaded it in 0.11 s. The existing 768x768 projection canary passed with
+3.43 ms median CUDA-kernel time versus 19.73 ms CPU time; Housekeeper end-to-end
+time was 1.79 s, so that result demonstrates device parity and kernel timing,
+not an end-to-end speedup.
+
+Conditional write-set unions, effect-channel derivation, parallel workers per
+ready wave, lane-level section scheduling, and inter-procedural call summaries
+remain open. In particular, the CUDA parity result confirms that the integrated
+path preserves the sequential result; it does not demonstrate concurrent
+execution among ready sentences.
 
 ## What is parallel today
 
@@ -170,9 +184,10 @@ thread; concurrency among ready actions and effect-channel derivation are
 still needed. Ordered-channel and opaque-barrier graph tests cover the generic
 planner, but no language case currently derives a channel.
 
-**Gate still needed:** run the integrated programlet through the CUDA service
-and compare with CPU; then replace serial wave consumption with synchronized
-workers without changing those results.
+**Parity gate passed:** the Housekeeper-routed `parity.sh` checked both the
+scalar baseline and dependency-wave fixture against CPU on an RTX 3090. Replace
+serial wave consumption with synchronized workers without changing those
+results; parity must be rerun after that execution change.
 
 ### 4. Loop-level parallelism — implement first
 
