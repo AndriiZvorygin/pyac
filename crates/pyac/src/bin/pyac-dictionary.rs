@@ -384,6 +384,11 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
+    let (wide_f64_argmax_pack_bytes, wide_f64_argmax_result) = wide_float64_argmax_probe()?;
+    let wide_f64_argmax_pack_hex = wide_f64_argmax_pack_bytes
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect::<String>();
     Ok(json!({
         "result": {"type": "unsigned", "value": value},
         "packHex": pack_hex,
@@ -416,7 +421,9 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         "wideSumResult": wide_sum_result,
         "wideSumPackHex": wide_sum_pack_hex,
         "wideF64SumResult": wide_f64_sum_result,
-        "wideF64SumPackHex": wide_f64_sum_pack_hex
+        "wideF64SumPackHex": wide_f64_sum_pack_hex,
+        "wideF64ArgmaxResult": wide_f64_argmax_result,
+        "wideF64ArgmaxPackHex": wide_f64_argmax_pack_hex
     }))
 }
 
@@ -777,8 +784,18 @@ fn wide_counted_sum_probe() -> Result<(Vec<u8>, Value), Box<dyn std::error::Erro
     ))
 }
 
-/// Run a wider-than-inline float64 sum through the interpreter entry point.
+/// Use the existing float64 reduction surface over a counted full-width quote.
 fn wide_float64_sum_probe() -> Result<(Vec<u8>, Value), Box<dyn std::error::Error>> {
+    wide_float64_reduction_probe(false)
+}
+
+fn wide_float64_argmax_probe() -> Result<(Vec<u8>, Value), Box<dyn std::error::Error>> {
+    wide_float64_reduction_probe(true)
+}
+
+fn wide_float64_reduction_probe(
+    maximum_index: bool,
+) -> Result<(Vec<u8>, Value), Box<dyn std::error::Error>> {
     const WORDS: usize = pyac::WORDS_PER_CODELET;
     const PAYLOAD_WORDS: usize = WORDS - 1;
     const NAME: u16 = 0x225e;
@@ -794,6 +811,9 @@ fn wide_float64_sum_probe() -> Result<(Vec<u8>, Value), Box<dyn std::error::Erro
     const FLOAT_CLASS: u16 = 0x4067;
     const NAME_MARKER: u16 = 0x225e;
     const SUM: u16 = 0xbc8a;
+    const NUMBER: u16 = 0x327e;
+    const MAXIMUM_FIRST: u16 = 0xa9b2;
+    const MAXIMUM_SECOND: u16 = 0xa831;
     const ROUTINE: [u16; 2] = [0xeb0b, 0x49b3];
     const INPUT: u16 = 0xa8a0;
     const OUTPUT: u16 = 0x4930;
@@ -831,16 +851,27 @@ fn wide_float64_sum_probe() -> Result<(Vec<u8>, Value), Box<dyn std::error::Erro
 
     let mut codelets = Vec::new();
     let vector_type = [FLOAT_CLASS, VECTOR];
+    let output_type: &[u16] = if maximum_index {
+        &[NUMBER]
+    } else {
+        &[FLOAT_CLASS]
+    };
     let mut definition = vec![NAME, ROUTINE[0], ROUTINE[1], NOMINATIVE];
     definition.extend(typed_name(&vector_type, INPUT));
     definition.push(SOURCE);
-    definition.extend(typed_name(&[FLOAT_CLASS], OUTPUT));
+    definition.extend(typed_name(output_type, OUTPUT));
     definition.extend([DESTINATION, CEREMONY, DEFINITION]);
     append_sentence(&mut codelets, &definition);
 
     let mut sum = vec![NAME, INPUT, SOURCE];
-    sum.extend(typed_name(&[FLOAT_CLASS], OUTPUT));
-    sum.extend([DESTINATION, SUM, DEONTIC]);
+    sum.extend(typed_name(output_type, OUTPUT));
+    sum.push(DESTINATION);
+    if maximum_index {
+        sum.extend([MAXIMUM_FIRST, MAXIMUM_SECOND]);
+    } else {
+        sum.push(SUM);
+    }
+    sum.push(DEONTIC);
     append_sentence(&mut codelets, &sum);
     append_sentence(&mut codelets, &[NAME, OUTPUT, NOMINATIVE, RETURN]);
     append_sentence(
@@ -853,8 +884,18 @@ fn wide_float64_sum_probe() -> Result<(Vec<u8>, Value), Box<dyn std::error::Erro
     let mut quote = vec![0xde1d, LANES as u16];
     let mut expected = 0.0f64;
     for lane in 0..LANES {
-        let value = (lane % 4) as f64 / 4.0 - 0.25;
-        expected += value;
+        let value = if maximum_index {
+            if lane == 65_533 || lane == 65_534 {
+                100.0
+            } else {
+                -1.0
+            }
+        } else {
+            (lane % 4) as f64 / 4.0 - 0.25
+        };
+        if !maximum_index {
+            expected += value;
+        }
         let bits = value.to_bits();
         quote.extend([
             bits as u16,
@@ -864,30 +905,46 @@ fn wide_float64_sum_probe() -> Result<(Vec<u8>, Value), Box<dyn std::error::Erro
         ]);
     }
     quote.push(SOURCE);
-    quote.extend(typed_name(&[FLOAT_CLASS], OUTPUT));
+    quote.extend(typed_name(output_type, OUTPUT));
     quote.extend([DESTINATION, ROUTINE[0], ROUTINE[1], DEONTIC]);
     append_sentence(&mut codelets, &quote);
 
     let pack = pyac::encode_pack(&codelets)?;
     let decoded = pyac::decode_pack(&pack)?;
     let output = pyac::execute_pack(&decoded)?;
-    let [PyacValue::Float64(value)] = output.as_slice() else {
-        return Err(io::Error::other(format!(
-            "CPU wide float64 sum probe returned unexpected values: {output:?}"
+    if maximum_index {
+        let [PyacValue::Unsigned(value)] = output.as_slice() else {
+            return Err(io::Error::other(format!(
+                "CPU wide float64 maximum-index probe returned unexpected values: {output:?}"
+            ))
+            .into());
+        };
+        if *value != 65_533 {
+            return Err(io::Error::other(format!(
+                "CPU wide float64 maximum-index probe returned {value}, expected 65,533"
+            ))
+            .into());
+        }
+        Ok((pack, json!({"type": "unsigned", "value": value})))
+    } else {
+        let [PyacValue::Float64(value)] = output.as_slice() else {
+            return Err(io::Error::other(format!(
+                "CPU wide float64 sum probe returned unexpected values: {output:?}"
+            ))
+            .into());
+        };
+        if f64::from_bits(*value) != expected || expected != 8191.5 {
+            return Err(io::Error::other(format!(
+                "CPU wide float64 sum probe returned {}, expected {expected}",
+                f64::from_bits(*value)
+            ))
+            .into());
+        }
+        Ok((
+            pack,
+            json!({"type": "float64", "value": f64::from_bits(*value)}),
         ))
-        .into());
-    };
-    if f64::from_bits(*value) != expected || expected != 8191.5 {
-        return Err(io::Error::other(format!(
-            "CPU wide float64 sum probe returned {}, expected {expected}",
-            f64::from_bits(*value)
-        ))
-        .into());
     }
-    Ok((
-        pack,
-        json!({"type": "float64", "value": f64::from_bits(*value)}),
-    ))
 }
 
 /// A `.pyac` program that applies vector addition/maximum, scalar arithmetic,

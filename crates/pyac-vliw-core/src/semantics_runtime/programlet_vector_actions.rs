@@ -565,6 +565,67 @@ pub(super) fn apply_programlet_vector_action(
                 return Ok(());
             }
         }
+        #[cfg(feature = "shader-f64")]
+        if argument.value_kind == VALUE_VECTOR_FLOAT64
+            && argument.vector_length as usize > MAX_VECTOR_LANES
+        {
+            let mut output_name = NameSpan::EMPTY;
+            let mut output_kind = 0;
+            let output_error =
+                typed_output_name(tokens, output, &mut output_name, &mut output_kind);
+            if output_error != 0 {
+                return Err(output_error);
+            }
+            if matches!(output_kind, VALUE_NUMBER | VALUE_FLOAT) {
+                let input = ProgramletF64ArgumentInput {
+                    tokens: *tokens,
+                    argument,
+                    vector_values: &*vector_values,
+                    working_storage,
+                    storage: *storage,
+                };
+                if input.length() == 0 {
+                    return Err(ERROR_VECTOR_WIDTH);
+                }
+                let mut extremum = f64::from_bits(input.lane_bits(0)?);
+                let mut extremum_index = 0u32;
+                let mut lane = 1;
+                while lane < input.length() {
+                    let value = f64::from_bits(input.lane_bits(lane)?);
+                    if (verb == MINIMUM_FIRST && value < extremum)
+                        || (verb == MAXIMUM_FIRST && value > extremum)
+                    {
+                        extremum = value;
+                        extremum_index = lane as u32;
+                    }
+                    lane += 1;
+                }
+                let result = if output_kind == VALUE_NUMBER {
+                    ProgramletNumber {
+                        bits: extremum_index,
+                        high: 0,
+                        kind: VALUE_UNSIGNED,
+                    }
+                } else {
+                    let bits = extremum.to_bits();
+                    ProgramletNumber {
+                        bits: bits as u32,
+                        high: (bits >> 32) as u32,
+                        kind: VALUE_FLOAT64,
+                    }
+                };
+                write_programlet_scalar(
+                    tokens,
+                    output,
+                    symbols,
+                    symbol_used,
+                    output_kind,
+                    result,
+                    slots,
+                )?;
+                return Ok(());
+            }
+        }
     }
     if verb == SUM_VERB {
         let argument = programlet_vector_argument_reference(

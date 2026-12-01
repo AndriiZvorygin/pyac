@@ -153,6 +153,11 @@ probes = [
         probe["wideF64SumResult"],
         probe["wideF64SumPackHex"],
     ),
+    (
+        "vector-wide-f64-argmax",
+        probe["wideF64ArgmaxResult"],
+        probe["wideF64ArgmaxPackHex"],
+    ),
     ("post-reduction-scalar", probe["result"], probe["packHex"]),
     (
         "vector-f64-divide-by-zero",
@@ -284,6 +289,11 @@ for ordinal, case in enumerate(probes):
             if name == "vector-wide-f64-sum" and result.get("cudaVectorLaneCount", 0) != 0:
                 raise RuntimeError(
                     f"{name}: source-order float64 sum must not use the CUDA lane worker, got "
+                    f"{result.get('cudaVectorLaneCount', 0)} lane executions"
+                )
+            if name == "vector-wide-f64-argmax" and result.get("cudaVectorLaneCount", 0) != 0:
+                raise RuntimeError(
+                    f"{name}: source-order float64 maximum must not use the CUDA lane worker, got "
                     f"{result.get('cudaVectorLaneCount', 0)} lane executions"
                 )
             display_values = actual
