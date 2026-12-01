@@ -6,6 +6,27 @@ and exact test outcome. A queued or timed-out job is not a passing test. Entries
 are historical: compare the recorded source revision with `git rev-parse HEAD`
 before assuming the deployed artifact matches the checkout.
 
+## 2026-12-01: Float64 external-storage extrema parity
+
+Added 65,535-lane rank-1 external-storage float64 fixtures for argmin and
+minimum value. Both compare the worker-executor path against the sequential
+interpreter; duplicate minima at indices 65,533 and 65,534 verify first-index
+tie behavior. The fixtures ran through Housekeeper on SWAC's already-deployed
+CUDA worker, so this coverage addition did not require a cubin rebuild or
+service reload.
+
+| Field | Evidence |
+| --- | --- |
+| Parity harness revision / checkout | `552861e`; clean |
+| CUDA implementation revision | `e74eaa8594fb92cc1d7006ed969876dd89077ac7` |
+| Host and route | Mriczo client -> SWAC Housekeeper -> SWAC Rust CUDA cubin worker |
+| GPU | NVIDIA GeForce RTX 3060 |
+| Runtime image | `sha256:f9ecda23d72017dd34760ab2291aece9c728003bbc8f8f3ef844195ce004f6c6` (`liberit/pyac-vliw-runtime:cuda-sm86-4fccc66c0d1786f4`) |
+| Cubin SHA-256 | `4fccc66c0d1786f4e5f1cd269593111e6de3658b7e94576b85cf4d438165bb13` |
+| CPU checks | Core suite: 200 unit tests plus all integration suites; targeted external-storage sequential-equivalence test; parity-probe generation; format and script syntax checks; passed |
+| Housekeeper parity | 20 successful fixtures passed; 3 expected error causes matched |
+| External-storage float64 extrema | Argmin returned `65,533`; minimum value returned `-100.0`; both matched CPU and reported 65,535 CUDA lane executions |
+
 ## 2026-12-01: CUDA full-width float64 extrema
 
 Float64 maximum/minimum reductions and their first-index forms now use a staged
