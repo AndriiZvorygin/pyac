@@ -10,6 +10,10 @@ pub(super) const MAX_SYMBOLIC_REFERENCE_EFFECTS: usize = MAX_SENTENCE_FIELDS + 1
 pub(super) struct SymbolicReferenceEffect {
     pub(super) case_role: u32,
     pub(super) access: u32,
+    /// Resolved Pyac value category for explicitly typed references. Zero
+    /// means the sentence names an untyped value whose category is carried by
+    /// its binding instead.
+    pub(super) value_kind: u32,
     /// A loop-index lane is a distinct write target on each invocation of a
     /// counted loop. Other references address the complete named value.
     pub(super) lane: u32,
@@ -22,6 +26,7 @@ impl SymbolicReferenceEffect {
     const EMPTY: Self = Self {
         case_role: 0,
         access: 0,
+        value_kind: 0,
         lane: LANE_WHOLE_VALUE,
         name: NameSpan::EMPTY,
     };
@@ -100,6 +105,7 @@ pub(super) fn derive_sentence_effects(
                 SymbolicReferenceEffect {
                     case_role: field.role,
                     access,
+                    value_kind: kind,
                     lane: if access == REFERENCE_WRITE && locative_loop_index {
                         LANE_CURRENT_LOOP_INDEX
                     } else {
@@ -146,6 +152,7 @@ pub(super) fn derive_sentence_effects(
                 SymbolicReferenceEffect {
                     case_role: DESTINATION,
                     access: REFERENCE_READ,
+                    value_kind: kind,
                     lane: LANE_WHOLE_VALUE,
                     name,
                 }
@@ -378,6 +385,7 @@ fn append_predicate_operand_read(
             SymbolicReferenceEffect {
                 case_role,
                 access: REFERENCE_READ,
+                value_kind: kind,
                 lane: LANE_WHOLE_VALUE,
                 name,
             },
