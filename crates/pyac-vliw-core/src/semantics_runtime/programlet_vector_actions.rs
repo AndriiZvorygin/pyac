@@ -21,8 +21,8 @@ pub fn programlet_exponential_f32(value: f32) -> Result<f32, u32> {
 /// what this reader does with them.
 const MAGNITUDE: u32 = 0xa9b2;
 const BOUNDARY: u32 = 0xa831;
-const MAXIMUM_FIRST: u32 = MAGNITUDE;
-const MAXIMUM_SECOND: u32 = BOUNDARY;
+pub(super) const MAXIMUM_FIRST: u32 = MAGNITUDE;
+pub(super) const MAXIMUM_SECOND: u32 = BOUNDARY;
 
 fn vector_precision_matches(vector_kind: u32, scalar_kind: u32) -> bool {
     (vector_kind == VALUE_VECTOR_FLOAT32 && scalar_kind == VALUE_FLOAT32)
@@ -420,6 +420,14 @@ pub(super) fn apply_programlet_vector_action(
             match (verb, other.as_ref(), scalar) {
                 (PLUS, Some(other), _) => {
                     executor.add_f32(
+                        &vector.values[..vector.length],
+                        &other.values[..other.length],
+                        &mut worker_result.values[..worker_result.length],
+                    )?;
+                    true
+                }
+                (MAXIMUM_FIRST, Some(other), None) => {
+                    executor.maximum_f32(
                         &vector.values[..vector.length],
                         &other.values[..other.length],
                         &mut worker_result.values[..worker_result.length],
