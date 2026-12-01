@@ -1454,9 +1454,11 @@ synchronous and source-order-equivalent.
 The dependency normalizer now preserves each collected frame binding's runtime
 value category. If a sentence explicitly types a named case reference with an
 incompatible category, the scheduler marks that action opaque before dispatch,
-leaving the regular interpreter in control of type diagnostics. A CPU regression
-checks a number-typed `SOURCE` bound to a boolean argument and confirms it is not
-admitted to dependency dispatch.
+leaving the regular interpreter in control of type diagnostics. CPU regressions
+check both a number-typed `SOURCE` bound to a boolean argument and a
+number-typed `DESTINATION` bound to a boolean local, confirming neither is
+admitted to dependency dispatch. The destination case failed with the type guard
+temporarily removed and passed after restoration.
 
 | Field | Evidence |
 | --- | --- |
@@ -1470,6 +1472,6 @@ admitted to dependency dispatch.
 | Housekeeper parity | All 20 execution probes and 3 expected-error probes passed; dependency fixture returned `9` with depth 4, 5 actions, maximum in-flight 2, and one overlap dispatch |
 
 The deployed parity suite validates that the full runtime still agrees with the
-CPU reference after the binding-layout change. The new incompatible-type case
-is specifically covered at the CPU normalizer boundary; the parity suite does
-not contain that new input fixture.
+CPU reference after the binding-layout change. The incompatible-type cases are
+specifically covered at the CPU normalizer boundary; the parity suite does not
+contain those new input fixtures.
