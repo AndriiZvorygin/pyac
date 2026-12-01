@@ -163,6 +163,11 @@ probes = [
         probe["wideF64MinimumResult"],
         probe["wideF64MinimumPackHex"],
     ),
+    (
+        "vector-wide-f64-argmin",
+        probe["wideF64ArgminResult"],
+        probe["wideF64ArgminPackHex"],
+    ),
     ("post-reduction-scalar", probe["result"], probe["packHex"]),
     (
         "vector-f64-divide-by-zero",
@@ -296,14 +301,14 @@ for ordinal, case in enumerate(probes):
                     f"{name}: source-order float64 sum must not use the CUDA lane worker, got "
                     f"{result.get('cudaVectorLaneCount', 0)} lane executions"
                 )
-            if name == "vector-wide-f64-argmax" and result.get("cudaVectorLaneCount", 0) != 0:
+            if name == "vector-wide-f64-argmax" and result.get("cudaVectorLaneCount", 0) != 65535:
                 raise RuntimeError(
-                    f"{name}: source-order float64 maximum must not use the CUDA lane worker, got "
+                    f"{name}: expected all 65,535 float64 lanes on CUDA, got "
                     f"{result.get('cudaVectorLaneCount', 0)} lane executions"
                 )
-            if name == "vector-wide-f64-minimum-value" and result.get("cudaVectorLaneCount", 0) != 0:
+            if name in {"vector-wide-f64-minimum-value", "vector-wide-f64-argmin"} and result.get("cudaVectorLaneCount", 0) != 65535:
                 raise RuntimeError(
-                    f"{name}: source-order float64 minimum must not use the CUDA lane worker, got "
+                    f"{name}: expected all 65,535 float64 lanes on CUDA, got "
                     f"{result.get('cudaVectorLaneCount', 0)} lane executions"
                 )
             display_values = actual

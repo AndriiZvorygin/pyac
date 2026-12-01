@@ -14,6 +14,13 @@ pub trait ProgramletF32Input {
     fn lane_bits(&self, lane: usize) -> Result<u32, u32>;
 }
 
+#[cfg(feature = "shader-f64")]
+pub trait ProgramletF64Input {
+    fn length(&self) -> usize;
+
+    fn lane_bits(&self, lane: usize) -> Result<u64, u32>;
+}
+
 /// Operation selected by a validated Pyac vector sentence.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ProgramletF32Operation {
@@ -176,6 +183,62 @@ pub trait ProgramletLaneExecutor {
         for index in 1..input.length() {
             let bits = input.lane_bits(index)?;
             let value = f32::from_bits(bits);
+            if !value.is_finite() {
+                return Err(ERROR_FLOAT_DOMAIN);
+            }
+            if value < minimum {
+                minimum = value;
+                minimum_bits = bits;
+                minimum_index = index as u32;
+            }
+        }
+        Ok((minimum_bits, minimum_index))
+    }
+
+    #[cfg(feature = "shader-f64")]
+    fn maximum_reduce_f64(&mut self, input: &dyn ProgramletF64Input) -> Result<(u64, u32), u32> {
+        if input.length() == 0 {
+            return Err(ERROR_VECTOR_WIDTH);
+        }
+        let first = input.lane_bits(0)?;
+        let mut maximum = f64::from_bits(first);
+        if !maximum.is_finite() {
+            return Err(ERROR_FLOAT_DOMAIN);
+        }
+        let mut maximum_bits = first;
+        let mut maximum_index = 0;
+        for index in 1..input.length() {
+            let bits = input.lane_bits(index)?;
+            let value = f64::from_bits(bits);
+            if !value.is_finite() {
+                return Err(ERROR_FLOAT_DOMAIN);
+            }
+            if value > maximum {
+                maximum = value;
+                maximum_bits = bits;
+                maximum_index = index as u32;
+            }
+        }
+        Ok((maximum_bits, maximum_index))
+    }
+
+    /// Find the finite **minimum**, Pyac compound `psec bwit` (*"the smallest
+    /// possible quantity"*), retaining the earliest source index on ties.
+    #[cfg(feature = "shader-f64")]
+    fn minimum_reduce_f64(&mut self, input: &dyn ProgramletF64Input) -> Result<(u64, u32), u32> {
+        if input.length() == 0 {
+            return Err(ERROR_VECTOR_WIDTH);
+        }
+        let first = input.lane_bits(0)?;
+        let mut minimum = f64::from_bits(first);
+        if !minimum.is_finite() {
+            return Err(ERROR_FLOAT_DOMAIN);
+        }
+        let mut minimum_bits = first;
+        let mut minimum_index = 0;
+        for index in 1..input.length() {
+            let bits = input.lane_bits(index)?;
+            let value = f64::from_bits(bits);
             if !value.is_finite() {
                 return Err(ERROR_FLOAT_DOMAIN);
             }

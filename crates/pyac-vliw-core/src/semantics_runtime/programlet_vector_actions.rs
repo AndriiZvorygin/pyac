@@ -90,6 +90,17 @@ impl<W: VliwWord> ProgramletF64ArgumentInput<'_, '_, '_, '_, W> {
     }
 }
 
+#[cfg(feature = "shader-f64")]
+impl<W: VliwWord> ProgramletF64Input for ProgramletF64ArgumentInput<'_, '_, '_, '_, W> {
+    fn length(&self) -> usize {
+        self.argument.vector_length as usize
+    }
+
+    fn lane_bits(&self, lane: usize) -> Result<u64, u32> {
+        ProgramletF64ArgumentInput::lane_bits(self, lane)
+    }
+}
+
 struct ProgramletF32ArgumentMap<'tokens, 'borrow, 'view, 'working, 'external, W: VliwWord> {
     tokens: SentenceView<'tokens, W>,
     input: ProgramletArgument,
@@ -587,19 +598,21 @@ pub(super) fn apply_programlet_vector_action(
                 if input.length() == 0 {
                     return Err(ERROR_VECTOR_WIDTH);
                 }
-                let mut extremum = f64::from_bits(input.lane_bits(0)?);
-                let mut extremum_index = 0u32;
-                let mut lane = 1;
-                while lane < input.length() {
-                    let value = f64::from_bits(input.lane_bits(lane)?);
-                    if (verb == MINIMUM_FIRST && value < extremum)
-                        || (verb == MAXIMUM_FIRST && value > extremum)
-                    {
-                        extremum = value;
-                        extremum_index = lane as u32;
-                    }
-                    lane += 1;
-                }
+                let (extremum_bits, extremum_index) =
+                    if let Some(executor) = lane_executor.as_deref_mut() {
+                        if verb == MINIMUM_FIRST {
+                            executor.minimum_reduce_f64(&input)?
+                        } else {
+                            executor.maximum_reduce_f64(&input)?
+                        }
+                    } else {
+                        let mut sequential = SequentialProgramletLaneExecutor;
+                        if verb == MINIMUM_FIRST {
+                            sequential.minimum_reduce_f64(&input)?
+                        } else {
+                            sequential.maximum_reduce_f64(&input)?
+                        }
+                    };
                 let result = if output_kind == VALUE_NUMBER {
                     ProgramletNumber {
                         bits: extremum_index,
@@ -607,10 +620,9 @@ pub(super) fn apply_programlet_vector_action(
                         kind: VALUE_UNSIGNED,
                     }
                 } else {
-                    let bits = extremum.to_bits();
                     ProgramletNumber {
-                        bits: bits as u32,
-                        high: (bits >> 32) as u32,
+                        bits: extremum_bits as u32,
+                        high: (extremum_bits >> 32) as u32,
                         kind: VALUE_FLOAT64,
                     }
                 };

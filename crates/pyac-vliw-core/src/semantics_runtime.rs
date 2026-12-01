@@ -537,6 +537,8 @@ use programlet_frame::{
     clear_programlet_frame, frame_row, frame_row_is_valid, frame_row_mut, load_frame_row,
     store_frame_row,
 };
+#[cfg(feature = "shader-f64")]
+pub use programlet_lane_executor::ProgramletF64Input;
 pub use programlet_lane_executor::{
     ProgramletF32Input, ProgramletF32Map, ProgramletF32Operation, ProgramletLaneExecutor,
     SequentialProgramletLaneExecutor, has_programlet_vector_lane_candidate,
