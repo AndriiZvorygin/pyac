@@ -145,6 +145,10 @@ for ordinal, (name, expected, pack_hex) in enumerate(probes):
                 raise RuntimeError(
                     f"{name}: result matched, but the CUDA action-wave kernel did not run"
                 )
+            if name == "dependency-wave" and result.get("cudaDependencyActionCount", 0) < 3:
+                raise RuntimeError(
+                    f"{name}: expected multiply, numeric, and boolean actions in the CUDA wave"
+                )
             print(
                 f"CUDA_PARITY_OK case={name} device={result.get('device', 'unknown')} "
                 f"values={actual} dependency_waves={result.get('cudaDependencyWaveCount', 0)} "
