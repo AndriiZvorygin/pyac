@@ -258,6 +258,7 @@ fn vector_arithmetic_derives_whole_vector_case_reads_and_write() {
             .find(|effect| effect.case_role == case_role)
             .expect("each vector case has a derived effect");
         assert_eq!(effect.access, access);
+        assert_eq!(effect.value_kind, VALUE_VECTOR_FLOAT);
         assert_eq!(effect.lane, LANE_WHOLE_VALUE);
         assert_eq!(view.token_unchecked(effect.name.start), expected_name);
     }

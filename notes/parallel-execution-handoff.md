@@ -15,10 +15,12 @@ when `source` is absent, and treats `atindex` as contextual. Runtime binding
 collection is called from the interpreter. Effect analysis extracts whole-vector
 case reads and writes, and vector slots backed by the same working-storage entry
 share one structural identity; ambiguous duplicate aliases decline scheduling.
-The action worker still executes only scalar actions, so vector and storage
-operations remain on the sequential path. Same-target scalar conditionals are
-now a bounded exception: the predicate and both branch read sets are unioned,
-and each arm must write one matching typed destination.
+Each symbolic reference effect now carries its resolved typed value category
+alongside case role, access direction, and lane scope. The action worker still
+executes only scalar actions, so vector and storage operations remain on the
+sequential path. Same-target scalar conditionals are now a bounded exception:
+the predicate and both branch read sets are unioned, and each arm must write
+one matching typed destination.
 
 Ready scalar actions now cross a worker boundary. Before each wave, the core
 captures operands according to their grammatical cases and destination slots;
