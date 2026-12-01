@@ -1322,6 +1322,20 @@ fn parallel_maximum_value_worker_matches_sequential_semantics() {
 }
 
 #[test]
+fn counted_maximum_quote_accepts_the_full_u16_lane_count() {
+    let mut values = std::vec![-1.0f32; MAX_U16 as usize];
+    values[65_533] = 100.0;
+    values[65_534] = 100.0;
+    let mut words = std::vec::Vec::new();
+    append_argmax_program(&mut words, f32_quote(&values));
+
+    let result = run(&words);
+    assert_eq!(result.error, 0, "{result:?}");
+    assert_eq!(result.value_kind, VALUE_UNSIGNED);
+    assert_eq!(result.values[0], 65_533);
+}
+
+#[test]
 #[cfg(feature = "shader-f64")]
 fn composes_stable_softmax_for_float64_vectors() {
     let mut words = std::vec::Vec::new();

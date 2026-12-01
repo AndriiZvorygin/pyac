@@ -26,7 +26,8 @@ elementwise operations are deployed and pass the Housekeeper parity gate. A
 staged float32 maximum reduction also returns its first matching index or
 maximum value; it reads counted type-6 quotes directly, so this path is not
 limited by the 16-lane local vector frame. CPU sequential-equivalence tests
-pass, and its 128-lane CUDA parity fixture passes through Housekeeper. Other vector and storage operations remain on
+pass through the full 65,535-lane count, and the 128-lane CUDA parity fixture
+passes through Housekeeper. Other vector and storage operations remain on
 the sequential path. Same-target scalar
 conditionals are now a bounded exception:
 the predicate and both branch read sets are unioned, and each arm must write
@@ -123,7 +124,7 @@ Three execution modes, three different grains:
 | `execute_pyac_programlet` | one invocation runs the whole programlet | `threads(1)` | sequential fallback |
 | `execute_pyac_dependency_wave` | one thread per ready scalar action | one 64-thread block; host waits between waves | implemented for bounded local scalar runs, including singleton waves |
 | float32 vector `plus`, `maximum` / scalar `multiply`, `subtract`, `divide`, `exponential` lane worker | one thread per vector lane | one 64-thread block; interpreter waits before continuing | six operations parity-verified through Housekeeper |
-| float32 vector `maximum` reduction / argmax | one thread reduces each contiguous group; staged partials | one block per group, repeated launches until one result | accepts counted type-6 quotes through 65,535 lanes; CPU equivalence and 128-lane Housekeeper parity pass |
+| float32 vector `maximum` reduction / argmax | one thread reduces each contiguous group; staged partials | one block per group, repeated launches until one result | accepts counted type-6 quotes through 65,535 lanes; CPU tested at full count and Housekeeper parity passes at 128 lanes |
 | `execute_pyac_sections` | one thread per section (≤64) | one thread per CUDA block | works across sections; each section body is sequential |
 
 The 768-wide projection also uses `execute_pyac_parallel_loop`, with one thread
