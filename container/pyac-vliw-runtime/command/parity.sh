@@ -270,7 +270,7 @@ for ordinal, case in enumerate(probes):
                 raise RuntimeError(f"{name}: CPU returned {[expected]}, CUDA returned {actual}")
             if name == "dependency-wave" and result.get("cudaDependencyWaveCount", 0) < 4:
                 raise RuntimeError(
-                    f"{name}: expected four CUDA dependency waves, including the shared "
+                    f"{name}: expected dependency graph depth four, including the shared "
                     f"Perlative route, got "
                     f"{result.get('cudaDependencyWaveCount', 0)}"
                 )
@@ -337,8 +337,10 @@ for ordinal, case in enumerate(probes):
                 )
             print(
                 f"CUDA_PARITY_OK case={name} device={result.get('device', 'unknown')} "
-                f"values={display_values} dependency_waves={result.get('cudaDependencyWaveCount', 0)} "
+                f"values={display_values} dependency_depth={result.get('cudaDependencyWaveCount', 0)} "
                 f"dependency_actions={result.get('cudaDependencyActionCount', 0)} "
+                f"max_in_flight={result.get('cudaDependencyMaxInFlight', 0)} "
+                f"overlap_dispatches={result.get('cudaDependencyOverlapDispatchCount', 0)} "
                 f"vector_lanes={result.get('cudaVectorLaneCount', 0)}"
             )
             break

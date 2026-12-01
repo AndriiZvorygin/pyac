@@ -50,20 +50,29 @@ driver_api! {
     get_function: "cuModuleGetFunction"(*mut Handle, Handle, *const c_char);
     allocate: "cuMemAlloc_v2"(*mut u64, usize);
     free: "cuMemFree_v2"(u64);
+    host_allocate: "cuMemHostAlloc"(*mut *mut c_void, usize, c_uint);
+    host_free: "cuMemFreeHost"(*mut c_void);
     upload: "cuMemcpyHtoD_v2"(u64, *const c_void, usize);
     download: "cuMemcpyDtoH_v2"(*mut c_void, u64, usize);
+    upload_async: "cuMemcpyHtoDAsync_v2"(u64, *const c_void, usize, Handle);
+    download_async: "cuMemcpyDtoHAsync_v2"(*mut c_void, u64, usize, Handle);
     clear: "cuMemsetD32_v2"(u64, c_uint, usize);
     event_create: "cuEventCreate"(*mut Handle, c_uint);
     event_record: "cuEventRecord"(Handle, Handle);
+    event_query: "cuEventQuery"(Handle);
     event_sync: "cuEventSynchronize"(Handle);
     event_ms: "cuEventElapsedTime"(*mut f32, Handle, Handle);
     event_destroy: "cuEventDestroy_v2"(Handle);
+    stream_create: "cuStreamCreate"(*mut Handle, c_uint);
+    stream_sync: "cuStreamSynchronize"(Handle);
+    stream_destroy: "cuStreamDestroy_v2"(Handle);
     launch: "cuLaunchKernel"(Handle, c_uint, c_uint, c_uint, c_uint, c_uint, c_uint,
         c_uint, Handle, *mut *mut c_void, *mut *mut c_void);
 }
 
 pub(super) const CONTEXT_STACK_SIZE_LIMIT: c_int = 0;
 pub(super) const CONTEXT_STACK_SIZE_BYTES: usize = 32 * 1024;
+pub(super) const EVENT_NOT_READY: c_int = 600;
 
 pub(super) fn check(status: Status, operation: &str) -> Result<(), String> {
     if status == 0 {
@@ -104,15 +113,6 @@ impl<'a> Buffer<'a> {
         )?;
         Ok(buffer)
     }
-
-    pub(super) fn upload_bytes(driver: &'a Driver, bytes: &[u8]) -> Result<Self, String> {
-        let buffer = Self::new_bytes(driver, bytes.len())?;
-        check(
-            unsafe { (driver.upload)(buffer.address, bytes.as_ptr().cast(), bytes.len()) },
-            "upload",
-        )?;
-        Ok(buffer)
-    }
 }
 
 impl Drop for Buffer<'_> {
@@ -121,8 +121,50 @@ impl Drop for Buffer<'_> {
     }
 }
 
-pub(super) struct Event<'a> {
+pub(super) struct PinnedBuffer<'a> {
     driver: &'a Driver,
+    pub(super) address: *mut c_void,
+    bytes: usize,
+}
+
+impl<'a> PinnedBuffer<'a> {
+    pub(super) fn new(driver: &'a Driver, bytes: usize) -> Result<Self, String> {
+        let mut address = std::ptr::null_mut();
+        check(
+            unsafe { (driver.host_allocate)(&mut address, bytes, 0) },
+            "allocate pinned host buffer",
+        )?;
+        Ok(Self {
+            driver,
+            address,
+            bytes,
+        })
+    }
+
+    pub(super) fn write<T: Copy>(&mut self, value: T) -> Result<(), String> {
+        if std::mem::size_of::<T>() > self.bytes {
+            return Err("pinned host buffer is too small for value".to_owned());
+        }
+        unsafe { self.address.cast::<T>().write(value) };
+        Ok(())
+    }
+
+    pub(super) fn read<T: Copy>(&self) -> Result<T, String> {
+        if std::mem::size_of::<T>() > self.bytes {
+            return Err("pinned host buffer is too small for value".to_owned());
+        }
+        Ok(unsafe { self.address.cast::<T>().read() })
+    }
+}
+
+impl Drop for PinnedBuffer<'_> {
+    fn drop(&mut self) {
+        unsafe { (self.driver.host_free)(self.address) };
+    }
+}
+
+pub(super) struct Event<'a> {
+    pub(super) driver: &'a Driver,
     pub(super) handle: Handle,
 }
 
@@ -140,5 +182,32 @@ impl<'a> Event<'a> {
 impl Drop for Event<'_> {
     fn drop(&mut self) {
         unsafe { (self.driver.event_destroy)(self.handle) };
+    }
+}
+
+pub(super) struct Stream<'a> {
+    pub(super) driver: &'a Driver,
+    pub(super) handle: Handle,
+}
+
+impl<'a> Stream<'a> {
+    pub(super) fn new(driver: &'a Driver) -> Result<Self, String> {
+        let mut handle = std::ptr::null_mut();
+        check(
+            unsafe { (driver.stream_create)(&mut handle, 1) },
+            "create nonblocking stream",
+        )?;
+        Ok(Self { driver, handle })
+    }
+}
+
+impl Drop for Stream<'_> {
+    fn drop(&mut self) {
+        // Persistent action buffers are dropped after the stream field. Drain
+        // submitted kernels before those device allocations are released.
+        unsafe {
+            (self.driver.stream_sync)(self.handle);
+            (self.driver.stream_destroy)(self.handle);
+        }
     }
 }

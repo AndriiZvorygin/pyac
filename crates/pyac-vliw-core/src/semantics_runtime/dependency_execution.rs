@@ -4,15 +4,59 @@ use super::dependency_normalizer::{
 };
 use super::*;
 
-/// Evaluates every action from one already-claimed dependency wave. The
-/// executor must not commit results into the caller's frame; the interpreter
-/// commits the whole wave only after all results are available.
+/// Executes captured dependency actions. Synchronous workers receive a whole
+/// ready wave and return its results together. Pipelined workers may opt into
+/// bounded submissions and report each node completion independently; the
+/// interpreter commits each successful node before releasing its successors.
 pub trait DependencyActionExecutor {
     fn execute_wave(
         &mut self,
         actions: &[ProgramletDependencyAction],
         results: &mut [ProgramletDependencyActionResult],
     ) -> Result<(), u32>;
+
+    /// Maximum number of actions this worker can keep in flight. A positive
+    /// value selects completion-driven scheduling; zero keeps the synchronous
+    /// ready-wave path.
+    fn max_in_flight(&self) -> usize {
+        0
+    }
+
+    /// Submit one captured action. Implementations with a positive
+    /// `max_in_flight` copy the action before returning.
+    fn submit_action(
+        &mut self,
+        _node_index: u32,
+        _action: ProgramletDependencyAction,
+    ) -> Result<(), u32> {
+        Err(ERROR_UNSUPPORTED)
+    }
+
+    /// Wait for any one submitted action and return its node id and result.
+    fn wait_completion(&mut self, _completion: &mut DependencyActionCompletion) -> Result<(), u32> {
+        Err(ERROR_UNSUPPORTED)
+    }
+
+    /// Stop or drain submitted actions after a scheduling or semantic error.
+    fn cancel_pending(&mut self) {}
+
+    /// Report the normalized graph's static topological depth for worker
+    /// diagnostics. Completion-driven execution may use fewer host barriers.
+    fn record_dependency_waves(&mut self, _wave_count: usize) {}
+}
+
+/// Completion record returned by a pipelined dependency worker.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct DependencyActionCompletion {
+    pub node_index: u32,
+    pub result: ProgramletDependencyActionResult,
+}
+
+impl DependencyActionCompletion {
+    pub const EMPTY: Self = Self {
+        node_index: 0,
+        result: ProgramletDependencyActionResult::EMPTY,
+    };
 }
 
 /// Deterministic CPU reference executor used by the ordinary interpreter and
@@ -202,9 +246,9 @@ pub fn execute_scheduled_local_actions(
     )
 }
 
-/// Schedule a bounded scalar-action region and hand each ready wave to the
-/// caller's worker. Inputs are captured from the same pre-wave frame snapshot;
-/// results are committed together after the worker returns.
+/// Schedule a bounded scalar-action region through the caller's worker. A
+/// synchronous worker receives ready waves; a pipelined worker can keep a
+/// bounded set of actions in flight and release successors as each completes.
 #[allow(clippy::too_many_arguments)]
 pub fn execute_scheduled_local_actions_with_executor(
     words: &[impl VliwWord],
@@ -277,6 +321,7 @@ pub fn execute_scheduled_local_actions_with_executor(
     if wave_count == 0 {
         return Ok(None);
     }
+    executor.record_dependency_waves(wave_count);
 
     // Validate the complete graph above before mutating the frame. Dispatch
     // then advances the ready queue one successful wave at a time.
@@ -287,6 +332,31 @@ pub fn execute_scheduled_local_actions_with_executor(
         &mut scratch.scheduled,
     )?;
     scratch.completed[..shape.node_count].fill(false);
+    let max_in_flight = executor.max_in_flight().min(shape.node_count);
+    if max_in_flight != 0 {
+        let result = execute_pipelined_local_actions(
+            words,
+            base_codelet,
+            codelet_count,
+            routine_start,
+            routine_end,
+            frame_index,
+            names,
+            frames,
+            scratch,
+            executor,
+            max_in_flight,
+            shape.node_count,
+        );
+        if let Err(error) = result {
+            executor.cancel_pending();
+            return Err(error);
+        }
+        let mut frame = array_at!(frames.controls, frame_index);
+        frame.action_started = 1;
+        array_put!(&mut frames.controls, frame_index, frame);
+        return Ok(Some(shape));
+    }
     let mut completed_nodes = 0usize;
     while completed_nodes < shape.node_count {
         let ready_count = take_dependency_ready_wave(
@@ -371,6 +441,108 @@ pub fn execute_scheduled_local_actions_with_executor(
     frame.action_started = 1;
     array_put!(&mut frames.controls, frame_index, frame);
     Ok(Some(shape))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn execute_pipelined_local_actions(
+    words: &[impl VliwWord],
+    base_codelet: usize,
+    codelet_count: usize,
+    routine_start: usize,
+    routine_end: usize,
+    frame_index: usize,
+    names: &[u32; MAX_PROGRAMLET_SYMBOL_WORDS],
+    frames: &mut ProgramletStack,
+    scratch: &mut DependencyExecutionScratch,
+    executor: &mut (impl DependencyActionExecutor + ?Sized),
+    max_in_flight: usize,
+    node_count: usize,
+) -> Result<(), u32> {
+    let mut completed_nodes = 0usize;
+    let mut in_flight = 0usize;
+    while completed_nodes < node_count {
+        while in_flight < max_in_flight {
+            let Some(node_index) =
+                take_dependency_ready_node(node_count, &scratch.pending, &mut scratch.scheduled)?
+            else {
+                break;
+            };
+            let node_index = node_index as usize;
+            let sentence_start = sentence_start_for_ordinal(
+                words,
+                base_codelet,
+                codelet_count,
+                routine_start,
+                routine_end,
+                node_index,
+            )?;
+            let (token_count, _) = collect_sentence_at(
+                words,
+                base_codelet + codelet_count,
+                base_codelet,
+                codelet_count,
+                sentence_start,
+            )?;
+            let sentence_view =
+                SentenceView::new(words, base_codelet + sentence_start, token_count);
+            let mut sentence = ParsedSentence::empty();
+            let parse_error = parse_programlet_dependency_sentence(&sentence_view, &mut sentence);
+            if parse_error != 0 {
+                return Err(parse_error);
+            }
+            let action = prepare_programlet_dependency_action(
+                &sentence,
+                &sentence_view,
+                names,
+                frames,
+                frame_index,
+            )?;
+            scratch.actions[node_index] = action;
+            executor.submit_action(node_index as u32, action)?;
+            in_flight += 1;
+        }
+
+        if in_flight == 0 {
+            return Err(ERROR_MALFORMED);
+        }
+        let mut completion = DependencyActionCompletion::EMPTY;
+        executor.wait_completion(&mut completion)?;
+        let node_index = completion.node_index as usize;
+        if node_index >= node_count
+            || !scratch.scheduled[node_index]
+            || scratch.completed[node_index]
+        {
+            return Err(ERROR_MALFORMED);
+        }
+        if completion.result.error != 0 {
+            return Err(completion.result.error);
+        }
+        if !frame_row_is_valid::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&frames.slots, frame_index) {
+            return Err(ERROR_MALFORMED);
+        }
+        let action = scratch.actions[node_index];
+        let slot_index = action.target_slot as usize;
+        if slot_index >= MAX_PROGRAMLET_LOCAL_SLOTS {
+            return Err(ERROR_MALFORMED);
+        }
+        let slots =
+            frame_row_mut::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&mut frames.slots, frame_index);
+        let mut slot = array_at!(*slots, slot_index);
+        slot.value = completion.result.value;
+        slot.value_kind = completion.result.value_kind;
+        array_put!(slots, slot_index, slot);
+        complete_dependency_node(
+            node_count,
+            &scratch.edge_matrix,
+            &mut scratch.pending,
+            &scratch.scheduled,
+            &mut scratch.completed,
+            node_index as u32,
+        )?;
+        completed_nodes += 1;
+        in_flight -= 1;
+    }
+    Ok(())
 }
 
 fn sentence_start_for_ordinal(

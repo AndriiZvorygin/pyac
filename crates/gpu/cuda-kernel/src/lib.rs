@@ -156,9 +156,10 @@ pub unsafe extern "ptx-kernel" fn execute_pyac_programlet(
     write_result(result, unsafe { from_raw_parts_mut(output, RESULT_STRIDE) });
 }
 
-/// Evaluate one action per CUDA thread. The host-side single scheduler submits
-/// a ready wave as one launch and waits before committing the whole wave, so
-/// each lane reads captured inputs and writes only its corresponding result.
+/// Evaluate one action per CUDA thread. The host scheduler can submit bounded
+/// ready actions on separate streams and observe their completion independently;
+/// each invocation reads captured inputs and writes only its corresponding
+/// result record.
 #[unsafe(no_mangle)]
 pub unsafe extern "ptx-kernel" fn execute_pyac_dependency_wave(
     actions: *const ProgramletDependencyAction,

@@ -456,9 +456,9 @@ mod working_storage;
 use boolean::{boolean_comparison, boolean_composition, evaluate_boolean_expression_with_env};
 use conditional::conditional;
 pub use dependency_execution::{
-    DependencyActionExecutor, DependencyExecutionScratch, SequentialDependencyActionExecutor,
-    execute_scheduled_local_actions, execute_scheduled_local_actions_with_executor,
-    has_dependency_action_run,
+    DependencyActionCompletion, DependencyActionExecutor, DependencyExecutionScratch,
+    SequentialDependencyActionExecutor, execute_scheduled_local_actions,
+    execute_scheduled_local_actions_with_executor, has_dependency_action_run,
 };
 pub use dependency_normalizer::{
     DependencyGraphShape, MAX_DEPENDENCY_PROGRAMLET_NODES, NamedDependencyBinding,
@@ -469,7 +469,7 @@ pub use dependency_scheduler::{
     BINDING_VECTOR_LOCAL, BINDING_WORKING_STORAGE, BindingIdentity, DependencyNode,
     MAX_DEPENDENCY_NODE_REFERENCES, ReferenceIdentityTable, VersionedBinding,
     build_dependency_waves, complete_dependency_node, complete_dependency_ready_wave,
-    initialize_dependency_ready_queue, take_dependency_ready_wave,
+    initialize_dependency_ready_queue, take_dependency_ready_node, take_dependency_ready_wave,
 };
 pub use dispatch::{interpret_group, interpret_group_with_storage};
 use float::single_codelet;

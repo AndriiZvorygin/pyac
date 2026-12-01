@@ -5,11 +5,11 @@
 use super::*;
 use pyac::{PyacPackView, decode_pack_view};
 use pyac_vliw_core::{
-    DEFAULT_PROGRAMLET_STEP_BUDGET, DependencyActionExecutor, DependencyExecutionScratch,
-    ERROR_DIVISION_BY_ZERO, ERROR_FLOAT_DOMAIN, ERROR_MALFORMED, ERROR_UNSUPPORTED,
-    ERROR_VECTOR_WIDTH, ProgramletDependencyAction, ProgramletDependencyActionResult,
-    ProgramletF32Input, ProgramletF32Map, ProgramletF32Operation, ProgramletF64Input,
-    ProgramletLaneExecutor, ProgramletStack, StorageView, WorkingStorageView,
+    DEFAULT_PROGRAMLET_STEP_BUDGET, DependencyActionCompletion, DependencyActionExecutor,
+    DependencyExecutionScratch, ERROR_DIVISION_BY_ZERO, ERROR_FLOAT_DOMAIN, ERROR_MALFORMED,
+    ERROR_UNSUPPORTED, ERROR_VECTOR_WIDTH, ProgramletDependencyAction,
+    ProgramletDependencyActionResult, ProgramletF32Input, ProgramletF32Map, ProgramletF32Operation,
+    ProgramletF64Input, ProgramletLaneExecutor, ProgramletStack, StorageView, WorkingStorageView,
     execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_worker_executors,
     has_dependency_action_run, has_programlet_vector_lane_candidate,
 };
@@ -22,7 +22,8 @@ use std::time::Duration;
 #[path = "cuda/driver.rs"]
 mod driver;
 use driver::{
-    Buffer, CONTEXT_STACK_SIZE_BYTES, CONTEXT_STACK_SIZE_LIMIT, Driver, Event, Handle, check,
+    Buffer, CONTEXT_STACK_SIZE_BYTES, CONTEXT_STACK_SIZE_LIMIT, Driver, EVENT_NOT_READY, Event,
+    Handle, PinnedBuffer, Stream, check,
 };
 
 pub(crate) const BACKEND: &str = "rust-cuda-cubin";
@@ -51,6 +52,7 @@ const F64_LANE_MULTIPLY: u32 = 3;
 const F64_LANE_SUBTRACT: u32 = 4;
 const F64_LANE_DIVIDE: u32 = 5;
 const F64_LANE_EXPONENTIAL: u32 = 6;
+const MAX_CUDA_DEPENDENCY_ACTIONS_IN_FLIGHT: usize = 8;
 
 fn artifact(bytes: &[u8], expected: &str) -> Result<(), String> {
     // NVIDIA emits standalone cubins as little-endian ELF64 with EM_CUDA (190).
@@ -567,6 +569,9 @@ impl CudaDevice {
         )?;
         decoded["cudaDependencyWaveCount"] = Value::from(executor.cuda_wave_count);
         decoded["cudaDependencyActionCount"] = Value::from(executor.cuda_action_count);
+        decoded["cudaDependencyMaxInFlight"] = Value::from(executor.cuda_max_in_flight);
+        decoded["cudaDependencyOverlapDispatchCount"] =
+            Value::from(executor.cuda_overlap_dispatch_count);
         decoded["cudaVectorLaneCount"] = Value::from(lane_executor.cuda_lane_count);
         Ok(Some(decoded))
     }
@@ -1214,9 +1219,13 @@ impl CudaDevice {
 
 struct CudaDependencyWaveExecutor<'a> {
     device: &'a CudaDevice,
+    slots: Vec<CudaDependencyActionSlot<'a>>,
     error: Option<String>,
     cuda_wave_count: usize,
     cuda_action_count: usize,
+    cuda_max_in_flight: usize,
+    cuda_overlap_dispatch_count: usize,
+    saw_completion: bool,
     kernel_gpu_ms: f64,
     submit_wait_readback_ms: f64,
 }
@@ -1225,12 +1234,57 @@ impl<'a> CudaDependencyWaveExecutor<'a> {
     fn new(device: &'a CudaDevice) -> Self {
         Self {
             device,
+            slots: Vec::new(),
             error: None,
             cuda_wave_count: 0,
             cuda_action_count: 0,
+            cuda_max_in_flight: 0,
+            cuda_overlap_dispatch_count: 0,
+            saw_completion: false,
             kernel_gpu_ms: 0.0,
             submit_wait_readback_ms: 0.0,
         }
+    }
+}
+
+struct CudaDependencyActionSlot<'a> {
+    // Drop this first so the stream drains before its persistent buffers.
+    stream: Stream<'a>,
+    action: Buffer<'a>,
+    output: Buffer<'a>,
+    host_action: PinnedBuffer<'a>,
+    host_result: PinnedBuffer<'a>,
+    started: Event<'a>,
+    kernel_done: Event<'a>,
+    completed: Event<'a>,
+    node_index: Option<u32>,
+}
+
+impl<'a> CudaDependencyActionSlot<'a> {
+    fn new(device: &'a CudaDevice) -> Result<Self, String> {
+        Ok(Self {
+            stream: Stream::new(&device.driver)?,
+            action: Buffer::new(
+                &device.driver,
+                std::mem::size_of::<ProgramletDependencyAction>() / 4,
+            )?,
+            output: Buffer::new(
+                &device.driver,
+                std::mem::size_of::<ProgramletDependencyActionResult>() / 4,
+            )?,
+            host_action: PinnedBuffer::new(
+                &device.driver,
+                std::mem::size_of::<ProgramletDependencyAction>(),
+            )?,
+            host_result: PinnedBuffer::new(
+                &device.driver,
+                std::mem::size_of::<ProgramletDependencyActionResult>(),
+            )?,
+            started: Event::new(&device.driver)?,
+            kernel_done: Event::new(&device.driver)?,
+            completed: Event::new(&device.driver)?,
+            node_index: None,
+        })
     }
 }
 
@@ -1257,6 +1311,195 @@ impl DependencyActionExecutor for CudaDependencyWaveExecutor<'_> {
         } else {
             Err(ERROR_UNSUPPORTED)
         }
+    }
+
+    fn max_in_flight(&self) -> usize {
+        MAX_CUDA_DEPENDENCY_ACTIONS_IN_FLIGHT
+    }
+
+    fn submit_action(
+        &mut self,
+        node_index: u32,
+        action: ProgramletDependencyAction,
+    ) -> Result<(), u32> {
+        let started = Instant::now();
+        let active_before = self
+            .slots
+            .iter()
+            .filter(|slot| slot.node_index.is_some())
+            .count();
+        if self.saw_completion && active_before != 0 {
+            self.cuda_overlap_dispatch_count += 1;
+        }
+        let slot_index =
+            if let Some(index) = self.slots.iter().position(|slot| slot.node_index.is_none()) {
+                index
+            } else if self.slots.len() < MAX_CUDA_DEPENDENCY_ACTIONS_IN_FLIGHT {
+                match CudaDependencyActionSlot::new(self.device) {
+                    Ok(slot) => {
+                        self.slots.push(slot);
+                        self.slots.len() - 1
+                    }
+                    Err(error) => {
+                        self.error = Some(error);
+                        return Err(ERROR_UNSUPPORTED);
+                    }
+                }
+            } else {
+                self.error = Some("CUDA dependency action slots are full".to_owned());
+                return Err(ERROR_MALFORMED);
+            };
+        let slot = &mut self.slots[slot_index];
+        if slot.node_index.is_some() {
+            self.error = Some("CUDA dependency action slot was already occupied".to_owned());
+            return Err(ERROR_MALFORMED);
+        }
+        if let Err(error) = slot.host_action.write(action) {
+            self.error = Some(error);
+            return Err(ERROR_UNSUPPORTED);
+        }
+        let mut action_address = slot.action.address;
+        let mut action_count = 1u32;
+        let mut output_address = slot.output.address;
+        let mut args: [*mut c_void; 3] = [
+            from_mut(&mut action_address).cast(),
+            from_mut(&mut action_count).cast(),
+            from_mut(&mut output_address).cast(),
+        ];
+        unsafe {
+            if let Err(error) = check(
+                (self.device.driver.upload_async)(
+                    slot.action.address,
+                    slot.host_action.address,
+                    std::mem::size_of::<ProgramletDependencyAction>(),
+                    slot.stream.handle,
+                ),
+                "upload dependency action asynchronously",
+            ) {
+                self.error = Some(error);
+                return Err(ERROR_UNSUPPORTED);
+            }
+            if let Err(error) = check(
+                (self.device.driver.event_record)(slot.started.handle, slot.stream.handle),
+                "record dependency action start",
+            ) {
+                self.error = Some(error);
+                return Err(ERROR_UNSUPPORTED);
+            }
+            if let Err(error) = check(
+                (self.device.driver.launch)(
+                    self.device.kernels[4],
+                    1,
+                    1,
+                    1,
+                    1,
+                    1,
+                    1,
+                    0,
+                    slot.stream.handle,
+                    args.as_mut_ptr(),
+                    null_mut(),
+                ),
+                "launch dependency action",
+            ) {
+                self.error = Some(error);
+                return Err(ERROR_UNSUPPORTED);
+            }
+            if let Err(error) = check(
+                (self.device.driver.event_record)(slot.kernel_done.handle, slot.stream.handle),
+                "record dependency kernel completion",
+            ) {
+                self.error = Some(error);
+                return Err(ERROR_UNSUPPORTED);
+            }
+            if let Err(error) = check(
+                (self.device.driver.download_async)(
+                    slot.host_result.address,
+                    slot.output.address,
+                    std::mem::size_of::<ProgramletDependencyActionResult>(),
+                    slot.stream.handle,
+                ),
+                "download dependency action asynchronously",
+            ) {
+                self.error = Some(error);
+                return Err(ERROR_UNSUPPORTED);
+            }
+            if let Err(error) = check(
+                (self.device.driver.event_record)(slot.completed.handle, slot.stream.handle),
+                "record dependency action completion",
+            ) {
+                self.error = Some(error);
+                return Err(ERROR_UNSUPPORTED);
+            }
+        }
+        slot.node_index = Some(node_index);
+        self.cuda_action_count += 1;
+        self.cuda_max_in_flight = self.cuda_max_in_flight.max(active_before + 1);
+        self.submit_wait_readback_ms += elapsed(started);
+        Ok(())
+    }
+
+    fn wait_completion(&mut self, completion: &mut DependencyActionCompletion) -> Result<(), u32> {
+        let started = Instant::now();
+        loop {
+            for slot in &mut self.slots {
+                let Some(node_index) = slot.node_index else {
+                    continue;
+                };
+                let status = unsafe { (self.device.driver.event_query)(slot.completed.handle) };
+                if status == EVENT_NOT_READY {
+                    continue;
+                }
+                if let Err(error) = check(status, "query dependency action completion") {
+                    self.error = Some(error);
+                    return Err(ERROR_UNSUPPORTED);
+                }
+                let mut kernel_gpu_ms = 0.0f32;
+                unsafe {
+                    if let Err(error) = check(
+                        (self.device.driver.event_ms)(
+                            &mut kernel_gpu_ms,
+                            slot.started.handle,
+                            slot.kernel_done.handle,
+                        ),
+                        "read dependency action time",
+                    ) {
+                        self.error = Some(error);
+                        return Err(ERROR_UNSUPPORTED);
+                    }
+                }
+                let result = match slot.host_result.read::<ProgramletDependencyActionResult>() {
+                    Ok(result) => result,
+                    Err(error) => {
+                        self.error = Some(error);
+                        return Err(ERROR_UNSUPPORTED);
+                    }
+                };
+                completion.node_index = node_index;
+                completion.result = result;
+                slot.node_index = None;
+                self.saw_completion = true;
+                self.cuda_wave_count = self.cuda_wave_count.max(1);
+                self.kernel_gpu_ms += f64::from(kernel_gpu_ms);
+                self.submit_wait_readback_ms += elapsed(started);
+                return Ok(());
+            }
+            std::thread::yield_now();
+        }
+    }
+
+    fn cancel_pending(&mut self) {
+        for slot in &mut self.slots {
+            if slot.node_index.take().is_some() {
+                unsafe {
+                    (self.device.driver.stream_sync)(slot.stream.handle);
+                }
+            }
+        }
+    }
+
+    fn record_dependency_waves(&mut self, wave_count: usize) {
+        self.cuda_wave_count = wave_count;
     }
 }
 
