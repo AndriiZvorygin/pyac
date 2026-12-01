@@ -180,8 +180,13 @@ restore() {
 trap restore EXIT
 switch_runtime switch
 candidate_ready=1
+case "$host" in
+  swac) expected_device="RTX 3060" ;;
+  mriczo) expected_device="RTX 3090" ;;
+esac
 PYAC_GPU_HOUSEKEEPER_URL="http://$host:18886" \
 PYAC_GPU_TARGET_HOST_ID="$host" \
+PYAC_PROJECTION_EXPECTED_DEVICE="$expected_device" \
   bash container/pyac-vliw-runtime/command/projection-bench.sh
 
 if [[ "$mode" == deploy ]]; then

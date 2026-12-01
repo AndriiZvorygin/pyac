@@ -424,11 +424,12 @@ fn verify(
         .ok_or_else(|| format!("Housekeeper response has no VLIW result: {response}"))?;
     let backend = result["backend"].as_str().unwrap_or("unknown");
     let device = result["device"].as_str().unwrap_or("unknown");
+    let expected_device = std::env::var("PYAC_PROJECTION_EXPECTED_DEVICE").unwrap_or_default();
     if backend != "rust-cuda-cubin" {
         return Err(format!("expected rust-cuda-cubin, received {backend}").into());
     }
-    if !device.contains("RTX 3090") {
-        return Err(format!("expected RTX 3090, received {device}").into());
+    if !expected_device.is_empty() && !device.contains(&expected_device) {
+        return Err(format!("expected {expected_device}, received {device}").into());
     }
     let expected_values = expected["values"]
         .as_array()
