@@ -7,6 +7,8 @@ pub(super) fn capture_programlet_arguments(
     arguments: &[ProgramletArgument; MAX_PROGRAMLET_ARGUMENTS],
     slots: &[NumericLocalSlot; MAX_PROGRAMLET_LOCAL_SLOTS],
     vector_slots: &[ProgramletVectorSlot; MAX_PROGRAMLET_VECTOR_LOCAL_SLOTS],
+    working_storage: &WorkingStorageView<'_>,
+    storage: &StorageView<'_>,
     frame_index: usize,
     captured: &mut [ProgramletArgument; MAX_PROGRAMLET_ARGUMENTS],
     captured_count: &mut u32,
@@ -50,6 +52,8 @@ pub(super) fn capture_programlet_arguments(
                     arguments,
                     frame_index,
                     vector_slots,
+                    working_storage,
+                    storage,
                 )?
             };
             array_put!(captured, count, captured_value);

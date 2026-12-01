@@ -1,3 +1,4 @@
+use super::programlet_vector_values::find_programlet_vector_slot;
 use super::*;
 
 #[inline(never)]
@@ -9,6 +10,8 @@ pub(super) fn execute_programlet_return(
     next_codelet: usize,
     sentence_view: &SentenceView<'_, impl VliwWord>,
     symbol_words: &mut [u32; MAX_PROGRAMLET_SYMBOL_WORDS],
+    working_storage: &WorkingStorageView<'_>,
+    storage: &StorageView<'_>,
     frames: &mut ProgramletStack,
     frame_index: usize,
 ) -> Result<(), u32> {
@@ -25,7 +28,31 @@ pub(super) fn execute_programlet_return(
         return Err(ERROR_MALFORMED);
     }
     if let Some(return_field) = sentence.field(NOMINATIVE) {
-        if let Ok(vector) = read_programlet_vector(
+        let mut returned_storage_reference = false;
+        if return_field.length >= 2 && sentence_at!(*sentence_view, return_field.start) == NAME_TYPE
+        {
+            let mut return_name = NameSpan::EMPTY;
+            let name_error = name_span(sentence_view, return_field, false, &mut return_name);
+            if name_error != 0 {
+                return Err(name_error);
+            }
+            if let Some(index) =
+                find_programlet_vector_slot(sentence_view, return_name, symbol_words, &vector_slots)
+            {
+                let vector_slot = array_at!(vector_slots, index);
+                if vector_slot.storage_binding != 0 {
+                    active.result_value = vector_slot.storage_binding - 1;
+                    result_values[0] = active.result_value;
+                    result_values[1] = vector_slot.length;
+                    active.result_length = 1;
+                    active.result_kind = VALUE_STORAGE_REFERENCE;
+                    returned_storage_reference = true;
+                }
+            }
+        }
+        if returned_storage_reference {
+            // The reference points into invocation-owned working storage.
+        } else if let Ok(vector) = read_programlet_vector(
             sentence_view,
             return_field,
             symbol_words,
@@ -33,6 +60,8 @@ pub(super) fn execute_programlet_return(
             frame_index,
             &vector_slots,
             &frames.vector_values,
+            working_storage,
+            storage,
         ) {
             active.result_kind = vector.kind;
             active.result_length = vector.length as u32;

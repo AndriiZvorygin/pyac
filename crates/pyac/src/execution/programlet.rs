@@ -12,6 +12,27 @@ pub fn execute_shared_programlet(
 ) -> Result<PyacValue, PackExecutionError> {
     let mut symbol_words = [0; pyac_vliw_core::MAX_PROGRAMLET_SYMBOL_WORDS];
     let mut frames = pyac_vliw_core::ProgramletStack::EMPTY;
+    let mut working_bindings = [pyac_vliw_core::WorkingStorageBinding::EMPTY;
+        pyac_vliw_core::MAX_PROGRAMLET_WORKING_STORAGE_BINDINGS];
+    let mut working_names = [0; pyac_vliw_core::MAX_PROGRAMLET_SYMBOL_WORDS];
+    let (working_binding_count, working_name_count, working_payload_words) =
+        pyac_vliw_core::discover_programlet_working_storage(
+            words,
+            base_codelet,
+            codelet_count,
+            &mut working_bindings,
+            &mut working_names,
+        )
+        .map_err(|error| PackExecutionError {
+            index: error_index,
+            source: programlet_error(error),
+        })?;
+    let mut working_payload = vec![0; working_payload_words];
+    let mut working_storage = pyac_vliw_core::WorkingStorageView::new(
+        &working_bindings[..working_binding_count],
+        &working_names[..working_name_count],
+        &mut working_payload,
+    );
     let mut routine_directory_words = [0; pyac_vliw_core::PROGRAMLET_ROUTINE_DIRECTORY_WORDS];
     let directory_result = pyac_vliw_core::build_programlet_routine_directory_words(
         words,
@@ -25,7 +46,7 @@ pub fn execute_shared_programlet(
             source: programlet_error(error),
         });
     }
-    let result = pyac_vliw_core::execute_numeric_programlet_at_with_directory_words_and_storage(
+    let result = pyac_vliw_core::execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage(
         words,
         base_codelet,
         codelet_count,
@@ -33,6 +54,7 @@ pub fn execute_shared_programlet(
         &routine_directory_words,
         0,
         storage,
+        &mut working_storage,
         &mut symbol_words,
         &mut frames,
     );
@@ -81,6 +103,34 @@ pub fn execute_shared_programlet(
                 index: error_index,
                 source: SemanticError::MalformedProgramlet,
             });
+        }
+        pyac_vliw_core::VALUE_STORAGE_REFERENCE => {
+            let binding_index = result.values[0] as usize;
+            let length = result.values[1] as usize;
+            let Some(binding) = working_storage.bindings().get(binding_index) else {
+                return Err(PackExecutionError {
+                    index: error_index,
+                    source: SemanticError::MalformedProgramlet,
+                });
+            };
+            if binding.value_kind != pyac_vliw_core::VALUE_VECTOR_FLOAT32
+                || binding.length as usize != length
+            {
+                return Err(PackExecutionError {
+                    index: error_index,
+                    source: SemanticError::MalformedProgramlet,
+                });
+            }
+            let values = (0..length)
+                .map(|lane| working_storage.read_float32(binding_index, lane))
+                .collect::<Option<Vec<_>>>();
+            let Some(values) = values else {
+                return Err(PackExecutionError {
+                    index: error_index,
+                    source: SemanticError::MalformedProgramlet,
+                });
+            };
+            PyacValue::Vector(VectorElements::Float32(values))
         }
         pyac_vliw_core::VALUE_FIXED16 => PyacValue::Fixed16(result.values[0] as u16),
         _ => PyacValue::Unsigned(u64::from(result.values[0])),

@@ -158,7 +158,7 @@ pub(super) fn mutable_vector_declaration(
         return Err(ERROR_UNSUPPORTED);
     }
     let vector_length = token(words, start, group_len, offset).ok_or(ERROR_MALFORMED)? as usize;
-    if vector_length == 0 || vector_length > MAX_VECTOR_LANES {
+    if vector_length == 0 || vector_length > MAX_U16 as usize {
         return Err(ERROR_VECTOR_WIDTH);
     }
     offset += 1;
@@ -181,13 +181,14 @@ pub(super) fn mutable_vector_group(
         return None;
     }
     match mutable_vector_declaration(words, start, group_len) {
-        Ok((_, length)) => {
+        Ok((_, length)) if length <= MAX_VECTOR_LANES => {
             let mut result = CoreResult::empty();
             result.value_kind = VALUE_VECTOR_FLOAT32;
             result.length = length as u32;
             result.consumed_codelets = group_len as u32;
             Some(result)
         }
+        Ok(_) => Some(CoreResult::failure(ERROR_VECTOR_WIDTH, group_len as u32)),
         Err(error) => Some(CoreResult::failure(error, group_len as u32)),
     }
 }

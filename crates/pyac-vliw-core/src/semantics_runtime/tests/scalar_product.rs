@@ -18,11 +18,13 @@ fn append_float_vector(tokens: &mut std::vec::Vec<u32>, values: &[f64], width: u
         (8, 4) => 0xda1d,
         (8, 8) => 0xdb1d,
         (8, 16) => 0xdc1d,
-        _ => panic!("test vector count does not have a fixed legacy quote"),
+        (4, _) => 0xd61d,
+        (8, _) => 0xde1d,
+        _ => panic!("test vector count does not have an explicit quote form"),
     };
     tokens.push(quote);
-    if values.len() == 1 {
-        tokens.push(1);
+    if values.len() == 1 || !matches!(values.len(), 2 | 3 | 4 | 8 | 16) {
+        tokens.push(values.len() as u32);
     }
     for value in values {
         if width == 4 {
@@ -38,6 +40,104 @@ fn append_float_vector(tokens: &mut std::vec::Vec<u32>, values: &[f64], width: u
             ]);
         }
     }
+}
+
+#[test]
+fn computes_a_dot_product_from_a_counted_inline_array_wider_than_local_vectors() {
+    const LANES: usize = 17;
+    let left = (1..=LANES)
+        .map(|lane| lane as f64)
+        .collect::<std::vec::Vec<_>>();
+    let right = std::vec![2.0; LANES];
+    let expected = (1..=LANES).map(|lane| (lane * 2) as f32).sum::<f32>();
+
+    let codelets = scalar_product_codelets(&left, &right, 4, 4);
+    let words = codelets
+        .iter()
+        .flat_map(|codelet| codelet.iter().copied())
+        .collect::<std::vec::Vec<_>>();
+    assert_eq!(
+        super::super::signature_dispatch::select_signature_route(&words, 0, codelets.len(),),
+        Ok(super::super::signature_dispatch::ROUTE_SCALAR_PRODUCT)
+    );
+    let mut cursor = super::super::scalar_product::Cursor {
+        start: 0,
+        codelet: 0,
+        slot: 1,
+        end: codelets.len(),
+    };
+    let left_operand = super::super::scalar_product::read_operand(
+        &mut cursor,
+        &words,
+        0,
+        codelets.len(),
+        codelets.len(),
+        &StorageView::EMPTY,
+    )
+    .expect("counted left operand");
+    assert_eq!(left_operand.length, LANES);
+    assert_eq!(cursor.read(&words, true), Some(ACCUSATIVE));
+    let result = interpret(&codelets);
+
+    assert_eq!(result.error, 0, "{result:?}");
+    assert_eq!(result.value_kind, VALUE_FLOAT32);
+    assert_eq!(f32::from_bits(result.values[0]), expected);
+}
+
+#[test]
+fn computes_a_768_lane_dot_product_from_counted_inline_arrays() {
+    const LANES: usize = 768;
+    let left = (1..=LANES)
+        .map(|lane| lane as f64)
+        .collect::<std::vec::Vec<_>>();
+    let right = std::vec![2.0; LANES];
+    let expected = (1..=LANES).map(|lane| (lane as f32) * 2.0).sum::<f32>();
+
+    let result = execute(&left, &right, 4);
+
+    assert_eq!(result.error, 0, "{result:?}");
+    assert_eq!(result.value_kind, VALUE_FLOAT32);
+    assert_eq!(f32::from_bits(result.values[0]), expected);
+}
+
+#[cfg(feature = "shader-f64")]
+#[test]
+fn computes_a_wide_float64_dot_product_from_counted_inline_arrays() {
+    const LANES: usize = 17;
+    let left = (1..=LANES)
+        .map(|lane| lane as f64)
+        .collect::<std::vec::Vec<_>>();
+    let right = std::vec![2.0; LANES];
+    let result = execute(&left, &right, 8);
+
+    assert_eq!(result.error, 0, "{result:?}");
+    assert_eq!(result.value_kind, VALUE_FLOAT64);
+    assert_eq!(
+        f64::from_bits(u64::from(result.values[0]) | (u64::from(result.values[1]) << 32)),
+        306.0
+    );
+}
+
+#[test]
+fn computes_the_full_u16_counted_array_width() {
+    const LANES: usize = u16::MAX as usize;
+    let left = std::vec![1.0; LANES];
+    let right = std::vec![1.0; LANES];
+
+    let result = execute(&left, &right, 4);
+
+    assert_eq!(result.error, 0, "{result:?}");
+    assert_eq!(f32::from_bits(result.values[0]), LANES as f32);
+}
+
+#[test]
+fn checks_all_lanes_of_a_wide_inline_array_for_non_finite_values() {
+    let mut left = std::vec![1.0; 17];
+    left[16] = f64::from(f32::INFINITY);
+
+    let result = execute(&left, &std::vec![1.0; 17], 4);
+
+    assert_eq!(result.error, ERROR_FLOAT_DOMAIN, "{result:?}");
 }
 
 fn scalar_product_codelets(

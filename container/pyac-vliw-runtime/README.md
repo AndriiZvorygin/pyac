@@ -63,11 +63,14 @@ defaults to `~/pyac/pyash/configure/secret.pya`; set
 `PYAC_GPU_HOUSEKEEPER_SECRET_PYA_PATH` if it is elsewhere.
 
 The canary builds a real framed PyAC pack for a 768x768 row-major float32
-projection, submits it to Housekeeper, and checks all 768 GPU outputs bit for
-bit against the Rust CPU interpreter. One warmup job is followed by one timed
-job by default. It reports the CPU execution median and Housekeeper wall time
-median; that wall time includes job admission, queueing, service handling, GPU
-work, and readback.
+projection. One VLIW programlet loops over all 768 matrix rows and writes each
+dot-product result into a declared working-storage output vector. The pack is
+submitted to Housekeeper, and all 768 GPU output lanes are checked bit for bit
+against the Rust CPU interpreter. One warmup job is followed by one timed job
+by default; only timed jobs contribute to the reported medians. The report
+includes the CPU execution median, CUDA kernel median, Housekeeper wall-time
+median, and kernel/service-to-CPU ratios. Housekeeper wall time includes job
+admission, queueing, service handling, GPU work, and readback.
 
 To measure the already active worker without replacing its container, run:
 

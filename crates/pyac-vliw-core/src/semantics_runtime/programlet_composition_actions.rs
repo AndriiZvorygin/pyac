@@ -24,6 +24,8 @@ pub(super) fn apply_programlet_composition_action(
     slots: &mut [NumericLocalSlot; MAX_PROGRAMLET_LOCAL_SLOTS],
     vector_slots: &[ProgramletVectorSlot; MAX_PROGRAMLET_VECTOR_LOCAL_SLOTS],
     vector_values: &mut [u32; MAX_PROGRAMLET_VECTOR_VALUE_WORDS],
+    working_storage: &mut WorkingStorageView<'_>,
+    storage: &StorageView<'_>,
 ) -> Result<(), u32> {
     if is_programlet_dot_product_store(sentence, tokens) {
         apply_programlet_dot_product_store(
@@ -36,6 +38,8 @@ pub(super) fn apply_programlet_composition_action(
             slots,
             vector_slots,
             vector_values,
+            working_storage,
+            storage,
         )
     } else {
         apply_programlet_standard_deviation(

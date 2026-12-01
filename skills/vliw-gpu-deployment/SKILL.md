@@ -46,7 +46,9 @@ stays running throughout.
 
 After readiness, the canary submits a 768×768 projection through Housekeeper,
 checks all 768 float32 outputs bit-for-bit against the Rust CPU interpreter,
-and reports CPU time, CUDA kernel time, and Housekeeper wall time. Housekeeper
+and reports CPU time, CUDA kernel time, and Housekeeper wall time. The timed
+sample excludes the warmup. It also reports kernel-to-CPU and service-wall-to-CPU
+ratios so interpreter parity is not mistaken for a GPU speedup. Housekeeper
 wall time includes admission and queue delays; use `kernelGpuMs` to inspect GPU
 compute time. The default run is one warmup and one timed job.
 

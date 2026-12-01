@@ -352,9 +352,35 @@ enables `shader-f64`. The collection uses the perlative case `lwah`
 (`0x495f`); the zero-based element index uses the locative case `lwoh`
 (`0x615f`). It returns the selected scalar without copying a wide quote into a
 programlet-local vector. The count may be 1 through 65,535. Ordinary float
-vector locals and arithmetic remain limited to 16 lanes. Programlet u16 vectors
+vector locals and elementwise arithmetic remain limited to 16 lanes. The
+`kl6m psas` dot-product reduction can read a counted float quote up to 65,535
+lanes directly, without copying it into a local vector. Programlet u16 vectors
 can hold up to 32 values, matching the fixed `CoreResult` word capacity; this
 does not provide arbitrary-length sequence results.
+
+### Programlet working output arrays
+
+A single programlet may declare a mutable float32 vector using the existing variable
+declaration sentence. Its Essive `number` quote gives the lane count (1 through
+65,535). Declarations up to 16 lanes use the ordinary local vector slots;
+wider declarations bind a zero-initialized, invocation-owned working-storage
+region. This widens the backing array, not the local-vector or elementwise
+operation limits.
+
+`kl6m psas` may write its scalar result into one destination lane with the
+existing `to` destination and `at` Locative field. In a bounded programlet
+loop, the current index is `this` in Genitive followed by Sequence-source
+`fromindex` in Genitive and the numeric type. For example, the projection body
+uses the named input as its left operand, the selected row of a named rank-two
+weight section as its right operand, and writes to the output at the current
+loop index. The matrix row selection and output lane are the same loop index.
+
+Returning the declared wide vector yields a storage reference: the binding
+index and declared length identify the completed output in caller-owned working
+storage. The CPU API and CUDA worker resolve that reference to a float32 vector
+for the caller. The GPU kernel receives separate immutable storage descriptors
+and mutable working-storage descriptors/payload; it does not write into the
+pack's immutable sections.
 
 ### Independent named sections
 
@@ -398,6 +424,10 @@ unique names, dimensions, widths, byte lengths, and padding, and skip payload
 without treating it as instructions. GPU consumers bind validated payloads
 read-only; rank-two float storage is row-major, with dimensions matching the
 stored element count. Allocation failures are errors, never a backend fallback.
+These named sections are directly addressable by executable sentences: a
+rank-one section can be named as a vector operand, and `kl6m psas` accepts a
+rank-two section with a Locative row index. No explicit copy/load instruction
+is required. This is named-vector and row access, not general tensor indexing.
 
 ### Payload-backed embedding-row view
 

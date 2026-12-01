@@ -39,6 +39,9 @@ fn read_scalar(
         values: [0; RESULT_WORDS],
         storage_backed: false,
         storage_byte_offset: 0,
+        inline_quote: false,
+        inline_start: 0,
+        inline_payload_offset: 0,
     };
     let words_per_value = header.scalar_bytes as usize / 2;
     if !matches!(words_per_value, 1 | 2 | 4) {
@@ -178,6 +181,9 @@ pub(super) fn vector_float_arithmetic_group(
         values: [0; RESULT_WORDS],
         storage_backed: false,
         storage_byte_offset: 0,
+        inline_quote: false,
+        inline_start: 0,
+        inline_payload_offset: 0,
     };
     let right_is_vector = match read_numeric_operand(
         &mut cursor,

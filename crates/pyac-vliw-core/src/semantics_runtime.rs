@@ -431,6 +431,8 @@ mod storage_view;
 mod vector_argmax;
 #[path = "semantics_runtime/vector_group.rs"]
 mod vector_group;
+#[path = "semantics_runtime/working_storage.rs"]
+mod working_storage;
 
 use boolean::{boolean_comparison, boolean_composition, evaluate_boolean_expression_with_env};
 use conditional::conditional;
@@ -467,6 +469,7 @@ pub use programlet_entrypoints::{execute_numeric_programlet, execute_numeric_pro
 pub use programlet_entrypoints::{
     execute_numeric_programlet_at_with_directory_words,
     execute_numeric_programlet_at_with_directory_words_and_storage,
+    execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage,
 };
 use programlet_execute_call::execute_programlet_call;
 use programlet_execute_declare::declare_programlet_local;
@@ -475,12 +478,14 @@ use programlet_execute_return::execute_programlet_return;
 use programlet_execute_setup::initialize_numeric_programlet;
 #[cfg(test)]
 use programlet_execute_setup::last_programlet_sentence_start;
+#[cfg(test)]
+use programlet_frame::VECTOR_SOURCE_QUOTE;
 pub use programlet_frame::{
     ProgramletArgument, ProgramletFrame, ProgramletStack, ProgramletVectorSlot,
 };
 use programlet_frame::{
-    VECTOR_SOURCE_LOCAL, VECTOR_SOURCE_QUOTE, clear_programlet_frame, frame_row,
-    frame_row_is_valid, frame_row_mut, load_frame_row, store_frame_row,
+    clear_programlet_frame, frame_row, frame_row_is_valid, frame_row_mut, load_frame_row,
+    store_frame_row,
 };
 use programlet_numeric_types::{
     compare_programlet_numbers, comparison_operands_compatible, number_kind_matches,
@@ -516,6 +521,10 @@ use sentence::{
 };
 pub use storage_sections::{StorageSectionRange, scan_storage_sections};
 pub use storage_view::{STORAGE_BINDING_WORDS, StorageView};
+pub use working_storage::{
+    MAX_PROGRAMLET_WORKING_STORAGE_BINDINGS, WORKING_STORAGE_BINDING_WORDS, WorkingStorageBinding,
+    WorkingStorageView, discover_programlet_working_storage,
+};
 #[cfg(test)]
 #[path = "semantics_runtime/tests.rs"]
 mod tests;

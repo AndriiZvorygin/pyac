@@ -2,6 +2,8 @@ use super::*;
 
 pub(super) const VECTOR_SOURCE_QUOTE: u32 = 1;
 pub(super) const VECTOR_SOURCE_LOCAL: u32 = 2;
+pub(super) const VECTOR_SOURCE_WORKING_STORAGE: u32 = 3;
+pub(super) const VECTOR_SOURCE_STORAGE: u32 = 4;
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -42,6 +44,9 @@ pub struct ProgramletVectorSlot {
     pub name_length: u32,
     pub value_kind: u32,
     pub length: u32,
+    /// Zero denotes frame-local lanes; otherwise this is a working-storage
+    /// binding index plus one.
+    pub storage_binding: u32,
 }
 
 impl ProgramletVectorSlot {
@@ -50,6 +55,7 @@ impl ProgramletVectorSlot {
         name_length: 0,
         value_kind: 0,
         length: 0,
+        storage_binding: 0,
     };
 }
 

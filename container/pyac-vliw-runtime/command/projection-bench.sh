@@ -34,6 +34,7 @@ secret_file="${PYAC_GPU_HOUSEKEEPER_SECRET_PYA_PATH:-$HOME/pyac/pyash/configure/
 }
 handle_seed="$(od -An -N5 -tx1 /dev/urandom | tr -d ' \n')"
 wall_times=()
+kernel_times=()
 
 run_job() {
   local ordinal="$1" handle response remote_id started finished wall_ms status deadline submit_code
@@ -79,7 +80,16 @@ run_job() {
         wall_ms="$(( (finished - started) / 1000000 ))"
         cargo run --quiet --release -p pyac --bin pyac-projection-bench -- \
           verify "$workdir" "$response" "$wall_ms"
-        wall_times+=("$wall_ms")
+        local kernel_ms
+        kernel_ms="$(jq -r '[.. | objects | select(.runtimeTimingMs.kernelGpuMs? != null) | .runtimeTimingMs.kernelGpuMs][0] // empty' "$response")"
+        [[ "$kernel_ms" =~ ^[0-9]+([.][0-9]+)?$ ]] || {
+          echo "projection-bench: Housekeeper response has no CUDA kernel timing" >&2
+          return 1
+        }
+        if [[ "$ordinal" != "0" ]]; then
+          wall_times+=("$wall_ms")
+          kernel_times+=("$kernel_ms")
+        fi
         return 0
         ;;
       fail|failed|error|rejected|cancelled|canceled)
@@ -99,7 +109,9 @@ for ((iteration = 1; iteration <= iterations; iteration++)); do
   run_job "$iteration"
 done
 
-median="$(printf '%s\n' "${wall_times[@]}" | sort -n | awk '{ values[NR]=$1 } END { print values[int((NR+1)/2)] }')"
+median="$(printf '%s\n' "${wall_times[@]}" | sort -n | awk '{ values[NR]=$1 } END { if (NR % 2) print values[(NR+1)/2]; else printf "%.3f", (values[NR/2]+values[NR/2+1])/2 }')"
+kernel_median="$(printf '%s\n' "${kernel_times[@]}" | sort -n | awk '{ values[NR]=$1 } END { if (NR % 2) print values[(NR+1)/2]; else printf "%.3f", (values[NR/2]+values[NR/2+1])/2 }')"
 cpu_ms="$(jq -r '.cpuMedianMs' "$workdir/expected.json")"
-ratio="$(awk -v cpu="$cpu_ms" -v gpu="$median" 'BEGIN { if (gpu == 0) print "inf"; else printf "%.2fx", cpu/gpu }')"
-echo "PROJECTION_BENCH_OK runs=$iterations width=$((768)) cpu_median_ms=$cpu_ms housekeeper_wall_median_ms=$median cpu_to_service_ratio=$ratio housekeeper=$url target=$target_host"
+kernel_vs_cpu="$(awk -v cpu="$cpu_ms" -v gpu="$kernel_median" 'BEGIN { if (cpu == 0) print "inf"; else printf "%.1fx", gpu/cpu }')"
+wall_vs_cpu="$(awk -v cpu="$cpu_ms" -v wall="$median" 'BEGIN { if (cpu == 0) print "inf"; else printf "%.1fx", wall/cpu }')"
+echo "PROJECTION_BENCH_OK runs=$iterations width=768 cpu_median_ms=$cpu_ms cuda_kernel_median_ms=$kernel_median cuda_kernel_vs_cpu=${kernel_vs_cpu} housekeeper_wall_median_ms=$median housekeeper_wall_vs_cpu=${wall_vs_cpu} housekeeper=$url target=$target_host"

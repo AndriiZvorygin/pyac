@@ -9,17 +9,18 @@ use std::io::Read;
 use std::path::Path;
 use std::time::Instant;
 
-use pyac::{PyacValue, decode_pack, encode_pack, execute_pack};
+use pyac::{PyacValue, VectorElements, decode_pack, encode_pack, execute_pack};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
 const WIDTH: usize = 768;
 const INPUT_NAME: u16 = 0x4123;
-const OUTPUT_NAME: u16 = 0x4567;
+const OUTPUT_NAME: u16 = 0x4930; // `hnap`, answer.
 const WEIGHTS_NAME: u16 = 0x6844;
 const NAME_TYPE: u32 = 0x225e;
 const TEXT_QUOTE: u32 = 0x0e1d;
 const NUMBER_QUOTE: u32 = 0x881d;
+const QUOTED_GRAMMAR: u32 = 0x229e;
 const NOMINATIVE: u32 = 0x24de;
 const ACCUSATIVE: u32 = 0x245e;
 const SOURCE: u32 = 0x313e;
@@ -28,6 +29,18 @@ const LOCATIVE: u32 = 0x615f;
 const INSTRUMENTAL: u32 = 0x287e;
 const COMITATIVE: u32 = 0x490f;
 const ESSIVE: u32 = 0x414f;
+const REALIS: u32 = 0x217e;
+const DEFINITION_MOOD: u32 = 0x5217;
+const RETURN_MOOD: u32 = 0x2d9e;
+const PARAGRAPH_MOOD: u32 = 0x4e27;
+const CEREMONY: u32 = 0xe8c9;
+const FROM_INDEX: u32 = 0x4baf;
+const TO_INDEX: u32 = 0x5167;
+const GENITIVE_CASE: u32 = 0x215e;
+const THIS_WORD: u32 = 0x4a57;
+const NUMBER_TYPE: u32 = 0x327e;
+const VECTOR_TYPE: u32 = 0x2b73;
+const VARIABLE: u32 = 0xc8c4;
 const FLOAT_TYPE: u32 = 0xaa6c;
 const STORAGE_PART: u32 = 0x6a84;
 const STORAGE_MODULE: u32 = 0xec01;
@@ -418,7 +431,13 @@ fn verify(
     let expected_values = expected["values"]
         .as_array()
         .ok_or("CPU expected values missing")?;
-    let actual_values = result["values"].as_array().ok_or("GPU values missing")?;
+    let actual_results = result["values"].as_array().ok_or("GPU values missing")?;
+    if actual_results.len() != 1 || actual_results[0]["type"] != "vector" {
+        return Err(format!("GPU did not return one projection vector: {actual_results:?}").into());
+    }
+    let actual_values = actual_results[0]["values"]
+        .as_array()
+        .ok_or("GPU projection vector has no values")?;
     if actual_values.len() != expected_values.len() {
         return Err(format!(
             "GPU returned {} rows; CPU returned {}",
@@ -483,14 +502,20 @@ fn find_execution_result(value: &Value) -> Option<&Value> {
 }
 
 fn float_results(values: &[PyacValue]) -> Result<Vec<f64>, Box<dyn Error>> {
-    values
+    let [PyacValue::Vector(VectorElements::Float32(values))] = values else {
+        return Err(format!("programlet returned {values:?}, expected one float32 vector").into());
+    };
+    if values.len() != WIDTH {
+        return Err(format!(
+            "programlet returned {} lanes, expected {WIDTH}",
+            values.len()
+        )
+        .into());
+    }
+    Ok(values
         .iter()
-        .enumerate()
-        .map(|(index, value)| match value {
-            PyacValue::Float32(bits) => Ok(f64::from(f32::from_bits(*bits))),
-            other => Err(format!("row {index} returned {other:?}, expected float32").into()),
-        })
-        .collect()
+        .map(|bits| f64::from(f32::from_bits(*bits)))
+        .collect())
 }
 
 fn projection_pack() -> Result<Vec<u8>, Box<dyn Error>> {
@@ -502,31 +527,7 @@ fn projection_pack() -> Result<Vec<u8>, Box<dyn Error>> {
         .collect::<Vec<_>>();
 
     let mut codelets = Vec::with_capacity(81_000);
-    for row in 0..WIDTH {
-        let tokens = [
-            NAME_TYPE,
-            u32::from(INPUT_NAME),
-            ACCUSATIVE,
-            NAME_TYPE,
-            u32::from(OUTPUT_NAME),
-            DESTINATION,
-            NUMBER_QUOTE,
-            row as u32,
-            LOCATIVE,
-            NAME_TYPE,
-            u32::from(WEIGHTS_NAME),
-            INSTRUMENTAL,
-            SCALAR_WORD,
-            PRODUCE_WORD,
-            DEONTIC,
-        ];
-        let mut codelet = [0u16; CODELET_WORDS];
-        for (index, token) in tokens.into_iter().enumerate() {
-            codelet[index + 1] = token as u16;
-        }
-        codelet[0] = 1 | (1 << 3) | (1 << 6) | (1 << 9) | (1 << 12) | (1 << 15);
-        codelets.push(codelet);
-    }
+    append_projection_program(&mut codelets);
     append_storage_section(
         &mut codelets,
         INPUT_NAME,
@@ -542,6 +543,154 @@ fn projection_pack() -> Result<Vec<u8>, Box<dyn Error>> {
         "weights.bin",
     )?;
     Ok(encode_pack(&codelets)?)
+}
+
+fn append_projection_program(codelets: &mut Vec<[u16; CODELET_WORDS]>) {
+    let mut definition = vec![NAME_TYPE, u32::from(OUTPUT_NAME), NOMINATIVE];
+    definition.extend(typed_name(
+        &[VECTOR_TYPE, FLOAT_TYPE],
+        &[u32::from(INPUT_NAME)],
+    ));
+    definition.push(SOURCE);
+    definition.extend(typed_name(
+        &[VECTOR_TYPE, FLOAT_TYPE],
+        &[u32::from(WEIGHTS_NAME)],
+    ));
+    definition.push(INSTRUMENTAL);
+    definition.extend(typed_name(
+        &[VECTOR_TYPE, FLOAT_TYPE],
+        &[u32::from(OUTPUT_NAME)],
+    ));
+    definition.extend([DESTINATION, CEREMONY, DEFINITION_MOOD]);
+    append_auto_sentence(codelets, &definition);
+
+    append_mutable_output_vector(codelets, u32::from(OUTPUT_NAME), WIDTH as u32);
+    append_sentence(
+        codelets,
+        &[
+            NAME_TYPE,
+            u32::from(INPUT_NAME),
+            ACCUSATIVE,
+            NAME_TYPE,
+            u32::from(OUTPUT_NAME),
+            DESTINATION,
+            THIS_WORD,
+            GENITIVE_CASE,
+            FROM_INDEX,
+            GENITIVE_CASE,
+            NUMBER_TYPE,
+            LOCATIVE,
+            NAME_TYPE,
+            u32::from(WEIGHTS_NAME),
+            INSTRUMENTAL,
+            SCALAR_WORD,
+            PRODUCE_WORD,
+            DEONTIC,
+        ],
+        &[2, 5, 11, 14, 17],
+    );
+    append_auto_sentence(
+        codelets,
+        &[NAME_TYPE, u32::from(OUTPUT_NAME), NOMINATIVE, RETURN_MOOD],
+    );
+    append_auto_sentence(
+        codelets,
+        &[
+            NAME_TYPE,
+            u32::from(OUTPUT_NAME),
+            NOMINATIVE,
+            CEREMONY,
+            PARAGRAPH_MOOD,
+        ],
+    );
+    let mut invocation = vec![
+        NAME_TYPE,
+        u32::from(INPUT_NAME),
+        SOURCE,
+        NAME_TYPE,
+        u32::from(WEIGHTS_NAME),
+        INSTRUMENTAL,
+        NUMBER_QUOTE,
+        0,
+        FROM_INDEX,
+        NUMBER_QUOTE,
+        WIDTH as u32,
+        TO_INDEX,
+    ];
+    invocation.extend(typed_name(
+        &[VECTOR_TYPE, FLOAT_TYPE],
+        &[u32::from(OUTPUT_NAME)],
+    ));
+    invocation.extend([DESTINATION, u32::from(OUTPUT_NAME), DEONTIC]);
+    append_auto_sentence(codelets, &invocation);
+}
+
+fn typed_name(kind: &[u32], name: &[u32]) -> Vec<u32> {
+    let mut field = kind.to_vec();
+    field.push(NAME_TYPE);
+    field.extend_from_slice(name);
+    field
+}
+
+fn append_mutable_output_vector(codelets: &mut Vec<[u16; CODELET_WORDS]>, name: u32, length: u32) {
+    let mut tokens = vec![NAME_TYPE, name, NOMINATIVE, QUOTED_GRAMMAR, 0];
+    for text in [
+        b"state".as_slice(),
+        b"vector float32".as_slice(),
+        b"state".as_slice(),
+    ] {
+        tokens.extend([TEXT_QUOTE, text.len() as u32]);
+        tokens.extend(text.iter().map(|byte| u32::from(*byte)));
+        tokens.push(0);
+    }
+    tokens.extend([QUOTED_GRAMMAR, ESSIVE, NUMBER_QUOTE, length]);
+    tokens.extend([INSTRUMENTAL, VARIABLE, REALIS]);
+    append_auto_sentence(codelets, &tokens);
+}
+
+fn append_auto_sentence(codelets: &mut Vec<[u16; CODELET_WORDS]>, tokens: &[u32]) {
+    let boundaries = tokens
+        .iter()
+        .enumerate()
+        .filter(|(_, token)| {
+            matches!(
+                **token,
+                NOMINATIVE
+                    | ACCUSATIVE
+                    | ESSIVE
+                    | DESTINATION
+                    | SOURCE
+                    | INSTRUMENTAL
+                    | FROM_INDEX
+                    | TO_INDEX
+                    | LOCATIVE
+                    | GENITIVE_CASE
+                    | REALIS
+                    | DEONTIC
+                    | DEFINITION_MOOD
+                    | RETURN_MOOD
+                    | PARAGRAPH_MOOD
+            )
+        })
+        .map(|(index, _)| index)
+        .collect::<Vec<_>>();
+    append_sentence(codelets, tokens, &boundaries);
+}
+
+fn append_sentence(codelets: &mut Vec<[u16; CODELET_WORDS]>, tokens: &[u32], boundaries: &[usize]) {
+    for (chunk_index, chunk) in tokens.chunks(PAYLOAD_WORDS).enumerate() {
+        let final_codelet = (chunk_index + 1) * PAYLOAD_WORDS >= tokens.len();
+        let mut codelet = [0u16; CODELET_WORDS];
+        codelet[0] = u16::from(final_codelet);
+        let offset = chunk_index * PAYLOAD_WORDS;
+        for (slot, token) in chunk.iter().enumerate() {
+            codelet[slot + 1] = *token as u16;
+            if boundaries.contains(&(offset + slot)) == final_codelet {
+                codelet[0] |= 1 << (slot + 1);
+            }
+        }
+        codelets.push(codelet);
+    }
 }
 
 fn append_storage_section(

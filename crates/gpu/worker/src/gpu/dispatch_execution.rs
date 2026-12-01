@@ -28,6 +28,7 @@ impl GpuRuntime {
             section_count,
             programlet,
             result_records,
+            ..
         } = prepared?;
         // WGSL storage buffers use u32 words; CUDA uploads the same source as u16.
         let input_words = input_words
@@ -318,6 +319,7 @@ impl GpuRuntime {
             "rust-gpu-vulkan",
             &self.adapter_name,
             timings,
+            None,
         )
     }
 }

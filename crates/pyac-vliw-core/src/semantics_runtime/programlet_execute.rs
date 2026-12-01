@@ -7,6 +7,7 @@ use conditional::{ConditionalSelection, select_conditional_sentence};
 #[path = "programlet_execute/entry.rs"]
 mod entry;
 pub use entry::execute_numeric_programlet_at_with_directory_words_and_storage;
+pub use entry::execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage;
 use entry::{MoodClass, mood_class};
 
 fn execute_numeric_programlet_at_with_directory_view(
@@ -19,6 +20,7 @@ fn execute_numeric_programlet_at_with_directory_view(
     directory_entry_count: usize,
     directory_signature_used: usize,
     storage: &StorageView<'_>,
+    working_storage: &mut WorkingStorageView<'_>,
     symbol_words: &mut [u32; MAX_PROGRAMLET_SYMBOL_WORDS],
     frames: &mut ProgramletStack,
 ) -> CoreResult {
@@ -33,6 +35,8 @@ fn execute_numeric_programlet_at_with_directory_view(
         directory_offset,
         directory_entry_count,
         directory_signature_used,
+        &*working_storage,
+        storage,
     ) {
         Ok(used) => used,
         Err(error) => return CoreResult::failure(error, 0),
@@ -128,6 +132,7 @@ fn execute_numeric_programlet_at_with_directory_view(
                         &mut frames.vector_values,
                         frame_index,
                         length,
+                        &*working_storage,
                     ) {
                         return CoreResult::failure(error, steps);
                     }
@@ -189,6 +194,8 @@ fn execute_numeric_programlet_at_with_directory_view(
                         slots,
                         &vector_slots,
                         &mut frames.vector_values,
+                        working_storage,
+                        storage,
                     ) {
                         return CoreResult::failure(error, steps);
                     }
@@ -222,6 +229,8 @@ fn execute_numeric_programlet_at_with_directory_view(
                         slots,
                         &vector_slots,
                         &frames.vector_values,
+                        &*working_storage,
+                        storage,
                     ) {
                         return CoreResult::failure(error, steps);
                     }
@@ -275,6 +284,8 @@ fn execute_numeric_programlet_at_with_directory_view(
                         slots,
                         &mut vector_slots,
                         &mut frames.vector_values,
+                        &*working_storage,
+                        storage,
                     ) {
                         return CoreResult::failure(error, steps);
                     }
@@ -333,6 +344,8 @@ fn execute_numeric_programlet_at_with_directory_view(
                         directory_entry_count,
                         directory_signature_used,
                         &mut symbol_used,
+                        &*working_storage,
+                        storage,
                         frames,
                         frame_index,
                         &mut depth,
@@ -352,6 +365,8 @@ fn execute_numeric_programlet_at_with_directory_view(
                     next_codelet,
                     &sentence_view,
                     symbol_words,
+                    &*working_storage,
+                    storage,
                     frames,
                     frame_index,
                 ) {
@@ -366,6 +381,7 @@ fn execute_numeric_programlet_at_with_directory_view(
                     &sentence,
                     &sentence_view,
                     symbol_words,
+                    working_storage,
                     frames,
                     frame_index,
                     &mut depth,
