@@ -3,9 +3,58 @@ use super::programlet_vector_actions::{
 };
 use super::*;
 
+/// Read-only float32 lanes supplied to a reduction worker.
+///
+/// This can describe a counted quote directly, so large vectors do not need to
+/// be copied into the small fixed-size local vector frame first.
+pub trait ProgramletF32Input {
+    fn length(&self) -> usize;
+
+    fn lane_bits(&self, lane: usize) -> Result<u32, u32>;
+}
+
+impl ProgramletF32Input for &[u32] {
+    fn length(&self) -> usize {
+        <[u32]>::len(self)
+    }
+
+    fn lane_bits(&self, lane: usize) -> Result<u32, u32> {
+        self.get(lane).copied().ok_or(ERROR_VECTOR_WIDTH)
+    }
+}
+
 /// Worker for independent float32 vector lanes.
 pub trait ProgramletLaneExecutor {
     fn add_f32(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32>;
+
+    /// Find the finite maximum and its first source index.
+    ///
+    /// Ties retain the earliest lane, matching the sequential vector action.
+    fn maximum_reduce_f32(&mut self, input: &dyn ProgramletF32Input) -> Result<(u32, u32), u32> {
+        if input.length() == 0 {
+            return Err(ERROR_VECTOR_WIDTH);
+        }
+        let first = input.lane_bits(0)?;
+        let mut maximum = f32::from_bits(first);
+        if !maximum.is_finite() {
+            return Err(ERROR_FLOAT_DOMAIN);
+        }
+        let mut maximum_bits = first;
+        let mut maximum_index = 0;
+        for index in 1..input.length() {
+            let bits = input.lane_bits(index)?;
+            let value = f32::from_bits(bits);
+            if !value.is_finite() {
+                return Err(ERROR_FLOAT_DOMAIN);
+            }
+            if value > maximum {
+                maximum = value;
+                maximum_bits = bits;
+                maximum_index = index as u32;
+            }
+        }
+        Ok((maximum_bits, maximum_index))
+    }
 
     fn maximum_f32(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32> {
         if left.len() != right.len() || left.len() != output.len() {
@@ -145,19 +194,21 @@ pub fn has_programlet_vector_lane_candidate(
         }
         if sentence.mood == DEONTIC && matches!(sentence.verb_length, 1 | 2) {
             let verb = sentence_at!(view, sentence.verb_start);
+            let maximum_action = sentence.verb_length == 2
+                && verb == MAXIMUM_FIRST
+                && view.token_unchecked(sentence.verb_start + 1) == MAXIMUM_SECOND;
             let vector_action = match sentence.verb_length {
                 1 => matches!(
                     verb,
                     PLUS | MULTIPLY | SUBTRACT_VERB | DIVIDE_VERB | EXPONENTIAL_VERB
                 ),
-                2 => {
-                    verb == MAXIMUM_FIRST
-                        && view.token_unchecked(sentence.verb_start + 1) == MAXIMUM_SECOND
-                }
+                2 => maximum_action,
                 _ => false,
             };
             let operand_shape = if verb == EXPONENTIAL_VERB {
                 sentence.field(COMITATIVE).is_none()
+            } else if maximum_action {
+                true
             } else {
                 sentence.field(COMITATIVE).is_some()
             };

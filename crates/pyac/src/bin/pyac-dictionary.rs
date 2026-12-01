@@ -184,6 +184,32 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
+    let maximum_index_codelets = maximum_index_probe_codelets();
+    let maximum_index_pack_bytes = pyac::encode_pack(&maximum_index_codelets).map_err(|error| {
+        io::Error::other(format!("maximum-index pack encoding failed: {error}"))
+    })?;
+    let maximum_index_pack = pyac::decode_pack(&maximum_index_pack_bytes).map_err(|error| {
+        io::Error::other(format!("maximum-index pack decoding failed: {error}"))
+    })?;
+    let maximum_index_values = pyac::execute_pack(&maximum_index_pack).map_err(|error| {
+        io::Error::other(format!("maximum-index CPU execution failed: {error}"))
+    })?;
+    let [pyac::PyacValue::Unsigned(maximum_index)] = maximum_index_values.as_slice() else {
+        return Err(io::Error::other(format!(
+            "CPU maximum-index probe returned unexpected values: {maximum_index_values:?}"
+        ))
+        .into());
+    };
+    if *maximum_index != 63 {
+        return Err(io::Error::other(format!(
+            "CPU maximum-index probe returned {maximum_index}, expected first tie at 63"
+        ))
+        .into());
+    }
+    let maximum_index_pack_hex = maximum_index_pack_bytes
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect::<String>();
     Ok(json!({
         "result": {"type": "unsigned", "value": value},
         "packHex": pack_hex,
@@ -192,7 +218,9 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         "sectionsResult": sections_result,
         "sectionsPackHex": sections_pack_hex,
         "vectorLaneResult": vector_lane_result,
-        "vectorLanePackHex": vector_lane_pack_hex
+        "vectorLanePackHex": vector_lane_pack_hex,
+        "maximumIndexResult": {"type": "unsigned", "value": maximum_index},
+        "maximumIndexPackHex": maximum_index_pack_hex
     }))
 }
 
@@ -369,6 +397,105 @@ fn vector_lane_worker_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     invocation.extend(typed_vector(OUTPUT));
     invocation.extend([DESTINATION, ROUTINE_FIRST, ROUTINE_SECOND, DEONTIC]);
     append_sentence(&mut codelets, &invocation);
+    codelets
+}
+
+/// A vector maximum reduction returns the first index when equal maxima occur
+/// on opposite sides of a CUDA reduction-group boundary.
+fn maximum_index_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
+    const NAME: u16 = 0x225e;
+    const NOMINATIVE: u16 = 0x24de;
+    const SOURCE: u16 = 0x313e;
+    const DESTINATION: u16 = 0x243e;
+    const DEONTIC: u16 = 0x295e;
+    const DEFINITION: u16 = 0x5217;
+    const RETURN: u16 = 0x2d9e;
+    const CEREMONY: u16 = 0xe8c9;
+    const PARAGRAPH: u16 = 0x4e27;
+    const VECTOR: u16 = 0x2b73;
+    const FLOAT: u16 = 0xaa6c;
+    const NUMBER: u16 = 0x327e;
+    const NAME_MARKER: u16 = 0x225e;
+    const MAXIMUM_FIRST: u16 = 0xa9b2;
+    const MAXIMUM_SECOND: u16 = 0xa831;
+    const ROUTINE_FIRST: u16 = 0xeb0b;
+    const ROUTINE_SECOND: u16 = 0x49b3;
+    const INPUT: u16 = 0xa8a0;
+    const RESULT: u16 = 0xaa90;
+
+    fn append_sentence(codelets: &mut Vec<[u16; pyac::WORDS_PER_CODELET]>, tokens: &[u16]) {
+        let boundaries: Vec<usize> = tokens
+            .iter()
+            .enumerate()
+            .filter(|(_, token)| {
+                matches!(
+                    **token,
+                    NOMINATIVE | SOURCE | DESTINATION | DEONTIC | DEFINITION | RETURN | PARAGRAPH
+                )
+            })
+            .map(|(index, _)| index)
+            .collect();
+        for (chunk_index, chunk) in tokens.chunks(pyac::WORDS_PER_CODELET - 1).enumerate() {
+            let final_codelet =
+                chunk_index + 1 == tokens.len().div_ceil(pyac::WORDS_PER_CODELET - 1);
+            let mut codelet = [0u16; pyac::WORDS_PER_CODELET];
+            codelet[0] = u16::from(final_codelet);
+            let offset = chunk_index * (pyac::WORDS_PER_CODELET - 1);
+            codelet[1..chunk.len() + 1].copy_from_slice(chunk);
+            for slot in 0..chunk.len() {
+                if boundaries.contains(&(offset + slot)) == final_codelet {
+                    codelet[0] |= 1 << (slot + 1);
+                }
+            }
+            codelets.push(codelet);
+        }
+    }
+
+    fn typed_name(kind: &[u16], root: u16) -> Vec<u16> {
+        let mut result = kind.to_vec();
+        result.extend([NAME_MARKER, root]);
+        result
+    }
+
+    let mut codelets = Vec::new();
+    let mut definition = vec![NAME, ROUTINE_FIRST, ROUTINE_SECOND, NOMINATIVE];
+    definition.extend(typed_name(&[VECTOR, FLOAT], INPUT));
+    definition.push(SOURCE);
+    definition.extend(typed_name(&[NUMBER], RESULT));
+    definition.extend([DESTINATION, CEREMONY, DEFINITION]);
+    append_sentence(&mut codelets, &definition);
+
+    let mut maximum = vec![NAME, INPUT, SOURCE];
+    maximum.extend(typed_name(&[NUMBER], RESULT));
+    maximum.extend([DESTINATION, MAXIMUM_FIRST, MAXIMUM_SECOND, DEONTIC]);
+    append_sentence(&mut codelets, &maximum);
+    append_sentence(&mut codelets, &[NAME, RESULT, NOMINATIVE, RETURN]);
+    append_sentence(
+        &mut codelets,
+        &[
+            NAME,
+            ROUTINE_FIRST,
+            ROUTINE_SECOND,
+            NOMINATIVE,
+            CEREMONY,
+            PARAGRAPH,
+        ],
+    );
+
+    let mut values = (0..128)
+        .map(|index| (index % 13) as f32)
+        .collect::<Vec<_>>();
+    values[63] = 100.0;
+    values[64] = 100.0;
+    let mut quote = vec![0xd61d, values.len() as u16];
+    for value in values {
+        let bits = value.to_bits();
+        quote.extend([bits as u16, (bits >> 16) as u16]);
+    }
+    quote.push(SOURCE);
+    quote.extend(typed_name(&[NUMBER], RESULT));
+    quote.extend([DESTINATION, ROUTINE_FIRST, ROUTINE_SECOND, DEONTIC]);
+    append_sentence(&mut codelets, &quote);
     codelets
 }
 

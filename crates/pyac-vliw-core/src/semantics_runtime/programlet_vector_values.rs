@@ -7,6 +7,7 @@ use super::programlet_vector_storage::{read_vector_words, write_vector_words};
 use super::*;
 #[path = "programlet_vector_values/quote.rs"]
 mod quote;
+pub(crate) use quote::f32_quote_input_at;
 use quote::{select_quote_element, vector_from_quote};
 
 #[path = "programlet_vector_values/floats.rs"]

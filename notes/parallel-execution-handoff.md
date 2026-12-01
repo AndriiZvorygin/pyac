@@ -21,9 +21,13 @@ worker executes scalar actions; a separate lane worker now dispatches float32
 vector `plus` and vector `maximum`, vector-by-scalar `multiply`, `subtract`, and
 `divide`, plus vector `exponential`, with one CUDA thread per lane after the
 interpreter resolves cases: `source` + `comitative` → `destination` for
-binary/scalar actions, and `source` → `destination` for `exponential`. The
-all six operations are deployed and pass the Housekeeper parity gate. Other
-vector and storage operations remain on the sequential path. Same-target scalar
+binary/scalar actions, and `source` → `destination` for `exponential`. All six
+elementwise operations are deployed and pass the Housekeeper parity gate. A
+staged float32 maximum reduction also returns its first matching index or
+maximum value; it reads counted type-6 quotes directly, so this path is not
+limited by the 16-lane local vector frame. CPU sequential-equivalence tests
+pass, and its CUDA parity fixture is awaiting deployment. Other vector and storage operations remain on
+the sequential path. Same-target scalar
 conditionals are now a bounded exception:
 the predicate and both branch read sets are unioned, and each arm must write
 one matching typed destination.
@@ -110,6 +114,7 @@ Three execution modes, three different grains:
 | `execute_pyac_programlet` | one invocation runs the whole programlet | `threads(1)` | sequential fallback |
 | `execute_pyac_dependency_wave` | one thread per ready scalar action | one 64-thread block; host waits between waves | implemented for bounded local scalar runs, including singleton waves |
 | float32 vector `plus`, `maximum` / scalar `multiply`, `subtract`, `divide`, `exponential` lane worker | one thread per vector lane | one 64-thread block; interpreter waits before continuing | six operations parity-verified through Housekeeper |
+| float32 vector `maximum` reduction / argmax | one thread reduces each contiguous group; staged partials | one block per group, repeated launches until one result | accepts counted type-6 quotes through 65,535 lanes; CPU equivalence passes; 128-lane Housekeeper parity pending |
 | `execute_pyac_sections` | one thread per section (≤64) | one thread per CUDA block | works across sections; each section body is sequential |
 
 The 768-wide projection also uses `execute_pyac_parallel_loop`, with one thread
@@ -305,12 +310,15 @@ float32 vector `plus` and `maximum`, vector-by-scalar `multiply`, `subtract`,
 the interpreter validates the ordinary case semantics, captures the vectors or
 scalar, and gives each lane's input to one CUDA thread. The kernel writes a
 private result lane, and the interpreter resumes after the launch completes.
-These paths need no shared scratch or reduction order. Other elementwise
-operations and reductions still run serially. Extending cooperation to them
+These paths need no shared scratch or reduction order. Float32 maximum reduction
+and argmax now use staged contiguous groups; equal maxima select the lowest
+source index, preserving the sequential result. The new 128-lane argmax fixture
+checks a tie across reduction groups and multiple staged launches; it still
+needs CUDA parity. Sum (`kl6m psas`)
+and variance remain serial because their parallel reduction order has not been
+defined. Other elementwise operations still run serially. Extending cooperation to them
 needs an operation-specific proof of disjoint writes or a defined reduction,
 plus synchronization that builds for both `nvptx64` and `spirv`.
-Reductions (`kl6m psas`, argmax, variance) need a defined reduction order and
-sequential-equivalence coverage.
 
 Constraint: the core is `#![no_std]` and must keep building for `nvptx64` and
 `spirv`; `gpu_parity_shape` guards this. Synchronization must be abstracted so

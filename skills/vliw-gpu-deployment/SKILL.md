@@ -63,7 +63,13 @@ fixtures through Housekeeper and checks each result against the CPU reference.
 The vector fixture adds and takes elementwise maximum of two 16-lane float32
 vectors, then multiplies, subtracts, and divides by scalars and applies
 `exponential`. The suite requires all 96 lane executions to be reported by the
-CUDA lane worker.
+CUDA lane worker. A separate 128-lane argmax fixture checks first-index tie
+behavior across multiple reduction stages and requires all 128 input lanes to be
+reported by the CUDA reduction worker.
+The maximum-reduction path reads a counted type-6 quote directly and supports
+its full 16-bit lane count without copying through the 16-lane local vector
+frame. This is specific to reduction; other local vector operations retain
+their own width limits.
 
 `deploy` is deliberately persistent: once the new worker is ready, it remains
 active even if the comparison fails. Inspect the error and use the printed

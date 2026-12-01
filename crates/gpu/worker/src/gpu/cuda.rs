@@ -6,9 +6,9 @@ use super::*;
 use pyac::{PyacPackView, decode_pack_view};
 use pyac_vliw_core::{
     DEFAULT_PROGRAMLET_STEP_BUDGET, DependencyActionExecutor, DependencyExecutionScratch,
-    ERROR_DIVISION_BY_ZERO, ERROR_FLOAT_DOMAIN, ERROR_UNSUPPORTED, ProgramletDependencyAction,
-    ProgramletDependencyActionResult, ProgramletLaneExecutor, ProgramletStack, StorageView,
-    WorkingStorageView,
+    ERROR_DIVISION_BY_ZERO, ERROR_FLOAT_DOMAIN, ERROR_UNSUPPORTED, ERROR_VECTOR_WIDTH,
+    ProgramletDependencyAction, ProgramletDependencyActionResult, ProgramletF32Input,
+    ProgramletLaneExecutor, ProgramletStack, StorageView, WorkingStorageView,
     execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_worker_executors,
     has_dependency_action_run, has_programlet_vector_lane_candidate,
 };
@@ -24,7 +24,7 @@ use driver::{Buffer, Driver, Event, Handle, check};
 
 pub(crate) const BACKEND: &str = "rust-cuda-cubin";
 const LOAD_LIMIT: Duration = Duration::from_secs(59);
-const REQUIRED_KERNELS: [&CStr; 11] = [
+const REQUIRED_KERNELS: [&CStr; 12] = [
     c"execute_pyac_pack",
     c"execute_pyac_programlet",
     c"execute_pyac_sections",
@@ -36,6 +36,7 @@ const REQUIRED_KERNELS: [&CStr; 11] = [
     c"execute_pyac_float32_divide_scalar_lanes",
     c"execute_pyac_float32_exponential_lanes",
     c"execute_pyac_float32_maximum_lanes",
+    c"execute_pyac_float32_maximum_reduce",
 ];
 
 fn artifact(bytes: &[u8], expected: &str) -> Result<(), String> {
@@ -644,6 +645,151 @@ impl CudaDevice {
         self.execute_float32_lanes(left, right, output, 10)
     }
 
+    fn execute_float32_maximum_reduce(
+        &self,
+        input: &[u32],
+    ) -> Result<((u32, u32), f64, f64), CudaLaneFailure> {
+        const GROUP: usize = 8;
+        if input.is_empty() {
+            return Err(CudaLaneFailure::Semantic(ERROR_VECTOR_WIDTH));
+        }
+        let started = Instant::now();
+        let input_buffer = Buffer::upload(&self.driver, input).map_err(CudaLaneFailure::Device)?;
+        let mut staged_buffers = Vec::new();
+        let mut input_values_address = input_buffer.address;
+        let mut input_indices_address = 0u64;
+        let mut input_errors_address = 0u64;
+        let mut input_count = input.len();
+        let mut has_indices = 0u32;
+        let mut has_errors = 0u32;
+        let before = Event::new(&self.driver).map_err(CudaLaneFailure::Device)?;
+        let after = Event::new(&self.driver).map_err(CudaLaneFailure::Device)?;
+        let mut kernel_gpu_ms = 0.0f32;
+        unsafe {
+            check(
+                (self.driver.event_record)(before.handle, null_mut()),
+                "record maximum-reduction start",
+            )
+            .map_err(CudaLaneFailure::Device)?;
+        }
+        loop {
+            let output_count = input_count.div_ceil(GROUP);
+            let output_values =
+                Buffer::new(&self.driver, output_count).map_err(CudaLaneFailure::Device)?;
+            let output_indices =
+                Buffer::new(&self.driver, output_count).map_err(CudaLaneFailure::Device)?;
+            let output_errors =
+                Buffer::new(&self.driver, output_count).map_err(CudaLaneFailure::Device)?;
+            let output_values_address = output_values.address;
+            let output_indices_address = output_indices.address;
+            let output_errors_address = output_errors.address;
+            staged_buffers.extend([output_values, output_indices, output_errors]);
+
+            let mut input_count_arg = input_count as u32;
+            let mut input_values_arg = input_values_address;
+            let mut input_indices_arg = input_indices_address;
+            let mut input_errors_arg = input_errors_address;
+            let mut has_indices_arg = has_indices;
+            let mut has_errors_arg = has_errors;
+            let mut output_values_arg = output_values_address;
+            let mut output_indices_arg = output_indices_address;
+            let mut output_errors_arg = output_errors_address;
+            let mut args: [*mut c_void; 9] = [
+                from_mut(&mut input_values_arg).cast(),
+                from_mut(&mut input_indices_arg).cast(),
+                from_mut(&mut input_errors_arg).cast(),
+                from_mut(&mut input_count_arg).cast(),
+                from_mut(&mut has_indices_arg).cast(),
+                from_mut(&mut has_errors_arg).cast(),
+                from_mut(&mut output_values_arg).cast(),
+                from_mut(&mut output_indices_arg).cast(),
+                from_mut(&mut output_errors_arg).cast(),
+            ];
+            unsafe {
+                check(
+                    (self.driver.launch)(
+                        self.kernels[11],
+                        output_count as u32,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        0,
+                        null_mut(),
+                        args.as_mut_ptr(),
+                        null_mut(),
+                    ),
+                    "launch float32 maximum reduction",
+                )
+                .map_err(CudaLaneFailure::Device)?;
+            }
+
+            input_values_address = output_values_address;
+            input_indices_address = output_indices_address;
+            input_errors_address = output_errors_address;
+            input_count = output_count;
+            has_indices = 1;
+            has_errors = 1;
+            if output_count == 1 {
+                break;
+            }
+        }
+        unsafe {
+            check(
+                (self.driver.event_record)(after.handle, null_mut()),
+                "record maximum-reduction finish",
+            )
+            .map_err(CudaLaneFailure::Device)?;
+            check(
+                (self.driver.event_sync)(after.handle),
+                "wait for maximum reduction",
+            )
+            .map_err(CudaLaneFailure::Device)?;
+            check(
+                (self.driver.event_ms)(&mut kernel_gpu_ms, before.handle, after.handle),
+                "read maximum-reduction time",
+            )
+            .map_err(CudaLaneFailure::Device)?;
+        }
+        let mut result_bits = 0u32;
+        let mut result_index = 0u32;
+        let mut result_error = 0u32;
+        unsafe {
+            check(
+                (self.driver.download)(from_mut(&mut result_bits).cast(), input_values_address, 4),
+                "download maximum value",
+            )
+            .map_err(CudaLaneFailure::Device)?;
+            check(
+                (self.driver.download)(
+                    from_mut(&mut result_index).cast(),
+                    input_indices_address,
+                    4,
+                ),
+                "download maximum index",
+            )
+            .map_err(CudaLaneFailure::Device)?;
+            check(
+                (self.driver.download)(from_mut(&mut result_error).cast(), input_errors_address, 4),
+                "download maximum-reduction error",
+            )
+            .map_err(CudaLaneFailure::Device)?;
+        }
+        drop(staged_buffers);
+        if result_error == ERROR_FLOAT_DOMAIN {
+            return Err(CudaLaneFailure::Semantic(ERROR_FLOAT_DOMAIN));
+        }
+        if result_error != 0 || result_index == u32::MAX {
+            return Err(CudaLaneFailure::Semantic(ERROR_UNSUPPORTED));
+        }
+        Ok((
+            (result_bits, result_index),
+            f64::from(kernel_gpu_ms),
+            elapsed(started),
+        ))
+    }
+
     fn execute_float32_multiply_scalar(
         &self,
         input: &[u32],
@@ -881,6 +1027,26 @@ impl ProgramletLaneExecutor for CudaProgramletLaneExecutor<'_> {
                 self.kernel_gpu_ms += kernel_ms;
                 self.submit_wait_readback_ms += submit_ms;
                 Ok(())
+            }
+            Err(CudaLaneFailure::Semantic(error)) => Err(error),
+            Err(CudaLaneFailure::Device(error)) => {
+                self.error = Some(error);
+                Err(ERROR_UNSUPPORTED)
+            }
+        }
+    }
+
+    fn maximum_reduce_f32(&mut self, input: &dyn ProgramletF32Input) -> Result<(u32, u32), u32> {
+        let mut lanes = Vec::with_capacity(input.length());
+        for lane in 0..input.length() {
+            lanes.push(input.lane_bits(lane)?);
+        }
+        self.cuda_lane_count += lanes.len();
+        match self.device.execute_float32_maximum_reduce(&lanes) {
+            Ok((result, kernel_ms, submit_ms)) => {
+                self.kernel_gpu_ms += kernel_ms;
+                self.submit_wait_readback_ms += submit_ms;
+                Ok(result)
             }
             Err(CudaLaneFailure::Semantic(error)) => Err(error),
             Err(CudaLaneFailure::Device(error)) => {
