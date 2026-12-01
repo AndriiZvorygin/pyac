@@ -431,6 +431,9 @@ An effect channel is the same mechanism as a reference in another namespace:
 A sentence carries a **set** of channels; two conflict iff the sets intersect;
 within a channel, codelet order is preserved. The scheduler keeps
 `last_on_channel[E]` alongside `fulfilled[ref]`.
+In the V1 normal form, a Perlative route contributes only a channel identity;
+it is not also inserted into the value-read set. Other cases retain their
+ordinary data-read or output-write roles.
 
 Placement and guards:
 

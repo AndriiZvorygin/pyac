@@ -134,12 +134,15 @@ fn projection_effects_mark_current_loop_index_as_a_disjoint_output_lane() {
 
 #[test]
 fn nominative_is_a_write_only_when_declaring_a_binding() {
-    use super::super::programlet_effects::{REFERENCE_READ, REFERENCE_WRITE, case_access};
+    use super::super::programlet_effects::{
+        REFERENCE_CHANNEL, REFERENCE_READ, REFERENCE_WRITE, case_access,
+    };
 
     assert_eq!(case_access(NOMINATIVE, true), Some(REFERENCE_WRITE));
     assert_eq!(case_access(NOMINATIVE, false), Some(REFERENCE_READ));
     assert_eq!(case_access(FROM_INDEX, true), Some(REFERENCE_READ));
     assert_eq!(case_access(TO_INDEX, true), Some(REFERENCE_READ));
+    assert_eq!(case_access(PERLATIVE, true), Some(REFERENCE_CHANNEL));
     assert_eq!(case_access(SEQUENCE_WAY, true), None);
 }
 
