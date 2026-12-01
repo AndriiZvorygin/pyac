@@ -129,7 +129,7 @@ struct CudaDevice {
     ordinal: c_int,
     name: String,
     module: Handle,
-    kernels: [Handle; 6],
+    kernels: [Handle; REQUIRED_KERNELS.len()],
 }
 
 impl CudaDevice {
@@ -174,7 +174,7 @@ impl CudaDevice {
                 .to_string_lossy()
                 .into_owned(),
             module: null_mut(),
-            kernels: [null_mut(); 6],
+            kernels: [null_mut(); REQUIRED_KERNELS.len()],
         };
         unsafe {
             check((device.driver.set_current)(context), "set current context")?;
