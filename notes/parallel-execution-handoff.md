@@ -34,8 +34,9 @@ feed named `SOURCE` and `COMITATIVE` operands; the planner emits waves `[0, 2, 3
 and its result matches source order.
 
 The Housekeeper-routed CUDA parity probe passed on an RTX 3090: scalar `1 + 1`
-returns `2`; the `SOURCE` (`so`) plus `COMITATIVE` (`mwah`) multiplication wave
-returns `11` with one reported CUDA dependency wave and two dispatched actions.
+returns `2`; the dependency-wave fixture returns `11` with one reported CUDA
+dependency wave and three dispatched actions: source/comitative multiplication,
+an independent numeric write, and boolean copy.
 The clean cubin built from revision
 `6440e22ff6843f32c8ac9e2559a8aa4bd14ddfc5` has SHA-256
 `def382c13c531b056a025dac3821f49d5f67325971662c8406e6d0e8c0f867fa`; the
