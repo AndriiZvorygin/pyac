@@ -13,20 +13,24 @@ in the high half. Return-layout causes use `klok hwit` (excess return) and
 `pret hwit` (inadequate return); the other runtime causes follow the mapping in
 ISA §5.2.1. CUDA reduction propagation preserves a full cause label instead of
 OR-ing its two words together. An expected float64 division-by-zero job also
-checked that `dvis zron` survives the Housekeeper-to-CUDA response path.
+checked that `dvis zron` survives the Housekeeper-to-CUDA response path. The
+CPU return-layout fixtures use the dependency-scheduled core entry point, so
+they exercise the same V1 guard as the CUDA runtime rather than the source-order
+reference API.
 
 | Field | Evidence |
 | --- | --- |
 | Source revision / checkout | `e61a0ea2f2048d22bfa34f00ae4d42beb8b8f345`; clean |
+| Parity harness revision | `9a0d756`; clean; only fixture generation and parity checks changed after the runtime build |
 | Host and route | Mriczo client -> SWAC Housekeeper -> SWAC Rust CUDA cubin worker |
 | GPU | NVIDIA GeForce RTX 3060 |
 | Runtime image | `sha256:61e2caec56bf73a741aecebb7dba240218b8fee586ffcbdf1ec9d98c9bb1abf4` (`liberit/pyac-vliw-runtime:cuda-sm86-55951fd50a943030`) |
 | Cubin SHA-256 | `55951fd50a94303064d45fd53c575c41f8e3b5700996fb417296ba982e65f113` |
 | Runtime readiness | Cubin initialized in 0.14 s; service ready in 1,087 ms |
-| CPU checks | Release suite with and without `PYAC_REFERENCE_VOLUME=dictionary/reference.pyac`; core no-default-features suite; CUDA worker host check; format and parity-script syntax checks; passed, including dictionary gates and 189 core tests |
+| CPU checks | Release suite with and without `PYAC_REFERENCE_VOLUME=dictionary/reference.pyac`; `cargo test --release -q -p pyac`; core no-default-features suite; CUDA worker host check; format and parity-script syntax checks; passed, including dictionary gates and 189 core tests |
 | Projection canary | 768/768 float32 outputs matched; CPU median 19.848 ms, CUDA kernel 3.181 ms, Housekeeper wall 1,748 ms |
 | Housekeeper parity | All 10 successful fixtures passed: scalar; dependency wave (4 waves / 5 actions); sections; float32 lanes; float64 lanes; four 65,535-lane reductions; post-reduction scalar |
-| Runtime-cause parity | Expected float64 divide-by-zero job failed with `dvis zron`, matching the CPU cause label |
+| Runtime-cause parity | Three expected-failure jobs matched CPU cause labels over Housekeeper/CUDA: float64 divide-by-zero `dvis zron`, excess return `klok hwit`, and inadequate return `pret hwit` |
 | Deployment | Clean image retained on SWAC; VLIW runtime reloaded independently of Housekeeper |
 | Rollback | `bash container/pyac-vliw-runtime/command/cuda-canary.sh swac liberit/pyac-vliw-runtime:cuda-sm86-55951fd50a943030 rollback` |
 
