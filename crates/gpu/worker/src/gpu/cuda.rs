@@ -1062,6 +1062,32 @@ impl ProgramletLaneExecutor for CudaProgramletLaneExecutor<'_> {
         }
     }
 
+    /// Execute **minimum**, Pyac key `psec bwit` (*"the smallest possible
+    /// quantity"*), by reducing sign-flipped IEEE-754 lanes with the deployed
+    /// maximum kernel. Sign-bit inversion preserves exact ordering and ties.
+    fn minimum_reduce_f32(&mut self, input: &dyn ProgramletF32Input) -> Result<(u32, u32), u32> {
+        if input.length() == 0 {
+            return Err(ERROR_VECTOR_WIDTH);
+        }
+        let mut lanes = Vec::with_capacity(input.length());
+        for lane in 0..input.length() {
+            lanes.push(input.lane_bits(lane)? ^ 0x8000_0000);
+        }
+        self.cuda_lane_count += lanes.len();
+        match self.device.execute_float32_maximum_reduce(&lanes) {
+            Ok(((bits, index), kernel_ms, submit_ms)) => {
+                self.kernel_gpu_ms += kernel_ms;
+                self.submit_wait_readback_ms += submit_ms;
+                Ok((bits ^ 0x8000_0000, index))
+            }
+            Err(CudaLaneFailure::Semantic(error)) => Err(error),
+            Err(CudaLaneFailure::Device(error)) => {
+                self.error = Some(error);
+                Err(ERROR_UNSUPPORTED)
+            }
+        }
+    }
+
     fn multiply_scalar_f32(
         &mut self,
         input: &[u32],

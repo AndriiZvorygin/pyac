@@ -100,6 +100,16 @@ probes = [
         probe["maximumValueResult"],
         probe["maximumValuePackHex"],
     ),
+    (
+        "vector-argmin",
+        probe["minimumIndexResult"],
+        probe["minimumIndexPackHex"],
+    ),
+    (
+        "vector-minimum-value",
+        probe["minimumValueResult"],
+        probe["minimumValuePackHex"],
+    ),
     ("post-reduction-scalar", probe["result"], probe["packHex"]),
 ]
 for ordinal, (name, expected, pack_hex) in enumerate(probes):
@@ -186,9 +196,14 @@ for ordinal, (name, expected, pack_hex) in enumerate(probes):
                     f"{name}: expected 96 CUDA vector lanes across add, maximum, multiply, subtract, divide, and exponential, got "
                     f"{result.get('cudaVectorLaneCount', 0)}"
                 )
-            if name in {"vector-argmax", "vector-maximum-value"} and result.get("cudaVectorLaneCount", 0) != 65535:
+            if name in {
+                "vector-argmax",
+                "vector-maximum-value",
+                "vector-argmin",
+                "vector-minimum-value",
+            } and result.get("cudaVectorLaneCount", 0) != 65535:
                 raise RuntimeError(
-                    f"{name}: expected all 65,535 CUDA maximum-reduction input lanes, got "
+                    f"{name}: expected all 65,535 CUDA extremum-reduction input lanes, got "
                     f"{result.get('cudaVectorLaneCount', 0)}"
                 )
             print(

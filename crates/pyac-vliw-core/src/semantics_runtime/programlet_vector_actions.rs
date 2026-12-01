@@ -25,6 +25,9 @@ const MAGNITUDE: u32 = 0xa9b2;
 const BOUNDARY: u32 = 0xa831;
 pub(super) const MAXIMUM_FIRST: u32 = MAGNITUDE;
 pub(super) const MAXIMUM_SECOND: u32 = BOUNDARY;
+/// **minimum**, Pyac key `psec bwit`: *"the smallest possible quantity"*.
+pub(super) const MINIMUM_FIRST: u32 = 0xeb44;
+pub(super) const MINIMUM_SECOND: u32 = BOUNDARY;
 
 fn vector_precision_matches(vector_kind: u32, scalar_kind: u32) -> bool {
     (vector_kind == VALUE_VECTOR_FLOAT32 && scalar_kind == VALUE_FLOAT32)
@@ -141,12 +144,20 @@ fn reduce_vector(vector: &ProgramletVectorValue, verb: u32) -> Result<Programlet
     let values = vector.values;
     if vector.kind == VALUE_VECTOR_FLOAT32 {
         let mut value = f32::from_bits(array_at!(values, 0));
+        if verb == MINIMUM_FIRST && !is_finite_f32(value) {
+            return Err(ERROR_FLOAT_DOMAIN);
+        }
         let mut lane = 1;
         while lane < vector.length {
             let next = f32::from_bits(array_at!(values, lane));
+            if verb == MINIMUM_FIRST && !is_finite_f32(next) {
+                return Err(ERROR_FLOAT_DOMAIN);
+            }
             value = if verb == SUM_VERB {
                 value + next
-            } else if next > value {
+            } else if verb == MINIMUM_FIRST && next < value {
+                next
+            } else if verb != MINIMUM_FIRST && next > value {
                 next
             } else {
                 value
@@ -166,6 +177,9 @@ fn reduce_vector(vector: &ProgramletVectorValue, verb: u32) -> Result<Programlet
     if vector.kind == VALUE_VECTOR_FLOAT64 {
         let bits = u64::from(array_at!(values, 0)) | (u64::from(array_at!(values, 1)) << 32);
         let mut value = f64::from_bits(bits);
+        if verb == MINIMUM_FIRST && !is_finite_f64(value) {
+            return Err(ERROR_FLOAT_DOMAIN);
+        }
         let mut lane = 1;
         while lane < vector.length {
             let offset = lane * 2;
@@ -173,9 +187,14 @@ fn reduce_vector(vector: &ProgramletVectorValue, verb: u32) -> Result<Programlet
                 u64::from(array_at!(values, offset))
                     | (u64::from(array_at!(values, offset + 1)) << 32),
             );
+            if verb == MINIMUM_FIRST && !is_finite_f64(next) {
+                return Err(ERROR_FLOAT_DOMAIN);
+            }
             value = if verb == SUM_VERB {
                 value + next
-            } else if next > value {
+            } else if verb == MINIMUM_FIRST && next < value {
+                next
+            } else if verb != MINIMUM_FIRST && next > value {
                 next
             } else {
                 value
@@ -195,39 +214,41 @@ fn reduce_vector(vector: &ProgramletVectorValue, verb: u32) -> Result<Programlet
     Err(ERROR_UNSUPPORTED)
 }
 
-fn maximum_index(vector: &ProgramletVectorValue) -> Result<u32, u32> {
+fn extremum_index(vector: &ProgramletVectorValue, verb: u32) -> Result<u32, u32> {
     if vector.length == 0 {
         return Err(ERROR_VECTOR_WIDTH);
     }
     if vector.kind == VALUE_VECTOR_FLOAT32 {
-        let mut maximum = f32::from_bits(array_at!(vector.values, 0));
-        if !is_finite_f32(maximum) {
+        let mut extremum = f32::from_bits(array_at!(vector.values, 0));
+        if !is_finite_f32(extremum) {
             return Err(ERROR_FLOAT_DOMAIN);
         }
-        let mut maximum_index = 0;
+        let mut extremum_index = 0;
         let mut lane = 1;
         while lane < vector.length {
             let value = f32::from_bits(array_at!(vector.values, lane));
             if !is_finite_f32(value) {
                 return Err(ERROR_FLOAT_DOMAIN);
             }
-            if value > maximum {
-                maximum = value;
-                maximum_index = lane;
+            if (verb == MINIMUM_FIRST && value < extremum)
+                || (verb == MAXIMUM_FIRST && value > extremum)
+            {
+                extremum = value;
+                extremum_index = lane;
             }
             lane += 1;
         }
-        return Ok(maximum_index as u32);
+        return Ok(extremum_index as u32);
     }
     #[cfg(feature = "shader-f64")]
     if vector.kind == VALUE_VECTOR_FLOAT64 {
-        let mut maximum = f64::from_bits(
+        let mut extremum = f64::from_bits(
             u64::from(array_at!(vector.values, 0)) | (u64::from(array_at!(vector.values, 1)) << 32),
         );
-        if !is_finite_f64(maximum) {
+        if !is_finite_f64(extremum) {
             return Err(ERROR_FLOAT_DOMAIN);
         }
-        let mut maximum_index = 0;
+        let mut extremum_index = 0;
         let mut lane = 1;
         while lane < vector.length {
             let offset = lane * 2;
@@ -238,13 +259,15 @@ fn maximum_index(vector: &ProgramletVectorValue) -> Result<u32, u32> {
             if !is_finite_f64(value) {
                 return Err(ERROR_FLOAT_DOMAIN);
             }
-            if value > maximum {
-                maximum = value;
-                maximum_index = lane;
+            if (verb == MINIMUM_FIRST && value < extremum)
+                || (verb == MAXIMUM_FIRST && value > extremum)
+            {
+                extremum = value;
+                extremum_index = lane;
             }
             lane += 1;
         }
-        return Ok(maximum_index as u32);
+        return Ok(extremum_index as u32);
     }
     Err(ERROR_UNSUPPORTED)
 }
@@ -261,7 +284,7 @@ pub(super) fn is_programlet_vector_verb(
         (
             1,
             PLUS | MULTIPLY | SUBTRACT_VERB | EXPONENTIAL_VERB | DIVIDE_VERB | SUM_VERB
-        ) | (2, MAXIMUM_FIRST)
+        ) | (2, MAXIMUM_FIRST | MINIMUM_FIRST)
     )
 }
 
@@ -313,15 +336,19 @@ pub(super) fn apply_programlet_vector_action(
         return Err(ERROR_MALFORMED);
     }
     let verb = if sentence.verb_length == 2 {
-        if sentence_at!(*tokens, sentence.verb_start + 1) != MAXIMUM_SECOND {
+        let second = sentence_at!(*tokens, sentence.verb_start + 1);
+        if second != MAXIMUM_SECOND && second != MINIMUM_SECOND {
             return Err(ERROR_MALFORMED);
         }
-        MAXIMUM_FIRST
+        sentence_at!(*tokens, sentence.verb_start)
     } else {
         sentence_at!(*tokens, sentence.verb_start)
     };
+    if verb == MINIMUM_FIRST && sentence.field(COMITATIVE).is_some() {
+        return Err(ERROR_MALFORMED);
+    }
     let elementwise_maximum = verb == MAXIMUM_FIRST && sentence.field(COMITATIVE).is_some();
-    if verb == MAXIMUM_FIRST && !elementwise_maximum {
+    if (verb == MAXIMUM_FIRST && !elementwise_maximum) || verb == MINIMUM_FIRST {
         let argument = programlet_vector_argument_reference(
             tokens,
             source,
@@ -348,22 +375,30 @@ pub(super) fn apply_programlet_vector_action(
                     argument.vector_source_index as usize,
                     argument.vector_source_length as usize,
                 )?;
-                let (maximum_bits, maximum_index) =
+                let (extremum_bits, extremum_index) =
                     if let Some(executor) = lane_executor.as_deref_mut() {
-                        executor.maximum_reduce_f32(&input)?
+                        if verb == MINIMUM_FIRST {
+                            executor.minimum_reduce_f32(&input)?
+                        } else {
+                            executor.maximum_reduce_f32(&input)?
+                        }
                     } else {
                         let mut sequential = SequentialProgramletLaneExecutor;
-                        sequential.maximum_reduce_f32(&input)?
+                        if verb == MINIMUM_FIRST {
+                            sequential.minimum_reduce_f32(&input)?
+                        } else {
+                            sequential.maximum_reduce_f32(&input)?
+                        }
                     };
                 let result = if output_kind == VALUE_NUMBER {
                     ProgramletNumber {
-                        bits: maximum_index,
+                        bits: extremum_index,
                         high: 0,
                         kind: VALUE_UNSIGNED,
                     }
                 } else {
                     ProgramletNumber {
-                        bits: maximum_bits,
+                        bits: extremum_bits,
                         high: 0,
                         kind: VALUE_FLOAT32,
                     }
@@ -392,7 +427,9 @@ pub(super) fn apply_programlet_vector_action(
         working_storage,
         storage,
     )?;
-    if verb == SUM_VERB || (verb == MAXIMUM_FIRST && !elementwise_maximum) {
+    let extremum_reduction =
+        (verb == MAXIMUM_FIRST && !elementwise_maximum) || verb == MINIMUM_FIRST;
+    if verb == SUM_VERB || extremum_reduction {
         if sentence.field(COMITATIVE).is_some() {
             return Err(ERROR_MALFORMED);
         }
@@ -402,17 +439,23 @@ pub(super) fn apply_programlet_vector_action(
         if output_error != 0 {
             return Err(output_error);
         }
-        if verb == MAXIMUM_FIRST && output_kind == VALUE_NUMBER {
+        if extremum_reduction && output_kind == VALUE_NUMBER {
             let index = if vector.kind == VALUE_VECTOR_FLOAT32 && vector.length > 0 {
                 if let Some(executor) = lane_executor.as_deref_mut() {
-                    executor
-                        .maximum_reduce_f32(&&vector.values[..vector.length])?
-                        .1
+                    if verb == MINIMUM_FIRST {
+                        executor
+                            .minimum_reduce_f32(&&vector.values[..vector.length])?
+                            .1
+                    } else {
+                        executor
+                            .maximum_reduce_f32(&&vector.values[..vector.length])?
+                            .1
+                    }
                 } else {
-                    maximum_index(&vector)?
+                    extremum_index(&vector, verb)?
                 }
             } else {
-                maximum_index(&vector)?
+                extremum_index(&vector, verb)?
             };
             write_programlet_scalar(
                 tokens,
@@ -429,12 +472,16 @@ pub(super) fn apply_programlet_vector_action(
             )?;
             return Ok(());
         }
-        let result = if verb == MAXIMUM_FIRST
+        let result = if extremum_reduction
             && vector.kind == VALUE_VECTOR_FLOAT32
             && vector.length > 0
             && let Some(executor) = lane_executor.as_deref_mut()
         {
-            let (bits, _) = executor.maximum_reduce_f32(&&vector.values[..vector.length])?;
+            let (bits, _) = if verb == MINIMUM_FIRST {
+                executor.minimum_reduce_f32(&&vector.values[..vector.length])?
+            } else {
+                executor.maximum_reduce_f32(&&vector.values[..vector.length])?
+            };
             ProgramletNumber {
                 bits,
                 high: 0,
@@ -479,7 +526,7 @@ pub(super) fn apply_programlet_vector_action(
             ERROR_VECTOR_WIDTH
         });
     }
-    let scalar = if matches!(verb, PLUS | MAXIMUM_FIRST) {
+    let scalar = if matches!(verb, PLUS | MAXIMUM_FIRST | MINIMUM_FIRST) {
         None
     } else {
         match sentence.field(COMITATIVE) {
@@ -489,7 +536,11 @@ pub(super) fn apply_programlet_vector_action(
             None => None,
         }
     };
-    if !matches!(verb, EXPONENTIAL_VERB | PLUS | MAXIMUM_FIRST) && scalar.is_none() {
+    if !matches!(
+        verb,
+        EXPONENTIAL_VERB | PLUS | MAXIMUM_FIRST | MINIMUM_FIRST
+    ) && scalar.is_none()
+    {
         return Err(ERROR_MALFORMED);
     }
     if let Some(value) = scalar

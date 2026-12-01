@@ -1,5 +1,6 @@
 use super::programlet_vector_actions::{
-    DIVIDE_VERB, EXPONENTIAL_VERB, MAXIMUM_FIRST, MAXIMUM_SECOND, SUBTRACT_VERB,
+    DIVIDE_VERB, EXPONENTIAL_VERB, MAXIMUM_FIRST, MAXIMUM_SECOND, MINIMUM_FIRST, MINIMUM_SECOND,
+    SUBTRACT_VERB,
 };
 use super::*;
 
@@ -54,6 +55,35 @@ pub trait ProgramletLaneExecutor {
             }
         }
         Ok((maximum_bits, maximum_index))
+    }
+
+    /// Find the finite **minimum**, Pyac key `psec bwit` (*"the smallest
+    /// possible quantity"*), and its first source index. Ties retain the
+    /// earliest lane, matching the sequential vector action.
+    fn minimum_reduce_f32(&mut self, input: &dyn ProgramletF32Input) -> Result<(u32, u32), u32> {
+        if input.length() == 0 {
+            return Err(ERROR_VECTOR_WIDTH);
+        }
+        let first = input.lane_bits(0)?;
+        let mut minimum = f32::from_bits(first);
+        if !minimum.is_finite() {
+            return Err(ERROR_FLOAT_DOMAIN);
+        }
+        let mut minimum_bits = first;
+        let mut minimum_index = 0;
+        for index in 1..input.length() {
+            let bits = input.lane_bits(index)?;
+            let value = f32::from_bits(bits);
+            if !value.is_finite() {
+                return Err(ERROR_FLOAT_DOMAIN);
+            }
+            if value < minimum {
+                minimum = value;
+                minimum_bits = bits;
+                minimum_index = index as u32;
+            }
+        }
+        Ok((minimum_bits, minimum_index))
     }
 
     fn maximum_f32(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32> {
@@ -197,18 +227,23 @@ pub fn has_programlet_vector_lane_candidate(
             let maximum_action = sentence.verb_length == 2
                 && verb == MAXIMUM_FIRST
                 && view.token_unchecked(sentence.verb_start + 1) == MAXIMUM_SECOND;
+            let minimum_action = sentence.verb_length == 2
+                && verb == MINIMUM_FIRST
+                && view.token_unchecked(sentence.verb_start + 1) == MINIMUM_SECOND;
             let vector_action = match sentence.verb_length {
                 1 => matches!(
                     verb,
                     PLUS | MULTIPLY | SUBTRACT_VERB | DIVIDE_VERB | EXPONENTIAL_VERB
                 ),
-                2 => maximum_action,
+                2 => maximum_action || minimum_action,
                 _ => false,
             };
             let operand_shape = if verb == EXPONENTIAL_VERB {
                 sentence.field(COMITATIVE).is_none()
             } else if maximum_action {
                 true
+            } else if minimum_action {
+                sentence.field(COMITATIVE).is_none()
             } else {
                 sentence.field(COMITATIVE).is_some()
             };
