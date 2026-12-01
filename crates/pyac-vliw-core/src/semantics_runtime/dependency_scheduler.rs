@@ -345,47 +345,141 @@ pub fn build_dependency_waves(
         node_index += 1;
     }
 
-    // Kahn's algorithm emits all currently ready nodes as one wave. The whole
-    // wave is reserved before any completion is observed, so there is no
-    // check-then-claim race between worker admission and a writer claim.
+    // Validate the dependency graph before any caller can mutate its frame.
     let mut completed = 0usize;
     let mut wave_count = 0usize;
     while completed < node_count {
         let wave_start = completed;
-        let mut candidate = 0;
-        while candidate < node_count {
-            if !scheduled[candidate] && pending[candidate] == 0 {
-                scheduled[candidate] = true;
-                order[completed] = candidate as u32;
-                completed += 1;
-            }
-            candidate += 1;
-        }
-        if completed == wave_start {
+        let ready_count = take_dependency_ready_wave(
+            node_count,
+            pending,
+            scheduled,
+            &mut order[completed..node_count],
+        )?;
+        if ready_count == 0 {
             return Err(ERROR_MALFORMED);
         }
+        completed += ready_count;
         wave_count += 1;
         wave_offsets[wave_count] = completed as u32;
-
-        let mut ordered_index = wave_start;
-        while ordered_index < completed {
-            let source = order[ordered_index] as usize;
-            let mut target = 0;
-            while target < node_count {
-                let edge_index = source * node_count + target;
-                if edge_matrix[edge_index] != 0 && !scheduled[target] {
-                    if pending[target] == 0 {
-                        return Err(ERROR_MALFORMED);
-                    }
-                    pending[target] -= 1;
-                }
-                target += 1;
-            }
-            ordered_index += 1;
-        }
+        complete_dependency_ready_wave(
+            node_count,
+            edge_matrix,
+            pending,
+            scheduled,
+            &order[wave_start..completed],
+        )?;
     }
 
     Ok(wave_count)
+}
+
+/// Initialize pending-read counts from a validated edge matrix for incremental
+/// ready-wave execution. A set bit at `source * node_count + target` means the
+/// target waits for the source to complete.
+pub fn initialize_dependency_ready_queue(
+    node_count: usize,
+    edge_matrix: &[u8],
+    pending: &mut [u32],
+    scheduled: &mut [bool],
+) -> Result<(), u32> {
+    let Some(edge_words) = node_count.checked_mul(node_count) else {
+        return Err(ERROR_FRAME_CAPACITY);
+    };
+    if edge_matrix.len() < edge_words || pending.len() < node_count || scheduled.len() < node_count
+    {
+        return Err(ERROR_FRAME_CAPACITY);
+    }
+    pending[..node_count].fill(0);
+    scheduled[..node_count].fill(false);
+    let mut source = 0usize;
+    while source < node_count {
+        let mut target = 0usize;
+        while target < node_count {
+            let edge = edge_matrix[source * node_count + target];
+            if edge > 1 || (edge != 0 && source == target) {
+                return Err(ERROR_MALFORMED);
+            }
+            if edge != 0 {
+                pending[target] = pending[target].checked_add(1).ok_or(ERROR_FRAME_CAPACITY)?;
+            }
+            target += 1;
+        }
+        source += 1;
+    }
+    Ok(())
+}
+
+/// Atomically reserve every node that is ready now. The caller dispatches the
+/// returned wave and calls [`complete_dependency_ready_wave`] only after the
+/// worker has completed and results have been accepted.
+pub fn take_dependency_ready_wave(
+    node_count: usize,
+    pending: &[u32],
+    scheduled: &mut [bool],
+    ready: &mut [u32],
+) -> Result<usize, u32> {
+    if pending.len() < node_count || scheduled.len() < node_count {
+        return Err(ERROR_FRAME_CAPACITY);
+    }
+    let mut ready_count = 0usize;
+    let mut node = 0usize;
+    while node < node_count {
+        if !scheduled[node] && pending[node] == 0 {
+            ready_count += 1;
+        }
+        node += 1;
+    }
+    if ready_count > ready.len() {
+        return Err(ERROR_FRAME_CAPACITY);
+    }
+    node = 0;
+    let mut ready_index = 0usize;
+    while node < node_count {
+        if !scheduled[node] && pending[node] == 0 {
+            scheduled[node] = true;
+            ready[ready_index] = node as u32;
+            ready_index += 1;
+        }
+        node += 1;
+    }
+    Ok(ready_count)
+}
+
+/// Release successors after all work in `completed` has finished. Nodes in
+/// the same reserved wave cannot depend on one another, so only unscheduled
+/// targets have their pending counts decremented.
+pub fn complete_dependency_ready_wave(
+    node_count: usize,
+    edge_matrix: &[u8],
+    pending: &mut [u32],
+    scheduled: &[bool],
+    completed: &[u32],
+) -> Result<(), u32> {
+    let Some(edge_words) = node_count.checked_mul(node_count) else {
+        return Err(ERROR_FRAME_CAPACITY);
+    };
+    if edge_matrix.len() < edge_words || pending.len() < node_count || scheduled.len() < node_count
+    {
+        return Err(ERROR_FRAME_CAPACITY);
+    }
+    for source in completed {
+        let source = *source as usize;
+        if source >= node_count || !scheduled[source] {
+            return Err(ERROR_MALFORMED);
+        }
+        let mut target = 0usize;
+        while target < node_count {
+            if edge_matrix[source * node_count + target] != 0 && !scheduled[target] {
+                if pending[target] == 0 {
+                    return Err(ERROR_MALFORMED);
+                }
+                pending[target] -= 1;
+            }
+            target += 1;
+        }
+    }
+    Ok(())
 }
 
 fn add_edge(

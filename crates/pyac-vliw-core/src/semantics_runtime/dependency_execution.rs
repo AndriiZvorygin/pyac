@@ -47,6 +47,9 @@ pub struct DependencyExecutionScratch {
     pub versions: [u32; MAX_DEPENDENCY_PROGRAMLET_BINDINGS],
     pub order: [u32; MAX_DEPENDENCY_PROGRAMLET_NODES],
     pub wave_offsets: [u32; MAX_DEPENDENCY_PROGRAMLET_NODES + 1],
+    /// Transient queue output for the wave currently being dispatched. The
+    /// validated topological `order` remains available for diagnostics.
+    pub ready: [u32; MAX_DEPENDENCY_PROGRAMLET_NODES],
     pub edge_matrix: [u8; MAX_DEPENDENCY_PROGRAMLET_NODES * MAX_DEPENDENCY_PROGRAMLET_NODES],
     pub pending: [u32; MAX_DEPENDENCY_PROGRAMLET_NODES],
     pub scheduled: [bool; MAX_DEPENDENCY_PROGRAMLET_NODES],
@@ -70,6 +73,7 @@ impl DependencyExecutionScratch {
         versions: [0; MAX_DEPENDENCY_PROGRAMLET_BINDINGS],
         order: [0; MAX_DEPENDENCY_PROGRAMLET_NODES],
         wave_offsets: [0; MAX_DEPENDENCY_PROGRAMLET_NODES + 1],
+        ready: [0; MAX_DEPENDENCY_PROGRAMLET_NODES],
         edge_matrix: [0; MAX_DEPENDENCY_PROGRAMLET_NODES * MAX_DEPENDENCY_PROGRAMLET_NODES],
         pending: [0; MAX_DEPENDENCY_PROGRAMLET_NODES],
         scheduled: [false; MAX_DEPENDENCY_PROGRAMLET_NODES],
@@ -268,14 +272,32 @@ pub fn execute_scheduled_local_actions_with_executor(
         Err(ERROR_MALFORMED | ERROR_FRAME_CAPACITY) => return Ok(None),
         Err(error) => return Err(error),
     };
+    if wave_count == 0 {
+        return Ok(None);
+    }
 
-    let mut wave = 0usize;
-    while wave < wave_count {
-        let start = scratch.wave_offsets[wave] as usize;
-        let end = scratch.wave_offsets[wave + 1] as usize;
-        let mut position = start;
-        while position < end {
-            let node_index = scratch.order[position] as usize;
+    // Validate the complete graph above before mutating the frame. Dispatch
+    // then advances the ready queue one successful wave at a time.
+    initialize_dependency_ready_queue(
+        shape.node_count,
+        &scratch.edge_matrix,
+        &mut scratch.pending,
+        &mut scratch.scheduled,
+    )?;
+    let mut completed_nodes = 0usize;
+    while completed_nodes < shape.node_count {
+        let ready_count = take_dependency_ready_wave(
+            shape.node_count,
+            &scratch.pending,
+            &mut scratch.scheduled,
+            &mut scratch.ready,
+        )?;
+        if ready_count == 0 {
+            return Err(ERROR_MALFORMED);
+        }
+        let mut position = 0usize;
+        while position < ready_count {
+            let node_index = scratch.ready[position] as usize;
             let sentence_start = sentence_start_for_ordinal(
                 words,
                 base_codelet,
@@ -298,7 +320,7 @@ pub fn execute_scheduled_local_actions_with_executor(
             if parse_error != 0 {
                 return Err(parse_error);
             }
-            scratch.actions[position - start] = prepare_programlet_dependency_action(
+            scratch.actions[position] = prepare_programlet_dependency_action(
                 &sentence,
                 &sentence_view,
                 names,
@@ -307,8 +329,8 @@ pub fn execute_scheduled_local_actions_with_executor(
             )?;
             position += 1;
         }
-        let wave_actions = &scratch.actions[..end - start];
-        let wave_results = &mut scratch.results[..end - start];
+        let wave_actions = &scratch.actions[..ready_count];
+        let wave_results = &mut scratch.results[..ready_count];
         executor.execute_wave(wave_actions, wave_results)?;
         if let Some(error) = wave_results.iter().find(|result| result.error != 0) {
             return Err(error.error);
@@ -328,7 +350,14 @@ pub fn execute_scheduled_local_actions_with_executor(
             slot.value_kind = result.value_kind;
             array_put!(slots, slot_index, slot);
         }
-        wave += 1;
+        complete_dependency_ready_wave(
+            shape.node_count,
+            &scratch.edge_matrix,
+            &mut scratch.pending,
+            &scratch.scheduled,
+            &scratch.ready[..ready_count],
+        )?;
+        completed_nodes += ready_count;
     }
     let mut frame = array_at!(frames.controls, frame_index);
     frame.action_started = 1;
