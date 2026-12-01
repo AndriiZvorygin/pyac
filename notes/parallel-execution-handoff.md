@@ -25,6 +25,12 @@ host scheduler commits results and admits the next wave. The CUDA programlet
 kernel remains the fallback for programs without a schedulable run; section
 bodies still use one active thread each.
 
+A core regression test compares scheduled execution against source-order
+execution for every admitted scalar operator (`plus`, `subtract`, `multiply`,
+`divide`, `exponential`, `xor`, `remains`, `invert`, and boolean copy), including
+accumulator reads and the supported source, instrumental, and comitative
+operand arrangements.
+
 The Housekeeper-routed CUDA parity probe on an RTX 3090 passed: the scalar
 baseline returns `2`; the independent-write then dependent-write programlet
 returns `7`, and its result reports one CUDA dependency wave containing two
@@ -35,6 +41,11 @@ service loaded it in 0.12 s. The 768x768 projection canary passed at 3.36 ms
 median CUDA-kernel time versus 19.25 ms CPU time; Housekeeper end-to-end time was
 1.81 s, so the canary demonstrates parity and device-kernel timing, not an
 end-to-end speedup. Dependency-wave dispatch overhead has not been benchmarked.
+
+The updated parity fixture uses a `source` plus `comitative` multiplication in
+one independent action, a second independent write, and a dependent sum. The CPU
+probe returns `11`; the rebuilt CUDA service must return the same value and
+report a wave of two actions.
 
 Conditional write-set unions, language-derived effect channels, lane-level
 section scheduling, and inter-procedural call summaries remain open.
