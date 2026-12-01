@@ -166,7 +166,7 @@ fn append_softmax(words: &mut std::vec::Vec<u32>, logits: &[f32]) {
     append_softmax_program(words, quote);
 }
 
-fn append_vector_add(words: &mut std::vec::Vec<u32>, left: &[f32], right: &[f32]) {
+fn append_vector_binary(words: &mut std::vec::Vec<u32>, left: &[f32], right: &[f32], verb: &[u32]) {
     let routine = SOFTMAX_NAME;
     let left_name = LOGITS_NAME;
     let right_name = WEIGHT_WORD;
@@ -184,7 +184,9 @@ fn append_vector_add(words: &mut std::vec::Vec<u32>, left: &[f32], right: &[f32]
     add.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[right_name]));
     add.push(COMITATIVE);
     add.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[output_name]));
-    add.extend([DESTINATION, PLUS, DEONTIC]);
+    add.push(DESTINATION);
+    add.extend_from_slice(verb);
+    add.push(DEONTIC);
     append_auto(words, &add);
 
     append_auto(words, &[NAME_TYPE, output_name, NOMINATIVE, MOOD_RETURN]);
@@ -270,6 +272,12 @@ impl ProgramletLaneExecutor for CountingLaneExecutor {
         self.calls += 1;
         self.lanes += left.len();
         SequentialProgramletLaneExecutor.add_f32(left, right, output)
+    }
+
+    fn maximum_f32(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32> {
+        self.calls += 1;
+        self.lanes += left.len();
+        SequentialProgramletLaneExecutor.maximum_f32(left, right, output)
     }
 
     fn multiply_scalar_f32(
@@ -602,18 +610,30 @@ fn composes_stable_softmax_from_vector_programlet_primitives() {
 
 #[test]
 fn parallel_vector_add_worker_matches_sequential_programlet_result() {
-    let mut words = std::vec::Vec::new();
     let left = [
         1.0, -2.0, 0.5, 8.0, 2.0, 4.0, -3.0, 0.125, 9.0, -5.0, 6.0, 7.0, -8.0, 10.0, 11.0, 12.0,
     ];
     let right = [
         3.0, 4.0, -0.25, 2.0, -2.0, 1.0, 3.0, 0.375, -1.0, 5.0, 2.0, -7.0, 8.0, 10.0, -11.0, 0.5,
     ];
-    append_vector_add(&mut words, &left, &right);
+    assert_parallel_vector_binary_action_matches_sequential(&left, &right, &[PLUS]);
+}
+
+fn assert_parallel_vector_binary_action_matches_sequential(
+    left: &[f32],
+    right: &[f32],
+    verb: &[u32],
+) {
+    let mut words = std::vec::Vec::new();
+    append_vector_binary(&mut words, left, right, verb);
     let expected = run(&words);
     assert_eq!(expected.error, 0, "{expected:?}");
 
     let codelet_count = words.len() / CODELET_WORDS;
+    assert!(
+        has_programlet_vector_lane_candidate(&words, 0, codelet_count),
+        "source and comitative cases should admit a lane worker"
+    );
     let mut directory = [0; PROGRAMLET_ROUTINE_DIRECTORY_WORDS];
     build_programlet_routine_directory_words(&words, 0, codelet_count, &mut directory)
         .expect("routine directory");
@@ -649,7 +669,14 @@ fn parallel_vector_add_worker_matches_sequential_programlet_result() {
         &expected.values[..expected.length as usize]
     );
     assert_eq!(lane_executor.calls, 1);
-    assert_eq!(lane_executor.lanes, 16);
+    assert_eq!(lane_executor.lanes, left.len());
+}
+
+#[test]
+fn parallel_vector_maximum_worker_matches_sequential_case_semantics() {
+    let left = [-1.0, 2.0, 0.0, 4.0, -3.0, 5.0, 8.0, -0.5];
+    let right = [0.0, 2.0, -0.0, 3.0, -2.0, 5.0, 7.0, 0.5];
+    assert_parallel_vector_binary_action_matches_sequential(&left, &right, &[0xa9b2, 0xa831]);
 }
 
 fn assert_parallel_vector_action_matches_sequential(

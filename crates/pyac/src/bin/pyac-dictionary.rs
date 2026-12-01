@@ -196,9 +196,9 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
     }))
 }
 
-/// A `.pyac` program that applies vector add, scalar arithmetic, and
-/// exponentiation. Each action writes sixteen independent lanes and returns
-/// them.
+/// A `.pyac` program that applies vector addition/maximum, scalar arithmetic,
+/// and exponentiation. Each action writes sixteen independent lanes and
+/// returns them.
 fn vector_lane_worker_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     const NAME: u16 = 0x225e;
     const NOMINATIVE: u16 = 0x24de;
@@ -213,6 +213,8 @@ fn vector_lane_worker_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     const VECTOR: u16 = 0x2b73;
     const FLOAT: u16 = 0xaa6c;
     const PLUS: u16 = 0x8a64;
+    const MAXIMUM_FIRST: u16 = 0xa9b2;
+    const MAXIMUM_SECOND: u16 = 0xa831;
     const MULTIPLY: u16 = 0xec90;
     const SUBTRACT: u16 = 0xabd2;
     const DIVIDE: u16 = 0x8893;
@@ -286,6 +288,13 @@ fn vector_lane_worker_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     add.extend(typed_vector(OUTPUT));
     add.extend([DESTINATION, PLUS, DEONTIC]);
     append_sentence(&mut codelets, &add);
+
+    let mut maximum = vec![NAME, OUTPUT, SOURCE];
+    maximum.extend(typed_vector(RIGHT));
+    maximum.push(COMITATIVE);
+    maximum.extend(typed_vector(OUTPUT));
+    maximum.extend([DESTINATION, MAXIMUM_FIRST, MAXIMUM_SECOND, DEONTIC]);
+    append_sentence(&mut codelets, &maximum);
 
     let scalar = 2.0f32.to_bits();
     let mut multiply = vec![

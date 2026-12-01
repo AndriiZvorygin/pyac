@@ -1,9 +1,27 @@
-use super::programlet_vector_actions::{DIVIDE_VERB, EXPONENTIAL_VERB, SUBTRACT_VERB};
+use super::programlet_vector_actions::{
+    DIVIDE_VERB, EXPONENTIAL_VERB, MAXIMUM_FIRST, MAXIMUM_SECOND, SUBTRACT_VERB,
+};
 use super::*;
 
 /// Worker for independent float32 vector lanes.
 pub trait ProgramletLaneExecutor {
     fn add_f32(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32>;
+
+    fn maximum_f32(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32> {
+        if left.len() != right.len() || left.len() != output.len() {
+            return Err(ERROR_MALFORMED);
+        }
+        for ((left, right), output) in left.iter().zip(right).zip(output) {
+            let left = f32::from_bits(*left);
+            let right = f32::from_bits(*right);
+            let value = if right > left { right } else { left };
+            if !value.is_finite() {
+                return Err(ERROR_FLOAT_DOMAIN);
+            }
+            *output = value.to_bits();
+        }
+        Ok(())
+    }
 
     fn multiply_scalar_f32(
         &mut self,
@@ -125,12 +143,19 @@ pub fn has_programlet_vector_lane_candidate(
         if parse_sentence(&view, &mut sentence) != 0 {
             return false;
         }
-        if sentence.mood == DEONTIC && sentence.verb_length == 1 {
+        if sentence.mood == DEONTIC && matches!(sentence.verb_length, 1 | 2) {
             let verb = sentence_at!(view, sentence.verb_start);
-            let vector_action = matches!(
-                verb,
-                PLUS | MULTIPLY | SUBTRACT_VERB | DIVIDE_VERB | EXPONENTIAL_VERB
-            );
+            let vector_action = match sentence.verb_length {
+                1 => matches!(
+                    verb,
+                    PLUS | MULTIPLY | SUBTRACT_VERB | DIVIDE_VERB | EXPONENTIAL_VERB
+                ),
+                2 => {
+                    verb == MAXIMUM_FIRST
+                        && view.token_unchecked(sentence.verb_start + 1) == MAXIMUM_SECOND
+                }
+                _ => false,
+            };
             let operand_shape = if verb == EXPONENTIAL_VERB {
                 sentence.field(COMITATIVE).is_none()
             } else {

@@ -202,6 +202,36 @@ pub unsafe extern "ptx-kernel" fn execute_pyac_float32_add_lanes(
     }
 }
 
+/// Apply elementwise maximum with left-input tie behavior.
+#[unsafe(no_mangle)]
+pub unsafe extern "ptx-kernel" fn execute_pyac_float32_maximum_lanes(
+    left: *const u32,
+    right: *const u32,
+    lane_count: u32,
+    output: *mut u32,
+    errors: *mut u32,
+) {
+    let index = unsafe { _block_idx_x() * _block_dim_x() + _thread_idx_x() } as usize;
+    let count = lane_count as usize;
+    if index >= count {
+        return;
+    }
+    let left = unsafe { from_raw_parts(left, count) };
+    let right = unsafe { from_raw_parts(right, count) };
+    let values = unsafe { from_raw_parts_mut(output, count) };
+    let error_words = unsafe { from_raw_parts_mut(errors, count) };
+    let left = f32::from_bits(left[index]);
+    let right = f32::from_bits(right[index]);
+    let value = if right > left { right } else { left };
+    if value.is_finite() {
+        values[index] = value.to_bits();
+        error_words[index] = 0;
+    } else {
+        values[index] = 0;
+        error_words[index] = ERROR_FLOAT_DOMAIN;
+    }
+}
+
 /// Multiply one float32 scalar across independent vector lanes.
 #[unsafe(no_mangle)]
 pub unsafe extern "ptx-kernel" fn execute_pyac_float32_multiply_scalar_lanes(

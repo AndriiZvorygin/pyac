@@ -18,13 +18,14 @@ share one structural identity; ambiguous duplicate aliases decline scheduling.
 Each symbolic reference effect now carries its resolved typed value category
 alongside case role, access direction, and lane scope. The dependency-wave
 worker executes scalar actions; a separate lane worker now dispatches float32
-vector `plus` and vector-by-scalar `multiply`, `subtract`, and `divide`, plus
-vector `exponential`, with one CUDA thread per lane after the interpreter
-resolves cases: `source` + `comitative` → `destination` for binary/scalar
-actions, and `source` → `destination` for `exponential`. All five operations
-are deployed and pass the Housekeeper parity gate. Other vector and storage
-operations remain on the sequential path. Same-target scalar conditionals are
-now a bounded exception:
+vector `plus` and vector `maximum`, vector-by-scalar `multiply`, `subtract`, and
+`divide`, plus vector `exponential`, with one CUDA thread per lane after the
+interpreter resolves cases: `source` + `comitative` → `destination` for
+binary/scalar actions, and `source` → `destination` for `exponential`. The
+first five operations are deployed and pass the Housekeeper parity gate;
+`maximum` is implemented in source and awaiting its clean-image parity run.
+Other vector and storage operations remain on the sequential path. Same-target
+scalar conditionals are now a bounded exception:
 the predicate and both branch read sets are unioned, and each arm must write
 one matching typed destination.
 
@@ -52,11 +53,11 @@ and its result matches source order. Repeated `plus` accumulator writes to one
 binding also match source order, with the next write waiting for the prior
 destination version while an independent write runs beside it.
 
-Vector-lane equivalence tests compare a 16-lane float32 vector `plus`, 8-lane
-scalar `multiply`, `subtract`, and `divide` actions, and a 5-lane `exponential`
-action with the sequential interpreter. They cover divide-by-zero and
-exponential-domain errors. The CUDA parity fixture runs vector addition and
-all four elementwise actions at sixteen lanes each.
+Vector-lane equivalence tests compare 16-lane float32 vector `plus` and
+`maximum`, 8-lane scalar `multiply`, `subtract`, and `divide`, and a 5-lane
+`exponential` action with the sequential interpreter. The maximum case checks
+ties; arithmetic tests cover divide-by-zero and exponential-domain errors. The
+source CUDA parity fixture runs all six operations at sixteen lanes each.
 
 Conditional regression coverage checks both comparison outcomes, predicate and
 branch dependencies, a later reader waiting for the joined version, step-budget
@@ -85,14 +86,15 @@ CPU time; Housekeeper wall time was 2.377 s. The clean-image Housekeeper parity
 run passed the scalar, dependency-wave, sections, and five-operation vector
 fixtures. These measurements establish parity and device-kernel timing, not an
 end-to-end speedup. Dependency-wave and vector-lane dispatch overhead have not
-been benchmarked.
+been benchmarked. The source now includes vector `maximum`; its sixth kernel
+and 96-lane fixture still need a clean-image build and parity run.
 
 Broader vector and storage effects, dynamic-producer and fine-grained
 completion scheduling, language-derived effect channels, cooperative section
 scheduling, and inter-procedural call summaries remain open. Vector lane
-execution in the source tree covers float32 vector `plus`, scalar `multiply`,
-`subtract`, and `divide`, and `exponential`; other elementwise operations and
-reductions still execute sequentially.
+execution in the source tree covers float32 vector `plus` and `maximum`, scalar
+`multiply`, `subtract`, and `divide`, and `exponential`; other elementwise
+operations and reductions still execute sequentially.
 
 ## What is parallel today
 
@@ -103,7 +105,7 @@ Three execution modes, three different grains:
 | `execute_pyac_pack` | one thread per codelet group | `threads(64)` | works |
 | `execute_pyac_programlet` | one invocation runs the whole programlet | `threads(1)` | sequential fallback |
 | `execute_pyac_dependency_wave` | one thread per ready scalar action | one 64-thread block; host waits between waves | implemented for bounded local scalar runs, including singleton waves |
-| float32 vector `plus` / scalar `multiply`, `subtract`, `divide`, `exponential` lane worker | one thread per vector lane | one 64-thread block; interpreter waits before continuing | implemented and parity-verified for the supported binary/scalar and unary case patterns |
+| float32 vector `plus`, `maximum` / scalar `multiply`, `subtract`, `divide`, `exponential` lane worker | one thread per vector lane | one 64-thread block; interpreter waits before continuing | five operations parity-verified; `maximum` deploy pending |
 | `execute_pyac_sections` | one thread per section (≤64) | one thread per CUDA block | works across sections; each section body is sequential |
 
 The 768-wide projection also uses `execute_pyac_parallel_loop`, with one thread
@@ -211,8 +213,9 @@ version and unfulfilled reads.
 
 **Still needed:** operation-specific vector/storage signatures, per-lane effects,
 and worker actions that can execute the remaining forms. The lane worker now
-handles case-resolved float32 addition, scalar multiply/subtract/divide, and
-exponential; other vector and storage actions keep the sequential path.
+handles case-resolved float32 addition, vector maximum, scalar
+multiply/subtract/divide, and exponential; the maximum kernel is awaiting
+deployment. Other vector and storage actions keep the sequential path.
 
 ### 2. Single-writer enforcement, control-aware
 
@@ -293,8 +296,8 @@ carrying one.
 ### 5. Lane-level parallelism inside a section
 
 The section interpreter remains single-threaded. The lane worker handles
-float32 vector `plus` and vector-by-scalar `multiply`, `subtract`, `divide`, and
-`exponential`:
+float32 vector `plus` and `maximum`, vector-by-scalar `multiply`, `subtract`,
+`divide`, and `exponential`:
 the interpreter validates the ordinary case semantics, captures the vectors or
 scalar, and gives each lane's input to one CUDA thread. The kernel writes a
 private result lane, and the interpreter resumes after the launch completes.
