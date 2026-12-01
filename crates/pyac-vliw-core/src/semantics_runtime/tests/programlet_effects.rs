@@ -210,3 +210,59 @@ fn accumulator_arithmetic_reads_its_destination_only_without_source() {
             .any(|effect| { effect.case_role == DESTINATION && effect.access == REFERENCE_WRITE })
     );
 }
+
+#[test]
+fn vector_arithmetic_derives_whole_vector_case_reads_and_write() {
+    use super::super::dependency_normalizer::is_supported_local_action;
+    use super::super::programlet_effects::{
+        LANE_WHOLE_VALUE, REFERENCE_READ, REFERENCE_WRITE, SentenceEffects, derive_sentence_effects,
+    };
+
+    let input = 0x4ac6;
+    let other = 0x4930;
+    let output = 0x6844;
+    let tokens = [
+        VECTOR_TYPE,
+        FLOAT_TYPE,
+        input,
+        SOURCE,
+        VECTOR_TYPE,
+        FLOAT_TYPE,
+        other,
+        COMITATIVE,
+        VECTOR_TYPE,
+        FLOAT_TYPE,
+        output,
+        DESTINATION,
+        PLUS,
+        DEONTIC,
+    ];
+    let mut words = std::vec::Vec::new();
+    append_sentence(&mut words, &tokens, &[3, 7, 11, 13]);
+    let token_count = tokens.len();
+    let view = SentenceView::new(&words, 0, token_count);
+    let mut sentence = ParsedSentence::empty();
+    assert_eq!(parse_sentence(&view, &mut sentence), 0);
+
+    let mut effects = SentenceEffects::EMPTY;
+    assert_eq!(derive_sentence_effects(&sentence, &view, &mut effects), 0);
+    assert!(!effects.opaque);
+    assert_eq!(effects.reference_count, 3);
+    for (case_role, access, expected_name) in [
+        (SOURCE, REFERENCE_READ, input),
+        (COMITATIVE, REFERENCE_READ, other),
+        (DESTINATION, REFERENCE_WRITE, output),
+    ] {
+        let effect = effects.references[..effects.reference_count]
+            .iter()
+            .find(|effect| effect.case_role == case_role)
+            .expect("each vector case has a derived effect");
+        assert_eq!(effect.access, access);
+        assert_eq!(effect.lane, LANE_WHOLE_VALUE);
+        assert_eq!(view.token_unchecked(effect.name.start), expected_name);
+    }
+    assert!(
+        !is_supported_local_action(&sentence, &view),
+        "vector effects are recognized, but the scalar worker ABI does not execute vector actions"
+    );
+}

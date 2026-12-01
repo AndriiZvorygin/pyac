@@ -12,10 +12,13 @@ bounded sentence normalizer, a stable dependency-wave builder, and caller-owned
 scratch for flat local scalar actions. The normalizer uses frame/slot identities
 rather than spellings, treats accumulator `plus`/`subtract` as destination reads
 when `source` is absent, and treats `atindex` as contextual. Runtime binding
-collection is called from the interpreter. Unsupported vector, storage, and
-control forms stay opaque and execute through the sequential path. Same-target
-scalar conditionals are now a bounded exception: the predicate and both branch
-read sets are unioned, and each arm must write one matching typed destination.
+collection is called from the interpreter. Effect analysis extracts whole-vector
+case reads and writes, and vector slots backed by the same working-storage entry
+share one structural identity; ambiguous duplicate aliases decline scheduling.
+The action worker still executes only scalar actions, so vector and storage
+operations remain on the sequential path. Same-target scalar conditionals are
+now a bounded exception: the predicate and both branch read sets are unioned,
+and each arm must write one matching typed destination.
 
 Ready scalar actions now cross a worker boundary. Before each wave, the core
 captures operands according to their grammatical cases and destination slots;
@@ -103,7 +106,7 @@ Unsupported operations become opaque and keep source order.
   naming without banning harmless reuse.
 - **SSA names keep the existing Pyac grammar.** Generated versions continue to
   use `gi <root> <case>`. Keep the authored root when possible; when a new name
-  is needed, advance to the next legal dictionary root in the deterministic
+  is needed, advance to the next legal Pyac root in the deterministic
   sequence. Do not guess phonemes or append an ad-hoc suffix. A legal headnoun
   compound may merge two or more roots when doing so saves codelets. Do not
   serialize numeric references or add a new reference marker.
@@ -157,12 +160,15 @@ sentence means the flat walk is cheap.
 **Implemented for the bounded subset:** case effects resolve to runtime frame
 slots and writes receive sequential versions. Tests cover Sequence `fromindex`
 and `toindex` reads, contextual `atindex`, accumulator destination reads,
-structural slot identity, and versioned packet normalization. The generic wave
-builder rejects duplicate writers to one version and unfulfilled reads.
+structural slot identity, versioned packet normalization, whole-vector
+`SOURCE`/`COMITATIVE` reads and `DESTINATION` writes, and working-storage alias
+identity. Ambiguous duplicate names for one working-storage slot fall back
+before scheduling. The generic wave builder rejects duplicate writers to one
+version and unfulfilled reads.
 
-**Still needed:** broader operation coverage for vector and storage forms.
-Those operations remain opaque until their signatures and alias effects are
-normalized explicitly.
+**Still needed:** operation-specific vector/storage signatures, per-lane effects,
+and worker actions that can execute those forms. The scalar worker deliberately
+keeps current vector and storage actions on the sequential path.
 
 ### 2. Single-writer enforcement, control-aware
 
