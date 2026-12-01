@@ -139,6 +139,13 @@ probes = [
         probe["vectorF64DivideByZeroPackHex"],
         "dvis zron",
     ),
+    ("excess-return", None, probe["excessReturnPackHex"], "klok hwit"),
+    (
+        "inadequate-return",
+        None,
+        probe["inadequateReturnPackHex"],
+        "pret hwit",
+    ),
 ]
 for ordinal, case in enumerate(probes):
     name, expected, pack_hex = case[:3]

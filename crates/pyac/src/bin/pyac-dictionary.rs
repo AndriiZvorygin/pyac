@@ -222,6 +222,8 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
+    let excess_return_pack_hex = return_layout_failure_pack_hex(true)?;
+    let inadequate_return_pack_hex = return_layout_failure_pack_hex(false)?;
     let maximum_index_codelets = extremum_probe_codelets(0x327e, [0xa9b2, 0xa831]);
     let maximum_index_pack_bytes = pyac::encode_pack(&maximum_index_codelets).map_err(|error| {
         io::Error::other(format!("maximum-index pack encoding failed: {error}"))
@@ -341,6 +343,8 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         "vectorF64LanePackHex": vector_f64_lane_pack_hex,
         "vectorF64DivideByZeroMessage": vector_f64_divide_by_zero_message,
         "vectorF64DivideByZeroPackHex": vector_f64_divide_by_zero_pack_hex,
+        "excessReturnPackHex": excess_return_pack_hex,
+        "inadequateReturnPackHex": inadequate_return_pack_hex,
         "maximumIndexResult": {"type": "unsigned", "value": maximum_index},
         "maximumIndexPackHex": maximum_index_pack_hex,
         "maximumValueResult": {"type": "float32", "value": f32::from_bits(*maximum_bits)},
@@ -1106,6 +1110,99 @@ fn dependency_scheduler_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> 
         ],
     );
     codelets
+}
+
+fn return_layout_failure_pack_hex(
+    excess_return: bool,
+) -> Result<String, Box<dyn std::error::Error>> {
+    const NAME: u16 = 0x225e;
+    const NOMINATIVE: u16 = 0x24de;
+    const RETURN: u16 = 0x2d9e;
+    const OUTPUT: u16 = 0x4ac6;
+    let mut codelets = dependency_scheduler_probe_codelets();
+    let return_index = codelets
+        .iter()
+        .position(|codelet| codelet[1..5] == [NAME, OUTPUT, NOMINATIVE, RETURN])
+        .ok_or_else(|| io::Error::other("dependency probe has no terminal return sentence"))?;
+    if excess_return {
+        let return_sentence = codelets[return_index];
+        codelets.insert(return_index + 1, return_sentence);
+    } else {
+        codelets.remove(return_index);
+    }
+
+    let pack_bytes = pyac::encode_pack(&codelets)?;
+    let pack = pyac::decode_pack(&pack_bytes)?;
+    let expected = if excess_return {
+        "klok hwit"
+    } else {
+        "pret hwit"
+    };
+    let message = execute_scheduled_probe(&pack)?;
+    if !message.contains(expected) {
+        return Err(io::Error::other(format!(
+            "CPU return-layout probe expected {expected}, got {message}"
+        ))
+        .into());
+    }
+    Ok(pack_bytes
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect())
+}
+
+fn execute_scheduled_probe(pack: &pyac::PyacPack) -> Result<String, Box<dyn std::error::Error>> {
+    let words = pack.codelets.as_flattened();
+    let codelet_count = pack.codelets.len();
+    let mut symbols = [0; pyac_vliw_core::MAX_PROGRAMLET_SYMBOL_WORDS];
+    let mut frames = pyac_vliw_core::ProgramletStack::EMPTY;
+    let mut dependencies = pyac_vliw_core::DependencyExecutionScratch::EMPTY;
+    let mut working_bindings = [pyac_vliw_core::WorkingStorageBinding::EMPTY;
+        pyac_vliw_core::MAX_PROGRAMLET_WORKING_STORAGE_BINDINGS];
+    let mut working_names = [0; pyac_vliw_core::MAX_PROGRAMLET_SYMBOL_WORDS];
+    let (binding_count, name_count, payload_count) =
+        pyac_vliw_core::discover_programlet_working_storage(
+            words,
+            0,
+            codelet_count,
+            &mut working_bindings,
+            &mut working_names,
+        )
+        .map_err(pyac::programlet_error)?;
+    let mut working_payload = vec![0; payload_count];
+    let mut working_storage = pyac_vliw_core::WorkingStorageView::new(
+        &working_bindings[..binding_count],
+        &working_names[..name_count],
+        &mut working_payload,
+    );
+    let mut routine_directory = [0; pyac_vliw_core::PROGRAMLET_ROUTINE_DIRECTORY_WORDS];
+    pyac_vliw_core::build_programlet_routine_directory_words(
+        words,
+        0,
+        codelet_count,
+        &mut routine_directory,
+    )
+    .map_err(pyac::programlet_error)?;
+    let result =
+        pyac_vliw_core::execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_scratch(
+            words,
+            0,
+            codelet_count,
+            pyac_vliw_core::DEFAULT_PROGRAMLET_STEP_BUDGET,
+            &routine_directory,
+            0,
+            &pyac_vliw_core::StorageView::EMPTY,
+            &mut working_storage,
+            &mut symbols,
+            &mut frames,
+            &mut dependencies,
+        );
+    if result.error == 0 {
+        return Err(
+            io::Error::other("scheduled return-layout probe unexpectedly succeeded").into(),
+        );
+    }
+    Ok(pyac::programlet_error(result.error).to_string())
 }
 
 fn execute(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
