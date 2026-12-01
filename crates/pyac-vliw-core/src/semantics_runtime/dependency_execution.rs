@@ -1,4 +1,84 @@
+use super::dependency_normalizer::{
+    MAX_DEPENDENCY_PROGRAMLET_BINDINGS, MAX_DEPENDENCY_PROGRAMLET_IDENTITIES,
+    MAX_DEPENDENCY_PROGRAMLET_NODES, is_supported_local_action,
+};
 use super::*;
+
+/// Fixed caller-owned buffers for dependency normalization and scheduling.
+/// CUDA stores one instance beside each invocation frame so the interpreter
+/// keeps its device stack bounded. The host can use the same layout in tests
+/// and opt-in execution entry points.
+pub struct DependencyExecutionScratch {
+    pub bindings: [NamedDependencyBinding; MAX_DEPENDENCY_PROGRAMLET_BINDINGS],
+    pub nodes: [DependencyNode; MAX_DEPENDENCY_PROGRAMLET_NODES],
+    pub identities: [VersionedBinding; MAX_DEPENDENCY_PROGRAMLET_IDENTITIES],
+    pub initially_fulfilled: [u32; MAX_DEPENDENCY_PROGRAMLET_BINDINGS + 1],
+    pub versions: [u32; MAX_DEPENDENCY_PROGRAMLET_BINDINGS],
+    pub order: [u32; MAX_DEPENDENCY_PROGRAMLET_NODES],
+    pub wave_offsets: [u32; MAX_DEPENDENCY_PROGRAMLET_NODES + 1],
+    pub edge_matrix: [u8; MAX_DEPENDENCY_PROGRAMLET_NODES * MAX_DEPENDENCY_PROGRAMLET_NODES],
+    pub pending: [u32; MAX_DEPENDENCY_PROGRAMLET_NODES],
+    pub scheduled: [bool; MAX_DEPENDENCY_PROGRAMLET_NODES],
+}
+
+impl DependencyExecutionScratch {
+    pub const EMPTY: Self = Self {
+        bindings: [NamedDependencyBinding::EMPTY; MAX_DEPENDENCY_PROGRAMLET_BINDINGS],
+        nodes: [DependencyNode::EMPTY; MAX_DEPENDENCY_PROGRAMLET_NODES],
+        identities: [VersionedBinding {
+            binding: BindingIdentity {
+                frame_depth: 0,
+                storage_kind: 0,
+                slot_index: 0,
+            },
+            version: 0,
+        }; MAX_DEPENDENCY_PROGRAMLET_IDENTITIES],
+        initially_fulfilled: [0; MAX_DEPENDENCY_PROGRAMLET_BINDINGS + 1],
+        versions: [0; MAX_DEPENDENCY_PROGRAMLET_BINDINGS],
+        order: [0; MAX_DEPENDENCY_PROGRAMLET_NODES],
+        wave_offsets: [0; MAX_DEPENDENCY_PROGRAMLET_NODES + 1],
+        edge_matrix: [0; MAX_DEPENDENCY_PROGRAMLET_NODES * MAX_DEPENDENCY_PROGRAMLET_NODES],
+        pending: [0; MAX_DEPENDENCY_PROGRAMLET_NODES],
+        scheduled: [false; MAX_DEPENDENCY_PROGRAMLET_NODES],
+    };
+}
+
+/// Find the maximal leading run of at least two supported local scalar
+/// actions. The ordinary interpreter retains control of every other sentence.
+pub(super) fn supported_local_action_prefix_end(
+    words: &[impl VliwWord],
+    base_codelet: usize,
+    codelet_count: usize,
+    start: usize,
+    end: usize,
+) -> Result<usize, u32> {
+    let mut cursor = start;
+    let mut count = 0usize;
+    while cursor < end {
+        let (token_count, next_codelet) = collect_sentence_at(
+            words,
+            base_codelet + codelet_count,
+            base_codelet,
+            codelet_count,
+            cursor,
+        )?;
+        if next_codelet > end {
+            return Err(ERROR_MALFORMED);
+        }
+        let tokens = SentenceView::new(words, base_codelet + cursor, token_count);
+        let mut sentence = ParsedSentence::empty();
+        let parse_error = parse_sentence(&tokens, &mut sentence);
+        if parse_error != 0 {
+            return Err(parse_error);
+        }
+        if sentence.mood != DEONTIC || !is_supported_local_action(&sentence, &tokens) {
+            break;
+        }
+        count += 1;
+        cursor = next_codelet;
+    }
+    Ok(if count >= 2 { cursor } else { start })
+}
 
 /// Execute a bounded scalar-action region in dependency-wave order. The caller
 /// owns the planner buffers so host and device integrations can choose their
@@ -16,15 +96,7 @@ pub fn execute_scheduled_local_actions(
     step_budget: u32,
     names: &[u32; MAX_PROGRAMLET_SYMBOL_WORDS],
     frames: &mut ProgramletStack,
-    nodes: &mut [DependencyNode],
-    identities: &mut [VersionedBinding],
-    initially_fulfilled: &mut [u32],
-    versions: &mut [u32],
-    order: &mut [u32],
-    wave_offsets: &mut [u32],
-    edge_matrix: &mut [u8],
-    pending: &mut [u32],
-    scheduled: &mut [bool],
+    scratch: &mut DependencyExecutionScratch,
 ) -> Result<Option<DependencyGraphShape>, u32> {
     if frame_index >= MAX_PROGRAMLET_CALL_DEPTH || step_budget == 0 {
         return Err(if step_budget == 0 {
@@ -33,10 +105,12 @@ pub fn execute_scheduled_local_actions(
             ERROR_MALFORMED
         });
     }
-    let mut bindings = [NamedDependencyBinding::default();
-        MAX_PROGRAMLET_LOCAL_SLOTS + MAX_PROGRAMLET_VECTOR_LOCAL_SLOTS + MAX_PROGRAMLET_ARGUMENTS];
-    let binding_count =
-        collect_programlet_dependency_bindings(frames, frame_index, frame_depth, &mut bindings)?;
+    let binding_count = collect_programlet_dependency_bindings(
+        frames,
+        frame_index,
+        frame_depth,
+        &mut scratch.bindings,
+    )?;
     let Some(shape) = normalize_programlet_dependency_nodes(
         words,
         base_codelet,
@@ -45,11 +119,11 @@ pub fn execute_scheduled_local_actions(
         routine_end,
         frame_depth,
         names,
-        &bindings[..binding_count],
-        nodes,
-        identities,
-        initially_fulfilled,
-        versions,
+        &scratch.bindings[..binding_count],
+        &mut scratch.nodes,
+        &mut scratch.identities,
+        &mut scratch.initially_fulfilled,
+        &mut scratch.versions,
     )?
     else {
         return Ok(None);
@@ -57,19 +131,22 @@ pub fn execute_scheduled_local_actions(
     if shape.node_count == 0 || shape.node_count as u32 > step_budget {
         return Ok(None);
     }
-    if nodes[..shape.node_count].iter().any(|node| node.opaque) {
+    if scratch.nodes[..shape.node_count]
+        .iter()
+        .any(|node| node.opaque)
+    {
         return Ok(None);
     }
     let wave_count = match build_dependency_waves(
-        &nodes[..shape.node_count],
-        &identities[..shape.identity_count],
+        &scratch.nodes[..shape.node_count],
+        &scratch.identities[..shape.identity_count],
         &[],
-        &initially_fulfilled[..shape.initially_fulfilled_count],
-        order,
-        wave_offsets,
-        edge_matrix,
-        pending,
-        scheduled,
+        &scratch.initially_fulfilled[..shape.initially_fulfilled_count],
+        &mut scratch.order,
+        &mut scratch.wave_offsets,
+        &mut scratch.edge_matrix,
+        &mut scratch.pending,
+        &mut scratch.scheduled,
     ) {
         Ok(waves) => waves,
         Err(ERROR_MALFORMED | ERROR_FRAME_CAPACITY) => return Ok(None),
@@ -78,11 +155,11 @@ pub fn execute_scheduled_local_actions(
 
     let mut wave = 0usize;
     while wave < wave_count {
-        let start = wave_offsets[wave] as usize;
-        let end = wave_offsets[wave + 1] as usize;
+        let start = scratch.wave_offsets[wave] as usize;
+        let end = scratch.wave_offsets[wave + 1] as usize;
         let mut position = start;
         while position < end {
-            let node_index = order[position] as usize;
+            let node_index = scratch.order[position] as usize;
             let sentence_start = sentence_start_for_ordinal(
                 words,
                 base_codelet,

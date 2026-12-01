@@ -72,6 +72,14 @@ includes the CPU execution median, CUDA kernel median, Housekeeper wall-time
 median, and kernel/service-to-CPU ratios. Housekeeper wall time includes job
 admission, queueing, service handling, GPU work, and readback.
 
+After deploying a cubin that changes programlet execution, run
+`bash container/pyac-vliw-runtime/command/parity.sh`. It submits the scalar
+baseline and a programlet with two independent local writes plus a dependent
+write through Housekeeper, then compares their CUDA values with the Rust CPU
+results. The sentence dependency waves currently execute serially inside one
+CUDA worker thread; this parity probe verifies that the CUDA interpreter uses
+the same scheduler path and semantics, not intra-wave GPU parallel speedup.
+
 To measure the already active worker without replacing its container, run:
 
 ```sh

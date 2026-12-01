@@ -15,14 +15,16 @@ than spellings, treats accumulator `plus`/`subtract` as destination reads when
 test checks the two independent first-wave actions and compares the scheduled
 scalar handlers with source-order execution.
 
-The new scalar runner is opt-in and executes nodes sequentially within each
-ready wave; the normal `execute_numeric_programlet` path does not call it yet.
-The CUDA kernel still uses the proven selected-iteration projection fast path
-and sequential execution for other programlets. The 768x768 projection matches
-CPU output bit-for-bit. The sentence scheduler has no CUDA worker integration
-or parity result yet. Conditional write-set unions, automatic use by the main
-interpreter, effect-channel derivation, lane-level section scheduling, and
-inter-procedural call summaries remain open.
+The interpreter now has a caller-scratch entry point that schedules maximal
+leading runs of at least two supported local scalar actions into dependency
+waves. The CUDA programlet and section kernels use this entry point. Execution
+inside each wave is still serial, so this is scheduler integration and parity
+coverage, not lane-parallel sentence execution. Unsupported actions continue
+through ordinary dispatch. The 768x768 projection remains the actual
+thread-parallel fast path and matches CPU output bit-for-bit. CUDA parity for
+the new interpreter path is pending. Conditional write-set unions,
+effect-channel derivation, parallel workers per ready wave, lane-level section
+scheduling, and inter-procedural call summaries remain open.
 
 ## What is parallel today
 
@@ -159,15 +161,18 @@ being removed.
 Full hazard set: RAW (wait for producer), WAW (one writer), WAR (reader before
 overwriter). SSA-style versioning removes WAW and WAR, leaving only RAW.
 
-**Implemented as a bounded static wave plan:** caller-owned scratch holds the
-normalized graph and output waves; `execute_scheduled_local_actions` consumes
-those waves through the scalar action handlers. Its packet test compares the
-result with source-order execution. It does not yet run multiple workers or
-connect to the main interpreter. Ordered-channel and opaque-barrier graph tests
-cover the generic planner, but no language case currently derives a channel.
+**Implemented as a bounded wave plan integrated with the interpreter:**
+caller-owned scratch holds the normalized graph and waves. The CPU opt-in
+entrypoint and CUDA programlet/section path consume those waves through the
+existing scalar action handlers. End-to-end tests compare the integrated
+programlet result with source-order execution. The wave consumer remains one
+thread; concurrency among ready actions and effect-channel derivation are
+still needed. Ordered-channel and opaque-barrier graph tests cover the generic
+planner, but no language case currently derives a channel.
 
-**Gate still needed:** run the main interpreter packet through the concurrent
-ready queue and compare results, including ordered effects.
+**Gate still needed:** run the integrated programlet through the CUDA service
+and compare with CPU; then replace serial wave consumption with synchronized
+workers without changing those results.
 
 ### 4. Loop-level parallelism — implement first
 

@@ -21,6 +21,31 @@ fn append_sentence(words: &mut std::vec::Vec<u32>, tokens: &[u32], boundaries: &
     words.extend(codelet);
 }
 
+fn append_program_sentence(words: &mut std::vec::Vec<u32>, tokens: &[u32]) {
+    let boundaries: std::vec::Vec<usize> = tokens
+        .iter()
+        .enumerate()
+        .filter_map(|(index, token)| {
+            matches!(
+                *token,
+                NOMINATIVE
+                    | ACCUSATIVE
+                    | ESSIVE
+                    | DESTINATION
+                    | SOURCE
+                    | COMITATIVE
+                    | REALIS
+                    | DEONTIC
+                    | MOOD_DEFINITION
+                    | MOOD_RETURN
+                    | MOOD_PARAGRAPH
+            )
+            .then_some(index)
+        })
+        .collect();
+    append_sentence(words, tokens, &boundaries);
+}
+
 fn execute_action(
     words: &[u32],
     sentence_index: usize,
@@ -229,15 +254,7 @@ fn packet_effects_normalize_to_structural_versions_and_ready_waves() {
     }
 
     let mut ready_queue = initial_numeric_frame();
-    let mut execute_nodes = [DependencyNode::EMPTY; 3];
-    let mut execute_identities = [VersionedBinding::default(); 8];
-    let mut execute_fulfilled = [0; 4];
-    let mut execute_versions = [0; 80];
-    let mut execute_order = [u32::MAX; 3];
-    let mut execute_wave_offsets = [u32::MAX; 4];
-    let mut execute_edges = [0; 9];
-    let mut execute_pending = [0; 3];
-    let mut execute_scheduled = [false; 3];
+    let mut execute_scratch = DependencyExecutionScratch::EMPTY;
     let executed = execute_scheduled_local_actions(
         &words,
         0,
@@ -249,15 +266,7 @@ fn packet_effects_normalize_to_structural_versions_and_ready_waves() {
         32,
         &name_words,
         &mut ready_queue,
-        &mut execute_nodes,
-        &mut execute_identities,
-        &mut execute_fulfilled,
-        &mut execute_versions,
-        &mut execute_order,
-        &mut execute_wave_offsets,
-        &mut execute_edges,
-        &mut execute_pending,
-        &mut execute_scheduled,
+        &mut execute_scratch,
     )
     .expect("scheduled execution succeeds")
     .expect("the scalar region is schedulable");
@@ -266,4 +275,164 @@ fn packet_effects_normalize_to_structural_versions_and_ready_waves() {
     assert_eq!(ready_queue.slots[0][7].value, sequential.slots[0][7].value);
     assert_eq!(sequential.slots[0][2].value, 1);
     assert_eq!(sequential.slots[0][7].value, 4);
+}
+
+#[test]
+fn main_programlet_path_schedules_independent_scalar_actions_and_matches_sequential() {
+    const ROUTINE: u32 = 0xaa90;
+    const INPUT: u32 = 0x4930;
+    const OUTPUT: u32 = 0x4ac6;
+    const LEFT: u32 = 0xa8a0;
+    const RIGHT: u32 = 0x6844;
+    let mut words = std::vec::Vec::new();
+
+    append_program_sentence(
+        &mut words,
+        &[
+            NAME_TYPE,
+            ROUTINE,
+            NOMINATIVE,
+            NUMBER_TYPE,
+            NAME_TYPE,
+            INPUT,
+            SOURCE,
+            NUMBER_TYPE,
+            NAME_TYPE,
+            OUTPUT,
+            DESTINATION,
+            CEREMONY,
+            MOOD_DEFINITION,
+        ],
+    );
+    for (name, initial) in [(LEFT, 0), (RIGHT, 0)] {
+        append_program_sentence(
+            &mut words,
+            &[
+                NAME_TYPE,
+                name,
+                NOMINATIVE,
+                NUMBER_QUOTE,
+                initial,
+                ACCUSATIVE,
+                NAME_TYPE,
+                VARIABLE,
+                ESSIVE,
+                NUMBER_VERB,
+                REALIS,
+            ],
+        );
+    }
+    append_program_sentence(
+        &mut words,
+        &[
+            NUMBER_QUOTE,
+            2,
+            ACCUSATIVE,
+            NUMBER_TYPE,
+            NAME_TYPE,
+            LEFT,
+            DESTINATION,
+            PLUS,
+            DEONTIC,
+        ],
+    );
+    append_program_sentence(
+        &mut words,
+        &[
+            NUMBER_QUOTE,
+            5,
+            ACCUSATIVE,
+            NUMBER_TYPE,
+            NAME_TYPE,
+            RIGHT,
+            DESTINATION,
+            PLUS,
+            DEONTIC,
+        ],
+    );
+    append_program_sentence(
+        &mut words,
+        &[
+            NUMBER_TYPE,
+            NAME_TYPE,
+            LEFT,
+            ACCUSATIVE,
+            NUMBER_TYPE,
+            NAME_TYPE,
+            RIGHT,
+            SOURCE,
+            NUMBER_TYPE,
+            NAME_TYPE,
+            OUTPUT,
+            DESTINATION,
+            PLUS,
+            DEONTIC,
+        ],
+    );
+    append_program_sentence(&mut words, &[NAME_TYPE, OUTPUT, NOMINATIVE, MOOD_RETURN]);
+    append_program_sentence(
+        &mut words,
+        &[NAME_TYPE, ROUTINE, NOMINATIVE, CEREMONY, MOOD_PARAGRAPH],
+    );
+    append_program_sentence(
+        &mut words,
+        &[
+            NUMBER_QUOTE,
+            10,
+            SOURCE,
+            NUMBER_TYPE,
+            NAME_TYPE,
+            OUTPUT,
+            DESTINATION,
+            ROUTINE,
+            DEONTIC,
+        ],
+    );
+
+    let codelet_count = words.len() / CODELET_WORDS;
+    let mut directory = [0; PROGRAMLET_ROUTINE_DIRECTORY_WORDS];
+    build_programlet_routine_directory_words(&words, 0, codelet_count, &mut directory)
+        .expect("routine directory");
+    let storage = StorageView::EMPTY;
+    let mut sequential_symbols = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+    let mut sequential_frames = ProgramletStack::EMPTY;
+    let mut sequential_working = WorkingStorageView::new(&[], &[], &mut []);
+    let sequential =
+        execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage(
+            &words,
+            0,
+            codelet_count,
+            64,
+            &directory,
+            0,
+            &storage,
+            &mut sequential_working,
+            &mut sequential_symbols,
+            &mut sequential_frames,
+        );
+    let mut scheduled_symbols = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+    let mut scheduled_frames = ProgramletStack::EMPTY;
+    let mut scheduled_working = WorkingStorageView::new(&[], &[], &mut []);
+    let mut scratch = DependencyExecutionScratch::EMPTY;
+    let scheduled = execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_scratch(
+        &words,
+        0,
+        codelet_count,
+        64,
+        &directory,
+        0,
+        &storage,
+        &mut scheduled_working,
+        &mut scheduled_symbols,
+        &mut scheduled_frames,
+        &mut scratch,
+    );
+
+    assert_eq!(sequential.error, 0, "{sequential:?}");
+    assert_eq!(scheduled.error, 0, "{scheduled:?}");
+    assert_eq!(scheduled.value_kind, sequential.value_kind);
+    assert_eq!(scheduled.values, sequential.values);
+    assert_eq!(scheduled.values[0], 7);
+    assert_eq!(&scratch.wave_offsets[..3], &[0, 2, 3]);
+    assert_eq!(scratch.order[..3], [0, 1, 2]);
 }

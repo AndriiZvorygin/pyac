@@ -6,9 +6,13 @@ use conditional::{ConditionalSelection, select_conditional_sentence};
 
 #[path = "programlet_execute/entry.rs"]
 mod entry;
+use super::dependency_execution::{
+    DependencyExecutionScratch, execute_scheduled_local_actions, supported_local_action_prefix_end,
+};
 pub use entry::execute_numeric_programlet_at_with_directory_words_and_storage;
 pub use entry::execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage;
 pub use entry::execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_at_loop_iteration;
+pub use entry::execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_scratch;
 pub use entry::plan_parallel_programlet_loop;
 use entry::{MoodClass, mood_class};
 
@@ -26,6 +30,7 @@ fn execute_numeric_programlet_at_with_directory_view(
     symbol_words: &mut [u32; MAX_PROGRAMLET_SYMBOL_WORDS],
     frames: &mut ProgramletStack,
     loop_iteration: Option<u32>,
+    mut dependency_scratch: Option<&mut DependencyExecutionScratch>,
 ) -> CoreResult {
     let mut symbol_used = match initialize_numeric_programlet(
         words,
@@ -73,6 +78,45 @@ fn execute_numeric_programlet_at_with_directory_view(
         let pc = frame.program_counter as usize;
         if pc >= frame.routine_end as usize {
             return CoreResult::failure(ERROR_MALFORMED, steps);
+        }
+        if frame.state == 1
+            && let Some(scratch) = dependency_scratch.as_mut()
+        {
+            let prefix_end = match supported_local_action_prefix_end(
+                words,
+                base_codelet,
+                codelet_count,
+                pc,
+                frame.routine_end as usize,
+            ) {
+                Ok(end) => end,
+                Err(error) => return CoreResult::failure(error, steps),
+            };
+            if prefix_end > pc {
+                match execute_scheduled_local_actions(
+                    words,
+                    base_codelet,
+                    codelet_count,
+                    pc,
+                    prefix_end,
+                    frame_index as u32,
+                    frame_index,
+                    step_budget.saturating_sub(steps),
+                    symbol_words,
+                    frames,
+                    scratch,
+                ) {
+                    Ok(Some(shape)) => {
+                        steps = steps.saturating_add(shape.node_count as u32);
+                        frame.program_counter = prefix_end as u32;
+                        frame.action_started = 1;
+                        array_put!(&mut frames.controls, frame_index, frame);
+                        continue;
+                    }
+                    Ok(None) => {}
+                    Err(error) => return CoreResult::failure(error, steps),
+                }
+            }
         }
         let (token_count, next_codelet) = match collect_sentence_at(
             words,
