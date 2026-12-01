@@ -538,7 +538,7 @@ use programlet_frame::{
     store_frame_row,
 };
 pub use programlet_lane_executor::{
-    ProgramletLaneExecutor, SequentialProgramletLaneExecutor, has_programlet_vector_add_candidate,
+    ProgramletLaneExecutor, SequentialProgramletLaneExecutor, has_programlet_vector_lane_candidate,
 };
 use programlet_numeric_types::{
     compare_programlet_numbers, comparison_operands_compatible, number_kind_matches,

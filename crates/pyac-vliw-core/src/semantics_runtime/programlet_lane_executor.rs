@@ -3,6 +3,26 @@ use super::*;
 /// Worker for independent float32 vector lanes.
 pub trait ProgramletLaneExecutor {
     fn add_f32(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32>;
+
+    fn multiply_scalar_f32(
+        &mut self,
+        input: &[u32],
+        scalar: u32,
+        output: &mut [u32],
+    ) -> Result<(), u32> {
+        if input.len() != output.len() {
+            return Err(ERROR_MALFORMED);
+        }
+        let scalar = f32::from_bits(scalar);
+        for (input, output) in input.iter().zip(output) {
+            let value = f32::from_bits(*input) * scalar;
+            if !value.is_finite() {
+                return Err(ERROR_FLOAT_DOMAIN);
+            }
+            *output = value.to_bits();
+        }
+        Ok(())
+    }
 }
 
 /// Sequential reference worker for float32 vector lanes.
@@ -24,8 +44,8 @@ impl ProgramletLaneExecutor for SequentialProgramletLaneExecutor {
     }
 }
 
-/// Quick syntax check for a programlet that may contain float32 vector addition.
-pub fn has_programlet_vector_add_candidate(
+/// Quick syntax check for a programlet that may contain an offloadable float32 vector action.
+pub fn has_programlet_vector_lane_candidate(
     words: &[impl VliwWord],
     base_codelet: usize,
     codelet_count: usize,
@@ -51,14 +71,15 @@ pub fn has_programlet_vector_add_candidate(
         if parse_sentence(&view, &mut sentence) != 0 {
             return false;
         }
-        if sentence.mood == DEONTIC
-            && sentence.verb_length == 1
-            && sentence_at!(view, sentence.verb_start) == PLUS
-            && sentence.field(SOURCE).is_some()
-            && sentence.field(COMITATIVE).is_some()
-            && sentence.field(DESTINATION).is_some()
-        {
-            return true;
+        if sentence.mood == DEONTIC && sentence.verb_length == 1 {
+            let verb = sentence_at!(view, sentence.verb_start);
+            if matches!(verb, PLUS | MULTIPLY)
+                && sentence.field(SOURCE).is_some()
+                && sentence.field(COMITATIVE).is_some()
+                && sentence.field(DESTINATION).is_some()
+            {
+                return true;
+            }
         }
         cursor = next;
     }

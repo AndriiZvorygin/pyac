@@ -201,6 +201,34 @@ pub unsafe extern "ptx-kernel" fn execute_pyac_float32_add_lanes(
     }
 }
 
+/// Multiply one float32 scalar across independent vector lanes.
+#[unsafe(no_mangle)]
+pub unsafe extern "ptx-kernel" fn execute_pyac_float32_multiply_scalar_lanes(
+    input: *const u32,
+    scalar: *const u32,
+    lane_count: u32,
+    output: *mut u32,
+    errors: *mut u32,
+) {
+    let index = unsafe { _block_idx_x() * _block_dim_x() + _thread_idx_x() } as usize;
+    let count = lane_count as usize;
+    if index >= count {
+        return;
+    }
+    let input = unsafe { from_raw_parts(input, count) };
+    let scalar = unsafe { from_raw_parts(scalar, 1) };
+    let values = unsafe { from_raw_parts_mut(output, count) };
+    let error_words = unsafe { from_raw_parts_mut(errors, count) };
+    let value = f32::from_bits(input[index]) * f32::from_bits(scalar[0]);
+    if value.is_finite() {
+        values[index] = value.to_bits();
+        error_words[index] = 0;
+    } else {
+        values[index] = 0;
+        error_words[index] = ERROR_FLOAT_DOMAIN;
+    }
+}
+
 /// Execute the certified one-action, lane-disjoint projection loop with one
 /// CUDA thread per loop index. The host supplies a range returned by the core's
 /// `plan_parallel_programlet_loop` analysis.

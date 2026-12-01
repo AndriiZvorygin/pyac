@@ -407,19 +407,38 @@ pub(super) fn apply_programlet_vector_action(
     {
         return Err(ERROR_UNSUPPORTED);
     }
-    let result = if verb == PLUS
-        && vector.kind == VALUE_VECTOR_FLOAT32
-        && let (Some(other), Some(executor)) = (other.as_ref(), lane_executor)
-    {
-        let mut result = vector;
-        executor.add_f32(
-            &vector.values[..vector.length],
-            &other.values[..other.length],
-            &mut result.values[..result.length],
-        )?;
-        result
-    } else if vector.kind == VALUE_VECTOR_FLOAT32 {
-        apply_f32(&vector, scalar, other.as_ref(), verb)?
+    let result = if vector.kind == VALUE_VECTOR_FLOAT32 {
+        let mut worker_result = vector;
+        let worker_handled = if vector.length > 0
+            && let Some(executor) = lane_executor
+        {
+            match (verb, other.as_ref(), scalar) {
+                (PLUS, Some(other), _) => {
+                    executor.add_f32(
+                        &vector.values[..vector.length],
+                        &other.values[..other.length],
+                        &mut worker_result.values[..worker_result.length],
+                    )?;
+                    true
+                }
+                (MULTIPLY, _, Some(scalar)) => {
+                    executor.multiply_scalar_f32(
+                        &vector.values[..vector.length],
+                        scalar.bits,
+                        &mut worker_result.values[..worker_result.length],
+                    )?;
+                    true
+                }
+                _ => false,
+            }
+        } else {
+            false
+        };
+        if worker_handled {
+            worker_result
+        } else {
+            apply_f32(&vector, scalar, other.as_ref(), verb)?
+        }
     } else {
         #[cfg(not(feature = "shader-f64"))]
         return Err(ERROR_UNSUPPORTED);

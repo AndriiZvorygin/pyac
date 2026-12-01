@@ -10,7 +10,7 @@ use pyac_vliw_core::{
     ProgramletDependencyActionResult, ProgramletLaneExecutor, ProgramletStack, StorageView,
     WorkingStorageView,
     execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_worker_executors,
-    has_dependency_action_run, has_programlet_vector_add_candidate,
+    has_dependency_action_run, has_programlet_vector_lane_candidate,
 };
 use sha2::{Digest, Sha256};
 use std::ffi::{CStr, c_char, c_int, c_void};
@@ -24,13 +24,14 @@ use driver::{Buffer, Driver, Event, Handle, check};
 
 pub(crate) const BACKEND: &str = "rust-cuda-cubin";
 const LOAD_LIMIT: Duration = Duration::from_secs(59);
-const REQUIRED_KERNELS: [&CStr; 6] = [
+const REQUIRED_KERNELS: [&CStr; 7] = [
     c"execute_pyac_pack",
     c"execute_pyac_programlet",
     c"execute_pyac_sections",
     c"execute_pyac_parallel_loop",
     c"execute_pyac_dependency_wave",
     c"execute_pyac_float32_add_lanes",
+    c"execute_pyac_float32_multiply_scalar_lanes",
 ];
 
 fn artifact(bytes: &[u8], expected: &str) -> Result<(), String> {
@@ -470,7 +471,7 @@ impl CudaDevice {
         }
         let dependency_candidate =
             has_dependency_action_run(prepared.input_words, 0, prepared.executable_codelets.len());
-        let vector_candidate = has_programlet_vector_add_candidate(
+        let vector_candidate = has_programlet_vector_lane_candidate(
             prepared.input_words,
             0,
             prepared.executable_codelets.len(),
@@ -621,7 +622,29 @@ impl CudaDevice {
         right: &[u32],
         output: &mut [u32],
     ) -> Result<(f64, f64), CudaLaneFailure> {
-        if left.is_empty() || left.len() != right.len() || left.len() != output.len() {
+        if left.len() != right.len() {
+            return Err(CudaLaneFailure::Semantic(ERROR_UNSUPPORTED));
+        }
+        self.execute_float32_lanes(left, right, output, 5)
+    }
+
+    fn execute_float32_multiply_scalar(
+        &self,
+        input: &[u32],
+        scalar: u32,
+        output: &mut [u32],
+    ) -> Result<(f64, f64), CudaLaneFailure> {
+        self.execute_float32_lanes(input, &[scalar], output, 6)
+    }
+
+    fn execute_float32_lanes(
+        &self,
+        left: &[u32],
+        right: &[u32],
+        output: &mut [u32],
+        kernel_index: usize,
+    ) -> Result<(f64, f64), CudaLaneFailure> {
+        if left.is_empty() || right.is_empty() || left.len() != output.len() {
             return Err(CudaLaneFailure::Semantic(ERROR_UNSUPPORTED));
         }
         let started = Instant::now();
@@ -654,7 +677,7 @@ impl CudaDevice {
             .map_err(CudaLaneFailure::Device)?;
             check(
                 (self.driver.launch)(
-                    self.kernels[5],
+                    self.kernels[kernel_index],
                     lane_count.div_ceil(64),
                     1,
                     1,
@@ -793,6 +816,30 @@ impl ProgramletLaneExecutor for CudaProgramletLaneExecutor<'_> {
     fn add_f32(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32> {
         self.cuda_lane_count += left.len();
         match self.device.execute_float32_add(left, right, output) {
+            Ok((kernel_ms, submit_ms)) => {
+                self.kernel_gpu_ms += kernel_ms;
+                self.submit_wait_readback_ms += submit_ms;
+                Ok(())
+            }
+            Err(CudaLaneFailure::Semantic(error)) => Err(error),
+            Err(CudaLaneFailure::Device(error)) => {
+                self.error = Some(error);
+                Err(ERROR_UNSUPPORTED)
+            }
+        }
+    }
+
+    fn multiply_scalar_f32(
+        &mut self,
+        input: &[u32],
+        scalar: u32,
+        output: &mut [u32],
+    ) -> Result<(), u32> {
+        self.cuda_lane_count += input.len();
+        match self
+            .device
+            .execute_float32_multiply_scalar(input, scalar, output)
+        {
             Ok((kernel_ms, submit_ms)) => {
                 self.kernel_gpu_ms += kernel_ms;
                 self.submit_wait_readback_ms += submit_ms;

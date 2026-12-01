@@ -163,7 +163,7 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
-    let vector_lane_codelets = vector_lane_add_probe_codelets();
+    let vector_lane_codelets = vector_lane_worker_probe_codelets();
     let vector_lane_pack_bytes = pyac::encode_pack(&vector_lane_codelets)?;
     let vector_lane_pack = pyac::decode_pack(&vector_lane_pack_bytes)?;
     let vector_lane_values = pyac::execute_pack(&vector_lane_pack)?;
@@ -196,9 +196,9 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
     }))
 }
 
-/// A small `.pyac` program whose single vector-add sentence writes sixteen
-/// independent float32 lanes, returned through its declared vector result.
-fn vector_lane_add_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
+/// A `.pyac` program that adds two float32 vectors, then multiplies the result
+/// by a scalar. Both actions write sixteen independent lanes and return them.
+fn vector_lane_worker_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     const NAME: u16 = 0x225e;
     const NOMINATIVE: u16 = 0x24de;
     const SOURCE: u16 = 0x313e;
@@ -212,6 +212,7 @@ fn vector_lane_add_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     const VECTOR: u16 = 0x2b73;
     const FLOAT: u16 = 0xaa6c;
     const PLUS: u16 = 0x8a64;
+    const MULTIPLY: u16 = 0xec90;
     const LEFT: u16 = 0xa8a0;
     const RIGHT: u16 = 0x6844;
     const OUTPUT: u16 = 0x4930;
@@ -281,6 +282,21 @@ fn vector_lane_add_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     add.extend(typed_vector(OUTPUT));
     add.extend([DESTINATION, PLUS, DEONTIC]);
     append_sentence(&mut codelets, &add);
+
+    let scalar = 2.0f32.to_bits();
+    let mut multiply = vec![
+        NAME,
+        OUTPUT,
+        SOURCE,
+        0xd01d,
+        scalar as u16,
+        (scalar >> 16) as u16,
+    ];
+    multiply.push(COMITATIVE);
+    multiply.extend(typed_vector(OUTPUT));
+    multiply.extend([DESTINATION, MULTIPLY, DEONTIC]);
+    append_sentence(&mut codelets, &multiply);
+
     append_sentence(&mut codelets, &[NAME, OUTPUT, NOMINATIVE, RETURN]);
     append_sentence(
         &mut codelets,
