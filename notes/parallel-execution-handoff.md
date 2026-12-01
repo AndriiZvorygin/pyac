@@ -27,9 +27,9 @@ staged float32 maximum reduction and **minimum**, Pyac key `psec bwit`
 (*"the smallest possible quantity"*), each return their first matching index
 or extremum value. Both read counted type-6 quotes directly, so neither path is
 limited by the 16-lane local vector frame. CPU sequential-equivalence tests
-pass through the full 65,535-lane count; Housekeeper fixtures check both outputs
-for both operations at full width, with a trailing scalar request for CUDA
-context health. Minimum reuses the deployed maximum kernel by sign-bit
+pass through 65,535 lanes. Housekeeper parity passed for both max and min index
+and value outputs at full width on the RTX 3090; the min fixtures return index
+65,533 and value `-100`. Minimum reuses the deployed maximum kernel by sign-bit
 inversion, preserving exact float32 ordering and first-tie behavior. Other
 vector and storage operations remain on the sequential path. The CUDA worker
 sets a 32 KiB context stack limit at
