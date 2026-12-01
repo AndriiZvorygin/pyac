@@ -72,14 +72,16 @@ program in source order. The two-section CUDA result also matched the CPU
 reference by section index. The expanded parity suite checks 16 float32
 vector-add lanes and reports `cudaVectorLaneCount: 16`; all returned float
 values match the CPU fixture exactly. The cubin SHA-256 is
-`a52cb4bfe9d2aafdda54077af229b3d03f4c814f7f63dbcc78bcdbca9db05d02`; it was
-built from the dirty working tree based on revision
-`f8e63a38f3f642b333179f19742c0838d2995d5d`. The VLIW service reloaded
-independently and initialized the RTX 3090 runtime in 0.12 s. The 768x768
-projection canary passed at 3.30 ms CUDA-kernel time versus 20.24 ms CPU time;
-Housekeeper wall time was 1.80 s. These measurements establish parity and
-device-kernel timing, not an end-to-end speedup. Dependency-wave and vector-lane
-dispatch overhead have not been benchmarked.
+`a52cb4bfe9d2aafdda54077af229b3d03f4c814f7f63dbcc78bcdbca9db05d02`; the
+runtime image was rebuilt from clean revision
+`f675720415b67ccec6d18687111268626a6fe90c`. The VLIW service was reloaded
+independently and initialized the RTX 3090 runtime in 0.13 s. The 768x768
+projection canary passed at 3.305 ms CUDA-kernel time versus 19.851 ms CPU time;
+Housekeeper wall time was 1.806 s. The clean-image Housekeeper parity run passed
+the scalar, dependency-wave, sections, and 16-lane vector fixtures. These
+measurements establish parity and device-kernel timing, not an end-to-end
+speedup. Dependency-wave and vector-lane dispatch overhead have not been
+benchmarked.
 
 Broader vector and storage effects, dynamic-producer and fine-grained
 completion scheduling, language-derived effect channels, cooperative section
@@ -254,8 +256,9 @@ action evaluator. End-to-end tests compare this worker boundary with
 source-order execution and verify that a failing action does not partially
 commit its wave. The Housekeeper parity gate additionally checks that the
 dependency-wave fixture reports three CUDA waves and at least five CUDA
-actions, including its conditional join. This expanded parity gate passed
-against the cubin built from revision `2cf68f1`.
+actions, including its conditional join. It also checks two independent
+sections by source index and all 16 float32 vector-add lanes. The clean-image
+parity gate passed against revision `f675720`.
 Ordered-channel and opaque-barrier graph tests cover the generic planner, but
 no language case currently derives a channel. Fine-grained completion
 scheduling, control-aware joins, and ordered effect channels are still needed.
@@ -271,8 +274,9 @@ dependency metadata and no φ machinery.
 
 The CUDA kernel launches one worker per loop index; the analyzer certifies the
 narrow body and range first. The RTX 3090 768x768 Housekeeper canary passes
-against CPU output. Its latest run measured 3.30 ms CUDA-kernel time and 19.56
-ms CPU time; upload and Housekeeper scheduling dominate end-to-end latency.
+against CPU output. The latest clean-image run measured 3.305 ms CUDA-kernel
+time and 19.851 ms CPU time; upload and Housekeeper scheduling dominate
+end-to-end latency.
 
 Accumulators are the exception: read-modify-write on the same slot is serial
 unless versioned or recognised as a reduction. Do not parallelise a loop
