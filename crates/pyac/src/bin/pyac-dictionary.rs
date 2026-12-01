@@ -1887,6 +1887,7 @@ fn dependency_scheduler_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> 
     const SOURCE: u16 = 0x313e;
     const COMITATIVE: u16 = 0x490f;
     const PERLATIVE: u16 = 0x495f;
+    const SEQUENCE_WAY: u16 = 0x6127;
     const REALIS: u16 = 0x217e;
     const DEONTIC: u16 = 0x295e;
     const RETURN: u16 = 0x2d9e;
@@ -1923,6 +1924,7 @@ fn dependency_scheduler_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> 
             SOURCE,
             COMITATIVE,
             PERLATIVE,
+            SEQUENCE_WAY,
             REALIS,
             DEONTIC,
             RETURN,
@@ -2071,6 +2073,9 @@ fn dependency_scheduler_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> 
             NAME,
             ROUTE,
             PERLATIVE,
+            NUMBER_QUOTE,
+            0,
+            SEQUENCE_WAY,
             NUMBER,
             NAME,
             RIGHT,

@@ -565,7 +565,13 @@ pub(super) fn is_supported_local_action(
     while index < sentence.field_count {
         if !matches!(
             array_at!(sentence.fields, index).role,
-            ACCUSATIVE | SOURCE | INSTRUMENTAL | COMITATIVE | PERLATIVE | DESTINATION
+            ACCUSATIVE
+                | SOURCE
+                | INSTRUMENTAL
+                | COMITATIVE
+                | PERLATIVE
+                | SEQUENCE_WAY
+                | DESTINATION
         ) {
             return false;
         }

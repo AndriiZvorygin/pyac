@@ -166,6 +166,12 @@ pub(super) fn derive_sentence_effects(
             field_index += 1;
             continue;
         }
+        if field.role == SEQUENCE_WAY {
+            // Sequence-way `atindex` qualifies the sentence's context. It does
+            // not read or write the named value as a programlet dependency.
+            field_index += 1;
+            continue;
+        }
         let Some(access) = case_access(field.role, declares_binding) else {
             effects.opaque = true;
             field_index += 1;
