@@ -1,6 +1,6 @@
 use pyac::ssa_name_compaction::{
-    GeneratedSsaName, SsaNameCompactionError, SsaNameInScope, SsaNameOccurrence,
-    compact_generated_ssa_name, next_generated_ssa_root,
+    GeneratedSsaName, SsaNameCompactionError, SsaNameEmissionRequest, SsaNameInScope,
+    SsaNameOccurrence, compact_generated_ssa_name, emit_ssa_names, next_generated_ssa_root,
 };
 use pyac_vliw_core::{
     BindingIdentity, Codelets, EncodeField, EncodeSentence, VersionedBinding, word_code,
@@ -61,6 +61,303 @@ fn generated_root_advances_through_the_legal_sequence_and_skips_scope_collisions
 
     assert_eq!(next_generated_ssa_root(first, 1, &occupied), Some(third));
     assert_eq!(next_generated_ssa_root(first, 2, &occupied), Some(second));
+}
+
+#[test]
+fn ssa_emitter_preserves_version_zero_and_assigns_successor_roots_to_new_versions() {
+    let root = word_code::first_legal_root().expect("codec has a root");
+    let next = word_code::next_legal_root(root).expect("codec has another root");
+    let after = word_code::next_legal_root(next).expect("codec has a third root");
+    let fourth = word_code::next_legal_root(after).expect("codec has a fourth root");
+    let case = word_code::encode("na").expect("nominative case encodes");
+    let identity0 = make_identity(6, 0);
+    let identity1 = make_identity(6, 1);
+    let identity2 = make_identity(6, 2);
+    let roots = [root];
+    let mut sentences = vec![vec![0; 3], vec![0; 3], vec![0; 3]];
+    let occurrences = [
+        [SsaNameOccurrence {
+            identity: identity0,
+            sentence_index: 0,
+            root_start: 1,
+        }],
+        [SsaNameOccurrence {
+            identity: identity1,
+            sentence_index: 1,
+            root_start: 1,
+        }],
+        [SsaNameOccurrence {
+            identity: identity2,
+            sentence_index: 2,
+            root_start: 1,
+        }],
+    ];
+    for sentence in &mut sentences {
+        write_name(sentence, 1, &roots, case);
+    }
+    let requests = [
+        SsaNameEmissionRequest {
+            name: GeneratedSsaName {
+                identity: identity0,
+                scope: 9,
+                roots: &roots,
+                headnoun: root,
+                authored: true,
+            },
+            occurrences: &occurrences[0],
+        },
+        SsaNameEmissionRequest {
+            name: GeneratedSsaName {
+                identity: identity1,
+                scope: 9,
+                roots: &roots,
+                headnoun: root,
+                authored: false,
+            },
+            occurrences: &occurrences[1],
+        },
+        SsaNameEmissionRequest {
+            name: GeneratedSsaName {
+                identity: identity2,
+                scope: 9,
+                roots: &roots,
+                headnoun: root,
+                authored: false,
+            },
+            occurrences: &occurrences[2],
+        },
+    ];
+
+    let occupied = [
+        SsaNameInScope {
+            identity: make_identity(7, 0),
+            scope: 9,
+            roots: &[next],
+        },
+        SsaNameInScope {
+            identity: make_identity(8, 0),
+            scope: 10,
+            roots: &[after],
+        },
+    ];
+    let emitted = emit_ssa_names(&mut sentences, &requests, &occupied)
+        .expect("versioned identities emit unique legal roots");
+
+    assert_eq!(emitted.len(), 3);
+    assert_eq!(emitted[0].roots, vec![root]);
+    assert_eq!(emitted[1].roots, vec![after]);
+    assert_eq!(emitted[2].roots, vec![fourth]);
+    assert_eq!(sentences[0][1], root);
+    assert_eq!(sentences[1][1], after);
+    assert_eq!(sentences[2][1], fourth);
+    for sentence in &sentences {
+        assert_eq!(
+            sentence[0],
+            word_code::encode("gi").expect("classifier encodes")
+        );
+        assert!(pyac_vliw_core::text_encode::is_case(
+            *sentence.last().unwrap()
+        ));
+    }
+}
+
+#[test]
+fn ssa_emitter_advances_after_a_compounds_headnoun_without_shortening_the_authored_name() {
+    let first = word_code::first_legal_root().expect("codec has a root");
+    let headnoun = word_code::next_legal_root(first).expect("codec has another root");
+    let expected = word_code::next_legal_root(headnoun).expect("codec has a successor");
+    let roots = [first, headnoun];
+    let case = word_code::encode("na").expect("nominative case encodes");
+    let identity0 = make_identity(6, 0);
+    let identity1 = make_identity(6, 1);
+    let mut sentences = vec![vec![0; 4], vec![0; 4]];
+    for sentence in &mut sentences {
+        write_name(sentence, 1, &roots, case);
+    }
+    let occurrences = [
+        [SsaNameOccurrence {
+            identity: identity0,
+            sentence_index: 0,
+            root_start: 1,
+        }],
+        [SsaNameOccurrence {
+            identity: identity1,
+            sentence_index: 1,
+            root_start: 1,
+        }],
+    ];
+    let requests = [
+        SsaNameEmissionRequest {
+            name: GeneratedSsaName {
+                identity: identity0,
+                scope: 9,
+                roots: &roots,
+                headnoun,
+                authored: true,
+            },
+            occurrences: &occurrences[0],
+        },
+        SsaNameEmissionRequest {
+            name: GeneratedSsaName {
+                identity: identity1,
+                scope: 9,
+                roots: &roots,
+                headnoun,
+                authored: false,
+            },
+            occurrences: &occurrences[1],
+        },
+    ];
+
+    let emitted = emit_ssa_names(&mut sentences, &requests, &[])
+        .expect("authored compound keeps its complete first-version spelling");
+
+    assert_eq!(emitted[0].roots, roots);
+    assert_eq!(emitted[1].roots, vec![expected]);
+    assert_eq!(&sentences[0][1..3], &roots);
+    assert_eq!(sentences[1][1], expected);
+}
+
+#[test]
+fn ssa_emitter_rejects_missing_prior_version_before_rewriting_any_sentence() {
+    let root = word_code::first_legal_root().expect("codec has a root");
+    let identity = make_identity(6, 1);
+    let roots = [root];
+    let case = word_code::encode("na").expect("nominative case encodes");
+    let mut sentences = vec![vec![0; 3]];
+    write_name(&mut sentences[0], 1, &roots, case);
+    let before = sentences.clone();
+    let occurrences = [SsaNameOccurrence {
+        identity,
+        sentence_index: 0,
+        root_start: 1,
+    }];
+    let requests = [SsaNameEmissionRequest {
+        name: GeneratedSsaName {
+            identity,
+            scope: 9,
+            roots: &roots,
+            headnoun: root,
+            authored: false,
+        },
+        occurrences: &occurrences,
+    }];
+
+    assert_eq!(
+        emit_ssa_names(&mut sentences, &requests, &[]),
+        Err(SsaNameCompactionError::MissingPriorVersion)
+    );
+    assert_eq!(sentences, before);
+}
+
+#[test]
+fn ssa_emitter_does_not_apply_earlier_rewrites_if_a_later_span_is_invalid() {
+    let root = word_code::first_legal_root().expect("codec has a root");
+    let roots = [root];
+    let case = word_code::encode("na").expect("nominative case encodes");
+    let identity0 = make_identity(6, 0);
+    let identity1 = make_identity(6, 1);
+    let mut sentences = vec![vec![0; 3], vec![0; 3]];
+    for sentence in &mut sentences {
+        write_name(sentence, 1, &roots, case);
+    }
+    sentences[1][2] = root;
+    let before = sentences.clone();
+    let occurrences = [
+        [SsaNameOccurrence {
+            identity: identity0,
+            sentence_index: 0,
+            root_start: 1,
+        }],
+        [SsaNameOccurrence {
+            identity: identity1,
+            sentence_index: 1,
+            root_start: 1,
+        }],
+    ];
+    let requests = [
+        SsaNameEmissionRequest {
+            name: GeneratedSsaName {
+                identity: identity0,
+                scope: 9,
+                roots: &roots,
+                headnoun: root,
+                authored: true,
+            },
+            occurrences: &occurrences[0],
+        },
+        SsaNameEmissionRequest {
+            name: GeneratedSsaName {
+                identity: identity1,
+                scope: 9,
+                roots: &roots,
+                headnoun: root,
+                authored: false,
+            },
+            occurrences: &occurrences[1],
+        },
+    ];
+
+    assert_eq!(
+        emit_ssa_names(&mut sentences, &requests, &[]),
+        Err(SsaNameCompactionError::MissingNameCase)
+    );
+    assert_eq!(sentences, before);
+}
+
+#[test]
+fn ssa_emitter_rejects_a_version_with_a_different_source_spelling() {
+    let root = word_code::first_legal_root().expect("codec has a root");
+    let other_root = word_code::next_legal_root(root).expect("codec has another root");
+    let roots0 = [root];
+    let roots1 = [other_root];
+    let case = word_code::encode("na").expect("nominative case encodes");
+    let identity0 = make_identity(6, 0);
+    let identity1 = make_identity(6, 1);
+    let mut sentences = vec![vec![0; 3], vec![0; 3]];
+    write_name(&mut sentences[0], 1, &roots0, case);
+    write_name(&mut sentences[1], 1, &roots1, case);
+    let before = sentences.clone();
+    let occurrences = [
+        [SsaNameOccurrence {
+            identity: identity0,
+            sentence_index: 0,
+            root_start: 1,
+        }],
+        [SsaNameOccurrence {
+            identity: identity1,
+            sentence_index: 1,
+            root_start: 1,
+        }],
+    ];
+    let requests = [
+        SsaNameEmissionRequest {
+            name: GeneratedSsaName {
+                identity: identity0,
+                scope: 9,
+                roots: &roots0,
+                headnoun: root,
+                authored: true,
+            },
+            occurrences: &occurrences[0],
+        },
+        SsaNameEmissionRequest {
+            name: GeneratedSsaName {
+                identity: identity1,
+                scope: 9,
+                roots: &roots1,
+                headnoun: other_root,
+                authored: false,
+            },
+            occurrences: &occurrences[1],
+        },
+    ];
+
+    assert_eq!(
+        emit_ssa_names(&mut sentences, &requests, &[]),
+        Err(SsaNameCompactionError::InconsistentSourceName)
+    );
+    assert_eq!(sentences, before);
 }
 
 #[test]

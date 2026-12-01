@@ -191,8 +191,12 @@ Unsupported operations become opaque and keep source order.
   rewrites all explicitly supplied uses of one versioned identity to its
   selected headnoun only when each span is the actual `gi … <case>` name form,
   scope uniqueness holds, and the canonical encoded codelet count falls. The
-  automatic SSA emitter that allocates these roots and supplies occurrence spans
-  is still to be implemented.
+  host crate also exports `emit_ssa_names`: it preserves each version-zero
+  spelling, assigns a codec-order successor root to each later structural
+  version, and atomically rewrites all supplied occurrences after validating
+  their `gi … <case>` form and scope uniqueness. A compiler frontend still has
+  to derive those versioned requests and occurrence spans from full program
+  syntax; the sentence interpreter does not yet invoke this source rewrite.
 - **Concurrency is inferred, never declared.** No tense, aspect, or mood is
   overloaded to mean "safe concurrent". The vocabulary lesson from `sric`
   ("ceremony" used as "result") applies: a word that means one thing in the
