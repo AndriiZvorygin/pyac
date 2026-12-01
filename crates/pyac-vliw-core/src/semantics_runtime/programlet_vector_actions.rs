@@ -1,6 +1,8 @@
 use super::float::is_finite_f32;
 #[cfg(feature = "shader-f64")]
 use super::float::is_finite_f64;
+use super::programlet_frame::VECTOR_SOURCE_QUOTE;
+use super::programlet_vector_values::{f32_quote_input_at, programlet_vector_argument_reference};
 use super::*;
 
 #[path = "programlet_vector_actions/float_math.rs"]
@@ -294,7 +296,7 @@ pub(super) fn apply_programlet_vector_action(
     vector_values: &mut [u32; MAX_PROGRAMLET_VECTOR_VALUE_WORDS],
     working_storage: &WorkingStorageView<'_>,
     storage: &StorageView<'_>,
-    lane_executor: Option<&mut dyn ProgramletLaneExecutor>,
+    mut lane_executor: Option<&mut dyn ProgramletLaneExecutor>,
 ) -> Result<(), u32> {
     if sentence.mood != DEONTIC || !is_programlet_vector_verb(sentence, tokens) {
         return Err(ERROR_UNSUPPORTED);
@@ -310,6 +312,75 @@ pub(super) fn apply_programlet_vector_action(
     {
         return Err(ERROR_MALFORMED);
     }
+    let verb = if sentence.verb_length == 2 {
+        if sentence_at!(*tokens, sentence.verb_start + 1) != MAXIMUM_SECOND {
+            return Err(ERROR_MALFORMED);
+        }
+        MAXIMUM_FIRST
+    } else {
+        sentence_at!(*tokens, sentence.verb_start)
+    };
+    let elementwise_maximum = verb == MAXIMUM_FIRST && sentence.field(COMITATIVE).is_some();
+    if verb == MAXIMUM_FIRST && !elementwise_maximum {
+        let argument = programlet_vector_argument_reference(
+            tokens,
+            source,
+            symbols,
+            arguments,
+            frame_index,
+            vector_slots,
+            working_storage,
+            storage,
+        )?;
+        if argument.value_kind == VALUE_VECTOR_FLOAT32
+            && argument.vector_source_kind == VECTOR_SOURCE_QUOTE
+        {
+            let mut output_name = NameSpan::EMPTY;
+            let mut output_kind = 0;
+            let output_error =
+                typed_output_name(tokens, output, &mut output_name, &mut output_kind);
+            if output_error != 0 {
+                return Err(output_error);
+            }
+            if matches!(output_kind, VALUE_NUMBER | VALUE_FLOAT) {
+                let input = f32_quote_input_at(
+                    tokens,
+                    argument.vector_source_index as usize,
+                    argument.vector_source_length as usize,
+                )?;
+                let (maximum_bits, maximum_index) =
+                    if let Some(executor) = lane_executor.as_deref_mut() {
+                        executor.maximum_reduce_f32(&input)?
+                    } else {
+                        let mut sequential = SequentialProgramletLaneExecutor;
+                        sequential.maximum_reduce_f32(&input)?
+                    };
+                let result = if output_kind == VALUE_NUMBER {
+                    ProgramletNumber {
+                        bits: maximum_index,
+                        high: 0,
+                        kind: VALUE_UNSIGNED,
+                    }
+                } else {
+                    ProgramletNumber {
+                        bits: maximum_bits,
+                        high: 0,
+                        kind: VALUE_FLOAT32,
+                    }
+                };
+                write_programlet_scalar(
+                    tokens,
+                    output,
+                    symbols,
+                    symbol_used,
+                    output_kind,
+                    result,
+                    slots,
+                )?;
+                return Ok(());
+            }
+        }
+    }
     let vector = read_programlet_vector(
         tokens,
         source,
@@ -321,15 +392,6 @@ pub(super) fn apply_programlet_vector_action(
         working_storage,
         storage,
     )?;
-    let verb = if sentence.verb_length == 2 {
-        if sentence_at!(*tokens, sentence.verb_start + 1) != MAXIMUM_SECOND {
-            return Err(ERROR_MALFORMED);
-        }
-        MAXIMUM_FIRST
-    } else {
-        sentence_at!(*tokens, sentence.verb_start)
-    };
-    let elementwise_maximum = verb == MAXIMUM_FIRST && sentence.field(COMITATIVE).is_some();
     if verb == SUM_VERB || (verb == MAXIMUM_FIRST && !elementwise_maximum) {
         if sentence.field(COMITATIVE).is_some() {
             return Err(ERROR_MALFORMED);
@@ -341,7 +403,17 @@ pub(super) fn apply_programlet_vector_action(
             return Err(output_error);
         }
         if verb == MAXIMUM_FIRST && output_kind == VALUE_NUMBER {
-            let index = maximum_index(&vector)?;
+            let index = if vector.kind == VALUE_VECTOR_FLOAT32 && vector.length > 0 {
+                if let Some(executor) = lane_executor.as_deref_mut() {
+                    executor
+                        .maximum_reduce_f32(&&vector.values[..vector.length])?
+                        .1
+                } else {
+                    maximum_index(&vector)?
+                }
+            } else {
+                maximum_index(&vector)?
+            };
             write_programlet_scalar(
                 tokens,
                 output,
@@ -357,7 +429,20 @@ pub(super) fn apply_programlet_vector_action(
             )?;
             return Ok(());
         }
-        let result = reduce_vector(&vector, verb)?;
+        let result = if verb == MAXIMUM_FIRST
+            && vector.kind == VALUE_VECTOR_FLOAT32
+            && vector.length > 0
+            && let Some(executor) = lane_executor.as_deref_mut()
+        {
+            let (bits, _) = executor.maximum_reduce_f32(&&vector.values[..vector.length])?;
+            ProgramletNumber {
+                bits,
+                high: 0,
+                kind: VALUE_FLOAT32,
+            }
+        } else {
+            reduce_vector(&vector, verb)?
+        };
         write_programlet_scalar(
             tokens,
             output,
