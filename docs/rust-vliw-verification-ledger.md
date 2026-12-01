@@ -1135,3 +1135,26 @@ RTX 3060 because the projection verifier expected an RTX 3090. It was rolled
 back cleanly, then redeployed after the canary passed a host-specific expected
 device string. The candidate is now retained on SWAC; its prior CUDA image
 remains available through the canary rollback command.
+
+## 2026-12-01: Float64 Vector Lane Operations on SWAC CUDA
+
+Added CUDA lane execution for the seven float64 elementwise operations already
+supported by the sequential core. The interpreter resolves the normal Pyac
+cases before dispatch: `source` plus `comitative` (`mwah`) into `destination`
+for binary and scalar operations, and `source` into `destination` for
+`exponential`. CPU tests compare exact result words with source-order execution.
+
+| Field | Evidence |
+| --- | --- |
+| Source revision / checkout | `870094348a45320e9038fd7a1ab0379b8b7bd5db`; clean |
+| Host and route | Mriczo client -> SWAC Housekeeper -> Rust CUDA cubin worker |
+| GPU | NVIDIA GeForce RTX 3060, driver `535.247.01` |
+| Runtime image | `liberit/pyac-vliw-runtime:cuda-sm86-56361bbab2a3dbdc`; image `sha256:7bd8eb50c8c12567d41eb63b04810e6d1399990e0d6bf0712939068359b1789d` |
+| Cubin SHA-256 | `56361bbab2a3dbdc195ac45d270ead7c2050ec47dd49c975863c9c69807b7244` |
+| Runtime readiness | Housekeeper ready in 1.10 s; cubin initialization in 0.15 s |
+| CPU checks | `cargo test --release -q`; `cargo test --release -q -p pyac-vliw-core --no-default-features`; CUDA worker check; formatting; passed |
+| Projection canary | 768x768 outputs matched; CPU median 19.667 ms; CUDA kernel 3.134 ms; Housekeeper wall 1,744 ms |
+| Housekeeper parity | All 10 probes passed: scalar, dependency wave, sections, float32 lanes, float64 lanes, four 65,535-lane reductions, and post-reduction scalar |
+| Vector lanes | Float32: 112; float64: 28; CPU and CUDA values matched |
+| Dependency probe | Result `9`; 4 CUDA waves and 5 actions |
+| Deployment | Clean image retained on SWAC; VLIW service reloaded independently of Housekeeper |
