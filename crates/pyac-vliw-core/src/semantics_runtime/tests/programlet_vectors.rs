@@ -766,6 +766,57 @@ fn isolated_projection_loop_iterations_match_the_sequential_loop_result() {
 }
 
 #[test]
+fn parallel_projection_plan_rejects_a_read_that_aliases_its_output() {
+    const WIDTH: usize = 17;
+    let mut words = std::vec::Vec::new();
+    append_projection_program(&mut words, WIDTH as u32);
+    let codelet_count = words.len() / CODELET_WORDS;
+
+    let mut cursor = 0;
+    let mut replaced = false;
+    while cursor < codelet_count {
+        let (token_count, next_codelet) =
+            collect_sentence_at(&words, codelet_count, 0, codelet_count, cursor)
+                .expect("well-formed fixture sentence");
+        let view = SentenceView::new(&words, cursor, token_count);
+        let mut sentence = ParsedSentence::empty();
+        assert_eq!(parse_sentence(&view, &mut sentence), 0);
+        if is_programlet_dot_product_store(&sentence, &view) {
+            let input = sentence.field(ACCUSATIVE).expect("dot input");
+            let word_index = view.word_index(input.start);
+            words[word_index] = ANSWER_NAME;
+            replaced = true;
+            break;
+        }
+        cursor = next_codelet;
+    }
+    assert!(replaced, "projection action was found");
+
+    let mut directory = [0; PROGRAMLET_ROUTINE_DIRECTORY_WORDS];
+    build_programlet_routine_directory_words(&words, 0, codelet_count, &mut directory)
+        .expect("routine directory");
+    let (storage_descriptors, storage_names, storage_payload) = projection_storage(WIDTH);
+    let storage = StorageView::new(&storage_descriptors, &storage_names, &storage_payload);
+    let mut bindings = [WorkingStorageBinding::EMPTY; 1];
+    let mut names = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+    let (binding_count, name_count, payload_words) =
+        discover_programlet_working_storage(&words, 0, codelet_count, &mut bindings, &mut names)
+            .expect("working storage layout");
+    let mut payload = std::vec![0; payload_words];
+    let working = WorkingStorageView::new(
+        &bindings[..binding_count],
+        &names[..name_count],
+        &mut payload,
+    );
+
+    assert_eq!(
+        plan_parallel_programlet_loop(&words, 0, codelet_count, &directory, 0, &storage, &working,),
+        Ok(None),
+        "an input/output alias must use sequential execution"
+    );
+}
+
+#[test]
 fn vector_call_argument_keeps_a_pointer_into_the_original_packet() {
     let mut words = std::vec::Vec::new();
     append_softmax(&mut words, &[1.0, 2.0, 3.0]);
