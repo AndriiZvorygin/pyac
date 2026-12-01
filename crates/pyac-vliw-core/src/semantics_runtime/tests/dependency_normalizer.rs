@@ -1477,3 +1477,84 @@ fn main_programlet_path_schedules_independent_scalar_actions_and_matches_sequent
     assert_eq!(early_return_scheduled.values[0], 7);
     assert_eq!(early_return_executor.largest_batch, 0);
 }
+
+#[test]
+fn terminal_return_scan_accepts_a_conditional_action_sentence() {
+    const X: u32 = 0x4930;
+    const Y: u32 = 0x4ac6;
+
+    fn append_long_sentence(words: &mut std::vec::Vec<u32>, tokens: &[u32]) {
+        let boundaries = [
+            NOMINATIVE,
+            ACCUSATIVE,
+            SOURCE,
+            DESTINATION,
+            CONDITIONAL,
+            DEONTIC,
+        ];
+        for (chunk_index, chunk) in tokens.chunks(CODELET_WORDS - 1).enumerate() {
+            let final_codelet = chunk_index + 1 == tokens.len().div_ceil(CODELET_WORDS - 1);
+            let mut codelet = [0u32; CODELET_WORDS];
+            codelet[0] = u32::from(final_codelet);
+            codelet[1..chunk.len() + 1].copy_from_slice(chunk);
+            for (slot, token) in chunk.iter().enumerate() {
+                if boundaries.contains(token) == final_codelet {
+                    codelet[0] |= 1 << (slot + 1);
+                }
+            }
+            words.extend(codelet);
+        }
+    }
+
+    let mut words = std::vec::Vec::new();
+    append_long_sentence(
+        &mut words,
+        &[
+            NUMBER_TYPE,
+            NAME_TYPE,
+            X,
+            ACCUSATIVE,
+            NUMBER_TYPE,
+            NAME_TYPE,
+            Y,
+            SOURCE,
+            TINY,
+            CONDITIONAL,
+            NUMBER_QUOTE,
+            2,
+            ACCUSATIVE,
+            NUMBER_TYPE,
+            NAME_TYPE,
+            X,
+            DESTINATION,
+            PLUS,
+            DEONTIC,
+            NUMBER_QUOTE,
+            2,
+            ACCUSATIVE,
+            NUMBER_TYPE,
+            NAME_TYPE,
+            X,
+            DESTINATION,
+            SUBTRACT,
+            DEONTIC,
+        ],
+    );
+    append_program_sentence(&mut words, &[NAME_TYPE, X, NOMINATIVE, MOOD_RETURN]);
+    append_program_sentence(
+        &mut words,
+        &[NAME_TYPE, Y, NOMINATIVE, CEREMONY, MOOD_PARAGRAPH],
+    );
+
+    let codelet_count = words.len() / CODELET_WORDS;
+    assert_eq!(
+        super::super::programlet_effects::has_single_terminal_fe_layout(
+            &words,
+            0,
+            codelet_count,
+            0,
+            codelet_count,
+        ),
+        Ok(true)
+    );
+}

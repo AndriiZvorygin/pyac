@@ -80,14 +80,19 @@ pub(super) fn has_single_terminal_fe_layout(
         if next_codelet <= cursor || next_codelet > routine_end {
             return Ok(false);
         }
-        let tokens = SentenceView::new(words, base_codelet + cursor, token_count);
-        let mut sentence = ParsedSentence::empty();
-        let parse_error = parse_sentence(&tokens, &mut sentence);
-        if parse_error != 0 {
-            return Err(parse_error);
+        if token_count == 0 {
+            return Ok(false);
         }
-        if sentence.mood == MOOD_RETURN {
+        let tokens = SentenceView::new(words, base_codelet + cursor, token_count);
+        let final_token = sentence_at!(tokens, token_count - 1);
+        if final_token == MOOD_RETURN {
+            let mut sentence = ParsedSentence::empty();
+            let parse_error = parse_sentence(&tokens, &mut sentence);
+            if parse_error != 0 {
+                return Err(parse_error);
+            }
             if fe_seen
+                || sentence.mood != MOOD_RETURN
                 || sentence.verb_length != 0
                 || sentence.field_count != 1
                 || sentence.field(NOMINATIVE).is_none()
@@ -95,12 +100,20 @@ pub(super) fn has_single_terminal_fe_layout(
                 return Ok(false);
             }
             fe_seen = true;
-        } else if sentence.mood == MOOD_PARAGRAPH {
+        } else if final_token == MOOD_PARAGRAPH {
+            let mut sentence = ParsedSentence::empty();
+            let parse_error = parse_sentence(&tokens, &mut sentence);
+            if parse_error != 0 {
+                return Err(parse_error);
+            }
+            if sentence.mood != MOOD_PARAGRAPH {
+                return Ok(false);
+            }
             return Ok(fe_seen && previous_mood == MOOD_RETURN && next_codelet == routine_end);
         } else if fe_seen {
             return Ok(false);
         }
-        previous_mood = sentence.mood;
+        previous_mood = final_token;
         cursor = next_codelet;
     }
     Ok(false)
