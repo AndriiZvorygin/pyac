@@ -80,6 +80,11 @@ probes = [
         probe["dependencyResult"],
         probe["dependencyPackHex"],
     ),
+    (
+        "sections",
+        probe["sectionsResult"],
+        probe["sectionsPackHex"],
+    ),
 ]
 for ordinal, (name, expected, pack_hex) in enumerate(probes):
     pack_path = work / f"{name}.pyac"
@@ -139,7 +144,16 @@ for ordinal, (name, expected, pack_hex) in enumerate(probes):
                     f"{name}: expected rust-cuda-cubin, received {result['backend']}"
                 )
             actual = result["values"]
-            if actual != [expected]:
+            if name == "sections":
+                actual_sections = {
+                    str(section["sectionIndex"]): section["value"]
+                    for section in result.get("sections", [])
+                }
+                if actual_sections != expected:
+                    raise RuntimeError(
+                        f"{name}: CPU returned {expected}, CUDA returned {actual_sections}"
+                    )
+            elif actual != [expected]:
                 raise RuntimeError(f"{name}: CPU returned {[expected]}, CUDA returned {actual}")
             if name == "dependency-wave" and result.get("cudaDependencyWaveCount", 0) < 3:
                 raise RuntimeError(

@@ -133,12 +133,92 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
+
+    let sections_codelets = section_scheduler_probe_codelets();
+    let sections_pack_bytes = pyac::encode_pack(&sections_codelets)?;
+    let sections_pack = pyac::decode_pack(&sections_pack_bytes)?;
+    let section_records = pyac::execute_pack_sections(&sections_pack)?;
+    if section_records.len() != 2 {
+        return Err(io::Error::other(format!(
+            "CPU section parity probe returned {} sections, expected 2",
+            section_records.len()
+        ))
+        .into());
+    }
+    let mut sections_result = serde_json::Map::new();
+    for section in section_records {
+        let pyac::PyacValue::Unsigned(value) = section.value else {
+            return Err(io::Error::other(format!(
+                "CPU section parity probe returned an unexpected value: {:?}",
+                section.value
+            ))
+            .into());
+        };
+        sections_result.insert(
+            section.section_index.to_string(),
+            json!({ "type": "unsigned", "value": value }),
+        );
+    }
+    let sections_pack_hex = sections_pack_bytes
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect::<String>();
     Ok(json!({
         "result": {"type": "unsigned", "value": value},
         "packHex": pack_hex,
         "dependencyResult": {"type": "unsigned", "value": dependency_value},
-        "dependencyPackHex": dependency_pack_hex
+        "dependencyPackHex": dependency_pack_hex,
+        "sectionsResult": sections_result,
+        "sectionsPackHex": sections_pack_hex
     }))
+}
+
+/// Two independently named programlets return `1` and `2`; CUDA reports
+/// section completion order, so the parity script associates values by section
+/// index before comparing with this CPU reference.
+fn section_scheduler_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
+    const WORDS_PER_CODELET: usize = pyac::WORDS_PER_CODELET;
+    const LOCAL_NUMBER_PROGRAMLET: [[u16; WORDS_PER_CODELET]; 6] = [
+        [
+            0x2911, 0x225e, 0xaa90, 0x8918, 0x24de, 0x327e, 0x225e, 0x4930, 0x243e, 0x881d, 0x0000,
+            0x4baf, 0xe8c9, 0x5217, 0x0000, 0x0000,
+        ],
+        [
+            0x0a49, 0x225e, 0xaa90, 0x24de, 0x881d, 0, 0x245e, 0x225e, 0xc8c4, 0x414f, 0xea30,
+            0x217e, 0, 0, 0, 0,
+        ],
+        [
+            0x0289, 0x881d, 0x0001, 0x245e, 0x327e, 0x225e, 0xaa90, 0x243e, 0x8a64, 0x295e, 0x0000,
+            0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+        ],
+        [
+            0x0019, 0x225e, 0xaa90, 0x24de, 0x2d9e, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        ],
+        [
+            0x0051, 0x225e, 0xaa90, 0x8918, 0x24de, 0xe8c9, 0x4e27, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        ],
+        [
+            0x0091, 0x327e, 0x225e, 0x4930, 0x243e, 0xaa90, 0x8918, 0x295e, 0x0000, 0x0000, 0x0000,
+            0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+        ],
+    ];
+
+    fn marker(name: u16, mood: u16) -> [u16; WORDS_PER_CODELET] {
+        let mut codelet = [0; WORDS_PER_CODELET];
+        codelet[0] = 0x0049;
+        codelet[1..7].copy_from_slice(&[0x225e, name, 0x24de, 0xec01, 0x6a84, mood]);
+        codelet
+    }
+
+    let mut codelets = Vec::with_capacity(16);
+    for (name, value) in [(0xaa90, 1), (0xa86a, 2)] {
+        let mut programlet = LOCAL_NUMBER_PROGRAMLET;
+        programlet[2][2] = value;
+        codelets.push(marker(name, 0x5217));
+        codelets.extend(programlet);
+        codelets.push(marker(name, 0x4e27));
+    }
+    codelets
 }
 
 /// A real programlet with a `MULTIPLY` action reading `SOURCE` (`so`, `0x313e`)

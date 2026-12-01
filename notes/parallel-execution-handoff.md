@@ -52,13 +52,16 @@ accounting, and fallback when branch targets differ. The CUDA worker now
 launches singleton as well as multi-action waves, so the selected branch can
 run on-device after its inputs become ready. The parity fixture and gate require
 three CUDA waves and five CUDA actions including the conditional; parity passed
-against the deployed service.
+against the deployed service. The gate also runs two independent named sections
+that return `1` and `2`; it compares results by source section index because
+CUDA reports section completion order (the observed values were `[2, 1]`).
 
 The latest Housekeeper-routed CUDA run passed on an RTX 3090: scalar `1 + 1`
 returns `2`; the dependency-wave fixture returns `9` with three CUDA waves and
 five CUDA actions. The five include the conditional join; the CUDA kernel
 evaluates its selected branch on-device, and the CPU baseline evaluates the same
-program in source order. The clean cubin built from revision
+program in source order. The two-section CUDA result also matched the CPU
+reference by section index. The clean cubin built from revision
 `955c5335a3e489a47fcba8defc18bf9f7f22d033` has SHA-256
 `ff7f1382ba52ee582508e9ee508fc61c5ebb2e1cf7a74ba069ce4544f0166cc5`; the
 independent VLIW service reload took 0.13 s. The 768x768 projection canary
