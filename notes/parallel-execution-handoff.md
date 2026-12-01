@@ -179,7 +179,8 @@ overwriter). SSA-style versioning removes WAW and WAR, leaving only RAW.
 normalized graph and waves. A single scheduler submits one captured action per
 CUDA thread and waits for the kernel before committing results. The CPU worker
 uses the same action evaluator. End-to-end tests compare this worker boundary
-with source-order execution. The Housekeeper parity gate additionally checks
+with source-order execution and verify that a failing action does not partially
+commit its wave. The Housekeeper parity gate additionally checks
 that the dependency-wave fixture reports a CUDA wave and two CUDA actions.
 Ordered-channel and opaque-barrier graph tests cover the generic planner, but
 no language case currently derives a channel. The general dynamic ready queue,

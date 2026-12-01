@@ -350,6 +350,58 @@ fn dependency_wave_executor_receives_independent_actions_as_one_batch() {
 }
 
 #[test]
+fn dependency_wave_is_not_partially_committed_when_a_worker_action_fails() {
+    const X: u32 = 0x4930;
+    const Y: u32 = 0x4ac6;
+    let mut words = std::vec::Vec::new();
+    for (name, numerator, denominator) in [(X, 6, 2), (Y, 1, 0)] {
+        append_sentence(
+            &mut words,
+            &[
+                NUMBER_QUOTE,
+                numerator,
+                ACCUSATIVE,
+                NUMBER_QUOTE,
+                denominator,
+                INSTRUMENTAL,
+                NUMBER_TYPE,
+                NAME_TYPE,
+                name,
+                DESTINATION,
+                DIVIDE,
+                DEONTIC,
+            ],
+            &[2, 5, 9, 11],
+        );
+    }
+    let mut names = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+    names[..2].copy_from_slice(&[X, Y]);
+    let mut frames = initial_numeric_frame();
+    let mut scratch = DependencyExecutionScratch::EMPTY;
+    let mut executor = SequentialDependencyActionExecutor;
+
+    let error = execute_scheduled_local_actions_with_executor(
+        &words,
+        0,
+        2,
+        0,
+        2,
+        0,
+        0,
+        32,
+        &names,
+        &mut frames,
+        &mut scratch,
+        &mut executor,
+    )
+    .expect_err("division by zero fails the whole wave");
+
+    assert_eq!(error, ERROR_DIVISION_BY_ZERO);
+    assert_eq!(frames.slots[0][2].value, 0);
+    assert_eq!(frames.slots[0][7].value, 0);
+}
+
+#[test]
 fn main_programlet_path_schedules_independent_scalar_actions_and_matches_sequential() {
     struct BatchExecutor {
         largest_batch: usize,
