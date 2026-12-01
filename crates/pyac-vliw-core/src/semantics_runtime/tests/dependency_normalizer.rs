@@ -616,6 +616,104 @@ fn scheduled_action_captures_match_source_order_for_each_scalar_operator() {
 }
 
 #[test]
+fn scheduled_boolean_copies_match_source_order_for_truth_and_lie() {
+    const X: u32 = 0x4930;
+    const Y: u32 = 0x4ac6;
+    let mut words = std::vec::Vec::new();
+    for (name, literal) in [(X, TRUTH), (Y, LIE)] {
+        append_sentence(
+            &mut words,
+            &[
+                literal,
+                ACCUSATIVE,
+                BOOLEAN_TYPE,
+                NAME_TYPE,
+                name,
+                DESTINATION,
+                BOOLEAN_VERB,
+                DEONTIC,
+            ],
+            &[1, 5, 7],
+        );
+    }
+
+    fn initial_boolean_frame() -> ProgramletStack {
+        let mut frames = ProgramletStack::EMPTY;
+        frames.slots[0][2] = NumericLocalSlot {
+            name_offset: 0,
+            name_length: 1,
+            value: 0,
+            kind: 3,
+            value_kind: VALUE_BOOLEAN,
+            ..NumericLocalSlot::EMPTY
+        };
+        frames.slots[0][7] = NumericLocalSlot {
+            name_offset: 1,
+            name_length: 1,
+            value: 1,
+            kind: 3,
+            value_kind: VALUE_BOOLEAN,
+            ..NumericLocalSlot::EMPTY
+        };
+        frames
+    }
+
+    let names = {
+        let mut names = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+        names[..2].copy_from_slice(&[X, Y]);
+        names
+    };
+    let mut sequential = initial_boolean_frame();
+    for sentence_index in 0..2 {
+        let codelet_count = words.len() / CODELET_WORDS;
+        let (token_count, _) =
+            collect_sentence_at(&words, codelet_count, 0, codelet_count, sentence_index)
+                .expect("boolean action sentence boundaries");
+        let view = SentenceView::new(&words, sentence_index, token_count);
+        let mut sentence = ParsedSentence::empty();
+        assert_eq!(parse_sentence(&view, &mut sentence), 0);
+        let arguments = array_at!(sequential.arguments, 0);
+        apply_programlet_boolean_action(
+            &sentence,
+            &view,
+            &names,
+            &arguments,
+            &mut sequential.slots[0],
+        )
+        .expect("boolean action executes in source order");
+    }
+
+    let mut scheduled = initial_boolean_frame();
+    let mut scratch = DependencyExecutionScratch::EMPTY;
+    let shape = execute_scheduled_local_actions(
+        &words,
+        0,
+        2,
+        0,
+        2,
+        0,
+        0,
+        32,
+        &names,
+        &mut scheduled,
+        &mut scratch,
+    )
+    .expect("boolean actions capture successfully")
+    .expect("independent boolean copies form one wave");
+
+    assert_eq!(shape.node_count, 2);
+    assert_eq!(&scratch.wave_offsets[..2], &[0, 2]);
+    for (slot, expected) in [(2, 1), (7, 0)] {
+        assert_eq!(
+            scheduled.slots[0][slot].value,
+            sequential.slots[0][slot].value
+        );
+        assert_eq!(scheduled.slots[0][slot].value, expected);
+        assert_eq!(scheduled.slots[0][slot].value_kind, VALUE_BOOLEAN);
+    }
+}
+
+#[test]
 fn main_programlet_path_schedules_independent_scalar_actions_and_matches_sequential() {
     struct BatchExecutor {
         largest_batch: usize,
