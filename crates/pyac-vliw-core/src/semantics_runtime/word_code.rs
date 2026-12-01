@@ -170,6 +170,20 @@ pub fn next_legal_root(after: u16) -> Option<u16> {
     find_legal_root(u32::from(after) + 1)
 }
 
+/// Return the next legal root after `after` that is not already in `occupied`.
+///
+/// This is the collision-aware step for generated source names. The caller
+/// supplies names used in the current scope; the search still follows only
+/// the codec-defined legal-root sequence and reports exhaustion without
+/// wrapping.
+pub fn next_unassigned_legal_root(after: u16, occupied: &[u16]) -> Option<u16> {
+    let mut candidate = next_legal_root(after)?;
+    while occupied.contains(&candidate) {
+        candidate = next_legal_root(candidate)?;
+    }
+    Some(candidate)
+}
+
 fn find_legal_root(mut candidate: u32) -> Option<u16> {
     while candidate <= u32::from(u16::MAX) {
         let identity = candidate as u16;

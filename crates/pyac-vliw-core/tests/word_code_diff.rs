@@ -1,4 +1,6 @@
-use pyac_vliw_core::word_code::{decode, encode, first_legal_root, next_legal_root};
+use pyac_vliw_core::word_code::{
+    decode, encode, first_legal_root, next_legal_root, next_unassigned_legal_root,
+};
 
 /// Ground truth: every spelling in the vocabulary, encoded by the reference
 /// JavaScript codec (`program/library/vliw/word_code.mjs`), which in turn
@@ -169,4 +171,29 @@ fn legal_root_sequence_skips_grammar_words_and_invalid_identities() {
         previous = next;
         checked += 1;
     }
+}
+
+#[test]
+fn generated_root_successor_skips_roots_already_used_in_scope() {
+    let first = first_legal_root().expect("the codec has legal roots");
+    let second = next_legal_root(first).expect("a second legal root exists");
+    let third = next_legal_root(second).expect("a third legal root exists");
+    let fourth = next_legal_root(third).expect("a fourth legal root exists");
+    let occupied = [second, third, fourth];
+
+    assert_eq!(
+        next_unassigned_legal_root(first, &occupied),
+        next_legal_root(fourth),
+        "allocation advances through legal roots and skips occupied names"
+    );
+    assert_eq!(
+        next_unassigned_legal_root(first, &[first]),
+        Some(second),
+        "the search starts strictly after the supplied root"
+    );
+    assert_eq!(
+        next_unassigned_legal_root(u16::MAX, &[]),
+        None,
+        "root allocation reports exhaustion instead of wrapping"
+    );
 }
