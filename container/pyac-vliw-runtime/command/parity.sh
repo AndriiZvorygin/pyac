@@ -168,6 +168,16 @@ probes = [
         probe["wideF64ArgminResult"],
         probe["wideF64ArgminPackHex"],
     ),
+    (
+        "vector-wide-f64-storage-argmin",
+        probe["wideF64StorageArgminResult"],
+        probe["wideF64StorageArgminPackHex"],
+    ),
+    (
+        "vector-wide-f64-storage-minimum-value",
+        probe["wideF64StorageMinimumResult"],
+        probe["wideF64StorageMinimumPackHex"],
+    ),
     ("post-reduction-scalar", probe["result"], probe["packHex"]),
     (
         "vector-f64-divide-by-zero",
@@ -306,7 +316,12 @@ for ordinal, case in enumerate(probes):
                     f"{name}: expected all 65,535 float64 lanes on CUDA, got "
                     f"{result.get('cudaVectorLaneCount', 0)} lane executions"
                 )
-            if name in {"vector-wide-f64-minimum-value", "vector-wide-f64-argmin"} and result.get("cudaVectorLaneCount", 0) != 65535:
+            if name in {
+                "vector-wide-f64-minimum-value",
+                "vector-wide-f64-argmin",
+                "vector-wide-f64-storage-argmin",
+                "vector-wide-f64-storage-minimum-value",
+            } and result.get("cudaVectorLaneCount", 0) != 65535:
                 raise RuntimeError(
                     f"{name}: expected all 65,535 float64 lanes on CUDA, got "
                     f"{result.get('cudaVectorLaneCount', 0)} lane executions"
