@@ -11,8 +11,11 @@ a separate scheduler and job queue. A worker deployment replaces the
 
 ## Pick the command for the task
 
-Run these from the repository root on Mriczo. The host needs Docker and CUDA
-12.8 `ptxas` at `/usr/local/cuda/bin/ptxas`.
+Run these from the repository root on Mriczo. The host needs Docker, CUDA 12.8
+`ptxas` at `/usr/local/cuda/bin/ptxas`, and the installed pinned nightly
+`nightly-2026-08-15` with `rust-src`, `llvm-tools`, and `llvm-bitcode-linker`.
+The build compiles the cubin and worker locally, then packages those artifacts
+into the runtime image. Do not use a stale cubin or rebuild the Housekeeper.
 
 ```sh
 # Build the CUDA image only. This does not replace a running worker.
@@ -20,10 +23,6 @@ bash container/pyac-vliw-runtime/command/build.sh
 
 # Build, replace the worker, and run the Housekeeper canary. deploy is default.
 bash container/pyac-vliw-runtime/command/build.sh mriczo
-
-# Select another Ubuntu package mirror when the default archive is unreachable.
-PYAC_UBUNTU_MIRROR=http://mirror.csclub.uwaterloo.ca/ubuntu \
-  bash container/pyac-vliw-runtime/command/build.sh mriczo
 
 # Build and temporarily verify; restore the previous worker at the end.
 bash container/pyac-vliw-runtime/command/build.sh mriczo verify
