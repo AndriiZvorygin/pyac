@@ -6,39 +6,38 @@ Written after reviewing `docs/27-pyash-vliw-isa.md` (§5.2), the shader
 executor. This is the accepted implementation plan; the ISA document remains
 normative for encoding and sentence semantics.
 
-Implementation status: the counted-loop projection slice remains implemented.
-The core now also has structural binding/version identities, a bounded sentence
-normalizer, a stable dependency-wave builder, and a caller-scratch runner for
-flat local scalar actions. The normalizer uses frame/slot identities rather
-than spellings, treats accumulator `plus`/`subtract` as destination reads when
-`source` is absent, and treats `atindex` as contextual. A three-action packet
-test checks the two independent first-wave actions and compares the scheduled
-scalar handlers with source-order execution.
+Implementation status updated 2026-12-01: the counted-loop projection slice
+remains implemented. The core has structural binding/version identities, a
+bounded sentence normalizer, a stable dependency-wave builder, and caller-owned
+scratch for flat local scalar actions. The normalizer uses frame/slot identities
+rather than spellings, treats accumulator `plus`/`subtract` as destination reads
+when `source` is absent, and treats `atindex` as contextual. Runtime binding
+collection is called from the interpreter. Unsupported vector, storage, and
+control forms stay opaque and execute through the sequential path.
 
-The interpreter now has a caller-scratch entry point that schedules maximal
-leading runs of at least two supported local scalar actions into dependency
-waves. The CUDA programlet and section kernels use this entry point. Execution
-inside each wave is still serial, so this is scheduler integration and parity
-coverage, not lane-parallel sentence execution. Unsupported actions continue
-through ordinary dispatch. The 768x768 projection remains the actual
-thread-parallel fast path and matches CPU output bit-for-bit.
+Ready scalar actions now cross a worker boundary. Before each wave, the core
+captures operands according to their grammatical cases and destination slots;
+the worker evaluates these independent records; the core commits the results
+only after the worker returns. The CPU reference evaluates each record with the
+same pure action function. In the CUDA worker, one CUDA thread evaluates each
+action in a ready wave, and an event wait provides the wave boundary before the
+host scheduler commits results and admits the next wave. The CUDA programlet
+kernel remains the fallback for programs without a schedulable run; section
+bodies still use one active thread each.
 
-The integrated scheduler path has now passed the Housekeeper-routed CUDA parity
-probe on an RTX 3090: the scalar baseline returns `2`, and the independent-write
-then dependent-write programlet returns `7`, matching the CPU results. A clean
-build from revision `29d0a7e0e42272b581487650833f6ab4d955f6f4` produced cubin
-SHA-256
-`91a10c7a981132322ed50249577ca4d08069f73d97eab526c6d73b34d6518f33`; the
-service loaded it in 0.11 s. The existing 768x768 projection canary passed with
-3.43 ms median CUDA-kernel time versus 19.73 ms CPU time; Housekeeper end-to-end
-time was 1.79 s, so that result demonstrates device parity and kernel timing,
-not an end-to-end speedup.
+The Housekeeper-routed CUDA parity probe on an RTX 3090 passed: the scalar
+baseline returns `2`; the independent-write then dependent-write programlet
+returns `7`, and its result reports one CUDA dependency wave containing two
+actions. The clean cubin from revision
+`eb6d2d62d46ffdf20c544781f7eb33b0a29eb9f5` has SHA-256
+`def382c13c531b056a025dac3821f49d5f67325971662c8406e6d0e8c0f867fa`; the
+service loaded it in 0.12 s. The 768x768 projection canary passed at 3.36 ms
+median CUDA-kernel time versus 19.25 ms CPU time; Housekeeper end-to-end time was
+1.81 s, so the canary demonstrates parity and device-kernel timing, not an
+end-to-end speedup. Dependency-wave dispatch overhead has not been benchmarked.
 
-Conditional write-set unions, effect-channel derivation, parallel workers per
-ready wave, lane-level section scheduling, and inter-procedural call summaries
-remain open. In particular, the CUDA parity result confirms that the integrated
-path preserves the sequential result; it does not demonstrate concurrent
-execution among ready sentences.
+Conditional write-set unions, language-derived effect channels, lane-level
+section scheduling, and inter-procedural call summaries remain open.
 
 ## What is parallel today
 
@@ -47,19 +46,20 @@ Three execution modes, three different grains:
 | mode | grain | threads | status |
 |---|---|---|---|
 | `execute_pyac_pack` | one thread per codelet group | `threads(64)` | works |
-| `execute_pyac_programlet` | **one** invocation runs the whole thing | `threads(1)`, guards `invocation.x != 0` | strictly sequential |
+| `execute_pyac_programlet` | one invocation runs the whole programlet | `threads(1)` | sequential fallback |
+| `execute_pyac_dependency_wave` | one thread per ready scalar action | one 64-thread block; host waits between waves | implemented for bounded local scalar runs |
 | `execute_pyac_sections` | one active lane per section (≤64) | `threads(64)`, only `x % 64 == 0` survives | works, but 63/64 lanes idle |
 
-So: sections are parallel *across* sections. Every section body, and any
-single-programlet packet, is sequential inside.
+The 768-wide projection also uses `execute_pyac_parallel_loop`, with one thread
+per certified loop index. Sections are parallel *across* sections; each
+section body is sequential inside.
 
 The dataflow model in §5.2 is explicitly labelled **target contract, not
 implemented**: "the ready-work queue described below is the target model, not
-the implemented one." The new core planner supplies structural identities,
-read/write nodes, and static ready waves, but it is not yet the concurrent
-runtime queue described by that contract. Normalization step 4 now exists for
-the bounded flat-action subset; unsupported operations become opaque and keep
-source order.
+the implemented one." The current implementation precomputes bounded static
+ready waves for supported flat scalar actions and dispatches each wave to CUDA
+threads. It is not yet the general dynamic queue described by that contract.
+Unsupported operations become opaque and keep source order.
 
 ## The agreed model (from this design session)
 
@@ -133,9 +133,9 @@ and `toindex` reads, contextual `atindex`, accumulator destination reads,
 structural slot identity, and versioned packet normalization. The generic wave
 builder rejects duplicate writers to one version and unfulfilled reads.
 
-**Still needed:** operation-by-operation coverage for vector, storage, and
-control forms, plus an execution-time binding export that is called from the
-main interpreter.
+**Still needed:** broader operation coverage for vector and storage forms.
+Those operations remain opaque until their signatures and alias effects are
+normalized explicitly.
 
 ### 2. Single-writer enforcement, control-aware
 
@@ -175,27 +175,29 @@ being removed.
 Full hazard set: RAW (wait for producer), WAW (one writer), WAR (reader before
 overwriter). SSA-style versioning removes WAW and WAR, leaving only RAW.
 
-**Implemented as a bounded wave plan integrated with the interpreter:**
-caller-owned scratch holds the normalized graph and waves. The CPU opt-in
-entrypoint and CUDA programlet/section path consume those waves through the
-existing scalar action handlers. End-to-end tests compare the integrated
-programlet result with source-order execution. The wave consumer remains one
-thread; concurrency among ready actions and effect-channel derivation are
-still needed. Ordered-channel and opaque-barrier graph tests cover the generic
-planner, but no language case currently derives a channel.
+**Implemented for bounded flat scalar actions:** caller-owned scratch holds the
+normalized graph and waves. A single scheduler submits one captured action per
+CUDA thread and waits for the kernel before committing results. The CPU worker
+uses the same action evaluator. End-to-end tests compare this worker boundary
+with source-order execution. The Housekeeper parity gate additionally checks
+that the dependency-wave fixture reports a CUDA wave and two CUDA actions.
+Ordered-channel and opaque-barrier graph tests cover the generic planner, but
+no language case currently derives a channel. The general dynamic ready queue,
+control-aware joins, and ordered effect channels are still needed.
 
-**Parity gate passed:** the Housekeeper-routed `parity.sh` checked both the
-scalar baseline and dependency-wave fixture against CPU on an RTX 3090. Replace
-serial wave consumption with synchronized workers without changing those
-results; parity must be rerun after that execution change.
+### 4. Loop-level parallelism — implemented for the certified projection form
 
-### 4. Loop-level parallelism — implement first
-
-Highest value, least machinery. The bounded programlet loops write distinct
+This was the first CUDA parallel path and remains the widest proven one. The
+bounded programlet loops write distinct
 lanes: the projection body selects row `i` and writes output lane `i`, so
 iterations are independent. At run time the indices are concrete (`out@3` vs
 `out@5`), so disjointness is trivial rather than undecidable. This needs no
 dependency metadata and no φ machinery.
+
+The CUDA kernel launches one worker per loop index; the analyzer certifies the
+narrow body and range first. The RTX 3090 768x768 Housekeeper canary passes
+against CPU output. Its latest run measured 3.36 ms CUDA-kernel time and 19.25
+ms CPU time; upload and Housekeeper scheduling dominate end-to-end latency.
 
 Accumulators are the exception: read-modify-write on the same slot is serial
 unless versioned or recognised as a reduction. Do not parallelise a loop
@@ -282,8 +284,10 @@ what makes SSA cheap (every intermediate gets a name; nothing to flatten).
 - Single-writer, observable side-effect order, and paragraph/codelet boundaries
   must survive reordering, per §5.2.
 - `CoreResult` is a fixed `[u32; RESULT_WORDS]` (32 words) returned by value
-  through the CUDA boundary. Intra-program concurrency needs shared working
-  memory plus barriers at evaluation boundaries, not per-thread return values.
+  through the CUDA boundary. Scalar dependency waves use captured action records
+  and per-action results, so worker lanes do not mutate a shared
+  `ProgramletStack`. A host wait orders commits and later waves. Section-level
+  cooperation still needs shared working memory and synchronization.
 - `no_std` core, two device targets; any synchronization must abstract across
   both.
 - Only the CUDA cubin is proven. Vulkan's pipeline cache is unproven; do not
