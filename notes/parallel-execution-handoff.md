@@ -27,10 +27,11 @@ float32 and float64 lane operations pass CPU sequential-equivalence tests. A
 wide float32 path now maps the same seven actions when the input exceeds the
 16-lane inline frame, writing into declared invocation working storage. It
 accepts counted quotes, rank-1 external storage, and invocation working-storage
-inputs. CPU tests compare all seven actions above the inline width and chain two
-exponentials over 65,535 lanes. SWAC Housekeeper parity passed with an external
-storage input followed by an invocation working-storage vector; all 65,535
-returned values matched and CUDA reported 131,070 lane executions.
+inputs. CPU tests compare all seven actions above the inline width and chain
+two exponentials over 65,535 lanes. SWAC Housekeeper parity passed with a
+65,535-lane external-storage input chained through all seven actions and
+invocation working-storage vectors; the full result matched and CUDA reported
+458,745 lane executions.
 Housekeeper CUDA parity covers 112 inline-width float32 lanes and 28 float64
 lanes on SWAC's RTX 3060. The staged float32 maximum and minimum reductions (minimum compound
 `psec bwit`, *"the smallest possible quantity"*) each return their first
@@ -156,7 +157,7 @@ Three execution modes, three different grains:
 | `execute_pyac_pack` | one thread per codelet group | `threads(64)` | works |
 | `execute_pyac_programlet` | one invocation runs the whole programlet | `threads(1)` | sequential fallback |
 | `execute_pyac_dependency_wave` | one thread per ready scalar action | one 64-thread block; host waits between waves | implemented for bounded local scalar runs, including singleton waves |
-| float32 and float64 vector `plus`, `maximum`, `minimum` / scalar `multiply`, `subtract`, `divide`, `exponential` lane worker | one thread per vector lane | one 64-thread block; interpreter waits before continuing | inline-width operations parity-verified for both precisions; wide float32 operations use working-storage output, with full-width exponential parity |
+| float32 and float64 vector `plus`, `maximum`, `minimum` / scalar `multiply`, `subtract`, `divide`, `exponential` lane worker | one thread per vector lane | one 64-thread block; interpreter waits before continuing | inline-width operations parity-verified for both precisions; full-width float32 chain exercises all seven actions with working-storage output |
 | float32 vector `maximum` / **minimum** reduction (`psec bwit` compound, "the smallest possible quantity"); argmax / argmin | one thread reduces each contiguous group; staged partials | one block per group, repeated launches until one result | accepts counted type-6 quotes and rank-1 external/working-storage vectors through 65,535 lanes; CPU equivalence covers all forms; SWAC parity covers quotes and external storage |
 | `execute_pyac_sections` | one thread per section (≤64) | one thread per CUDA block | works across sections; each section body is sequential |
 

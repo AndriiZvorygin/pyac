@@ -12,12 +12,14 @@ The existing seven float32 elementwise actions now accept vectors wider than
 the 16-lane inline frame when their result is a declared invocation
 working-storage vector. The CPU tests cover all seven at 17 lanes and a
 65,535-lane exponential chain. The SWAC Housekeeper run used 65,535 external
-storage inputs, wrote the first result to working storage, exponentiated it
-again, and compared the full returned vector with the CPU result.
+storage inputs and chained `plus`, `maximum`, `minimum`, scalar `multiply`,
+`subtract`, `divide`, and `exponential` through working-storage vectors. It
+compared the full returned vector with the CPU result.
 
 | Field | Evidence |
 | --- | --- |
 | Source revision / checkout | `e98d8ffd90e0fe703e211a8c16707a6280013a7f`; clean |
+| Parity harness revision | `0c387d08df49300e98fd9efeafe231cb07269794`; clean; fixture expanded to cover all seven wide operations |
 | Host and route | Mriczo client -> SWAC Housekeeper -> SWAC Rust CUDA cubin worker |
 | GPU | NVIDIA GeForce RTX 3060 |
 | Runtime image | `sha256:fc71b5921180ac26d8e366bae74867f9043b4b7844ef18a3b5e2c549bdba505b` (`liberit/pyac-vliw-runtime:cuda-sm86-45eff09c4549bc6a`) |
@@ -26,7 +28,7 @@ again, and compared the full returned vector with the CPU result.
 | CPU checks | `cargo test --release -q`; core default and `shader-f64` tests; worker check; `cargo build --release --all-targets`; `gpu_parity_shape`; formatting and parity-script syntax; passed |
 | Projection canary | 768/768 float32 outputs matched; CPU median 20.676 ms, CUDA kernel median 3.359 ms, Housekeeper wall 1,759 ms |
 | Housekeeper parity | All 13 successful fixtures passed, including the full-width vector fixture; 3 expected error causes matched |
-| Wide vector result | 65,535 float32 lanes matched; first `1.018484354`, last `2.718281745`; 131,070 CUDA lane executions |
+| Wide vector result | 65,535 float32 lanes matched; first `0.535261452`, last `1.454991460`; 458,745 CUDA lane executions across all seven operations |
 | Runtime-cause parity | Float64 divide-by-zero `dvis zron`, excess return `klok hwit`, and inadequate return `pret hwit` matched |
 | Deployment | Clean image retained on SWAC; VLIW runtime reloaded independently of Housekeeper |
 | Rollback | `bash container/pyac-vliw-runtime/command/cuda-canary.sh swac liberit/pyac-vliw-runtime:cuda-sm86-45eff09c4549bc6a rollback` |
