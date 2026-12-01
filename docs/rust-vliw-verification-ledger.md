@@ -6,6 +6,33 @@ and exact test outcome. A queued or timed-out job is not a passing test. Entries
 are historical: compare the recorded source revision with `git rev-parse HEAD`
 before assuming the deployed artifact matches the checkout.
 
+## 2026-12-01: Full-width float64 maximum and minimum
+
+Float64 maximum/minimum reductions and first-index forms now stream counted
+type-6 quotes through 65,535 lanes in source order. The CUDA path uses the
+programlet interpreter for these operations rather than a parallel reduction,
+preserving the existing comparison and first-tie behavior. CPU tests cover
+full-width argmax and minimum value; Housekeeper parity checks the same two
+results against the SWAC CUDA worker.
+
+| Field | Evidence |
+| --- | --- |
+| Runtime source revision / checkout | `9453c3bef11391936d65b90e21d6b47006b0fb1d`; clean |
+| Parity harness revision / checkout | `4a231a100a9c50f093cb4cc8b45afebf742dd0d0`; clean |
+| Host and route | Mriczo client -> SWAC Housekeeper -> SWAC Rust CUDA cubin worker |
+| GPU | NVIDIA GeForce RTX 3060 |
+| Runtime image | `sha256:77fe42f8f090e6b5a4d87503e7f33bb9667197a36fe42d81bf05f107136df550` (`liberit/pyac-vliw-runtime:cuda-sm86-084ef23068e4ba34`) |
+| Cubin SHA-256 | `084ef23068e4ba3473fc2ab3bdcc5e88de2817ee65f7ab0f218c7ce6cd6f82ae` |
+| Runtime readiness | Cubin initialized in 0.14 s; service ready in 1,057 ms |
+| CPU checks | Full `cargo test --release -q` (198 core tests); `cargo build --release --all-targets`; core no-default-features suite (187 tests); `gpu_parity_shape`; parity-probe generation; passed |
+| Projection canary | 768/768 float32 outputs matched; CPU median 20.987 ms, CUDA kernel 3.340 ms, Housekeeper wall 1,742 ms |
+| Housekeeper parity | All 17 successful fixtures passed; 3 expected error causes matched |
+| Wide float64 extrema | 65,535-lane argmax returned first-tie index `65,533`; minimum value was `-100.0`; both matched CPU with zero CUDA lane-worker executions |
+| Wide sums | Float32 and float64 each processed 65,535 counted-quote lanes and returned `8191.5`; both matched CPU, with zero CUDA lane-worker executions |
+| Wide elementwise result | All seven float32 operations matched over 65,535 lanes; 458,745 CUDA lane executions |
+| Deployment | Clean runtime image retained on SWAC; VLIW runtime reloaded independently of Housekeeper |
+| Rollback | `bash container/pyac-vliw-runtime/command/cuda-canary.sh swac liberit/pyac-vliw-runtime:cuda-sm86-084ef23068e4ba34 rollback` |
+
 ## 2026-12-01: Full-width float64 source-order sum
 
 Float64 `sum` (`kl6m psas`) now streams counted type-6 quote lanes through the
