@@ -104,8 +104,35 @@ pub(super) fn prepare_programlet_dependency_action(
 ) -> Result<ProgramletDependencyAction, u32> {
     if frame_index >= MAX_PROGRAMLET_CALL_DEPTH
         || !frame_row_is_valid::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&frames.slots, frame_index)
-        || sentence.verb_length != 1
     {
+        return Err(ERROR_MALFORMED);
+    }
+    let selected_action;
+    let sentence = if contains_marked_token(tokens, CONDITIONAL) {
+        let arguments = array_at!(frames.arguments, frame_index);
+        let slots = frame_row::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&frames.slots, frame_index);
+        let mut has_selected_action = false;
+        let mut action = ParsedSentence::empty();
+        let branch_error = programlet_branch(
+            tokens,
+            symbols,
+            &arguments,
+            slots,
+            &mut action,
+            &mut has_selected_action,
+        );
+        if branch_error != 0 {
+            return Err(branch_error);
+        }
+        if !has_selected_action {
+            return Err(ERROR_UNSUPPORTED);
+        }
+        selected_action = action;
+        &selected_action
+    } else {
+        sentence
+    };
+    if sentence.verb_length != 1 {
         return Err(ERROR_MALFORMED);
     }
     let Some(destination) = sentence.field(DESTINATION) else {

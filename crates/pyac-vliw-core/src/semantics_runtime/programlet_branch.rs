@@ -1,5 +1,138 @@
 use super::*;
 
+#[derive(Clone, Copy)]
+pub(super) struct ProgramletConditionalActionArms {
+    pub(super) conditional_at: usize,
+    pub(super) first_start: usize,
+    pub(super) first_end: usize,
+    pub(super) first_action: ParsedSentence,
+    pub(super) alternative_start: usize,
+    pub(super) alternative_end: usize,
+    pub(super) alternative: ParsedSentence,
+    pub(super) has_alternative: bool,
+}
+
+pub(super) fn parse_programlet_conditional_action_arms(
+    tokens: &SentenceView<'_, impl VliwWord>,
+    arms: &mut ProgramletConditionalActionArms,
+) -> u32 {
+    *arms = ProgramletConditionalActionArms {
+        conditional_at: 0,
+        first_start: 0,
+        first_end: 0,
+        first_action: ParsedSentence::empty(),
+        alternative_start: 0,
+        alternative_end: 0,
+        alternative: ParsedSentence::empty(),
+        has_alternative: false,
+    };
+    let mut conditional_at = None;
+    let mut index = 0;
+    while index < tokens.len() {
+        if tokens.boundary(index) && sentence_at!(*tokens, index) == CONDITIONAL {
+            conditional_at = Some(index);
+            break;
+        }
+        index += 1;
+    }
+    let Some(conditional_at) = conditional_at else {
+        return ERROR_UNSUPPORTED;
+    };
+    if conditional_at == 0 {
+        return ERROR_MALFORMED;
+    }
+    let mut first_mood = conditional_at + 1;
+    while first_mood < tokens.len()
+        && (!tokens.boundary(first_mood)
+            || !matches!(
+                sentence_at!(*tokens, first_mood),
+                REALIS | DEONTIC | MOOD_RETURN | MOOD_PARAGRAPH
+            ))
+    {
+        first_mood += 1;
+    }
+    if first_mood == tokens.len()
+        || !matches!(sentence_at!(*tokens, first_mood), DEONTIC | MOOD_RETURN)
+    {
+        return ERROR_UNSUPPORTED;
+    }
+    let mut first_action = ParsedSentence::empty();
+    let first_action_error = parse_sentence_range(
+        tokens,
+        conditional_at + 1,
+        first_mood + 1,
+        &mut first_action,
+    );
+    if first_action_error != 0 {
+        return first_action_error;
+    }
+    if !matches!(first_action.mood, DEONTIC | MOOD_RETURN) {
+        return ERROR_UNSUPPORTED;
+    }
+    let has_alternative = first_mood + 1 < tokens.len();
+    let mut alternative = ParsedSentence::empty();
+    if has_alternative {
+        let error = parse_sentence_range(tokens, first_mood + 1, tokens.len(), &mut alternative);
+        if error != 0 {
+            return error;
+        }
+        if !matches!(alternative.mood, DEONTIC | MOOD_RETURN) {
+            return ERROR_UNSUPPORTED;
+        }
+    }
+    *arms = ProgramletConditionalActionArms {
+        conditional_at,
+        first_start: conditional_at + 1,
+        first_end: first_mood + 1,
+        first_action,
+        alternative_start: first_mood + 1,
+        alternative_end: tokens.len(),
+        alternative,
+        has_alternative,
+    };
+    0
+}
+
+pub(super) fn rebase_programlet_sentence(
+    sentence: ParsedSentence,
+    start: usize,
+) -> Option<ParsedSentence> {
+    let mut rebased = sentence;
+    rebased.verb_start = rebased.verb_start.checked_sub(start)?;
+    let mut field_index = 0;
+    while field_index < rebased.field_count {
+        let field = &mut rebased.fields[field_index];
+        field.start = field.start.checked_sub(start)?;
+        field_index += 1;
+    }
+    Some(rebased)
+}
+
+pub(super) fn parse_programlet_dependency_sentence(
+    tokens: &SentenceView<'_, impl VliwWord>,
+    sentence: &mut ParsedSentence,
+) -> u32 {
+    if !contains_marked_token(tokens, CONDITIONAL) {
+        return parse_sentence(tokens, sentence);
+    }
+    let mut arms = ProgramletConditionalActionArms {
+        conditional_at: 0,
+        first_start: 0,
+        first_end: 0,
+        first_action: ParsedSentence::empty(),
+        alternative_start: 0,
+        alternative_end: 0,
+        alternative: ParsedSentence::empty(),
+        has_alternative: false,
+    };
+    let error = parse_programlet_conditional_action_arms(tokens, &mut arms);
+    if error != 0 {
+        return error;
+    }
+    *sentence = arms.first_action;
+    0
+}
+
 pub(super) fn programlet_branch(
     tokens: &SentenceView<'_, impl VliwWord>,
     symbols: &[u32; MAX_PROGRAMLET_SYMBOL_WORDS],
@@ -99,49 +232,26 @@ pub(super) fn programlet_branch(
         }
     };
 
-    let mut first_mood = conditional_at + 1;
-    while first_mood < tokens.len()
-        && (!tokens.boundary(first_mood)
-            || !matches!(
-                sentence_at!(*tokens, first_mood),
-                REALIS | DEONTIC | MOOD_RETURN | MOOD_PARAGRAPH
-            ))
-    {
-        first_mood += 1;
-    }
-    if first_mood == tokens.len()
-        || !matches!(sentence_at!(*tokens, first_mood), DEONTIC | MOOD_RETURN)
-    {
-        return ERROR_UNSUPPORTED;
-    }
-    let mut first_action = ParsedSentence::empty();
-    let first_action_error = parse_sentence_range(
-        tokens,
-        conditional_at + 1,
-        first_mood + 1,
-        &mut first_action,
-    );
-    if first_action_error != 0 {
-        return first_action_error;
-    }
-    let has_alternative = first_mood + 1 < tokens.len();
-    let alternative = if has_alternative {
-        let mut alternative = ParsedSentence::empty();
-        let error = parse_sentence_range(tokens, first_mood + 1, tokens.len(), &mut alternative);
-        if error != 0 {
-            return error;
-        }
-        alternative
-    } else {
-        ParsedSentence::empty()
+    let mut arms = ProgramletConditionalActionArms {
+        conditional_at: 0,
+        first_start: 0,
+        first_end: 0,
+        first_action: ParsedSentence::empty(),
+        alternative_start: 0,
+        alternative_end: 0,
+        alternative: ParsedSentence::empty(),
+        has_alternative: false,
     };
-    if !matches!(first_action.mood, DEONTIC | MOOD_RETURN)
-        || (has_alternative && !matches!(alternative.mood, DEONTIC | MOOD_RETURN))
-    {
-        return ERROR_UNSUPPORTED;
+    let arms_error = parse_programlet_conditional_action_arms(tokens, &mut arms);
+    if arms_error != 0 {
+        return arms_error;
     }
-    *has_selected_action = predicate || has_alternative;
-    *selected_action = if predicate { first_action } else { alternative };
+    *has_selected_action = predicate || arms.has_alternative;
+    *selected_action = if predicate {
+        arms.first_action
+    } else {
+        arms.alternative
+    };
     0
 }
 
