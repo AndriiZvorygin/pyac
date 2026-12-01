@@ -341,6 +341,15 @@ Actions that resolve to the same binding are ordered by codelet position;
 actions on different bindings remain eligible for the same wave. The CPU and
 CUDA dependency-wave paths implement this form.
 
+The Rust V1 dependency-scheduled executor validates the complete return layout
+before it executes any action. Multiple `fe` sentences return `klok hwit`
+(`ERROR_EXCESS_RETURN`); a missing, malformed, or nonterminal return returns
+`pret hwit` (`ERROR_INADEQUATE_RETURN`). Each code is two packed 16-bit Pyac
+words in the existing 32-bit result error field, with the first word in the
+high half. It does not silently fall back to sequential execution for an
+invalid V1 return layout. The source-order reference API remains available for
+CPU equivalence checks.
+
 ### IWSP float-vector compositions
 
 These are ordinary typed sentences, with no transformer-specific opcodes. See

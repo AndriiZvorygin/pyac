@@ -26,7 +26,7 @@ mod execution;
 
 pub use execution::pack::execute_pack;
 pub use execution::programlet::execute_shared_programlet;
-pub(crate) use execution::programlet::programlet_error;
+pub use execution::programlet::programlet_error;
 pub use semantic::{
     ConditionalNumberInstruction, GOLDEN_NUMERIC_PLUS_CODELET, NumericArithmeticInstruction,
     NumericInvertInstruction, NumericOperandCase, NumericOperator, NumericPlusInstruction,

@@ -68,6 +68,22 @@ fn decodes_supported_typed_programlet_results() {
 }
 
 #[test]
+fn renders_packed_pyac_return_errors() {
+    let mut output = result_record(pyac_vliw_core::VALUE_UNSIGNED, 0);
+    output[1] = pyac_vliw_core::ERROR_EXCESS_RETURN;
+    assert_eq!(
+        decode_programlet_result(6, &output).unwrap_err(),
+        "programlet: excess return (`klok hwit`): a V1 routine must end with exactly one zero-verb `fe` carrying one nominative result immediately before the paragraph close"
+    );
+
+    output[1] = pyac_vliw_core::ERROR_INADEQUATE_RETURN;
+    assert_eq!(
+        decode_programlet_result(6, &output).unwrap_err(),
+        "programlet: inadequate return (`pret hwit`): expected one zero-verb `fe` with one nominative result immediately before the paragraph close"
+    );
+}
+
+#[test]
 fn decodes_float_vectors_from_programlet_and_section_results() {
     let mut programlet = [0; RESULT_STRIDE];
     programlet[0] = pyac_vliw_core::VALUE_VECTOR_FLOAT32;

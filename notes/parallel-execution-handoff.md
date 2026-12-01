@@ -42,6 +42,11 @@ conditionals are now a bounded exception:
 the predicate and both branch read sets are unioned, and each arm must write
 one matching typed destination.
 
+The V1 dependency-scheduled path rejects routines without exactly one
+terminal `fe` before executing any action. The source-order interpreter remains
+the semantic reference for equivalence tests; it is not a fallback for an
+invalid V1 return layout.
+
 Ready scalar actions now cross a worker boundary. The core first validates the
 whole graph to guarantee fallback before mutation on cycles or malformed
 references. It then initializes the ready queue, captures operands according
@@ -280,7 +285,12 @@ write sets remain opaque and sequential; broader joins remain open.
   syntax. The scheduler scans the complete routine before its first action and
   accepts it only when one zero-verb `fe` sentence with one nominative return
   field is immediately followed by the routine's closing paragraph. Other
-  return layouts stay on the ordinary sequential interpreter path.
+  return layouts fail before execution in the V1 dependency-scheduled path:
+  multiple returns produce `klok hwit` (`ERROR_EXCESS_RETURN`), while missing,
+  malformed, or nonterminal returns produce `pret hwit`
+  (`ERROR_INADEQUATE_RETURN`). Each identity occupies the existing u32 error
+  field as two packed Pyac HNUCs. The source-order API remains the reference
+  interpreter, not an implicit V1 fallback.
 
 ### 3. Counted-dependency scheduler
 

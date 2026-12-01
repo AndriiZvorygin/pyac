@@ -83,13 +83,14 @@ fn the_cuda_build_compiles_artifacts_before_service_start() {
     // A production service must load compiled artifacts; it may not compile at
     // startup, and readiness is capped at 60 seconds.
     let dockerfile = read("container/pyac-vliw-runtime/Dockerfile.cuda");
+    let build_script = read("container/pyac-vliw-runtime/command/build.sh");
     assert!(
-        dockerfile.contains("ptxas"),
-        "the CUDA image must assemble the cubin at build time"
+        build_script.contains("ptxas") && dockerfile.contains("/pyac_vliw_gpu_kernel.cubin"),
+        "the build script must assemble the cubin before the image copies it"
     );
     assert!(
-        dockerfile.contains("cubin.sha256"),
-        "the image must record the cubin digest it built"
+        build_script.contains("CUBIN_SHA256") && dockerfile.contains("cubin.metadata.pya"),
+        "the image must carry metadata for the cubin digest it built"
     );
     let compose = read("container/pyac-vliw-runtime/compose.yaml");
     assert!(

@@ -41,6 +41,8 @@ pub enum SemanticError {
     MalformedStorageSection,
     MalformedProgramlet,
     UnsupportedProgramlet,
+    ExcessReturn,
+    InadequateReturn,
     ProgramletFrameCapacity,
     ProgramletConstantWrite,
     ProgramletStepBudget,
@@ -66,6 +68,8 @@ impl SemanticError {
             Self::MalformedStorageSection => "malformed-storage-section",
             Self::MalformedProgramlet => "malformed-programlet",
             Self::UnsupportedProgramlet => "unsupported-programlet",
+            Self::ExcessReturn => "excess-return",
+            Self::InadequateReturn => "inadequate-return",
             Self::ProgramletFrameCapacity => "programlet-frame-capacity",
             Self::ProgramletConstantWrite => "programlet-constant-write",
             Self::ProgramletStepBudget => "programlet-step-budget",
@@ -143,6 +147,12 @@ impl std::fmt::Display for SemanticError {
             Self::UnsupportedProgramlet => {
                 formatter.write_str("the canonical Pyash programlet form is not supported")
             }
+            Self::ExcessReturn => formatter.write_str(
+                "excess return (`klok hwit`): a V1 routine must end with exactly one zero-verb `fe` carrying one nominative result immediately before the paragraph close",
+            ),
+            Self::InadequateReturn => formatter.write_str(
+                "inadequate return (`pret hwit`): expected one zero-verb `fe` with one nominative result immediately before the paragraph close",
+            ),
             Self::ProgramletFrameCapacity => {
                 formatter.write_str("the programlet runtime frame capacity was exceeded")
             }

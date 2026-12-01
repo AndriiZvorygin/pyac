@@ -54,21 +54,23 @@ impl SentenceEffects {
     };
 }
 
-/// The flat dependency-scheduling path accepts a routine only when exactly one
-/// zero-verb `fe` sentence is immediately followed by the routine close.
-pub(super) fn has_single_terminal_fe_layout(
+/// Validate the flat V1 return shape before executing any action sentence.
+/// `klok hwit` identifies multiple returns; `pret hwit` identifies a missing,
+/// malformed, or nonterminal return.
+pub(super) fn validate_v1_terminal_fe_layout(
     words: &[impl VliwWord],
     base_codelet: usize,
     codelet_count: usize,
     routine_start: usize,
     routine_end: usize,
-) -> Result<bool, u32> {
+) -> Result<(), u32> {
     if routine_start >= routine_end || routine_end > codelet_count {
-        return Ok(false);
+        return Err(ERROR_MALFORMED);
     }
     let mut cursor = routine_start;
     let mut previous_mood = 0;
-    let mut fe_seen = false;
+    let mut return_count = 0;
+    let mut return_shape_valid = true;
     while cursor < routine_end {
         let (token_count, next_codelet) = collect_sentence_at(
             words,
@@ -78,28 +80,30 @@ pub(super) fn has_single_terminal_fe_layout(
             cursor,
         )?;
         if next_codelet <= cursor || next_codelet > routine_end {
-            return Ok(false);
+            return Err(ERROR_MALFORMED);
         }
         if token_count == 0 {
-            return Ok(false);
+            return Err(ERROR_MALFORMED);
         }
         let tokens = SentenceView::new(words, base_codelet + cursor, token_count);
         let final_token = sentence_at!(tokens, token_count - 1);
         if final_token == MOOD_RETURN {
+            return_count += 1;
+            if return_count > 1 {
+                return Err(ERROR_EXCESS_RETURN);
+            }
             let mut sentence = ParsedSentence::empty();
             let parse_error = parse_sentence(&tokens, &mut sentence);
             if parse_error != 0 {
-                return Err(parse_error);
+                return_shape_valid = false;
             }
-            if fe_seen
-                || sentence.mood != MOOD_RETURN
+            if sentence.mood != MOOD_RETURN
                 || sentence.verb_length != 0
                 || sentence.field_count != 1
                 || sentence.field(NOMINATIVE).is_none()
             {
-                return Ok(false);
+                return_shape_valid = false;
             }
-            fe_seen = true;
         } else if final_token == MOOD_PARAGRAPH {
             let mut sentence = ParsedSentence::empty();
             let parse_error = parse_sentence(&tokens, &mut sentence);
@@ -107,16 +111,25 @@ pub(super) fn has_single_terminal_fe_layout(
                 return Err(parse_error);
             }
             if sentence.mood != MOOD_PARAGRAPH {
-                return Ok(false);
+                return Err(ERROR_MALFORMED);
             }
-            return Ok(fe_seen && previous_mood == MOOD_RETURN && next_codelet == routine_end);
-        } else if fe_seen {
-            return Ok(false);
+            if return_count == 0
+                || !return_shape_valid
+                || previous_mood != MOOD_RETURN
+                || next_codelet != routine_end
+            {
+                return Err(ERROR_INADEQUATE_RETURN);
+            }
+            return Ok(());
         }
         previous_mood = final_token;
         cursor = next_codelet;
     }
-    Ok(false)
+    if return_count > 1 {
+        Err(ERROR_EXCESS_RETURN)
+    } else {
+        Err(ERROR_INADEQUATE_RETURN)
+    }
 }
 
 /// Derive named-reference effects from a parsed sentence without assigning any

@@ -88,32 +88,36 @@ fn execute_numeric_programlet_at_with_directory_view(
         if pc >= frame.routine_end as usize {
             return CoreResult::failure(ERROR_MALFORMED, steps);
         }
-        let routine_has_schedulable_fe = if frame.state == 1 && dependency_scratch.is_some() {
+        let routine_has_v1_return = if frame.state == 1 && dependency_scratch.is_some() {
             let routine_start = frame.routine_start;
             let routine_end = frame.routine_end;
-            if !fe_layout_checked[frame_index]
+            let layout_valid = if !fe_layout_checked[frame_index]
                 || fe_layout_start[frame_index] != routine_start
                 || fe_layout_end[frame_index] != routine_end
             {
                 fe_layout_start[frame_index] = routine_start;
                 fe_layout_end[frame_index] = routine_end;
-                fe_layout_valid[frame_index] =
-                    super::programlet_effects::has_single_terminal_fe_layout(
-                        words,
-                        base_codelet,
-                        codelet_count,
-                        routine_start as usize,
-                        routine_end as usize,
-                    )
-                    .unwrap_or(false);
+                match super::programlet_effects::validate_v1_terminal_fe_layout(
+                    words,
+                    base_codelet,
+                    codelet_count,
+                    routine_start as usize,
+                    routine_end as usize,
+                ) {
+                    Ok(()) => fe_layout_valid[frame_index] = true,
+                    Err(error) => return CoreResult::failure(error, steps),
+                }
                 fe_layout_checked[frame_index] = true;
-            }
-            fe_layout_valid[frame_index]
+                fe_layout_valid[frame_index]
+            } else {
+                fe_layout_valid[frame_index]
+            };
+            layout_valid
         } else {
             false
         };
         if frame.state == 1
-            && routine_has_schedulable_fe
+            && routine_has_v1_return
             && let Some(scratch) = dependency_scratch.as_mut()
         {
             let prefix_end = match supported_local_action_prefix_end(
