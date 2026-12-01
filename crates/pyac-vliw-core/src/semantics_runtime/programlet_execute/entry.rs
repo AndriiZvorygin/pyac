@@ -4,6 +4,7 @@
 //! plus the frame state chooses what the loop does next.
 
 use super::super::*;
+use super::DependencyActionExecutor;
 use super::execute_numeric_programlet_at_with_directory_view;
 
 /// Level one of dispatch: the mood chooses a class table. `def` and the
@@ -158,6 +159,7 @@ pub fn execute_numeric_programlet_at_with_directory_words_and_storage_and_workin
         frames,
         None,
         None,
+        None,
     )
 }
 
@@ -189,6 +191,42 @@ pub fn execute_numeric_programlet_at_with_directory_words_and_storage_and_workin
         frames,
         None,
         Some(dependency_scratch),
+        None,
+    )
+}
+
+/// Execute with caller-owned dependency scratch and a worker that evaluates
+/// each ready scalar-action wave. The ordinary API remains the CPU reference;
+/// device workers can implement this trait with their own lane dispatch.
+#[allow(clippy::too_many_arguments)]
+pub fn execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_executor(
+    words: &[impl VliwWord],
+    base_codelet: usize,
+    codelet_count: usize,
+    step_budget: u32,
+    routine_directory_words: &[u32],
+    directory_offset: usize,
+    storage: &StorageView<'_>,
+    working_storage: &mut WorkingStorageView<'_>,
+    symbol_words: &mut [u32; MAX_PROGRAMLET_SYMBOL_WORDS],
+    frames: &mut ProgramletStack,
+    dependency_scratch: &mut super::super::DependencyExecutionScratch,
+    dependency_executor: &mut dyn DependencyActionExecutor,
+) -> CoreResult {
+    execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_impl(
+        words,
+        base_codelet,
+        codelet_count,
+        step_budget,
+        routine_directory_words,
+        directory_offset,
+        storage,
+        working_storage,
+        symbol_words,
+        frames,
+        None,
+        Some(dependency_scratch),
+        Some(dependency_executor),
     )
 }
 
@@ -223,6 +261,7 @@ pub fn execute_numeric_programlet_at_with_directory_words_and_storage_and_workin
         frames,
         Some(loop_iteration),
         None,
+        None,
     )
 }
 
@@ -239,6 +278,7 @@ fn execute_numeric_programlet_at_with_directory_words_and_storage_and_working_st
     frames: &mut ProgramletStack,
     loop_iteration: Option<u32>,
     dependency_scratch: Option<&mut super::super::DependencyExecutionScratch>,
+    dependency_executor: Option<&mut dyn DependencyActionExecutor>,
 ) -> CoreResult {
     #[cfg(not(target_arch = "spirv"))]
     let directory =
@@ -265,5 +305,6 @@ fn execute_numeric_programlet_at_with_directory_words_and_storage_and_working_st
         frames,
         loop_iteration,
         dependency_scratch,
+        dependency_executor,
     )
 }

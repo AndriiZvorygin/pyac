@@ -453,7 +453,11 @@ mod working_storage;
 
 use boolean::{boolean_comparison, boolean_composition, evaluate_boolean_expression_with_env};
 use conditional::conditional;
-pub use dependency_execution::{DependencyExecutionScratch, execute_scheduled_local_actions};
+pub use dependency_execution::{
+    DependencyActionExecutor, DependencyExecutionScratch, SequentialDependencyActionExecutor,
+    execute_scheduled_local_actions, execute_scheduled_local_actions_with_executor,
+    has_dependency_action_run,
+};
 pub use dependency_normalizer::{
     DependencyGraphShape, MAX_DEPENDENCY_PROGRAMLET_NODES, NamedDependencyBinding,
     collect_programlet_dependency_bindings, normalize_programlet_dependency_nodes,
@@ -472,7 +476,15 @@ use numeric::{
     arithmetic, boolean_literal, invert, literal, number_operator, vector_arithmetic, word,
     zero_tail,
 };
-use programlet_actions::{apply_programlet_boolean_action, apply_programlet_number_action};
+pub use programlet_actions::{
+    PROGRAMLET_DEPENDENCY_ACTION_BOOLEAN_COPY, PROGRAMLET_DEPENDENCY_ACTION_NUMBER,
+    ProgramletDependencyAction, ProgramletDependencyActionResult,
+    evaluate_programlet_dependency_action,
+};
+use programlet_actions::{
+    apply_programlet_boolean_action, apply_programlet_number_action,
+    prepare_programlet_dependency_action,
+};
 use programlet_arguments::{capture_programlet_arguments, validate_programlet_arguments};
 use programlet_branch::{
     first_present_operand, programlet_branch, read_optional_programlet_number,
@@ -499,6 +511,7 @@ pub use programlet_entrypoints::{
     execute_numeric_programlet_at_with_directory_words_and_storage,
     execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage,
     execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_at_loop_iteration,
+    execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_executor,
     execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_scratch,
     plan_parallel_programlet_loop,
 };

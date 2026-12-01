@@ -141,8 +141,14 @@ for ordinal, (name, expected, pack_hex) in enumerate(probes):
             actual = result["values"]
             if actual != [expected]:
                 raise RuntimeError(f"{name}: CPU returned {[expected]}, CUDA returned {actual}")
+            if name == "dependency-wave" and result.get("cudaDependencyWaveCount", 0) < 1:
+                raise RuntimeError(
+                    f"{name}: result matched, but the CUDA action-wave kernel did not run"
+                )
             print(
-                f"CUDA_PARITY_OK case={name} device={result.get('device', 'unknown')} values={actual}"
+                f"CUDA_PARITY_OK case={name} device={result.get('device', 'unknown')} "
+                f"values={actual} dependency_waves={result.get('cudaDependencyWaveCount', 0)} "
+                f"dependency_actions={result.get('cudaDependencyActionCount', 0)}"
             )
             break
         if status in {"fail", "failed", "error", "rejected", "cancelled", "canceled"}:

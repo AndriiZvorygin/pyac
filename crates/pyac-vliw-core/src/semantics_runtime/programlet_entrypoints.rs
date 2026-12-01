@@ -144,6 +144,40 @@ pub fn execute_numeric_programlet_at_with_directory_words_and_storage_and_workin
     )
 }
 
+/// Execute through a caller-provided worker for bounded scalar dependency
+/// waves. The worker receives ready actions whose case-resolved input values
+/// were captured from one consistent pre-wave frame.
+#[allow(clippy::too_many_arguments)]
+pub fn execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_executor(
+    words: &[impl VliwWord],
+    base_codelet: usize,
+    codelet_count: usize,
+    step_budget: u32,
+    routine_directory_words: &[u32],
+    directory_offset: usize,
+    storage: &StorageView<'_>,
+    working_storage: &mut WorkingStorageView<'_>,
+    symbol_words: &mut [u32; MAX_PROGRAMLET_SYMBOL_WORDS],
+    frames: &mut ProgramletStack,
+    dependency_scratch: &mut DependencyExecutionScratch,
+    dependency_executor: &mut dyn DependencyActionExecutor,
+) -> CoreResult {
+    programlet_execute::execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_executor(
+        words,
+        base_codelet,
+        codelet_count,
+        step_budget,
+        routine_directory_words,
+        directory_offset,
+        storage,
+        working_storage,
+        symbol_words,
+        frames,
+        dependency_scratch,
+        dependency_executor,
+    )
+}
+
 /// Execute one selected iteration of a counted programlet loop. The caller
 /// must only run multiple iterations concurrently after proving their writes
 /// are disjoint.
