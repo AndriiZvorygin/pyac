@@ -243,18 +243,15 @@ fn f32_quote(values: &[f32]) -> std::vec::Vec<u32> {
 }
 
 fn append_mutable_output_vector(words: &mut std::vec::Vec<u32>, name: u32, length: u32) {
-    let mut tokens = std::vec![NAME_TYPE, name, NOMINATIVE, QUOTED_GRAMMAR, 0];
-    for text in [
-        b"state".as_slice(),
-        b"fyih pu ve".as_slice(),
-        b"state".as_slice(),
-    ] {
-        tokens.extend([0x0e1d, text.len() as u32]);
-        tokens.extend(text.iter().map(|byte| u32::from(*byte)));
-        tokens.push(0);
-    }
-    tokens.extend([QUOTED_GRAMMAR, ESSIVE, NUMBER_QUOTE, length]);
-    tokens.extend([INSTRUMENTAL, VARIABLE, REALIS]);
+    let mut tokens = typed_name(&FLOAT32_VECTOR_TYPE, &[name]);
+    tokens.extend([
+        NOMINATIVE,
+        NUMBER_QUOTE,
+        length,
+        INSTRUMENTAL,
+        VARIABLE,
+        REALIS,
+    ]);
     append_auto(words, &tokens);
 }
 
