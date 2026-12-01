@@ -102,13 +102,14 @@ wall time. These measurements establish parity and device-kernel timing, not an
 end-to-end speedup. Dependency-wave and vector-lane dispatch overhead have not
 been benchmarked.
 
-The deployed cubin is SHA-256
+The clean deployed image is revision `035b1125ac3f7f93c8165fe8170cbc83fa8ebc57`
+with cubin SHA-256
 `dfd67c59051b3a6a67ec9d0c161f2da30cd6d17e44026ed8d32ce8f1d9e69403`. Without
 an explicit CUDA context stack limit, section execution poisoned the context
 and the next allocation failed with `CUresult 700`. The worker now sets this
 limit to 32 KiB. After deployment, the VLIW service initialized the RTX 3090 in
-0.09 s, the 768x768 projection canary passed (3.306 ms CUDA-kernel versus
-19.630 ms CPU; 1.804 s Housekeeper wall time), and the full Housekeeper parity
+0.10 s, the 768x768 projection canary passed (3.328 ms CUDA-kernel versus
+19.717 ms CPU; 1.789 s Housekeeper wall time), and the full Housekeeper parity
 script passed: scalar, dependency-wave, two sections by source index, all six
 elementwise operations (96 lanes), 65,535-lane argmax (first maximum at index
 65,533), 65,535-lane maximum-value reduction (100), and a trailing scalar
