@@ -64,17 +64,17 @@ bash container/pyac-vliw-runtime/command/parity.sh
 
 It submits scalar, dependency-wave, section-order, and vector-lane `.pyac`
 fixtures through Housekeeper and checks each result against the CPU reference.
-The vector fixture adds and takes elementwise maximum of two 16-lane float32
-vectors, then multiplies, subtracts, and divides by scalars and applies
-`exponential`. The suite requires all 96 lane executions to be reported by the
+The vector fixture adds two 16-lane float32 vectors, takes elementwise maximum
+and minimum, then multiplies, subtracts, and divides by scalars and applies
+`exponential`. The suite requires all 112 lane executions to be reported by the
 CUDA lane worker. A separate 128-lane argmax fixture checks first-index tie
 behavior across multiple reduction stages and requires all 128 input lanes to be
 reported by the CUDA reduction worker.
 The maximum-reduction path reads a counted type-6 quote directly and supports
 its full 16-bit lane count without copying through the 16-lane local vector
 frame. This is specific to reduction; other local vector operations retain
-their own width limits. The minimum operation is Pyac `psec bwit` (*"the
-smallest possible quantity"*) and reuses the same CUDA maximum kernel by
+their own width limits. The minimum operation uses the Pyac compound
+`psec bwit` (*"the smallest possible quantity"*) and reuses the same CUDA maximum kernel by
 flipping the float32 sign bit before and after reduction. Housekeeper fixtures
 use the full 65,535-lane count, check argmax, maximum value, argmin, and minimum
 value, and put equal extrema in the final two lanes. A final scalar request

@@ -18,14 +18,16 @@ share one structural identity; ambiguous duplicate aliases decline scheduling.
 Each symbolic reference effect now carries its resolved typed value category
 alongside case role, access direction, and lane scope. The dependency-wave
 worker executes scalar actions; a separate lane worker now dispatches float32
-vector `plus` and vector `maximum`, vector-by-scalar `multiply`, `subtract`, and
-`divide`, plus vector `exponential`, with one CUDA thread per lane after the
-interpreter resolves cases: `source` + `comitative` → `destination` for
-binary/scalar actions, and `source` → `destination` for `exponential`. All six
-elementwise operations are deployed and pass the Housekeeper parity gate. A
-staged float32 maximum reduction and **minimum**, Pyac key `psec bwit`
-(*"the smallest possible quantity"*), each return their first matching index
-or extremum value. Both read counted type-6 quotes directly, so neither path is
+vector `plus`, `maximum`, and **minimum** (compound `psec bwit`, *"the smallest
+possible quantity"*), vector-by-scalar `multiply`, `subtract`, and `divide`,
+plus vector `exponential`, with one CUDA thread per lane after the interpreter
+resolves cases: `source` + `comitative` (`mwah`) → `destination` for
+binary/scalar actions, and `source` → `destination` for `exponential`. The
+minimum lane operation passes CPU sequential-equivalence tests; CUDA parity is
+pending a rebuilt cubin. The
+staged float32 maximum and minimum reductions (minimum compound `psec bwit`,
+*"the smallest possible quantity"*) each return their first matching index or
+extremum value. Both read counted type-6 quotes directly, so neither path is
 limited by the 16-lane local vector frame. CPU sequential-equivalence tests
 pass through 65,535 lanes. Housekeeper parity passed for both max and min index
 and value outputs at full width on the RTX 3090; the min fixtures return index
@@ -68,7 +70,7 @@ Vector-lane equivalence tests compare 16-lane float32 vector `plus` and
 `maximum`, 8-lane scalar `multiply`, `subtract`, and `divide`, and a 5-lane
 `exponential` action with the sequential interpreter. The maximum case checks
 ties; arithmetic tests cover divide-by-zero and exponential-domain errors. The
-source CUDA parity fixture runs all six operations at sixteen lanes each.
+source CUDA parity fixture runs all seven operations at sixteen lanes each.
 
 Conditional regression coverage checks both comparison outcomes, predicate and
 branch dependencies, a later reader waiting for the joined version, step-budget
@@ -136,8 +138,8 @@ Three execution modes, three different grains:
 | `execute_pyac_pack` | one thread per codelet group | `threads(64)` | works |
 | `execute_pyac_programlet` | one invocation runs the whole programlet | `threads(1)` | sequential fallback |
 | `execute_pyac_dependency_wave` | one thread per ready scalar action | one 64-thread block; host waits between waves | implemented for bounded local scalar runs, including singleton waves |
-| float32 vector `plus`, `maximum` / scalar `multiply`, `subtract`, `divide`, `exponential` lane worker | one thread per vector lane | one 64-thread block; interpreter waits before continuing | six operations parity-verified through Housekeeper |
-| float32 vector `maximum` / **minimum** (`psec bwit`, "the smallest possible quantity") reduction; argmax / argmin | one thread reduces each contiguous group; staged partials | one block per group, repeated launches until one result | accepts counted type-6 quotes through 65,535 lanes; CPU and Housekeeper parity at full count |
+| float32 vector `plus`, `maximum`, `minimum` / scalar `multiply`, `subtract`, `divide`, `exponential` lane worker | one thread per vector lane | one 64-thread block; interpreter waits before continuing | minimum CUDA parity pending cubin rebuild |
+| float32 vector `maximum` / **minimum** reduction (`psec bwit` compound, "the smallest possible quantity"); argmax / argmin | one thread reduces each contiguous group; staged partials | one block per group, repeated launches until one result | accepts counted type-6 quotes through 65,535 lanes; CPU and Housekeeper parity at full count |
 | `execute_pyac_sections` | one thread per section (≤64) | one thread per CUDA block | works across sections; each section body is sequential |
 
 The 768-wide projection also uses `execute_pyac_parallel_loop`, with one thread

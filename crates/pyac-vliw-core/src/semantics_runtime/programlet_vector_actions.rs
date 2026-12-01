@@ -25,7 +25,7 @@ const MAGNITUDE: u32 = 0xa9b2;
 const BOUNDARY: u32 = 0xa831;
 pub(super) const MAXIMUM_FIRST: u32 = MAGNITUDE;
 pub(super) const MAXIMUM_SECOND: u32 = BOUNDARY;
-/// **minimum**, Pyac key `psec bwit`: *"the smallest possible quantity"*.
+/// **minimum**, Pyac compound `psec bwit`: *"the smallest possible quantity"*.
 pub(super) const MINIMUM_FIRST: u32 = 0xeb44;
 pub(super) const MINIMUM_SECOND: u32 = BOUNDARY;
 
@@ -55,6 +55,9 @@ fn apply_f32(
             PLUS => input + other_value.ok_or(ERROR_MALFORMED)?,
             MAXIMUM_FIRST => other_value
                 .map(|other| if other > input { other } else { input })
+                .ok_or(ERROR_MALFORMED)?,
+            MINIMUM_FIRST => other_value
+                .map(|other| if other < input { other } else { input })
                 .ok_or(ERROR_MALFORMED)?,
             MULTIPLY => input * scalar_value.ok_or(ERROR_MALFORMED)?,
             SUBTRACT_VERB => input - scalar_value.ok_or(ERROR_MALFORMED)?,
@@ -110,6 +113,9 @@ fn apply_f64(
             PLUS => input + other_value.ok_or(ERROR_MALFORMED)?,
             MAXIMUM_FIRST => other_value
                 .map(|other| if other > input { other } else { input })
+                .ok_or(ERROR_MALFORMED)?,
+            MINIMUM_FIRST => other_value
+                .map(|other| if other < input { other } else { input })
                 .ok_or(ERROR_MALFORMED)?,
             MULTIPLY => input * scalar_value.ok_or(ERROR_MALFORMED)?,
             SUBTRACT_VERB => input - scalar_value.ok_or(ERROR_MALFORMED)?,
@@ -344,11 +350,22 @@ pub(super) fn apply_programlet_vector_action(
     } else {
         sentence_at!(*tokens, sentence.verb_start)
     };
-    if verb == MINIMUM_FIRST && sentence.field(COMITATIVE).is_some() {
+    let elementwise_maximum = verb == MAXIMUM_FIRST && sentence.field(COMITATIVE).is_some();
+    let elementwise_minimum = verb == MINIMUM_FIRST && sentence.field(COMITATIVE).is_some();
+    if elementwise_minimum
+        && !programlet_field_is_vector(
+            tokens,
+            sentence.field(COMITATIVE).ok_or(ERROR_MALFORMED)?,
+            symbols,
+            arguments,
+            vector_slots,
+        )
+    {
         return Err(ERROR_MALFORMED);
     }
-    let elementwise_maximum = verb == MAXIMUM_FIRST && sentence.field(COMITATIVE).is_some();
-    if (verb == MAXIMUM_FIRST && !elementwise_maximum) || verb == MINIMUM_FIRST {
+    if (verb == MAXIMUM_FIRST && !elementwise_maximum)
+        || (verb == MINIMUM_FIRST && !elementwise_minimum)
+    {
         let argument = programlet_vector_argument_reference(
             tokens,
             source,
@@ -427,8 +444,8 @@ pub(super) fn apply_programlet_vector_action(
         working_storage,
         storage,
     )?;
-    let extremum_reduction =
-        (verb == MAXIMUM_FIRST && !elementwise_maximum) || verb == MINIMUM_FIRST;
+    let extremum_reduction = (verb == MAXIMUM_FIRST && !elementwise_maximum)
+        || (verb == MINIMUM_FIRST && !elementwise_minimum);
     if verb == SUM_VERB || extremum_reduction {
         if sentence.field(COMITATIVE).is_some() {
             return Err(ERROR_MALFORMED);
@@ -501,7 +518,7 @@ pub(super) fn apply_programlet_vector_action(
         )?;
         return Ok(());
     }
-    let other = if matches!(verb, PLUS | MAXIMUM_FIRST) {
+    let other = if matches!(verb, PLUS | MAXIMUM_FIRST | MINIMUM_FIRST) {
         let field = sentence.field(COMITATIVE).ok_or(ERROR_MALFORMED)?;
         Some(read_programlet_vector(
             tokens,
@@ -564,6 +581,14 @@ pub(super) fn apply_programlet_vector_action(
                 }
                 (MAXIMUM_FIRST, Some(other), None) => {
                     executor.maximum_f32(
+                        &vector.values[..vector.length],
+                        &other.values[..other.length],
+                        &mut worker_result.values[..worker_result.length],
+                    )?;
+                    true
+                }
+                (MINIMUM_FIRST, Some(other), None) => {
+                    executor.minimum_f32(
                         &vector.values[..vector.length],
                         &other.values[..other.length],
                         &mut worker_result.values[..worker_result.length],

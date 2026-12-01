@@ -280,6 +280,12 @@ impl ProgramletLaneExecutor for CountingLaneExecutor {
         SequentialProgramletLaneExecutor.maximum_f32(left, right, output)
     }
 
+    fn minimum_f32(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32> {
+        self.calls += 1;
+        self.lanes += left.len();
+        SequentialProgramletLaneExecutor.minimum_f32(left, right, output)
+    }
+
     fn maximum_reduce_f32(&mut self, input: &dyn ProgramletF32Input) -> Result<(u32, u32), u32> {
         self.calls += 1;
         self.lanes += input.length();
@@ -769,6 +775,13 @@ fn parallel_vector_maximum_worker_matches_sequential_case_semantics() {
     let left = [-1.0, 2.0, 0.0, 4.0, -3.0, 5.0, 8.0, -0.5];
     let right = [0.0, 2.0, -0.0, 3.0, -2.0, 5.0, 7.0, 0.5];
     assert_parallel_vector_binary_action_matches_sequential(&left, &right, &[0xa9b2, 0xa831]);
+}
+
+#[test]
+fn parallel_vector_minimum_worker_matches_sequential_case_semantics() {
+    let left = [-1.0, 2.0, 0.0, 4.0, -3.0, 5.0, 8.0, -0.5];
+    let right = [0.0, 2.0, -0.0, 3.0, -2.0, 5.0, 7.0, 0.5];
+    assert_parallel_vector_binary_action_matches_sequential(&left, &right, &[0xeb44, 0xa831]);
 }
 
 fn assert_parallel_vector_action_matches_sequential(
