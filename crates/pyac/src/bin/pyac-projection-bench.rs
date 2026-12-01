@@ -14,9 +14,10 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
 const WIDTH: usize = 768;
-const INPUT_NAME: u16 = 0x4123;
+const INPUT_NAME: u16 = 0x4ac6; // `nrup`, input.
 const OUTPUT_NAME: u16 = 0x4930; // `hnap`, answer.
 const WEIGHTS_NAME: u16 = 0x6844;
+const ROUTINE_NAME: [u32; 2] = [0xeb0b, 0x49b3]; // `lyec djap`, linear algebra.
 const NAME_TYPE: u32 = 0x225e;
 const TEXT_QUOTE: u32 = 0x0e1d;
 const NUMBER_QUOTE: u32 = 0x881d;
@@ -546,7 +547,9 @@ fn projection_pack() -> Result<Vec<u8>, Box<dyn Error>> {
 }
 
 fn append_projection_program(codelets: &mut Vec<[u16; CODELET_WORDS]>) {
-    let mut definition = vec![NAME_TYPE, u32::from(OUTPUT_NAME), NOMINATIVE];
+    let mut definition = vec![NAME_TYPE];
+    definition.extend(ROUTINE_NAME);
+    definition.push(NOMINATIVE);
     definition.extend(typed_name(
         &[VECTOR_TYPE, FLOAT_TYPE],
         &[u32::from(INPUT_NAME)],
@@ -593,16 +596,10 @@ fn append_projection_program(codelets: &mut Vec<[u16; CODELET_WORDS]>) {
         codelets,
         &[NAME_TYPE, u32::from(OUTPUT_NAME), NOMINATIVE, RETURN_MOOD],
     );
-    append_auto_sentence(
-        codelets,
-        &[
-            NAME_TYPE,
-            u32::from(OUTPUT_NAME),
-            NOMINATIVE,
-            CEREMONY,
-            PARAGRAPH_MOOD,
-        ],
-    );
+    let mut close = vec![NAME_TYPE];
+    close.extend(ROUTINE_NAME);
+    close.extend([NOMINATIVE, CEREMONY, PARAGRAPH_MOOD]);
+    append_auto_sentence(codelets, &close);
     let mut invocation = vec![
         NAME_TYPE,
         u32::from(INPUT_NAME),
@@ -621,7 +618,9 @@ fn append_projection_program(codelets: &mut Vec<[u16; CODELET_WORDS]>) {
         &[VECTOR_TYPE, FLOAT_TYPE],
         &[u32::from(OUTPUT_NAME)],
     ));
-    invocation.extend([DESTINATION, u32::from(OUTPUT_NAME), DEONTIC]);
+    invocation.push(DESTINATION);
+    invocation.extend(ROUTINE_NAME);
+    invocation.push(DEONTIC);
     append_auto_sentence(codelets, &invocation);
 }
 

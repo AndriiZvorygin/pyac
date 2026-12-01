@@ -12,6 +12,8 @@ const FEATURE_WORD: u32 = 0xa8a0;
 const COUNT_WORD: u32 = 0xaa90;
 const VECTOR_WORD: u32 = 0x2b73;
 const ANSWER_WORD: u32 = 0x4930;
+const PROJECTION_INPUT_WORD: u32 = 0x4ac6;
+const PROJECTION_ROUTINE_NAME: [u32; 2] = [0xeb0b, 0x49b3];
 
 /// The softmax section name is the two-word `weight feature`.
 const SOFTMAX_NAME: [u32; 2] = [WEIGHT_WORD, FEATURE_WORD];
@@ -256,9 +258,11 @@ fn append_mutable_output_vector(words: &mut std::vec::Vec<u32>, name: u32, lengt
 }
 
 fn append_projection_program(words: &mut std::vec::Vec<u32>, width: u32) {
-    const INPUT: u32 = 0x4123;
+    const INPUT: u32 = PROJECTION_INPUT_WORD;
     const WEIGHTS: u32 = 0x6844;
-    let mut definition = std::vec![NAME_TYPE, ANSWER_ROUTINE, NOMINATIVE];
+    let mut definition = std::vec![NAME_TYPE];
+    definition.extend_from_slice(&PROJECTION_ROUTINE_NAME);
+    definition.push(NOMINATIVE);
     definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[INPUT]));
     definition.push(SOURCE);
     definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[WEIGHTS]));
@@ -290,17 +294,11 @@ fn append_projection_program(words: &mut std::vec::Vec<u32>, width: u32) {
     ];
     append_sentence(words, &dot, &[2, 5, 11, 14, 17]);
     append_auto(words, &[NAME_TYPE, ANSWER_NAME, NOMINATIVE, MOOD_RETURN]);
-    append_auto(
-        words,
-        &[
-            NAME_TYPE,
-            ANSWER_ROUTINE,
-            NOMINATIVE,
-            CEREMONY,
-            MOOD_PARAGRAPH,
-        ],
-    );
-    let invocation = [
+    let mut close = std::vec![NAME_TYPE];
+    close.extend_from_slice(&PROJECTION_ROUTINE_NAME);
+    close.extend([NOMINATIVE, CEREMONY, MOOD_PARAGRAPH]);
+    append_auto(words, &close);
+    let mut invocation = std::vec![
         NAME_TYPE,
         INPUT,
         SOURCE,
@@ -318,16 +316,16 @@ fn append_projection_program(words: &mut std::vec::Vec<u32>, width: u32) {
         NAME_TYPE,
         ANSWER_NAME,
         DESTINATION,
-        ANSWER_ROUTINE,
-        DEONTIC,
     ];
+    invocation.extend_from_slice(&PROJECTION_ROUTINE_NAME);
+    invocation.push(DEONTIC);
     append_auto(words, &invocation);
 }
 
 fn projection_storage(
     width: usize,
 ) -> (std::vec::Vec<u32>, std::vec::Vec<u32>, std::vec::Vec<u32>) {
-    const INPUT: u32 = 0x4123;
+    const INPUT: u32 = PROJECTION_INPUT_WORD;
     const WEIGHTS: u32 = 0x6844;
     let mut payload = std::vec::Vec::new();
     for _ in 0..width + width * width {
@@ -623,6 +621,7 @@ fn programlet_loop_writes_each_wide_storage_matrix_projection_row() {
     let (storage_descriptors, storage_names, storage_payload) = projection_storage(WIDTH);
     let storage = StorageView::new(&storage_descriptors, &storage_names, &storage_payload);
     assert_eq!(storage.section_count(), 2);
+    assert_eq!(storage.name_word(0), Some(PROJECTION_INPUT_WORD));
     assert_eq!(storage.name_word(1), Some(0x6844));
     assert_eq!(storage.descriptor(1, 5), Some((WIDTH * WIDTH) as u32));
     assert_eq!(storage.shape(1, 0), Some(WIDTH as u32));
