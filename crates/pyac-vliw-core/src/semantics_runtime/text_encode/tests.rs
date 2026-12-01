@@ -412,4 +412,19 @@ mod tests {
             "the outer mood is deontic `tu`, not the clause's realis `li`"
         );
     }
+
+    #[test]
+    fn case_classifier_matches_the_encoder_case_table() {
+        for case in GRAMMATICAL_CASE_WORDS {
+            assert!(
+                is_case(*case as u16),
+                "case word {case:#06x} was not recognized"
+            );
+        }
+        assert!(!is_case(0x295e), "a mood is not a grammatical case");
+        assert!(
+            !is_case(word_code::encode("gi").expect("name classifier encodes")),
+            "the name introducer is not a grammatical case"
+        );
+    }
 }

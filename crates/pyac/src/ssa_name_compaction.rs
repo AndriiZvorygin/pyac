@@ -71,6 +71,8 @@ pub enum SsaNameCompactionError {
     OccurrenceIdentityMismatch,
     OccurrenceOutOfBounds,
     OccurrencesOverlap,
+    MissingNameIntroducer,
+    MissingNameCase,
 }
 
 /// Replace every occurrence of one generated multiword name with its selected
@@ -106,6 +108,8 @@ pub fn compact_generated_ssa_name(
     if occurrences.is_empty() {
         return Err(SsaNameCompactionError::NoOccurrences);
     }
+    let name_introducer =
+        word_code::encode("gi").map_err(|_| SsaNameCompactionError::MissingNameIntroducer)?;
     if names_in_scope.iter().any(|other| {
         other.scope == name.scope
             && other.identity != name.identity
@@ -125,11 +129,23 @@ pub fn compact_generated_ssa_name(
         let Some(sentence) = sentences.get(occurrence.sentence_index) else {
             return Err(SsaNameCompactionError::OccurrenceOutOfBounds);
         };
+        let Some(introducer_index) = occurrence.root_start.checked_sub(1) else {
+            return Err(SsaNameCompactionError::MissingNameIntroducer);
+        };
+        if sentence.get(introducer_index) != Some(&name_introducer) {
+            return Err(SsaNameCompactionError::MissingNameIntroducer);
+        }
         let Some(end) = occurrence.root_start.checked_add(name.roots.len()) else {
             return Err(SsaNameCompactionError::OccurrenceOutOfBounds);
         };
         if sentence.get(occurrence.root_start..end) != Some(name.roots) {
             return Err(SsaNameCompactionError::OccurrenceOutOfBounds);
+        }
+        if !sentence
+            .get(end)
+            .is_some_and(|case| pyac_vliw_core::text_encode::is_case(*case))
+        {
+            return Err(SsaNameCompactionError::MissingNameCase);
         }
         if prior.is_some_and(|previous| {
             previous.sentence_index == occurrence.sentence_index
