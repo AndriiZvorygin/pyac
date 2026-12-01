@@ -6,10 +6,11 @@ use super::*;
 use pyac::{PyacPackView, decode_pack_view};
 use pyac_vliw_core::{
     DEFAULT_PROGRAMLET_STEP_BUDGET, DependencyActionExecutor, DependencyExecutionScratch,
-    ERROR_UNSUPPORTED, ProgramletDependencyAction, ProgramletDependencyActionResult,
-    ProgramletStack, StorageView, WorkingStorageView,
-    execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_executor,
-    has_dependency_action_run,
+    ERROR_FLOAT_DOMAIN, ERROR_UNSUPPORTED, ProgramletDependencyAction,
+    ProgramletDependencyActionResult, ProgramletLaneExecutor, ProgramletStack, StorageView,
+    WorkingStorageView,
+    execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_worker_executors,
+    has_dependency_action_run, has_programlet_vector_add_candidate,
 };
 use sha2::{Digest, Sha256};
 use std::ffi::{CStr, c_char, c_int, c_void};
@@ -23,12 +24,13 @@ use driver::{Buffer, Driver, Event, Handle, check};
 
 pub(crate) const BACKEND: &str = "rust-cuda-cubin";
 const LOAD_LIMIT: Duration = Duration::from_secs(59);
-const REQUIRED_KERNELS: [&CStr; 5] = [
+const REQUIRED_KERNELS: [&CStr; 6] = [
     c"execute_pyac_pack",
     c"execute_pyac_programlet",
     c"execute_pyac_sections",
     c"execute_pyac_parallel_loop",
     c"execute_pyac_dependency_wave",
+    c"execute_pyac_float32_add_lanes",
 ];
 
 fn artifact(bytes: &[u8], expected: &str) -> Result<(), String> {
@@ -126,7 +128,7 @@ struct CudaDevice {
     ordinal: c_int,
     name: String,
     module: Handle,
-    kernels: [Handle; 5],
+    kernels: [Handle; 6],
 }
 
 impl CudaDevice {
@@ -171,7 +173,7 @@ impl CudaDevice {
                 .to_string_lossy()
                 .into_owned(),
             module: null_mut(),
-            kernels: [null_mut(); 5],
+            kernels: [null_mut(); 6],
         };
         unsafe {
             check((device.driver.set_current)(context), "set current context")?;
@@ -226,7 +228,7 @@ impl CudaDevice {
         let prepared = prepare_pack(codelets);
         timing.classify_ms = elapsed(start);
         let prepared = prepared?;
-        if let Some(result) = self.execute_dependency_programlet(&prepared, timing)? {
+        if let Some(result) = self.execute_programlet_workers(&prepared, timing)? {
             return Ok(result);
         }
         let PreparedPack {
@@ -458,19 +460,22 @@ impl CudaDevice {
         )
     }
 
-    fn execute_dependency_programlet(
+    fn execute_programlet_workers(
         &self,
         prepared: &PreparedPack<'_>,
         timing: &mut GpuExecutionTiming,
     ) -> Result<Option<Value>, String> {
-        if !prepared.programlet
-            || prepared.parallel_loop.is_some()
-            || !has_dependency_action_run(
-                prepared.input_words,
-                0,
-                prepared.executable_codelets.len(),
-            )
-        {
+        if !prepared.programlet || prepared.parallel_loop.is_some() {
+            return Ok(None);
+        }
+        let dependency_candidate =
+            has_dependency_action_run(prepared.input_words, 0, prepared.executable_codelets.len());
+        let vector_candidate = has_programlet_vector_add_candidate(
+            prepared.input_words,
+            0,
+            prepared.executable_codelets.len(),
+        );
+        if !dependency_candidate && !vector_candidate {
             return Ok(None);
         }
         let mut working_payload = prepared.working_storage_payload.clone();
@@ -488,7 +493,8 @@ impl CudaDevice {
         let mut frames = ProgramletStack::EMPTY;
         let mut scratch = DependencyExecutionScratch::EMPTY;
         let mut executor = CudaDependencyWaveExecutor::new(self);
-        let result = execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_executor(
+        let mut lane_executor = CudaProgramletLaneExecutor::new(self);
+        let result = execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_worker_executors(
             prepared.input_words,
             0,
             prepared.executable_codelets.len(),
@@ -501,16 +507,21 @@ impl CudaDevice {
             &mut frames,
             &mut scratch,
             &mut executor,
+            &mut lane_executor,
         );
         if let Some(error) = executor.error.take() {
             return Err(error);
         }
-        if executor.cuda_wave_count == 0 {
+        if let Some(error) = lane_executor.error.take() {
+            return Err(error);
+        }
+        if executor.cuda_wave_count == 0 && lane_executor.cuda_lane_count == 0 {
             return Ok(None);
         }
-        timing.kernel_gpu_ms = Some(executor.kernel_gpu_ms);
-        timing.kernel_timing_source = Some("cuda-event-dependency-wave");
-        timing.submit_wait_readback_ms += executor.submit_wait_readback_ms;
+        timing.kernel_gpu_ms = Some(executor.kernel_gpu_ms + lane_executor.kernel_gpu_ms);
+        timing.kernel_timing_source = Some("cuda-event-programlet-workers");
+        timing.submit_wait_readback_ms +=
+            executor.submit_wait_readback_ms + lane_executor.submit_wait_readback_ms;
         let mut record = [0; RESULT_STRIDE];
         record[0] = result.value_kind;
         record[1] = result.error;
@@ -533,6 +544,7 @@ impl CudaDevice {
         )?;
         decoded["cudaDependencyWaveCount"] = Value::from(executor.cuda_wave_count);
         decoded["cudaDependencyActionCount"] = Value::from(executor.cuda_action_count);
+        decoded["cudaVectorLaneCount"] = Value::from(lane_executor.cuda_lane_count);
         Ok(Some(decoded))
     }
 
@@ -602,6 +614,106 @@ impl CudaDevice {
         }
         Ok((f64::from(kernel_gpu_ms), elapsed(started)))
     }
+
+    fn execute_float32_add(
+        &self,
+        left: &[u32],
+        right: &[u32],
+        output: &mut [u32],
+    ) -> Result<(f64, f64), CudaLaneFailure> {
+        if left.is_empty() || left.len() != right.len() || left.len() != output.len() {
+            return Err(CudaLaneFailure::Semantic(ERROR_UNSUPPORTED));
+        }
+        let started = Instant::now();
+        let left_buffer = Buffer::upload(&self.driver, left).map_err(CudaLaneFailure::Device)?;
+        let right_buffer = Buffer::upload(&self.driver, right).map_err(CudaLaneFailure::Device)?;
+        let output_buffer =
+            Buffer::new(&self.driver, output.len()).map_err(CudaLaneFailure::Device)?;
+        let error_buffer =
+            Buffer::new(&self.driver, output.len()).map_err(CudaLaneFailure::Device)?;
+        let before = Event::new(&self.driver).map_err(CudaLaneFailure::Device)?;
+        let after = Event::new(&self.driver).map_err(CudaLaneFailure::Device)?;
+        let mut left_address = left_buffer.address;
+        let mut right_address = right_buffer.address;
+        let mut lane_count = output.len() as u32;
+        let mut output_address = output_buffer.address;
+        let mut error_address = error_buffer.address;
+        let mut args: [*mut c_void; 5] = [
+            from_mut(&mut left_address).cast(),
+            from_mut(&mut right_address).cast(),
+            from_mut(&mut lane_count).cast(),
+            from_mut(&mut output_address).cast(),
+            from_mut(&mut error_address).cast(),
+        ];
+        let mut kernel_gpu_ms = 0.0f32;
+        unsafe {
+            check(
+                (self.driver.event_record)(before.handle, null_mut()),
+                "record vector-lane start",
+            )
+            .map_err(CudaLaneFailure::Device)?;
+            check(
+                (self.driver.launch)(
+                    self.kernels[5],
+                    lane_count.div_ceil(64),
+                    1,
+                    1,
+                    64,
+                    1,
+                    1,
+                    0,
+                    null_mut(),
+                    args.as_mut_ptr(),
+                    null_mut(),
+                ),
+                "launch float32 vector lanes",
+            )
+            .map_err(CudaLaneFailure::Device)?;
+            check(
+                (self.driver.event_record)(after.handle, null_mut()),
+                "record vector-lane finish",
+            )
+            .map_err(CudaLaneFailure::Device)?;
+            check(
+                (self.driver.event_sync)(after.handle),
+                "wait for vector lanes",
+            )
+            .map_err(CudaLaneFailure::Device)?;
+            check(
+                (self.driver.event_ms)(&mut kernel_gpu_ms, before.handle, after.handle),
+                "read vector-lane time",
+            )
+            .map_err(CudaLaneFailure::Device)?;
+            check(
+                (self.driver.download)(
+                    output.as_mut_ptr().cast(),
+                    output_buffer.address,
+                    output.len() * 4,
+                ),
+                "download vector-lane values",
+            )
+            .map_err(CudaLaneFailure::Device)?;
+        }
+        let mut errors = vec![0u32; output.len()];
+        unsafe {
+            check(
+                (self.driver.download)(
+                    errors.as_mut_ptr().cast(),
+                    error_buffer.address,
+                    errors.len() * 4,
+                ),
+                "download vector-lane errors",
+            )
+            .map_err(CudaLaneFailure::Device)?;
+        }
+        if errors.contains(&ERROR_FLOAT_DOMAIN) {
+            return Err(CudaLaneFailure::Semantic(ERROR_FLOAT_DOMAIN));
+        }
+        if errors.iter().any(|error| *error != 0) {
+            return Err(CudaLaneFailure::Semantic(ERROR_UNSUPPORTED));
+        }
+        Ok((f64::from(kernel_gpu_ms), elapsed(started)))
+    }
 }
 
 struct CudaDependencyWaveExecutor<'a> {
@@ -648,6 +760,49 @@ impl DependencyActionExecutor for CudaDependencyWaveExecutor<'_> {
             }
         } else {
             Err(ERROR_UNSUPPORTED)
+        }
+    }
+}
+
+enum CudaLaneFailure {
+    Device(String),
+    Semantic(u32),
+}
+
+struct CudaProgramletLaneExecutor<'a> {
+    device: &'a CudaDevice,
+    error: Option<String>,
+    cuda_lane_count: usize,
+    kernel_gpu_ms: f64,
+    submit_wait_readback_ms: f64,
+}
+
+impl<'a> CudaProgramletLaneExecutor<'a> {
+    fn new(device: &'a CudaDevice) -> Self {
+        Self {
+            device,
+            error: None,
+            cuda_lane_count: 0,
+            kernel_gpu_ms: 0.0,
+            submit_wait_readback_ms: 0.0,
+        }
+    }
+}
+
+impl ProgramletLaneExecutor for CudaProgramletLaneExecutor<'_> {
+    fn add_f32(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32> {
+        self.cuda_lane_count += left.len();
+        match self.device.execute_float32_add(left, right, output) {
+            Ok((kernel_ms, submit_ms)) => {
+                self.kernel_gpu_ms += kernel_ms;
+                self.submit_wait_readback_ms += submit_ms;
+                Ok(())
+            }
+            Err(CudaLaneFailure::Semantic(error)) => Err(error),
+            Err(CudaLaneFailure::Device(error)) => {
+                self.error = Some(error);
+                Err(ERROR_UNSUPPORTED)
+            }
         }
     }
 }

@@ -163,14 +163,151 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
+    let vector_lane_codelets = vector_lane_add_probe_codelets();
+    let vector_lane_pack_bytes = pyac::encode_pack(&vector_lane_codelets)?;
+    let vector_lane_pack = pyac::decode_pack(&vector_lane_pack_bytes)?;
+    let vector_lane_values = pyac::execute_pack(&vector_lane_pack)?;
+    let [pyac::PyacValue::Vector(pyac::literal::VectorElements::Float32(lanes))] =
+        vector_lane_values.as_slice()
+    else {
+        return Err(io::Error::other(format!(
+            "CPU vector-lane probe returned unexpected values: {vector_lane_values:?}"
+        ))
+        .into());
+    };
+    let vector_lane_result = json!({
+        "type": "vector",
+        "elementType": "float32",
+        "values": lanes.iter().map(|bits| f32::from_bits(*bits)).collect::<Vec<_>>()
+    });
+    let vector_lane_pack_hex = vector_lane_pack_bytes
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect::<String>();
     Ok(json!({
         "result": {"type": "unsigned", "value": value},
         "packHex": pack_hex,
         "dependencyResult": {"type": "unsigned", "value": dependency_value},
         "dependencyPackHex": dependency_pack_hex,
         "sectionsResult": sections_result,
-        "sectionsPackHex": sections_pack_hex
+        "sectionsPackHex": sections_pack_hex,
+        "vectorLaneResult": vector_lane_result,
+        "vectorLanePackHex": vector_lane_pack_hex
     }))
+}
+
+/// A small `.pyac` program whose single vector-add sentence writes sixteen
+/// independent float32 lanes, returned through its declared vector result.
+fn vector_lane_add_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
+    const NAME: u16 = 0x225e;
+    const NOMINATIVE: u16 = 0x24de;
+    const SOURCE: u16 = 0x313e;
+    const COMITATIVE: u16 = 0x490f;
+    const DESTINATION: u16 = 0x243e;
+    const DEONTIC: u16 = 0x295e;
+    const DEFINITION: u16 = 0x5217;
+    const RETURN: u16 = 0x2d9e;
+    const PARAGRAPH: u16 = 0x4e27;
+    const CEREMONY: u16 = 0xe8c9;
+    const VECTOR: u16 = 0x2b73;
+    const FLOAT: u16 = 0xaa6c;
+    const PLUS: u16 = 0x8a64;
+    const LEFT: u16 = 0xa8a0;
+    const RIGHT: u16 = 0x6844;
+    const OUTPUT: u16 = 0x4930;
+    const ROUTINE_FIRST: u16 = 0x6844;
+    const ROUTINE_SECOND: u16 = 0xa8a0;
+
+    fn append_sentence(codelets: &mut Vec<[u16; pyac::WORDS_PER_CODELET]>, tokens: &[u16]) {
+        let boundaries = [
+            NOMINATIVE,
+            SOURCE,
+            COMITATIVE,
+            DESTINATION,
+            DEONTIC,
+            DEFINITION,
+            RETURN,
+            PARAGRAPH,
+        ];
+        for (chunk_index, chunk) in tokens.chunks(pyac::WORDS_PER_CODELET - 1).enumerate() {
+            let final_codelet =
+                chunk_index + 1 == tokens.len().div_ceil(pyac::WORDS_PER_CODELET - 1);
+            let mut codelet = [0u16; pyac::WORDS_PER_CODELET];
+            codelet[0] = u16::from(final_codelet);
+            codelet[1..chunk.len() + 1].copy_from_slice(chunk);
+            for (slot, token) in chunk.iter().enumerate() {
+                if boundaries.contains(token) == final_codelet {
+                    codelet[0] |= 1 << (slot + 1);
+                }
+            }
+            codelets.push(codelet);
+        }
+    }
+
+    fn typed_vector(name: u16) -> [u16; 4] {
+        [VECTOR, FLOAT, NAME, name]
+    }
+
+    fn f32_quote(values: &[f32]) -> Vec<u16> {
+        let header = match values.len() {
+            2 => 0xd11d,
+            3 => 0xd71d,
+            4 => 0xd21d,
+            8 => 0xd31d,
+            16 => 0xd41d,
+            _ => unreachable!("probe uses an inline float32 vector width"),
+        };
+        let mut quote = vec![header];
+        for value in values {
+            let bits = value.to_bits();
+            quote.extend([bits as u16, (bits >> 16) as u16]);
+        }
+        quote
+    }
+
+    let mut codelets = Vec::new();
+    let mut definition = vec![NAME, ROUTINE_FIRST, ROUTINE_SECOND, NOMINATIVE];
+    definition.extend(typed_vector(LEFT));
+    definition.push(SOURCE);
+    definition.extend(typed_vector(RIGHT));
+    definition.push(COMITATIVE);
+    definition.extend(typed_vector(OUTPUT));
+    definition.extend([DESTINATION, CEREMONY, DEFINITION]);
+    append_sentence(&mut codelets, &definition);
+
+    let mut add = vec![NAME, LEFT, SOURCE];
+    add.extend(typed_vector(RIGHT));
+    add.push(COMITATIVE);
+    add.extend(typed_vector(OUTPUT));
+    add.extend([DESTINATION, PLUS, DEONTIC]);
+    append_sentence(&mut codelets, &add);
+    append_sentence(&mut codelets, &[NAME, OUTPUT, NOMINATIVE, RETURN]);
+    append_sentence(
+        &mut codelets,
+        &[
+            NAME,
+            ROUTINE_FIRST,
+            ROUTINE_SECOND,
+            NOMINATIVE,
+            CEREMONY,
+            PARAGRAPH,
+        ],
+    );
+
+    let left = [
+        1.0, -2.0, 0.5, 8.0, 2.0, 4.0, -3.0, 0.125, 9.0, -5.0, 6.0, 7.0, -8.0, 10.0, 11.0, 12.0,
+    ];
+    let right = [
+        3.0, 4.0, -0.25, 2.0, -2.0, 1.0, 3.0, 0.375, -1.0, 5.0, 2.0, -7.0, 8.0, 10.0, -11.0, 0.5,
+    ];
+    let mut invocation = f32_quote(&left);
+    invocation.push(SOURCE);
+    invocation.extend(f32_quote(&right));
+    invocation.push(COMITATIVE);
+    invocation.extend(typed_vector(OUTPUT));
+    invocation.extend([DESTINATION, ROUTINE_FIRST, ROUTINE_SECOND, DEONTIC]);
+    append_sentence(&mut codelets, &invocation);
+    codelets
 }
 
 /// Two independently named programlets return `1` and `2`; CUDA reports

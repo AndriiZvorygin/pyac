@@ -289,6 +289,7 @@ pub(super) fn apply_programlet_vector_action(
     vector_values: &mut [u32; MAX_PROGRAMLET_VECTOR_VALUE_WORDS],
     working_storage: &WorkingStorageView<'_>,
     storage: &StorageView<'_>,
+    lane_executor: Option<&mut dyn ProgramletLaneExecutor>,
 ) -> Result<(), u32> {
     if sentence.mood != DEONTIC || !is_programlet_vector_verb(sentence, tokens) {
         return Err(ERROR_UNSUPPORTED);
@@ -406,7 +407,18 @@ pub(super) fn apply_programlet_vector_action(
     {
         return Err(ERROR_UNSUPPORTED);
     }
-    let result = if vector.kind == VALUE_VECTOR_FLOAT32 {
+    let result = if verb == PLUS
+        && vector.kind == VALUE_VECTOR_FLOAT32
+        && let (Some(other), Some(executor)) = (other.as_ref(), lane_executor)
+    {
+        let mut result = vector;
+        executor.add_f32(
+            &vector.values[..vector.length],
+            &other.values[..other.length],
+            &mut result.values[..result.length],
+        )?;
+        result
+    } else if vector.kind == VALUE_VECTOR_FLOAT32 {
         apply_f32(&vector, scalar, other.as_ref(), verb)?
     } else {
         #[cfg(not(feature = "shader-f64"))]

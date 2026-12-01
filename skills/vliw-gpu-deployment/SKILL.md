@@ -52,6 +52,17 @@ ratios so interpreter parity is not mistaken for a GPU speedup. Housekeeper
 wall time includes admission and queue delays; use `kernelGpuMs` to inspect GPU
 compute time. The default run is one warmup and one timed job.
 
+After a CUDA change, run the Housekeeper parity suite as well:
+
+```sh
+bash container/pyac-vliw-runtime/command/parity.sh
+```
+
+It submits scalar, dependency-wave, section-order, and 16-lane float32 vector
+addition `.pyac` fixtures through Housekeeper and checks each result against
+the CPU reference. The suite also requires the vector fixture to report all 16
+lanes as executed by the CUDA lane worker.
+
 `deploy` is deliberately persistent: once the new worker is ready, it remains
 active even if the comparison fails. Inspect the error and use the printed
 rollback command if the previous worker should be restored. A failure before

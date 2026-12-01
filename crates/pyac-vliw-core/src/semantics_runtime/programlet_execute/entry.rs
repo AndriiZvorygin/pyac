@@ -5,6 +5,7 @@
 
 use super::super::*;
 use super::DependencyActionExecutor;
+use super::ProgramletLaneExecutor;
 use super::execute_numeric_programlet_at_with_directory_view;
 
 /// Level one of dispatch: the mood chooses a class table. `def` and the
@@ -160,6 +161,7 @@ pub fn execute_numeric_programlet_at_with_directory_words_and_storage_and_workin
         None,
         None,
         None,
+        None,
     )
 }
 
@@ -191,6 +193,7 @@ pub fn execute_numeric_programlet_at_with_directory_words_and_storage_and_workin
         frames,
         None,
         Some(dependency_scratch),
+        None,
         None,
     )
 }
@@ -227,6 +230,42 @@ pub fn execute_numeric_programlet_at_with_directory_words_and_storage_and_workin
         None,
         Some(dependency_scratch),
         Some(dependency_executor),
+        None,
+    )
+}
+
+/// Execute with scalar-action and independent vector-lane workers.
+#[allow(clippy::too_many_arguments)]
+pub fn execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_worker_executors(
+    words: &[impl VliwWord],
+    base_codelet: usize,
+    codelet_count: usize,
+    step_budget: u32,
+    routine_directory_words: &[u32],
+    directory_offset: usize,
+    storage: &StorageView<'_>,
+    working_storage: &mut WorkingStorageView<'_>,
+    symbol_words: &mut [u32; MAX_PROGRAMLET_SYMBOL_WORDS],
+    frames: &mut ProgramletStack,
+    dependency_scratch: &mut super::super::DependencyExecutionScratch,
+    dependency_executor: &mut dyn DependencyActionExecutor,
+    lane_executor: &mut dyn ProgramletLaneExecutor,
+) -> CoreResult {
+    execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_impl(
+        words,
+        base_codelet,
+        codelet_count,
+        step_budget,
+        routine_directory_words,
+        directory_offset,
+        storage,
+        working_storage,
+        symbol_words,
+        frames,
+        None,
+        Some(dependency_scratch),
+        Some(dependency_executor),
+        Some(lane_executor),
     )
 }
 
@@ -262,6 +301,7 @@ pub fn execute_numeric_programlet_at_with_directory_words_and_storage_and_workin
         Some(loop_iteration),
         None,
         None,
+        None,
     )
 }
 
@@ -279,6 +319,7 @@ fn execute_numeric_programlet_at_with_directory_words_and_storage_and_working_st
     loop_iteration: Option<u32>,
     dependency_scratch: Option<&mut super::super::DependencyExecutionScratch>,
     dependency_executor: Option<&mut dyn DependencyActionExecutor>,
+    lane_executor: Option<&mut dyn ProgramletLaneExecutor>,
 ) -> CoreResult {
     #[cfg(not(target_arch = "spirv"))]
     let directory =
@@ -306,5 +347,6 @@ fn execute_numeric_programlet_at_with_directory_words_and_storage_and_working_st
         loop_iteration,
         dependency_scratch,
         dependency_executor,
+        lane_executor,
     )
 }
