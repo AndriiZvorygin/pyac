@@ -184,6 +184,9 @@ pub(crate) const BOOLEAN_TYPE: u32 = 0x538f;
 
 pub(crate) const VECTOR_TYPE: u32 = 0x2b73;
 
+/// `ve`, the grammatical vector marker used in typed vector forms.
+pub(crate) const VECTOR_GRAMMAR: u32 = 0x2ede;
+
 pub(crate) const FLOAT_TYPE: u32 = 0xaa6c;
 
 pub(crate) const PAUCAL_WIDTH: u32 = 0x309e;

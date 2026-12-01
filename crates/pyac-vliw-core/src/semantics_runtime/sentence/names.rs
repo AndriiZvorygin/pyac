@@ -95,8 +95,8 @@ pub(crate) fn typed_name_span(
     let mut has_number = false;
     while index < end && is_class_word(sentence_at!(*tokens, index)) {
         match sentence_at!(*tokens, index) {
-            VECTOR_TYPE => has_vector = true,
-            FLOAT_TYPE => has_float = true,
+            VECTOR_TYPE | VECTOR_GRAMMAR => has_vector = true,
+            FLOAT_TYPE | FLOAT_CLASS => has_float = true,
             BOOLEAN_TYPE => has_boolean = true,
             _ => has_number = true,
         }

@@ -14,6 +14,7 @@ const VECTOR_WORD: u32 = 0x2b73;
 const ANSWER_WORD: u32 = 0x4930;
 const PROJECTION_INPUT_WORD: u32 = 0x4ac6;
 const PROJECTION_ROUTINE_NAME: [u32; 2] = [0xeb0b, 0x49b3];
+const FLOAT32_VECTOR_TYPE: [u32; 3] = [FLOAT_CLASS, PLURAL_WIDTH, 0x2ede];
 
 /// The softmax section name is the two-word `weight feature`.
 const SOFTMAX_NAME: [u32; 2] = [WEIGHT_WORD, FEATURE_WORD];
@@ -245,7 +246,7 @@ fn append_mutable_output_vector(words: &mut std::vec::Vec<u32>, name: u32, lengt
     let mut tokens = std::vec![NAME_TYPE, name, NOMINATIVE, QUOTED_GRAMMAR, 0];
     for text in [
         b"state".as_slice(),
-        b"vector float32".as_slice(),
+        b"fyih pu ve".as_slice(),
         b"state".as_slice(),
     ] {
         tokens.extend([0x0e1d, text.len() as u32]);
@@ -263,11 +264,11 @@ fn append_projection_program(words: &mut std::vec::Vec<u32>, width: u32) {
     let mut definition = std::vec![NAME_TYPE];
     definition.extend_from_slice(&PROJECTION_ROUTINE_NAME);
     definition.push(NOMINATIVE);
-    definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[INPUT]));
+    definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[INPUT]));
     definition.push(SOURCE);
-    definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[WEIGHTS]));
+    definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[WEIGHTS]));
     definition.push(INSTRUMENTAL);
-    definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[ANSWER_NAME]));
+    definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[ANSWER_NAME]));
     definition.extend([DESTINATION, CEREMONY, MOOD_DEFINITION]);
     append_auto(words, &definition);
 
@@ -311,8 +312,9 @@ fn append_projection_program(words: &mut std::vec::Vec<u32>, width: u32) {
         NUMBER_QUOTE,
         width,
         TO_INDEX,
-        VECTOR_TYPE,
-        FLOAT_TYPE,
+        FLOAT_CLASS,
+        PLURAL_WIDTH,
+        0x2ede,
         NAME_TYPE,
         ANSWER_NAME,
         DESTINATION,

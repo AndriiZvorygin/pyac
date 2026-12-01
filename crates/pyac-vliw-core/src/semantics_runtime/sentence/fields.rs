@@ -172,7 +172,7 @@ impl FieldBuilder {
 ///
 /// ```text
 /// gi <root…>               a name
-/// dlek flut gi <hzit>      a vector-float name
+/// fyih pu ve gi <hzit>     a float32-vector name
 /// ```
 ///
 /// `gi sa` is rejected, because `sa` is a pronoun doing its grammatical job
@@ -232,5 +232,9 @@ pub(crate) fn validate_field_tags(
 /// Width words, the boolean class, and the vector/float class words: each says
 /// "what follows is a value of this kind", which is why none of them is a name.
 pub(crate) fn is_class_word(word: u32) -> bool {
-    is_width_word(word) || matches!(word, VECTOR_TYPE | FLOAT_TYPE)
+    is_width_word(word)
+        || matches!(
+            word,
+            VECTOR_TYPE | FLOAT_TYPE | VECTOR_GRAMMAR | FLOAT_CLASS
+        )
 }
