@@ -66,7 +66,8 @@ It submits scalar, dependency-wave, section-order, and vector-lane `.pyac`
 fixtures through Housekeeper and checks each result against the CPU reference.
 The vector fixture adds two 16-lane float32 vectors, takes elementwise maximum
 and minimum, then multiplies, subtracts, and divides by scalars and applies
-`exponential`. The suite requires all 112 lane executions to be reported by the
+`exponential`. Binary vector actions read the left vector from `source` and the
+right vector from comitative case `mwah`. The suite requires all 112 lane executions to be reported by the
 CUDA lane worker. A separate 128-lane argmax fixture checks first-index tie
 behavior across multiple reduction stages and requires all 128 input lanes to be
 reported by the CUDA reduction worker.

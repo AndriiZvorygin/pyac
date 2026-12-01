@@ -6,6 +6,29 @@ and exact test outcome. A queued or timed-out job is not a passing test. Entries
 are historical: compare the recorded source revision with `git rev-parse HEAD`
 before assuming the deployed artifact matches the checkout.
 
+## 2026-12-01: Pairwise float32 vector minimum lane operation
+
+Added elementwise minimum for two float32 vectors. The action is the Pyac
+compound `psec bwit`; the second vector is supplied by comitative case `mwah`,
+with `source` and `destination` retaining their normal roles. The CUDA lane
+executor reuses the maximum kernel through sign-bit inversion. The clean image
+was deployed to the VLIW service independently of Housekeeper, then all parity
+fixtures were submitted through Housekeeper.
+
+| Field | Evidence |
+| --- | --- |
+| Source revision / checkout | `7cb47427ed40fbe7c9a9b3ac4bdfa453e2ffc44b`; clean |
+| Host and route | Mriczo client -> Mriczo Housekeeper -> Rust CUDA cubin worker |
+| GPU | NVIDIA GeForce RTX 3090 |
+| Runtime image | `sha256:abf7581af8ae64a2f3a08eb8a53a44b885dc545acb02f2ea36c3b351b9ab12dd` (`liberit/pyac-vliw-runtime:cuda-sm86-8eb532f58644e13b`) |
+| Cubin SHA-256 | `8eb532f58644e13b8d20df211889033b0b8161352e7e5f9343198ce89de418f3` |
+| Runtime readiness | Cubin initialization 0.13 s; ready in 738 ms |
+| CPU checks | `cargo test --release -q`; `PYAC_REFERENCE_VOLUME=dictionary/reference.pyac cargo test --release -q`; `cargo build --release --all-targets -q`; `cargo fmt --all --check`; passed, including 183 core tests |
+| Projection canary | 768/768 float32 outputs matched; CPU 20.277 ms, CUDA kernel 2.924 ms, Housekeeper wall 3,577 ms |
+| Housekeeper parity | All nine fixtures passed: scalar; dependency wave (3 waves / 5 actions); sections; seven vector operations (112 lanes); argmax, max value, argmin, and min value (65,535 lanes each); trailing scalar |
+| Deployment | New VLIW runtime retained on Mriczo; Housekeeper remained running and handled canary/parity requests |
+| Rollback | `bash container/pyac-vliw-runtime/command/cuda-canary.sh mriczo liberit/pyac-vliw-runtime:cuda-sm86-8eb532f58644e13b rollback` |
+
 ## 2026-12-01: Conditional routines retain dependency scheduling
 
 The full-routine return-layout guard now checks ordinary sentences by their

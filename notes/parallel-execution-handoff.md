@@ -22,9 +22,9 @@ vector `plus`, `maximum`, and **minimum** (compound `psec bwit`, *"the smallest
 possible quantity"*), vector-by-scalar `multiply`, `subtract`, and `divide`,
 plus vector `exponential`, with one CUDA thread per lane after the interpreter
 resolves cases: `source` + `comitative` (`mwah`) → `destination` for
-binary/scalar actions, and `source` → `destination` for `exponential`. The
-minimum lane operation passes CPU sequential-equivalence tests; CUDA parity is
-pending a rebuilt cubin. The
+binary/scalar actions, and `source` → `destination` for `exponential`. All seven
+lane operations pass CPU sequential-equivalence tests and Housekeeper CUDA
+parity. The
 staged float32 maximum and minimum reductions (minimum compound `psec bwit`,
 *"the smallest possible quantity"*) each return their first matching index or
 extremum value. Both read counted type-6 quotes directly, so neither path is
@@ -66,11 +66,12 @@ and its result matches source order. Repeated `plus` accumulator writes to one
 binding also match source order, with the next write waiting for the prior
 destination version while an independent write runs beside it.
 
-Vector-lane equivalence tests compare 16-lane float32 vector `plus` and
-`maximum`, 8-lane scalar `multiply`, `subtract`, and `divide`, and a 5-lane
-`exponential` action with the sequential interpreter. The maximum case checks
-ties; arithmetic tests cover divide-by-zero and exponential-domain errors. The
-source CUDA parity fixture runs all seven operations at sixteen lanes each.
+Vector-lane equivalence tests compare 16-lane float32 vector `plus`, `maximum`,
+and `minimum`, 8-lane scalar `multiply`, `subtract`, and `divide`, and a 5-lane
+`exponential` action with the sequential interpreter. Maximum and minimum cases
+check tie behavior; arithmetic tests cover divide-by-zero and
+exponential-domain errors. The source CUDA parity fixture runs all seven
+operations at sixteen lanes each.
 
 Conditional regression coverage checks both comparison outcomes, predicate and
 branch dependencies, a later reader waiting for the joined version, step-budget
@@ -138,7 +139,7 @@ Three execution modes, three different grains:
 | `execute_pyac_pack` | one thread per codelet group | `threads(64)` | works |
 | `execute_pyac_programlet` | one invocation runs the whole programlet | `threads(1)` | sequential fallback |
 | `execute_pyac_dependency_wave` | one thread per ready scalar action | one 64-thread block; host waits between waves | implemented for bounded local scalar runs, including singleton waves |
-| float32 vector `plus`, `maximum`, `minimum` / scalar `multiply`, `subtract`, `divide`, `exponential` lane worker | one thread per vector lane | one 64-thread block; interpreter waits before continuing | minimum CUDA parity pending cubin rebuild |
+| float32 vector `plus`, `maximum`, `minimum` / scalar `multiply`, `subtract`, `divide`, `exponential` lane worker | one thread per vector lane | one 64-thread block; interpreter waits before continuing | all seven operations parity-verified through Housekeeper |
 | float32 vector `maximum` / **minimum** reduction (`psec bwit` compound, "the smallest possible quantity"); argmax / argmin | one thread reduces each contiguous group; staged partials | one block per group, repeated launches until one result | accepts counted type-6 quotes through 65,535 lanes; CPU and Housekeeper parity at full count |
 | `execute_pyac_sections` | one thread per section (≤64) | one thread per CUDA block | works across sections; each section body is sequential |
 
