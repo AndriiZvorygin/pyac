@@ -23,9 +23,14 @@ and float64 vector `plus`, `maximum`, and **minimum** (compound `psec bwit`,
 and `divide`, plus vector `exponential`, with one CUDA thread per lane after the
 interpreter resolves cases: `source` + `comitative` (`mwah`) → `destination` for
 binary/scalar actions, and `source` → `destination` for `exponential`. All seven
-float32 and float64 lane operations pass CPU sequential-equivalence tests.
-Housekeeper CUDA parity covers 112 float32 lanes and 28 float64 lanes on SWAC's
-RTX 3060. The staged float32 maximum and minimum reductions (minimum compound
+float32 and float64 lane operations pass CPU sequential-equivalence tests. A
+wide float32 path now maps the same seven actions when the input exceeds the
+16-lane inline frame, writing into declared invocation working storage. It
+accepts counted quotes, rank-1 external storage, and invocation working-storage
+inputs. CPU tests compare all seven actions above the inline width and chain two
+exponentials over 65,535 lanes; full-width Housekeeper parity is pending.
+Housekeeper CUDA parity covers 112 inline-width float32 lanes and 28 float64
+lanes on SWAC's RTX 3060. The staged float32 maximum and minimum reductions (minimum compound
 `psec bwit`, *"the smallest possible quantity"*) each return their first
 matching index or extremum value. They read counted type-6 quotes and rank-1
 vectors in external or invocation working storage, so these paths are not
@@ -270,7 +275,8 @@ and worker actions that can execute the remaining forms. The lane worker now
 handles case-resolved float32 and float64 addition, vector maximum and minimum,
 scalar multiply/subtract/divide, and exponential. Pairwise minimum uses
 compound `psec bwit`, with its second vector in the comitative (`mwah`) case.
-Other vector and storage actions keep the sequential path.
+The wide mapper only adds these seven float32 elementwise actions; other vector
+and storage actions keep their sequential path.
 
 ### 2. Single-writer enforcement, control-aware
 
@@ -375,10 +381,13 @@ minimum reductions and argmax/argmin now use staged contiguous groups; equal
 extrema select the lowest source index, preserving the sequential result.
 Housekeeper fixtures check both full-width reduction values and indices. Sum
 (`kl6m psas`) and variance remain serial because their parallel reduction order
-has not been defined. Other elementwise operations still run serially.
-Extending cooperation to them needs an operation-specific proof of disjoint
-writes or a defined reduction, plus synchronization that builds for both
-`nvptx64` and `spirv`.
+has not been defined. The wide float32 mapper supports only the seven listed
+elementwise operations and requires a declared invocation working-storage
+destination; float64 keeps the existing inline-width path. Unlisted vector and
+storage operations stay on their existing sequential paths. Extending
+cooperation to them needs an operation-specific proof of disjoint writes or a
+defined reduction, plus synchronization that builds for both `nvptx64` and
+`spirv`.
 
 Constraint: the core is `#![no_std]` and must keep building for `nvptx64` and
 `spirv`; `gpu_parity_shape` guards this. Synchronization must be abstracted so

@@ -236,7 +236,7 @@ fn execute_numeric_programlet_at_with_directory_view(
                         &mut frames.vector_values,
                         frame_index,
                         length,
-                        &*working_storage,
+                        working_storage,
                     ) {
                         return CoreResult::failure(error, steps);
                     }
@@ -388,7 +388,7 @@ fn execute_numeric_programlet_at_with_directory_view(
                         slots,
                         &mut vector_slots,
                         &mut frames.vector_values,
-                        &*working_storage,
+                        working_storage,
                         storage,
                         lane_executor
                             .as_mut()

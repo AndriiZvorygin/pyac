@@ -8,7 +8,8 @@ use pyac_vliw_core::{
     DEFAULT_PROGRAMLET_STEP_BUDGET, DependencyActionExecutor, DependencyExecutionScratch,
     ERROR_DIVISION_BY_ZERO, ERROR_FLOAT_DOMAIN, ERROR_MALFORMED, ERROR_UNSUPPORTED,
     ERROR_VECTOR_WIDTH, ProgramletDependencyAction, ProgramletDependencyActionResult,
-    ProgramletF32Input, ProgramletLaneExecutor, ProgramletStack, StorageView, WorkingStorageView,
+    ProgramletF32Input, ProgramletF32Map, ProgramletF32Operation, ProgramletLaneExecutor,
+    ProgramletStack, StorageView, WorkingStorageView,
     execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_worker_executors,
     has_dependency_action_run, has_programlet_vector_lane_candidate,
 };
@@ -1164,6 +1165,63 @@ impl<'a> CudaProgramletLaneExecutor<'a> {
 }
 
 impl ProgramletLaneExecutor for CudaProgramletLaneExecutor<'_> {
+    fn map_wide_f32(
+        &mut self,
+        lanes: &mut dyn ProgramletF32Map,
+        scalar: Option<u32>,
+        operation: ProgramletF32Operation,
+    ) -> Result<(), u32> {
+        let lane_count = lanes.length();
+        if lane_count == 0 {
+            return Err(ERROR_VECTOR_WIDTH);
+        }
+        let mut left = Vec::with_capacity(lane_count);
+        for lane in 0..lane_count {
+            left.push(lanes.input_lane_bits(0, lane)?);
+        }
+        let vector_operand = matches!(
+            operation,
+            ProgramletF32Operation::Add
+                | ProgramletF32Operation::Maximum
+                | ProgramletF32Operation::Minimum
+        );
+        let right = if vector_operand {
+            let mut right = Vec::with_capacity(lane_count);
+            for lane in 0..lane_count {
+                right.push(lanes.input_lane_bits(1, lane)?);
+            }
+            Some(right)
+        } else {
+            None
+        };
+        let mut result = vec![0u32; lane_count];
+        match operation {
+            ProgramletF32Operation::Add => {
+                self.add_f32(&left, right.as_deref().ok_or(ERROR_MALFORMED)?, &mut result)?
+            }
+            ProgramletF32Operation::Maximum => {
+                self.maximum_f32(&left, right.as_deref().ok_or(ERROR_MALFORMED)?, &mut result)?
+            }
+            ProgramletF32Operation::Minimum => {
+                self.minimum_f32(&left, right.as_deref().ok_or(ERROR_MALFORMED)?, &mut result)?
+            }
+            ProgramletF32Operation::Multiply => {
+                self.multiply_scalar_f32(&left, scalar.ok_or(ERROR_MALFORMED)?, &mut result)?
+            }
+            ProgramletF32Operation::Subtract => {
+                self.subtract_scalar_f32(&left, scalar.ok_or(ERROR_MALFORMED)?, &mut result)?
+            }
+            ProgramletF32Operation::Divide => {
+                self.divide_scalar_f32(&left, scalar.ok_or(ERROR_MALFORMED)?, &mut result)?
+            }
+            ProgramletF32Operation::Exponential => self.exponential_f32(&left, &mut result)?,
+        }
+        for (lane, bits) in result.into_iter().enumerate() {
+            lanes.write_lane_bits(lane, bits)?;
+        }
+        Ok(())
+    }
+
     fn add_f64(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32> {
         self.execute_f64(left, right, output, F64_LANE_ADD)
     }

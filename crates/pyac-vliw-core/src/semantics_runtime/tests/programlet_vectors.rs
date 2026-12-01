@@ -1,4 +1,5 @@
 use super::*;
+use std::vec::Vec;
 
 // Section names in this fixture, each written as the atom it actually is. The
 // aliases beside each atom say what the test is using it for, which is the only
@@ -23,6 +24,7 @@ const ANSWER_NAME: u32 = ANSWER_WORD;
 const MAXIMUM_NAME: u32 = COUNT_WORD;
 const SHIFTED_NAME: u32 = WEIGHT_WORD;
 const EXPONENTIALS_NAME: u32 = VECTOR_WORD;
+const SECOND_EXPONENTIALS_NAME: u32 = WEIGHT_WORD;
 const DENOMINATOR_NAME: u32 = COUNT_WORD;
 const WORD_FORM_NAME: [u32; 2] = [0xa96a, 0x0960]; // `tlat hfam`, word form.
 const ANSWER_ROUTINE: u32 = ANSWER_WORD;
@@ -344,9 +346,22 @@ fn append_f64_vector_operation(
 struct CountingLaneExecutor {
     calls: usize,
     lanes: usize,
+    wide_calls: usize,
+    wide_lanes: usize,
 }
 
 impl ProgramletLaneExecutor for CountingLaneExecutor {
+    fn map_wide_f32(
+        &mut self,
+        lanes: &mut dyn ProgramletF32Map,
+        scalar: Option<u32>,
+        operation: ProgramletF32Operation,
+    ) -> Result<(), u32> {
+        self.wide_calls += 1;
+        self.wide_lanes += lanes.length();
+        SequentialProgramletLaneExecutor.map_wide_f32(lanes, scalar, operation)
+    }
+
     fn add_f32(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32> {
         self.calls += 1;
         self.lanes += left.len();
@@ -524,6 +539,122 @@ fn append_minimum_reduction_program(
     output_type: u32,
 ) {
     append_extremum_reduction_program(words, quote, output_type, &[0xeb44, 0xa831]);
+}
+
+fn append_wide_exponential_program(
+    words: &mut std::vec::Vec<u32>,
+    quote: std::vec::Vec<u32>,
+    lanes: usize,
+) {
+    let mut definition = std::vec![NAME_TYPE, ANSWER_ROUTINE, NOMINATIVE];
+    definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[LOGITS_NAME]));
+    definition.push(SOURCE);
+    definition.extend(typed_name(&[NUMBER_TYPE], &[ANSWER_NAME]));
+    definition.extend([DESTINATION, CEREMONY, MOOD_DEFINITION]);
+    append_auto(words, &definition);
+
+    append_mutable_output_vector(words, EXPONENTIALS_NAME, lanes as u32);
+    append_mutable_output_vector(words, SECOND_EXPONENTIALS_NAME, lanes as u32);
+    let mut exponential = std::vec![NAME_TYPE, LOGITS_NAME, SOURCE];
+    exponential.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[EXPONENTIALS_NAME]));
+    exponential.extend([DESTINATION, EXPONENTIAL, DEONTIC]);
+    append_auto(words, &exponential);
+
+    let mut second_exponential = std::vec![NAME_TYPE, EXPONENTIALS_NAME, SOURCE];
+    second_exponential.extend(typed_name(
+        &FLOAT32_VECTOR_TYPE,
+        &[SECOND_EXPONENTIALS_NAME],
+    ));
+    second_exponential.extend([DESTINATION, EXPONENTIAL, DEONTIC]);
+    append_auto(words, &second_exponential);
+
+    let mut maximum_index = std::vec![NAME_TYPE, SECOND_EXPONENTIALS_NAME, SOURCE];
+    maximum_index.extend(typed_name(&[NUMBER_TYPE], &[ANSWER_NAME]));
+    maximum_index.extend([DESTINATION, 0xa9b2, 0xa831, DEONTIC]);
+    append_auto(words, &maximum_index);
+
+    append_auto(words, &[NAME_TYPE, ANSWER_NAME, NOMINATIVE, MOOD_RETURN]);
+    append_auto(
+        words,
+        &[
+            NAME_TYPE,
+            ANSWER_ROUTINE,
+            NOMINATIVE,
+            CEREMONY,
+            MOOD_PARAGRAPH,
+        ],
+    );
+
+    let mut invocation = quote;
+    invocation.push(SOURCE);
+    invocation.extend(typed_name(&[NUMBER_TYPE], &[ANSWER_NAME]));
+    invocation.extend([DESTINATION, ANSWER_ROUTINE, DEONTIC]);
+    append_auto(words, &invocation);
+}
+
+fn append_wide_vector_action_program(
+    words: &mut std::vec::Vec<u32>,
+    left_quote: std::vec::Vec<u32>,
+    right_vector_quote: Option<std::vec::Vec<u32>>,
+    scalar: Option<f32>,
+    verb: &[u32],
+    lanes: usize,
+) {
+    let mut definition = std::vec![NAME_TYPE, ANSWER_ROUTINE, NOMINATIVE];
+    definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[LOGITS_NAME]));
+    definition.push(SOURCE);
+    if right_vector_quote.is_some() {
+        definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[WEIGHT_WORD]));
+        definition.push(COMITATIVE);
+    } else if scalar.is_some() {
+        definition.extend(typed_name(&[FLOAT_TYPE], &[COUNT_WORD]));
+        definition.push(COMITATIVE);
+    }
+    definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[ANSWER_NAME]));
+    definition.extend([DESTINATION, CEREMONY, MOOD_DEFINITION]);
+    append_auto(words, &definition);
+
+    append_mutable_output_vector(words, EXPONENTIALS_NAME, lanes as u32);
+    let mut action = std::vec![NAME_TYPE, LOGITS_NAME, SOURCE];
+    if right_vector_quote.is_some() {
+        action.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[WEIGHT_WORD]));
+        action.push(COMITATIVE);
+    } else if scalar.is_some() {
+        action.extend(typed_name(&[FLOAT_TYPE], &[COUNT_WORD]));
+        action.push(COMITATIVE);
+    }
+    action.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[EXPONENTIALS_NAME]));
+    action.push(DESTINATION);
+    action.extend_from_slice(verb);
+    action.push(DEONTIC);
+    append_auto(words, &action);
+    append_auto(
+        words,
+        &[NAME_TYPE, EXPONENTIALS_NAME, NOMINATIVE, MOOD_RETURN],
+    );
+    append_auto(
+        words,
+        &[
+            NAME_TYPE,
+            ANSWER_ROUTINE,
+            NOMINATIVE,
+            CEREMONY,
+            MOOD_PARAGRAPH,
+        ],
+    );
+
+    let mut invocation = left_quote;
+    invocation.push(SOURCE);
+    if let Some(right_quote) = right_vector_quote {
+        invocation.extend(right_quote);
+        invocation.push(COMITATIVE);
+    } else if let Some(value) = scalar {
+        let bits = value.to_bits();
+        invocation.extend([0xd01d, bits & 0xffff, bits >> 16, COMITATIVE]);
+    }
+    invocation.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[ANSWER_NAME]));
+    invocation.extend([DESTINATION, ANSWER_ROUTINE, DEONTIC]);
+    append_auto(words, &invocation);
 }
 
 fn append_extremum_reduction_program(
@@ -776,7 +907,12 @@ fn run_with_counting_lane_executor(words: &[u32]) -> (CoreResult, usize, usize) 
     let mut frames = ProgramletStack::EMPTY;
     let mut scratch = DependencyExecutionScratch::EMPTY;
     let mut dependency_executor = SequentialDependencyActionExecutor;
-    let mut lane_executor = CountingLaneExecutor { calls: 0, lanes: 0 };
+    let mut lane_executor = CountingLaneExecutor {
+        calls: 0,
+        lanes: 0,
+        wide_calls: 0,
+        wide_lanes: 0,
+    };
     let result = execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_worker_executors(
         words,
         0,
@@ -885,7 +1021,12 @@ fn assert_parallel_vector_binary_action_matches_sequential(
     let mut frames = ProgramletStack::EMPTY;
     let mut scratch = DependencyExecutionScratch::EMPTY;
     let mut dependency_executor = SequentialDependencyActionExecutor;
-    let mut lane_executor = CountingLaneExecutor { calls: 0, lanes: 0 };
+    let mut lane_executor = CountingLaneExecutor {
+        calls: 0,
+        lanes: 0,
+        wide_calls: 0,
+        wide_lanes: 0,
+    };
     let actual = execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_worker_executors(
         &words,
         0,
@@ -953,7 +1094,12 @@ fn assert_parallel_vector_action_matches_sequential(
     let mut frames = ProgramletStack::EMPTY;
     let mut scratch = DependencyExecutionScratch::EMPTY;
     let mut dependency_executor = SequentialDependencyActionExecutor;
-    let mut lane_executor = CountingLaneExecutor { calls: 0, lanes: 0 };
+    let mut lane_executor = CountingLaneExecutor {
+        calls: 0,
+        lanes: 0,
+        wide_calls: 0,
+        wide_lanes: 0,
+    };
     let actual = execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_worker_executors(
         &words,
         0,
@@ -1640,7 +1786,12 @@ fn counted_storage_vectors_support_maximum_and_minimum_reductions() {
         let mut parallel_payload = [];
         let mut parallel_working = WorkingStorageView::new(&[], &[], &mut parallel_payload);
         let mut dependency_executor = SequentialDependencyActionExecutor;
-        let mut lane_executor = CountingLaneExecutor { calls: 0, lanes: 0 };
+        let mut lane_executor = CountingLaneExecutor {
+            calls: 0,
+            lanes: 0,
+            wide_calls: 0,
+            wide_lanes: 0,
+        };
         let actual = execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_worker_executors(
             &words,
             0,
@@ -1754,7 +1905,12 @@ fn counted_working_storage_vectors_support_maximum_and_minimum_reductions() {
             &mut parallel_payload,
         );
         let mut dependency_executor = SequentialDependencyActionExecutor;
-        let mut lane_executor = CountingLaneExecutor { calls: 0, lanes: 0 };
+        let mut lane_executor = CountingLaneExecutor {
+            calls: 0,
+            lanes: 0,
+            wide_calls: 0,
+            wide_lanes: 0,
+        };
         let actual = execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_worker_executors(
             &words,
             0,
@@ -1776,6 +1932,352 @@ fn counted_working_storage_vectors_support_maximum_and_minimum_reductions() {
         assert_eq!(lane_executor.calls, 1);
         assert_eq!(lane_executor.lanes, LANES);
     }
+}
+
+#[test]
+fn counted_quote_exponential_maps_to_working_storage_at_full_width() {
+    const LANES: usize = MAX_U16 as usize;
+    let values = (0..LANES)
+        .map(|index| if index + 1 == LANES { 0.0 } else { -1.0 })
+        .collect::<std::vec::Vec<_>>();
+    let mut words = std::vec::Vec::new();
+    append_wide_exponential_program(&mut words, f32_quote(&values), LANES);
+    let codelet_count = words.len() / CODELET_WORDS;
+    let mut directory = [0; PROGRAMLET_ROUTINE_DIRECTORY_WORDS];
+    build_programlet_routine_directory_words(&words, 0, codelet_count, &mut directory)
+        .expect("routine directory");
+    let mut bindings = [WorkingStorageBinding::EMPTY; 2];
+    let mut names = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+    let (binding_count, name_count, payload_words) =
+        discover_programlet_working_storage(&words, 0, codelet_count, &mut bindings, &mut names)
+            .expect("working-storage declaration");
+    assert_eq!(payload_words, LANES * 2);
+
+    let mut expected_payload = std::vec![0; payload_words];
+    let expected = {
+        let mut working_storage = WorkingStorageView::new(
+            &bindings[..binding_count],
+            &names[..name_count],
+            &mut expected_payload,
+        );
+        let mut symbols = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+        let mut frames = ProgramletStack::EMPTY;
+        execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage(
+            &words,
+            0,
+            codelet_count,
+            DEFAULT_PROGRAMLET_STEP_BUDGET,
+            &directory,
+            0,
+            &StorageView::EMPTY,
+            &mut working_storage,
+            &mut symbols,
+            &mut frames,
+        )
+    };
+    assert_eq!(expected.error, 0, "sequential wide map: {expected:?}");
+    assert_eq!(expected.value_kind, VALUE_UNSIGNED);
+    assert_eq!(expected.values[0], 65_534);
+
+    let mut actual_payload = std::vec![0; payload_words];
+    let mut lane_executor = CountingLaneExecutor {
+        calls: 0,
+        lanes: 0,
+        wide_calls: 0,
+        wide_lanes: 0,
+    };
+    let actual = {
+        let mut working_storage = WorkingStorageView::new(
+            &bindings[..binding_count],
+            &names[..name_count],
+            &mut actual_payload,
+        );
+        let mut symbols = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+        let mut frames = ProgramletStack::EMPTY;
+        let mut scratch = DependencyExecutionScratch::EMPTY;
+        let mut dependency_executor = SequentialDependencyActionExecutor;
+        execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_worker_executors(
+            &words,
+            0,
+            codelet_count,
+            DEFAULT_PROGRAMLET_STEP_BUDGET,
+            &directory,
+            0,
+            &StorageView::EMPTY,
+            &mut working_storage,
+            &mut symbols,
+            &mut frames,
+            &mut scratch,
+            &mut dependency_executor,
+            &mut lane_executor,
+        )
+    };
+    assert_eq!(actual.error, expected.error, "wide lane worker: {actual:?}");
+    assert_eq!(actual.value_kind, expected.value_kind);
+    assert_eq!(actual.values, expected.values);
+    assert_eq!(actual_payload, expected_payload);
+    assert_eq!(lane_executor.calls, 1);
+    assert_eq!(lane_executor.lanes, LANES);
+    assert_eq!(lane_executor.wide_calls, 2);
+    assert_eq!(lane_executor.wide_lanes, LANES * 2);
+}
+
+#[test]
+fn wide_working_storage_maps_preserve_each_vector_operation() {
+    const LANES: usize = MAX_VECTOR_LANES + 1;
+    let left = (0..LANES)
+        .map(|lane| lane as f32 / 4.0 - 2.0)
+        .collect::<std::vec::Vec<_>>();
+    let right = (0..LANES)
+        .map(|lane| 1.5 - lane as f32 / 8.0)
+        .collect::<std::vec::Vec<_>>();
+    let cases = [
+        (
+            &[PLUS][..],
+            Some(f32_quote(&right)),
+            None,
+            left.iter()
+                .zip(&right)
+                .map(|(a, b)| a + b)
+                .collect::<Vec<_>>(),
+        ),
+        (
+            &[0xa9b2, 0xa831][..],
+            Some(f32_quote(&right)),
+            None,
+            left.iter()
+                .zip(&right)
+                .map(|(a, b)| if b > a { *b } else { *a })
+                .collect::<Vec<_>>(),
+        ),
+        (
+            &[0xeb44, 0xa831][..],
+            Some(f32_quote(&right)),
+            None,
+            left.iter()
+                .zip(&right)
+                .map(|(a, b)| if b < a { *b } else { *a })
+                .collect::<Vec<_>>(),
+        ),
+        (
+            &[MULTIPLY][..],
+            None,
+            Some(0.5),
+            left.iter().map(|value| value * 0.5).collect::<Vec<_>>(),
+        ),
+        (
+            &[SUBTRACT][..],
+            None,
+            Some(0.25),
+            left.iter().map(|value| value - 0.25).collect::<Vec<_>>(),
+        ),
+        (
+            &[DIVIDE][..],
+            None,
+            Some(2.0),
+            left.iter().map(|value| value / 2.0).collect::<Vec<_>>(),
+        ),
+        (
+            &[EXPONENTIAL][..],
+            None,
+            None,
+            left.iter()
+                .map(|value| programlet_exponential_f32(*value).expect("finite exponential"))
+                .collect::<Vec<_>>(),
+        ),
+    ];
+
+    for (verb, right_quote, scalar, expected_values) in cases {
+        let mut words = std::vec::Vec::new();
+        append_wide_vector_action_program(
+            &mut words,
+            f32_quote(&left),
+            right_quote,
+            scalar,
+            verb,
+            LANES,
+        );
+        let codelet_count = words.len() / CODELET_WORDS;
+        let mut directory = [0; PROGRAMLET_ROUTINE_DIRECTORY_WORDS];
+        build_programlet_routine_directory_words(&words, 0, codelet_count, &mut directory)
+            .expect("routine directory");
+        let mut bindings = [WorkingStorageBinding::EMPTY; 1];
+        let mut names = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+        let (binding_count, name_count, payload_words) = discover_programlet_working_storage(
+            &words,
+            0,
+            codelet_count,
+            &mut bindings,
+            &mut names,
+        )
+        .expect("working-storage declaration");
+        assert_eq!(payload_words, LANES);
+
+        let mut expected_payload = std::vec![0; payload_words];
+        let expected = {
+            let mut working = WorkingStorageView::new(
+                &bindings[..binding_count],
+                &names[..name_count],
+                &mut expected_payload,
+            );
+            let mut symbols = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+            let mut frames = ProgramletStack::EMPTY;
+            execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage(
+                &words,
+                0,
+                codelet_count,
+                DEFAULT_PROGRAMLET_STEP_BUDGET,
+                &directory,
+                0,
+                &StorageView::EMPTY,
+                &mut working,
+                &mut symbols,
+                &mut frames,
+            )
+        };
+        assert_eq!(
+            expected.error, 0,
+            "sequential action {verb:?}: {expected:?}"
+        );
+        let direct_expected = expected_values
+            .iter()
+            .map(|value| value.to_bits())
+            .collect::<Vec<_>>();
+        assert_eq!(expected_payload, direct_expected, "operation {verb:?}");
+
+        let mut actual_payload = std::vec![0; payload_words];
+        let mut symbols = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+        let mut frames = ProgramletStack::EMPTY;
+        let mut scratch = DependencyExecutionScratch::EMPTY;
+        let mut dependency_executor = SequentialDependencyActionExecutor;
+        let mut lane_executor = CountingLaneExecutor {
+            calls: 0,
+            lanes: 0,
+            wide_calls: 0,
+            wide_lanes: 0,
+        };
+        let actual = {
+            let mut working = WorkingStorageView::new(
+                &bindings[..binding_count],
+                &names[..name_count],
+                &mut actual_payload,
+            );
+            execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_worker_executors(
+                &words,
+                0,
+                codelet_count,
+                DEFAULT_PROGRAMLET_STEP_BUDGET,
+                &directory,
+                0,
+                &StorageView::EMPTY,
+                &mut working,
+                &mut symbols,
+                &mut frames,
+                &mut scratch,
+                &mut dependency_executor,
+                &mut lane_executor,
+            )
+        };
+        assert_eq!(
+            actual.error, expected.error,
+            "worker action {verb:?}: {actual:?}"
+        );
+        assert_eq!(actual.value_kind, expected.value_kind);
+        assert_eq!(actual.values, expected.values);
+        assert_eq!(
+            actual_payload, expected_payload,
+            "worker operation {verb:?}"
+        );
+        assert_eq!(lane_executor.wide_calls, 1, "operation {verb:?}");
+        assert_eq!(lane_executor.wide_lanes, LANES, "operation {verb:?}");
+    }
+}
+
+#[test]
+fn wide_working_storage_map_errors_leave_the_output_unchanged() {
+    const LANES: usize = MAX_VECTOR_LANES + 1;
+    let mut values = std::vec![0.0f32; LANES];
+    values[LANES - 1] = 1000.0;
+    let mut words = std::vec::Vec::new();
+    append_wide_vector_action_program(
+        &mut words,
+        f32_quote(&values),
+        None,
+        None,
+        &[EXPONENTIAL],
+        LANES,
+    );
+    let codelet_count = words.len() / CODELET_WORDS;
+    let mut directory = [0; PROGRAMLET_ROUTINE_DIRECTORY_WORDS];
+    build_programlet_routine_directory_words(&words, 0, codelet_count, &mut directory)
+        .expect("routine directory");
+    let mut bindings = [WorkingStorageBinding::EMPTY; 1];
+    let mut names = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+    let (binding_count, name_count, payload_words) =
+        discover_programlet_working_storage(&words, 0, codelet_count, &mut bindings, &mut names)
+            .expect("working-storage declaration");
+    let mut expected_payload = std::vec![0; payload_words];
+    let expected = {
+        let mut working = WorkingStorageView::new(
+            &bindings[..binding_count],
+            &names[..name_count],
+            &mut expected_payload,
+        );
+        let mut symbols = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+        let mut frames = ProgramletStack::EMPTY;
+        execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage(
+            &words,
+            0,
+            codelet_count,
+            DEFAULT_PROGRAMLET_STEP_BUDGET,
+            &directory,
+            0,
+            &StorageView::EMPTY,
+            &mut working,
+            &mut symbols,
+            &mut frames,
+        )
+    };
+    assert_eq!(expected.error, ERROR_FLOAT_DOMAIN);
+    assert!(expected_payload.iter().all(|bits| *bits == 0));
+
+    let mut actual_payload = std::vec![0; payload_words];
+    let mut symbols = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+    let mut frames = ProgramletStack::EMPTY;
+    let mut scratch = DependencyExecutionScratch::EMPTY;
+    let mut dependency_executor = SequentialDependencyActionExecutor;
+    let mut lane_executor = CountingLaneExecutor {
+        calls: 0,
+        lanes: 0,
+        wide_calls: 0,
+        wide_lanes: 0,
+    };
+    let actual = {
+        let mut working = WorkingStorageView::new(
+            &bindings[..binding_count],
+            &names[..name_count],
+            &mut actual_payload,
+        );
+        execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_worker_executors(
+            &words,
+            0,
+            codelet_count,
+            DEFAULT_PROGRAMLET_STEP_BUDGET,
+            &directory,
+            0,
+            &StorageView::EMPTY,
+            &mut working,
+            &mut symbols,
+            &mut frames,
+            &mut scratch,
+            &mut dependency_executor,
+            &mut lane_executor,
+        )
+    };
+    assert_eq!(actual.error, expected.error);
+    assert_eq!(actual_payload, expected_payload);
+    assert_eq!(lane_executor.wide_calls, 1);
+    assert_eq!(lane_executor.wide_lanes, LANES);
 }
 
 #[test]
@@ -1822,7 +2324,12 @@ fn parallel_maximum_index_worker_matches_first_tie_sequential_semantics() {
     let mut frames = ProgramletStack::EMPTY;
     let mut scratch = DependencyExecutionScratch::EMPTY;
     let mut dependency_executor = SequentialDependencyActionExecutor;
-    let mut lane_executor = CountingLaneExecutor { calls: 0, lanes: 0 };
+    let mut lane_executor = CountingLaneExecutor {
+        calls: 0,
+        lanes: 0,
+        wide_calls: 0,
+        wide_lanes: 0,
+    };
     let actual = execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_worker_executors(
         &words,
         0,
@@ -1869,7 +2376,12 @@ fn parallel_maximum_value_worker_matches_sequential_semantics() {
     let mut frames = ProgramletStack::EMPTY;
     let mut scratch = DependencyExecutionScratch::EMPTY;
     let mut dependency_executor = SequentialDependencyActionExecutor;
-    let mut lane_executor = CountingLaneExecutor { calls: 0, lanes: 0 };
+    let mut lane_executor = CountingLaneExecutor {
+        calls: 0,
+        lanes: 0,
+        wide_calls: 0,
+        wide_lanes: 0,
+    };
     let actual = execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_worker_executors(
         &words,
         0,

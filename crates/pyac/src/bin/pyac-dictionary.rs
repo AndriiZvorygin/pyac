@@ -369,6 +369,11 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
+    let (wide_exponential_pack_bytes, wide_exponential_result) = wide_exponential_storage_probe()?;
+    let wide_exponential_pack_hex = wide_exponential_pack_bytes
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect::<String>();
     Ok(json!({
         "result": {"type": "unsigned", "value": value},
         "packHex": pack_hex,
@@ -395,8 +400,219 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         "storageMaximumIndexResult": {"type": "unsigned", "value": storage_maximum_index},
         "storageMaximumIndexPackHex": storage_maximum_index_pack_hex,
         "storageMinimumValueResult": {"type": "float32", "value": f32::from_bits(*storage_minimum_bits)},
-        "storageMinimumValuePackHex": storage_minimum_value_pack_hex
+        "storageMinimumValuePackHex": storage_minimum_value_pack_hex,
+        "wideExponentialResult": wide_exponential_result,
+        "wideExponentialPackHex": wide_exponential_pack_hex
     }))
+}
+
+/// Run the existing exponential vector sentence over 65,535 external-storage
+/// inputs and return its full working-storage vector for exact CUDA comparison.
+fn wide_exponential_storage_probe() -> Result<(Vec<u8>, Value), Box<dyn std::error::Error>> {
+    const WORDS: usize = pyac::WORDS_PER_CODELET;
+    const PAYLOAD_WORDS: usize = WORDS - 1;
+    const NAME: u16 = 0x225e;
+    const NOMINATIVE: u16 = 0x24de;
+    const SOURCE: u16 = 0x313e;
+    const DESTINATION: u16 = 0x243e;
+    const INSTRUMENTAL: u16 = 0x287e;
+    const ESSIVE: u16 = 0x414f;
+    const REALIS: u16 = 0x217e;
+    const DEONTIC: u16 = 0x295e;
+    const DEFINITION: u16 = 0x5217;
+    const RETURN: u16 = 0x2d9e;
+    const CEREMONY: u16 = 0xe8c9;
+    const PARAGRAPH: u16 = 0x4e27;
+    const VECTOR: u16 = 0x2ede;
+    const FLOAT_CLASS: u16 = 0x4067;
+    const FLOAT32_WIDTH: u16 = 0x289e;
+    const NAME_MARKER: u16 = 0x225e;
+    const NUMBER_QUOTE: u16 = 0x881d;
+    const VARIABLE: u16 = 0xc8c4;
+    const TEXT_QUOTE: u16 = 0x0e1d;
+    const COMITATIVE: u16 = 0x490f;
+    const STORAGE_PART: u16 = 0x6a84;
+    const STORAGE_MODULE: u16 = 0xec01;
+    const ROUTINE_FIRST: u16 = 0xeb0b;
+    const ROUTINE_SECOND: u16 = 0x49b3;
+    const INPUT: u16 = 0xa8a0;
+    const OUTPUT: u16 = 0x2b73;
+    const SECOND_OUTPUT: u16 = 0x6844;
+    const LANES: usize = 65_535;
+
+    fn append_sentence(codelets: &mut Vec<[u16; WORDS]>, tokens: &[u16]) {
+        let boundaries = tokens
+            .iter()
+            .enumerate()
+            .filter(|(_, token)| {
+                matches!(
+                    **token,
+                    NOMINATIVE
+                        | SOURCE
+                        | DESTINATION
+                        | INSTRUMENTAL
+                        | ESSIVE
+                        | COMITATIVE
+                        | DEFINITION
+                        | RETURN
+                        | PARAGRAPH
+                        | DEONTIC
+                        | REALIS
+                )
+            })
+            .map(|(index, _)| index)
+            .collect::<Vec<_>>();
+        for (chunk_index, chunk) in tokens.chunks(PAYLOAD_WORDS).enumerate() {
+            let final_codelet = chunk_index + 1 == tokens.len().div_ceil(PAYLOAD_WORDS);
+            let mut codelet = [0; WORDS];
+            codelet[0] = u16::from(final_codelet);
+            let offset = chunk_index * PAYLOAD_WORDS;
+            codelet[1..chunk.len() + 1].copy_from_slice(chunk);
+            for (index, _) in chunk.iter().enumerate() {
+                if boundaries.contains(&(offset + index)) == final_codelet {
+                    codelet[0] |= 1 << (index + 1);
+                }
+            }
+            codelets.push(codelet);
+        }
+    }
+
+    fn typed_name(kind: &[u16], root: u16) -> Vec<u16> {
+        let mut field = kind.to_vec();
+        field.extend([NAME_MARKER, root]);
+        field
+    }
+
+    fn append_u16_vector(tokens: &mut Vec<u16>, values: &[u16]) {
+        let thickness = match values.len() {
+            2 => 1,
+            3 => 7,
+            4 => 2,
+            8 => 3,
+            16 => 4,
+            _ => 6,
+        };
+        tokens.push((4 << 13) | (1 << 11) | (thickness << 8) | 0x1d);
+        if thickness == 6 {
+            tokens.push(values.len() as u16);
+        }
+        tokens.extend_from_slice(values);
+    }
+
+    fn append_storage_section(codelets: &mut Vec<[u16; WORDS]>, values: &[f32]) {
+        let byte_length = values.len() * 4;
+        let mut locator = "wide-exponential-input.bin"
+            .encode_utf16()
+            .collect::<Vec<_>>();
+        let mut metadata = vec![NAME, INPUT, NOMINATIVE, TEXT_QUOTE, locator.len() as u16];
+        metadata.append(&mut locator);
+        metadata.push(SOURCE);
+        append_u16_vector(
+            &mut metadata,
+            &[byte_length as u16, (byte_length >> 16) as u16],
+        );
+        metadata.extend([INSTRUMENTAL, FLOAT_CLASS, FLOAT32_WIDTH, ESSIVE]);
+        append_u16_vector(&mut metadata, &[values.len() as u16]);
+        metadata.extend([COMITATIVE, STORAGE_PART, STORAGE_MODULE, DEFINITION]);
+        append_sentence(codelets, &metadata);
+
+        let mut bytes = Vec::with_capacity(byte_length);
+        for value in values {
+            bytes.extend_from_slice(&value.to_le_bytes());
+        }
+        for chunk in bytes.chunks(PAYLOAD_WORDS * 2) {
+            let mut codelet = [0; WORDS];
+            for (index, byte) in chunk.iter().enumerate() {
+                codelet[1 + index / 2] |= u16::from(*byte) << ((index % 2) * 8);
+            }
+            codelets.push(codelet);
+        }
+    }
+
+    let vector_type = [FLOAT_CLASS, FLOAT32_WIDTH, VECTOR];
+    let mut codelets = Vec::new();
+    let mut definition = vec![NAME, ROUTINE_FIRST, ROUTINE_SECOND, NOMINATIVE];
+    definition.extend(typed_name(&vector_type, INPUT));
+    definition.push(SOURCE);
+    definition.extend(typed_name(&vector_type, SECOND_OUTPUT));
+    definition.extend([DESTINATION, CEREMONY, DEFINITION]);
+    append_sentence(&mut codelets, &definition);
+
+    let mut output_storage = typed_name(&vector_type, OUTPUT);
+    output_storage.extend([
+        NOMINATIVE,
+        NUMBER_QUOTE,
+        LANES as u16,
+        INSTRUMENTAL,
+        VARIABLE,
+        REALIS,
+    ]);
+    append_sentence(&mut codelets, &output_storage);
+    let mut second_output_storage = typed_name(&vector_type, SECOND_OUTPUT);
+    second_output_storage.extend([
+        NOMINATIVE,
+        NUMBER_QUOTE,
+        LANES as u16,
+        INSTRUMENTAL,
+        VARIABLE,
+        REALIS,
+    ]);
+    append_sentence(&mut codelets, &second_output_storage);
+    let mut exponential = vec![NAME, INPUT, SOURCE];
+    exponential.extend(typed_name(&vector_type, OUTPUT));
+    exponential.extend([DESTINATION, 0x8c29, DEONTIC]);
+    append_sentence(&mut codelets, &exponential);
+    let mut second_exponential = vec![NAME, OUTPUT, SOURCE];
+    second_exponential.extend(typed_name(&vector_type, SECOND_OUTPUT));
+    second_exponential.extend([DESTINATION, 0x8c29, DEONTIC]);
+    append_sentence(&mut codelets, &second_exponential);
+    append_sentence(&mut codelets, &[NAME, SECOND_OUTPUT, NOMINATIVE, RETURN]);
+    append_sentence(
+        &mut codelets,
+        &[
+            NAME,
+            ROUTINE_FIRST,
+            ROUTINE_SECOND,
+            NOMINATIVE,
+            CEREMONY,
+            PARAGRAPH,
+        ],
+    );
+
+    let mut invocation = typed_name(&vector_type, INPUT);
+    invocation.push(SOURCE);
+    invocation.extend(typed_name(&vector_type, SECOND_OUTPUT));
+    invocation.extend([DESTINATION, ROUTINE_FIRST, ROUTINE_SECOND, DEONTIC]);
+    append_sentence(&mut codelets, &invocation);
+
+    let values = (0..LANES)
+        .map(|index| (index % 17) as f32 / 4.0 - 4.0)
+        .collect::<Vec<_>>();
+    append_storage_section(&mut codelets, &values);
+
+    let pack = pyac::encode_pack(&codelets)?;
+    let decoded = pyac::decode_pack(&pack)?;
+    let output = pyac::execute_pack(&decoded)?;
+    let [PyacValue::Vector(pyac::literal::VectorElements::Float32(lanes))] = output.as_slice()
+    else {
+        return Err(io::Error::other(format!(
+            "CPU wide exponential probe returned unexpected values: {output:?}"
+        ))
+        .into());
+    };
+    if lanes.len() != LANES {
+        return Err(io::Error::other(format!(
+            "CPU wide exponential probe returned {} lanes, expected {LANES}",
+            lanes.len()
+        ))
+        .into());
+    }
+    let expected = json!({
+        "type": "vector",
+        "elementType": "float32",
+        "values": lanes.iter().map(|bits| f32::from_bits(*bits)).collect::<Vec<_>>()
+    });
+    Ok((pack, expected))
 }
 
 /// A `.pyac` program that applies vector addition/maximum, scalar arithmetic,
