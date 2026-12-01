@@ -1402,3 +1402,24 @@ while another action remains in flight.
 | Projection canary | 768x768 outputs matched; CPU median 19.793 ms; CUDA kernel median 3.572 ms; Housekeeper wall median 1,741 ms |
 | Housekeeper parity | All 20 execution probes and 3 expected-error probes passed; dependency fixture returned `9` with 4 CUDA waves and 5 actions |
 | Vector coverage | Float32 and float64 lane paths passed; vector reductions and storage paths passed through 65,535 lanes |
+
+## 2026-12-01: Completion-Driven CUDA Dependency Actions on SWAC
+
+Replaced the CUDA dependency-wave barrier with per-action completion. The core
+submits up to eight ready actions; the worker runs each on a separate CUDA
+stream and reports its event completion so the core can release successors
+without waiting for unrelated in-flight actions. The CPU reference remains
+synchronous and source-order-equivalent.
+
+| Field | Evidence |
+| --- | --- |
+| Source revision / checkout | `b0b8d81fc93a236b64458c3f9e547ae07f35001f`; clean |
+| CPU checks | `cargo test --release -q` passed; `cargo test --release -q --no-default-features -p pyac-vliw-core` passed (190 core tests); `cargo build --release --all-targets -q` and CUDA worker check passed |
+| Scheduler tests | Pipelined test dispatched a dependent action before an unrelated sibling completed and matched source-order values; failure test confirmed outstanding actions are cancelled |
+| Runtime image | `liberit/pyac-vliw-runtime:cuda-sm86-37a6eebeac7a2cc5`; image `sha256:5297b493986536b005e5a99821f7fea764cd45cf8c798d4ea6b0a7a5625a04be` |
+| CUDA cubin SHA-256 | `37a6eebeac7a2cc57525f85b8d0c7353ff636053095632a0ba6e6f383c48d0d0` |
+| GPU and route | Mriczo client -> SWAC Housekeeper -> NVIDIA GeForce RTX 3060, driver `535.247.01` -> Rust CUDA VLIW runtime |
+| Runtime readiness | VLIW service ready in 1.067 s; cubin initialization in 0.13 s; service reloaded independently of Housekeeper |
+| Projection canary | 768x768 outputs matched; CPU median 18.965 ms; CUDA kernel median 3.627 ms; Housekeeper wall median 1,732 ms |
+| Dependency parity | Result `9`; graph depth 4; 5 CUDA actions; maximum in flight 2; 1 action dispatched while another remained in flight |
+| Housekeeper parity | All 20 execution probes and 3 expected-error probes passed, including float32/float64 operations and 65,535-lane vector/storage paths |
