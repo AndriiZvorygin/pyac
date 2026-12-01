@@ -59,13 +59,13 @@ returns `2`; the dependency-wave fixture returns `9` with three CUDA waves and
 five CUDA actions. The five include the conditional join; the CUDA kernel
 evaluates its selected branch on-device, and the CPU baseline evaluates the same
 program in source order. The clean cubin built from revision
-`0302e790a0212ac28f1c985bc05e1f0701bdeeb8` has SHA-256
-`ae7d59af59b3e4d937c9c2401d3285de95d01afaf23496b73e3097884b480c6d`; the
+`2cf68f11dda24e2f6a89105e521a785d43726c40` has SHA-256
+`c437e79adafe126aab64caec4c6cb20a6c6594751957316292885880acec2d73`; the
 independent VLIW service reload took 0.12 s. Its 768x768 projection canary
-passed at 3.29 ms median CUDA-kernel time versus 19.18 ms CPU time; Housekeeper
-end-to-end time was 1.79 s, so the canary demonstrates parity and device-kernel
-timing, not an end-to-end speedup. Dependency-wave dispatch overhead has not
-been benchmarked.
+passed at 3.30 ms CUDA-kernel time versus 19.87 ms CPU time; Housekeeper wall
+time was 2.84 s. These measurements establish parity and device-kernel timing,
+not an end-to-end speedup. Dependency-wave dispatch overhead has not been
+benchmarked.
 
 Broader vector and storage effects, dynamic-producer and fine-grained
 completion scheduling, language-derived effect channels, lane-level section
@@ -231,7 +231,7 @@ source-order execution and verify that a failing action does not partially
 commit its wave. The Housekeeper parity gate additionally checks that the
 dependency-wave fixture reports three CUDA waves and at least five CUDA
 actions, including its conditional join. This expanded parity gate passed
-against the cubin built from revision `0302e79`.
+against the cubin built from revision `2cf68f1`.
 Ordered-channel and opaque-barrier graph tests cover the generic planner, but
 no language case currently derives a channel. Fine-grained completion
 scheduling, control-aware joins, and ordered effect channels are still needed.
