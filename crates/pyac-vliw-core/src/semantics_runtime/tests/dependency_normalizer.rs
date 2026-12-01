@@ -353,6 +353,25 @@ fn perlative_channel_bindings_order_only_actions_using_the_same_route() {
             sequential.slots[0][slot].value
         );
     }
+
+    let mut unresolved_frames = channel_frame();
+    unresolved_frames.controls[0].argument_count = 0;
+    let mut unresolved_scratch = DependencyExecutionScratch::EMPTY;
+    let unresolved = execute_scheduled_local_actions(
+        &words,
+        0,
+        3,
+        0,
+        3,
+        0,
+        0,
+        32,
+        &names,
+        &mut unresolved_frames,
+        &mut unresolved_scratch,
+    )
+    .expect("unresolved channel declines dependency scheduling");
+    assert!(unresolved.is_none());
 }
 
 #[test]
