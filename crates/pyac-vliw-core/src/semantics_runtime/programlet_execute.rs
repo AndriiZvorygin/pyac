@@ -15,6 +15,7 @@ pub use entry::execute_numeric_programlet_at_with_directory_words_and_storage_an
 pub use entry::execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_at_loop_iteration;
 pub use entry::execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_executor;
 pub use entry::execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_scratch;
+pub use entry::execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_worker_executors;
 pub use entry::plan_parallel_programlet_loop;
 use entry::{MoodClass, mood_class};
 
@@ -34,6 +35,7 @@ fn execute_numeric_programlet_at_with_directory_view(
     loop_iteration: Option<u32>,
     mut dependency_scratch: Option<&mut DependencyExecutionScratch>,
     mut dependency_executor: Option<&mut dyn DependencyActionExecutor>,
+    mut lane_executor: Option<&mut dyn ProgramletLaneExecutor>,
 ) -> CoreResult {
     let mut symbol_used = match initialize_numeric_programlet(
         words,
@@ -355,6 +357,9 @@ fn execute_numeric_programlet_at_with_directory_view(
                         &mut frames.vector_values,
                         &*working_storage,
                         storage,
+                        lane_executor
+                            .as_mut()
+                            .map(|executor| &mut **executor as &mut dyn ProgramletLaneExecutor),
                     ) {
                         return CoreResult::failure(error, steps);
                     }

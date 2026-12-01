@@ -85,6 +85,11 @@ probes = [
         probe["sectionsResult"],
         probe["sectionsPackHex"],
     ),
+    (
+        "vector-lanes",
+        probe["vectorLaneResult"],
+        probe["vectorLanePackHex"],
+    ),
 ]
 for ordinal, (name, expected, pack_hex) in enumerate(probes):
     pack_path = work / f"{name}.pyac"
@@ -165,10 +170,16 @@ for ordinal, (name, expected, pack_hex) in enumerate(probes):
                     f"{name}: expected all five actions, including the conditional join, "
                     f"on CUDA; got {result.get('cudaDependencyActionCount', 0)}"
                 )
+            if name == "vector-lanes" and result.get("cudaVectorLaneCount", 0) != 16:
+                raise RuntimeError(
+                    f"{name}: expected sixteen CUDA vector lanes, got "
+                    f"{result.get('cudaVectorLaneCount', 0)}"
+                )
             print(
                 f"CUDA_PARITY_OK case={name} device={result.get('device', 'unknown')} "
                 f"values={actual} dependency_waves={result.get('cudaDependencyWaveCount', 0)} "
-                f"dependency_actions={result.get('cudaDependencyActionCount', 0)}"
+                f"dependency_actions={result.get('cudaDependencyActionCount', 0)} "
+                f"vector_lanes={result.get('cudaVectorLaneCount', 0)}"
             )
             break
         if status in {"fail", "failed", "error", "rejected", "cancelled", "canceled"}:

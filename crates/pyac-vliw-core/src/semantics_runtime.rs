@@ -385,6 +385,8 @@ mod programlet_execute_return;
 mod programlet_execute_setup;
 #[path = "semantics_runtime/programlet_frame.rs"]
 mod programlet_frame;
+#[path = "semantics_runtime/programlet_lane_executor.rs"]
+mod programlet_lane_executor;
 #[path = "semantics_runtime/programlet_numeric_types.rs"]
 mod programlet_numeric_types;
 #[path = "semantics_runtime/programlet_sections.rs"]
@@ -516,6 +518,7 @@ pub use programlet_entrypoints::{
     execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_at_loop_iteration,
     execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_executor,
     execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_scratch,
+    execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_worker_executors,
     plan_parallel_programlet_loop,
 };
 use programlet_execute_call::execute_programlet_call;
@@ -533,6 +536,9 @@ pub use programlet_frame::{
 use programlet_frame::{
     clear_programlet_frame, frame_row, frame_row_is_valid, frame_row_mut, load_frame_row,
     store_frame_row,
+};
+pub use programlet_lane_executor::{
+    ProgramletLaneExecutor, SequentialProgramletLaneExecutor, has_programlet_vector_add_candidate,
 };
 use programlet_numeric_types::{
     compare_programlet_numbers, comparison_operands_compatible, number_kind_matches,

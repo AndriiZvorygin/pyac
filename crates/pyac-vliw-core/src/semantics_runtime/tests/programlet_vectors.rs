@@ -166,6 +166,62 @@ fn append_softmax(words: &mut std::vec::Vec<u32>, logits: &[f32]) {
     append_softmax_program(words, quote);
 }
 
+fn append_vector_add(words: &mut std::vec::Vec<u32>, left: &[f32], right: &[f32]) {
+    let routine = SOFTMAX_NAME;
+    let left_name = LOGITS_NAME;
+    let right_name = WEIGHT_WORD;
+    let output_name = ANSWER_NAME;
+    let mut definition = std::vec![NAME_TYPE, routine[0], routine[1], NOMINATIVE];
+    definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[left_name]));
+    definition.push(SOURCE);
+    definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[right_name]));
+    definition.push(COMITATIVE);
+    definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[output_name]));
+    definition.extend([DESTINATION, CEREMONY, MOOD_DEFINITION]);
+    append_auto(words, &definition);
+
+    let mut add = std::vec![NAME_TYPE, left_name, SOURCE];
+    add.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[right_name]));
+    add.push(COMITATIVE);
+    add.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[output_name]));
+    add.extend([DESTINATION, PLUS, DEONTIC]);
+    append_auto(words, &add);
+
+    append_auto(words, &[NAME_TYPE, output_name, NOMINATIVE, MOOD_RETURN]);
+    append_auto(
+        words,
+        &[
+            NAME_TYPE,
+            routine[0],
+            routine[1],
+            NOMINATIVE,
+            CEREMONY,
+            MOOD_PARAGRAPH,
+        ],
+    );
+
+    let mut invocation = f32_quote(left);
+    invocation.push(SOURCE);
+    invocation.extend(f32_quote(right));
+    invocation.push(COMITATIVE);
+    invocation.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[output_name]));
+    invocation.extend([DESTINATION, routine[0], routine[1], DEONTIC]);
+    append_auto(words, &invocation);
+}
+
+struct CountingLaneExecutor {
+    calls: usize,
+    lanes: usize,
+}
+
+impl ProgramletLaneExecutor for CountingLaneExecutor {
+    fn add_f32(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32> {
+        self.calls += 1;
+        self.lanes += left.len();
+        SequentialProgramletLaneExecutor.add_f32(left, right, output)
+    }
+}
+
 #[cfg(feature = "shader-f64")]
 fn append_softmax_f64(words: &mut std::vec::Vec<u32>, logits: &[f64]) {
     let mut quote = std::vec![match logits.len() {
@@ -452,6 +508,58 @@ fn composes_stable_softmax_from_vector_programlet_primitives() {
         .map(|index| f32::from_bits(result.values[index]))
         .sum::<f32>();
     assert!((sum - 1.0).abs() < 1e-6);
+}
+
+#[test]
+fn parallel_vector_add_worker_matches_sequential_programlet_result() {
+    let mut words = std::vec::Vec::new();
+    let left = [
+        1.0, -2.0, 0.5, 8.0, 2.0, 4.0, -3.0, 0.125, 9.0, -5.0, 6.0, 7.0, -8.0, 10.0, 11.0, 12.0,
+    ];
+    let right = [
+        3.0, 4.0, -0.25, 2.0, -2.0, 1.0, 3.0, 0.375, -1.0, 5.0, 2.0, -7.0, 8.0, 10.0, -11.0, 0.5,
+    ];
+    append_vector_add(&mut words, &left, &right);
+    let expected = run(&words);
+    assert_eq!(expected.error, 0, "{expected:?}");
+
+    let codelet_count = words.len() / CODELET_WORDS;
+    let mut directory = [0; PROGRAMLET_ROUTINE_DIRECTORY_WORDS];
+    build_programlet_routine_directory_words(&words, 0, codelet_count, &mut directory)
+        .expect("routine directory");
+    let storage = StorageView::EMPTY;
+    let mut working_payload = [];
+    let mut working = WorkingStorageView::new(&[], &[], &mut working_payload);
+    let mut symbols = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+    let mut frames = ProgramletStack::EMPTY;
+    let mut scratch = DependencyExecutionScratch::EMPTY;
+    let mut dependency_executor = SequentialDependencyActionExecutor;
+    let mut lane_executor = CountingLaneExecutor { calls: 0, lanes: 0 };
+    let actual = execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_worker_executors(
+        &words,
+        0,
+        codelet_count,
+        DEFAULT_PROGRAMLET_STEP_BUDGET,
+        &directory,
+        0,
+        &storage,
+        &mut working,
+        &mut symbols,
+        &mut frames,
+        &mut scratch,
+        &mut dependency_executor,
+        &mut lane_executor,
+    );
+
+    assert_eq!(actual.error, 0, "{actual:?}");
+    assert_eq!(actual.value_kind, expected.value_kind);
+    assert_eq!(actual.length, expected.length);
+    assert_eq!(
+        &actual.values[..actual.length as usize],
+        &expected.values[..expected.length as usize]
+    );
+    assert_eq!(lane_executor.calls, 1);
+    assert_eq!(lane_executor.lanes, 16);
 }
 
 #[test]

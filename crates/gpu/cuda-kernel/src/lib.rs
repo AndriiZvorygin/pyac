@@ -5,7 +5,7 @@ use core::arch::nvptx::{_block_dim_x, _block_idx_x, _thread_idx_x, trap};
 use core::slice::{from_raw_parts, from_raw_parts_mut};
 use core::sync::atomic::{AtomicU32, Ordering};
 use pyac_vliw_core::{
-    CODELET_WORDS, CoreResult, DEFAULT_PROGRAMLET_STEP_BUDGET, ERROR_MALFORMED,
+    CODELET_WORDS, CoreResult, DEFAULT_PROGRAMLET_STEP_BUDGET, ERROR_FLOAT_DOMAIN, ERROR_MALFORMED,
     MAX_PROGRAMLET_SECTION_NAME_WORDS, MAX_PROGRAMLET_SECTIONS, MAX_PROGRAMLET_SYMBOL_WORDS,
     PROGRAMLET_ROUTINE_DIRECTORY_WORDS, DependencyExecutionScratch, ProgramletDependencyAction,
     ProgramletDependencyActionResult, ProgramletStack, RESULT_WORDS, StorageView,
@@ -171,6 +171,34 @@ pub unsafe extern "ptx-kernel" fn execute_pyac_dependency_wave(
     let actions = unsafe { from_raw_parts(actions, count) };
     let results = unsafe { from_raw_parts_mut(output, count) };
     results[index] = evaluate_programlet_dependency_action(actions[index]);
+}
+
+/// Add one pair of float32 values per CUDA thread.
+#[unsafe(no_mangle)]
+pub unsafe extern "ptx-kernel" fn execute_pyac_float32_add_lanes(
+    left: *const u32,
+    right: *const u32,
+    lane_count: u32,
+    output: *mut u32,
+    errors: *mut u32,
+) {
+    let index = unsafe { _block_idx_x() * _block_dim_x() + _thread_idx_x() } as usize;
+    let count = lane_count as usize;
+    if index >= count {
+        return;
+    }
+    let left = unsafe { from_raw_parts(left, count) };
+    let right = unsafe { from_raw_parts(right, count) };
+    let values = unsafe { from_raw_parts_mut(output, count) };
+    let error_words = unsafe { from_raw_parts_mut(errors, count) };
+    let value = f32::from_bits(left[index]) + f32::from_bits(right[index]);
+    if value.is_finite() {
+        values[index] = value.to_bits();
+        error_words[index] = 0;
+    } else {
+        values[index] = 0;
+        error_words[index] = ERROR_FLOAT_DOMAIN;
+    }
 }
 
 /// Execute the certified one-action, lane-disjoint projection loop with one
