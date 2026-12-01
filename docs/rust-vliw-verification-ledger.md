@@ -6,7 +6,30 @@ and exact test outcome. A queued or timed-out job is not a passing test. Entries
 are historical: compare the recorded source revision with `git rev-parse HEAD`
 before assuming the deployed artifact matches the checkout.
 
-## 2026-12-01: Full-width float64 maximum and minimum
+## 2026-12-01: CUDA full-width float64 extrema
+
+Float64 maximum/minimum reductions and their first-index forms now use a staged
+CUDA kernel over counted type-6 quotes. The value/index pair reduction keeps
+the earliest source index on ties; minimum sign-flips each IEEE-754 value and
+uses the maximum kernel. `sum` remains source-ordered and sequential.
+
+| Field | Evidence |
+| --- | --- |
+| Source revision / checkout | `e74eaa8594fb92cc1d7006ed969876dd89077ac7`; clean |
+| Host and route | Mriczo client -> SWAC Housekeeper -> SWAC Rust CUDA cubin worker |
+| GPU | NVIDIA GeForce RTX 3060 |
+| Runtime image | `sha256:f9ecda23d72017dd34760ab2291aece9c728003bbc8f8f3ef844195ce004f6c6` (`liberit/pyac-vliw-runtime:cuda-sm86-4fccc66c0d1786f4`) |
+| Cubin SHA-256 | `4fccc66c0d1786f4e5f1cd269593111e6de3658b7e94576b85cf4d438165bb13` |
+| Runtime readiness | Cubin initialized in 0.12 s; service ready in 1,098 ms |
+| CPU checks | Full `cargo test --release -q`; core no-default-features suite (187 tests); `cargo build --release --all-targets`; CUDA worker check; parity-probe generation; passed |
+| Projection canary | 768/768 outputs matched; CPU median 22.047 ms, CUDA kernel 3.578 ms, Housekeeper wall 1,737 ms |
+| Housekeeper parity | All 18 successful fixtures passed; 3 expected error causes matched |
+| Float64 extrema | 65,535-lane argmax and argmin both returned first-tie index `65,533`; minimum value was `-100.0`; each used 65,535 CUDA lanes and matched CPU |
+| Other wide operations | Float32 and float64 sums remained sequential and returned `8191.5`; seven float32 elementwise maps matched across 65,535 lanes with 458,745 CUDA lane executions |
+| Deployment | Clean runtime image retained on SWAC; VLIW service reloaded independently of Housekeeper |
+| Rollback | `bash container/pyac-vliw-runtime/command/cuda-canary.sh swac liberit/pyac-vliw-runtime:cuda-sm86-4fccc66c0d1786f4 rollback` |
+
+## 2026-12-01: Full-width float64 extrema before CUDA reduction
 
 Float64 maximum/minimum reductions and first-index forms now stream counted
 type-6 quotes through 65,535 lanes in source order. The CUDA path uses the
