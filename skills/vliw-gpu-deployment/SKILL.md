@@ -58,10 +58,11 @@ After a CUDA change, run the Housekeeper parity suite as well:
 bash container/pyac-vliw-runtime/command/parity.sh
 ```
 
-It submits scalar, dependency-wave, section-order, and 16-lane float32 vector
-addition `.pyac` fixtures through Housekeeper and checks each result against
-the CPU reference. The suite also requires the vector fixture to report all 16
-lanes as executed by the CUDA lane worker.
+It submits scalar, dependency-wave, section-order, and vector-lane `.pyac`
+fixtures through Housekeeper and checks each result against the CPU reference.
+The vector fixture adds two 16-lane float32 vectors, then multiplies the result
+by a scalar. The suite requires all 32 lane executions to be reported by the
+CUDA lane worker.
 
 `deploy` is deliberately persistent: once the new worker is ready, it remains
 active even if the comparison fails. Inspect the error and use the printed
