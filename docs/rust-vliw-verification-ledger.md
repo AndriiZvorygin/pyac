@@ -1448,3 +1448,28 @@ synchronous and source-order-equivalent.
 | Projection canary | 768x768 outputs matched; CPU median 18.965 ms; CUDA kernel median 3.627 ms; Housekeeper wall median 1,732 ms |
 | Dependency parity | Result `9`; graph depth 4; 5 CUDA actions; maximum in flight 2; 1 action dispatched while another remained in flight |
 | Housekeeper parity | All 20 execution probes and 3 expected-error probes passed, including float32/float64 operations and 65,535-lane vector/storage paths |
+
+## 2026-12-01: Typed Binding Validation in Dependency Normalization
+
+The dependency normalizer now preserves each collected frame binding's runtime
+value category. If a sentence explicitly types a named case reference with an
+incompatible category, the scheduler marks that action opaque before dispatch,
+leaving the regular interpreter in control of type diagnostics. A CPU regression
+checks a number-typed `SOURCE` bound to a boolean argument and confirms it is not
+admitted to dependency dispatch.
+
+| Field | Evidence |
+| --- | --- |
+| Source revision / checkout | `c2d77ba344fac006d6e2ec4bd7d7d6f2d86963fa`; clean at build time |
+| CPU checks | `cargo test --release -q`, `cargo test --release -q --no-default-features -p pyac-vliw-core`, `cargo build --release --all-targets -q`, `cargo fmt --all -- --check`, `git diff --check`; passed |
+| GPU and route | Mriczo client -> SWAC Housekeeper -> NVIDIA GeForce RTX 3060 -> Rust CUDA VLIW runtime |
+| Runtime image | `liberit/pyac-vliw-runtime:cuda-sm86-ef2523f52ae0affb` |
+| CUDA cubin SHA-256 | `ef2523f52ae0affb34fe244314088982926eb214716fe9a8e0a32f3097798044` |
+| Runtime readiness | VLIW service independently reloaded; ready in 1.056 s; cubin initialization in 0.13 s |
+| Projection canary | 768x768 CPU median 19.527 ms; CUDA kernel 3.369 ms; Housekeeper wall 1,752 ms; outputs matched |
+| Housekeeper parity | All 20 execution probes and 3 expected-error probes passed; dependency fixture returned `9` with depth 4, 5 actions, maximum in-flight 2, and one overlap dispatch |
+
+The deployed parity suite validates that the full runtime still agrees with the
+CPU reference after the binding-layout change. The new incompatible-type case
+is specifically covered at the CPU normalizer boundary; the parity suite does
+not contain that new input fixture.
