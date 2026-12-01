@@ -296,7 +296,8 @@ write sets remain opaque and sequential; broader joins remain open.
 - The same packed-word representation covers every runtime result cause; the
   first word occupies the high half, and causes are labels rather than flags.
   Reduction kernels preserve the first nonzero label without bitwise merging.
-  The full mapping is in ISA §5.2.1.
+  The full mapping is in ISA §5.2.1. Housekeeper parity checks expected CUDA
+  failures for `dvis zron`, `klok hwit`, and `pret hwit` against the CPU cause.
 
 ### 3. Counted-dependency scheduler
 
