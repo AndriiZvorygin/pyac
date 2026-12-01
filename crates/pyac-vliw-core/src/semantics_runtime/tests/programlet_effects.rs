@@ -68,6 +68,56 @@ fn derives_named_reads_and_writes_without_turning_toindex_into_an_output() {
 }
 
 #[test]
+fn sequence_way_atindex_is_contextual_and_adds_no_dependency_effect() {
+    use super::super::programlet_effects::{REFERENCE_READ, REFERENCE_WRITE};
+
+    let tokens = [
+        NUMBER_QUOTE,
+        3,
+        SEQUENCE_WAY,
+        NAME_TYPE,
+        0x4ac6, // `nrup`
+        SOURCE,
+        NAME_TYPE,
+        0x4930, // `hnap`
+        DESTINATION,
+        PLUS,
+        DEONTIC,
+    ];
+    let mut words = std::vec::Vec::new();
+    append_sentence(&mut words, &tokens, &[2, 5, 8, 10]);
+    let view = SentenceView::new(&words, 0, tokens.len());
+    let mut sentence = ParsedSentence::empty();
+    assert_eq!(parse_sentence(&view, &mut sentence), 0);
+
+    let mut effects = super::super::programlet_effects::SentenceEffects::EMPTY;
+    assert_eq!(
+        super::super::programlet_effects::derive_sentence_effects(&sentence, &view, &mut effects),
+        0
+    );
+    assert!(
+        !effects.opaque,
+        "atindex supplies context, not a value dependency"
+    );
+    assert_eq!(effects.reference_count, 2);
+    assert!(
+        effects.references[..effects.reference_count]
+            .iter()
+            .any(|effect| effect.case_role == SOURCE && effect.access == REFERENCE_READ)
+    );
+    assert!(
+        effects.references[..effects.reference_count]
+            .iter()
+            .any(|effect| effect.case_role == DESTINATION && effect.access == REFERENCE_WRITE)
+    );
+    assert!(
+        !effects.references[..effects.reference_count]
+            .iter()
+            .any(|effect| effect.case_role == SEQUENCE_WAY)
+    );
+}
+
+#[test]
 fn projection_effects_mark_current_loop_index_as_a_disjoint_output_lane() {
     const INPUT: u32 = 0x4ac6;
     const OUTPUT: u32 = 0x4930;

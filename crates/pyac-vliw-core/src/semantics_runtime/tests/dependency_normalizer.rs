@@ -951,6 +951,78 @@ fn pipelined_failure_cancels_other_in_flight_actions() {
 }
 
 #[test]
+fn atindex_context_does_not_block_dependency_scheduling_or_change_results() {
+    const X: u32 = 0x4930;
+    const Y: u32 = 0x4ac6;
+    let mut words = std::vec::Vec::new();
+    append_sentence(
+        &mut words,
+        &[
+            NUMBER_QUOTE,
+            3,
+            ACCUSATIVE,
+            NUMBER_QUOTE,
+            9,
+            SEQUENCE_WAY,
+            NUMBER_TYPE,
+            NAME_TYPE,
+            X,
+            DESTINATION,
+            PLUS,
+            DEONTIC,
+        ],
+        &[2, 5, 9, 11],
+    );
+    append_sentence(
+        &mut words,
+        &[
+            NUMBER_QUOTE,
+            4,
+            ACCUSATIVE,
+            NUMBER_TYPE,
+            NAME_TYPE,
+            Y,
+            DESTINATION,
+            PLUS,
+            DEONTIC,
+        ],
+        &[2, 6, 8],
+    );
+    let mut names = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+    names[..2].copy_from_slice(&[X, Y]);
+
+    let mut sequential = initial_numeric_frame();
+    execute_action(&words, 0, &names, &mut sequential);
+    execute_action(&words, 1, &names, &mut sequential);
+
+    let mut scheduled = initial_numeric_frame();
+    let mut scratch = DependencyExecutionScratch::EMPTY;
+    let mut executor = SequentialDependencyActionExecutor;
+    let shape = execute_scheduled_local_actions_with_executor(
+        &words,
+        0,
+        2,
+        0,
+        2,
+        0,
+        0,
+        32,
+        &names,
+        &mut scheduled,
+        &mut scratch,
+        &mut executor,
+    )
+    .expect("contextual atindex allows dependency scheduling")
+    .expect("both actions fit the dependency graph");
+
+    assert_eq!(shape.node_count, 2);
+    assert_eq!(scheduled.slots[0][2].value, sequential.slots[0][2].value);
+    assert_eq!(scheduled.slots[0][7].value, sequential.slots[0][7].value);
+    assert_eq!(scheduled.slots[0][2].value, 3);
+    assert_eq!(scheduled.slots[0][7].value, 4);
+}
+
+#[test]
 fn dependency_wave_is_not_partially_committed_when_a_worker_action_fails() {
     const X: u32 = 0x4930;
     const Y: u32 = 0x4ac6;
