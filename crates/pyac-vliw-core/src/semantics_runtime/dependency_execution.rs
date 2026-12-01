@@ -53,6 +53,7 @@ pub struct DependencyExecutionScratch {
     pub edge_matrix: [u8; MAX_DEPENDENCY_PROGRAMLET_NODES * MAX_DEPENDENCY_PROGRAMLET_NODES],
     pub pending: [u32; MAX_DEPENDENCY_PROGRAMLET_NODES],
     pub scheduled: [bool; MAX_DEPENDENCY_PROGRAMLET_NODES],
+    pub completed: [bool; MAX_DEPENDENCY_PROGRAMLET_NODES],
     pub actions: [ProgramletDependencyAction; MAX_DEPENDENCY_PROGRAMLET_NODES],
     pub results: [ProgramletDependencyActionResult; MAX_DEPENDENCY_PROGRAMLET_NODES],
 }
@@ -77,6 +78,7 @@ impl DependencyExecutionScratch {
         edge_matrix: [0; MAX_DEPENDENCY_PROGRAMLET_NODES * MAX_DEPENDENCY_PROGRAMLET_NODES],
         pending: [0; MAX_DEPENDENCY_PROGRAMLET_NODES],
         scheduled: [false; MAX_DEPENDENCY_PROGRAMLET_NODES],
+        completed: [false; MAX_DEPENDENCY_PROGRAMLET_NODES],
         actions: [ProgramletDependencyAction::EMPTY; MAX_DEPENDENCY_PROGRAMLET_NODES],
         results: [ProgramletDependencyActionResult::EMPTY; MAX_DEPENDENCY_PROGRAMLET_NODES],
     };
@@ -284,6 +286,7 @@ pub fn execute_scheduled_local_actions_with_executor(
         &mut scratch.pending,
         &mut scratch.scheduled,
     )?;
+    scratch.completed[..shape.node_count].fill(false);
     let mut completed_nodes = 0usize;
     while completed_nodes < shape.node_count {
         let ready_count = take_dependency_ready_wave(
@@ -350,13 +353,18 @@ pub fn execute_scheduled_local_actions_with_executor(
             slot.value_kind = result.value_kind;
             array_put!(slots, slot_index, slot);
         }
-        complete_dependency_ready_wave(
-            shape.node_count,
-            &scratch.edge_matrix,
-            &mut scratch.pending,
-            &scratch.scheduled,
-            &scratch.ready[..ready_count],
-        )?;
+        position = 0;
+        while position < ready_count {
+            complete_dependency_node(
+                shape.node_count,
+                &scratch.edge_matrix,
+                &mut scratch.pending,
+                &scratch.scheduled,
+                &mut scratch.completed,
+                scratch.ready[position],
+            )?;
+            position += 1;
+        }
         completed_nodes += ready_count;
     }
     let mut frame = array_at!(frames.controls, frame_index);
