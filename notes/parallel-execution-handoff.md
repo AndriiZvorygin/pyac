@@ -43,12 +43,12 @@ reductions and external-storage argmax/min-value at full width on SWAC's RTX
 3060. Those storage fixtures return index 65,533 and value `-100`. CPU
 equivalence tests also cover invocation working-storage vectors. Minimum reuses
 the deployed maximum kernel by sign-bit inversion,
-preserving exact float32 ordering and first-tie behavior. The wide float32
-`sum` (`kl6m psas`) path also accepts counted quotes through 65,535 lanes: it
-streams values in source order and matches the sequential interpreter without
-allocating a width-sized local array. It deliberately does not use the CUDA
-lane worker, so the specified addition order is unchanged. Variance and other
-vector and storage operations remain on the sequential path. The CUDA worker
+preserving exact float32 ordering and first-tie behavior. The wide float32 and
+float64 `sum` (`kl6m psas`) paths also accept counted quotes through 65,535
+lanes: they stream values in source order and match the sequential interpreter
+without allocating a width-sized local array. They deliberately do not use the
+CUDA lane worker, so the specified addition order is unchanged. Variance and
+other vector and storage operations remain on the sequential path. The CUDA worker
 sets a 32 KiB context stack limit at
 initialization because the compiled section interpreter entry uses a 9.4 KiB
 frame; the default context setting caused `CUresult 700` during section runs.
@@ -163,7 +163,7 @@ Three execution modes, three different grains:
 | `execute_pyac_dependency_wave` | one thread per ready scalar action | one 64-thread block; host waits between waves | implemented for bounded local scalar runs, including singleton waves |
 | float32 and float64 vector `plus`, `maximum`, `minimum` / scalar `multiply`, `subtract`, `divide`, `exponential` lane worker | one thread per vector lane | one 64-thread block; interpreter waits before continuing | inline-width operations parity-verified for both precisions; full-width float32 chain exercises all seven actions with working-storage output |
 | float32 vector `maximum` / **minimum** reduction (`psec bwit` compound, "the smallest possible quantity"); argmax / argmin | one thread reduces each contiguous group; staged partials | one block per group, repeated launches until one result | accepts counted type-6 quotes and rank-1 external/working-storage vectors through 65,535 lanes; CPU equivalence covers all forms; SWAC parity covers quotes and external storage |
-| float32 `sum` (`kl6m psas`) | source-order lane stream | sequential interpreter; no CUDA reduction | counted type-6 quotes through 65,535 lanes; CPU and SWAC parity match; parallel reduction order remains unspecified |
+| float32 and float64 `sum` (`kl6m psas`) | source-order lane stream | sequential interpreter; no CUDA reduction | counted type-6 quotes through 65,535 lanes; CPU and SWAC parity match; parallel reduction order remains unspecified |
 | `execute_pyac_sections` | one thread per section (≤64) | one thread per CUDA block | works across sections; each section body is sequential |
 
 The 768-wide projection also uses `execute_pyac_parallel_loop`, with one thread

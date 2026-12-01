@@ -148,6 +148,11 @@ probes = [
         probe["wideLanePackHex"],
     ),
     ("vector-wide-sum", probe["wideSumResult"], probe["wideSumPackHex"]),
+    (
+        "vector-wide-f64-sum",
+        probe["wideF64SumResult"],
+        probe["wideF64SumPackHex"],
+    ),
     ("post-reduction-scalar", probe["result"], probe["packHex"]),
     (
         "vector-f64-divide-by-zero",
@@ -275,6 +280,11 @@ for ordinal, case in enumerate(probes):
                 raise RuntimeError(
                     f"{name}: expected seven full-width CUDA elementwise maps (458,745 lanes), got "
                     f"{result.get('cudaVectorLaneCount', 0)}"
+                )
+            if name == "vector-wide-f64-sum" and result.get("cudaVectorLaneCount", 0) != 0:
+                raise RuntimeError(
+                    f"{name}: source-order float64 sum must not use the CUDA lane worker, got "
+                    f"{result.get('cudaVectorLaneCount', 0)} lane executions"
                 )
             display_values = actual
             if name == "vector-wide-lane-ops":

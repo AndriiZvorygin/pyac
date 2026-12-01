@@ -54,6 +54,42 @@ impl<W: VliwWord> ProgramletF32Input for ProgramletF32ArgumentInput<'_, '_, '_, 
     }
 }
 
+#[cfg(feature = "shader-f64")]
+struct ProgramletF64ArgumentInput<'tokens, 'borrow, 'working, 'storage, W: VliwWord> {
+    tokens: SentenceView<'tokens, W>,
+    argument: ProgramletArgument,
+    vector_values: &'borrow [u32; MAX_PROGRAMLET_VECTOR_VALUE_WORDS],
+    working_storage: &'borrow WorkingStorageView<'working>,
+    storage: StorageView<'storage>,
+}
+
+#[cfg(feature = "shader-f64")]
+impl<W: VliwWord> ProgramletF64ArgumentInput<'_, '_, '_, '_, W> {
+    fn length(&self) -> usize {
+        self.argument.vector_length as usize
+    }
+
+    fn lane_bits(&self, lane: usize) -> Result<u64, u32> {
+        let value = select_programlet_vector_argument_element(
+            &self.tokens,
+            self.argument,
+            self.vector_values,
+            self.working_storage,
+            &self.storage,
+            None,
+            lane,
+        )?;
+        if value.kind != VALUE_FLOAT64 {
+            return Err(ERROR_UNSUPPORTED);
+        }
+        let bits = u64::from(value.bits) | (u64::from(value.high) << 32);
+        if !f64::from_bits(bits).is_finite() {
+            return Err(ERROR_FLOAT_DOMAIN);
+        }
+        Ok(bits)
+    }
+}
+
 struct ProgramletF32ArgumentMap<'tokens, 'borrow, 'view, 'working, 'external, W: VliwWord> {
     tokens: SentenceView<'tokens, W>,
     input: ProgramletArgument,
@@ -590,6 +626,62 @@ pub(super) fn apply_programlet_vector_action(
                     bits: sum.to_bits(),
                     high: 0,
                     kind: VALUE_FLOAT32,
+                },
+                slots,
+            )?;
+            return Ok(());
+        }
+        #[cfg(feature = "shader-f64")]
+        if argument.value_kind == VALUE_VECTOR_FLOAT64
+            && argument.vector_length as usize > MAX_VECTOR_LANES
+        {
+            if sentence.field(COMITATIVE).is_some() {
+                return Err(ERROR_MALFORMED);
+            }
+            let mut output_name = NameSpan::EMPTY;
+            let mut output_kind = 0;
+            let output_error =
+                typed_output_name(tokens, output, &mut output_name, &mut output_kind);
+            if output_error != 0 {
+                return Err(output_error);
+            }
+            if !programlet_type_matches(output_kind, VALUE_FLOAT64) {
+                return Err(ERROR_UNSUPPORTED);
+            }
+
+            let input = ProgramletF64ArgumentInput {
+                tokens: *tokens,
+                argument,
+                vector_values: &*vector_values,
+                working_storage,
+                storage: *storage,
+            };
+            if input.length() == 0 {
+                return Err(ERROR_VECTOR_WIDTH);
+            }
+            let mut sum = f64::from_bits(input.lane_bits(0)?);
+            let mut lane = 1;
+            while lane < input.length() {
+                sum += f64::from_bits(input.lane_bits(lane)?);
+                if !is_finite_f64(sum) {
+                    return Err(ERROR_FLOAT_DOMAIN);
+                }
+                lane += 1;
+            }
+            if !is_finite_f64(sum) {
+                return Err(ERROR_FLOAT_DOMAIN);
+            }
+            let bits = sum.to_bits();
+            write_programlet_scalar(
+                tokens,
+                output,
+                symbols,
+                symbol_used,
+                output_kind,
+                ProgramletNumber {
+                    bits: bits as u32,
+                    high: (bits >> 32) as u32,
+                    kind: VALUE_FLOAT64,
                 },
                 slots,
             )?;
