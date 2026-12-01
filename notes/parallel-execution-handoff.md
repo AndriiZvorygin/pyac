@@ -25,16 +25,18 @@ interpreter resolves cases: `source` + `comitative` (`mwah`) → `destination` f
 binary/scalar actions, and `source` → `destination` for `exponential`. All seven
 float32 and float64 lane operations pass CPU sequential-equivalence tests.
 Housekeeper CUDA parity covers 112 float32 lanes and 28 float64 lanes on SWAC's
-RTX 3060. The
-staged float32 maximum and minimum reductions (minimum compound `psec bwit`,
-*"the smallest possible quantity"*) each return their first matching index or
-extremum value. Both read counted type-6 quotes directly, so neither path is
+RTX 3060. The staged float32 maximum and minimum reductions (minimum compound
+`psec bwit`, *"the smallest possible quantity"*) each return their first
+matching index or extremum value. They read counted type-6 quotes and rank-1
+vectors in external or invocation working storage, so these paths are not
 limited by the 16-lane local vector frame. CPU sequential-equivalence tests
-pass through 65,535 lanes. Housekeeper parity passed for both max and min index
-and value outputs at full width on the RTX 3090; the min fixtures return index
-65,533 and value `-100`. Minimum reuses the deployed maximum kernel by sign-bit
-inversion, preserving exact float32 ordering and first-tie behavior. Other
-vector and storage operations remain on the sequential path. The CUDA worker
+pass through 65,535 lanes. Housekeeper parity passed for all four quote-backed
+reductions and external-storage argmax/min-value at full width on SWAC's RTX
+3060. Those storage fixtures return index 65,533 and value `-100`. CPU
+equivalence tests also cover invocation working-storage vectors. Minimum reuses
+the deployed maximum kernel by sign-bit inversion,
+preserving exact float32 ordering and first-tie behavior. Other vector and
+storage operations remain on the sequential path. The CUDA worker
 sets a 32 KiB context stack limit at
 initialization because the compiled section interpreter entry uses a 9.4 KiB
 frame; the default context setting caused `CUresult 700` during section runs.
@@ -148,7 +150,7 @@ Three execution modes, three different grains:
 | `execute_pyac_programlet` | one invocation runs the whole programlet | `threads(1)` | sequential fallback |
 | `execute_pyac_dependency_wave` | one thread per ready scalar action | one 64-thread block; host waits between waves | implemented for bounded local scalar runs, including singleton waves |
 | float32 and float64 vector `plus`, `maximum`, `minimum` / scalar `multiply`, `subtract`, `divide`, `exponential` lane worker | one thread per vector lane | one 64-thread block; interpreter waits before continuing | all seven operations per precision parity-verified through Housekeeper |
-| float32 vector `maximum` / **minimum** reduction (`psec bwit` compound, "the smallest possible quantity"); argmax / argmin | one thread reduces each contiguous group; staged partials | one block per group, repeated launches until one result | accepts counted type-6 quotes through 65,535 lanes; CPU and Housekeeper parity at full count |
+| float32 vector `maximum` / **minimum** reduction (`psec bwit` compound, "the smallest possible quantity"); argmax / argmin | one thread reduces each contiguous group; staged partials | one block per group, repeated launches until one result | accepts counted type-6 quotes and rank-1 external/working-storage vectors through 65,535 lanes; CPU equivalence covers all forms; SWAC parity covers quotes and external storage |
 | `execute_pyac_sections` | one thread per section (≤64) | one thread per CUDA block | works across sections; each section body is sequential |
 
 The 768-wide projection also uses `execute_pyac_parallel_loop`, with one thread
