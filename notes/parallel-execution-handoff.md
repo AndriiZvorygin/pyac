@@ -80,11 +80,12 @@ Three execution modes, three different grains:
 | `execute_pyac_pack` | one thread per codelet group | `threads(64)` | works |
 | `execute_pyac_programlet` | one invocation runs the whole programlet | `threads(1)` | sequential fallback |
 | `execute_pyac_dependency_wave` | one thread per ready scalar action | one 64-thread block; host waits between waves | implemented for bounded local scalar runs, including singleton waves |
-| `execute_pyac_sections` | one active lane per section (≤64) | `threads(64)`, only `x % 64 == 0` survives | works, but 63/64 lanes idle |
+| `execute_pyac_sections` | one thread per section (≤64) | one thread per CUDA block | works across sections; each section body is sequential |
 
 The 768-wide projection also uses `execute_pyac_parallel_loop`, with one thread
-per certified loop index. Sections are parallel *across* sections; each
-section body is sequential inside.
+per certified loop index. The CUDA section path launches one thread in each
+section's block. Sections run independently; each section body is sequential
+inside. This does not provide lane cooperation within one section.
 
 The dataflow model in §5.2 is explicitly labelled **target contract, not
 implemented**: "the ready-work queue described below is the target model, not
@@ -118,10 +119,15 @@ Unsupported operations become opaque and keep source order.
   dictionary-order lookup, phoneme guess, or ad-hoc suffix. Do not serialize
   numeric references or add a new reference marker.
   A name compactor may replace two or more roots with one legal headnoun
-  compound when the compound preserves the intended name and reduces the
-  encoded codelet count. Measure the actual serialized boundary: fewer words
-  only count as a saving when they remove at least one codelet. Resolve equal
-  cost choices deterministically in favor of the ordinary successor name.
+  compound when the rename preserves the SSA identity, stays unique in its
+  scope, and reduces the actual encoded codelet count. For generated names,
+  this can mean dropping redundant modifiers and retaining the headnoun, with
+  every use rewritten to the same identity. Never shorten an authored Pyac
+  name by dropping a meaningful modifier. Measure the actual serialized
+  boundary: fewer words only count as a saving when they remove at least one
+  codelet. Resolve equal-cost choices deterministically in favor of the
+  ordinary successor name. Root succession itself remains the algorithmic
+  next-legal-root scan; compaction is a separate, measured rename.
   Runtime scheduling may use compact structural ids internally; those ids do not
   replace source-level Pyac names or enter the volume. This preserves the
   readable glyph and `.pyac` relationship without a side name table. The core
@@ -256,10 +262,13 @@ carrying one.
 
 ### 5. Lane-level parallelism inside a section
 
-Elementwise ops and reductions currently run serially inside one thread, and
-`execute_pyac_sections` uses **one active lane per section** — the other 63 idle.
-Either let all 64 lanes cooperate inside a section, or launch one workgroup per
-section. Reductions (`kl6m psas`, argmax, variance) become tree reductions.
+Elementwise ops and reductions currently run serially inside one thread.
+`execute_pyac_sections` already gives each section its own CUDA block, but only
+one thread in that block executes the section interpreter. To parallelize work
+inside a section, the runtime needs an operation-specific plan that proves
+disjoint writes or defines a reduction, plus shared scratch and synchronization
+that builds for both `nvptx64` and `spirv`. Reductions (`kl6m psas`, argmax,
+variance) need a defined reduction order and sequential-equivalence coverage.
 
 Constraint: the core is `#![no_std]` and must keep building for `nvptx64` and
 `spirv`; `gpu_parity_shape` guards this. Synchronization must be abstracted so
