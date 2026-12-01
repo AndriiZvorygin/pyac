@@ -7,8 +7,10 @@ use core::sync::atomic::{AtomicU32, Ordering};
 use pyac_vliw_core::{
     CODELET_WORDS, CoreResult, DEFAULT_PROGRAMLET_STEP_BUDGET, ERROR_MALFORMED,
     MAX_PROGRAMLET_SECTION_NAME_WORDS, MAX_PROGRAMLET_SECTIONS, MAX_PROGRAMLET_SYMBOL_WORDS,
-    PROGRAMLET_ROUTINE_DIRECTORY_WORDS, DependencyExecutionScratch, ProgramletStack, RESULT_WORDS, StorageView,
+    PROGRAMLET_ROUTINE_DIRECTORY_WORDS, DependencyExecutionScratch, ProgramletDependencyAction,
+    ProgramletDependencyActionResult, ProgramletStack, RESULT_WORDS, StorageView,
     WORKING_STORAGE_BINDING_WORDS, WorkingStorageBinding, WorkingStorageView,
+    evaluate_programlet_dependency_action,
     execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_scratch,
     execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_at_loop_iteration,
     interpret_group_with_storage,
@@ -150,6 +152,25 @@ pub unsafe extern "ptx-kernel" fn execute_pyac_programlet(
     let mut working = WorkingStorageView::new(bindings, working_names, working_payload);
     let result = unsafe { run_programlet(input, 0, count, directory, 0, &storage, &mut working) };
     write_result(result, unsafe { from_raw_parts_mut(output, RESULT_STRIDE) });
+}
+
+/// Evaluate one action per CUDA thread. The host-side single scheduler submits
+/// a ready wave as one launch and waits before committing the whole wave, so
+/// each lane reads captured inputs and writes only its corresponding result.
+#[unsafe(no_mangle)]
+pub unsafe extern "ptx-kernel" fn execute_pyac_dependency_wave(
+    actions: *const ProgramletDependencyAction,
+    action_count: u32,
+    output: *mut ProgramletDependencyActionResult,
+) {
+    let index = unsafe { _block_idx_x() * _block_dim_x() + _thread_idx_x() } as usize;
+    let count = action_count as usize;
+    if index >= count {
+        return;
+    }
+    let actions = unsafe { from_raw_parts(actions, count) };
+    let results = unsafe { from_raw_parts_mut(output, count) };
+    results[index] = evaluate_programlet_dependency_action(actions[index]);
 }
 
 /// Execute the certified one-action, lane-disjoint projection loop with one

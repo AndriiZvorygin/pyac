@@ -1,4 +1,7 @@
 use super::super::dependency_execution::execute_scheduled_local_actions;
+use super::super::dependency_execution::{
+    DependencyActionExecutor, execute_scheduled_local_actions_with_executor,
+};
 use super::super::dependency_normalizer::{
     NamedDependencyBinding, collect_programlet_dependency_bindings,
     normalize_programlet_dependency_nodes,
@@ -278,7 +281,93 @@ fn packet_effects_normalize_to_structural_versions_and_ready_waves() {
 }
 
 #[test]
+fn dependency_wave_executor_receives_independent_actions_as_one_batch() {
+    struct BatchExecutor {
+        largest_batch: usize,
+    }
+    impl DependencyActionExecutor for BatchExecutor {
+        fn execute_wave(
+            &mut self,
+            actions: &[ProgramletDependencyAction],
+            results: &mut [ProgramletDependencyActionResult],
+        ) -> Result<(), u32> {
+            assert_eq!(actions.len(), results.len());
+            self.largest_batch = self.largest_batch.max(actions.len());
+            for (action, result) in actions.iter().zip(results.iter_mut()) {
+                *result = evaluate_programlet_dependency_action(*action);
+            }
+            Ok(())
+        }
+    }
+
+    const X: u32 = 0x4930;
+    const Y: u32 = 0x4ac6;
+    let mut words = std::vec::Vec::new();
+    for (name, value) in [(X, 1), (Y, 2)] {
+        append_sentence(
+            &mut words,
+            &[
+                NUMBER_QUOTE,
+                value,
+                ACCUSATIVE,
+                NUMBER_TYPE,
+                NAME_TYPE,
+                name,
+                DESTINATION,
+                PLUS,
+                DEONTIC,
+            ],
+            &[2, 6, 8],
+        );
+    }
+    let mut names = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+    names[..2].copy_from_slice(&[X, Y]);
+    let mut frames = initial_numeric_frame();
+    let mut scratch = DependencyExecutionScratch::EMPTY;
+    let mut executor = BatchExecutor { largest_batch: 0 };
+
+    let shape = execute_scheduled_local_actions_with_executor(
+        &words,
+        0,
+        2,
+        0,
+        2,
+        0,
+        0,
+        32,
+        &names,
+        &mut frames,
+        &mut scratch,
+        &mut executor,
+    )
+    .expect("the worker evaluates each ready wave")
+    .expect("the two independent actions are schedulable");
+
+    assert_eq!(shape.node_count, 2);
+    assert_eq!(executor.largest_batch, 2);
+    assert_eq!(frames.slots[0][2].value, 1);
+    assert_eq!(frames.slots[0][7].value, 2);
+}
+
+#[test]
 fn main_programlet_path_schedules_independent_scalar_actions_and_matches_sequential() {
+    struct BatchExecutor {
+        largest_batch: usize,
+    }
+    impl DependencyActionExecutor for BatchExecutor {
+        fn execute_wave(
+            &mut self,
+            actions: &[ProgramletDependencyAction],
+            results: &mut [ProgramletDependencyActionResult],
+        ) -> Result<(), u32> {
+            self.largest_batch = self.largest_batch.max(actions.len());
+            for (action, result) in actions.iter().zip(results.iter_mut()) {
+                *result = evaluate_programlet_dependency_action(*action);
+            }
+            Ok(())
+        }
+    }
+
     const ROUTINE: u32 = 0xaa90;
     const INPUT: u32 = 0x4930;
     const OUTPUT: u32 = 0x4ac6;
@@ -390,6 +479,7 @@ fn main_programlet_path_schedules_independent_scalar_actions_and_matches_sequent
     );
 
     let codelet_count = words.len() / CODELET_WORDS;
+    assert!(has_dependency_action_run(&words, 0, codelet_count));
     let mut directory = [0; PROGRAMLET_ROUTINE_DIRECTORY_WORDS];
     build_programlet_routine_directory_words(&words, 0, codelet_count, &mut directory)
         .expect("routine directory");
@@ -414,7 +504,8 @@ fn main_programlet_path_schedules_independent_scalar_actions_and_matches_sequent
     let mut scheduled_frames = ProgramletStack::EMPTY;
     let mut scheduled_working = WorkingStorageView::new(&[], &[], &mut []);
     let mut scratch = DependencyExecutionScratch::EMPTY;
-    let scheduled = execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_scratch(
+    let mut executor = BatchExecutor { largest_batch: 0 };
+    let scheduled = execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_executor(
         &words,
         0,
         codelet_count,
@@ -426,6 +517,7 @@ fn main_programlet_path_schedules_independent_scalar_actions_and_matches_sequent
         &mut scheduled_symbols,
         &mut scheduled_frames,
         &mut scratch,
+        &mut executor,
     );
 
     assert_eq!(sequential.error, 0, "{sequential:?}");
@@ -435,4 +527,5 @@ fn main_programlet_path_schedules_independent_scalar_actions_and_matches_sequent
     assert_eq!(scheduled.values[0], 7);
     assert_eq!(&scratch.wave_offsets[..3], &[0, 2, 3]);
     assert_eq!(scratch.order[..3], [0, 1, 2]);
+    assert_eq!(executor.largest_batch, 2);
 }

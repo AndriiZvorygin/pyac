@@ -7,11 +7,13 @@ use conditional::{ConditionalSelection, select_conditional_sentence};
 #[path = "programlet_execute/entry.rs"]
 mod entry;
 use super::dependency_execution::{
-    DependencyExecutionScratch, execute_scheduled_local_actions, supported_local_action_prefix_end,
+    DependencyActionExecutor, DependencyExecutionScratch, execute_scheduled_local_actions,
+    execute_scheduled_local_actions_with_executor, supported_local_action_prefix_end,
 };
 pub use entry::execute_numeric_programlet_at_with_directory_words_and_storage;
 pub use entry::execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage;
 pub use entry::execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_at_loop_iteration;
+pub use entry::execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_executor;
 pub use entry::execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_scratch;
 pub use entry::plan_parallel_programlet_loop;
 use entry::{MoodClass, mood_class};
@@ -31,6 +33,7 @@ fn execute_numeric_programlet_at_with_directory_view(
     frames: &mut ProgramletStack,
     loop_iteration: Option<u32>,
     mut dependency_scratch: Option<&mut DependencyExecutionScratch>,
+    mut dependency_executor: Option<&mut dyn DependencyActionExecutor>,
 ) -> CoreResult {
     let mut symbol_used = match initialize_numeric_programlet(
         words,
@@ -93,19 +96,37 @@ fn execute_numeric_programlet_at_with_directory_view(
                 Err(error) => return CoreResult::failure(error, steps),
             };
             if prefix_end > pc {
-                match execute_scheduled_local_actions(
-                    words,
-                    base_codelet,
-                    codelet_count,
-                    pc,
-                    prefix_end,
-                    frame_index as u32,
-                    frame_index,
-                    step_budget.saturating_sub(steps),
-                    symbol_words,
-                    frames,
-                    scratch,
-                ) {
+                let scheduled = if let Some(executor) = dependency_executor.as_deref_mut() {
+                    execute_scheduled_local_actions_with_executor(
+                        words,
+                        base_codelet,
+                        codelet_count,
+                        pc,
+                        prefix_end,
+                        frame_index as u32,
+                        frame_index,
+                        step_budget.saturating_sub(steps),
+                        symbol_words,
+                        frames,
+                        scratch,
+                        executor,
+                    )
+                } else {
+                    execute_scheduled_local_actions(
+                        words,
+                        base_codelet,
+                        codelet_count,
+                        pc,
+                        prefix_end,
+                        frame_index as u32,
+                        frame_index,
+                        step_budget.saturating_sub(steps),
+                        symbol_words,
+                        frames,
+                        scratch,
+                    )
+                };
+                match scheduled {
                     Ok(Some(shape)) => {
                         steps = steps.saturating_add(shape.node_count as u32);
                         frame.program_counter = prefix_end as u32;

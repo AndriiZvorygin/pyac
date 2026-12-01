@@ -4,6 +4,37 @@ use super::dependency_normalizer::{
 };
 use super::*;
 
+/// Evaluates every action from one already-claimed dependency wave. The
+/// executor must not commit results into the caller's frame; the interpreter
+/// commits the whole wave only after all results are available.
+pub trait DependencyActionExecutor {
+    fn execute_wave(
+        &mut self,
+        actions: &[ProgramletDependencyAction],
+        results: &mut [ProgramletDependencyActionResult],
+    ) -> Result<(), u32>;
+}
+
+/// Deterministic CPU reference executor used by the ordinary interpreter and
+/// by sequential-equivalence tests.
+pub struct SequentialDependencyActionExecutor;
+
+impl DependencyActionExecutor for SequentialDependencyActionExecutor {
+    fn execute_wave(
+        &mut self,
+        actions: &[ProgramletDependencyAction],
+        results: &mut [ProgramletDependencyActionResult],
+    ) -> Result<(), u32> {
+        if actions.len() != results.len() {
+            return Err(ERROR_MALFORMED);
+        }
+        for (action, result) in actions.iter().zip(results.iter_mut()) {
+            *result = evaluate_programlet_dependency_action(*action);
+        }
+        Ok(())
+    }
+}
+
 /// Fixed caller-owned buffers for dependency normalization and scheduling.
 /// CUDA stores one instance beside each invocation frame so the interpreter
 /// keeps its device stack bounded. The host can use the same layout in tests
@@ -19,6 +50,8 @@ pub struct DependencyExecutionScratch {
     pub edge_matrix: [u8; MAX_DEPENDENCY_PROGRAMLET_NODES * MAX_DEPENDENCY_PROGRAMLET_NODES],
     pub pending: [u32; MAX_DEPENDENCY_PROGRAMLET_NODES],
     pub scheduled: [bool; MAX_DEPENDENCY_PROGRAMLET_NODES],
+    pub actions: [ProgramletDependencyAction; MAX_DEPENDENCY_PROGRAMLET_NODES],
+    pub results: [ProgramletDependencyActionResult; MAX_DEPENDENCY_PROGRAMLET_NODES],
 }
 
 impl DependencyExecutionScratch {
@@ -40,7 +73,55 @@ impl DependencyExecutionScratch {
         edge_matrix: [0; MAX_DEPENDENCY_PROGRAMLET_NODES * MAX_DEPENDENCY_PROGRAMLET_NODES],
         pending: [0; MAX_DEPENDENCY_PROGRAMLET_NODES],
         scheduled: [false; MAX_DEPENDENCY_PROGRAMLET_NODES],
+        actions: [ProgramletDependencyAction::EMPTY; MAX_DEPENDENCY_PROGRAMLET_NODES],
+        results: [ProgramletDependencyActionResult::EMPTY; MAX_DEPENDENCY_PROGRAMLET_NODES],
     };
+}
+
+/// Cheap syntax-only prefilter for host/device wave offload. It never claims a
+/// region is executable by itself; runtime bindings and cases are still
+/// validated by the normalizer before any action is dispatched.
+pub fn has_dependency_action_run(
+    words: &[impl VliwWord],
+    base_codelet: usize,
+    codelet_count: usize,
+) -> bool {
+    if base_codelet > words.len() / CODELET_WORDS
+        || codelet_count > words.len() / CODELET_WORDS - base_codelet
+    {
+        return false;
+    }
+    let mut cursor = 0usize;
+    let mut consecutive = 0usize;
+    while cursor < codelet_count {
+        let Ok((token_count, next_codelet)) = collect_sentence_at(
+            words,
+            base_codelet + codelet_count,
+            base_codelet,
+            codelet_count,
+            cursor,
+        ) else {
+            return false;
+        };
+        if next_codelet <= cursor || next_codelet > codelet_count {
+            return false;
+        }
+        let tokens = SentenceView::new(words, base_codelet + cursor, token_count);
+        let mut sentence = ParsedSentence::empty();
+        if parse_sentence(&tokens, &mut sentence) != 0 {
+            return false;
+        }
+        if sentence.mood == DEONTIC && is_supported_local_action(&sentence, &tokens) {
+            consecutive += 1;
+            if consecutive >= 2 {
+                return true;
+            }
+        } else {
+            consecutive = 0;
+        }
+        cursor = next_codelet;
+    }
+    false
 }
 
 /// Find the maximal leading run of at least two supported local scalar
@@ -97,6 +178,41 @@ pub fn execute_scheduled_local_actions(
     names: &[u32; MAX_PROGRAMLET_SYMBOL_WORDS],
     frames: &mut ProgramletStack,
     scratch: &mut DependencyExecutionScratch,
+) -> Result<Option<DependencyGraphShape>, u32> {
+    let mut executor = SequentialDependencyActionExecutor;
+    execute_scheduled_local_actions_with_executor(
+        words,
+        base_codelet,
+        codelet_count,
+        routine_start,
+        routine_end,
+        frame_depth,
+        frame_index,
+        step_budget,
+        names,
+        frames,
+        scratch,
+        &mut executor,
+    )
+}
+
+/// Schedule a bounded scalar-action region and hand each ready wave to the
+/// caller's worker. Inputs are captured from the same pre-wave frame snapshot;
+/// results are committed together after the worker returns.
+#[allow(clippy::too_many_arguments)]
+pub fn execute_scheduled_local_actions_with_executor(
+    words: &[impl VliwWord],
+    base_codelet: usize,
+    codelet_count: usize,
+    routine_start: usize,
+    routine_end: usize,
+    frame_depth: u32,
+    frame_index: usize,
+    step_budget: u32,
+    names: &[u32; MAX_PROGRAMLET_SYMBOL_WORDS],
+    frames: &mut ProgramletStack,
+    scratch: &mut DependencyExecutionScratch,
+    executor: &mut (impl DependencyActionExecutor + ?Sized),
 ) -> Result<Option<DependencyGraphShape>, u32> {
     if frame_index >= MAX_PROGRAMLET_CALL_DEPTH || step_budget == 0 {
         return Err(if step_budget == 0 {
@@ -168,18 +284,49 @@ pub fn execute_scheduled_local_actions(
                 routine_end,
                 node_index,
             )?;
-            if !execute_local_action(
+            let (token_count, _) = collect_sentence_at(
                 words,
+                base_codelet + codelet_count,
                 base_codelet,
                 codelet_count,
                 sentence_start,
+            )?;
+            let sentence_view =
+                SentenceView::new(words, base_codelet + sentence_start, token_count);
+            let mut sentence = ParsedSentence::empty();
+            let parse_error = parse_sentence(&sentence_view, &mut sentence);
+            if parse_error != 0 {
+                return Err(parse_error);
+            }
+            scratch.actions[position - start] = prepare_programlet_dependency_action(
+                &sentence,
+                &sentence_view,
                 names,
                 frames,
                 frame_index,
-            )? {
-                return Ok(None);
-            }
+            )?;
             position += 1;
+        }
+        let wave_actions = &scratch.actions[..end - start];
+        let wave_results = &mut scratch.results[..end - start];
+        executor.execute_wave(wave_actions, wave_results)?;
+        if let Some(error) = wave_results.iter().find(|result| result.error != 0) {
+            return Err(error.error);
+        }
+        if !frame_row_is_valid::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&frames.slots, frame_index) {
+            return Err(ERROR_MALFORMED);
+        }
+        let slots =
+            frame_row_mut::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&mut frames.slots, frame_index);
+        for (action, result) in wave_actions.iter().zip(wave_results.iter()) {
+            let slot_index = action.target_slot as usize;
+            if slot_index >= MAX_PROGRAMLET_LOCAL_SLOTS {
+                return Err(ERROR_MALFORMED);
+            }
+            let mut slot = array_at!(*slots, slot_index);
+            slot.value = result.value;
+            slot.value_kind = result.value_kind;
+            array_put!(slots, slot_index, slot);
         }
         wave += 1;
     }
@@ -214,44 +361,4 @@ fn sentence_start_for_ordinal(
         index += 1;
     }
     Err(ERROR_MALFORMED)
-}
-
-fn execute_local_action(
-    words: &[impl VliwWord],
-    base_codelet: usize,
-    codelet_count: usize,
-    sentence_start: usize,
-    names: &[u32; MAX_PROGRAMLET_SYMBOL_WORDS],
-    frames: &mut ProgramletStack,
-    frame_index: usize,
-) -> Result<bool, u32> {
-    let (token_count, _) = collect_sentence_at(
-        words,
-        base_codelet + codelet_count,
-        base_codelet,
-        codelet_count,
-        sentence_start,
-    )?;
-    let sentence_view = SentenceView::new(words, base_codelet + sentence_start, token_count);
-    let mut sentence = ParsedSentence::empty();
-    let parse_error = parse_sentence(&sentence_view, &mut sentence);
-    if parse_error != 0 {
-        return Err(parse_error);
-    }
-    if sentence.verb_length != 1 {
-        return Ok(false);
-    }
-    let verb = sentence_at!(sentence_view, sentence.verb_start);
-    if verb == BOOLEAN_VERB {
-        if !frame_row_is_valid::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&frames.slots, frame_index) {
-            return Err(ERROR_MALFORMED);
-        }
-        let arguments = array_at!(frames.arguments, frame_index);
-        let slots =
-            frame_row_mut::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&mut frames.slots, frame_index);
-        apply_programlet_boolean_action(&sentence, &sentence_view, names, &arguments, slots)?;
-    } else {
-        apply_programlet_number_action(&sentence, &sentence_view, names, frames, frame_index)?;
-    }
-    Ok(true)
 }

@@ -4,6 +4,13 @@
 
 use super::*;
 use pyac::{PyacPackView, decode_pack_view};
+use pyac_vliw_core::{
+    DEFAULT_PROGRAMLET_STEP_BUDGET, DependencyActionExecutor, DependencyExecutionScratch,
+    ERROR_UNSUPPORTED, ProgramletDependencyAction, ProgramletDependencyActionResult,
+    ProgramletStack, StorageView, WorkingStorageView, evaluate_programlet_dependency_action,
+    execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_executor,
+    has_dependency_action_run,
+};
 use sha2::{Digest, Sha256};
 use std::ffi::{CStr, c_char, c_int, c_void};
 use std::ptr::{from_mut, null_mut};
@@ -16,11 +23,12 @@ use driver::{Buffer, Driver, Event, Handle, check};
 
 pub(crate) const BACKEND: &str = "rust-cuda-cubin";
 const LOAD_LIMIT: Duration = Duration::from_secs(59);
-const REQUIRED_KERNELS: [&CStr; 4] = [
+const REQUIRED_KERNELS: [&CStr; 5] = [
     c"execute_pyac_pack",
     c"execute_pyac_programlet",
     c"execute_pyac_sections",
     c"execute_pyac_parallel_loop",
+    c"execute_pyac_dependency_wave",
 ];
 
 fn artifact(bytes: &[u8], expected: &str) -> Result<(), String> {
@@ -118,7 +126,7 @@ struct CudaDevice {
     ordinal: c_int,
     name: String,
     module: Handle,
-    kernels: [Handle; 4],
+    kernels: [Handle; 5],
 }
 
 impl CudaDevice {
@@ -163,7 +171,7 @@ impl CudaDevice {
                 .to_string_lossy()
                 .into_owned(),
             module: null_mut(),
-            kernels: [null_mut(); 4],
+            kernels: [null_mut(); 5],
         };
         unsafe {
             check((device.driver.set_current)(context), "set current context")?;
@@ -217,6 +225,10 @@ impl CudaDevice {
         let start = Instant::now();
         let prepared = prepare_pack(codelets);
         timing.classify_ms = elapsed(start);
+        let prepared = prepared?;
+        if let Some(result) = self.execute_dependency_programlet(&prepared, timing)? {
+            return Ok(result);
+        }
         let PreparedPack {
             executable_codelets,
             input_words,
@@ -234,7 +246,7 @@ impl CudaDevice {
             programlet,
             parallel_loop,
             result_records,
-        } = prepared?;
+        } = prepared;
 
         let result_records = parallel_loop.map_or(result_records, |plan| {
             plan.start_index.abs_diff(plan.end_index) as usize * RESULT_STRIDE
@@ -444,6 +456,202 @@ impl CudaDevice {
                 &working_storage_payload,
             )),
         )
+    }
+
+    fn execute_dependency_programlet(
+        &self,
+        prepared: &PreparedPack<'_>,
+        timing: &mut GpuExecutionTiming,
+    ) -> Result<Option<Value>, String> {
+        if !prepared.programlet
+            || prepared.parallel_loop.is_some()
+            || !has_dependency_action_run(
+                prepared.input_words,
+                0,
+                prepared.executable_codelets.len(),
+            )
+        {
+            return Ok(None);
+        }
+        let mut working_payload = prepared.working_storage_payload.clone();
+        let storage = StorageView::new(
+            &prepared.storage_descriptors,
+            &prepared.storage_names,
+            &prepared.storage_payload,
+        );
+        let mut working = WorkingStorageView::new(
+            &prepared.working_storage_bindings[..prepared.working_storage_binding_count],
+            &prepared.working_storage_names[..prepared.working_storage_name_count],
+            &mut working_payload,
+        );
+        let mut symbols = [0; pyac_vliw_core::MAX_PROGRAMLET_SYMBOL_WORDS];
+        let mut frames = ProgramletStack::EMPTY;
+        let mut scratch = DependencyExecutionScratch::EMPTY;
+        let mut executor = CudaDependencyWaveExecutor::new(self);
+        let result = execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_executor(
+            prepared.input_words,
+            0,
+            prepared.executable_codelets.len(),
+            DEFAULT_PROGRAMLET_STEP_BUDGET,
+            &prepared.dispatch_words,
+            0,
+            &storage,
+            &mut working,
+            &mut symbols,
+            &mut frames,
+            &mut scratch,
+            &mut executor,
+        );
+        if let Some(error) = executor.error.take() {
+            return Err(error);
+        }
+        if executor.parallel_wave_count == 0 {
+            return Ok(None);
+        }
+        timing.kernel_gpu_ms = Some(executor.kernel_gpu_ms);
+        timing.kernel_timing_source = Some("cuda-event-dependency-wave");
+        timing.submit_wait_readback_ms += executor.submit_wait_readback_ms;
+        let mut record = [0; RESULT_STRIDE];
+        record[0] = result.value_kind;
+        record[1] = result.error;
+        record[2] = result.length;
+        record[3] = result.consumed_codelets;
+        record[4..].copy_from_slice(&result.values);
+        let mut decoded = decode_pack_result(
+            prepared.executable_codelets,
+            &record,
+            0,
+            true,
+            BACKEND,
+            &self.name,
+            timing,
+            Some((
+                &prepared.working_storage_bindings[..prepared.working_storage_binding_count],
+                &prepared.working_storage_names[..prepared.working_storage_name_count],
+                &working_payload,
+            )),
+        )?;
+        decoded["cudaDependencyWaveCount"] = Value::from(executor.parallel_wave_count);
+        decoded["cudaDependencyActionCount"] = Value::from(executor.parallel_action_count);
+        Ok(Some(decoded))
+    }
+
+    fn execute_dependency_wave(
+        &self,
+        actions: &[ProgramletDependencyAction],
+        results: &mut [ProgramletDependencyActionResult],
+    ) -> Result<(f64, f64), String> {
+        if actions.is_empty() || actions.len() != results.len() {
+            return Err("CUDA dependency wave has an invalid action/result count".to_owned());
+        }
+        let started = Instant::now();
+        let actions = Buffer::upload(&self.driver, actions)?;
+        let output = Buffer::new(&self.driver, results.len() * 3)?;
+        let before = Event::new(&self.driver)?;
+        let after = Event::new(&self.driver)?;
+        let mut action_address = actions.address;
+        let mut action_count = results.len() as u32;
+        let mut output_address = output.address;
+        let mut args: [*mut c_void; 3] = [
+            from_mut(&mut action_address).cast(),
+            from_mut(&mut action_count).cast(),
+            from_mut(&mut output_address).cast(),
+        ];
+        let mut kernel_gpu_ms = 0.0f32;
+        unsafe {
+            check(
+                (self.driver.event_record)(before.handle, null_mut()),
+                "record dependency wave start",
+            )?;
+            check(
+                (self.driver.launch)(
+                    self.kernels[4],
+                    1,
+                    1,
+                    1,
+                    64,
+                    1,
+                    1,
+                    0,
+                    null_mut(),
+                    args.as_mut_ptr(),
+                    null_mut(),
+                ),
+                "launch dependency wave",
+            )?;
+            check(
+                (self.driver.event_record)(after.handle, null_mut()),
+                "record dependency wave finish",
+            )?;
+            check(
+                (self.driver.event_sync)(after.handle),
+                "wait for dependency wave",
+            )?;
+            check(
+                (self.driver.event_ms)(&mut kernel_gpu_ms, before.handle, after.handle),
+                "read dependency wave time",
+            )?;
+            check(
+                (self.driver.download)(
+                    results.as_mut_ptr().cast(),
+                    output.address,
+                    std::mem::size_of_val(results),
+                ),
+                "download dependency wave results",
+            )?;
+        }
+        Ok((f64::from(kernel_gpu_ms), elapsed(started)))
+    }
+}
+
+struct CudaDependencyWaveExecutor<'a> {
+    device: &'a CudaDevice,
+    error: Option<String>,
+    parallel_wave_count: usize,
+    parallel_action_count: usize,
+    kernel_gpu_ms: f64,
+    submit_wait_readback_ms: f64,
+}
+
+impl<'a> CudaDependencyWaveExecutor<'a> {
+    fn new(device: &'a CudaDevice) -> Self {
+        Self {
+            device,
+            error: None,
+            parallel_wave_count: 0,
+            parallel_action_count: 0,
+            kernel_gpu_ms: 0.0,
+            submit_wait_readback_ms: 0.0,
+        }
+    }
+}
+
+impl DependencyActionExecutor for CudaDependencyWaveExecutor<'_> {
+    fn execute_wave(
+        &mut self,
+        actions: &[ProgramletDependencyAction],
+        results: &mut [ProgramletDependencyActionResult],
+    ) -> Result<(), u32> {
+        if actions.len() >= 2 {
+            match self.device.execute_dependency_wave(actions, results) {
+                Ok((kernel_ms, submit_ms)) => {
+                    self.parallel_wave_count += 1;
+                    self.parallel_action_count += actions.len();
+                    self.kernel_gpu_ms += kernel_ms;
+                    self.submit_wait_readback_ms += submit_ms;
+                    Ok(())
+                }
+                Err(error) => {
+                    self.error = Some(error);
+                    Err(ERROR_UNSUPPORTED)
+                }
+            }
+        } else if actions.len() == 1 && results.len() == 1 {
+            results[0] = evaluate_programlet_dependency_action(actions[0]);
+            Ok(())
+        } else {
+            Err(ERROR_UNSUPPORTED)
+        }
     }
 }
 
