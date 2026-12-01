@@ -239,6 +239,138 @@ fn f32_quote(values: &[f32]) -> std::vec::Vec<u32> {
     quote
 }
 
+fn append_mutable_output_vector(words: &mut std::vec::Vec<u32>, name: u32, length: u32) {
+    let mut tokens = std::vec![NAME_TYPE, name, NOMINATIVE, QUOTED_GRAMMAR, 0];
+    for text in [
+        b"state".as_slice(),
+        b"vector float32".as_slice(),
+        b"state".as_slice(),
+    ] {
+        tokens.extend([0x0e1d, text.len() as u32]);
+        tokens.extend(text.iter().map(|byte| u32::from(*byte)));
+        tokens.push(0);
+    }
+    tokens.extend([QUOTED_GRAMMAR, ESSIVE, NUMBER_QUOTE, length]);
+    tokens.extend([INSTRUMENTAL, VARIABLE, REALIS]);
+    append_auto(words, &tokens);
+}
+
+fn append_projection_program(words: &mut std::vec::Vec<u32>, width: u32) {
+    const INPUT: u32 = 0x4123;
+    const WEIGHTS: u32 = 0x6844;
+    let mut definition = std::vec![NAME_TYPE, ANSWER_ROUTINE, NOMINATIVE];
+    definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[INPUT]));
+    definition.push(SOURCE);
+    definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[WEIGHTS]));
+    definition.push(INSTRUMENTAL);
+    definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[ANSWER_NAME]));
+    definition.extend([DESTINATION, CEREMONY, MOOD_DEFINITION]);
+    append_auto(words, &definition);
+
+    append_mutable_output_vector(words, ANSWER_NAME, width);
+    let dot = [
+        NAME_TYPE,
+        INPUT,
+        ACCUSATIVE,
+        NAME_TYPE,
+        ANSWER_NAME,
+        DESTINATION,
+        THIS_WORD,
+        GENITIVE_CASE,
+        FROM_INDEX,
+        GENITIVE_CASE,
+        NUMBER_TYPE,
+        LOCATIVE,
+        NAME_TYPE,
+        WEIGHTS,
+        INSTRUMENTAL,
+        0x0d62,
+        0x8944,
+        DEONTIC,
+    ];
+    append_sentence(words, &dot, &[2, 5, 11, 14, 17]);
+    append_auto(words, &[NAME_TYPE, ANSWER_NAME, NOMINATIVE, MOOD_RETURN]);
+    append_auto(
+        words,
+        &[
+            NAME_TYPE,
+            ANSWER_ROUTINE,
+            NOMINATIVE,
+            CEREMONY,
+            MOOD_PARAGRAPH,
+        ],
+    );
+    let invocation = [
+        NAME_TYPE,
+        INPUT,
+        SOURCE,
+        NAME_TYPE,
+        WEIGHTS,
+        INSTRUMENTAL,
+        NUMBER_QUOTE,
+        0,
+        FROM_INDEX,
+        NUMBER_QUOTE,
+        width,
+        TO_INDEX,
+        VECTOR_TYPE,
+        FLOAT_TYPE,
+        NAME_TYPE,
+        ANSWER_NAME,
+        DESTINATION,
+        ANSWER_ROUTINE,
+        DEONTIC,
+    ];
+    append_auto(words, &invocation);
+}
+
+fn projection_storage(
+    width: usize,
+) -> (std::vec::Vec<u32>, std::vec::Vec<u32>, std::vec::Vec<u32>) {
+    const INPUT: u32 = 0x4123;
+    const WEIGHTS: u32 = 0x6844;
+    let mut payload = std::vec::Vec::new();
+    for _ in 0..width + width * width {
+        payload.push(1.0f32.to_bits());
+    }
+    let descriptors = [
+        2,
+        0,
+        1,
+        0,
+        (width * 4) as u32,
+        4,
+        width as u32,
+        FLOAT_TYPE,
+        1,
+        width as u32,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        (width * 4) as u32,
+        (width * width * 4) as u32,
+        4,
+        (width * width) as u32,
+        FLOAT_TYPE,
+        2,
+        width as u32,
+        width as u32,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+    ];
+    (descriptors.to_vec(), std::vec![INPUT, WEIGHTS], payload)
+}
+
 #[cfg(feature = "shader-f64")]
 fn f64_quote(values: &[f64]) -> std::vec::Vec<u32> {
     let mut quote = std::vec![match values.len() {
@@ -323,6 +455,223 @@ fn composes_stable_softmax_from_vector_programlet_primitives() {
         .map(|index| f32::from_bits(result.values[index]))
         .sum::<f32>();
     assert!((sum - 1.0).abs() < 1e-6);
+}
+
+#[test]
+fn programlet_dot_product_consumes_768_lane_counted_quote_arguments() {
+    const LANES: usize = 768;
+    let left_values = (1..=LANES)
+        .map(|lane| lane as f32)
+        .collect::<std::vec::Vec<_>>();
+    let right_values = std::vec![2.0f32; LANES];
+    let expected = left_values.iter().map(|value| value * 2.0).sum::<f32>();
+    let mut tokens = f32_quote(&left_values);
+    let left_case = tokens.len();
+    tokens.push(ACCUSATIVE);
+    tokens.extend(f32_quote(&right_values));
+    let right_case = tokens.len();
+    tokens.push(INSTRUMENTAL);
+    tokens.extend([FLOAT_TYPE, NAME_TYPE, ANSWER_NAME]);
+    let destination_case = tokens.len();
+    tokens.extend([DESTINATION, 0x0d62, 0x8944, DEONTIC]);
+    let mood = tokens.len() - 1;
+
+    let mut words = std::vec::Vec::new();
+    append_sentence(
+        &mut words,
+        &tokens,
+        &[left_case, right_case, destination_case, mood],
+    );
+    let (token_count, _) = collect_sentence(&words, words.len() / CODELET_WORDS, 0).unwrap();
+    let view = SentenceView::new(&words, 0, token_count);
+    let mut sentence = ParsedSentence::empty();
+    assert_eq!(parse_sentence(&view, &mut sentence), 0);
+
+    let mut symbols = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+    let mut symbol_used = 0;
+    let arguments = [ProgramletArgument::EMPTY; MAX_PROGRAMLET_ARGUMENTS];
+    let vector_slots = [ProgramletVectorSlot::EMPTY; MAX_PROGRAMLET_VECTOR_LOCAL_SLOTS];
+    let mut vector_values = [0; MAX_PROGRAMLET_VECTOR_VALUE_WORDS];
+    let mut slots = [NumericLocalSlot::EMPTY; MAX_PROGRAMLET_LOCAL_SLOTS];
+    let mut working_storage = WorkingStorageView::new(&[], &[], &mut []);
+    super::super::programlet_vector_composition::apply_programlet_dot_product_store(
+        &sentence,
+        &view,
+        &mut symbols,
+        &mut symbol_used,
+        &arguments,
+        0,
+        &mut slots,
+        &vector_slots,
+        &mut vector_values,
+        &mut working_storage,
+        &StorageView::EMPTY,
+    )
+    .expect("wide programlet dot product");
+
+    assert_eq!(f32::from_bits(slots[0].value), expected);
+}
+
+#[test]
+fn programlet_returns_wide_mutable_output_as_a_named_storage_reference() {
+    const WIDTH: usize = 17;
+    const OUTPUT: u32 = ANSWER_NAME;
+
+    let mut words = std::vec::Vec::new();
+    let mut definition = std::vec![NAME_TYPE, ANSWER_ROUTINE, NOMINATIVE];
+    definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[OUTPUT]));
+    definition.extend([DESTINATION, CEREMONY, MOOD_DEFINITION]);
+    append_auto(&mut words, &definition);
+
+    append_mutable_output_vector(&mut words, OUTPUT, WIDTH as u32);
+
+    let left = std::vec![3.0f32; WIDTH];
+    let right = std::vec![2.0f32; WIDTH];
+    let mut dot = f32_quote(&left);
+    dot.push(ACCUSATIVE);
+    dot.extend(f32_quote(&right));
+    dot.extend([
+        INSTRUMENTAL,
+        NAME_TYPE,
+        OUTPUT,
+        DESTINATION,
+        NUMBER_QUOTE,
+        16,
+        LOCATIVE,
+    ]);
+    dot.extend([0x0d62, 0x8944, DEONTIC]);
+    append_auto(&mut words, &dot);
+    append_auto(&mut words, &[NAME_TYPE, OUTPUT, NOMINATIVE, MOOD_RETURN]);
+    append_auto(
+        &mut words,
+        &[
+            NAME_TYPE,
+            ANSWER_ROUTINE,
+            NOMINATIVE,
+            CEREMONY,
+            MOOD_PARAGRAPH,
+        ],
+    );
+    append_auto(
+        &mut words,
+        &[
+            VECTOR_TYPE,
+            FLOAT_TYPE,
+            NAME_TYPE,
+            OUTPUT,
+            DESTINATION,
+            ANSWER_ROUTINE,
+            DEONTIC,
+        ],
+    );
+
+    let codelet_count = words.len() / CODELET_WORDS;
+    let mut directory = [0; PROGRAMLET_ROUTINE_DIRECTORY_WORDS];
+    build_programlet_routine_directory_words(&words, 0, codelet_count, &mut directory)
+        .expect("routine directory");
+    let mut bindings = [WorkingStorageBinding::EMPTY; 1];
+    let mut names = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+    let (binding_count, name_count, payload_words) =
+        discover_programlet_working_storage(&words, 0, codelet_count, &mut bindings, &mut names)
+            .expect("working storage layout");
+    assert_eq!(binding_count, 1);
+    assert_eq!(name_count, 1);
+    assert_eq!(payload_words, WIDTH);
+
+    let mut payload = [0; WIDTH];
+    let mut symbols = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+    let mut frames = ProgramletStack::EMPTY;
+    let result = {
+        let mut working = WorkingStorageView::new(
+            &bindings[..binding_count],
+            &names[..name_count],
+            &mut payload[..payload_words],
+        );
+        let result =
+            execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage(
+                &words,
+                0,
+                codelet_count,
+                256,
+                &directory,
+                0,
+                &StorageView::EMPTY,
+                &mut working,
+                &mut symbols,
+                &mut frames,
+            );
+        assert_eq!(working.read_float32(0, 16), Some(102.0f32.to_bits()));
+        result
+    };
+
+    assert_eq!(result.error, 0, "{result:?}");
+    assert_eq!(result.value_kind, VALUE_STORAGE_REFERENCE);
+    assert_eq!(result.length, 1);
+    assert_eq!(result.values[0], 0);
+    assert_eq!(result.values[1], WIDTH as u32);
+}
+
+#[test]
+fn programlet_loop_writes_each_wide_storage_matrix_projection_row() {
+    const WIDTH: usize = 17;
+    let mut words = std::vec::Vec::new();
+    append_projection_program(&mut words, WIDTH as u32);
+    let codelet_count = words.len() / CODELET_WORDS;
+    let mut directory = [0; PROGRAMLET_ROUTINE_DIRECTORY_WORDS];
+    build_programlet_routine_directory_words(&words, 0, codelet_count, &mut directory)
+        .expect("routine directory");
+    let (storage_descriptors, storage_names, storage_payload) = projection_storage(WIDTH);
+    let storage = StorageView::new(&storage_descriptors, &storage_names, &storage_payload);
+    assert_eq!(storage.section_count(), 2);
+    assert_eq!(storage.name_word(1), Some(0x6844));
+    assert_eq!(storage.descriptor(1, 5), Some((WIDTH * WIDTH) as u32));
+    assert_eq!(storage.shape(1, 0), Some(WIDTH as u32));
+    assert_eq!(storage.shape(1, 1), Some(WIDTH as u32));
+    let mut bindings = [WorkingStorageBinding::EMPTY; 1];
+    let mut names = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+    let (binding_count, name_count, payload_words) =
+        discover_programlet_working_storage(&words, 0, codelet_count, &mut bindings, &mut names)
+            .expect("working storage layout");
+    let mut payload = std::vec![0; payload_words];
+    let mut symbols = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+    let mut frames = ProgramletStack::EMPTY;
+    let result = {
+        let mut working = WorkingStorageView::new(
+            &bindings[..binding_count],
+            &names[..name_count],
+            &mut payload,
+        );
+        let result =
+            execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage(
+                &words,
+                0,
+                codelet_count,
+                DEFAULT_PROGRAMLET_STEP_BUDGET,
+                &directory,
+                0,
+                &storage,
+                &mut working,
+                &mut symbols,
+                &mut frames,
+            );
+        assert_eq!(
+            result.error,
+            0,
+            "{result:?}; frame={:?}; args={:?}; vectors={:?}",
+            frames.controls[0],
+            &frames.arguments[..MAX_PROGRAMLET_ARGUMENTS],
+            &frames.vector_slots[..MAX_PROGRAMLET_VECTOR_LOCAL_SLOTS]
+        );
+        assert_eq!(
+            working.payload_words(),
+            std::vec![(WIDTH as f32).to_bits(); WIDTH]
+        );
+        result
+    };
+
+    assert_eq!(result.error, 0, "{result:?}");
+    assert_eq!(result.value_kind, VALUE_STORAGE_REFERENCE);
+    assert_eq!(result.values[1], WIDTH as u32);
 }
 
 #[test]

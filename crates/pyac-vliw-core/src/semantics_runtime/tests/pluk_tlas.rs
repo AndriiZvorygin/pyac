@@ -198,6 +198,31 @@ fn declares_a_zero_initialized_float32_vector_from_tagged_state_and_length() {
 }
 
 #[test]
+fn working_storage_discovery_allocates_wide_mutable_vectors_by_name() {
+    let mut words = std::vec::Vec::new();
+    append_mutable_vector(&mut words, PREDICTION, 17);
+    let mut bindings = [WorkingStorageBinding::EMPTY; 2];
+    let mut names = [0; 8];
+
+    let (binding_count, name_count, payload_words) = discover_programlet_working_storage(
+        &words,
+        0,
+        words.len() / CODELET_WORDS,
+        &mut bindings,
+        &mut names,
+    )
+    .expect("discover wide mutable array");
+
+    assert_eq!(binding_count, 1);
+    assert_eq!(name_count, 1);
+    assert_eq!(names[0], PREDICTION);
+    assert_eq!(payload_words, 17);
+    assert_eq!(bindings[0].value_kind, VALUE_VECTOR_FLOAT32);
+    assert_eq!(bindings[0].length, 17);
+    assert_eq!(bindings[0].payload_offset, 0);
+}
+
+#[test]
 fn pluk_tlas_collects_indexed_dot_products_and_leaves_unwritten_lanes_zero() {
     let mut words = std::vec::Vec::new();
     append_mutable_vector(&mut words, PREDICTION, 3);

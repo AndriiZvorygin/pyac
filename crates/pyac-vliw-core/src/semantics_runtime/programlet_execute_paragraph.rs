@@ -5,6 +5,7 @@ pub(super) fn close_programlet_paragraph(
     sentence: &ParsedSentence,
     sentence_view: &SentenceView<'_, impl VliwWord>,
     symbol_words: &[u32; MAX_PROGRAMLET_SYMBOL_WORDS],
+    working_storage: &mut WorkingStorageView<'_>,
     frames: &mut ProgramletStack,
     frame_index: usize,
     depth: &mut usize,
@@ -114,6 +115,13 @@ pub(super) fn close_programlet_paragraph(
             result.length = result_length;
             result.consumed_codelets = codelet_count as u32;
             result.values = result_values;
+        } else if result_kind == VALUE_STORAGE_REFERENCE {
+            *result = CoreResult::scalar(
+                VALUE_STORAGE_REFERENCE,
+                result_values[0],
+                result_values[1],
+                codelet_count as u32,
+            );
         } else {
             *result = CoreResult::scalar(
                 result_kind,
@@ -132,7 +140,7 @@ pub(super) fn close_programlet_paragraph(
     let caller = array_at!(frames.controls, caller_index);
     if matches!(
         result_kind,
-        VALUE_VECTOR_U16 | VALUE_VECTOR_FLOAT32 | VALUE_VECTOR_FLOAT64
+        VALUE_VECTOR_U16 | VALUE_VECTOR_FLOAT32 | VALUE_VECTOR_FLOAT64 | VALUE_STORAGE_REFERENCE
     ) {
         let mut vector_slots = array_at!(frames.vector_slots, caller_index);
         if let Err(error) = write_programlet_vector_result(
@@ -145,6 +153,7 @@ pub(super) fn close_programlet_paragraph(
             &mut vector_slots,
             &mut frames.vector_values,
             caller_index,
+            working_storage,
         ) {
             return error;
         }

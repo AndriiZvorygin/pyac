@@ -146,21 +146,29 @@ do not imply current implementation coverage.
 
 ## 9. Vector values and arrays
 
-Vectors are typed hardware values with 1-16 lanes, not arbitrary-length
-collections. Unsigned and boolean lanes retain their legacy sorts; finite
+Fixed-size vector values and programlet-local float vectors have 1-16 lanes.
+Counted numeric quotes are variable-length arrays that can carry 1-65,535
+elements. Unsigned and boolean lanes retain their legacy sorts; finite
 binary32/binary64 lanes use float sort 6 and little-endian IEEE payload words.
 For example, `0xd41d` is 16 float32 lanes (32 payload words), while
 `0xd61d 0x0006` is six lanes (the count is logical elements, followed by 12
 payload words). Float64 uses four words per lane. Decoders MUST reject invalid
-types/counts, non-finite values, and widths above 16.
+types/counts and non-finite values. Consumers that materialize a fixed-size
+vector MUST reject widths above 16; counted-array-aware operations keep the
+quote as a reference and read selected lanes directly.
 
 Long vectors use indexed continuation, preserving word zero as each codelet's
 index and lane order across the completion marker. Continuation cannot consume
 the next sentence. Text vectors have at most 16 members; each member is a
 normal text or length-framed paragraph quote, not a numeric-sort payload.
-Programlet frames support up to 64 scalar locals and 8 named floating-vector
-locals, each bounded by the 16-lane vector limit. U16 vectors can hold up to 32
-values in the programlet frame and return buffer. Generic `float` and
+Programlet frames support up to 64 scalar locals and 8 named fixed-size
+floating-vector locals, each bounded by the 16-lane vector limit. A mutable
+float32 output declaration may instead bind a zero-initialized working-storage
+array with 1-65,535 lanes. `kl6m psas` can write one scalar result to a named
+output lane; a bounded `fromindex`/`toindex` loop can fill the array, and
+returning its name yields a storage reference that the host resolves to the
+completed vector. The immutable pack sections stay read-only. U16 vectors can
+hold up to 32 values in the programlet frame and return buffer. Generic `float` and
 `vec float` ceremony types bind to the concrete float32 or float64 precision
 carried by the invocation; the called routine preserves that precision.
 
@@ -169,15 +177,17 @@ vector widths use quote thickness 6 and a 16-bit logical element count
 (1-65,535), followed by typed payload. Text arrays use letter sort, thickness
 6, the sequence bit, a string count, then individually framed members. Indexed
 continuation applies to both. The wire and dictionary codecs preserve these
-counts, but ordinary float-vector consumers reject widths above
-`MAX_VECTOR_LANES` (16). Programlet u16 vectors can hold up to 32 values, matching
-the fixed result buffer. The programlet `kcut` selection operation can choose
-one element from a counted uint16 or float32 quote up to 65,535 elements without
-copying it into a local vector; float64 selection is available when the build
-enables `shader-f64`. Storage-backed scalar product can also traverse a
-descriptor-sized numeric vector, but that is a specialized reduction, not
-general storage indexing. Wide float-vector locals and arithmetic, and
-arbitrary-length sequence-valued results remain unsupported.
+counts. The programlet `kcut` selection operation can choose one element from a
+counted uint16 or float32 quote up to 65,535 elements without copying it into a
+local vector; float64 selection is available when the build enables
+`shader-f64`. The `kl6m psas` dot-product reduction accepts equal-width counted
+float quotes up to 65,535 lanes and walks their payloads by reference. It also
+traverses descriptor-sized storage vectors and matrix rows. These are wide
+array consumers; they do not widen fixed-size vector values or elementwise
+operations. Programlet u16 vectors can hold up to 32 values, matching the
+fixed result buffer. Mutable working arrays currently cover float32 output; they
+do not widen named local vectors, elementwise operations, or arbitrary-length
+sequence-valued results.
 
 ## 10. Scalar product (dot product)
 
@@ -202,15 +212,18 @@ float32 vectors may be destinations only. Optional `to name <vector> at num
 index, writes in source order); omitting it returns only the scalar. Verb HNUCs:
 `0x0D62 0x8944`.
 
-Operands MUST be finite, non-empty float32 or float64 vectors of matching type
-and equal length, from one to `MAX_VECTOR_LANES` (currently 16). Multiply
-matching lanes, then add products to a zero accumulator in ascending lane order
-at the operand precision. Return a scalar of that precision. Reject malformed
-phrases and type/length mismatches; non-finite inputs/results produce the
-float-domain error. Without `shader-f64`, reject float64 with the unsupported-
-operation error. Rust CPU and native Vulkan enable `shader-f64`; WGSL/WebGPU
-omits it, so there float32 is supported and float64 is not. Implementations
-MUST preserve the specified operation order and precision.
+Operands MUST be finite, non-empty float32 or float64 values of matching type
+and equal length. Inline counted quotes support 1-65,535 lanes; descriptor-backed
+vectors and matrix rows use their declared shape. Small inline vectors and
+preceding named vector literals retain their 16-lane limit. The reducer reads
+wide quote lanes by reference rather than materializing a fixed-size vector.
+Multiply matching lanes, then add products to a zero accumulator in ascending
+lane order at the operand precision. Return a scalar of that precision. Reject
+malformed phrases and type/length mismatches; non-finite inputs/results produce
+the float-domain error. Without `shader-f64`, reject float64 with the
+unsupported-operation error. Rust CPU and native Vulkan enable `shader-f64`;
+WGSL/WebGPU omits it, so there float32 is supported and float64 is not.
+Implementations MUST preserve the specified operation order and precision.
 
 ## 11. Float-vector operations
 

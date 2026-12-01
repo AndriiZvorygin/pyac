@@ -67,6 +67,9 @@ pub(crate) const VALUE_FLOAT: u32 = 14;
 
 pub(crate) const VALUE_VECTOR_FLOAT: u32 = 15;
 
+/// A named region in caller-owned working storage, returned by reference.
+pub const VALUE_STORAGE_REFERENCE: u32 = 16;
+
 pub(crate) const MAX_PROGRAMLET_VECTOR_LOCAL_SLOTS: usize = 8;
 
 pub const ERROR_UNSUPPORTED: u32 = 1;

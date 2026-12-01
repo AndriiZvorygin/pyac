@@ -224,6 +224,11 @@ impl CudaDevice {
             storage_descriptors,
             storage_names,
             storage_payload,
+            working_storage_bindings,
+            working_storage_binding_count,
+            working_storage_names,
+            working_storage_name_count,
+            mut working_storage_payload,
             section_count,
             programlet,
             result_records,
@@ -242,6 +247,9 @@ impl CudaDevice {
         let storage_descriptor_buffer = Buffer::upload(driver, &storage_descriptors)?;
         let storage_name_buffer = Buffer::upload(driver, &storage_names)?;
         let storage_payload_buffer = Buffer::upload(driver, &storage_payload)?;
+        let working_binding_buffer = Buffer::upload(driver, &working_storage_bindings)?;
+        let working_name_buffer = Buffer::upload(driver, &working_storage_names)?;
+        let working_payload_buffer = Buffer::upload(driver, &working_storage_payload)?;
         let completion = Buffer::upload(driver, &[0])?;
         let before = Event::new(driver)?;
         let after = Event::new(driver)?;
@@ -258,7 +266,7 @@ impl CudaDevice {
             storage_names.len() as u32,
             storage_payload.len() as u32,
         );
-        let mut args: [*mut c_void; 13] = [
+        let mut args: [*mut c_void; 16] = [
             from_mut(&mut src).cast(),
             from_mut(&mut count).cast(),
             from_mut(&mut dst).cast(),
@@ -268,6 +276,9 @@ impl CudaDevice {
             from_mut(&mut storage_name_count).cast(),
             null_mut(),
             from_mut(&mut storage_payload_words).cast(),
+            null_mut(),
+            null_mut(),
+            null_mut(),
             null_mut(),
             null_mut(),
             null_mut(),
@@ -282,6 +293,16 @@ impl CudaDevice {
         args[5] = from_mut(&mut storage_name_address).cast();
         args[7] = from_mut(&mut storage_payload_address).cast();
         args[8] = from_mut(&mut storage_payload_words).cast();
+        let (mut working_binding_address, mut working_name_address, mut working_payload_address) = (
+            working_binding_buffer.address,
+            working_name_buffer.address,
+            working_payload_buffer.address,
+        );
+        let (mut working_binding_count, mut working_name_count, mut working_payload_words) = (
+            working_storage_binding_count as u32,
+            working_storage_name_count as u32,
+            working_storage_payload.len() as u32,
+        );
         let (entry, blocks, block_size) = if section_count > 0 {
             args[3] = from_mut(&mut descriptors).cast();
             args[4] = from_mut(&mut section_total).cast();
@@ -302,6 +323,12 @@ impl CudaDevice {
             args[7] = from_mut(&mut storage_name_count).cast();
             args[8] = from_mut(&mut storage_payload_address).cast();
             args[9] = from_mut(&mut storage_payload_words).cast();
+            args[10] = from_mut(&mut working_binding_address).cast();
+            args[11] = from_mut(&mut working_binding_count).cast();
+            args[12] = from_mut(&mut working_name_address).cast();
+            args[13] = from_mut(&mut working_name_count).cast();
+            args[14] = from_mut(&mut working_payload_address).cast();
+            args[15] = from_mut(&mut working_payload_words).cast();
             (1, 1, 1)
         } else {
             (0, count.div_ceil(64), 64)
@@ -349,6 +376,16 @@ impl CudaDevice {
                 ),
                 "download result",
             )?;
+            if programlet && working_storage_binding_count > 0 {
+                check(
+                    (driver.download)(
+                        working_storage_payload.as_mut_ptr().cast(),
+                        working_payload_buffer.address,
+                        working_storage_payload.len() * 4,
+                    ),
+                    "download working storage",
+                )?;
+            }
         }
         timing.kernel_gpu_ms = Some(f64::from(gpu_ms));
         timing.kernel_timing_source = Some("cuda-event");
@@ -361,6 +398,11 @@ impl CudaDevice {
             BACKEND,
             &self.name,
             timing,
+            Some((
+                &working_storage_bindings[..working_storage_binding_count],
+                &working_storage_names[..working_storage_name_count],
+                &working_storage_payload,
+            )),
         )
     }
 }

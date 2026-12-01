@@ -287,6 +287,8 @@ pub(super) fn apply_programlet_vector_action(
     slots: &mut [NumericLocalSlot; MAX_PROGRAMLET_LOCAL_SLOTS],
     vector_slots: &mut [ProgramletVectorSlot; MAX_PROGRAMLET_VECTOR_LOCAL_SLOTS],
     vector_values: &mut [u32; MAX_PROGRAMLET_VECTOR_VALUE_WORDS],
+    working_storage: &WorkingStorageView<'_>,
+    storage: &StorageView<'_>,
 ) -> Result<(), u32> {
     if sentence.mood != DEONTIC || !is_programlet_vector_verb(sentence, tokens) {
         return Err(ERROR_UNSUPPORTED);
@@ -310,6 +312,8 @@ pub(super) fn apply_programlet_vector_action(
         frame_index,
         vector_slots,
         vector_values,
+        working_storage,
+        storage,
     )?;
     let verb = if sentence.verb_length == 2 {
         if sentence_at!(*tokens, sentence.verb_start + 1) != MAXIMUM_SECOND {
@@ -369,6 +373,8 @@ pub(super) fn apply_programlet_vector_action(
             frame_index,
             vector_slots,
             vector_values,
+            working_storage,
+            storage,
         )?)
     } else {
         None

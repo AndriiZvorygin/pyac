@@ -58,6 +58,8 @@ pub(super) fn initialize_numeric_programlet(
     directory_offset: usize,
     directory_entry_count: usize,
     directory_signature_used: usize,
+    working_storage: &WorkingStorageView<'_>,
+    storage: &StorageView<'_>,
 ) -> Result<usize, u32> {
     if codelet_count == 0
         || base_codelet > words.len() / CODELET_WORDS
@@ -124,6 +126,8 @@ pub(super) fn initialize_numeric_programlet(
         &[ProgramletArgument::EMPTY; MAX_PROGRAMLET_ARGUMENTS],
         &[NumericLocalSlot::EMPTY; MAX_PROGRAMLET_LOCAL_SLOTS],
         &[ProgramletVectorSlot::EMPTY; MAX_PROGRAMLET_VECTOR_LOCAL_SLOTS],
+        working_storage,
+        storage,
         0,
         &mut invocation_arguments,
         &mut invocation_argument_count,

@@ -12,7 +12,11 @@ pub(super) fn programlet_type_matches(expected: u32, actual: u32) -> bool {
     match expected {
         VALUE_FLOAT => expected == actual || matches!(actual, VALUE_FLOAT32 | VALUE_FLOAT64),
         VALUE_VECTOR_FLOAT => {
-            expected == actual || matches!(actual, VALUE_VECTOR_FLOAT32 | VALUE_VECTOR_FLOAT64)
+            expected == actual
+                || matches!(
+                    actual,
+                    VALUE_VECTOR_FLOAT32 | VALUE_VECTOR_FLOAT64 | VALUE_STORAGE_REFERENCE
+                )
         }
         VALUE_NUMBER | VALUE_BOOLEAN => number_kind_matches(expected, actual),
         _ => expected == actual,

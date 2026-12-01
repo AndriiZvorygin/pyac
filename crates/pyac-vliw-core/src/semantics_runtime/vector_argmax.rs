@@ -166,6 +166,9 @@ pub(super) fn vector_argmax_group(
         values: vector.values,
         storage_backed: false,
         storage_byte_offset: 0,
+        inline_quote: false,
+        inline_start: 0,
+        inline_payload_offset: 0,
     };
     match maximum_index(&vector) {
         Ok(index) => CoreResult::scalar(VALUE_UNSIGNED, index, 0, group_len as u32),
@@ -188,6 +191,9 @@ mod tests {
             values: words,
             storage_backed: false,
             storage_byte_offset: 0,
+            inline_quote: false,
+            inline_start: 0,
+            inline_payload_offset: 0,
         }
     }
 

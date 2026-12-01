@@ -231,6 +231,9 @@ pub(super) fn resolve_storage_section_vector(
                 storage_byte_offset: payload_offset
                     .checked_add(row_offset)
                     .ok_or(ERROR_MALFORMED)?,
+                inline_quote: false,
+                inline_start: 0,
+                inline_payload_offset: 0,
             });
         }
         section += 1;

@@ -21,6 +21,9 @@ pub(super) struct VectorOperand {
     pub(super) values: [u32; RESULT_WORDS],
     pub(super) storage_backed: bool,
     pub(super) storage_byte_offset: usize,
+    pub(super) inline_quote: bool,
+    pub(super) inline_start: usize,
+    pub(super) inline_payload_offset: usize,
 }
 
 fn boundary_at(words: &[impl VliwWord], codelet: usize, slot: usize) -> bool {
@@ -169,7 +172,7 @@ fn vector_length(
             .checked_div(scalar_words)
             .ok_or(ERROR_MALFORMED)?
     };
-    if length == 0 || length > MAX_VECTOR_LANES {
+    if length == 0 || length > MAX_U16 as usize {
         return Err(ERROR_VECTOR_WIDTH);
     }
     Ok(length)
@@ -191,34 +194,34 @@ fn read_vector(cursor: &mut Cursor, words: &[impl VliwWord]) -> Result<VectorOpe
     } else {
         VALUE_VECTOR_FLOAT64
     };
+    let inline_payload_offset = cursor.offset();
     let mut values = [0u32; RESULT_WORDS];
-    let words_per_lane = header.scalar_bytes as usize / 2;
     let mut lane = 0;
     while lane < length {
-        let mut lane_words = [0u32; 4];
-        let mut index = 0;
-        while index < words_per_lane {
-            array_put!(
-                &mut lane_words,
-                index,
-                cursor.read(words, false).ok_or(ERROR_MALFORMED)? & 0xffff
-            );
-            index += 1;
-        }
         if kind == VALUE_VECTOR_FLOAT32 {
-            let bits = lane_words[0] | (lane_words[1] << 16);
+            let low = cursor.read(words, false).ok_or(ERROR_MALFORMED)? & 0xffff;
+            let high = cursor.read(words, false).ok_or(ERROR_MALFORMED)? & 0xffff;
+            let bits = low | (high << 16);
             if bits & 0x7f80_0000 == 0x7f80_0000 {
                 return Err(ERROR_FLOAT_DOMAIN);
             }
-            array_put!(&mut values, lane, bits);
+            if lane < MAX_VECTOR_LANES {
+                array_put!(&mut values, lane, bits);
+            }
         } else {
-            let low = lane_words[0] | (lane_words[1] << 16);
-            let high = lane_words[2] | (lane_words[3] << 16);
+            let low0 = cursor.read(words, false).ok_or(ERROR_MALFORMED)? & 0xffff;
+            let low1 = cursor.read(words, false).ok_or(ERROR_MALFORMED)? & 0xffff;
+            let high0 = cursor.read(words, false).ok_or(ERROR_MALFORMED)? & 0xffff;
+            let high1 = cursor.read(words, false).ok_or(ERROR_MALFORMED)? & 0xffff;
+            let low = low0 | (low1 << 16);
+            let high = high0 | (high1 << 16);
             if high & 0x7ff0_0000 == 0x7ff0_0000 {
                 return Err(ERROR_FLOAT_DOMAIN);
             }
-            array_put!(&mut values, lane * 2, low);
-            array_put!(&mut values, lane * 2 + 1, high);
+            if lane < MAX_VECTOR_LANES {
+                array_put!(&mut values, lane * 2, low);
+                array_put!(&mut values, lane * 2 + 1, high);
+            }
         }
         lane += 1;
     }
@@ -228,6 +231,9 @@ fn read_vector(cursor: &mut Cursor, words: &[impl VliwWord]) -> Result<VectorOpe
         values,
         storage_backed: false,
         storage_byte_offset: 0,
+        inline_quote: length > MAX_VECTOR_LANES,
+        inline_start: cursor.start,
+        inline_payload_offset,
     })
 }
 
@@ -290,6 +296,9 @@ pub(super) fn read_operand_with_row_index(
             values: result.values,
             storage_backed: false,
             storage_byte_offset: 0,
+            inline_quote: false,
+            inline_start: 0,
+            inline_payload_offset: 0,
         }),
         (Err(error), Some(value)) if error == ERROR_UNSUPPORTED => Ok(value),
         (Err(error), Some(_)) => Err(error),
@@ -407,8 +416,8 @@ pub(super) fn scalar_product_group_with_storage(
         let mut sum = 0.0f32;
         let mut lane = 0;
         while lane < left.length {
-            let left_bits = operand_f32_bits(&left, lane, storage)?;
-            let right_bits = operand_f32_bits(&right, lane, storage)?;
+            let left_bits = operand_f32_bits(&left, lane, words, storage)?;
+            let right_bits = operand_f32_bits(&right, lane, words, storage)?;
             if left_bits & 0x7f80_0000 == 0x7f80_0000 || right_bits & 0x7f80_0000 == 0x7f80_0000 {
                 return Some(CoreResult::failure(ERROR_FLOAT_DOMAIN, group_len as u32));
             }
@@ -427,8 +436,8 @@ pub(super) fn scalar_product_group_with_storage(
         let mut sum = 0.0f64;
         let mut lane = 0;
         while lane < left.length {
-            let left_bits = operand_f64_bits(&left, lane, storage)?;
-            let right_bits = operand_f64_bits(&right, lane, storage)?;
+            let left_bits = operand_f64_bits(&left, lane, words, storage)?;
+            let right_bits = operand_f64_bits(&right, lane, words, storage)?;
             if left_bits & 0x7ff0_0000_0000_0000 == 0x7ff0_0000_0000_0000
                 || right_bits & 0x7ff0_0000_0000_0000 == 0x7ff0_0000_0000_0000
             {
@@ -457,6 +466,7 @@ pub(super) fn scalar_product_group_with_storage(
 fn operand_f32_bits(
     operand: &VectorOperand,
     lane: usize,
+    words: &[impl VliwWord],
     storage: &StorageView<'_>,
 ) -> Option<u32> {
     if operand.storage_backed {
@@ -465,6 +475,13 @@ fn operand_f32_bits(
                 .storage_byte_offset
                 .checked_add(lane.checked_mul(4)?)?,
         )
+    } else if operand.inline_quote {
+        let offset = operand
+            .inline_payload_offset
+            .checked_add(lane.checked_mul(2)?)?;
+        let low = inline_word(words, operand.inline_start, offset)?;
+        let high = inline_word(words, operand.inline_start, offset + 1)?;
+        Some(low | (high << 16))
     } else {
         Some(array_at!(operand.values, lane))
     }
@@ -474,6 +491,7 @@ fn operand_f32_bits(
 fn operand_f64_bits(
     operand: &VectorOperand,
     lane: usize,
+    words: &[impl VliwWord],
     storage: &StorageView<'_>,
 ) -> Option<u64> {
     if operand.storage_backed {
@@ -482,10 +500,26 @@ fn operand_f64_bits(
                 .storage_byte_offset
                 .checked_add(lane.checked_mul(8)?)?,
         )
+    } else if operand.inline_quote {
+        let offset = operand
+            .inline_payload_offset
+            .checked_add(lane.checked_mul(4)?)?;
+        let low = u64::from(inline_word(words, operand.inline_start, offset)?)
+            | (u64::from(inline_word(words, operand.inline_start, offset + 1)?) << 16);
+        let high = u64::from(inline_word(words, operand.inline_start, offset + 2)?)
+            | (u64::from(inline_word(words, operand.inline_start, offset + 3)?) << 16);
+        Some(low | (high << 32))
     } else {
         Some(
             u64::from(array_at!(operand.values, lane * 2))
                 | (u64::from(array_at!(operand.values, lane * 2 + 1)) << 32),
         )
     }
+}
+
+fn inline_word(words: &[impl VliwWord], start: usize, offset: usize) -> Option<u32> {
+    let codelet = start.checked_add(offset / (CODELET_WORDS - 1))?;
+    let slot = offset % (CODELET_WORDS - 1) + 1;
+    let value = word(words, codelet, slot);
+    (value <= MAX_U16).then_some(value)
 }

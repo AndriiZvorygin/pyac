@@ -158,7 +158,7 @@ fn is_multicodelet_vector_literal(words: &[impl VliwWord], start: usize, group_l
             None => return false,
         }
     };
-    if length == 0 || length > MAX_VECTOR_LANES {
+    if length == 0 || length > MAX_U16 as usize {
         return true;
     }
     let payload_start = if header.explicit != 0 { 2 } else { 1 };

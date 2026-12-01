@@ -1,11 +1,14 @@
 use super::float::is_finite_f32;
 #[cfg(feature = "shader-f64")]
 use super::float::is_finite_f64;
-use super::programlet_values::number_value;
+use super::programlet_frame::{
+    VECTOR_SOURCE_QUOTE, VECTOR_SOURCE_STORAGE, VECTOR_SOURCE_WORKING_STORAGE,
+};
 use super::programlet_vector_values::{
-    find_programlet_vector_slot, programlet_field_is_vector, read_programlet_vector,
-    select_programlet_vector_element, write_local_vector_values, write_programlet_scalar,
-    write_programlet_vector_lane,
+    find_programlet_vector_slot, find_working_storage_binding, programlet_field_is_vector,
+    programlet_vector_argument_reference, read_programlet_vector,
+    select_programlet_vector_argument_element, select_programlet_vector_element,
+    write_local_vector_values, write_programlet_scalar, write_programlet_vector_lane,
 };
 use super::scalar_product::{PRODUCE_WORD, SCALAR_WORD};
 use super::*;
@@ -30,8 +33,9 @@ pub(super) fn declare_programlet_vector_local(
     vector_values: &mut [u32; MAX_PROGRAMLET_VECTOR_VALUE_WORDS],
     frame_index: usize,
     length: usize,
+    working_storage: &WorkingStorageView<'_>,
 ) -> Result<(), u32> {
-    if sentence.field_count != 3 || length == 0 || length > MAX_VECTOR_LANES {
+    if sentence.field_count != 3 || length == 0 || length > MAX_U16 as usize {
         return Err(ERROR_MALFORMED);
     }
     let name_field = sentence.field(NOMINATIVE).ok_or(ERROR_MALFORMED)?;
@@ -40,7 +44,28 @@ pub(super) fn declare_programlet_vector_local(
     if error != 0 {
         return Err(error);
     }
-    if find_programlet_vector_slot(tokens, name, symbols, vector_slots).is_some() {
+    let storage_binding = if length > MAX_VECTOR_LANES {
+        let binding =
+            find_working_storage_binding(tokens, name, working_storage).ok_or(ERROR_MALFORMED)?;
+        let descriptor = *working_storage
+            .bindings()
+            .get(binding)
+            .ok_or(ERROR_MALFORMED)?;
+        if descriptor.value_kind != VALUE_VECTOR_FLOAT32 || descriptor.length as usize != length {
+            return Err(ERROR_MALFORMED);
+        }
+        binding as u32 + 1
+    } else {
+        0
+    };
+    if let Some(existing) = find_programlet_vector_slot(tokens, name, symbols, vector_slots) {
+        let slot = array_at!(*vector_slots, existing);
+        if slot.length as usize == length
+            && slot.value_kind == VALUE_VECTOR_FLOAT32
+            && slot.storage_binding == storage_binding
+        {
+            return Ok(());
+        }
         return Err(ERROR_MALFORMED);
     }
     let mut target = 0;
@@ -63,9 +88,12 @@ pub(super) fn declare_programlet_vector_local(
             name_length: stored.length as u32,
             value_kind: VALUE_VECTOR_FLOAT32,
             length: length as u32,
+            storage_binding,
         }
     );
-    write_local_vector_values(vector_values, frame_index, target, &[0; RESULT_WORDS]);
+    if storage_binding == 0 {
+        write_local_vector_values(vector_values, frame_index, target, &[0; RESULT_WORDS]);
+    }
     Ok(())
 }
 
@@ -89,40 +117,141 @@ pub(super) fn apply_programlet_dot_product_store(
     slots: &mut [NumericLocalSlot; MAX_PROGRAMLET_LOCAL_SLOTS],
     vector_slots: &[ProgramletVectorSlot; MAX_PROGRAMLET_VECTOR_LOCAL_SLOTS],
     vector_values: &mut [u32; MAX_PROGRAMLET_VECTOR_VALUE_WORDS],
+    working_storage: &mut WorkingStorageView<'_>,
+    storage: &StorageView<'_>,
 ) -> Result<(), u32> {
     if !matches!(sentence.field_count, 3 | 4) {
         return Err(ERROR_MALFORMED);
     }
-    let left = read_programlet_vector(
+    let left_field = sentence.field(ACCUSATIVE).ok_or(ERROR_MALFORMED)?;
+    let right_field = sentence.field(INSTRUMENTAL).ok_or(ERROR_MALFORMED)?;
+    let left_reference = programlet_vector_argument_reference(
         tokens,
-        sentence.field(ACCUSATIVE).ok_or(ERROR_MALFORMED)?,
+        left_field,
         symbols,
         arguments,
         frame_index,
         vector_slots,
-        vector_values,
+        working_storage,
+        storage,
     )?;
-    let right = read_programlet_vector(
+    let right_reference = programlet_vector_argument_reference(
         tokens,
-        sentence.field(INSTRUMENTAL).ok_or(ERROR_MALFORMED)?,
+        right_field,
         symbols,
         arguments,
         frame_index,
         vector_slots,
-        vector_values,
+        working_storage,
+        storage,
     )?;
-    if left.kind != right.kind {
+    if left_reference.value_kind != right_reference.value_kind {
         return Err(ERROR_UNSUPPORTED);
     }
-    if left.length != right.length {
+    let left_rank = if left_reference.vector_source_kind == VECTOR_SOURCE_STORAGE {
+        left_reference.vector_source_frame
+    } else {
+        1
+    };
+    let right_rank = if right_reference.vector_source_kind == VECTOR_SOURCE_STORAGE {
+        right_reference.vector_source_frame
+    } else {
+        1
+    };
+    if left_rank != 1 || !matches!(right_rank, 1 | 2) {
+        return Err(ERROR_UNSUPPORTED);
+    }
+    if left_reference.vector_length != right_reference.vector_length {
         return Err(ERROR_VECTOR_WIDTH);
     }
-    let value = if left.kind == VALUE_VECTOR_FLOAT32 {
+    let length = left_reference.vector_length as usize;
+    let output_index_field = sentence.field(LOCATIVE);
+    let output_index = if let Some(field) = output_index_field {
+        let mut index = ProgramletNumber::EMPTY;
+        let error = resolve_programlet_value(tokens, field, symbols, arguments, slots, &mut index);
+        if error != 0 {
+            return Err(error);
+        }
+        if index.kind != VALUE_UNSIGNED {
+            return Err(ERROR_UNSUPPORTED);
+        }
+        Some(index.bits as usize)
+    } else {
+        None
+    };
+    let row_index = if right_rank == 2 {
+        let index = output_index.ok_or(ERROR_MALFORMED)?;
+        if index >= right_reference.vector_source_length as usize {
+            return Err(ERROR_VECTOR_WIDTH);
+        }
+        Some(index)
+    } else {
+        None
+    };
+    let left_small = if left_rank == 1 && length <= MAX_VECTOR_LANES {
+        Some(read_programlet_vector(
+            tokens,
+            left_field,
+            symbols,
+            arguments,
+            frame_index,
+            vector_slots,
+            vector_values,
+            working_storage,
+            storage,
+        )?)
+    } else {
+        if !matches!(
+            left_reference.vector_source_kind,
+            VECTOR_SOURCE_QUOTE | VECTOR_SOURCE_STORAGE | VECTOR_SOURCE_WORKING_STORAGE
+        ) || !matches!(
+            right_reference.vector_source_kind,
+            VECTOR_SOURCE_QUOTE | VECTOR_SOURCE_STORAGE | VECTOR_SOURCE_WORKING_STORAGE
+        ) {
+            return Err(ERROR_UNSUPPORTED);
+        }
+        None
+    };
+    let right_small = if right_rank == 1 && length <= MAX_VECTOR_LANES {
+        Some(read_programlet_vector(
+            tokens,
+            right_field,
+            symbols,
+            arguments,
+            frame_index,
+            vector_slots,
+            vector_values,
+            working_storage,
+            storage,
+        )?)
+    } else {
+        None
+    };
+    let value = if left_reference.value_kind == VALUE_VECTOR_FLOAT32 {
         let mut sum = 0.0f32;
         let mut lane = 0;
-        while lane < left.length {
-            sum += f32::from_bits(array_at!(left.values, lane))
-                * f32::from_bits(array_at!(right.values, lane));
+        while lane < length {
+            let left_value = select_dot_operand_element(
+                tokens,
+                left_reference,
+                left_small,
+                vector_values,
+                working_storage,
+                storage,
+                None,
+                lane,
+            )?;
+            let right_value = select_dot_operand_element(
+                tokens,
+                right_reference,
+                right_small,
+                vector_values,
+                working_storage,
+                storage,
+                row_index,
+                lane,
+            )?;
+            sum += f32::from_bits(left_value.bits) * f32::from_bits(right_value.bits);
             lane += 1;
         }
         if !is_finite_f32(sum) {
@@ -140,11 +269,29 @@ pub(super) fn apply_programlet_dot_product_store(
         {
             let mut sum = 0.0f64;
             let mut lane = 0;
-            while lane < left.length {
-                let left_bits = u64::from(array_at!(left.values, lane * 2))
-                    | (u64::from(array_at!(left.values, lane * 2 + 1)) << 32);
-                let right_bits = u64::from(array_at!(right.values, lane * 2))
-                    | (u64::from(array_at!(right.values, lane * 2 + 1)) << 32);
+            while lane < length {
+                let left_value = select_dot_operand_element(
+                    tokens,
+                    left_reference,
+                    left_small,
+                    vector_values,
+                    working_storage,
+                    storage,
+                    None,
+                    lane,
+                )?;
+                let right_value = select_dot_operand_element(
+                    tokens,
+                    right_reference,
+                    right_small,
+                    vector_values,
+                    working_storage,
+                    storage,
+                    row_index,
+                    lane,
+                )?;
+                let left_bits = u64::from(left_value.bits) | (u64::from(left_value.high) << 32);
+                let right_bits = u64::from(right_value.bits) | (u64::from(right_value.high) << 32);
                 sum += f64::from_bits(left_bits) * f64::from_bits(right_bits);
                 lane += 1;
             }
@@ -160,8 +307,7 @@ pub(super) fn apply_programlet_dot_product_store(
         }
     };
     let destination = sentence.field(DESTINATION).ok_or(ERROR_MALFORMED)?;
-    if let Some(index_field) = sentence.field(LOCATIVE) {
-        let index = number_value(tokens, index_field)? as usize;
+    if let Some(index) = output_index {
         write_programlet_vector_lane(
             tokens,
             destination,
@@ -171,6 +317,7 @@ pub(super) fn apply_programlet_dot_product_store(
             vector_slots,
             vector_values,
             frame_index,
+            working_storage,
         )
     } else {
         write_programlet_scalar(
@@ -183,6 +330,47 @@ pub(super) fn apply_programlet_dot_product_store(
             slots,
         )
     }
+}
+
+fn select_dot_operand_element(
+    tokens: &SentenceView<'_, impl VliwWord>,
+    reference: ProgramletArgument,
+    small: Option<ProgramletVectorValue>,
+    vector_values: &[u32; MAX_PROGRAMLET_VECTOR_VALUE_WORDS],
+    working_storage: &WorkingStorageView<'_>,
+    storage: &StorageView<'_>,
+    row_index: Option<usize>,
+    lane: usize,
+) -> Result<ProgramletNumber, u32> {
+    if let Some(vector) = small {
+        return match vector.kind {
+            VALUE_VECTOR_FLOAT32 => Ok(ProgramletNumber {
+                bits: array_at!(vector.values, lane),
+                high: 0,
+                kind: VALUE_FLOAT32,
+            }),
+            VALUE_VECTOR_FLOAT64 => {
+                #[cfg(not(feature = "shader-f64"))]
+                return Err(ERROR_UNSUPPORTED);
+                #[cfg(feature = "shader-f64")]
+                Ok(ProgramletNumber {
+                    bits: array_at!(vector.values, lane * 2),
+                    high: array_at!(vector.values, lane * 2 + 1),
+                    kind: VALUE_FLOAT64,
+                })
+            }
+            _ => Err(ERROR_UNSUPPORTED),
+        };
+    }
+    select_programlet_vector_argument_element(
+        tokens,
+        reference,
+        vector_values,
+        working_storage,
+        storage,
+        row_index,
+        lane,
+    )
 }
 
 pub(super) fn is_programlet_vector_select(
@@ -215,6 +403,8 @@ pub(super) fn apply_programlet_vector_select(
     slots: &mut [NumericLocalSlot; MAX_PROGRAMLET_LOCAL_SLOTS],
     vector_slots: &[ProgramletVectorSlot; MAX_PROGRAMLET_VECTOR_LOCAL_SLOTS],
     vector_values: &[u32; MAX_PROGRAMLET_VECTOR_VALUE_WORDS],
+    working_storage: &WorkingStorageView<'_>,
+    storage: &StorageView<'_>,
 ) -> Result<(), u32> {
     if sentence.field_count != 3 {
         return Err(ERROR_MALFORMED);
@@ -243,6 +433,8 @@ pub(super) fn apply_programlet_vector_select(
         frame_index,
         vector_slots,
         vector_values,
+        working_storage,
+        storage,
         lane,
     )?;
     let expected_kind = if matches!(value.kind, VALUE_FLOAT32 | VALUE_FLOAT64) {

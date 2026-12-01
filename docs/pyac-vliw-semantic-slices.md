@@ -196,10 +196,15 @@ Maximum reduction uses the existing two-word compound `gjat bwit`
 not an index.
 The shared Rust runtime supports inline and uniquely resolved preceding named
 vectors, indexed continuation, 1-16 lanes, finite-value checks, same-width
-addition, scalar scaling, and ascending-lane sum. Pyash-built conformance cases
-in `command/vliw_gpu_conformance/iwsp_vector_ops.mjs` cover float32/float64 and
-named-vector scale. Focused CPU regression coverage is in
-`rust/pyac-vliw-core/src/semantics_runtime/tests/iwsp_vector_ops.rs`.
+addition, scalar scaling, and ascending-lane sum. These are fixed-size vector
+operations; counted quotes have separate wide-array consumers for selection and
+dot-product reduction. Programlet mutable float32 output arrays use caller-owned
+working storage and can be filled by indexed `kl6m psas` writes inside the
+bounded loop. The 768-wide projection benchmark uses this VLIW path with a
+named rank-two storage section, rather than generating one scalar sentence per
+row. Focused CPU regression coverage is in
+`crates/pyac-vliw-core/src/semantics_runtime/tests/iwsp_vector_ops.rs` and
+`programlet_vectors.rs`.
 
 ## IWSP linear scoring pilot
 
