@@ -6,6 +6,30 @@ and exact test outcome. A queued or timed-out job is not a passing test. Entries
 are historical: compare the recorded source revision with `git rev-parse HEAD`
 before assuming the deployed artifact matches the checkout.
 
+## 2026-12-01: Full-width sequential float32 sum
+
+Float32 `sum` (`kl6m psas`) now accepts a counted type-6 quote through the
+full 65,535-lane width. It streams lanes in source order and commits the scalar
+result only after validation, preserving the sequential interpreter's
+reduction order. This is intentionally a sequential path; no CUDA reduction
+kernel is used.
+
+| Field | Evidence |
+| --- | --- |
+| Source revision / checkout | `159504beb916c46ffa6d42537ef3d3307661ac3f`; clean |
+| Host and route | Mriczo client -> SWAC Housekeeper -> SWAC Rust CUDA cubin worker |
+| GPU | NVIDIA GeForce RTX 3060 |
+| Runtime image | `sha256:ac31894cd1b340abcdbfb64e1870aec3a9d02962ffcf2f7c3d704f96b3196586` (`liberit/pyac-vliw-runtime:cuda-sm86-393206712fa94404`) |
+| Cubin SHA-256 | `393206712fa9440432d79401f42b8bcd1d65d539a176de674c0d83b22420f8a2` |
+| Runtime readiness | Cubin initialized in 0.14 s; service ready in 1,057 ms |
+| CPU checks | `cargo test --release -q`; `cargo build --release --all-targets`; core no-default-features suite; `gpu_parity_shape`; formatting and parity-script syntax checks; passed |
+| Projection canary | 768/768 float32 outputs matched; CPU median 19.570 ms, CUDA kernel median 3.318 ms, Housekeeper wall median 1,743 ms |
+| Housekeeper parity | All 14 successful fixtures passed, including wide elementwise and wide sum; 3 expected error causes matched |
+| Wide sum result | 65,535 counted-quote lanes returned `8191.5`, matching CPU; CUDA lane-worker count was 0 as expected for source-order accumulation |
+| Wide elementwise result | All seven operations matched over 65,535 lanes; 458,745 CUDA lane executions |
+| Deployment | Clean image retained on SWAC; VLIW runtime reloaded independently of Housekeeper |
+| Rollback | `bash container/pyac-vliw-runtime/command/cuda-canary.sh swac liberit/pyac-vliw-runtime:cuda-sm86-393206712fa94404 rollback` |
+
 ## 2026-12-01: Wide float32 elementwise lane mapping
 
 The existing seven float32 elementwise actions now accept vectors wider than
