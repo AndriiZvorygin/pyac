@@ -329,6 +329,12 @@ mod boolean;
 mod canonical_signature;
 #[path = "semantics_runtime/conditional.rs"]
 mod conditional;
+#[path = "semantics_runtime/dependency_execution.rs"]
+mod dependency_execution;
+#[path = "semantics_runtime/dependency_normalizer.rs"]
+mod dependency_normalizer;
+#[path = "semantics_runtime/dependency_scheduler.rs"]
+mod dependency_scheduler;
 #[path = "semantics_runtime/dispatch.rs"]
 mod dispatch;
 #[path = "semantics_runtime/embedding_lookup.rs"]
@@ -447,6 +453,17 @@ mod working_storage;
 
 use boolean::{boolean_comparison, boolean_composition, evaluate_boolean_expression_with_env};
 use conditional::conditional;
+pub use dependency_execution::execute_scheduled_local_actions;
+pub use dependency_normalizer::{
+    DependencyGraphShape, MAX_DEPENDENCY_PROGRAMLET_NODES, NamedDependencyBinding,
+    collect_programlet_dependency_bindings, normalize_programlet_dependency_nodes,
+};
+pub use dependency_scheduler::{
+    BINDING_ARGUMENT, BINDING_EXTERNAL_STORAGE, BINDING_LOOP_REGISTER, BINDING_NUMERIC_LOCAL,
+    BINDING_VECTOR_LOCAL, BINDING_WORKING_STORAGE, BindingIdentity, DependencyNode,
+    MAX_DEPENDENCY_NODE_REFERENCES, ReferenceIdentityTable, VersionedBinding,
+    build_dependency_waves,
+};
 pub use dispatch::{interpret_group, interpret_group_with_storage};
 use float::single_codelet;
 use mutable_vector::mutable_vector_declaration;

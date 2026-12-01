@@ -140,5 +140,73 @@ fn nominative_is_a_write_only_when_declaring_a_binding() {
     assert_eq!(case_access(NOMINATIVE, false), Some(REFERENCE_READ));
     assert_eq!(case_access(FROM_INDEX, true), Some(REFERENCE_READ));
     assert_eq!(case_access(TO_INDEX, true), Some(REFERENCE_READ));
-    assert_eq!(case_access(SEQUENCE_WAY, true), Some(REFERENCE_READ));
+    assert_eq!(case_access(SEQUENCE_WAY, true), None);
+}
+
+#[test]
+fn accumulator_arithmetic_reads_its_destination_only_without_source() {
+    use super::super::programlet_effects::{
+        REFERENCE_READ, REFERENCE_WRITE, SentenceEffects, derive_sentence_effects,
+    };
+
+    let tokens = [
+        NUMBER_QUOTE,
+        1,
+        ACCUSATIVE,
+        NAME_TYPE,
+        0x4930, // `hnap`
+        DESTINATION,
+        PLUS,
+        DEONTIC,
+    ];
+    let mut words = std::vec::Vec::new();
+    append_sentence(&mut words, &tokens, &[2, 5, 7]);
+    let view = SentenceView::new(&words, 0, tokens.len());
+    let mut sentence = ParsedSentence::empty();
+    assert_eq!(parse_sentence(&view, &mut sentence), 0);
+
+    let mut effects = SentenceEffects::EMPTY;
+    assert_eq!(derive_sentence_effects(&sentence, &view, &mut effects), 0);
+    assert_eq!(effects.reference_count, 2);
+    assert!(
+        effects.references[..effects.reference_count]
+            .iter()
+            .any(|effect| { effect.case_role == DESTINATION && effect.access == REFERENCE_READ })
+    );
+    assert!(
+        effects.references[..effects.reference_count]
+            .iter()
+            .any(|effect| { effect.case_role == DESTINATION && effect.access == REFERENCE_WRITE })
+    );
+
+    let with_source = [
+        NUMBER_QUOTE,
+        1,
+        ACCUSATIVE,
+        NAME_TYPE,
+        0x4ac6, // `nrup`
+        SOURCE,
+        NAME_TYPE,
+        0x4930, // `hnap`
+        DESTINATION,
+        PLUS,
+        DEONTIC,
+    ];
+    let mut words = std::vec::Vec::new();
+    append_sentence(&mut words, &with_source, &[2, 5, 8, 10]);
+    let view = SentenceView::new(&words, 0, with_source.len());
+    let mut sentence = ParsedSentence::empty();
+    assert_eq!(parse_sentence(&view, &mut sentence), 0);
+    assert_eq!(derive_sentence_effects(&sentence, &view, &mut effects), 0);
+    assert_eq!(effects.reference_count, 2);
+    assert!(
+        !effects.references[..effects.reference_count]
+            .iter()
+            .any(|effect| { effect.case_role == DESTINATION && effect.access == REFERENCE_READ })
+    );
+    assert!(
+        effects.references[..effects.reference_count]
+            .iter()
+            .any(|effect| { effect.case_role == DESTINATION && effect.access == REFERENCE_WRITE })
+    );
 }
