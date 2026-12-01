@@ -18,13 +18,14 @@ share one structural identity; ambiguous duplicate aliases decline scheduling.
 Each symbolic reference effect now carries its resolved typed value category
 alongside case role, access direction, and lane scope. The dependency-wave
 worker executes scalar actions; a separate lane worker now dispatches float32
-vector `plus`, `maximum`, and **minimum** (compound `psec bwit`, *"the smallest
-possible quantity"*), vector-by-scalar `multiply`, `subtract`, and `divide`,
-plus vector `exponential`, with one CUDA thread per lane after the interpreter
-resolves cases: `source` + `comitative` (`mwah`) → `destination` for
+and float64 vector `plus`, `maximum`, and **minimum** (compound `psec bwit`,
+*"the smallest possible quantity"*), vector-by-scalar `multiply`, `subtract`,
+and `divide`, plus vector `exponential`, with one CUDA thread per lane after the
+interpreter resolves cases: `source` + `comitative` (`mwah`) → `destination` for
 binary/scalar actions, and `source` → `destination` for `exponential`. All seven
-lane operations pass CPU sequential-equivalence tests and Housekeeper CUDA
-parity. The
+float32 and float64 lane operations pass CPU sequential-equivalence tests.
+Housekeeper CUDA parity covers 112 float32 lanes and 28 float64 lanes on SWAC's
+RTX 3060. The
 staged float32 maximum and minimum reductions (minimum compound `psec bwit`,
 *"the smallest possible quantity"*) each return their first matching index or
 extremum value. Both read counted type-6 quotes directly, so neither path is
@@ -71,12 +72,14 @@ and its result matches source order. Repeated `plus` accumulator writes to one
 binding also match source order, with the next write waiting for the prior
 destination version while an independent write runs beside it.
 
-Vector-lane equivalence tests compare 16-lane float32 vector `plus`, `maximum`,
-and `minimum`, 8-lane scalar `multiply`, `subtract`, and `divide`, and a 5-lane
-`exponential` action with the sequential interpreter. Maximum and minimum cases
-check tie behavior; arithmetic tests cover divide-by-zero and
-exponential-domain errors. The source CUDA parity fixture runs all seven
-operations at sixteen lanes each.
+Vector-lane equivalence tests compare float32 vector `plus`, `maximum`, and
+`minimum`, scalar `multiply`, `subtract`, and `divide`, and `exponential` with
+the sequential interpreter. The same seven operations are covered for float64;
+all operation fixtures assert that the lane worker is called and compare exact
+result words with source-order execution. Maximum and minimum cases check tie
+behavior; arithmetic tests cover divide-by-zero and exponential-domain errors.
+Housekeeper parity runs all seven float32 operations at sixteen lanes each and
+all seven float64 operations at four lanes each.
 
 Conditional regression coverage checks both comparison outcomes, predicate and
 branch dependencies, a later reader waiting for the joined version, step-budget
@@ -129,12 +132,11 @@ request.
 Broader vector and storage effects, dynamic-producer and fine-grained
 completion scheduling, automatic effect derivation for storage and I/O,
 cooperative section scheduling, and inter-procedural call summaries remain
-open. The current
-float32 lane worker covers vector `plus`, `maximum`, and `minimum` (compound
-`psec bwit`), vector-by-scalar `multiply`, `subtract`, and `divide`, plus
-`exponential`. Elementwise minimum uses the comitative (`mwah`) second vector
-and reuses the maximum kernel by sign-bit inversion. `sum` and variance still
-execute sequentially.
+open. The float32 and float64 lane worker covers vector `plus`, `maximum`, and
+`minimum` (compound `psec bwit`), vector-by-scalar `multiply`, `subtract`, and
+`divide`, plus `exponential`. Elementwise minimum uses the comitative (`mwah`)
+second vector and reuses the maximum kernel by sign-bit inversion. `sum` and
+variance still execute sequentially.
 
 ## What is parallel today
 
@@ -145,7 +147,7 @@ Three execution modes, three different grains:
 | `execute_pyac_pack` | one thread per codelet group | `threads(64)` | works |
 | `execute_pyac_programlet` | one invocation runs the whole programlet | `threads(1)` | sequential fallback |
 | `execute_pyac_dependency_wave` | one thread per ready scalar action | one 64-thread block; host waits between waves | implemented for bounded local scalar runs, including singleton waves |
-| float32 vector `plus`, `maximum`, `minimum` / scalar `multiply`, `subtract`, `divide`, `exponential` lane worker | one thread per vector lane | one 64-thread block; interpreter waits before continuing | all seven operations parity-verified through Housekeeper |
+| float32 and float64 vector `plus`, `maximum`, `minimum` / scalar `multiply`, `subtract`, `divide`, `exponential` lane worker | one thread per vector lane | one 64-thread block; interpreter waits before continuing | all seven operations per precision parity-verified through Housekeeper |
 | float32 vector `maximum` / **minimum** reduction (`psec bwit` compound, "the smallest possible quantity"); argmax / argmin | one thread reduces each contiguous group; staged partials | one block per group, repeated launches until one result | accepts counted type-6 quotes through 65,535 lanes; CPU and Housekeeper parity at full count |
 | `execute_pyac_sections` | one thread per section (≤64) | one thread per CUDA block | works across sections; each section body is sequential |
 
@@ -263,10 +265,10 @@ version and unfulfilled reads.
 
 **Still needed:** operation-specific vector/storage signatures, per-lane effects,
 and worker actions that can execute the remaining forms. The lane worker now
-handles case-resolved float32 addition, vector maximum and minimum, scalar
-multiply/subtract/divide, and exponential. Pairwise minimum uses compound
-`psec bwit`, with its second vector in the comitative (`mwah`) case. Other
-vector and storage actions keep the sequential path.
+handles case-resolved float32 and float64 addition, vector maximum and minimum,
+scalar multiply/subtract/divide, and exponential. Pairwise minimum uses
+compound `psec bwit`, with its second vector in the comitative (`mwah`) case.
+Other vector and storage actions keep the sequential path.
 
 ### 2. Single-writer enforcement, control-aware
 
@@ -355,8 +357,9 @@ carrying one.
 ### 5. Lane-level parallelism inside a section
 
 The section interpreter remains single-threaded. The lane worker handles
-float32 vector `plus`, `maximum`, and `minimum` (compound `psec bwit`),
-vector-by-scalar `multiply`, `subtract`, `divide`, and `exponential`:
+float32 and float64 vector `plus`, `maximum`, and `minimum` (compound
+`psec bwit`), vector-by-scalar `multiply`, `subtract`, `divide`, and
+`exponential`:
 the interpreter validates the ordinary case semantics, captures the vectors or
 scalar, and gives each lane's input to one CUDA thread. The kernel writes a
 private result lane, and the interpreter resumes after the launch completes.
