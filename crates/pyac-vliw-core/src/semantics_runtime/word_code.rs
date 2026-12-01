@@ -149,6 +149,37 @@ pub fn classify_identity(value: u16) -> Option<WordClass> {
     classify(&buffer[..length]).ok()
 }
 
+/// Return the first legal root identity in ascending packed HNUC order.
+///
+/// This order is a deterministic sequence of roots derived from the codec;
+/// it does not depend on the dictionary volume or a generated side table.
+pub fn first_legal_root() -> Option<u16> {
+    find_legal_root(0)
+}
+
+/// Return the next legal root identity after `after` in packed HNUC order.
+///
+/// Grammar words and unused identities are skipped. The sequence ends at the
+/// largest legal root identity and does not wrap, so callers cannot silently
+/// reuse an earlier name after exhaustion.
+pub fn next_legal_root(after: u16) -> Option<u16> {
+    find_legal_root(u32::from(after) + 1)
+}
+
+fn find_legal_root(mut candidate: u32) -> Option<u16> {
+    while candidate <= u32::from(u16::MAX) {
+        let identity = candidate as u16;
+        if matches!(
+            classify_identity(identity),
+            Some(WordClass::LongRoot | WordClass::ShortRoot)
+        ) {
+            return Some(identity);
+        }
+        candidate += 1;
+    }
+    None
+}
+
 /// Pack a spelling into its 16-bit identity.
 pub fn encode(word: &str) -> Result<u16, WordError> {
     let input = word.as_bytes();
