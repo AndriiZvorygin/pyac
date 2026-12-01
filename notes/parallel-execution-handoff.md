@@ -26,7 +26,7 @@ elementwise operations are deployed and pass the Housekeeper parity gate. A
 staged float32 maximum reduction also returns its first matching index or
 maximum value; it reads counted type-6 quotes directly, so this path is not
 limited by the 16-lane local vector frame. CPU sequential-equivalence tests
-pass, and its CUDA parity fixture is awaiting deployment. Other vector and storage operations remain on
+pass, and its 128-lane CUDA parity fixture passes through Housekeeper. Other vector and storage operations remain on
 the sequential path. Same-target scalar
 conditionals are now a bounded exception:
 the predicate and both branch read sets are unioned, and each arm must write
@@ -97,6 +97,15 @@ wall time. These measurements establish parity and device-kernel timing, not an
 end-to-end speedup. Dependency-wave and vector-lane dispatch overhead have not
 been benchmarked.
 
+The latest clean-image build is revision
+`0df7b33411fcbc5fa864c9b8111bba4fb9158482`, with cubin SHA-256
+`dfd67c59051b3a6a67ec9d0c161f2da30cd6d17e44026ed8d32ce8f1d9e69403`. The
+independent VLIW service reload initialized the RTX 3090 in 0.10 s. Housekeeper
+parity passed scalar, dependency-wave, sections, all six elementwise operations
+(96 lanes), and staged argmax (128 lanes; first tie at index 63). The existing
+768x768 projection canary measured 3.466 ms CUDA-kernel median versus 20.368 ms
+CPU median; Housekeeper wall time was 2.401 s.
+
 Broader vector and storage effects, dynamic-producer and fine-grained
 completion scheduling, language-derived effect channels, cooperative section
 scheduling, and inter-procedural call summaries remain open. Vector lane
@@ -114,7 +123,7 @@ Three execution modes, three different grains:
 | `execute_pyac_programlet` | one invocation runs the whole programlet | `threads(1)` | sequential fallback |
 | `execute_pyac_dependency_wave` | one thread per ready scalar action | one 64-thread block; host waits between waves | implemented for bounded local scalar runs, including singleton waves |
 | float32 vector `plus`, `maximum` / scalar `multiply`, `subtract`, `divide`, `exponential` lane worker | one thread per vector lane | one 64-thread block; interpreter waits before continuing | six operations parity-verified through Housekeeper |
-| float32 vector `maximum` reduction / argmax | one thread reduces each contiguous group; staged partials | one block per group, repeated launches until one result | accepts counted type-6 quotes through 65,535 lanes; CPU equivalence passes; 128-lane Housekeeper parity pending |
+| float32 vector `maximum` reduction / argmax | one thread reduces each contiguous group; staged partials | one block per group, repeated launches until one result | accepts counted type-6 quotes through 65,535 lanes; CPU equivalence and 128-lane Housekeeper parity pass |
 | `execute_pyac_sections` | one thread per section (≤64) | one thread per CUDA block | works across sections; each section body is sequential |
 
 The 768-wide projection also uses `execute_pyac_parallel_loop`, with one thread
@@ -312,9 +321,9 @@ scalar, and gives each lane's input to one CUDA thread. The kernel writes a
 private result lane, and the interpreter resumes after the launch completes.
 These paths need no shared scratch or reduction order. Float32 maximum reduction
 and argmax now use staged contiguous groups; equal maxima select the lowest
-source index, preserving the sequential result. The new 128-lane argmax fixture
-checks a tie across reduction groups and multiple staged launches; it still
-needs CUDA parity. Sum (`kl6m psas`)
+source index, preserving the sequential result. The 128-lane argmax fixture
+checks a tie across reduction groups and multiple staged launches; CUDA parity
+passes. Sum (`kl6m psas`)
 and variance remain serial because their parallel reduction order has not been
 defined. Other elementwise operations still run serially. Extending cooperation to them
 needs an operation-specific proof of disjoint writes or a defined reduction,
