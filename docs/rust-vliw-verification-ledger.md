@@ -1094,3 +1094,25 @@ The example uses a rank-one uint16 token-ID sequence and `fromindex num
 <position>` to select each ID. Each selected embedding row remains a zero-copy
 view into the file-backed rank-two float table. Text tokenization and a WSD
 benchmark are not part of this conformance result.
+
+## 2026-12-01: Dependency Waves and Wide Vector Reductions on SWAC CUDA
+
+**Run record:** `container/pyac-vliw-runtime/command/parity.sh` through SWAC Housekeeper
+
+| Field | Evidence |
+| --- | --- |
+| Client and GPU route | Mriczo client -> SWAC Housekeeper -> `pyac-vliw-runtime` -> CUDA cubin |
+| GPU | NVIDIA GeForce RTX 3060, driver `535.247.01`, 12,288 MiB |
+| Runtime image | `liberit/pyac-vliw-runtime:cuda-sm86-e48fef78221a7de8`; image `sha256:bc232dc36741c051c87962093bc9f9f3dcd2953b7a2e79bec7f48f6ec1f340bf` |
+| Housekeeper image | `sha256:e784bec102be4f1164644731da03f5b096e716d62b925240d0f2629dcde64817`; rebuilt with authenticated `/submit-pyac` support |
+| Housekeeper rollback | Prior image retained as `liberit/gpu-housekeeper:swac-pre-pyac-submit-20261201` (`sha256:b224a683ecee37dd56484fc4a51073570f4142f257c8fb2ccbff4e047b562844`) |
+| Housekeeper source | SWAC checkout commit `5ac62bba7` (`enable authenticated pyac uploads in housekeeper`) |
+| VLIW runtime startup | 1.07 s ready; 0.14 s cubin initialization |
+| Live parity | All 9 Housekeeper-routed probes passed; Housekeeper queue was empty after completion |
+| Dependency probe | Result `9`; 4 CUDA dependency waves and all 5 actions, including the shared Perlative route |
+| Vector coverage | 112 elementwise lanes; argmax, maximum, argmin, and minimum each processed 65,535 lanes |
+| Extremum results | Argmax `65533`, maximum `100.0`, argmin `65533`, minimum `-100.0`; CPU and CUDA agreed |
+
+The remaining passing probes covered scalar execution, programlet sections, and
+the post-reduction scalar path. The 65,535-lane results confirm the storage-backed
+vector path on SWAC's RTX 3060; this run measured parity, not throughput.
