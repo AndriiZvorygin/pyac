@@ -6,6 +6,31 @@ and exact test outcome. A queued or timed-out job is not a passing test. Entries
 are historical: compare the recorded source revision with `git rev-parse HEAD`
 before assuming the deployed artifact matches the checkout.
 
+## 2026-12-01: Storage-backed full-width maximum and minimum reductions
+
+Float32 maximum/minimum and argmax/argmin now accept rank-1 vectors backed by
+external storage or invocation working storage, as well as counted type-6
+quotes. The added storage fixtures contain 65,535 lanes. The CUDA parity run
+went through the SWAC Housekeeper to the independently deployed Rust CUDA
+worker and matched the CPU references. CPU tests also compare external and
+invocation working-storage reductions against the sequential interpreter.
+
+| Field | Evidence |
+| --- | --- |
+| Source revision / checkout | `288ca8258584736a9690f8db29a9829529e4b573`; clean |
+| Host and route | Mriczo client -> SWAC Housekeeper -> SWAC Rust CUDA cubin worker |
+| GPU | NVIDIA GeForce RTX 3060 |
+| Runtime image | `sha256:ac4e34401f0ec5b5154473d85fee05847b84f3acbb026b788a5fbd21aa9ab9e6` (`liberit/pyac-vliw-runtime:cuda-sm86-99dd95c2084c42a1`) |
+| Cubin SHA-256 | `99dd95c2084c42a196fe80b9cc1785ef232f1ee84142db623568913b328f90df` |
+| Runtime readiness | Cubin initialized in 0.14 s; service ready in 1,065 ms |
+| CPU checks | `cargo test --release -q -p pyac-vliw-core`; same with `--features shader-f64`; `cargo test --release -q -p pyac`; `cargo build --release --all-targets`; formatting and parity-script syntax checks; passed |
+| Projection canary | 768/768 float32 outputs matched; CPU median 19.386 ms, CUDA kernel median 3.270 ms, Housekeeper wall median 1,741 ms |
+| Housekeeper parity | All 12 successful fixtures passed: scalar; dependency wave; sections; float32 and float64 lanes; four quote-backed 65,535-lane reductions; external-storage argmax and minimum; post-reduction scalar |
+| Runtime-cause parity | Float64 divide-by-zero `dvis zron`, excess return `klok hwit`, and inadequate return `pret hwit` matched their CPU cause labels |
+| Storage reduction results | Argmax index `65,533`; minimum value `-100.0`; each processed 65,535 lanes |
+| Deployment | Clean image retained on SWAC; VLIW runtime reloaded independently of Housekeeper |
+| Rollback | `bash container/pyac-vliw-runtime/command/cuda-canary.sh swac liberit/pyac-vliw-runtime:cuda-sm86-99dd95c2084c42a1 rollback` |
+
 ## 2026-12-01: Runtime causes use packed Pyac word pairs
 
 The existing 32-bit result cause field now holds two Pyac words, with the first
