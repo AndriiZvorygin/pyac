@@ -1116,3 +1116,22 @@ benchmark are not part of this conformance result.
 The remaining passing probes covered scalar execution, programlet sections, and
 the post-reduction scalar path. The 65,535-lane results confirm the storage-backed
 vector path on SWAC's RTX 3060; this run measured parity, not throughput.
+
+## 2026-12-01: Packed V1 Return Errors and SWAC Revalidation
+
+| Field | Evidence |
+| --- | --- |
+| Source revision | `525b7152b48cf3cc136775c1f711112932dcc89a` (`Use Pyac identities for invalid V1 returns`) |
+| Runtime image | `liberit/pyac-vliw-runtime:cuda-sm86-c78cc2bce322265e`; image `sha256:a226cee7e848aae17945c867c640f4620f7dc004a8e9e7af50d047efb66c0024` |
+| CUDA cubin | SHA-256 `c78cc2bce322265e2b397cddd6dbe9df17beaed64bbb9ca2feac0b1a2d74bd48` |
+| Client and GPU route | Mriczo client -> SWAC Housekeeper -> SWAC RTX 3060 CUDA VLIW runtime |
+| Runtime startup | Housekeeper ready in 1.06 s; cubin initialization in 0.13 s |
+| Projection canary | 768x768 CPU median 21.304 ms; CUDA kernel 3.149 ms; Housekeeper wall 1,744 ms |
+| Live parity | All 9 probes passed, including 112 elementwise lanes and 65,535-lane argmax, maximum, argmin, and minimum |
+| Error encoding | `klok hwit` and `pret hwit` each occupy the existing `u32` result field as two HNUCs; CPU and GPU result decoding display the same explanations |
+
+The first canary attempt loaded the candidate successfully but rejected SWAC's
+RTX 3060 because the projection verifier expected an RTX 3090. It was rolled
+back cleanly, then redeployed after the canary passed a host-specific expected
+device string. The candidate is now retained on SWAC; its prior CUDA image
+remains available through the canary rollback command.

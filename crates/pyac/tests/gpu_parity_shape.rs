@@ -92,6 +92,15 @@ fn the_cuda_build_compiles_artifacts_before_service_start() {
         build_script.contains("CUBIN_SHA256") && dockerfile.contains("cubin.metadata.pya"),
         "the image must carry metadata for the cubin digest it built"
     );
+    let canary = read("container/pyac-vliw-runtime/command/cuda-canary.sh");
+    let benchmark = read("crates/pyac/src/bin/pyac-projection-bench.rs");
+    assert!(
+        canary.contains("swac) expected_device=\"RTX 3060\"")
+            && canary.contains("mriczo) expected_device=\"RTX 3090\"")
+            && canary.contains("PYAC_PROJECTION_EXPECTED_DEVICE")
+            && benchmark.contains("PYAC_PROJECTION_EXPECTED_DEVICE"),
+        "the projection canary must check the GPU model assigned to its host"
+    );
     let compose = read("container/pyac-vliw-runtime/compose.yaml");
     assert!(
         !compose.contains("cargo build") && !compose.contains("nvcc"),
