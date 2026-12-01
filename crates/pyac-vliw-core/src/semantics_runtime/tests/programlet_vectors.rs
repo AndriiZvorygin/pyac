@@ -209,6 +209,46 @@ fn append_vector_add(words: &mut std::vec::Vec<u32>, left: &[f32], right: &[f32]
     append_auto(words, &invocation);
 }
 
+fn append_vector_scalar_multiply(words: &mut std::vec::Vec<u32>, input: &[f32], scalar: f32) {
+    let routine = SOFTMAX_NAME;
+    let mut definition = std::vec![NAME_TYPE, routine[0], routine[1], NOMINATIVE];
+    definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[LOGITS_NAME]));
+    definition.push(SOURCE);
+    definition.extend(typed_name(&[FLOAT_TYPE], &[WEIGHT_WORD]));
+    definition.push(COMITATIVE);
+    definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[ANSWER_NAME]));
+    definition.extend([DESTINATION, CEREMONY, MOOD_DEFINITION]);
+    append_auto(words, &definition);
+
+    let mut multiply = std::vec![NAME_TYPE, LOGITS_NAME, SOURCE];
+    multiply.extend([0xd01d, scalar.to_bits() & 0xffff, scalar.to_bits() >> 16]);
+    multiply.push(COMITATIVE);
+    multiply.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[ANSWER_NAME]));
+    multiply.extend([DESTINATION, MULTIPLY, DEONTIC]);
+    append_auto(words, &multiply);
+
+    append_auto(words, &[NAME_TYPE, ANSWER_NAME, NOMINATIVE, MOOD_RETURN]);
+    append_auto(
+        words,
+        &[
+            NAME_TYPE,
+            routine[0],
+            routine[1],
+            NOMINATIVE,
+            CEREMONY,
+            MOOD_PARAGRAPH,
+        ],
+    );
+
+    let mut invocation = f32_quote(input);
+    invocation.push(SOURCE);
+    invocation.extend([0xd01d, scalar.to_bits() & 0xffff, scalar.to_bits() >> 16]);
+    invocation.push(COMITATIVE);
+    invocation.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[ANSWER_NAME]));
+    invocation.extend([DESTINATION, routine[0], routine[1], DEONTIC]);
+    append_auto(words, &invocation);
+}
+
 struct CountingLaneExecutor {
     calls: usize,
     lanes: usize,
@@ -219,6 +259,17 @@ impl ProgramletLaneExecutor for CountingLaneExecutor {
         self.calls += 1;
         self.lanes += left.len();
         SequentialProgramletLaneExecutor.add_f32(left, right, output)
+    }
+
+    fn multiply_scalar_f32(
+        &mut self,
+        input: &[u32],
+        scalar: u32,
+        output: &mut [u32],
+    ) -> Result<(), u32> {
+        self.calls += 1;
+        self.lanes += input.len();
+        SequentialProgramletLaneExecutor.multiply_scalar_f32(input, scalar, output)
     }
 }
 
@@ -560,6 +611,53 @@ fn parallel_vector_add_worker_matches_sequential_programlet_result() {
     );
     assert_eq!(lane_executor.calls, 1);
     assert_eq!(lane_executor.lanes, 16);
+}
+
+#[test]
+fn parallel_vector_scalar_multiply_worker_matches_sequential_programlet_result() {
+    let mut words = std::vec::Vec::new();
+    let input = [1.0, -2.0, 0.5, 8.0, 2.0, 4.0, -3.0, 0.125];
+    append_vector_scalar_multiply(&mut words, &input, 2.5);
+    let expected = run(&words);
+    assert_eq!(expected.error, 0, "{expected:?}");
+
+    let codelet_count = words.len() / CODELET_WORDS;
+    let mut directory = [0; PROGRAMLET_ROUTINE_DIRECTORY_WORDS];
+    build_programlet_routine_directory_words(&words, 0, codelet_count, &mut directory)
+        .expect("routine directory");
+    let storage = StorageView::EMPTY;
+    let mut working_payload = [];
+    let mut working = WorkingStorageView::new(&[], &[], &mut working_payload);
+    let mut symbols = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+    let mut frames = ProgramletStack::EMPTY;
+    let mut scratch = DependencyExecutionScratch::EMPTY;
+    let mut dependency_executor = SequentialDependencyActionExecutor;
+    let mut lane_executor = CountingLaneExecutor { calls: 0, lanes: 0 };
+    let actual = execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_worker_executors(
+        &words,
+        0,
+        codelet_count,
+        DEFAULT_PROGRAMLET_STEP_BUDGET,
+        &directory,
+        0,
+        &storage,
+        &mut working,
+        &mut symbols,
+        &mut frames,
+        &mut scratch,
+        &mut dependency_executor,
+        &mut lane_executor,
+    );
+
+    assert_eq!(actual.error, 0, "{actual:?}");
+    assert_eq!(actual.value_kind, expected.value_kind);
+    assert_eq!(actual.length, expected.length);
+    assert_eq!(
+        &actual.values[..actual.length as usize],
+        &expected.values[..expected.length as usize]
+    );
+    assert_eq!(lane_executor.calls, 1);
+    assert_eq!(lane_executor.lanes, input.len());
 }
 
 #[test]
