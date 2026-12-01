@@ -6,6 +6,31 @@ and exact test outcome. A queued or timed-out job is not a passing test. Entries
 are historical: compare the recorded source revision with `git rev-parse HEAD`
 before assuming the deployed artifact matches the checkout.
 
+## 2026-12-01: Sequence-way `atindex` participates as context
+
+The dependency effect extractor now treats Sequence-way `atindex` (`pwoh`) as
+sentence context rather than a memory read, and the bounded scalar-action
+normalizer permits that case. A source-order CPU comparison and the deployed
+CUDA dependency fixture both preserve the result. The parity fixture still
+reports graph depth four and five actions; the `atindex`-qualified action is
+scheduled through the completion-driven path.
+
+| Field | Evidence |
+| --- | --- |
+| Source revision / checkout | `a4ced82e607b28d96c5c67b31c934514d6613cb1`; clean |
+| Host and route | Mriczo client -> SWAC Housekeeper -> SWAC Rust CUDA cubin worker |
+| GPU | NVIDIA GeForce RTX 3060 |
+| Runtime image | `sha256:654a4fd9ae75c13b447cd9cdefe40284edc308999e8f6316d08b1bae96ebdf62` (`liberit/pyac-vliw-runtime:cuda-sm86-6fca5418e8fcc128`) |
+| Cubin SHA-256 | `6fca5418e8fcc1281468f091f599901cc564f5f9781d8015e1f9375c9115eddb` |
+| Runtime readiness | Cubin initialized in 0.13 s; service ready in 1,056 ms |
+| CPU checks | Full release workspace suite; core suite (206 tests); no-default-features core suite (193 tests); all-targets release build; formatting; parity-probe generation; passed |
+| Sequential equivalence | `atindex_context_does_not_block_dependency_scheduling_or_change_results`; both output slots matched the source-order interpreter |
+| Projection canary | 768/768 outputs matched; CPU median 29.059 ms; CUDA kernel median 3.576 ms; Housekeeper wall 1,752 ms |
+| Housekeeper parity | All 20 successful fixtures passed; 3 expected error causes matched |
+| Dependency-wave case | Result `9`; graph depth 4; 5 CUDA actions; maximum in flight 2; 1 successor dispatch overlapped an outstanding sibling |
+| Deployment | Clean image retained on SWAC; VLIW service reloaded independently of Housekeeper |
+| Rollback | `bash container/pyac-vliw-runtime/command/cuda-canary.sh swac liberit/pyac-vliw-runtime:cuda-sm86-6fca5418e8fcc128 rollback` |
+
 ## 2026-12-01: Perlative channels separated from value reads
 
 V1 normalization now classifies a named Perlative (`lwah`) route as an ordered

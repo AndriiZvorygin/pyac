@@ -70,6 +70,12 @@ terminal `fe` before executing any action. The source-order interpreter remains
 the semantic reference for equivalence tests; it is not a fallback for an
 invalid V1 return layout.
 
+The bounded numeric-action scheduler now accepts Sequence-way `atindex`
+(`pwoh`) as contextual metadata: it contributes neither a value read nor a
+write and does not make the action opaque. A CPU source-order equivalence test
+and the SWAC Housekeeper dependency fixture cover this case. Unknown cases
+remain opaque; the change is limited to the already-defined Pyash case.
+
 Ready scalar actions now cross a worker boundary. The core first validates the
 whole graph to guarantee fallback before mutation on cycles or malformed
 references. It captures operands according to their grammatical cases and
