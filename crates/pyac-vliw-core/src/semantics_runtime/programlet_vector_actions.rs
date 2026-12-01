@@ -8,9 +8,14 @@ mod float_math;
 use float_math::{exp_f32, exp_f64};
 
 pub(super) const SUBTRACT_VERB: u32 = 0xabd2;
-const EXPONENTIAL_VERB: u32 = 0x8c29;
+pub(super) const EXPONENTIAL_VERB: u32 = 0x8c29;
 pub(super) const DIVIDE_VERB: u32 = 0x8893;
 const SUM_VERB: u32 = 0xbc8a;
+/// Apply the **exponential function**, Pyac key `gyik twok`: *"a function in
+/// which an independent variable appears as an exponent"*.
+pub fn programlet_exponential_f32(value: f32) -> Result<f32, u32> {
+    exp_f32(value)
+}
 /// `gjat` = magnitude and `bwit` = boundary: the phrase `gjat bwit` is
 /// "maximum". The atom names say what the words mean; the local aliases say
 /// what this reader does with them.
@@ -441,6 +446,13 @@ pub(super) fn apply_programlet_vector_action(
                     executor.divide_scalar_f32(
                         &vector.values[..vector.length],
                         scalar.bits,
+                        &mut worker_result.values[..worker_result.length],
+                    )?;
+                    true
+                }
+                (EXPONENTIAL_VERB, None, None) => {
+                    executor.exponential_f32(
+                        &vector.values[..vector.length],
                         &mut worker_result.values[..worker_result.length],
                     )?;
                     true

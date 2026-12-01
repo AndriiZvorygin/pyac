@@ -61,8 +61,8 @@ bash container/pyac-vliw-runtime/command/parity.sh
 It submits scalar, dependency-wave, section-order, and vector-lane `.pyac`
 fixtures through Housekeeper and checks each result against the CPU reference.
 The vector fixture adds two 16-lane float32 vectors, then multiplies, subtracts,
-and divides by scalars. The suite requires all 64 lane executions to be
-reported by the CUDA lane worker.
+and divides by scalars and applies the `exponential` operation. The suite
+requires all 80 lane executions to be reported by the CUDA lane worker.
 
 `deploy` is deliberately persistent: once the new worker is ready, it remains
 active even if the comparison fails. Inspect the error and use the printed

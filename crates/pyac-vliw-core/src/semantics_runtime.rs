@@ -557,6 +557,7 @@ use programlet_values::{
     resolve_programlet_value, set_loop_index_argument, set_loop_register_argument,
     write_programlet_call_result,
 };
+pub use programlet_vector_actions::programlet_exponential_f32;
 use programlet_vector_actions::{apply_programlet_vector_action, is_programlet_vector_action};
 use programlet_vector_composition::{
     apply_programlet_vector_select, declare_programlet_vector_local,

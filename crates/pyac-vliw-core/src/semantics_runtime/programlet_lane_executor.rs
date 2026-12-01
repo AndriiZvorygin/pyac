@@ -1,4 +1,4 @@
-use super::programlet_vector_actions::{DIVIDE_VERB, SUBTRACT_VERB};
+use super::programlet_vector_actions::{DIVIDE_VERB, EXPONENTIAL_VERB, SUBTRACT_VERB};
 use super::*;
 
 /// Worker for independent float32 vector lanes.
@@ -67,6 +67,16 @@ pub trait ProgramletLaneExecutor {
         }
         Ok(())
     }
+
+    fn exponential_f32(&mut self, input: &[u32], output: &mut [u32]) -> Result<(), u32> {
+        if input.len() != output.len() {
+            return Err(ERROR_MALFORMED);
+        }
+        for (input, output) in input.iter().zip(output) {
+            *output = super::programlet_exponential_f32(f32::from_bits(*input))?.to_bits();
+        }
+        Ok(())
+    }
 }
 
 /// Sequential reference worker for float32 vector lanes.
@@ -117,9 +127,18 @@ pub fn has_programlet_vector_lane_candidate(
         }
         if sentence.mood == DEONTIC && sentence.verb_length == 1 {
             let verb = sentence_at!(view, sentence.verb_start);
-            if matches!(verb, PLUS | MULTIPLY | SUBTRACT_VERB | DIVIDE_VERB)
+            let vector_action = matches!(
+                verb,
+                PLUS | MULTIPLY | SUBTRACT_VERB | DIVIDE_VERB | EXPONENTIAL_VERB
+            );
+            let operand_shape = if verb == EXPONENTIAL_VERB {
+                sentence.field(COMITATIVE).is_none()
+            } else {
+                sentence.field(COMITATIVE).is_some()
+            };
+            if vector_action
+                && operand_shape
                 && sentence.field(SOURCE).is_some()
-                && sentence.field(COMITATIVE).is_some()
                 && sentence.field(DESTINATION).is_some()
             {
                 return true;
