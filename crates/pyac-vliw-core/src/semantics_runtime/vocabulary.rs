@@ -98,6 +98,17 @@ pub const ERROR_FIXED16_DOMAIN: u32 = 12;
 
 pub const ERROR_DUPLICATE_SIGNATURE: u32 = 13;
 
+/// Store two Pyac HNUCs in one result-word error field, first word high.
+pub const fn pack_error_word_pair(first: u16, second: u16) -> u32 {
+    ((first as u32) << 16) | second as u32
+}
+
+/// Pyac `klok hwit` (“excess return”), HNUCs `0x2c62 0xa828`.
+pub const ERROR_EXCESS_RETURN: u32 = pack_error_word_pair(0x2c62, 0xa828);
+
+/// Pyac `pret hwit` (“inadequate return”), HNUCs `0xabc4 0xa828`.
+pub const ERROR_INADEQUATE_RETURN: u32 = pack_error_word_pair(0xabc4, 0xa828);
+
 pub(crate) const NUMBER_QUOTE: u32 = 0x881d;
 
 pub(crate) const DATE_QUOTE: u32 = 0x981d;

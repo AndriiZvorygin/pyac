@@ -137,8 +137,12 @@ pub fn execute_shared_programlet(
     })
 }
 
-pub(crate) fn programlet_error(error: u32) -> SemanticError {
+/// **decode**, Pyac key `hkom tyac` ("convert code into ordinary language"): map
+/// a core result-field value to the host-side meaning carried by that value.
+pub fn programlet_error(error: u32) -> SemanticError {
     match error {
+        pyac_vliw_core::ERROR_EXCESS_RETURN => SemanticError::ExcessReturn,
+        pyac_vliw_core::ERROR_INADEQUATE_RETURN => SemanticError::InadequateReturn,
         pyac_vliw_core::ERROR_DIVISION_BY_ZERO => SemanticError::DivisionByZero,
         pyac_vliw_core::ERROR_FLOAT_DOMAIN => SemanticError::NonFiniteFloat,
         pyac_vliw_core::ERROR_FIXED16_DOMAIN => SemanticError::Fixed16Domain,

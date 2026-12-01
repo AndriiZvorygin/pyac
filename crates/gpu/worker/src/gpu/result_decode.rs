@@ -60,10 +60,7 @@ pub(super) fn decode_programlet_result(
         return Err("programlet: GPU result is truncated".to_owned());
     }
     if output[1] != 0 {
-        return Err(format!(
-            "programlet: shared VLIW runtime error {}",
-            output[1]
-        ));
+        return Err(format!("programlet: {}", pyac::programlet_error(output[1])));
     }
     if output[3] as usize != codelet_count {
         return Err(format!(
@@ -103,8 +100,8 @@ pub(super) fn decode_section_records(
         let result = &output[result_start..result_start + RESULT_STRIDE];
         if result[1] != 0 {
             return Err(format!(
-                "sectioned programlet {section_index} ({name_words:04x?}): shared VLIW runtime error {}",
-                result[1]
+                "sectioned programlet {section_index} ({name_words:04x?}): {}",
+                pyac::programlet_error(result[1])
             ));
         }
         if result[3] as usize != codelet_count {

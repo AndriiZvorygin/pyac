@@ -1387,7 +1387,7 @@ fn conditional_join_unions_predicate_and_branch_effects() {
 }
 
 #[test]
-fn main_programlet_path_schedules_independent_scalar_actions_and_matches_sequential() {
+fn main_programlet_path_schedules_independent_actions_and_rejects_invalid_fe_layouts() {
     struct BatchExecutor {
         largest_batch: usize,
     }
@@ -1637,15 +1637,8 @@ fn main_programlet_path_schedules_independent_scalar_actions_and_matches_sequent
         early_return_sequential.error, 0,
         "{early_return_sequential:?}"
     );
-    assert_eq!(
-        early_return_scheduled.error, 0,
-        "{early_return_scheduled:?}"
-    );
-    assert_eq!(
-        early_return_scheduled.values,
-        early_return_sequential.values
-    );
-    assert_eq!(early_return_scheduled.values[0], 7);
+    assert_eq!(early_return_sequential.values[0], 7);
+    assert_eq!(early_return_scheduled.error, ERROR_EXCESS_RETURN);
     assert_eq!(early_return_executor.largest_batch, 0);
 }
 
@@ -1719,13 +1712,116 @@ fn terminal_return_scan_accepts_a_conditional_action_sentence() {
 
     let codelet_count = words.len() / CODELET_WORDS;
     assert_eq!(
-        super::super::programlet_effects::has_single_terminal_fe_layout(
+        super::super::programlet_effects::validate_v1_terminal_fe_layout(
             &words,
             0,
             codelet_count,
             0,
             codelet_count,
         ),
-        Ok(true)
+        Ok(())
+    );
+}
+
+#[test]
+fn v1_return_layout_requires_exactly_one_terminal_fe() {
+    const ROUTINE: u32 = 0xaa90;
+    const OUTPUT: u32 = 0x4ac6;
+
+    let mut no_return = std::vec::Vec::new();
+    append_program_sentence(
+        &mut no_return,
+        &[NAME_TYPE, ROUTINE, NOMINATIVE, CEREMONY, MOOD_PARAGRAPH],
+    );
+    let no_return_count = no_return.len() / CODELET_WORDS;
+    assert_eq!(
+        super::super::programlet_effects::validate_v1_terminal_fe_layout(
+            &no_return,
+            0,
+            no_return_count,
+            0,
+            no_return_count,
+        ),
+        Err(ERROR_INADEQUATE_RETURN)
+    );
+
+    let mut nonterminal_return = std::vec::Vec::new();
+    append_program_sentence(
+        &mut nonterminal_return,
+        &[NUMBER_QUOTE, 7, NOMINATIVE, MOOD_RETURN],
+    );
+    append_program_sentence(
+        &mut nonterminal_return,
+        &[NUMBER_QUOTE, 8, NOMINATIVE, REALIS],
+    );
+    append_program_sentence(
+        &mut nonterminal_return,
+        &[NAME_TYPE, ROUTINE, NOMINATIVE, CEREMONY, MOOD_PARAGRAPH],
+    );
+    let nonterminal_return_count = nonterminal_return.len() / CODELET_WORDS;
+    assert_eq!(
+        super::super::programlet_effects::validate_v1_terminal_fe_layout(
+            &nonterminal_return,
+            0,
+            nonterminal_return_count,
+            0,
+            nonterminal_return_count,
+        ),
+        Err(ERROR_INADEQUATE_RETURN)
+    );
+
+    let mut multiple_returns = std::vec::Vec::new();
+    for _ in 0..2 {
+        append_program_sentence(
+            &mut multiple_returns,
+            &[NAME_TYPE, OUTPUT, NOMINATIVE, MOOD_RETURN],
+        );
+    }
+    append_program_sentence(
+        &mut multiple_returns,
+        &[NAME_TYPE, ROUTINE, NOMINATIVE, CEREMONY, MOOD_PARAGRAPH],
+    );
+    let multiple_return_count = multiple_returns.len() / CODELET_WORDS;
+    assert_eq!(
+        super::super::programlet_effects::validate_v1_terminal_fe_layout(
+            &multiple_returns,
+            0,
+            multiple_return_count,
+            0,
+            multiple_return_count,
+        ),
+        Err(ERROR_EXCESS_RETURN)
+    );
+}
+
+#[test]
+fn return_error_words_pack_their_pyac_compounds() {
+    fn spelling(word: u16) -> std::string::String {
+        let mut bytes = [0; 8];
+        let length = super::super::word_code::decode(word, &mut bytes)
+            .expect("error word is a valid Pyac identity");
+        std::string::String::from_utf8(bytes[..length].to_vec()).expect("glyph word is UTF-8")
+    }
+
+    assert_eq!(ERROR_EXCESS_RETURN, pack_error_word_pair(0x2c62, 0xa828));
+    assert_eq!(
+        ERROR_INADEQUATE_RETURN,
+        pack_error_word_pair(0xabc4, 0xa828)
+    );
+    assert_eq!(
+        std::format!(
+            "{} {}",
+            spelling((ERROR_EXCESS_RETURN >> 16) as u16),
+            spelling(ERROR_EXCESS_RETURN as u16)
+        ),
+        "klok hwit"
+    );
+    assert_eq!(
+        std::format!(
+            "{} {}",
+            spelling((ERROR_INADEQUATE_RETURN >> 16) as u16),
+            spelling(ERROR_INADEQUATE_RETURN as u16)
+        ),
+        "pret hwit"
     );
 }
