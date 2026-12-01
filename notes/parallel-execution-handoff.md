@@ -26,9 +26,12 @@ elementwise operations are deployed and pass the Housekeeper parity gate. A
 staged float32 maximum reduction also returns its first matching index or
 maximum value; it reads counted type-6 quotes directly, so this path is not
 limited by the 16-lane local vector frame. CPU sequential-equivalence tests
-pass through the full 65,535-lane count, and 128-lane Housekeeper fixtures
-check both reduction outputs plus a trailing scalar request for CUDA context
-health. Other vector and storage operations remain on the sequential path.
+pass through the full 65,535-lane count, and Housekeeper fixtures now execute
+all 65,535 lanes for both reduction outputs, with a trailing scalar request for
+CUDA context health. Other vector and storage operations remain on the
+sequential path. The CUDA worker sets a 32 KiB context stack limit at
+initialization because the compiled section interpreter entry uses a 9.4 KiB
+frame; the default context setting caused `CUresult 700` during section runs.
 Same-target scalar
 conditionals are now a bounded exception:
 the predicate and both branch read sets are unioned, and each arm must write
@@ -99,15 +102,17 @@ wall time. These measurements establish parity and device-kernel timing, not an
 end-to-end speedup. Dependency-wave and vector-lane dispatch overhead have not
 been benchmarked.
 
-The latest clean-image build is revision
-`dfc508f0bddfe907c5f14be4b5cbe2036f30b9c8`, with cubin SHA-256
-`dfd67c59051b3a6a67ec9d0c161f2da30cd6d17e44026ed8d32ce8f1d9e69403`. The
-independent VLIW service reload initialized the RTX 3090 in 0.11 s. Housekeeper
-parity passed scalar, dependency-wave, sections, all six elementwise operations
-(96 lanes), staged argmax (128 lanes; first tie at index 63), maximum-value
-reduction (128 lanes; result 100), and a scalar request after both reductions.
-The existing 768x768 projection canary measured 3.463 ms CUDA-kernel median
-versus 18.951 ms CPU median; Housekeeper wall time was 1.770 s.
+The deployed cubin is SHA-256
+`dfd67c59051b3a6a67ec9d0c161f2da30cd6d17e44026ed8d32ce8f1d9e69403`. Without
+an explicit CUDA context stack limit, section execution poisoned the context
+and the next allocation failed with `CUresult 700`. The worker now sets this
+limit to 32 KiB. After deployment, the VLIW service initialized the RTX 3090 in
+0.09 s, the 768x768 projection canary passed (3.306 ms CUDA-kernel versus
+19.630 ms CPU; 1.804 s Housekeeper wall time), and the full Housekeeper parity
+script passed: scalar, dependency-wave, two sections by source index, all six
+elementwise operations (96 lanes), 65,535-lane argmax (first maximum at index
+65,533), 65,535-lane maximum-value reduction (100), and a trailing scalar
+request.
 
 Broader vector and storage effects, dynamic-producer and fine-grained
 completion scheduling, language-derived effect channels, cooperative section
@@ -126,7 +131,7 @@ Three execution modes, three different grains:
 | `execute_pyac_programlet` | one invocation runs the whole programlet | `threads(1)` | sequential fallback |
 | `execute_pyac_dependency_wave` | one thread per ready scalar action | one 64-thread block; host waits between waves | implemented for bounded local scalar runs, including singleton waves |
 | float32 vector `plus`, `maximum` / scalar `multiply`, `subtract`, `divide`, `exponential` lane worker | one thread per vector lane | one 64-thread block; interpreter waits before continuing | six operations parity-verified through Housekeeper |
-| float32 vector `maximum` reduction / argmax | one thread reduces each contiguous group; staged partials | one block per group, repeated launches until one result | accepts counted type-6 quotes through 65,535 lanes; CPU tested at full count; Housekeeper checks both outputs at 128 lanes |
+| float32 vector `maximum` reduction / argmax | one thread reduces each contiguous group; staged partials | one block per group, repeated launches until one result | accepts counted type-6 quotes through 65,535 lanes; CPU and Housekeeper parity at full count |
 | `execute_pyac_sections` | one thread per section (≤64) | one thread per CUDA block | works across sections; each section body is sequential |
 
 The 768-wide projection also uses `execute_pyac_parallel_loop`, with one thread

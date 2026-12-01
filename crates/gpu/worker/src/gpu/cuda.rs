@@ -20,7 +20,9 @@ use std::time::Duration;
 
 #[path = "cuda/driver.rs"]
 mod driver;
-use driver::{Buffer, Driver, Event, Handle, check};
+use driver::{
+    Buffer, CONTEXT_STACK_SIZE_BYTES, CONTEXT_STACK_SIZE_LIMIT, Driver, Event, Handle, check,
+};
 
 pub(crate) const BACKEND: &str = "rust-cuda-cubin";
 const LOAD_LIMIT: Duration = Duration::from_secs(59);
@@ -183,6 +185,10 @@ impl CudaDevice {
         };
         unsafe {
             check((device.driver.set_current)(context), "set current context")?;
+            check(
+                (device.driver.set_limit)(CONTEXT_STACK_SIZE_LIMIT, CONTEXT_STACK_SIZE_BYTES),
+                "set context stack size",
+            )?;
             check(
                 (device.driver.load_module)(&mut device.module, bytes.as_ptr().cast()),
                 "load cubin",
