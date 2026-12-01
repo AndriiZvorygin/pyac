@@ -18,10 +18,10 @@ share one structural identity; ambiguous duplicate aliases decline scheduling.
 Each symbolic reference effect now carries its resolved typed value category
 alongside case role, access direction, and lane scope. The dependency-wave
 worker executes scalar actions; a separate lane worker now dispatches float32
-vector `plus` with one CUDA thread per lane after the interpreter resolves its
-`source`, `comitative`, and `destination` cases. Other vector and storage
-operations remain on the sequential path. Same-target scalar conditionals are
-now a bounded exception:
+vector `plus` and vector-by-scalar `multiply` with one CUDA thread per lane
+after the interpreter resolves the operation's `source`, `comitative`, and
+`destination` cases. Other vector and storage operations remain on the
+sequential path. Same-target scalar conditionals are now a bounded exception:
 the predicate and both branch read sets are unioned, and each arm must write
 one matching typed destination.
 
@@ -49,10 +49,10 @@ and its result matches source order. Repeated `plus` accumulator writes to one
 binding also match source order, with the next write waiting for the prior
 destination version while an independent write runs beside it.
 
-The vector-lane equivalence test runs a 16-lane float32 vector `plus` once with
-the sequential interpreter and once through the lane-worker interface. All 16
-result words match exactly, and the test verifies that the worker receives one
-16-lane batch.
+Vector-lane equivalence tests compare a 16-lane float32 vector `plus` and an
+8-lane scalar `multiply` with the sequential interpreter. Both worker results
+match exactly. The CUDA parity fixture runs both operators at sixteen lanes
+each.
 
 Conditional regression coverage checks both comparison outcomes, predicate and
 branch dependencies, a later reader waiting for the joined version, step-budget
@@ -69,16 +69,17 @@ returns `2`; the dependency-wave fixture returns `9` with three CUDA waves and
 five CUDA actions. The five include the conditional join; the CUDA kernel
 evaluates its selected branch on-device, and the CPU baseline evaluates the same
 program in source order. The two-section CUDA result also matched the CPU
-reference by section index. The expanded parity suite checks 16 float32
-vector-add lanes and reports `cudaVectorLaneCount: 16`; all returned float
-values match the CPU fixture exactly. The cubin SHA-256 is
-`a52cb4bfe9d2aafdda54077af229b3d03f4c814f7f63dbcc78bcdbca9db05d02`; the
+reference by section index. The expanded parity suite runs a `.pyac` program
+that adds two float32 vectors and multiplies the result by a scalar. Each
+operation launches sixteen CUDA lanes, reports `cudaVectorLaneCount: 32` in
+total, and returns values matching the CPU fixture exactly. The cubin SHA-256
+is `7711a7679e70708611010af5fb9a4d7b9ea3849db89f39203282028847c4f4b9`; the
 runtime image was rebuilt from clean revision
-`f675720415b67ccec6d18687111268626a6fe90c`. The VLIW service was reloaded
-independently and initialized the RTX 3090 runtime in 0.13 s. The 768x768
-projection canary passed at 3.305 ms CUDA-kernel time versus 19.851 ms CPU time;
-Housekeeper wall time was 1.806 s. The clean-image Housekeeper parity run passed
-the scalar, dependency-wave, sections, and 16-lane vector fixtures. These
+`b210d601099dd0641d376688f10f1e6116674f25`. The VLIW service was reloaded
+independently and initialized the RTX 3090 runtime in 0.11 s. The 768x768
+projection canary passed at 3.510 ms CUDA-kernel time versus 19.350 ms CPU time;
+Housekeeper wall time was 1.824 s. The clean-image Housekeeper parity run passed
+the scalar, dependency-wave, sections, and combined vector fixtures. These
 measurements establish parity and device-kernel timing, not an end-to-end
 speedup. Dependency-wave and vector-lane dispatch overhead have not been
 benchmarked.
@@ -86,8 +87,8 @@ benchmarked.
 Broader vector and storage effects, dynamic-producer and fine-grained
 completion scheduling, language-derived effect channels, cooperative section
 scheduling, and inter-procedural call summaries remain open. Vector lane
-execution currently covers float32 `plus`; other elementwise operations and
-reductions still execute sequentially.
+execution currently covers float32 vector `plus` and scalar `multiply`; other
+elementwise operations and reductions still execute sequentially.
 
 ## What is parallel today
 
@@ -98,7 +99,7 @@ Three execution modes, three different grains:
 | `execute_pyac_pack` | one thread per codelet group | `threads(64)` | works |
 | `execute_pyac_programlet` | one invocation runs the whole programlet | `threads(1)` | sequential fallback |
 | `execute_pyac_dependency_wave` | one thread per ready scalar action | one 64-thread block; host waits between waves | implemented for bounded local scalar runs, including singleton waves |
-| float32 vector `plus` lane worker | one thread per vector lane | one 64-thread block; interpreter waits before continuing | implemented for case-resolved `source` + `comitative` → `destination` |
+| float32 vector `plus` / scalar `multiply` lane worker | one thread per vector lane | one 64-thread block; interpreter waits before continuing | implemented for case-resolved `source` + `comitative` → `destination` |
 | `execute_pyac_sections` | one thread per section (≤64) | one thread per CUDA block | works across sections; each section body is sequential |
 
 The 768-wide projection also uses `execute_pyac_parallel_loop`, with one thread
@@ -284,14 +285,15 @@ carrying one.
 
 ### 5. Lane-level parallelism inside a section
 
-The section interpreter remains single-threaded. Its first lane-worker operation
-is float32 vector `plus`: the interpreter validates the ordinary case semantics,
-captures both vectors, and gives each lane's input pair to one CUDA thread. The
-kernel writes a private result lane, and the interpreter resumes after the
-launch completes. This path needs no shared scratch or reduction order. Other
-elementwise operations and reductions still run serially. Extending cooperation
-to them needs an operation-specific proof of disjoint writes or a defined
-reduction, plus synchronization that builds for both `nvptx64` and `spirv`.
+The section interpreter remains single-threaded. The lane worker handles
+float32 vector `plus` and vector-by-scalar `multiply`: the interpreter validates
+the ordinary case semantics, captures the vectors or scalar, and gives each
+lane's input to one CUDA thread. The kernel writes a private result lane, and
+the interpreter resumes after the launch completes. These paths need no shared
+scratch or reduction order. Other elementwise operations and reductions still
+run serially. Extending cooperation to them needs an operation-specific proof
+of disjoint writes or a defined reduction, plus synchronization that builds for
+both `nvptx64` and `spirv`.
 Reductions (`kl6m psas`, argmax, variance) need a defined reduction order and
 sequential-equivalence coverage.
 
