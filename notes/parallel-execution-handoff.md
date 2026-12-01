@@ -189,9 +189,10 @@ Unsupported operations become opaque and keep source order.
   used in its scope. The host crate exports `next_generated_ssa_root` for that
   same-scope collision check and `compact_generated_ssa_name`: the latter
   rewrites all explicitly supplied uses of one versioned identity to its
-  selected headnoun only when scope uniqueness holds and the canonical encoded
-  codelet count falls. The automatic SSA emitter that allocates these roots and
-  supplies occurrence spans is still to be implemented.
+  selected headnoun only when each span is the actual `gi … <case>` name form,
+  scope uniqueness holds, and the canonical encoded codelet count falls. The
+  automatic SSA emitter that allocates these roots and supplies occurrence spans
+  is still to be implemented.
 - **Concurrency is inferred, never declared.** No tense, aspect, or mood is
   overloaded to mean "safe concurrent". The vocabulary lesson from `sric`
   ("ceremony" used as "result") applies: a word that means one thing in the

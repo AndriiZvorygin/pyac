@@ -187,3 +187,8 @@ pub fn is_grammar(word: u16) -> bool {
         // five bits, the same test `numeric::quote_header` makes.
         || (honuc & 0x1f) == crate::QUOTE_DENOTE
 }
+
+/// Check whether a Pyac **grammatical case**, key `gvak`, closes a field.
+pub fn is_case(word: u16) -> bool {
+    CASE_WORDS.contains(&u32::from(word))
+}

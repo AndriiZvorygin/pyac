@@ -1,6 +1,6 @@
 use pyac::ssa_name_compaction::{
-    GeneratedSsaName, SsaNameInScope, SsaNameOccurrence, compact_generated_ssa_name,
-    next_generated_ssa_root,
+    GeneratedSsaName, SsaNameCompactionError, SsaNameInScope, SsaNameOccurrence,
+    compact_generated_ssa_name, next_generated_ssa_root,
 };
 use pyac_vliw_core::{
     BindingIdentity, Codelets, EncodeField, EncodeSentence, VersionedBinding, word_code,
@@ -23,6 +23,12 @@ fn roots() -> [u16; 2] {
         first,
         word_code::next_legal_root(first).expect("codec has another root"),
     ]
+}
+
+fn write_name(sentence: &mut [u16], root_start: usize, roots: &[u16], case: u16) {
+    sentence[root_start - 1] = word_code::encode("gi").expect("name classifier encodes");
+    sentence[root_start..root_start + roots.len()].copy_from_slice(roots);
+    sentence[root_start + roots.len()] = case;
 }
 
 fn candidate<'a>(roots: &'a [u16], identity: VersionedBinding) -> GeneratedSsaName<'a> {
@@ -61,9 +67,10 @@ fn generated_root_advances_through_the_legal_sequence_and_skips_scope_collisions
 fn compaction_rewrites_every_use_when_it_removes_a_codelet() {
     let roots = roots();
     let identity = make_identity(3, 2);
+    let case = word_code::encode("na").expect("nominative case encodes");
     let mut sentences = vec![vec![roots[0]; 16]];
-    sentences[0][2..4].copy_from_slice(&roots);
-    sentences[0][9..11].copy_from_slice(&roots);
+    write_name(&mut sentences[0], 2, &roots, case);
+    write_name(&mut sentences[0], 9, &roots, case);
     let occurrences = [
         SsaNameOccurrence {
             identity,
@@ -108,9 +115,10 @@ fn three_root_generated_identifier_compacts_to_its_headnoun() {
         headnoun: third,
         authored: false,
     };
+    let case = word_code::encode("na").expect("nominative case encodes");
     let mut sentences = vec![vec![first; 18]];
-    sentences[0][2..5].copy_from_slice(&roots);
-    sentences[0][10..13].copy_from_slice(&roots);
+    write_name(&mut sentences[0], 2, &roots, case);
+    write_name(&mut sentences[0], 10, &roots, case);
     let occurrences = [
         SsaNameOccurrence {
             identity,
@@ -138,8 +146,9 @@ fn three_root_generated_identifier_compacts_to_its_headnoun() {
 fn compaction_does_not_change_a_name_without_a_codelet_saving() {
     let roots = roots();
     let identity = make_identity(3, 2);
+    let case = word_code::encode("na").expect("nominative case encodes");
     let mut sentences = vec![vec![roots[0]; 17]];
-    sentences[0][4..6].copy_from_slice(&roots);
+    write_name(&mut sentences[0], 4, &roots, case);
     let before = sentences.clone();
     let occurrences = [SsaNameOccurrence {
         identity,
@@ -163,8 +172,9 @@ fn compaction_does_not_change_a_name_without_a_codelet_saving() {
 fn authored_names_and_headnoun_collisions_are_preserved() {
     let roots = roots();
     let identity = make_identity(3, 2);
+    let case = word_code::encode("na").expect("nominative case encodes");
     let mut sentences = vec![vec![roots[0]; 16]];
-    sentences[0][4..6].copy_from_slice(&roots);
+    write_name(&mut sentences[0], 4, &roots, case);
     let before = sentences.clone();
     let occurrences = [SsaNameOccurrence {
         identity,
@@ -203,8 +213,9 @@ fn authored_names_and_headnoun_collisions_are_preserved() {
 fn equal_root_sequences_in_other_scopes_do_not_block_compaction() {
     let roots = roots();
     let identity = make_identity(3, 2);
+    let case = word_code::encode("na").expect("nominative case encodes");
     let mut sentences = vec![vec![roots[0]; 16]];
-    sentences[0][4..6].copy_from_slice(&roots);
+    write_name(&mut sentences[0], 4, &roots, case);
     let occurrences = [SsaNameOccurrence {
         identity,
         sentence_index: 0,
@@ -229,15 +240,60 @@ fn equal_root_sequences_in_other_scopes_do_not_block_compaction() {
 }
 
 #[test]
+fn compaction_rejects_spans_outside_the_gi_case_name_form() {
+    let roots = roots();
+    let identity = make_identity(3, 2);
+    let mut sentence = vec![roots[0]; 16];
+    sentence[4..6].copy_from_slice(&roots);
+    let occurrence = [SsaNameOccurrence {
+        identity,
+        sentence_index: 0,
+        root_start: 4,
+    }];
+    let mut sentences = vec![sentence];
+    let before = sentences.clone();
+
+    assert_eq!(
+        compact_generated_ssa_name(
+            &candidate(&roots, identity),
+            &mut sentences,
+            &occurrence,
+            &[],
+        ),
+        Err(SsaNameCompactionError::MissingNameIntroducer)
+    );
+    assert_eq!(sentences, before);
+
+    sentences[0][3] = word_code::encode("gi").expect("name classifier encodes");
+    let before = sentences.clone();
+    assert_eq!(
+        compact_generated_ssa_name(
+            &candidate(&roots, identity),
+            &mut sentences,
+            &occurrence,
+            &[],
+        ),
+        Err(SsaNameCompactionError::MissingNameCase)
+    );
+    assert_eq!(sentences, before);
+}
+
+#[test]
 fn codelet_count_matches_the_sentence_encoder_at_the_boundary() {
     let roots = roots();
     let identity = make_identity(3, 2);
     let case = word_code::encode("na").expect("nominative encodes");
+    let second_case = word_code::encode("ka").expect("accusative encodes");
     let mood = word_code::encode("li").expect("realis mood encodes");
     let verb = u32::from(roots[0]);
-    let mut stream = vec![roots[0]; 13];
-    stream[4..6].copy_from_slice(&roots);
-    stream.extend([case, roots[0], mood]);
+    let mut first_value = vec![roots[0]; 6];
+    first_value[3] = word_code::encode("gi").expect("name classifier encodes");
+    first_value[4..6].copy_from_slice(&roots);
+    let second_value = vec![roots[0]; 6];
+    let mut stream = first_value.clone();
+    stream.push(case);
+    stream.extend_from_slice(&second_value);
+    stream.extend([second_case, roots[0], mood]);
     let sentence_stream = stream.clone();
     let occurrences = [SsaNameOccurrence {
         identity,
@@ -245,15 +301,26 @@ fn codelet_count_matches_the_sentence_encoder_at_the_boundary() {
         root_start: 4,
     }];
 
-    let before_value = stream[..13]
+    let before_first = first_value
         .iter()
         .copied()
         .map(u32::from)
         .collect::<Vec<_>>();
-    let before_fields = [EncodeField {
-        case: u32::from(case),
-        value: &before_value,
-    }];
+    let before_second = second_value
+        .iter()
+        .copied()
+        .map(u32::from)
+        .collect::<Vec<_>>();
+    let before_fields = [
+        EncodeField {
+            case: u32::from(case),
+            value: &before_first,
+        },
+        EncodeField {
+            case: u32::from(second_case),
+            value: &before_second,
+        },
+    ];
     let before_sentence = EncodeSentence {
         fields: &before_fields,
         verb: &[verb],
@@ -270,15 +337,26 @@ fn codelet_count_matches_the_sentence_encoder_at_the_boundary() {
     .expect("valid generated name")
     .expect("the rewrite crosses a codelet boundary");
 
-    let after_value = stream[..12]
+    let after_first = stream[..5]
         .iter()
         .copied()
         .map(u32::from)
         .collect::<Vec<_>>();
-    let after_fields = [EncodeField {
-        case: u32::from(case),
-        value: &after_value,
-    }];
+    let after_second = stream[6..12]
+        .iter()
+        .copied()
+        .map(u32::from)
+        .collect::<Vec<_>>();
+    let after_fields = [
+        EncodeField {
+            case: u32::from(case),
+            value: &after_first,
+        },
+        EncodeField {
+            case: u32::from(second_case),
+            value: &after_second,
+        },
+    ];
     let after_sentence = EncodeSentence {
         fields: &after_fields,
         verb: &[verb],
@@ -289,5 +367,7 @@ fn codelet_count_matches_the_sentence_encoder_at_the_boundary() {
     assert_eq!(sentence_stream.len(), 16);
     assert_eq!((saving.codelets_before, saving.codelets_after), (2, 1));
     assert_eq!((before_count, after_count), (2, 1));
-    assert_eq!(&stream[12..], &[case, roots[0], mood]);
+    assert_eq!(stream[5], case);
+    assert_eq!(stream[12], second_case);
+    assert_eq!(&stream[13..], &[roots[0], mood]);
 }
