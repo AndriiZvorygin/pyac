@@ -6,6 +6,31 @@ and exact test outcome. A queued or timed-out job is not a passing test. Entries
 are historical: compare the recorded source revision with `git rev-parse HEAD`
 before assuming the deployed artifact matches the checkout.
 
+## 2026-12-01: Conditional routines retain dependency scheduling
+
+The full-routine return-layout guard now checks ordinary sentences by their
+final mood marker and parses only `fe` and the closing paragraph. This keeps
+valid conditional action sentences eligible while still requiring one terminal
+`fe`. A first candidate returned the correct dependency-fixture value but
+reported zero CUDA waves; the regression test reproduced the conditional
+parser error, the guard was corrected, and the final clean image passed the
+full Housekeeper gate.
+
+| Field | Evidence |
+| --- | --- |
+| Source revision / checkout | `6227049c42b8b4819a57a610321c3aac9d6bf55e`; clean |
+| Host and route | Mriczo client -> Mriczo Housekeeper -> Rust CUDA cubin worker |
+| GPU | NVIDIA GeForce RTX 3090 |
+| Runtime image | `sha256:b495d638f80f67f4d79d41f985eeae29fde583519cd446ccc3602a7387c7bd94` (`liberit/pyac-vliw-runtime:cuda-sm86-dc3284b7ea0aca51`) |
+| Cubin SHA-256 | `dc3284b7ea0aca512d8f40bcd44eccd28abd5b3e99d758ad617ce56d11d72880` |
+| Runtime readiness | Cubin initialization 0.16 s; ready in 1,022 ms |
+| CPU checks | `cargo test --release -q`; `PYAC_REFERENCE_VOLUME=dictionary/reference.pyac cargo test --release -q`; `cargo build --release --all-targets -q`; passed, including 182 core tests |
+| Projection canary | 768/768 float32 outputs matched; CPU 22.693 ms, CUDA kernel 3.143 ms, Housekeeper wall 9,856 ms |
+| Housekeeper parity | All nine fixtures passed: scalar; dependency wave (3 waves / 5 actions); sections; six vector operations (96 lanes); argmax, max value, argmin, and min value (65,535 lanes each); trailing scalar |
+| Failed candidate | Revision `b95db001b3ca50911bb2cbdc6b49a037036f219d`, image `sha256:397740fb3f3c02e9a9e81f99a9d03e4f20264f1411415931099eb79808256320`; dependency value matched but wave count was 0. It was replaced after the guard fix. |
+| Deployment | Final image retained on Mriczo; failed candidate preserved as rollback target |
+| Rollback | `bash container/pyac-vliw-runtime/command/cuda-canary.sh mriczo liberit/pyac-vliw-runtime:cuda-sm86-3dd44aa6cb853003 rollback` |
+
 ## 2026-12-01: Full-width float32 minimum reduction
 
 Added `psec bwit` minimum/argmin as a staged reduction. The CUDA worker flips
