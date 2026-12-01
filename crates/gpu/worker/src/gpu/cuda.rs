@@ -6,9 +6,9 @@ use super::*;
 use pyac::{PyacPackView, decode_pack_view};
 use pyac_vliw_core::{
     DEFAULT_PROGRAMLET_STEP_BUDGET, DependencyActionExecutor, DependencyExecutionScratch,
-    ERROR_DIVISION_BY_ZERO, ERROR_FLOAT_DOMAIN, ERROR_UNSUPPORTED, ERROR_VECTOR_WIDTH,
-    ProgramletDependencyAction, ProgramletDependencyActionResult, ProgramletF32Input,
-    ProgramletLaneExecutor, ProgramletStack, StorageView, WorkingStorageView,
+    ERROR_DIVISION_BY_ZERO, ERROR_FLOAT_DOMAIN, ERROR_MALFORMED, ERROR_UNSUPPORTED,
+    ERROR_VECTOR_WIDTH, ProgramletDependencyAction, ProgramletDependencyActionResult,
+    ProgramletF32Input, ProgramletLaneExecutor, ProgramletStack, StorageView, WorkingStorageView,
     execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_worker_executors,
     has_dependency_action_run, has_programlet_vector_lane_candidate,
 };
@@ -26,7 +26,7 @@ use driver::{
 
 pub(crate) const BACKEND: &str = "rust-cuda-cubin";
 const LOAD_LIMIT: Duration = Duration::from_secs(59);
-const REQUIRED_KERNELS: [&CStr; 12] = [
+const REQUIRED_KERNELS: [&CStr; 13] = [
     c"execute_pyac_pack",
     c"execute_pyac_programlet",
     c"execute_pyac_sections",
@@ -39,7 +39,16 @@ const REQUIRED_KERNELS: [&CStr; 12] = [
     c"execute_pyac_float32_exponential_lanes",
     c"execute_pyac_float32_maximum_lanes",
     c"execute_pyac_float32_maximum_reduce",
+    c"execute_pyac_float64_lanes",
 ];
+
+const F64_LANE_ADD: u32 = 0;
+const F64_LANE_MAXIMUM: u32 = 1;
+const F64_LANE_MINIMUM: u32 = 2;
+const F64_LANE_MULTIPLY: u32 = 3;
+const F64_LANE_SUBTRACT: u32 = 4;
+const F64_LANE_DIVIDE: u32 = 5;
+const F64_LANE_EXPONENTIAL: u32 = 6;
 
 fn artifact(bytes: &[u8], expected: &str) -> Result<(), String> {
     // NVIDIA emits standalone cubins as little-endian ELF64 with EM_CUDA (190).
@@ -934,6 +943,126 @@ impl CudaDevice {
         }
         Ok((f64::from(kernel_gpu_ms), elapsed(started)))
     }
+
+    fn execute_float64_lanes(
+        &self,
+        left: &[u32],
+        right: &[u32],
+        output: &mut [u32],
+        operation: u32,
+    ) -> Result<(f64, f64), CudaLaneFailure> {
+        let valid_right = if operation <= F64_LANE_MINIMUM {
+            right.len() == left.len()
+        } else if matches!(
+            operation,
+            F64_LANE_MULTIPLY | F64_LANE_SUBTRACT | F64_LANE_DIVIDE
+        ) {
+            right.len() == 2
+        } else {
+            operation == F64_LANE_EXPONENTIAL && right.len() == left.len()
+        };
+        if left.is_empty() || left.len() % 2 != 0 || output.len() != left.len() || !valid_right {
+            return Err(CudaLaneFailure::Semantic(ERROR_MALFORMED));
+        }
+        let lane_count = left.len() / 2;
+        let started = Instant::now();
+        let left_buffer = Buffer::upload(&self.driver, left).map_err(CudaLaneFailure::Device)?;
+        let right_buffer = Buffer::upload(&self.driver, right).map_err(CudaLaneFailure::Device)?;
+        let output_buffer =
+            Buffer::new(&self.driver, output.len()).map_err(CudaLaneFailure::Device)?;
+        let error_buffer =
+            Buffer::new(&self.driver, lane_count).map_err(CudaLaneFailure::Device)?;
+        let before = Event::new(&self.driver).map_err(CudaLaneFailure::Device)?;
+        let after = Event::new(&self.driver).map_err(CudaLaneFailure::Device)?;
+        let mut left_address = left_buffer.address;
+        let mut right_address = right_buffer.address;
+        let mut lane_count_arg = lane_count as u32;
+        let mut operation_arg = operation;
+        let mut output_address = output_buffer.address;
+        let mut error_address = error_buffer.address;
+        let mut args: [*mut c_void; 6] = [
+            from_mut(&mut left_address).cast(),
+            from_mut(&mut right_address).cast(),
+            from_mut(&mut lane_count_arg).cast(),
+            from_mut(&mut operation_arg).cast(),
+            from_mut(&mut output_address).cast(),
+            from_mut(&mut error_address).cast(),
+        ];
+        let mut kernel_gpu_ms = 0.0f32;
+        unsafe {
+            check(
+                (self.driver.event_record)(before.handle, null_mut()),
+                "record float64 vector-lane start",
+            )
+            .map_err(CudaLaneFailure::Device)?;
+            check(
+                (self.driver.launch)(
+                    self.kernels[12],
+                    lane_count_arg.div_ceil(64),
+                    1,
+                    1,
+                    64,
+                    1,
+                    1,
+                    0,
+                    null_mut(),
+                    args.as_mut_ptr(),
+                    null_mut(),
+                ),
+                "launch float64 vector lanes",
+            )
+            .map_err(CudaLaneFailure::Device)?;
+            check(
+                (self.driver.event_record)(after.handle, null_mut()),
+                "record float64 vector-lane finish",
+            )
+            .map_err(CudaLaneFailure::Device)?;
+            check(
+                (self.driver.event_sync)(after.handle),
+                "wait for float64 vector lanes",
+            )
+            .map_err(CudaLaneFailure::Device)?;
+            check(
+                (self.driver.event_ms)(&mut kernel_gpu_ms, before.handle, after.handle),
+                "read float64 vector-lane time",
+            )
+            .map_err(CudaLaneFailure::Device)?;
+            check(
+                (self.driver.download)(
+                    output.as_mut_ptr().cast(),
+                    output_buffer.address,
+                    output.len() * 4,
+                ),
+                "download float64 vector-lane values",
+            )
+            .map_err(CudaLaneFailure::Device)?;
+        }
+        let mut errors = vec![0u32; lane_count];
+        unsafe {
+            check(
+                (self.driver.download)(
+                    errors.as_mut_ptr().cast(),
+                    error_buffer.address,
+                    errors.len() * 4,
+                ),
+                "download float64 vector-lane errors",
+            )
+            .map_err(CudaLaneFailure::Device)?;
+        }
+        if errors.contains(&ERROR_FLOAT_DOMAIN) {
+            return Err(CudaLaneFailure::Semantic(ERROR_FLOAT_DOMAIN));
+        }
+        if errors.contains(&ERROR_DIVISION_BY_ZERO) {
+            return Err(CudaLaneFailure::Semantic(ERROR_DIVISION_BY_ZERO));
+        }
+        if errors.contains(&ERROR_MALFORMED) {
+            return Err(CudaLaneFailure::Semantic(ERROR_MALFORMED));
+        }
+        if errors.iter().any(|error| *error != 0) {
+            return Err(CudaLaneFailure::Semantic(ERROR_UNSUPPORTED));
+        }
+        Ok((f64::from(kernel_gpu_ms), elapsed(started)))
+    }
 }
 
 struct CudaDependencyWaveExecutor<'a> {
@@ -1007,9 +1136,92 @@ impl<'a> CudaProgramletLaneExecutor<'a> {
             submit_wait_readback_ms: 0.0,
         }
     }
+
+    fn execute_f64(
+        &mut self,
+        left: &[u32],
+        right: &[u32],
+        output: &mut [u32],
+        operation: u32,
+    ) -> Result<(), u32> {
+        self.cuda_lane_count += left.len() / 2;
+        match self
+            .device
+            .execute_float64_lanes(left, right, output, operation)
+        {
+            Ok((kernel_ms, submit_ms)) => {
+                self.kernel_gpu_ms += kernel_ms;
+                self.submit_wait_readback_ms += submit_ms;
+                Ok(())
+            }
+            Err(CudaLaneFailure::Semantic(error)) => Err(error),
+            Err(CudaLaneFailure::Device(error)) => {
+                self.error = Some(error);
+                Err(ERROR_UNSUPPORTED)
+            }
+        }
+    }
 }
 
 impl ProgramletLaneExecutor for CudaProgramletLaneExecutor<'_> {
+    fn add_f64(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32> {
+        self.execute_f64(left, right, output, F64_LANE_ADD)
+    }
+
+    fn maximum_f64(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32> {
+        self.execute_f64(left, right, output, F64_LANE_MAXIMUM)
+    }
+
+    fn minimum_f64(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32> {
+        self.execute_f64(left, right, output, F64_LANE_MINIMUM)
+    }
+
+    fn multiply_scalar_f64(
+        &mut self,
+        input: &[u32],
+        scalar: u64,
+        output: &mut [u32],
+    ) -> Result<(), u32> {
+        self.execute_f64(
+            input,
+            &[scalar as u32, (scalar >> 32) as u32],
+            output,
+            F64_LANE_MULTIPLY,
+        )
+    }
+
+    fn subtract_scalar_f64(
+        &mut self,
+        input: &[u32],
+        scalar: u64,
+        output: &mut [u32],
+    ) -> Result<(), u32> {
+        self.execute_f64(
+            input,
+            &[scalar as u32, (scalar >> 32) as u32],
+            output,
+            F64_LANE_SUBTRACT,
+        )
+    }
+
+    fn divide_scalar_f64(
+        &mut self,
+        input: &[u32],
+        scalar: u64,
+        output: &mut [u32],
+    ) -> Result<(), u32> {
+        self.execute_f64(
+            input,
+            &[scalar as u32, (scalar >> 32) as u32],
+            output,
+            F64_LANE_DIVIDE,
+        )
+    }
+
+    fn exponential_f64(&mut self, input: &[u32], output: &mut [u32]) -> Result<(), u32> {
+        self.execute_f64(input, input, output, F64_LANE_EXPONENTIAL)
+    }
+
     fn add_f32(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32> {
         self.cuda_lane_count += left.len();
         match self.device.execute_float32_add(left, right, output) {

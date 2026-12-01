@@ -28,6 +28,71 @@ impl ProgramletF32Input for &[u32] {
 pub trait ProgramletLaneExecutor {
     fn add_f32(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32>;
 
+    #[cfg(feature = "shader-f64")]
+    fn add_f64(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32> {
+        apply_f64_lanes(left, right, output, PLUS)
+    }
+
+    #[cfg(feature = "shader-f64")]
+    fn maximum_f64(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32> {
+        apply_f64_lanes(left, right, output, MAXIMUM_FIRST)
+    }
+
+    #[cfg(feature = "shader-f64")]
+    fn minimum_f64(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32> {
+        apply_f64_lanes(left, right, output, MINIMUM_FIRST)
+    }
+
+    #[cfg(feature = "shader-f64")]
+    fn multiply_scalar_f64(
+        &mut self,
+        input: &[u32],
+        scalar: u64,
+        output: &mut [u32],
+    ) -> Result<(), u32> {
+        apply_f64_lanes(
+            input,
+            &[scalar as u32, (scalar >> 32) as u32],
+            output,
+            MULTIPLY,
+        )
+    }
+
+    #[cfg(feature = "shader-f64")]
+    fn subtract_scalar_f64(
+        &mut self,
+        input: &[u32],
+        scalar: u64,
+        output: &mut [u32],
+    ) -> Result<(), u32> {
+        apply_f64_lanes(
+            input,
+            &[scalar as u32, (scalar >> 32) as u32],
+            output,
+            SUBTRACT_VERB,
+        )
+    }
+
+    #[cfg(feature = "shader-f64")]
+    fn divide_scalar_f64(
+        &mut self,
+        input: &[u32],
+        scalar: u64,
+        output: &mut [u32],
+    ) -> Result<(), u32> {
+        apply_f64_lanes(
+            input,
+            &[scalar as u32, (scalar >> 32) as u32],
+            output,
+            DIVIDE_VERB,
+        )
+    }
+
+    #[cfg(feature = "shader-f64")]
+    fn exponential_f64(&mut self, input: &[u32], output: &mut [u32]) -> Result<(), u32> {
+        apply_f64_lanes(input, input, output, EXPONENTIAL_VERB)
+    }
+
     /// Find the finite maximum and its first source index.
     ///
     /// Ties retain the earliest lane, matching the sequential vector action.
@@ -191,6 +256,72 @@ pub trait ProgramletLaneExecutor {
         }
         Ok(())
     }
+}
+
+#[cfg(feature = "shader-f64")]
+fn apply_f64_lanes(
+    left_words: &[u32],
+    right_words: &[u32],
+    output_words: &mut [u32],
+    verb: u32,
+) -> Result<(), u32> {
+    if left_words.len() % 2 != 0 || output_words.len() != left_words.len() {
+        return Err(ERROR_MALFORMED);
+    }
+    let vector_operand = matches!(verb, PLUS | MAXIMUM_FIRST | MINIMUM_FIRST);
+    if (vector_operand && right_words.len() != left_words.len())
+        || (!vector_operand
+            && matches!(verb, MULTIPLY | SUBTRACT_VERB | DIVIDE_VERB)
+            && right_words.len() != 2)
+    {
+        return Err(ERROR_MALFORMED);
+    }
+    let lane_count = left_words.len() / 2;
+    for lane in 0..lane_count {
+        let offset = lane * 2;
+        let left_bits = u64::from(left_words[offset]) | (u64::from(left_words[offset + 1]) << 32);
+        let left = f64::from_bits(left_bits);
+        let right = if vector_operand {
+            let right_bits =
+                u64::from(right_words[offset]) | (u64::from(right_words[offset + 1]) << 32);
+            Some(f64::from_bits(right_bits))
+        } else if matches!(verb, MULTIPLY | SUBTRACT_VERB | DIVIDE_VERB) {
+            Some(f64::from_bits(
+                u64::from(right_words[0]) | (u64::from(right_words[1]) << 32),
+            ))
+        } else {
+            None
+        };
+        let value = match verb {
+            PLUS => left + right.ok_or(ERROR_MALFORMED)?,
+            MAXIMUM_FIRST => right
+                .map(|right| if right > left { right } else { left })
+                .ok_or(ERROR_MALFORMED)?,
+            MINIMUM_FIRST => right
+                .map(|right| if right < left { right } else { left })
+                .ok_or(ERROR_MALFORMED)?,
+            MULTIPLY => left * right.ok_or(ERROR_MALFORMED)?,
+            SUBTRACT_VERB => left - right.ok_or(ERROR_MALFORMED)?,
+            DIVIDE_VERB => {
+                let divisor = right.ok_or(ERROR_MALFORMED)?;
+                if divisor == 0.0 {
+                    return Err(ERROR_DIVISION_BY_ZERO);
+                }
+                left / divisor
+            }
+            EXPONENTIAL_VERB => super::programlet_exponential_f64(left)?,
+            _ => return Err(ERROR_UNSUPPORTED),
+        };
+        if !value.is_finite()
+            && !(verb == SUBTRACT_VERB && value.to_bits() == f64::NEG_INFINITY.to_bits())
+        {
+            return Err(ERROR_FLOAT_DOMAIN);
+        }
+        let bits = value.to_bits();
+        output_words[offset] = bits as u32;
+        output_words[offset + 1] = (bits >> 32) as u32;
+    }
+    Ok(())
 }
 
 /// Sequential reference worker for float32 vector lanes.

@@ -262,6 +262,85 @@ fn append_vector_action(
     append_auto(words, &invocation);
 }
 
+#[cfg(feature = "shader-f64")]
+fn append_f64_vector_operation(
+    words: &mut std::vec::Vec<u32>,
+    input: &[f64],
+    other_vector: Option<&[f64]>,
+    scalar: Option<f64>,
+    verb: &[u32],
+) {
+    let mut definition = std::vec![NAME_TYPE, SOFTMAX_NAME[0], SOFTMAX_NAME[1], NOMINATIVE];
+    definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[LOGITS_NAME]));
+    definition.push(SOURCE);
+    if other_vector.is_some() {
+        definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[WEIGHT_WORD]));
+        definition.push(COMITATIVE);
+    } else if scalar.is_some() {
+        definition.extend(typed_name(&[FLOAT_TYPE], &[WEIGHT_WORD]));
+        definition.push(COMITATIVE);
+    }
+    definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[ANSWER_NAME]));
+    definition.extend([DESTINATION, CEREMONY, MOOD_DEFINITION]);
+    append_auto(words, &definition);
+
+    let mut action = std::vec![NAME_TYPE, LOGITS_NAME, SOURCE];
+    if other_vector.is_some() {
+        action.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[WEIGHT_WORD]));
+        action.push(COMITATIVE);
+    } else if let Some(scalar) = scalar {
+        let bits = scalar.to_bits();
+        action.extend([
+            0xd81d,
+            bits as u16 as u32,
+            (bits >> 16) as u16 as u32,
+            (bits >> 32) as u16 as u32,
+            (bits >> 48) as u16 as u32,
+            COMITATIVE,
+        ]);
+    }
+    action.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[ANSWER_NAME]));
+    action.extend([DESTINATION, verb[0]]);
+    if verb.len() == 2 {
+        action.push(verb[1]);
+    }
+    action.push(DEONTIC);
+    append_auto(words, &action);
+
+    append_auto(words, &[NAME_TYPE, ANSWER_NAME, NOMINATIVE, MOOD_RETURN]);
+    append_auto(
+        words,
+        &[
+            NAME_TYPE,
+            SOFTMAX_NAME[0],
+            SOFTMAX_NAME[1],
+            NOMINATIVE,
+            CEREMONY,
+            MOOD_PARAGRAPH,
+        ],
+    );
+
+    let mut invocation = f64_quote(input);
+    invocation.push(SOURCE);
+    if let Some(other) = other_vector {
+        invocation.extend(f64_quote(other));
+        invocation.push(COMITATIVE);
+    } else if let Some(scalar) = scalar {
+        let bits = scalar.to_bits();
+        invocation.extend([
+            0xd81d,
+            bits as u16 as u32,
+            (bits >> 16) as u16 as u32,
+            (bits >> 32) as u16 as u32,
+            (bits >> 48) as u16 as u32,
+            COMITATIVE,
+        ]);
+    }
+    invocation.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[ANSWER_NAME]));
+    invocation.extend([DESTINATION, SOFTMAX_NAME[0], SOFTMAX_NAME[1], DEONTIC]);
+    append_auto(words, &invocation);
+}
+
 struct CountingLaneExecutor {
     calls: usize,
     lanes: usize,
@@ -335,6 +414,70 @@ impl ProgramletLaneExecutor for CountingLaneExecutor {
         self.calls += 1;
         self.lanes += input.len();
         SequentialProgramletLaneExecutor.exponential_f32(input, output)
+    }
+
+    #[cfg(feature = "shader-f64")]
+    fn add_f64(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32> {
+        self.calls += 1;
+        self.lanes += left.len() / 2;
+        SequentialProgramletLaneExecutor.add_f64(left, right, output)
+    }
+
+    #[cfg(feature = "shader-f64")]
+    fn maximum_f64(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32> {
+        self.calls += 1;
+        self.lanes += left.len() / 2;
+        SequentialProgramletLaneExecutor.maximum_f64(left, right, output)
+    }
+
+    #[cfg(feature = "shader-f64")]
+    fn minimum_f64(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32> {
+        self.calls += 1;
+        self.lanes += left.len() / 2;
+        SequentialProgramletLaneExecutor.minimum_f64(left, right, output)
+    }
+
+    #[cfg(feature = "shader-f64")]
+    fn multiply_scalar_f64(
+        &mut self,
+        input: &[u32],
+        scalar: u64,
+        output: &mut [u32],
+    ) -> Result<(), u32> {
+        self.calls += 1;
+        self.lanes += input.len() / 2;
+        SequentialProgramletLaneExecutor.multiply_scalar_f64(input, scalar, output)
+    }
+
+    #[cfg(feature = "shader-f64")]
+    fn subtract_scalar_f64(
+        &mut self,
+        input: &[u32],
+        scalar: u64,
+        output: &mut [u32],
+    ) -> Result<(), u32> {
+        self.calls += 1;
+        self.lanes += input.len() / 2;
+        SequentialProgramletLaneExecutor.subtract_scalar_f64(input, scalar, output)
+    }
+
+    #[cfg(feature = "shader-f64")]
+    fn divide_scalar_f64(
+        &mut self,
+        input: &[u32],
+        scalar: u64,
+        output: &mut [u32],
+    ) -> Result<(), u32> {
+        self.calls += 1;
+        self.lanes += input.len() / 2;
+        SequentialProgramletLaneExecutor.divide_scalar_f64(input, scalar, output)
+    }
+
+    #[cfg(feature = "shader-f64")]
+    fn exponential_f64(&mut self, input: &[u32], output: &mut [u32]) -> Result<(), u32> {
+        self.calls += 1;
+        self.lanes += input.len() / 2;
+        SequentialProgramletLaneExecutor.exponential_f64(input, output)
     }
 }
 
@@ -1586,6 +1729,45 @@ fn maximum_with_unsigned_output_supports_float64_and_first_tie() {
     assert_eq!(result.error, 0, "{result:?}");
     assert_eq!(result.value_kind, VALUE_UNSIGNED);
     assert_eq!(result.values[0], 1);
+}
+
+#[cfg(feature = "shader-f64")]
+#[test]
+fn float64_vector_operations_use_the_lane_worker_and_match_sequential_semantics() {
+    const ADD: &[u32] = &[PLUS];
+    const MAXIMUM: &[u32] = &[0xa9b2, 0xa831];
+    const MINIMUM: &[u32] = &[0xeb44, 0xa831];
+    const VECTOR_MULTIPLY: &[u32] = &[MULTIPLY];
+    const SUBTRACT: &[u32] = &[0xabd2];
+    const DIVIDE: &[u32] = &[0x8893];
+    const EXPONENTIAL: &[u32] = &[0x8c29];
+
+    let left = [1.25, -3.5, 0.0];
+    let right = [2.0, -4.0, 1.0];
+    let cases: [(&[u32], Option<&[f64]>, Option<f64>, &[f64]); 7] = [
+        (ADD, Some(&right), None, &left),
+        (MAXIMUM, Some(&right), None, &left),
+        (MINIMUM, Some(&right), None, &left),
+        (VECTOR_MULTIPLY, None, Some(2.0), &left),
+        (SUBTRACT, None, Some(2.0), &left),
+        (DIVIDE, None, Some(2.0), &left),
+        (EXPONENTIAL, None, None, &left),
+    ];
+
+    for (verb, other_vector, scalar, input) in cases {
+        let mut words = std::vec::Vec::new();
+        append_f64_vector_operation(&mut words, input, other_vector, scalar, verb);
+        let expected = run(&words);
+        assert_eq!(expected.error, 0, "verb {verb:?}: {expected:?}");
+
+        let (actual, calls, lanes) = run_with_counting_lane_executor(&words);
+        assert_eq!(actual.error, expected.error, "verb {verb:?}: {actual:?}");
+        assert_eq!(actual.value_kind, expected.value_kind);
+        assert_eq!(actual.length, expected.length);
+        assert_eq!(actual.values, expected.values, "verb {verb:?}");
+        assert_eq!(calls, 1, "verb {verb:?} bypassed the lane worker");
+        assert_eq!(lanes, input.len(), "verb {verb:?}");
+    }
 }
 
 fn append_u16_echo_program(words: &mut std::vec::Vec<u32>, values: &[u16]) {

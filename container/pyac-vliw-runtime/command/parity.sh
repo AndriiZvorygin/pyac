@@ -91,6 +91,11 @@ probes = [
         probe["vectorLanePackHex"],
     ),
     (
+        "vector-f64-lanes",
+        probe["vectorF64LaneResult"],
+        probe["vectorF64LanePackHex"],
+    ),
+    (
         "vector-argmax",
         probe["maximumIndexResult"],
         probe["maximumIndexPackHex"],
@@ -195,6 +200,11 @@ for ordinal, (name, expected, pack_hex) in enumerate(probes):
             if name == "vector-lanes" and result.get("cudaVectorLaneCount", 0) != 112:
                 raise RuntimeError(
                     f"{name}: expected 112 CUDA vector lanes across add, maximum, minimum, multiply, subtract, divide, and exponential, got "
+                    f"{result.get('cudaVectorLaneCount', 0)}"
+                )
+            if name == "vector-f64-lanes" and result.get("cudaVectorLaneCount", 0) != 28:
+                raise RuntimeError(
+                    f"{name}: expected all 28 float64 lane executions on CUDA, got "
                     f"{result.get('cudaVectorLaneCount', 0)}"
                 )
             if name in {
