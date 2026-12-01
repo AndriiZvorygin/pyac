@@ -19,7 +19,8 @@ Each symbolic reference effect now carries its resolved typed value category
 alongside case role, access direction, and lane scope. Collected name bindings
 also retain their runtime value category. An explicitly typed case that names
 an incompatible binding makes the sentence opaque, leaving its type diagnostic
-to the ordinary interpreter. A regression test covers this path. The dependency-wave
+to the ordinary interpreter. Regression tests cover mismatched typed source and
+destination bindings. The dependency-wave
 worker executes scalar actions; a separate lane worker now dispatches float32
 and float64 vector `plus`, `maximum`, and **minimum** (compound `psec bwit`,
 *"the smallest possible quantity"*), vector-by-scalar `multiply`, `subtract`,
@@ -530,5 +531,5 @@ independently rebuilt and reloaded with cubin SHA-256
 `ef2523f52ae0affb34fe244314088982926eb214716fe9a8e0a32f3097798044`; the
 768x768 projection canary and all 23 Housekeeper CPU/CUDA parity probes passed
 on the RTX 3060. This validates the guard's deployment in the full runtime; the
-new mismatch-specific regression asserts opacity at the CPU normalizer
-boundary; it does not add a separate end-to-end diagnostic fixture.
+source- and destination-mismatch regressions assert opacity at the CPU
+normalizer boundary; they do not add separate end-to-end diagnostic fixtures.

@@ -211,6 +211,84 @@ fn mismatched_typed_case_binding_is_rejected_before_dependency_dispatch() {
 }
 
 #[test]
+fn mismatched_typed_destination_binding_is_rejected_before_dependency_dispatch() {
+    const SOURCE_NAME: u32 = 0x4930;
+    const OUTPUT_NAME: u32 = 0x4ac6;
+    let mut words = std::vec::Vec::new();
+    append_sentence(
+        &mut words,
+        &[
+            NUMBER_QUOTE,
+            3,
+            ACCUSATIVE,
+            NUMBER_TYPE,
+            NAME_TYPE,
+            SOURCE_NAME,
+            SOURCE,
+            NUMBER_TYPE,
+            NAME_TYPE,
+            OUTPUT_NAME,
+            DESTINATION,
+            PLUS,
+            DEONTIC,
+        ],
+        &[2, 6, 10, 12],
+    );
+    let mut names = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+    names[..2].copy_from_slice(&[SOURCE_NAME, OUTPUT_NAME]);
+    let bindings = [
+        NamedDependencyBinding {
+            name_offset: 0,
+            name_length: 1,
+            identity: BindingIdentity {
+                frame_depth: 0,
+                storage_kind: super::super::dependency_scheduler::BINDING_ARGUMENT,
+                slot_index: 0,
+            },
+            value_kind: VALUE_UNSIGNED,
+            writable: false,
+        },
+        NamedDependencyBinding {
+            name_offset: 1,
+            name_length: 1,
+            identity: BindingIdentity {
+                frame_depth: 0,
+                storage_kind: BINDING_NUMERIC_LOCAL,
+                slot_index: 2,
+            },
+            value_kind: VALUE_BOOLEAN,
+            writable: true,
+        },
+    ];
+    let mut nodes = [DependencyNode::EMPTY; 1];
+    let mut identities = [VersionedBinding::default(); MAX_DEPENDENCY_PROGRAMLET_IDENTITIES];
+    let mut initially_fulfilled = [0; MAX_DEPENDENCY_PROGRAMLET_BINDINGS + 1];
+    let mut versions = [0; MAX_DEPENDENCY_PROGRAMLET_BINDINGS];
+    let shape = normalize_programlet_dependency_nodes(
+        &words,
+        0,
+        1,
+        0,
+        1,
+        0,
+        &names,
+        &bindings,
+        &mut nodes,
+        &mut identities,
+        &mut initially_fulfilled,
+        &mut versions,
+    )
+    .expect("typed destination mismatch is a sequential fallback, not a graph error")
+    .expect("the action shape is structurally normalizable");
+
+    assert_eq!(shape.node_count, 1);
+    assert!(
+        nodes[0].opaque,
+        "mismatched number destination must not be scheduled"
+    );
+}
+
+#[test]
 fn aliased_working_storage_vectors_decline_dependency_normalization() {
     let mut frames = ProgramletStack::EMPTY;
     frames.vector_slots[0] = ProgramletVectorSlot {

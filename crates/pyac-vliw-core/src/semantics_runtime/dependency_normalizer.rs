@@ -332,13 +332,13 @@ pub fn normalize_programlet_dependency_nodes(
                 continue;
             };
             let binding = bindings[binding_index];
+            // Apply the declared type to reads, channels, and output targets
+            // alike. In particular, a mismatched destination must not receive
+            // an SSA version and enter the worker path.
             if effect.value_kind != 0
                 && binding.value_kind != 0
                 && !programlet_type_matches(effect.value_kind, binding.value_kind)
             {
-                // A typed case that does not match the resolved frame value
-                // cannot be assigned a trustworthy dependency effect. Keep
-                // the ordinary interpreter in control of its diagnostic.
                 node.opaque = true;
             }
             if effect.access == REFERENCE_CHANNEL {
