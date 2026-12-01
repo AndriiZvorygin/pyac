@@ -1935,6 +1935,27 @@ fn counted_working_storage_vectors_support_maximum_and_minimum_reductions() {
 }
 
 #[test]
+fn counted_quote_sum_supports_full_width_sequentially() {
+    const LANES: usize = MAX_U16 as usize;
+    let values = (0..LANES)
+        .map(|lane| (lane % 4) as f32 / 4.0 - 0.25)
+        .collect::<std::vec::Vec<_>>();
+    let mut words = std::vec::Vec::new();
+    append_extremum_reduction_program(&mut words, f32_quote(&values), FLOAT_TYPE, &[0xbc8a]);
+
+    let result = run(&words);
+    let expected = values
+        .iter()
+        .copied()
+        .skip(1)
+        .fold(values[0], |sum, value| sum + value);
+    assert_eq!(result.error, 0, "wide sequential sum: {result:?}");
+    assert_eq!(result.value_kind, VALUE_FLOAT32);
+    assert_eq!(result.values[0], expected.to_bits());
+    assert_eq!(expected, 8191.5);
+}
+
+#[test]
 fn counted_quote_exponential_maps_to_working_storage_at_full_width() {
     const LANES: usize = MAX_U16 as usize;
     let values = (0..LANES)

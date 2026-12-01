@@ -147,6 +147,7 @@ probes = [
         probe["wideLaneResult"],
         probe["wideLanePackHex"],
     ),
+    ("vector-wide-sum", probe["wideSumResult"], probe["wideSumPackHex"]),
     ("post-reduction-scalar", probe["result"], probe["packHex"]),
     (
         "vector-f64-divide-by-zero",
