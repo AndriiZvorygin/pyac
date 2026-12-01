@@ -1,4 +1,4 @@
-use pyac_vliw_core::word_code::{decode, encode};
+use pyac_vliw_core::word_code::{decode, encode, first_legal_root, next_legal_root};
 
 /// Ground truth: every spelling in the vocabulary, encoded by the reference
 /// JavaScript codec (`program/library/vliw/word_code.mjs`), which in turn
@@ -137,5 +137,36 @@ fn names_are_root_words_and_grammar_words_are_not() {
     // Grammar words: never a name payload.
     for grammar in [0x253eu16, 0x24de, 0x225e, 0x327e] {
         assert!(!is_root(grammar), "0x{grammar:04x} is a grammar word");
+    }
+}
+
+#[test]
+fn legal_root_sequence_skips_grammar_words_and_invalid_identities() {
+    use pyac_vliw_core::word_code::{WordClass, classify_identity};
+
+    let mut previous = first_legal_root().expect("the codec has legal roots");
+    assert!(matches!(
+        classify_identity(previous),
+        Some(WordClass::LongRoot) | Some(WordClass::ShortRoot)
+    ));
+    let grammar = encode("gi").expect("grammar word encodes");
+    assert!(next_legal_root(u16::MAX).is_none());
+    let after_grammar = next_legal_root(grammar).expect("a root follows grammar identities");
+    assert!(after_grammar > grammar);
+    assert!(matches!(
+        classify_identity(after_grammar),
+        Some(WordClass::LongRoot) | Some(WordClass::ShortRoot)
+    ));
+
+    let mut checked = 0;
+    while checked < 128 {
+        let next = next_legal_root(previous).expect("root sequence continues");
+        assert!(next > previous);
+        assert!(matches!(
+            classify_identity(next),
+            Some(WordClass::LongRoot) | Some(WordClass::ShortRoot)
+        ));
+        previous = next;
+        checked += 1;
     }
 }
