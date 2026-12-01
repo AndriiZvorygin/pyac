@@ -4,6 +4,7 @@ pub(super) const REFERENCE_READ: u32 = 1;
 pub(super) const REFERENCE_WRITE: u32 = 2;
 pub(super) const LANE_WHOLE_VALUE: u32 = 0;
 pub(super) const LANE_CURRENT_LOOP_INDEX: u32 = 1;
+pub(super) const MAX_SYMBOLIC_REFERENCE_EFFECTS: usize = MAX_SENTENCE_FIELDS + 1;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct SymbolicReferenceEffect {
@@ -28,7 +29,7 @@ impl SymbolicReferenceEffect {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct SentenceEffects {
-    pub(super) references: [SymbolicReferenceEffect; MAX_SENTENCE_FIELDS],
+    pub(super) references: [SymbolicReferenceEffect; MAX_SYMBOLIC_REFERENCE_EFFECTS],
     pub(super) reference_count: usize,
     /// The sentence reads the current Sequence-source loop register (`this`
     /// genitive `fromindex` genitive `number_`).
@@ -41,7 +42,7 @@ pub(super) struct SentenceEffects {
 
 impl SentenceEffects {
     pub(super) const EMPTY: Self = Self {
-        references: [SymbolicReferenceEffect::EMPTY; MAX_SENTENCE_FIELDS],
+        references: [SymbolicReferenceEffect::EMPTY; MAX_SYMBOLIC_REFERENCE_EFFECTS],
         reference_count: 0,
         loop_index_read: false,
         opaque: false,
@@ -116,6 +117,39 @@ pub(super) fn derive_sentence_effects(
             effects.opaque = true;
         }
         field_index += 1;
+    }
+
+    // Numeric `plus` and `subtract` have an accumulator form when their
+    // `source` case is absent. The target's old value is an input even though
+    // the sentence also names it as the destination. Keeping both effects is
+    // necessary to preserve read-before-write ordering in the dependency graph.
+    if sentence.mood == DEONTIC
+        && sentence.verb_length == 1
+        && matches!(sentence_at!(*tokens, sentence.verb_start), PLUS | SUBTRACT)
+        && sentence.field(SOURCE).is_none()
+        && let Some(destination) = sentence.field(DESTINATION)
+    {
+        let mut name = NameSpan::EMPTY;
+        let mut kind = 0;
+        let status = typed_name_span(tokens, destination, &mut name, &mut kind);
+        if status == 0 {
+            if effects.reference_count == effects.references.len() {
+                return ERROR_FRAME_CAPACITY;
+            }
+            array_put!(
+                &mut effects.references,
+                effects.reference_count,
+                SymbolicReferenceEffect {
+                    case_role: DESTINATION,
+                    access: REFERENCE_READ,
+                    lane: LANE_WHOLE_VALUE,
+                    name,
+                }
+            );
+            effects.reference_count += 1;
+        } else {
+            effects.opaque = true;
+        }
     }
     0
 }
@@ -292,10 +326,14 @@ fn is_current_loop_index(tokens: &SentenceView<'_, impl VliwWord>, field: Senten
 /// Access implied by a case in the supported programlet forms.
 ///
 /// Cases identify semantic roles; they do not all map to a memory direction.
-/// In particular, Sequence-destination `toindex` supplies a loop bound and is
-/// read as an input. `DESTINATION` is the output role. A Nominative binding is
-/// a write only for a declaration sentence.
+/// In particular, Sequence-source `fromindex` and Sequence-destination
+/// `toindex` supply loop inputs, while Sequence-way `atindex` is contextual
+/// and does not itself name a memory access. `DESTINATION` is the output role.
+/// A Nominative binding is a write only for a declaration sentence.
 pub(super) const fn case_access(case: u32, declares_binding: bool) -> Option<u32> {
+    if case == SEQUENCE_WAY {
+        return None;
+    }
     if case == DESTINATION || (case == NOMINATIVE && declares_binding) {
         return Some(REFERENCE_WRITE);
     }
@@ -313,7 +351,6 @@ pub(super) const fn case_access(case: u32, declares_binding: bool) -> Option<u32
             | ESSIVE
             | FROM_INDEX
             | TO_INDEX
-            | SEQUENCE_WAY
     ) {
         return Some(REFERENCE_READ);
     }

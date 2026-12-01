@@ -6,15 +6,23 @@ Written after reviewing `docs/27-pyash-vliw-isa.md` (§5.2), the shader
 executor. This is the accepted implementation plan; the ISA document remains
 normative for encoding and sentence semantics.
 
-Implementation status: the first loop-parallel slice is implemented. Rust now
-derives named read/write effects with operation-aware case semantics, recognizes
-the one-action wide dot-product loop with a distinct current-index output lane,
-and exposes a selected-iteration entry point. CUDA runs that certified loop
-with one thread per output lane; other programlets retain the sequential
-interpreter path. Sequential-equivalence tests pass, and the 768x768 CUDA
-projection matches the CPU output bit-for-bit. The counted-dependency queue,
-inter-procedural effect summaries, and general lane-level section scheduler in
-the remaining work items are still unimplemented.
+Implementation status: the counted-loop projection slice remains implemented.
+The core now also has structural binding/version identities, a bounded sentence
+normalizer, a stable dependency-wave builder, and a caller-scratch runner for
+flat local scalar actions. The normalizer uses frame/slot identities rather
+than spellings, treats accumulator `plus`/`subtract` as destination reads when
+`source` is absent, and treats `atindex` as contextual. A three-action packet
+test checks the two independent first-wave actions and compares the scheduled
+scalar handlers with source-order execution.
+
+The new scalar runner is opt-in and executes nodes sequentially within each
+ready wave; the normal `execute_numeric_programlet` path does not call it yet.
+The CUDA kernel still uses the proven selected-iteration projection fast path
+and sequential execution for other programlets. The 768x768 projection matches
+CPU output bit-for-bit. The sentence scheduler has no CUDA worker integration
+or parity result yet. Conditional write-set unions, automatic use by the main
+interpreter, effect-channel derivation, lane-level section scheduling, and
+inter-procedural call summaries remain open.
 
 ## What is parallel today
 
@@ -31,10 +39,11 @@ single-programlet packet, is sequential inside.
 
 The dataflow model in §5.2 is explicitly labelled **target contract, not
 implemented**: "the ready-work queue described below is the target model, not
-the implemented one." A search for `fulfill`, `ready_queue`, or dependency
-machinery in `pyac-vliw-core` returns nothing. Normalization step 4 ("derive
-stable referential identities and read/write effects", ISA `:66`) is likewise
-specified and unimplemented.
+the implemented one." The new core planner supplies structural identities,
+read/write nodes, and static ready waves, but it is not yet the concurrent
+runtime queue described by that contract. Normalization step 4 now exists for
+the bounded flat-action subset; unsupported operations become opaque and keep
+source order.
 
 ## The agreed model (from this design session)
 
@@ -102,19 +111,32 @@ sentence means the flat walk is cheap.
 - Must survive encode→decode unchanged; the identity must not depend on
   addresses, allocation order, or timestamps.
 
-**Gate:** a test that derives sets for known sentences and asserts the
-same-writer conflict is rejected.
+**Implemented for the bounded subset:** case effects resolve to runtime frame
+slots and writes receive sequential versions. Tests cover Sequence `fromindex`
+and `toindex` reads, contextual `atindex`, accumulator destination reads,
+structural slot identity, and versioned packet normalization. The generic wave
+builder rejects duplicate writers to one version and unfulfilled reads.
+
+**Still needed:** operation-by-operation coverage for vector, storage, and
+control forms, plus an execution-time binding export that is called from the
+main interpreter.
 
 ### 2. Single-writer enforcement, control-aware
 
-Enforce "at most one writer per reference per execution". Because conditionals
-are atomic, exclusivity is already proven for branch writes — do not apply a
-naive writer count that rejects them.
+Enforce "at most one writer per reference per execution". The generic wave
+builder rejects duplicate writes to one version. Source writes to a mutable
+slot receive distinct versions and are ordered by WAW edges. Conditional
+exclusivity and branch write-set union are not implemented yet; such actions
+must remain opaque and sequential.
 
 - Reject: two writers in the same dependency region with no ordered effect.
 - Permit: multiple readers; shadowing across scopes; both branches of one
   conditional writing the same name.
-- Decide and document the multi-`fe` case explicitly.
+- **Return policy decision:** one terminal `fe` per flat routine. Branches
+  return values to the join; early or multiple `fe` sentences require explicit
+  control-flow lowering. The bounded action runner accepts only a caller-selected
+  region of action sentences and does not yet validate the whole routine's
+  return structure.
 
 ### 3. Counted-dependency scheduler
 
@@ -137,8 +159,15 @@ being removed.
 Full hazard set: RAW (wait for producer), WAW (one writer), WAR (reader before
 overwriter). SSA-style versioning removes WAW and WAR, leaving only RAW.
 
-**Gate:** a test that runs a packet sequentially and through the ready queue and
-asserts identical results, including the ordered-effect cases.
+**Implemented as a bounded static wave plan:** caller-owned scratch holds the
+normalized graph and output waves; `execute_scheduled_local_actions` consumes
+those waves through the scalar action handlers. Its packet test compares the
+result with source-order execution. It does not yet run multiple workers or
+connect to the main interpreter. Ordered-channel and opaque-barrier graph tests
+cover the generic planner, but no language case currently derives a channel.
+
+**Gate still needed:** run the main interpreter packet through the concurrent
+ready queue and compare results, including ordered effects.
 
 ### 4. Loop-level parallelism — implement first
 

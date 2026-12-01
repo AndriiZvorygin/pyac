@@ -105,6 +105,10 @@ fn interpret(codelets: &[[u32; CODELET_WORDS]]) -> CoreResult {
 mod basic;
 #[path = "tests/case_roundtrip.rs"]
 mod case_roundtrip;
+#[path = "tests/dependency_normalizer.rs"]
+mod dependency_normalizer;
+#[path = "tests/dependency_scheduler.rs"]
+mod dependency_scheduler;
 #[path = "tests/iwsp_vector_ops.rs"]
 mod iwsp_vector_ops;
 #[path = "tests/matrix_vector_storage.rs"]
