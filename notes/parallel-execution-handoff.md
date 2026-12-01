@@ -44,10 +44,12 @@ reductions and external-storage argmax/min-value at full width on SWAC's RTX
 equivalence tests also cover invocation working-storage vectors. Minimum reuses
 the deployed maximum kernel by sign-bit inversion,
 preserving exact float32 ordering and first-tie behavior. Float64 maximum and
-minimum, including first-index forms, also stream counted quotes through 65,535
-lanes in source order; CPU tests and Housekeeper parity cover full-width
-argmax and minimum-value results. Those paths remain in the interpreter and
-report no CUDA lane-worker executions. The wide float32 and float64 `sum`
+minimum reductions now use a staged CUDA kernel over counted quotes through
+65,535 lanes. The kernel compares each value together with its source index, so
+argmax and argmin retain the first tied lane. Minimum flips the IEEE-754 sign
+bit and reuses maximum; CPU equivalence tests and SWAC Housekeeper parity cover
+full-width argmax, argmin, and minimum value, each with 65,535 CUDA lane
+executions. The wide float32 and float64 `sum`
 (`kl6m psas`) paths also accept counted quotes through 65,535 lanes: they
 stream values in source order and match the sequential interpreter without
 allocating a width-sized local array. They deliberately do not use the CUDA
@@ -167,7 +169,7 @@ Three execution modes, three different grains:
 | `execute_pyac_dependency_wave` | one thread per ready scalar action | one 64-thread block; host waits between waves | implemented for bounded local scalar runs, including singleton waves |
 | float32 and float64 vector `plus`, `maximum`, `minimum` / scalar `multiply`, `subtract`, `divide`, `exponential` lane worker | one thread per vector lane | one 64-thread block; interpreter waits before continuing | inline-width operations parity-verified for both precisions; full-width float32 chain exercises all seven actions with working-storage output |
 | float32 vector `maximum` / **minimum** reduction (`psec bwit` compound, "the smallest possible quantity"); argmax / argmin | one thread reduces each contiguous group; staged partials | one block per group, repeated launches until one result | accepts counted type-6 quotes and rank-1 external/working-storage vectors through 65,535 lanes; CPU equivalence covers all forms; SWAC parity covers quotes and external storage |
-| float64 vector `maximum` / **minimum** reduction; argmax / argmin | source-order lane stream | sequential interpreter; no CUDA reduction | counted type-6 quotes through 65,535 lanes; CPU equivalence covers first ties and full-width values; SWAC parity covers argmax and minimum value |
+| float64 vector `maximum` / **minimum** reduction; argmax / argmin | staged groups of eight lanes | one CUDA block per group, repeated launches until one result | counted type-6 quotes through 65,535 lanes; CPU equivalence and SWAC parity cover first-tie argmax/argmin and minimum value |
 | float32 and float64 `sum` (`kl6m psas`) | source-order lane stream | sequential interpreter; no CUDA reduction | counted type-6 quotes through 65,535 lanes; CPU and SWAC parity match; parallel reduction order remains unspecified |
 | `execute_pyac_sections` | one thread per section (≤64) | one thread per CUDA block | works across sections; each section body is sequential |
 
@@ -389,10 +391,12 @@ float32 and float64 vector `plus`, `maximum`, and `minimum` (compound
 the interpreter validates the ordinary case semantics, captures the vectors or
 scalar, and gives each lane's input to one CUDA thread. The kernel writes a
 private result lane, and the interpreter resumes after the launch completes.
-These paths need no shared scratch or reduction order. Float32 maximum and
-minimum reductions and argmax/argmin now use staged contiguous groups; equal
-extrema select the lowest source index, preserving the sequential result.
-Housekeeper fixtures check both full-width reduction values and indices. Sum
+These paths need no shared scratch or reduction order. Float32 and float64
+maximum and minimum reductions and argmax/argmin use staged contiguous groups;
+equal extrema select the lowest source index, preserving the sequential result.
+The float64 minimum path flips the sign bit and reuses the maximum kernel.
+Housekeeper fixtures check full-width reduction values and indices for both
+precisions. Sum
 (`kl6m psas`) and variance remain serial because their parallel reduction order
 has not been defined. The wide float32 mapper supports only the seven listed
 elementwise operations and requires a declared invocation working-storage
