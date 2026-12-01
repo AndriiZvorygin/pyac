@@ -6,6 +6,30 @@ and exact test outcome. A queued or timed-out job is not a passing test. Entries
 are historical: compare the recorded source revision with `git rev-parse HEAD`
 before assuming the deployed artifact matches the checkout.
 
+## 2026-11-30: Grammar-typed 768x768 projection
+
+Replaced the projection's lexical-root type tags with grammar words: typed
+float32 vectors use `fyih pu ve`, and storage element types use `fyih pu`. The
+deployed CUDA worker was rebuilt from the committed source,
+reloaded independently of Housekeeper, and exercised through the Housekeeper
+projection canary.
+
+| Field | Evidence |
+| --- | --- |
+| Source revision / checkout | `c6d1235a43e3d6eceea3c3142e673fd2a403a0cd`; clean |
+| Host and route | Mriczo client -> Mriczo Housekeeper -> Rust CUDA cubin worker |
+| GPU | NVIDIA GeForce RTX 3090 |
+| Runtime image | `sha256:b7afb934fe5e8dfd27da7c2cff325e89cdab7110a321e8bb8d2046e93512715e` (`liberit/pyac-vliw-runtime:cuda-sm86-8fe394fed2ae0d58`) |
+| Cubin SHA-256 | `8fe394fed2ae0d58ad53676c7418043e9186a427f86a706d1ecba01952f40053` |
+| Runtime readiness | Cubin initialization 0.11 s; ready in 628 ms |
+| Projection parity | 768/768 float32 rows matched the CPU result bit-for-bit |
+| CPU median | 19.724 ms |
+| CUDA kernel | 1,839.457 ms |
+| Kernel / CPU ratio | 93.3x slower on this interpreted projection workload |
+| Housekeeper wall | 3,333 ms timed job; 13,200 ms warmup |
+| Deployment | Retained on Mriczo; prior CUDA worker is kept as the rollback target |
+| Rollback | `bash container/pyac-vliw-runtime/command/cuda-canary.sh mriczo liberit/pyac-vliw-runtime:cuda-sm86-8fe394fed2ae0d58 rollback` |
+
 ## 2026-11-25: Deploy wired into the quiz suite
 
 Building and deploying the CUDA runtime is now a gated quiz,
