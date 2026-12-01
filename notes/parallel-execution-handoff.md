@@ -31,21 +31,16 @@ execution for every admitted scalar operator (`plus`, `subtract`, `multiply`,
 accumulator reads and the supported source, instrumental, and comitative
 operand arrangements.
 
-The Housekeeper-routed CUDA parity probe on an RTX 3090 passed: the scalar
-baseline returns `2`; the independent-write then dependent-write programlet
-returns `7`, and its result reports one CUDA dependency wave containing two
-actions. The clean cubin from revision
-`eb6d2d62d46ffdf20c544781f7eb33b0a29eb9f5` has SHA-256
+The Housekeeper-routed CUDA parity probe passed on an RTX 3090: scalar `1 + 1`
+returns `2`; the `SOURCE` (`so`) plus `COMITATIVE` (`mwah`) multiplication wave
+returns `11` with one reported CUDA dependency wave and two dispatched actions.
+The clean cubin built from revision
+`6440e22ff6843f32c8ac9e2559a8aa4bd14ddfc5` has SHA-256
 `def382c13c531b056a025dac3821f49d5f67325971662c8406e6d0e8c0f867fa`; the
-service loaded it in 0.12 s. The 768x768 projection canary passed at 3.36 ms
-median CUDA-kernel time versus 19.25 ms CPU time; Housekeeper end-to-end time was
-1.81 s, so the canary demonstrates parity and device-kernel timing, not an
+service loaded it in 0.12 s. The 768x768 projection canary passed at 3.30 ms
+median CUDA-kernel time versus 19.56 ms CPU time; Housekeeper end-to-end time was
+1.78 s, so the canary demonstrates parity and device-kernel timing, not an
 end-to-end speedup. Dependency-wave dispatch overhead has not been benchmarked.
-
-The updated parity fixture uses a `source` plus `comitative` multiplication in
-one independent action, a second independent write, and a dependent sum. The CPU
-probe returns `11`; the rebuilt CUDA service must return the same value and
-report a wave of two actions.
 
 Conditional write-set unions, language-derived effect channels, lane-level
 section scheduling, and inter-procedural call summaries remain open.
