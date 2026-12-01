@@ -453,7 +453,7 @@ mod working_storage;
 
 use boolean::{boolean_comparison, boolean_composition, evaluate_boolean_expression_with_env};
 use conditional::conditional;
-pub use dependency_execution::execute_scheduled_local_actions;
+pub use dependency_execution::{DependencyExecutionScratch, execute_scheduled_local_actions};
 pub use dependency_normalizer::{
     DependencyGraphShape, MAX_DEPENDENCY_PROGRAMLET_NODES, NamedDependencyBinding,
     collect_programlet_dependency_bindings, normalize_programlet_dependency_nodes,
@@ -499,6 +499,7 @@ pub use programlet_entrypoints::{
     execute_numeric_programlet_at_with_directory_words_and_storage,
     execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage,
     execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_at_loop_iteration,
+    execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_scratch,
     plan_parallel_programlet_loop,
 };
 use programlet_execute_call::execute_programlet_call;

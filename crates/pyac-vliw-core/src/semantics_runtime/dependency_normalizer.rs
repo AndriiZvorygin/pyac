@@ -6,6 +6,10 @@ use super::*;
 /// Maximum action sentences accepted by the bounded runtime normalizer. A
 /// longer region can still execute through the ordinary sequential path.
 pub const MAX_DEPENDENCY_PROGRAMLET_NODES: usize = 64;
+pub const MAX_DEPENDENCY_PROGRAMLET_BINDINGS: usize =
+    MAX_PROGRAMLET_LOCAL_SLOTS + MAX_PROGRAMLET_VECTOR_LOCAL_SLOTS + MAX_PROGRAMLET_ARGUMENTS;
+pub const MAX_DEPENDENCY_PROGRAMLET_IDENTITIES: usize =
+    MAX_DEPENDENCY_PROGRAMLET_BINDINGS + MAX_DEPENDENCY_PROGRAMLET_NODES + 1;
 
 /// Maps one visible source name to its physical frame binding. Name offsets
 /// address the invocation's existing symbol-word table.
@@ -16,6 +20,19 @@ pub struct NamedDependencyBinding {
     pub name_length: u32,
     pub identity: BindingIdentity,
     pub writable: bool,
+}
+
+impl NamedDependencyBinding {
+    pub const EMPTY: Self = Self {
+        name_offset: 0,
+        name_length: 0,
+        identity: BindingIdentity {
+            frame_depth: 0,
+            storage_kind: 0,
+            slot_index: 0,
+        },
+        writable: false,
+    };
 }
 
 /// Sizes produced while normalizing a flat action region. The caller owns all
@@ -451,7 +468,7 @@ fn write_binding_seen(
     false
 }
 
-fn is_supported_local_action(
+pub(super) fn is_supported_local_action(
     sentence: &ParsedSentence,
     tokens: &SentenceView<'_, impl VliwWord>,
 ) -> bool {

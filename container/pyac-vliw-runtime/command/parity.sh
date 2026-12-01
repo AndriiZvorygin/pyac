@@ -1,61 +1,153 @@
 #!/usr/bin/env bash
-# Compare the Rust CPU result with a running CUDA worker using identical pack bytes.
+# Compare CPU outputs with the deployed CUDA worker through GPU Housekeeper.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../../.."
 
-url="${1:-http://127.0.0.1:18899}"
+url="${PYAC_GPU_HOUSEKEEPER_URL:-http://127.0.0.1:18886}"
+target_host="${PYAC_GPU_TARGET_HOST_ID:-mriczo}"
+source_user="${PYAC_PROJECTION_SOURCE_USER:-$(id -un)}"
+secret_file="${PYAC_GPU_HOUSEKEEPER_SECRET_PYA_PATH:-$HOME/pyac/pyash/configure/secret.pya}"
+timeout_seconds="${PYAC_PARITY_TIMEOUT_SECONDS:-1800}"
 
-command -v curl >/dev/null || { printf 'parity: curl is required\n' >&2; exit 2; }
-command -v jq >/dev/null || { printf 'parity: jq is required\n' >&2; exit 2; }
-
-health="$(curl --fail-with-body -sS --max-time 10 "$url/health")" || {
-  printf 'parity: could not read worker health from %s\n' "$url" >&2
-  exit 1
-}
-backend="$(printf '%s' "$health" | jq -r .backend)"
-device="$(printf '%s' "$health" | jq -r .device)"
-[[ "$(printf '%s' "$health" | jq -r .gpuReady)" == "true" ]] || {
-  printf 'parity: worker reports gpuReady=false: %s\n' "$health" >&2
-  exit 1
-}
-[[ "$backend" == "rust-cuda-cubin" ]] || {
-  printf 'parity: expected rust-cuda-cubin, worker reports %s\n' "$backend" >&2
-  exit 1
+command -v cargo >/dev/null || { echo "parity: cargo is required" >&2; exit 2; }
+command -v curl >/dev/null || { echo "parity: curl is required" >&2; exit 2; }
+command -v jq >/dev/null || { echo "parity: jq is required" >&2; exit 2; }
+[[ -r "$secret_file" ]] || {
+  echo "parity: Housekeeper secret is unreadable: $secret_file" >&2
+  exit 2
 }
 
-cpu_probe="$(cargo run --quiet --release --bin pyac-dictionary -- parity-probe)" || {
-  printf 'parity: Rust CPU probe failed\n' >&2
+snapshot="$(curl --fail-with-body -sS --max-time 10 "$url/snapshot")" || {
+  echo "parity: could not read Housekeeper snapshot from $url" >&2
+  exit 1
+}
+[[ "$(jq -r '.capabilities.pyacVliwRuntimeProtocol // 0' <<<"$snapshot")" == 1 ]] || {
+  echo "parity: Housekeeper does not advertise VLIW protocol v1" >&2
   exit 1
 }
 
-python3 - "$url" "$cpu_probe" "$device" <<'PY'
+cpu_probe="$(cargo run --quiet --release --bin pyac-dictionary -- parity-probe)"
+workdir="$(mktemp -d)"
+trap 'rm -rf "$workdir"' EXIT
+
+python3 - "$url" "$cpu_probe" "$target_host" "$source_user" "$secret_file" "$workdir" "$timeout_seconds" <<'PY'
 import json
+import pathlib
+import secrets
+import subprocess
 import sys
+import time
 import urllib.request
 
-url, cpu_probe_json, device = sys.argv[1:]
+url, probe_json, target_host, source_user, secret_file, workdir, timeout_text = sys.argv[1:]
+timeout_seconds = int(timeout_text)
+probe = json.loads(probe_json)
+work = pathlib.Path(workdir)
 
-try:
-    cpu_probe = json.loads(cpu_probe_json)
-    expected = cpu_probe["result"]
-    pack = bytes.fromhex(cpu_probe["packHex"])
+
+def find_execution_result(value):
+    if (
+        isinstance(value, dict)
+        and isinstance(value.get("values"), list)
+        and isinstance(value.get("backend"), str)
+    ):
+        return value
+    if isinstance(value, dict):
+        for nested in value.values():
+            result = find_execution_result(nested)
+            if result is not None:
+                return result
+    if isinstance(value, list):
+        for nested in value:
+            result = find_execution_result(nested)
+            if result is not None:
+                return result
+    return None
+
+
+def json_request(path, data=None, headers=None, method=None, timeout=30):
     request = urllib.request.Request(
-        f"{url}/v1/execute-pack",
-        data=pack,
-        headers={
-            "Content-Type": "application/octet-stream",
-            "x-pyac-job-id": "cpu-cuda-parity-probe",
-        },
-        method="POST",
+        f"{url}{path}", data=data, headers=headers or {}, method=method
     )
-    with urllib.request.urlopen(request, timeout=120) as response:
-        gpu_result = json.loads(response.read())
-    actual = gpu_result["values"]
-    if actual != [expected]:
-        raise ValueError(f"CPU returned {[expected]}, CUDA returned {actual}")
-except Exception as error:
-    print(f"parity: {error}", file=sys.stderr)
-    raise SystemExit(1)
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return json.loads(response.read())
 
-print(f"CUDA_PARITY_OK device={device} values={actual}")
+
+probes = [
+    ("scalar", probe["result"], probe["packHex"]),
+    (
+        "dependency-wave",
+        probe["dependencyResult"],
+        probe["dependencyPackHex"],
+    ),
+]
+for ordinal, (name, expected, pack_hex) in enumerate(probes):
+    pack_path = work / f"{name}.pyac"
+    upload_path = work / f"{name}.upload.pyac"
+    pack_path.write_bytes(bytes.fromhex(pack_hex))
+    handle = f"p{secrets.token_hex(5)}{ordinal}"
+    subprocess.run(
+        [
+            "cargo",
+            "run",
+            "--quiet",
+            "--release",
+            "-p",
+            "pyac",
+            "--bin",
+            "pyac-projection-bench",
+            "--",
+            "authenticate",
+            str(pack_path),
+            str(upload_path),
+            source_user,
+            target_host,
+            handle,
+            secret_file,
+        ],
+        check=True,
+        stdout=subprocess.DEVNULL,
+    )
+    headers = {
+        "Content-Type": "application/vnd.pyac-vliw-upload",
+        "X-Pyash-Device-Id": "gpu0",
+        "X-Pyash-Target-Host-Id": target_host,
+        "X-Pyash-Worker-Id": "pyac-parallel-parity",
+        "X-Pyash-Discharge-Allowed": "false",
+    }
+    submitted = json_request(
+        "/submit-pyac",
+        data=upload_path.read_bytes(),
+        headers=headers,
+        method="POST",
+        timeout=120,
+    )
+    remote_id = submitted.get("remoteJobId")
+    if not remote_id:
+        raise RuntimeError(f"{name}: Housekeeper returned no remoteJobId: {submitted}")
+
+    deadline = time.monotonic() + timeout_seconds
+    while time.monotonic() < deadline:
+        job = json_request(f"/job/{remote_id}", timeout=30)
+        status = job.get("status") or job.get("job", {}).get("status")
+        if status in {"success", "succeeded", "complete", "completed"}:
+            result = find_execution_result(job)
+            if result is None:
+                raise RuntimeError(f"{name}: no VLIW result in Housekeeper job: {job}")
+            if result["backend"] != "rust-cuda-cubin":
+                raise RuntimeError(
+                    f"{name}: expected rust-cuda-cubin, received {result['backend']}"
+                )
+            actual = result["values"]
+            if actual != [expected]:
+                raise RuntimeError(f"{name}: CPU returned {[expected]}, CUDA returned {actual}")
+            print(
+                f"CUDA_PARITY_OK case={name} device={result.get('device', 'unknown')} values={actual}"
+            )
+            break
+        if status in {"fail", "failed", "error", "rejected", "cancelled", "canceled"}:
+            raise RuntimeError(f"{name}: Housekeeper job ended as {status}: {job}")
+        time.sleep(0.5)
+    else:
+        raise TimeoutError(f"{name}: Housekeeper job {remote_id} exceeded {timeout_seconds}s")
 PY

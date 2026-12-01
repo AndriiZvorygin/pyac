@@ -112,10 +112,156 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
+
+    let dependency_codelets = dependency_scheduler_probe_codelets();
+    let dependency_pack_bytes = pyac::encode_pack(&dependency_codelets)?;
+    let dependency_pack = pyac::decode_pack(&dependency_pack_bytes)?;
+    let dependency_values = pyac::execute_pack(&dependency_pack)?;
+    let [pyac::PyacValue::Unsigned(dependency_value)] = dependency_values.as_slice() else {
+        return Err(io::Error::other(format!(
+            "CPU dependency scheduler probe returned unexpected values: {dependency_values:?}"
+        ))
+        .into());
+    };
+    if *dependency_value != 7 {
+        return Err(io::Error::other(format!(
+            "CPU dependency scheduler probe returned {dependency_value}, expected 7"
+        ))
+        .into());
+    }
+    let dependency_pack_hex = dependency_pack_bytes
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect::<String>();
     Ok(json!({
         "result": {"type": "unsigned", "value": value},
-        "packHex": pack_hex
+        "packHex": pack_hex,
+        "dependencyResult": {"type": "unsigned", "value": dependency_value},
+        "dependencyPackHex": dependency_pack_hex
     }))
+}
+
+/// A real programlet with two independent local writes and one dependent
+/// result write. The CUDA interpreter routes these three actions through its
+/// dependency-wave path; the CPU result remains the source-order baseline.
+fn dependency_scheduler_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
+    const NAME: u16 = 0x225e;
+    const NOM: u16 = 0x24de;
+    const ACC: u16 = 0x245e;
+    const ESSIVE: u16 = 0x414f;
+    const DEST: u16 = 0x243e;
+    const SOURCE: u16 = 0x313e;
+    const REALIS: u16 = 0x217e;
+    const DEONTIC: u16 = 0x295e;
+    const RETURN: u16 = 0x2d9e;
+    const DEFINITION: u16 = 0x5217;
+    const PARAGRAPH: u16 = 0x4e27;
+    const CEREMONY: u16 = 0xe8c9;
+    const NUMBER: u16 = 0x327e;
+    const NUMBER_QUOTE: u16 = 0x881d;
+    const NUMBER_VERB: u16 = 0xea30;
+    const VARIABLE: u16 = 0xc8c4;
+    const PLUS: u16 = 0x8a64;
+    const ROUTINE: u16 = 0xaa90;
+    const INPUT: u16 = 0x4930;
+    const OUTPUT: u16 = 0x4ac6;
+    const LEFT: u16 = 0xa8a0;
+    const RIGHT: u16 = 0x6844;
+
+    fn append_sentence(codelets: &mut Vec<[u16; pyac::WORDS_PER_CODELET]>, tokens: &[u16]) {
+        assert!(tokens.len() < pyac::WORDS_PER_CODELET);
+        let boundaries = [
+            NOM, ACC, ESSIVE, DEST, SOURCE, REALIS, DEONTIC, RETURN, DEFINITION, PARAGRAPH,
+        ];
+        let mut codelet = [0u16; pyac::WORDS_PER_CODELET];
+        codelet[0] = 1;
+        codelet[1..tokens.len() + 1].copy_from_slice(tokens);
+        for (index, token) in tokens.iter().enumerate() {
+            if boundaries.contains(token) {
+                codelet[0] |= 1 << (index + 1);
+            }
+        }
+        codelets.push(codelet);
+    }
+
+    let mut codelets = Vec::with_capacity(9);
+    append_sentence(
+        &mut codelets,
+        &[
+            NAME, ROUTINE, NOM, NUMBER, NAME, INPUT, SOURCE, NUMBER, NAME, OUTPUT, DEST, CEREMONY,
+            DEFINITION,
+        ],
+    );
+    for (name, initial) in [(LEFT, 0), (RIGHT, 0)] {
+        append_sentence(
+            &mut codelets,
+            &[
+                NAME,
+                name,
+                NOM,
+                NUMBER_QUOTE,
+                initial,
+                ACC,
+                NAME,
+                VARIABLE,
+                ESSIVE,
+                NUMBER_VERB,
+                REALIS,
+            ],
+        );
+    }
+    append_sentence(
+        &mut codelets,
+        &[
+            NUMBER_QUOTE,
+            2,
+            ACC,
+            NUMBER,
+            NAME,
+            LEFT,
+            DEST,
+            PLUS,
+            DEONTIC,
+        ],
+    );
+    append_sentence(
+        &mut codelets,
+        &[
+            NUMBER_QUOTE,
+            5,
+            ACC,
+            NUMBER,
+            NAME,
+            RIGHT,
+            DEST,
+            PLUS,
+            DEONTIC,
+        ],
+    );
+    append_sentence(
+        &mut codelets,
+        &[
+            NUMBER, NAME, LEFT, ACC, NUMBER, NAME, RIGHT, SOURCE, NUMBER, NAME, OUTPUT, DEST, PLUS,
+            DEONTIC,
+        ],
+    );
+    append_sentence(&mut codelets, &[NAME, OUTPUT, NOM, RETURN]);
+    append_sentence(&mut codelets, &[NAME, ROUTINE, NOM, CEREMONY, PARAGRAPH]);
+    append_sentence(
+        &mut codelets,
+        &[
+            NUMBER_QUOTE,
+            10,
+            SOURCE,
+            NUMBER,
+            NAME,
+            OUTPUT,
+            DEST,
+            ROUTINE,
+            DEONTIC,
+        ],
+    );
+    codelets
 }
 
 fn execute(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {

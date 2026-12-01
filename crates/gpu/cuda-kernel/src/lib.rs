@@ -7,9 +7,9 @@ use core::sync::atomic::{AtomicU32, Ordering};
 use pyac_vliw_core::{
     CODELET_WORDS, CoreResult, DEFAULT_PROGRAMLET_STEP_BUDGET, ERROR_MALFORMED,
     MAX_PROGRAMLET_SECTION_NAME_WORDS, MAX_PROGRAMLET_SECTIONS, MAX_PROGRAMLET_SYMBOL_WORDS,
-    PROGRAMLET_ROUTINE_DIRECTORY_WORDS, ProgramletStack, RESULT_WORDS, StorageView,
+    PROGRAMLET_ROUTINE_DIRECTORY_WORDS, DependencyExecutionScratch, ProgramletStack, RESULT_WORDS, StorageView,
     WORKING_STORAGE_BINDING_WORDS, WorkingStorageBinding, WorkingStorageView,
-    execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage,
+    execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_scratch,
     execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_at_loop_iteration,
     interpret_group_with_storage,
 };
@@ -22,12 +22,14 @@ const SECTION_DESCRIPTOR_STRIDE: usize = 3 + MAX_PROGRAMLET_SECTION_NAME_WORDS;
 struct FrameStorage {
     symbols: [u32; MAX_PROGRAMLET_SYMBOL_WORDS],
     stack: ProgramletStack,
+    dependency_scratch: DependencyExecutionScratch,
 }
 
 impl FrameStorage {
     const EMPTY: Self = Self {
         symbols: [0; MAX_PROGRAMLET_SYMBOL_WORDS],
         stack: ProgramletStack::EMPTY,
+        dependency_scratch: DependencyExecutionScratch::EMPTY,
     };
 }
 
@@ -58,8 +60,9 @@ unsafe fn run_programlet(
     working_storage: &mut WorkingStorageView<'_>,
 ) -> CoreResult {
     let frame = unsafe { &mut *(&raw mut FRAMES).cast::<FrameStorage>().add(slot) };
-    *frame = FrameStorage::EMPTY;
-    execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage(
+    frame.symbols.fill(0);
+    frame.stack = ProgramletStack::EMPTY;
+    execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_scratch(
         input,
         start,
         count,
@@ -70,6 +73,7 @@ unsafe fn run_programlet(
         working_storage,
         &mut frame.symbols,
         &mut frame.stack,
+        &mut frame.dependency_scratch,
     )
 }
 

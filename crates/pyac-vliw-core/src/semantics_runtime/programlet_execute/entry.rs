@@ -157,6 +157,38 @@ pub fn execute_numeric_programlet_at_with_directory_words_and_storage_and_workin
         symbol_words,
         frames,
         None,
+        None,
+    )
+}
+
+/// Execute a programlet while using caller-owned scratch to schedule bounded
+/// runs of independent local scalar actions into dependency waves.
+pub fn execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_scratch(
+    words: &[impl VliwWord],
+    base_codelet: usize,
+    codelet_count: usize,
+    step_budget: u32,
+    routine_directory_words: &[u32],
+    directory_offset: usize,
+    storage: &StorageView<'_>,
+    working_storage: &mut WorkingStorageView<'_>,
+    symbol_words: &mut [u32; MAX_PROGRAMLET_SYMBOL_WORDS],
+    frames: &mut ProgramletStack,
+    dependency_scratch: &mut super::super::DependencyExecutionScratch,
+) -> CoreResult {
+    execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_impl(
+        words,
+        base_codelet,
+        codelet_count,
+        step_budget,
+        routine_directory_words,
+        directory_offset,
+        storage,
+        working_storage,
+        symbol_words,
+        frames,
+        None,
+        Some(dependency_scratch),
     )
 }
 
@@ -190,6 +222,7 @@ pub fn execute_numeric_programlet_at_with_directory_words_and_storage_and_workin
         symbol_words,
         frames,
         Some(loop_iteration),
+        None,
     )
 }
 
@@ -205,6 +238,7 @@ fn execute_numeric_programlet_at_with_directory_words_and_storage_and_working_st
     symbol_words: &mut [u32; MAX_PROGRAMLET_SYMBOL_WORDS],
     frames: &mut ProgramletStack,
     loop_iteration: Option<u32>,
+    dependency_scratch: Option<&mut super::super::DependencyExecutionScratch>,
 ) -> CoreResult {
     #[cfg(not(target_arch = "spirv"))]
     let directory =
@@ -230,5 +264,6 @@ fn execute_numeric_programlet_at_with_directory_words_and_storage_and_working_st
         symbol_words,
         frames,
         loop_iteration,
+        dependency_scratch,
     )
 }
