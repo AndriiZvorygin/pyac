@@ -151,17 +151,21 @@ pub fn classify_identity(value: u16) -> Option<WordClass> {
 
 /// Return the first legal root identity in ascending packed HNUC order.
 ///
-/// This order is a deterministic sequence of roots derived from the codec;
-/// it does not depend on the dictionary volume or a generated side table.
+/// This order is the deterministic sequence of roots derived from the codec;
+/// it does not depend on dictionary contents or a generated side table. A
+/// caller can use [`next_legal_root`] as the sequence-successor operation when
+/// it needs another source-level name.
 pub fn first_legal_root() -> Option<u16> {
     find_legal_root(0)
 }
 
-/// Return the next legal root identity after `after` in packed HNUC order.
+/// Return the next legal root identity after `after` in the codec-defined
+/// packed HNUC sequence.
 ///
 /// Grammar words and unused identities are skipped. The sequence ends at the
 /// largest legal root identity and does not wrap, so callers cannot silently
-/// reuse an earlier name after exhaustion.
+/// reuse an earlier name after exhaustion. This is an algorithmic successor
+/// lookup, not a dictionary lookup or a phoneme-guessing rule.
 pub fn next_legal_root(after: u16) -> Option<u16> {
     find_legal_root(u32::from(after) + 1)
 }
