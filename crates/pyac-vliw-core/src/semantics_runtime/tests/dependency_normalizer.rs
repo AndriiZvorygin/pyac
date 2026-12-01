@@ -803,6 +803,63 @@ fn scheduled_source_and_comitative_reads_wait_for_their_writers() {
 }
 
 #[test]
+fn repeated_accumulator_writes_wait_for_prior_destination_versions() {
+    const X: u32 = 0x4930;
+    const Y: u32 = 0x4ac6;
+    let mut words = std::vec::Vec::new();
+    for (name, value) in [(X, 1), (Y, 5), (X, 2)] {
+        append_sentence(
+            &mut words,
+            &[
+                NUMBER_QUOTE,
+                value,
+                ACCUSATIVE,
+                NUMBER_TYPE,
+                NAME_TYPE,
+                name,
+                DESTINATION,
+                PLUS,
+                DEONTIC,
+            ],
+            &[2, 6, 8],
+        );
+    }
+
+    let mut names = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+    names[..2].copy_from_slice(&[X, Y]);
+    let mut sequential = initial_numeric_frame();
+    for sentence_index in 0..3 {
+        execute_action(&words, sentence_index, &names, &mut sequential);
+    }
+
+    let mut scheduled = initial_numeric_frame();
+    let mut scratch = DependencyExecutionScratch::EMPTY;
+    let shape = execute_scheduled_local_actions(
+        &words,
+        0,
+        3,
+        0,
+        3,
+        0,
+        0,
+        32,
+        &names,
+        &mut scheduled,
+        &mut scratch,
+    )
+    .expect("accumulator versions form an ordered dependency graph")
+    .expect("all actions are schedulable");
+
+    assert_eq!(shape.node_count, 3);
+    assert_eq!(&scratch.wave_offsets[..3], &[0, 2, 3]);
+    assert_eq!(&scratch.order[..3], &[0, 1, 2]);
+    assert_eq!(scheduled.slots[0][2].value, sequential.slots[0][2].value);
+    assert_eq!(scheduled.slots[0][7].value, sequential.slots[0][7].value);
+    assert_eq!(scheduled.slots[0][2].value, 3);
+    assert_eq!(scheduled.slots[0][7].value, 5);
+}
+
+#[test]
 fn main_programlet_path_schedules_independent_scalar_actions_and_matches_sequential() {
     struct BatchExecutor {
         largest_batch: usize,

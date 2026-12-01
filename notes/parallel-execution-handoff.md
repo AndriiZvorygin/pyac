@@ -31,7 +31,9 @@ execution for every admitted scalar operator (`plus`, `subtract`, `multiply`,
 accumulator reads and the supported source, instrumental, and comitative
 operand arrangements. A separate dependency test has two independent writers
 feed named `SOURCE` and `COMITATIVE` operands; the planner emits waves `[0, 2, 3]`
-and its result matches source order.
+and its result matches source order. Repeated `plus` accumulator writes to one
+binding also match source order, with the next write waiting for the prior
+destination version while an independent write runs beside it.
 
 The Housekeeper-routed CUDA parity probe passed on an RTX 3090: scalar `1 + 1`
 returns `2`; the dependency-wave fixture returns `11` with one reported CUDA
