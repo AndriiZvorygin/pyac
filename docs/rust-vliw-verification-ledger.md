@@ -22,6 +22,7 @@ still yields four waves and five actions, and CPU/CUDA results agree.
 | Cubin SHA-256 | `bb11b22d242ffc6ab280d0d00e4053dd15eb4d79f2a863e6909ed06a165ede17` |
 | Runtime readiness | Cubin initialized in 0.12 s; service ready in 1,065 ms |
 | CPU checks | Full release suite with `PYAC_REFERENCE_VOLUME=dictionary/reference.pyac`; core suite with and without default features; all-targets release build; formatting; passed |
+| Follow-up case tests | `895db46` and `38b4fb4`; core suite 201 passed, no-default-features suite 188 passed; conditional-arm channels remain channel-only, and unresolved route names decline scheduling |
 | Projection canary | 768/768 outputs matched; CPU median 19.381 ms; CUDA kernel median 3.571 ms; Housekeeper wall 1,735 ms |
 | Housekeeper parity | All 20 successful fixtures passed; 3 expected error causes matched |
 | Dependency-wave case | Result `9`; 4 CUDA waves and 5 actions, including independent actions ordered through the shared Perlative route |
