@@ -50,7 +50,7 @@ RUSTFLAGS='-C target-cpu=sm_86' cargo "+$nightly" rustc --locked --release \
   --manifest-path crates/gpu/cuda-kernel/Cargo.toml \
   --target nvptx64-nvidia-cuda \
   -Z build-std=core -Z build-std-features=compiler-builtins-mem
-/usr/local/cuda/bin/ptxas -v -arch=sm_86 \
+/usr/local/cuda/bin/ptxas -arch=sm_86 \
   crates/gpu/cuda-kernel/target/nvptx64-nvidia-cuda/release/pyac_vliw_cuda_kernel.ptx \
   -o "$build_dir/pyac_vliw_gpu_kernel.cubin"
 cubin_sha="$(sha256sum "$build_dir/pyac_vliw_gpu_kernel.cubin" | cut -d' ' -f1)"
