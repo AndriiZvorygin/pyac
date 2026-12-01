@@ -1,9 +1,5 @@
 use super::*;
 
-const LETTER_VECTOR_QUOTE: u32 = 0x0e1d;
-const VARIABLE: u32 = 0xc8c4;
-const ESSIVE: u32 = 0x414f;
-
 fn token_count(words: &[impl VliwWord], start: usize, group_len: usize) -> Option<usize> {
     if group_len == 0 || word(words, start + group_len - 1, 0) & 1 == 0 {
         return None;
@@ -50,79 +46,23 @@ fn expect(
     valid
 }
 
-fn expect_text_start(
-    words: &[impl VliwWord],
-    start: usize,
-    group_len: usize,
-    offset: &mut usize,
-    length: u32,
-) -> bool {
-    if !expect(words, start, group_len, offset, LETTER_VECTOR_QUOTE, false)
-        || !expect(words, start, group_len, offset, length, false)
-    {
-        return false;
-    }
-    true
-}
-
-fn expect_text_end(
-    words: &[impl VliwWord],
-    start: usize,
-    group_len: usize,
-    offset: &mut usize,
-) -> bool {
-    expect(words, start, group_len, offset, 0, false)
-}
-
-fn expect_state_text(
-    words: &[impl VliwWord],
-    start: usize,
-    group_len: usize,
-    offset: &mut usize,
-) -> bool {
-    expect_text_start(words, start, group_len, offset, 5)
-        && expect(words, start, group_len, offset, b's' as u32, false)
-        && expect(words, start, group_len, offset, b't' as u32, false)
-        && expect(words, start, group_len, offset, b'a' as u32, false)
-        && expect(words, start, group_len, offset, b't' as u32, false)
-        && expect(words, start, group_len, offset, b'e' as u32, false)
-        && expect_text_end(words, start, group_len, offset)
-}
-
-fn expect_vector_float32_text(
-    words: &[impl VliwWord],
-    start: usize,
-    group_len: usize,
-    offset: &mut usize,
-) -> bool {
-    expect_text_start(words, start, group_len, offset, 10)
-        && expect(words, start, group_len, offset, b'f' as u32, false)
-        && expect(words, start, group_len, offset, b'y' as u32, false)
-        && expect(words, start, group_len, offset, b'i' as u32, false)
-        && expect(words, start, group_len, offset, b'h' as u32, false)
-        && expect(words, start, group_len, offset, b' ' as u32, false)
-        && expect(words, start, group_len, offset, b'p' as u32, false)
-        && expect(words, start, group_len, offset, b'u' as u32, false)
-        && expect(words, start, group_len, offset, b' ' as u32, false)
-        && expect(words, start, group_len, offset, b'v' as u32, false)
-        && expect(words, start, group_len, offset, b'e' as u32, false)
-        && expect_text_end(words, start, group_len, offset)
-}
-
 pub(super) fn mutable_vector_declaration(
     words: &[impl VliwWord],
     start: usize,
     group_len: usize,
 ) -> Result<(NameSpan, usize), u32> {
     let length = token_count(words, start, group_len).ok_or(ERROR_MALFORMED)?;
-    if length < 2
-        || token(words, start, group_len, 0) != Some(NAME_TYPE)
+    if length < 11
+        || token(words, start, group_len, 0) != Some(FLOAT_CLASS)
+        || token(words, start, group_len, 1) != Some(PLURAL_WIDTH)
+        || token(words, start, group_len, 2) != Some(VECTOR_GRAMMAR)
         || token(words, start, group_len, length - 2) != Some(VARIABLE)
         || token(words, start, group_len, length - 1) != Some(REALIS)
     {
         return Err(ERROR_UNSUPPORTED);
     }
-    let mut offset = 0;
+
+    let mut offset = 3;
     if !expect(words, start, group_len, &mut offset, NAME_TYPE, false) {
         return Err(ERROR_UNSUPPORTED);
     }
@@ -142,15 +82,7 @@ pub(super) fn mutable_vector_declaration(
     };
     offset += 1;
 
-    if !expect(words, start, group_len, &mut offset, QUOTED_GRAMMAR, false)
-        || !expect(words, start, group_len, &mut offset, 0, false)
-        || !expect_state_text(words, start, group_len, &mut offset)
-        || !expect_vector_float32_text(words, start, group_len, &mut offset)
-        || !expect_state_text(words, start, group_len, &mut offset)
-        || !expect(words, start, group_len, &mut offset, QUOTED_GRAMMAR, false)
-        || !expect(words, start, group_len, &mut offset, ESSIVE, true)
-        || !expect(words, start, group_len, &mut offset, NUMBER_QUOTE, false)
-    {
+    if !expect(words, start, group_len, &mut offset, NUMBER_QUOTE, false) {
         return Err(ERROR_UNSUPPORTED);
     }
     let vector_length = token(words, start, group_len, offset).ok_or(ERROR_MALFORMED)? as usize;
@@ -173,7 +105,10 @@ pub(super) fn mutable_vector_group(
     start: usize,
     group_len: usize,
 ) -> Option<CoreResult> {
-    if token(words, start, group_len, 0) != Some(NAME_TYPE) {
+    if token(words, start, group_len, 0) != Some(FLOAT_CLASS)
+        || token(words, start, group_len, 1) != Some(PLURAL_WIDTH)
+        || token(words, start, group_len, 2) != Some(VECTOR_GRAMMAR)
+    {
         return None;
     }
     match mutable_vector_declaration(words, start, group_len) {

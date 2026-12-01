@@ -360,12 +360,14 @@ does not provide arbitrary-length sequence results.
 
 ### Programlet working output arrays
 
-A single programlet may declare a mutable float32 vector using the existing variable
-declaration sentence. Its Essive `number` quote gives the lane count (1 through
-65,535). Declarations up to 16 lanes use the ordinary local vector slots;
-wider declarations bind a zero-initialized, invocation-owned working-storage
-region. This widens the backing array, not the local-vector or elementwise
-operation limits.
+A single programlet may declare a mutable float32 vector using the existing
+variable-declaration sentence. The Nominative field is the typed name
+`fyih pu ve gi <name>`; the Instrumental field is a `number` quote giving the
+lane count (1 through 65,535). The declaration uses the native type words and
+does not wrap them in a text quote or a `zi` frame. Declarations up to 16 lanes
+use the ordinary local vector slots; wider declarations bind a zero-initialized,
+invocation-owned working-storage region. This widens the backing array, not the
+local-vector or elementwise operation limits.
 
 `kl6m psas` may write its scalar result into one destination lane with the
 existing `to` destination and `at` Locative field. In a bounded programlet

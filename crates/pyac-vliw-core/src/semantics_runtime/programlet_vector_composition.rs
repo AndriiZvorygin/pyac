@@ -35,14 +35,18 @@ pub(super) fn declare_programlet_vector_local(
     length: usize,
     working_storage: &WorkingStorageView<'_>,
 ) -> Result<(), u32> {
-    if sentence.field_count != 3 || length == 0 || length > MAX_U16 as usize {
+    if sentence.field_count != 2 || length == 0 || length > MAX_U16 as usize {
         return Err(ERROR_MALFORMED);
     }
     let name_field = sentence.field(NOMINATIVE).ok_or(ERROR_MALFORMED)?;
     let mut name = NameSpan::EMPTY;
-    let error = name_span(tokens, name_field, false, &mut name);
+    let mut declared_kind = 0;
+    let error = typed_output_name(tokens, name_field, &mut name, &mut declared_kind);
     if error != 0 {
         return Err(error);
+    }
+    if declared_kind != VALUE_VECTOR_FLOAT {
+        return Err(ERROR_UNSUPPORTED);
     }
     let storage_binding = if length > MAX_VECTOR_LANES {
         let binding =

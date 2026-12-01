@@ -107,23 +107,20 @@ fn append_evaluation(words: &mut std::vec::Vec<u32>, prediction: u32, answer: u3
 }
 
 fn append_mutable_vector(words: &mut std::vec::Vec<u32>, name: u32, length: u32) {
-    let mut tokens = std::vec![NAME_TYPE, name, NOMINATIVE, QUOTED_GRAMMAR, 0];
-    for text in [
-        b"state".as_slice(),
-        b"fyih pu ve".as_slice(),
-        b"state".as_slice(),
-    ] {
-        tokens.extend([0x0e1d, text.len() as u32]);
-        tokens.extend(text.iter().map(|byte| u32::from(*byte)));
-        tokens.push(0);
-    }
-    tokens.push(QUOTED_GRAMMAR);
-    tokens.extend([ESSIVE, NUMBER_QUOTE, length, INSTRUMENTAL, VARIABLE, REALIS]);
-    append_group(
-        words,
-        &tokens,
-        &[2, tokens.len() - 6, tokens.len() - 3, tokens.len() - 1],
-    );
+    let tokens = [
+        FLOAT_CLASS,
+        PLURAL_WIDTH,
+        VECTOR_GRAMMAR,
+        NAME_TYPE,
+        name,
+        NOMINATIVE,
+        NUMBER_QUOTE,
+        length,
+        INSTRUMENTAL,
+        VARIABLE,
+        REALIS,
+    ];
+    append_group(words, &tokens, &[5, 8, 10]);
 }
 
 fn append_f32_pair(tokens: &mut std::vec::Vec<u32>, values: [f32; 2]) {
@@ -181,9 +178,10 @@ fn counts_exact_float32_matches_between_named_vectors() {
 }
 
 #[test]
-fn declares_a_zero_initialized_float32_vector_from_tagged_state_and_length() {
+fn declares_a_zero_initialized_float32_vector_from_its_typed_name_and_length() {
     let mut words = std::vec::Vec::new();
     append_mutable_vector(&mut words, PREDICTION, 3);
+    assert_eq!(words.len() / CODELET_WORDS, 1);
     let decoded = super::super::mutable_vector::mutable_vector_declaration(
         &words,
         0,

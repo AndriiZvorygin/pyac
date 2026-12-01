@@ -301,8 +301,8 @@ pub(super) fn select_signature_route(
             Ok(ROUTE_EMBEDDING_LOOKUP)
         }
         VERB_MUTABLE_VECTOR
-            if case_type(&signature, NOMINATIVE) == Some(TYPE_NAME)
-                && case_type(&signature, ESSIVE).is_some()
+            if signature.case_count == 2
+                && case_type(&signature, NOMINATIVE) == Some(TYPE_NAME)
                 && case_type(&signature, INSTRUMENTAL).is_some() =>
         {
             Ok(ROUTE_MUTABLE_VECTOR)

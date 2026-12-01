@@ -102,8 +102,6 @@ pub(crate) const NUMBER_QUOTE: u32 = 0x881d;
 
 pub(crate) const DATE_QUOTE: u32 = 0x981d;
 
-pub(crate) const QUOTED_GRAMMAR: u32 = 0x229e;
-
 pub(crate) const ACCUSATIVE: u32 = 0x245e;
 
 pub(crate) const NOMINATIVE: u32 = 0x24de;
