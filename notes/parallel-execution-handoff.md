@@ -54,16 +54,16 @@ run on-device after its inputs become ready. The parity fixture and gate require
 three CUDA waves and five CUDA actions including the conditional; parity passed
 against the deployed service.
 
-The Housekeeper-routed CUDA parity probe passed on an RTX 3090: scalar `1 + 1`
+The latest Housekeeper-routed CUDA run passed on an RTX 3090: scalar `1 + 1`
 returns `2`; the dependency-wave fixture returns `9` with three CUDA waves and
 five CUDA actions. The five include the conditional join; the CUDA kernel
 evaluates its selected branch on-device, and the CPU baseline evaluates the same
 program in source order. The clean cubin built from revision
-`2cf68f11dda24e2f6a89105e521a785d43726c40` has SHA-256
-`c437e79adafe126aab64caec4c6cb20a6c6594751957316292885880acec2d73`; the
-independent VLIW service reload took 0.12 s. Its 768x768 projection canary
-passed at 3.30 ms CUDA-kernel time versus 19.87 ms CPU time; Housekeeper wall
-time was 2.84 s. These measurements establish parity and device-kernel timing,
+`955c5335a3e489a47fcba8defc18bf9f7f22d033` has SHA-256
+`ff7f1382ba52ee582508e9ee508fc61c5ebb2e1cf7a74ba069ce4544f0166cc5`; the
+independent VLIW service reload took 0.13 s. The 768x768 projection canary
+passed at 3.29 ms CUDA-kernel time versus 19.75 ms CPU time; Housekeeper wall
+time was 2.59 s. These measurements establish parity and device-kernel timing,
 not an end-to-end speedup. Dependency-wave dispatch overhead has not been
 benchmarked.
 
