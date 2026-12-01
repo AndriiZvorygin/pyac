@@ -1979,6 +1979,39 @@ fn counted_float64_quote_sum_supports_full_width_sequentially() {
 }
 
 #[test]
+#[cfg(feature = "shader-f64")]
+fn counted_float64_quote_argmax_supports_full_width_and_first_tie() {
+    let mut values = std::vec![-1.0f64; MAX_U16 as usize];
+    values[65_533] = 100.0;
+    values[65_534] = 100.0;
+    let mut words = std::vec::Vec::new();
+    append_argmax_program(&mut words, f64_quote(&values));
+
+    let result = run(&words);
+    assert_eq!(result.error, 0, "wide float64 argmax: {result:?}");
+    assert_eq!(result.value_kind, VALUE_UNSIGNED);
+    assert_eq!(result.values[0], 65_533);
+}
+
+#[test]
+#[cfg(feature = "shader-f64")]
+fn counted_float64_quote_minimum_value_supports_full_width() {
+    let mut values = (0..MAX_U16 as usize)
+        .map(|lane| (lane % 13) as f64)
+        .collect::<std::vec::Vec<_>>();
+    values[65_533] = -100.0;
+    values[65_534] = -100.0;
+    let mut words = std::vec::Vec::new();
+    append_minimum_reduction_program(&mut words, f64_quote(&values), FLOAT_TYPE);
+
+    let result = run(&words);
+    assert_eq!(result.error, 0, "wide float64 minimum: {result:?}");
+    assert_eq!(result.value_kind, VALUE_FLOAT64);
+    let actual = f64::from_bits(u64::from(result.values[0]) | (u64::from(result.values[1]) << 32));
+    assert_eq!(actual, -100.0);
+}
+
+#[test]
 fn counted_quote_exponential_maps_to_working_storage_at_full_width() {
     const LANES: usize = MAX_U16 as usize;
     let values = (0..LANES)
