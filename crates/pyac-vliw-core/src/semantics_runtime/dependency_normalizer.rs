@@ -19,6 +19,9 @@ pub struct NamedDependencyBinding {
     pub name_offset: u32,
     pub name_length: u32,
     pub identity: BindingIdentity,
+    /// Runtime category of the named frame value. Zero means the caller does
+    /// not know it and typed-case compatibility cannot be checked here.
+    pub value_kind: u32,
     pub writable: bool,
 }
 
@@ -31,6 +34,7 @@ impl NamedDependencyBinding {
             storage_kind: 0,
             slot_index: 0,
         },
+        value_kind: 0,
         writable: false,
     };
 }
@@ -108,6 +112,7 @@ pub fn collect_programlet_dependency_bindings(
                 argument.name_offset,
                 argument.name_length,
                 identity,
+                argument.value_kind,
                 writable,
             )?;
         }
@@ -129,6 +134,7 @@ pub fn collect_programlet_dependency_bindings(
                     storage_kind: BINDING_NUMERIC_LOCAL,
                     slot_index: index as u32,
                 },
+                slot.value_kind,
                 matches!(slot.kind, 1 | 3),
             )?;
         }
@@ -159,6 +165,7 @@ pub fn collect_programlet_dependency_bindings(
                 slot.name_offset,
                 slot.name_length,
                 identity,
+                slot.value_kind,
                 true,
             )?;
         }
@@ -173,6 +180,7 @@ fn push_named_binding(
     name_offset: u32,
     name_length: u32,
     identity: BindingIdentity,
+    value_kind: u32,
     writable: bool,
 ) -> Result<(), u32> {
     if name_length == 0 || *used == bindings.len() {
@@ -182,6 +190,7 @@ fn push_named_binding(
         name_offset,
         name_length,
         identity,
+        value_kind,
         writable,
     };
     *used += 1;
@@ -323,6 +332,15 @@ pub fn normalize_programlet_dependency_nodes(
                 continue;
             };
             let binding = bindings[binding_index];
+            if effect.value_kind != 0
+                && binding.value_kind != 0
+                && !programlet_type_matches(effect.value_kind, binding.value_kind)
+            {
+                // A typed case that does not match the resolved frame value
+                // cannot be assigned a trustworthy dependency effect. Keep
+                // the ordinary interpreter in control of its diagnostic.
+                node.opaque = true;
+            }
             if effect.access == REFERENCE_CHANNEL {
                 // **channel**, Pyac compound `dwac hl6n` (OEWN
                 // `n:06271913-n`, “a means of communication or access”): the
