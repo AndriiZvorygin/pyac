@@ -2,6 +2,7 @@ use super::*;
 
 pub(super) const REFERENCE_READ: u32 = 1;
 pub(super) const REFERENCE_WRITE: u32 = 2;
+pub(super) const REFERENCE_CHANNEL: u32 = 3;
 pub(super) const LANE_WHOLE_VALUE: u32 = 0;
 pub(super) const LANE_CURRENT_LOOP_INDEX: u32 = 1;
 pub(super) const MAX_SYMBOLIC_REFERENCE_EFFECTS: usize = MAX_SENTENCE_FIELDS + 1;
@@ -132,9 +133,10 @@ pub(super) fn validate_v1_terminal_fe_layout(
     }
 }
 
-/// Derive named-reference effects from a parsed sentence without assigning any
-/// runtime addresses. Literal fields add no references. Unrecognized value
-/// forms mark the sentence opaque so they cannot be reordered speculatively.
+/// Derive named-reference and effect-channel uses from a parsed sentence
+/// without assigning runtime addresses. Literal fields add no references.
+/// Unrecognized value forms mark the sentence opaque so they cannot be
+/// reordered speculatively.
 pub(super) fn derive_sentence_effects(
     sentence: &ParsedSentence,
     tokens: &SentenceView<'_, impl VliwWord>,
@@ -344,8 +346,8 @@ fn derive_conditional_sentence_effects(
         effects.opaque = true;
         return;
     }
-    if !append_arm_reads(effects, &first, arms.first_start)
-        || !append_arm_reads(effects, &alternative, arms.alternative_start)
+    if !append_arm_reads_and_channels(effects, &first, arms.first_start)
+        || !append_arm_reads_and_channels(effects, &alternative, arms.alternative_start)
         || !append_effect(
             effects,
             SymbolicReferenceEffect {
@@ -377,13 +379,13 @@ fn single_write(effects: &SentenceEffects) -> Option<SymbolicReferenceEffect> {
     write
 }
 
-fn append_arm_reads(
+fn append_arm_reads_and_channels(
     effects: &mut SentenceEffects,
     arm: &SentenceEffects,
     arm_start: usize,
 ) -> bool {
     for effect in arm.references[..arm.reference_count].iter().copied() {
-        if effect.access == REFERENCE_READ
+        if matches!(effect.access, REFERENCE_READ | REFERENCE_CHANNEL)
             && !append_effect(
                 effects,
                 SymbolicReferenceEffect {
@@ -654,12 +656,16 @@ fn is_current_loop_index(tokens: &SentenceView<'_, impl VliwWord>, field: Senten
 ///
 /// Cases identify semantic roles; they do not all map to a memory direction.
 /// In particular, Sequence-source `fromindex` and Sequence-destination
-/// `toindex` supply loop inputs, while Sequence-way `atindex` is contextual
-/// and does not itself name a memory access. `DESTINATION` is the output role.
-/// A Nominative binding is a write only for a declaration sentence.
+/// `toindex` supply loop inputs, Sequence-way `atindex` is contextual, and a
+/// V1 Perlative (`lwah`) names an ordered effect channel. `DESTINATION` is the
+/// output role. A Nominative binding is a write only for a declaration
+/// sentence.
 pub(super) const fn case_access(case: u32, declares_binding: bool) -> Option<u32> {
     if case == SEQUENCE_WAY {
         return None;
+    }
+    if case == PERLATIVE {
+        return Some(REFERENCE_CHANNEL);
     }
     if case == DESTINATION || (case == NOMINATIVE && declares_binding) {
         return Some(REFERENCE_WRITE);
@@ -670,7 +676,6 @@ pub(super) const fn case_access(case: u32, declares_binding: bool) -> Option<u32
             | ACCUSATIVE
             | SOURCE
             | LOCATIVE
-            | PERLATIVE
             | MULTIPLICATIVE
             | COMITATIVE
             | INSTRUMENTAL

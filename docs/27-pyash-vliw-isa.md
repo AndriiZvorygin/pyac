@@ -339,7 +339,9 @@ Perlative (`lwah`) field on an action names a shared logical route, **channel**
 Pyac `dwac hl6n` (OEWN `n:06271913-n`, “a means of communication or access”).
 Actions that resolve to the same binding are ordered by codelet position;
 actions on different bindings remain eligible for the same wave. The CPU and
-CUDA dependency-wave paths implement this form.
+CUDA dependency-wave paths implement this form. A Perlative route reference is
+tracked as a channel identity only; it is not also a data read. Other cases
+retain their operation-specific read/write meanings.
 
 The Rust V1 dependency-scheduled executor validates the complete return layout
 before it executes any action. Multiple `fe` sentences return `klok hwit`

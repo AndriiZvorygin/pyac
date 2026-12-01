@@ -267,6 +267,10 @@ fn perlative_channel_bindings_order_only_actions_using_the_same_route() {
     .expect("the bounded channel-action region fits");
 
     assert!(nodes[..3].iter().all(|node| !node.opaque));
+    assert!(nodes[..3].iter().all(|node| {
+        let channel = node.channels[0];
+        !node.reads[..node.read_count as usize].contains(&channel)
+    }));
     assert_eq!(nodes[0].channel_count, 1);
     assert_eq!(nodes[1].channel_count, 1);
     assert_eq!(nodes[2].channels[0], nodes[0].channels[0]);

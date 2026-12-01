@@ -1,5 +1,5 @@
 use super::programlet_effects::{
-    REFERENCE_READ, REFERENCE_WRITE, SentenceEffects, derive_sentence_effects,
+    REFERENCE_CHANNEL, REFERENCE_READ, REFERENCE_WRITE, SentenceEffects, derive_sentence_effects,
 };
 use super::*;
 
@@ -323,7 +323,7 @@ pub fn normalize_programlet_dependency_nodes(
                 continue;
             };
             let binding = bindings[binding_index];
-            if effect.case_role == PERLATIVE {
+            if effect.access == REFERENCE_CHANNEL {
                 // **channel**, Pyac compound `dwac hl6n` (OEWN
                 // `n:06271913-n`, “a means of communication or access”): the
                 // effect passes through this named route, so use its stable
