@@ -123,9 +123,9 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         ))
         .into());
     };
-    if *dependency_value != 7 {
+    if *dependency_value != 11 {
         return Err(io::Error::other(format!(
-            "CPU dependency scheduler probe returned {dependency_value}, expected 7"
+            "CPU dependency scheduler probe returned {dependency_value}, expected 11"
         ))
         .into());
     }
@@ -141,9 +141,10 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
     }))
 }
 
-/// A real programlet with two independent local writes and one dependent
-/// result write. The CUDA interpreter routes these three actions through its
-/// dependency-wave path; the CPU result remains the source-order baseline.
+/// A real programlet with a `MULTIPLY` action reading `SOURCE` (`so`, `0x313e`)
+/// and `COMITATIVE` (`mwah`, `0x490f`), plus one independent write and their
+/// dependent sum. CUDA routes the first two actions through its dependency-wave
+/// path; the CPU result remains the source-order baseline.
 fn dependency_scheduler_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     const NAME: u16 = 0x225e;
     const NOM: u16 = 0x24de;
@@ -151,6 +152,7 @@ fn dependency_scheduler_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> 
     const ESSIVE: u16 = 0x414f;
     const DEST: u16 = 0x243e;
     const SOURCE: u16 = 0x313e;
+    const COMITATIVE: u16 = 0x490f;
     const REALIS: u16 = 0x217e;
     const DEONTIC: u16 = 0x295e;
     const RETURN: u16 = 0x2d9e;
@@ -162,6 +164,7 @@ fn dependency_scheduler_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> 
     const NUMBER_VERB: u16 = 0xea30;
     const VARIABLE: u16 = 0xc8c4;
     const PLUS: u16 = 0x8a64;
+    const MULTIPLY: u16 = 0xec90;
     const ROUTINE: u16 = 0xaa90;
     const INPUT: u16 = 0x4930;
     const OUTPUT: u16 = 0x4ac6;
@@ -171,7 +174,8 @@ fn dependency_scheduler_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> 
     fn append_sentence(codelets: &mut Vec<[u16; pyac::WORDS_PER_CODELET]>, tokens: &[u16]) {
         assert!(tokens.len() < pyac::WORDS_PER_CODELET);
         let boundaries = [
-            NOM, ACC, ESSIVE, DEST, SOURCE, REALIS, DEONTIC, RETURN, DEFINITION, PARAGRAPH,
+            NOM, ACC, ESSIVE, DEST, SOURCE, COMITATIVE, REALIS, DEONTIC, RETURN, DEFINITION,
+            PARAGRAPH,
         ];
         let mut codelet = [0u16; pyac::WORDS_PER_CODELET];
         codelet[0] = 1;
@@ -215,12 +219,15 @@ fn dependency_scheduler_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> 
         &[
             NUMBER_QUOTE,
             2,
-            ACC,
+            SOURCE,
+            NUMBER_QUOTE,
+            3,
+            COMITATIVE,
             NUMBER,
             NAME,
             LEFT,
             DEST,
-            PLUS,
+            MULTIPLY,
             DEONTIC,
         ],
     );
