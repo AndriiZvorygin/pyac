@@ -67,8 +67,23 @@ case "$action" in
       echo "Housekeeper snapshot did not respond; VLIW service was not changed" >&2
       exit 1
     }
-    printf '%s' "$snapshot_json" | python3 -c \
-      'import json, sys; assert json.load(sys.stdin)["capabilities"]["pyacVliwRuntimeProtocol"] == 1'
+    python3 - "$snapshot_json" <<'PY'
+import json
+import sys
+
+snapshot = json.loads(sys.argv[1])
+assert snapshot["capabilities"]["pyacVliwRuntimeProtocol"] == 1
+busy_jobs = [
+    job
+    for slot in snapshot.get("executionSlots", [])
+    for job in slot.get("jobs", [])
+    if job.get("status") == "running" and job.get("runtimeName") != "vliw"
+]
+if busy_jobs:
+    names = ", ".join(sorted({job.get("runtimeName", "unknown") for job in busy_jobs}))
+    print(f"GPU has active non-VLIW job(s): {names}; worker was not changed", file=sys.stderr)
+    sys.exit(1)
+PY
     prior_cuda_image="$(docker inspect --format '{{index .Config.Labels "org.pyash.vliw.cuda-image"}}' "$name")"
     if [[ -n "$prior_cuda_image" && "$prior_cuda_image" != '<no value>' ]]; then
       docker image inspect "$prior_cuda_image" >/dev/null

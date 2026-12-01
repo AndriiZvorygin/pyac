@@ -41,8 +41,11 @@ rollback target; it stops before switching if those checks fail.
 
 ## What deployment does
 
-The canary asks Housekeeper to hold VLIW admission and drain active VLIW jobs,
-then stops and renames the worker container. It starts the image with the new
+Before changing the worker, the canary checks that no non-VLIW GPU job is
+running. It exits before stopping VLIW if the GPU is occupied, avoiding a
+CUDA out-of-memory failure while another model is resident. Once idle, it asks
+Housekeeper to hold VLIW admission and drain active VLIW jobs, then stops and
+renames the worker container. It starts the image with the new
 cubin, checks that `/health` reports `rust-cuda-cubin` and the expected device
 within 60 seconds, and resumes VLIW admission through Housekeeper. Housekeeper
 stays running throughout.
