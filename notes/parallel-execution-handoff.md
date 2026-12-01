@@ -106,16 +106,21 @@ Unsupported operations become opaque and keep source order.
   naming without banning harmless reuse.
 - **SSA names keep the existing Pyac grammar.** Generated versions continue to
   use `gi <root> <case>`. Keep the authored root when possible; when a new name
-  is needed, advance to the next legal Pyac root in the deterministic
-  sequence. Do not guess phonemes or append an ad-hoc suffix. A legal headnoun
-  compound may merge two or more roots when doing so saves codelets. Do not
-  serialize numeric references or add a new reference marker.
+  is needed, take the successor in the codec-defined legal-root sequence. This
+  is an algorithmic next-word operation over legal Pyac roots, not a
+  dictionary-order lookup, phoneme guess, or ad-hoc suffix. Do not serialize
+  numeric references or add a new reference marker.
+  A name compactor may replace two or more roots with one legal headnoun
+  compound when the compound preserves the intended name and reduces the
+  encoded codelet count. Measure the actual serialized boundary: fewer words
+  only count as a saving when they remove at least one codelet. Resolve equal
+  cost choices deterministically in favor of the ordinary successor name.
   Runtime scheduling may use compact structural ids internally; those ids do not
   replace source-level Pyac names or enter the volume. This preserves the
   readable glyph and `.pyac` relationship without a side name table. The core
   now exposes `first_legal_root` and `next_legal_root`, which scan ascending
   packed HNUC identities and skip grammar and invalid identities. SSA rewriting
-  and codelet-aware headnoun compaction remain to be implemented.
+  and measured codelet-aware headnoun compaction remain to be implemented.
 - **Concurrency is inferred, never declared.** No tense, aspect, or mood is
   overloaded to mean "safe concurrent". The vocabulary lesson from `sric`
   ("ceremony" used as "result") applies: a word that means one thing in the
