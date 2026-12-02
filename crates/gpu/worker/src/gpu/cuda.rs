@@ -28,7 +28,8 @@ use driver::{
 
 pub(crate) const BACKEND: &str = "rust-cuda-cubin";
 const LOAD_LIMIT: Duration = Duration::from_secs(59);
-const REQUIRED_KERNELS: [&CStr; 14] = [
+const SECTION_HEADER: usize = SECTION_RESULT_STRIDE - RESULT_STRIDE;
+const REQUIRED_KERNELS: [&CStr; 15] = [
     c"execute_pyac_pack",
     c"execute_pyac_programlet",
     c"execute_pyac_sections",
@@ -43,6 +44,7 @@ const REQUIRED_KERNELS: [&CStr; 14] = [
     c"execute_pyac_float32_maximum_reduce",
     c"execute_pyac_float64_lanes",
     c"execute_pyac_float64_maximum_reduce",
+    c"execute_pyac_section_parallel_loop",
 ];
 
 const F64_LANE_ADD: u32 = 0;
@@ -273,6 +275,7 @@ impl CudaDevice {
             section_count,
             programlet,
             parallel_loop,
+            section_parallel_loop,
             result_records,
         } = prepared;
 
@@ -296,11 +299,21 @@ impl CudaDevice {
         let working_binding_buffer = Buffer::upload(driver, &working_storage_bindings)?;
         let working_name_buffer = Buffer::upload(driver, &working_storage_names)?;
         let working_payload_buffer = Buffer::upload(driver, &working_storage_payload)?;
-        let completion_buffer = if section_count > 0 {
+        let completion_buffer = if section_count > 0 && section_parallel_loop.is_none() {
             let buffer = Buffer::new(driver, 1)?;
             check(
                 unsafe { (driver.clear)(buffer.address, 0, 1) },
                 "clear section completion counter",
+            )?;
+            Some(buffer)
+        } else {
+            None
+        };
+        let section_error_buffer = if section_parallel_loop.is_some() {
+            let buffer = Buffer::new(driver, section_count)?;
+            check(
+                unsafe { (driver.clear)(buffer.address, 0, section_count) },
+                "clear section loop errors",
             )?;
             Some(buffer)
         } else {
@@ -322,38 +335,25 @@ impl CudaDevice {
             storage_names.len() as u32,
             storage_payload.len() as u32,
         );
-        let mut args: [*mut c_void; 20] = [
-            from_mut(&mut src).cast(),
-            from_mut(&mut count).cast(),
-            from_mut(&mut dst).cast(),
-            null_mut(),
-            from_mut(&mut storage_descriptor_words).cast(),
-            null_mut(),
-            from_mut(&mut storage_name_count).cast(),
-            null_mut(),
-            from_mut(&mut storage_payload_words).cast(),
-            null_mut(),
-            null_mut(),
-            null_mut(),
-            null_mut(),
-            null_mut(),
-            null_mut(),
-            null_mut(),
-            null_mut(),
-            null_mut(),
-            null_mut(),
-            null_mut(),
-        ];
+        let mut args: [*mut c_void; 22] = [null_mut(); 22];
+        args[0] = from_mut(&mut src).cast();
+        args[1] = from_mut(&mut count).cast();
+        args[2] = from_mut(&mut dst).cast();
         let (mut storage_descriptor_address, mut storage_name_address, mut storage_payload_address) = (
             storage_descriptor_buffer.address,
             storage_name_buffer.address,
             storage_payload_buffer.address,
         );
         args[3] = from_mut(&mut storage_descriptor_address).cast();
+        args[4] = from_mut(&mut storage_descriptor_words).cast();
         args[5] = from_mut(&mut storage_name_address).cast();
+        args[6] = from_mut(&mut storage_name_count).cast();
         args[7] = from_mut(&mut storage_payload_address).cast();
         args[8] = from_mut(&mut storage_payload_words).cast();
         let mut completion_address = completion_buffer
+            .as_ref()
+            .map_or(0, |buffer| buffer.address);
+        let mut section_error_address = section_error_buffer
             .as_ref()
             .map_or(0, |buffer| buffer.address);
         let (mut working_binding_address, mut working_name_address, mut working_payload_address) = (
@@ -368,7 +368,41 @@ impl CudaDevice {
         );
         let mut loop_start = parallel_loop.map_or(0, |plan| plan.start_index);
         let mut loop_end = parallel_loop.map_or(0, |plan| plan.end_index);
-        let (entry, blocks, block_size) = if section_count > 0 {
+        let mut section_loop_start = section_parallel_loop.map_or(0, |plan| plan.start_index);
+        let mut section_loop_end = section_parallel_loop.map_or(0, |plan| plan.end_index);
+        let mut section_work_item_count = match section_parallel_loop {
+            Some(plan) => {
+                let loop_count = plan.start_index.abs_diff(plan.end_index) as usize;
+                let work_items = section_count.checked_mul(loop_count).ok_or_else(|| {
+                    "section loop work-item count overflows address space".to_owned()
+                })?;
+                u32::try_from(work_items)
+                    .map_err(|_| "section loop work-item count exceeds CUDA u32".to_owned())?
+            }
+            None => 0,
+        };
+        let (entry, blocks, block_size) = if section_parallel_loop.is_some() {
+            args[3] = from_mut(&mut descriptors).cast();
+            args[4] = from_mut(&mut section_total).cast();
+            args[5] = from_mut(&mut section_loop_start).cast();
+            args[6] = from_mut(&mut section_loop_end).cast();
+            args[7] = from_mut(&mut section_work_item_count).cast();
+            args[8] = from_mut(&mut directory).cast();
+            args[9] = from_mut(&mut storage_descriptor_address).cast();
+            args[10] = from_mut(&mut storage_descriptor_words).cast();
+            args[11] = from_mut(&mut storage_name_address).cast();
+            args[12] = from_mut(&mut storage_name_count).cast();
+            args[13] = from_mut(&mut storage_payload_address).cast();
+            args[14] = from_mut(&mut storage_payload_words).cast();
+            args[15] = from_mut(&mut working_binding_address).cast();
+            args[16] = from_mut(&mut working_binding_count).cast();
+            args[17] = from_mut(&mut working_name_address).cast();
+            args[18] = from_mut(&mut working_name_count).cast();
+            args[19] = from_mut(&mut working_payload_address).cast();
+            args[20] = from_mut(&mut working_payload_words).cast();
+            args[21] = from_mut(&mut section_error_address).cast();
+            (14, section_work_item_count.div_ceil(64), 64)
+        } else if section_count > 0 {
             args[3] = from_mut(&mut descriptors).cast();
             args[4] = from_mut(&mut section_total).cast();
             args[5] = from_mut(&mut directory).cast();
@@ -488,6 +522,19 @@ impl CudaDevice {
                 ),
                 "download result",
             )?;
+            if let Some(buffer) = &section_error_buffer {
+                let mut errors = vec![0u32; section_count];
+                check(
+                    (driver.download)(errors.as_mut_ptr().cast(), buffer.address, errors.len() * 4),
+                    "download section loop errors",
+                )?;
+                for (section, error) in errors.into_iter().enumerate() {
+                    if error != 0 {
+                        let record = section * SECTION_RESULT_STRIDE + SECTION_HEADER;
+                        output[record + 1] = error;
+                    }
+                }
+            }
             if (programlet || section_count > 0) && working_storage_binding_count > 0 {
                 check(
                     (driver.download)(
@@ -500,7 +547,11 @@ impl CudaDevice {
             }
         }
         timing.kernel_gpu_ms = Some(f64::from(gpu_ms));
-        timing.kernel_timing_source = Some("cuda-event");
+        timing.kernel_timing_source = Some(if section_parallel_loop.is_some() {
+            "cuda-event-section-parallel-loop"
+        } else {
+            "cuda-event"
+        });
         timing.submit_wait_readback_ms = elapsed(start);
         let output = if parallel_loop.is_some() {
             let mut collapsed = output[..RESULT_STRIDE].to_vec();

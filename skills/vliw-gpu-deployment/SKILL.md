@@ -57,17 +57,21 @@ lane bit-for-bit with the Rust CPU interpreter. The matrix product is one
 5.3 MB `.pyac` pack and one Housekeeper job containing all 768 independent row
 sections. Each row section uses counted Sequence-way `atindex` (`pwoh`, HNUC
 `0x6127`) to select its left row, then a counted loop's Locative index to
-select the pre-transposed right row and output lane. CUDA processes packet
-sections in one kernel launch. Up to 256 CUDA blocks reuse their interpreter
-frames by striding across the packet's section ordinals; the whole set remains
-one worker request and one device launch. Section metadata grows with the
-packet; section ordinals are represented as `u32` at the device boundary.
+select the pre-transposed right row and output lane. The host requires every
+section to pass the same certified loop plan, then CUDA maps each `(section,
+loop index)` pair to a work item in one launch. General section packets use up
+to 256 CUDA blocks that reuse interpreter frames while striding across section
+ordinals. The matrix sweep remains one worker request and one device launch.
+Section metadata grows with the packet; section ordinals are represented as
+`u32` at the device boundary.
 The projection reports sequential
 and host-parallel `execute_pack` times, a powers-of-two worker sweep through the maximum, the
 best measured worker count, storage-preparation time, CUDA kernel time, and
 Housekeeper wall time. The matrix sweep reports sequential and host-parallel
-CPU medians, CUDA kernel time, and Housekeeper wall time. CPU paths use the same
-interpreter as the device worker. Timed GPU samples exclude their warmups.
+CPU medians, CUDA kernel time, and Housekeeper wall time. It also requires
+`kernelTimingSource=cuda-event-section-parallel-loop`, so a passing sweep proves
+that the row×lane path ran. CPU paths use the same interpreter as the device
+worker. Timed GPU samples exclude their warmups.
 Housekeeper wall time includes admission and queue delays; use `kernelGpuMs`
 to inspect GPU compute time. The default run is one warmup and one timed job for
 each probe.

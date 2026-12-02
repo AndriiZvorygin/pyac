@@ -17,6 +17,7 @@ pub(super) struct PreparedPack<'a> {
     pub(super) section_count: usize,
     pub(super) programlet: bool,
     pub(super) parallel_loop: Option<pyac_vliw_core::ProgramletLoopPlan>,
+    pub(super) section_parallel_loop: Option<pyac_vliw_core::ProgramletLoopPlan>,
     pub(super) result_records: usize,
 }
 
@@ -184,6 +185,28 @@ pub(super) fn prepare_pack(
     };
     #[cfg(not(feature = "cuda"))]
     let parallel_loop = None;
+    #[cfg(feature = "cuda")]
+    let section_parallel_loop = if sectioned {
+        let storage_view = pyac_vliw_core::StorageView::new(
+            &storage.descriptors,
+            &storage.names,
+            &storage.payload,
+        );
+        plan_shared_section_loop(
+            input_words,
+            &section_descriptors[..section_count],
+            &dispatch_words,
+            &storage_view,
+            &section_working_storage,
+            &working_storage_bindings[..working_storage_binding_count],
+            &working_storage_names[..working_storage_name_count],
+            &mut working_storage_payload,
+        )?
+    } else {
+        None
+    };
+    #[cfg(not(feature = "cuda"))]
+    let section_parallel_loop = None;
     let section_descriptor_words = section_count
         .max(1)
         .checked_mul(SECTION_DESCRIPTOR_STRIDE)
@@ -228,8 +251,84 @@ pub(super) fn prepare_pack(
         section_count,
         programlet,
         parallel_loop,
+        section_parallel_loop,
         result_records,
     })
+}
+
+#[cfg(feature = "cuda")]
+fn plan_shared_section_loop(
+    input_words: &[u16],
+    sections: &[pyac_vliw_core::ProgramletSection],
+    directories: &[u32],
+    storage: &pyac_vliw_core::StorageView<'_>,
+    layouts: &[SectionWorkingStorageLayout],
+    all_bindings: &[pyac_vliw_core::WorkingStorageBinding],
+    all_names: &[u32],
+    all_payload: &mut [u32],
+) -> Result<Option<pyac_vliw_core::ProgramletLoopPlan>, String> {
+    let mut common: Option<pyac_vliw_core::ProgramletLoopPlan> = None;
+    for (index, section) in sections.iter().enumerate() {
+        let Some(layout) = layouts.get(index) else {
+            return Err(format!("section {index} has no working-storage layout"));
+        };
+        let range = |start: u32, length: u32, limit: usize, label: &str| {
+            let start = start as usize;
+            let end = start
+                .checked_add(length as usize)
+                .ok_or_else(|| format!("section {index} {label} range overflows"))?;
+            if end > limit {
+                return Err(format!("section {index} {label} range exceeds its table"));
+            }
+            Ok::<_, String>(start..end)
+        };
+        let bindings = range(
+            layout.binding_start,
+            layout.binding_count,
+            all_bindings.len(),
+            "binding",
+        )?;
+        let names = range(
+            layout.names_start,
+            layout.names_count,
+            all_names.len(),
+            "name",
+        )?;
+        let payload = range(
+            layout.payload_start,
+            layout.payload_words,
+            all_payload.len(),
+            "payload",
+        )?;
+        let directory_offset = index
+            .checked_mul(pyac_vliw_core::PROGRAMLET_ROUTINE_DIRECTORY_WORDS)
+            .ok_or_else(|| "section dispatch offset overflows address space".to_owned())?;
+        let working = pyac_vliw_core::WorkingStorageView::new(
+            &all_bindings[bindings],
+            &all_names[names],
+            &mut all_payload[payload],
+        );
+        let plan = pyac_vliw_core::plan_parallel_programlet_loop(
+            input_words,
+            section.codelet_start as usize,
+            section.codelet_count as usize,
+            directories,
+            directory_offset,
+            storage,
+            &working,
+        )
+        .map_err(|error| {
+            format!("could not analyze section {index} loop effects (core error {error})")
+        })?;
+        let Some(plan) = plan else {
+            return Ok(None);
+        };
+        if common.is_some_and(|prior| prior != plan) {
+            return Ok(None);
+        }
+        common = Some(plan);
+    }
+    Ok(common)
 }
 
 pub(super) fn decode_pack_result(
