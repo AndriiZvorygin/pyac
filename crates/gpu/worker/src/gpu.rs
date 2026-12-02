@@ -14,7 +14,9 @@ mod result;
 use result::{RESULT_STRIDE, decode_results, value_json};
 #[path = "gpu/result_decode.rs"]
 mod result_decode;
-use result_decode::{decode_programlet_result, decode_section_records};
+use result_decode::{
+    decode_programlet_result, decode_section_records, decode_section_records_with_storage,
+};
 #[path = "gpu/pipeline.rs"]
 mod pipeline;
 use pipeline::{create_pipeline, read_pipeline_cache, write_pipeline_cache};
@@ -36,7 +38,7 @@ mod execution;
 mod runtime;
 
 const MAX_SECTION_NAME_WORDS: usize = pyac_vliw_core::MAX_PROGRAMLET_SECTION_NAME_WORDS;
-const SECTION_DESCRIPTOR_STRIDE: usize = 3 + MAX_SECTION_NAME_WORDS;
+const SECTION_DESCRIPTOR_STRIDE: usize = 3 + MAX_SECTION_NAME_WORDS + 6;
 const SECTION_RESULT_STRIDE: usize = 4 + MAX_SECTION_NAME_WORDS + RESULT_STRIDE;
 
 pub(crate) struct GpuRuntime {

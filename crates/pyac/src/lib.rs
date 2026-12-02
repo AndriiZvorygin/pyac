@@ -347,8 +347,10 @@ pub(crate) fn execute_pack_sections_with_storage(
             source: SemanticError::UnsupportedProgramlet,
         });
     }
-    let mut sections =
-        [pyac_vliw_core::ProgramletSection::EMPTY; pyac_vliw_core::MAX_PROGRAMLET_SECTIONS];
+    let mut sections = vec![
+        pyac_vliw_core::ProgramletSection::EMPTY;
+        codelet_count.min(pyac_vliw_core::MAX_PROGRAMLET_SECTIONS)
+    ];
     let section_count =
         pyac_vliw_core::scan_numeric_programlet_sections(words, codelet_count, &mut sections)
             .map_err(|error| PackExecutionError {

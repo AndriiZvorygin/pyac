@@ -50,21 +50,25 @@ cubin, checks that `/health` reports `rust-cuda-cubin` and the expected device
 within 60 seconds, and resumes VLIW admission through Housekeeper. Housekeeper
 stays running throughout.
 
-After readiness, the canary submits a 768×768 projection and one row of a
+After readiness, the canary submits a 768×768 projection and the complete
 768×768×768 product of **matrices**, Pyac key `zric hwet` (Open English
-WordNet 2025 `n:08284561-n`), through Housekeeper. It compares both outputs
-bit-for-bit with the Rust CPU interpreter. The matrix-product probe uses two
-rank-two storage sections: Sequence-way `atindex` (`pwoh`, HNUC `0x6127`)
-selects the left row, and the counted loop's Locative index selects the
-pre-transposed right row and output lane. The projection reports sequential and
-host-parallel `execute_pack` times, a powers-of-two worker sweep through the
-maximum, the best measured worker count, storage-preparation time, CUDA kernel
-time, and Housekeeper wall time. The matrix-row probe reports sequential and
-host-parallel CPU medians, CUDA kernel time, and Housekeeper wall time. The CPU
-paths use the same certified loop plan and per-iteration interpreter. Timed GPU
-samples exclude their warmups. Housekeeper wall time includes admission and
-queue delays; use `kernelGpuMs` to inspect GPU compute time. The default run is
-one warmup and one timed job for each probe.
+WordNet 2025 `n:08284561-n`), through Housekeeper. It compares every output
+lane bit-for-bit with the Rust CPU interpreter. The matrix product is one
+5.3 MB `.pyac` pack and one Housekeeper job containing all 768 independent row
+sections. Each row section uses counted Sequence-way `atindex` (`pwoh`, HNUC
+`0x6127`) to select its left row, then a counted loop's Locative index to
+select the pre-transposed right row and output lane. CUDA processes packet
+sections in bounded batches internally; those launches remain one worker
+request. The packet limit is 65,535 sections, allowing a row per 16-bit Pyac
+word identity. The projection reports sequential and host-parallel
+`execute_pack` times, a powers-of-two worker sweep through the maximum, the
+best measured worker count, storage-preparation time, CUDA kernel time, and
+Housekeeper wall time. The matrix sweep reports sequential and host-parallel
+CPU medians, CUDA kernel time, and Housekeeper wall time. CPU paths use the same
+interpreter as the device worker. Timed GPU samples exclude their warmups.
+Housekeeper wall time includes admission and queue delays; use `kernelGpuMs`
+to inspect GPU compute time. The default run is one warmup and one timed job for
+each probe.
 
 Housekeeper's idle reaper can stop the VLIW container with SIGTERM after the
 queue drains. It leaves Housekeeper running and keeps the candidate container

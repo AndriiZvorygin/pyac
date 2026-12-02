@@ -51,17 +51,21 @@ fn append_sentence(words: &mut std::vec::Vec<u32>, tokens: &[u32], boundaries: &
 }
 
 fn append_test_section(words: &mut std::vec::Vec<u32>, name: u32) {
+    append_test_section_named(words, &[name]);
+}
+
+fn append_test_section_named(words: &mut std::vec::Vec<u32>, name: &[u32]) {
+    let mut boundary = [0; MAX_PROGRAMLET_SECTION_NAME_WORDS + 5];
+    boundary[0] = NAME_TYPE;
+    boundary[1..1 + name.len()].copy_from_slice(name);
+    boundary[name.len() + 1] = NOMINATIVE;
+    boundary[name.len() + 2] = SECTION_MODULE;
+    boundary[name.len() + 3] = SECTION_PART;
+    boundary[name.len() + 4] = MOOD_DEFINITION;
     append_sentence(
         words,
-        &[
-            NAME_TYPE,
-            name,
-            NOMINATIVE,
-            SECTION_MODULE,
-            SECTION_PART,
-            MOOD_DEFINITION,
-        ],
-        &[2, 5],
+        &boundary[..name.len() + 5],
+        &[name.len() + 1, name.len() + 4],
     );
     append_sentence(
         words,
@@ -79,17 +83,11 @@ fn append_test_section(words: &mut std::vec::Vec<u32>, name: u32) {
         ],
         &[2, 7, 9],
     );
+    boundary[name.len() + 4] = MOOD_PARAGRAPH;
     append_sentence(
         words,
-        &[
-            NAME_TYPE,
-            name,
-            NOMINATIVE,
-            SECTION_MODULE,
-            SECTION_PART,
-            MOOD_PARAGRAPH,
-        ],
-        &[2, 5],
+        &boundary[..name.len() + 5],
+        &[name.len() + 1, name.len() + 4],
     );
 }
 

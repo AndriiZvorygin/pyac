@@ -73,7 +73,7 @@ fn scans_named_programlet_sections_as_independent_body_ranges() {
     let mut words = std::vec::Vec::new();
     append_test_section(&mut words, 0x1111);
     append_test_section(&mut words, 0x2222);
-    let mut sections = [ProgramletSection::EMPTY; MAX_PROGRAMLET_SECTIONS];
+    let mut sections = std::vec![ProgramletSection::EMPTY; MAX_PROGRAMLET_SECTIONS];
 
     let count =
         scan_numeric_programlet_sections(&words, words.len() / CODELET_WORDS, &mut sections)
@@ -90,11 +90,47 @@ fn scans_named_programlet_sections_as_independent_body_ranges() {
 }
 
 #[test]
+fn scans_the_full_u16_programlet_section_capacity() {
+    let mut words = std::vec::Vec::with_capacity(MAX_PROGRAMLET_SECTIONS * 3 * CODELET_WORDS);
+    let mut legal_roots = std::vec::Vec::new();
+    let mut root = crate::word_code::first_legal_root();
+    while let Some(identity) = root {
+        legal_roots.push(u32::from(identity));
+        root = crate::word_code::next_legal_root(identity);
+    }
+    assert!(
+        legal_roots.len() > 256,
+        "two-word test names need enough roots"
+    );
+    for index in 0..MAX_PROGRAMLET_SECTIONS {
+        let name = [
+            legal_roots[index / legal_roots.len()],
+            legal_roots[index % legal_roots.len()],
+        ];
+        append_test_section_named(&mut words, &name);
+    }
+    let mut sections = std::vec![ProgramletSection::EMPTY; MAX_PROGRAMLET_SECTIONS];
+
+    let count =
+        scan_numeric_programlet_sections(&words, words.len() / CODELET_WORDS, &mut sections)
+            .expect("all u16-addressable section names fit in one packet");
+
+    assert_eq!(count, MAX_PROGRAMLET_SECTIONS);
+    assert_eq!(sections[0].name_words[0], legal_roots[0]);
+    assert_eq!(sections[0].name_words[1], legal_roots[0]);
+    let last_name = [
+        legal_roots[(count - 1) / legal_roots.len()],
+        legal_roots[(count - 1) % legal_roots.len()],
+    ];
+    assert_eq!(&sections[count - 1].name_words[..2], &last_name);
+}
+
+#[test]
 fn rejects_duplicate_or_mismatched_programlet_section_names() {
     let mut duplicate = std::vec::Vec::new();
     append_test_section(&mut duplicate, 0x1111);
     append_test_section(&mut duplicate, 0x1111);
-    let mut sections = [ProgramletSection::EMPTY; MAX_PROGRAMLET_SECTIONS];
+    let mut sections = std::vec![ProgramletSection::EMPTY; MAX_PROGRAMLET_SECTIONS];
     assert_eq!(
         scan_numeric_programlet_sections(
             &duplicate,

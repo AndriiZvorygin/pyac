@@ -861,6 +861,83 @@ fn vector_dependency_shape_and_runtime_eligibility_stay_aligned() {
 }
 
 #[test]
+fn rank_two_dot_product_store_has_an_exact_normalizer_role_set() {
+    use super::super::dependency_normalizer::is_supported_local_action;
+
+    const LEFT: u32 = 0x4930;
+    const RIGHT: u32 = 0x4ac6;
+    const OUTPUT: u32 = 0x5184;
+    const SCALAR_WORD: u32 = 0x0d62;
+    const PRODUCE_WORD: u32 = 0x8944;
+
+    fn action_tokens(
+        include_sequence_way: bool,
+        sequence_way_is_atindex: bool,
+    ) -> std::vec::Vec<u32> {
+        let mut tokens = std::vec![
+            NAME_TYPE,
+            LEFT,
+            ACCUSATIVE,
+            NAME_TYPE,
+            OUTPUT,
+            DESTINATION,
+            THIS_WORD,
+            GENITIVE_CASE,
+            FROM_INDEX,
+            GENITIVE_CASE,
+            NUMBER_TYPE,
+            LOCATIVE,
+            NAME_TYPE,
+            RIGHT,
+            INSTRUMENTAL,
+        ];
+        if include_sequence_way {
+            if sequence_way_is_atindex {
+                tokens.extend([
+                    THIS_WORD,
+                    GENITIVE_CASE,
+                    SEQUENCE_WAY,
+                    GENITIVE_CASE,
+                    NUMBER_TYPE,
+                    SEQUENCE_WAY,
+                ]);
+            } else {
+                tokens.extend([NUMBER_QUOTE, 0, SEQUENCE_WAY]);
+            }
+        }
+        tokens.extend([SCALAR_WORD, PRODUCE_WORD, DEONTIC]);
+        tokens
+    }
+
+    fn is_supported(tokens: &[u32]) -> bool {
+        let mut words = std::vec::Vec::new();
+        let boundaries = tokens
+            .iter()
+            .enumerate()
+            .filter_map(|(index, token)| {
+                (matches!(
+                    *token,
+                    ACCUSATIVE | LOCATIVE | DESTINATION | INSTRUMENTAL | DEONTIC
+                ) || (*token == SEQUENCE_WAY && index > 0 && tokens[index - 1] == NUMBER_TYPE))
+                    .then_some(index)
+            })
+            .collect::<std::vec::Vec<_>>();
+        append_sentence(&mut words, tokens, &boundaries);
+        let codelet_count = words.len() / CODELET_WORDS;
+        let (token_count, _) = collect_sentence_at(&words, codelet_count, 0, codelet_count, 0)
+            .expect("dot-product action boundaries");
+        let view = SentenceView::new(&words, 0, token_count);
+        let mut sentence = ParsedSentence::empty();
+        assert_eq!(parse_sentence(&view, &mut sentence), 0);
+        is_supported_local_action(&sentence, &view)
+    }
+
+    assert!(is_supported(&action_tokens(true, true)));
+    assert!(!is_supported(&action_tokens(false, true)));
+    assert!(!is_supported(&action_tokens(true, false)));
+}
+
+#[test]
 fn aliased_working_storage_vectors_decline_dependency_normalization() {
     let mut frames = ProgramletStack::EMPTY;
     frames.vector_slots[0] = ProgramletVectorSlot {
