@@ -1,8 +1,5 @@
 use super::*;
 
-const SECTION_NAME_HASH_SLOTS: usize = 1 << 17;
-const SECTION_NAME_HASH_MASK: usize = SECTION_NAME_HASH_SLOTS - 1;
-
 fn section_name_hash(words: &[u32; MAX_PROGRAMLET_SECTION_NAME_WORDS], length: usize) -> u32 {
     let mut hash = 0x811c_9dc5u32;
     let mut index = 0;
@@ -133,18 +130,23 @@ pub fn scan_numeric_programlet_sections(
     words: &[impl VliwWord],
     codelet_count: usize,
     sections: &mut [ProgramletSection],
+    section_name_slots: &mut [u32],
 ) -> Result<usize, u32> {
     if codelet_count == 0 || codelet_count > words.len() / CODELET_WORDS {
         return Err(ERROR_MALFORMED);
     }
+    if codelet_count > u32::MAX as usize
+        || sections.len() >= u32::MAX as usize
+        || section_name_slots.len() < sections.len().saturating_mul(2)
+    {
+        return Err(ERROR_PROGRAM_CAPACITY);
+    }
+    section_name_slots.fill(0);
     let mut section_count = 0usize;
     let mut cursor = 0usize;
-    // Keep duplicate-name validation linear at the packet limit. At maximum
-    // load this open-addressed table is at most half full.
-    let mut section_name_slots = [0u32; SECTION_NAME_HASH_SLOTS];
 
     while cursor < codelet_count {
-        if section_count >= sections.len() || section_count >= MAX_PROGRAMLET_SECTIONS {
+        if section_count >= sections.len() {
             return Err(ERROR_PROGRAM_CAPACITY);
         }
         let section_start = cursor;
@@ -180,7 +182,7 @@ pub fn scan_numeric_programlet_sections(
             name_index += 1;
         }
         let name_hash = section_name_hash(&name_words, section_name.length);
-        let mut hash_slot = name_hash as usize & SECTION_NAME_HASH_MASK;
+        let mut hash_slot = name_hash as usize % section_name_slots.len();
         loop {
             let prior_plus_one = array_at!(section_name_slots, hash_slot) as usize;
             if prior_plus_one == 0 {
@@ -197,7 +199,10 @@ pub fn scan_numeric_programlet_sections(
             ) {
                 return Err(ERROR_MALFORMED);
             }
-            hash_slot = (hash_slot + 1) & SECTION_NAME_HASH_MASK;
+            hash_slot += 1;
+            if hash_slot == section_name_slots.len() {
+                hash_slot = 0;
+            }
         }
 
         cursor = body_start;
@@ -254,11 +259,7 @@ pub fn scan_numeric_programlet_sections(
                     name_length: section_name.length as u32,
                     name_words,
                 };
-                array_put!(
-                    &mut section_name_slots,
-                    hash_slot,
-                    (section_count + 1) as u32
-                );
+                array_put!(section_name_slots, hash_slot, (section_count + 1) as u32);
                 section_count += 1;
                 cursor = next_codelet;
                 break;

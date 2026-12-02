@@ -312,12 +312,11 @@ impl CudaDevice {
 
         let start = Instant::now();
         let (mut src, mut dst) = (input.address, result.address);
-        let directory_base = directory.address;
-        let sections_base = sections.address;
-        let (mut directory, mut descriptors) = (directory_base, sections_base);
-        let (mut count, mut section_total) =
-            (executable_codelets.len() as u32, section_count as u32);
-        let mut section_base = 0u32;
+        let (mut directory, mut descriptors) = (directory.address, sections.address);
+        let mut count = u32::try_from(executable_codelets.len())
+            .map_err(|_| "codelet count exceeds the CUDA u32 argument".to_owned())?;
+        let mut section_total = u32::try_from(section_count)
+            .map_err(|_| "section count exceeds the CUDA u32 argument".to_owned())?;
         let (mut storage_descriptor_words, mut storage_name_count, mut storage_payload_words) = (
             storage_descriptors.len() as u32,
             storage_names.len() as u32,
@@ -357,7 +356,6 @@ impl CudaDevice {
         let mut completion_address = completion_buffer
             .as_ref()
             .map_or(0, |buffer| buffer.address);
-        args[19] = from_mut(&mut completion_address).cast();
         let (mut working_binding_address, mut working_name_address, mut working_payload_address) = (
             working_binding_buffer.address,
             working_name_buffer.address,
@@ -373,21 +371,25 @@ impl CudaDevice {
         let (entry, blocks, block_size) = if section_count > 0 {
             args[3] = from_mut(&mut descriptors).cast();
             args[4] = from_mut(&mut section_total).cast();
-            args[5] = from_mut(&mut section_base).cast();
-            args[6] = from_mut(&mut directory).cast();
-            args[7] = from_mut(&mut storage_descriptor_address).cast();
-            args[8] = from_mut(&mut storage_descriptor_words).cast();
-            args[9] = from_mut(&mut storage_name_address).cast();
-            args[10] = from_mut(&mut storage_name_count).cast();
-            args[11] = from_mut(&mut storage_payload_address).cast();
-            args[12] = from_mut(&mut storage_payload_words).cast();
-            args[13] = from_mut(&mut working_binding_address).cast();
-            args[14] = from_mut(&mut working_binding_count).cast();
-            args[15] = from_mut(&mut working_name_address).cast();
-            args[16] = from_mut(&mut working_name_count).cast();
-            args[17] = from_mut(&mut working_payload_address).cast();
-            args[18] = from_mut(&mut working_payload_words).cast();
-            (2, section_total, 1)
+            args[5] = from_mut(&mut directory).cast();
+            args[6] = from_mut(&mut storage_descriptor_address).cast();
+            args[7] = from_mut(&mut storage_descriptor_words).cast();
+            args[8] = from_mut(&mut storage_name_address).cast();
+            args[9] = from_mut(&mut storage_name_count).cast();
+            args[10] = from_mut(&mut storage_payload_address).cast();
+            args[11] = from_mut(&mut storage_payload_words).cast();
+            args[12] = from_mut(&mut working_binding_address).cast();
+            args[13] = from_mut(&mut working_binding_count).cast();
+            args[14] = from_mut(&mut working_name_address).cast();
+            args[15] = from_mut(&mut working_name_count).cast();
+            args[16] = from_mut(&mut working_payload_address).cast();
+            args[17] = from_mut(&mut working_payload_words).cast();
+            args[18] = from_mut(&mut completion_address).cast();
+            (
+                2,
+                section_count.min(pyac_vliw_core::MAX_PROGRAMLET_SECTION_WORKERS) as u32,
+                1,
+            )
         } else if let Some(plan) = parallel_loop {
             let loop_count = plan.start_index.abs_diff(plan.end_index);
             args[3] = from_mut(&mut directory).cast();
@@ -435,38 +437,22 @@ impl CudaDevice {
                 "record start event",
             )?;
             if section_count > 0 {
-                let mut section_offset = 0usize;
-                while section_offset < section_count {
-                    let batch_count = (section_count - section_offset)
-                        .min(pyac_vliw_core::MAX_PROGRAMLET_SECTIONS_PER_DEVICE_BATCH);
-                    section_total = batch_count as u32;
-                    section_base = section_offset as u32;
-                    descriptors = sections_base
-                        + (section_offset * SECTION_DESCRIPTOR_STRIDE * std::mem::size_of::<u32>())
-                            as u64;
-                    directory = directory_base
-                        + (section_offset
-                            * pyac_vliw_core::PROGRAMLET_ROUTINE_DIRECTORY_WORDS
-                            * std::mem::size_of::<u32>()) as u64;
-                    std::hint::black_box((section_total, section_base, descriptors, directory));
-                    check(
-                        (driver.launch)(
-                            self.kernels[entry],
-                            batch_count as u32,
-                            1,
-                            1,
-                            block_size,
-                            1,
-                            1,
-                            0,
-                            null_mut(),
-                            args.as_mut_ptr(),
-                            null_mut(),
-                        ),
-                        "launch section batch",
-                    )?;
-                    section_offset += batch_count;
-                }
+                check(
+                    (driver.launch)(
+                        self.kernels[entry],
+                        blocks,
+                        1,
+                        1,
+                        block_size,
+                        1,
+                        1,
+                        0,
+                        null_mut(),
+                        args.as_mut_ptr(),
+                        null_mut(),
+                    ),
+                    "launch section kernel",
+                )?;
             } else {
                 check(
                     (driver.launch)(

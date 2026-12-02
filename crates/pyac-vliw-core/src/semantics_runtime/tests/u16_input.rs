@@ -40,16 +40,17 @@ fn scans_section_headers_directly_from_packed_u16_words() {
         .copied()
         .map(|word| u16::try_from(word).expect("VLIW input word fits u16"))
         .collect::<std::vec::Vec<_>>();
-    let mut wide_sections = std::vec![ProgramletSection::EMPTY; MAX_PROGRAMLET_SECTIONS];
-    let mut packed_sections = std::vec![ProgramletSection::EMPTY; MAX_PROGRAMLET_SECTIONS];
+    let section_capacity = wide_words.len() / CODELET_WORDS;
+    let mut wide_sections = std::vec![ProgramletSection::EMPTY; section_capacity];
+    let mut packed_sections = std::vec![ProgramletSection::EMPTY; section_capacity];
 
-    let wide_count = scan_numeric_programlet_sections(
+    let wide_count = scan_programlet_sections(
         &wide_words,
         wide_words.len() / CODELET_WORDS,
         &mut wide_sections,
     )
     .unwrap();
-    let packed_count = scan_numeric_programlet_sections(
+    let packed_count = scan_programlet_sections(
         &packed_words,
         packed_words.len() / CODELET_WORDS,
         &mut packed_sections,

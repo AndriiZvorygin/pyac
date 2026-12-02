@@ -87,10 +87,15 @@ fn run() -> Result<(), Box<dyn Error>> {
         }
         Some("prepare-sweep") => {
             let directory = args.next().ok_or("prepare-sweep requires an output directory")?;
+            let rows = args
+                .next()
+                .map(|value| value.parse::<usize>())
+                .transpose()?
+                .unwrap_or(WIDTH);
             if args.next().is_some() {
                 return Err("too many prepare-sweep arguments".into());
             }
-            prepare_sweep(Path::new(&directory))
+            prepare_sweep(Path::new(&directory), rows)
         }
         Some("authenticate") => {
             let pack = args.next().ok_or("authenticate requires the job pack")?;
@@ -147,7 +152,7 @@ fn run() -> Result<(), Box<dyn Error>> {
             }
             verify_sweep(Path::new(&directory), Path::new(&response), wall_ms)
         }
-        _ => Err("usage: pyac-projection-bench prepare <directory> | prepare-rowwise <directory> | prepare-sweep <directory> | authenticate <job.pyac> <upload.pyac> <username> <host-id> <handle-id> <secret.pya> | verify <directory> <response.json> <housekeeper-wall-ms> | verify-rowwise <directory> <response.json> <housekeeper-wall-ms> | verify-sweep <directory> <response.json> <housekeeper-wall-ms>".into()),
+        _ => Err("usage: pyac-projection-bench prepare <directory> | prepare-rowwise <directory> | prepare-sweep <directory> [rows] | authenticate <job.pyac> <upload.pyac> <username> <host-id> <handle-id> <secret.pya> | verify <directory> <response.json> <housekeeper-wall-ms> | verify-rowwise <directory> <response.json> <housekeeper-wall-ms> | verify-sweep <directory> <response.json> <housekeeper-wall-ms>".into()),
     }
 }
 
@@ -598,13 +603,16 @@ fn prepare_rowwise(directory: &Path) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-fn prepare_sweep(directory: &Path) -> Result<(), Box<dyn Error>> {
+fn prepare_sweep(directory: &Path, rows: usize) -> Result<(), Box<dyn Error>> {
+    if rows == 0 || rows > WIDTH {
+        return Err(format!("sweep rows must be in 1..={WIDTH}").into());
+    }
     fs::create_dir_all(directory)?;
-    let pack_bytes = rowwise_matrix_product_batch_pack(0, WIDTH)?;
+    let pack_bytes = rowwise_matrix_product_batch_pack(0, rows)?;
     let pack = decode_pack(&pack_bytes)?;
     let expected = matrix_result_bits(&execute_pack_sequential(&pack)?)?;
     let cpu_worker_count = std::thread::available_parallelism()
-        .map(|count| count.get().min(WIDTH))
+        .map(|count| count.get().min(rows))
         .unwrap_or(1);
     let parallel = execute_pack_with_parallelism(&pack, cpu_worker_count)?;
     if matrix_result_bits(&parallel)? != expected {
@@ -639,7 +647,7 @@ fn prepare_sweep(directory: &Path) -> Result<(), Box<dyn Error>> {
     fs::write(
         directory.join("matrix-sweep.json"),
         serde_json::to_vec(&json!({
-            "rows": WIDTH,
+            "rows": rows,
             "width": WIDTH,
             "packBytes": pack_bytes.len(),
             "cpuSequentialMedianMs": cpu_sequential_median_ms,
@@ -649,10 +657,10 @@ fn prepare_sweep(directory: &Path) -> Result<(), Box<dyn Error>> {
     )?;
     println!(
         "PREPARED matrix_product_sweep={}x{}x{} rows={} one_pack_bytes={} cpu_sequential_median_ms={:.3} cpu_parallel_median_ms={:.3} cpu_parallel_workers={}",
+        rows,
         WIDTH,
         WIDTH,
-        WIDTH,
-        WIDTH,
+        rows,
         pack_bytes.len(),
         cpu_sequential_median_ms,
         cpu_parallel_median_ms,
@@ -888,10 +896,11 @@ fn verify_sweep(
     housekeeper_wall_ms: f64,
 ) -> Result<(), Box<dyn Error>> {
     let expected: Value = serde_json::from_slice(&fs::read(directory.join("matrix-sweep.json"))?)?;
-    if expected["rows"].as_u64() != Some(WIDTH as u64)
-        || expected["width"].as_u64() != Some(WIDTH as u64)
-    {
-        return Err("CPU reference metadata does not describe a 768-row sweep".into());
+    let rows = expected["rows"]
+        .as_u64()
+        .ok_or("CPU reference row count is missing")? as usize;
+    if rows == 0 || rows > WIDTH || expected["width"].as_u64() != Some(WIDTH as u64) {
+        return Err("CPU reference metadata has an invalid matrix sweep shape".into());
     }
     let response: Value = serde_json::from_slice(&fs::read(response_path)?)?;
     let result =
@@ -912,20 +921,20 @@ fn verify_sweep(
     let values = result["values"]
         .as_array()
         .ok_or("GPU response has no values array")?;
-    if records.len() != WIDTH || values.len() != WIDTH {
+    if records.len() != rows || values.len() != rows {
         return Err(format!(
-            "one request returned {} section records and {} values; expected {WIDTH} of each",
+            "one request returned {} section records and {} values; expected {rows} of each",
             records.len(),
             values.len()
         )
         .into());
     }
-    let mut seen = vec![false; WIDTH];
+    let mut seen = vec![false; rows];
     for record in records {
         let row = record["sectionIndex"]
             .as_u64()
             .ok_or("GPU section result has no numeric sectionIndex")? as usize;
-        if row >= WIDTH || std::mem::replace(&mut seen[row], true) {
+        if row >= rows || std::mem::replace(&mut seen[row], true) {
             return Err(format!("GPU returned an invalid or duplicate row index {row}").into());
         }
         let cpu: Value = serde_json::from_slice(&fs::read(
@@ -966,8 +975,8 @@ fn verify_sweep(
         return Err(format!("GPU response omitted row {row}").into());
     }
     println!(
-        "PASS one_request_matrix_sweep={}x{}x{} rows_verified={WIDTH} device=\"{device}\" cpu_sequential_median_ms={:.3} cpu_parallel_median_ms={:.3} cpu_parallel_workers={} housekeeper_wall_ms={housekeeper_wall_ms:.3}{}",
-        WIDTH,
+        "PASS one_request_matrix_sweep={}x{}x{} rows_verified={rows} device=\"{device}\" cpu_sequential_median_ms={:.3} cpu_parallel_median_ms={:.3} cpu_parallel_workers={} housekeeper_wall_ms={housekeeper_wall_ms:.3}{}",
+        rows,
         WIDTH,
         WIDTH,
         expected["cpuSequentialMedianMs"].as_f64().unwrap_or(0.0),
@@ -1483,14 +1492,14 @@ mod tests {
         let executable_codelet_count = pyac::prepare_storage_sections(&pack.codelets)
             .expect("matrix sweep storage sections")
             .executable_codelet_count;
-        let mut scanned_sections = std::vec![
-            pyac_vliw_core::ProgramletSection::EMPTY;
-            executable_codelet_count.min(pyac_vliw_core::MAX_PROGRAMLET_SECTIONS)
-        ];
+        let mut scanned_sections =
+            std::vec![pyac_vliw_core::ProgramletSection::EMPTY; executable_codelet_count];
+        let mut section_name_slots = std::vec![0; executable_codelet_count * 2];
         let scan_count = pyac_vliw_core::scan_numeric_programlet_sections(
             pack.codelets.as_flattened(),
             executable_codelet_count,
             &mut scanned_sections,
+            &mut section_name_slots,
         )
         .expect("scan all section headers");
         assert_eq!(scan_count, TEST_ROWS);

@@ -1,5 +1,5 @@
 use pyac_vliw_core::{
-    CODELET_WORDS, MAX_PROGRAMLET_SECTIONS, PROGRAMLET_ROUTINE_DIRECTORY_WORDS, ProgramletSection,
+    CODELET_WORDS, PROGRAMLET_ROUTINE_DIRECTORY_WORDS, ProgramletSection,
     build_programlet_routine_directory_words,
 };
 
@@ -16,13 +16,10 @@ pub(crate) fn prepare_dispatch_words(
     if directory_count == 0 {
         return Ok(vec![0]);
     }
-    if directory_count > MAX_PROGRAMLET_SECTIONS {
-        return Err(format!(
-            "programlet dispatch directory count exceeds {MAX_PROGRAMLET_SECTIONS}"
-        ));
-    }
-
-    let mut output = vec![0u32; directory_count * PROGRAMLET_ROUTINE_DIRECTORY_WORDS];
+    let directory_words = directory_count
+        .checked_mul(PROGRAMLET_ROUTINE_DIRECTORY_WORDS)
+        .ok_or_else(|| "programlet dispatch directory size overflows address space".to_owned())?;
+    let mut output = vec![0u32; directory_words];
     let mut index = 0;
     while index < directory_count {
         let (base_codelet, codelet_count) = if sections.is_empty() {

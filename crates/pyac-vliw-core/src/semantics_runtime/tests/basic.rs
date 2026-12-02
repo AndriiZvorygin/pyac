@@ -73,11 +73,10 @@ fn scans_named_programlet_sections_as_independent_body_ranges() {
     let mut words = std::vec::Vec::new();
     append_test_section(&mut words, 0x1111);
     append_test_section(&mut words, 0x2222);
-    let mut sections = std::vec![ProgramletSection::EMPTY; MAX_PROGRAMLET_SECTIONS];
+    let mut sections = std::vec![ProgramletSection::EMPTY; 2];
 
     let count =
-        scan_numeric_programlet_sections(&words, words.len() / CODELET_WORDS, &mut sections)
-            .unwrap();
+        scan_programlet_sections(&words, words.len() / CODELET_WORDS, &mut sections).unwrap();
 
     assert_eq!(count, 2);
     assert_eq!(sections[0].codelet_start, 1);
@@ -90,8 +89,9 @@ fn scans_named_programlet_sections_as_independent_body_ranges() {
 }
 
 #[test]
-fn scans_the_full_u16_programlet_section_capacity() {
-    let mut words = std::vec::Vec::with_capacity(MAX_PROGRAMLET_SECTIONS * 3 * CODELET_WORDS);
+fn scans_programlet_sections_past_the_u16_word_space() {
+    const TEST_SECTIONS: usize = u16::MAX as usize + 1;
+    let mut words = std::vec::Vec::with_capacity(TEST_SECTIONS * 3 * CODELET_WORDS);
     let mut legal_roots = std::vec::Vec::new();
     let mut root = crate::word_code::first_legal_root();
     while let Some(identity) = root {
@@ -102,20 +102,19 @@ fn scans_the_full_u16_programlet_section_capacity() {
         legal_roots.len() > 256,
         "two-word test names need enough roots"
     );
-    for index in 0..MAX_PROGRAMLET_SECTIONS {
+    for index in 0..TEST_SECTIONS {
         let name = [
             legal_roots[index / legal_roots.len()],
             legal_roots[index % legal_roots.len()],
         ];
         append_test_section_named(&mut words, &name);
     }
-    let mut sections = std::vec![ProgramletSection::EMPTY; MAX_PROGRAMLET_SECTIONS];
+    let mut sections = std::vec![ProgramletSection::EMPTY; TEST_SECTIONS];
 
-    let count =
-        scan_numeric_programlet_sections(&words, words.len() / CODELET_WORDS, &mut sections)
-            .expect("all u16-addressable section names fit in one packet");
+    let count = scan_programlet_sections(&words, words.len() / CODELET_WORDS, &mut sections)
+        .expect("section count is not limited by the Pyac word width");
 
-    assert_eq!(count, MAX_PROGRAMLET_SECTIONS);
+    assert_eq!(count, TEST_SECTIONS);
     assert_eq!(sections[0].name_words[0], legal_roots[0]);
     assert_eq!(sections[0].name_words[1], legal_roots[0]);
     let last_name = [
@@ -130,13 +129,9 @@ fn rejects_duplicate_or_mismatched_programlet_section_names() {
     let mut duplicate = std::vec::Vec::new();
     append_test_section(&mut duplicate, 0x1111);
     append_test_section(&mut duplicate, 0x1111);
-    let mut sections = std::vec![ProgramletSection::EMPTY; MAX_PROGRAMLET_SECTIONS];
+    let mut sections = std::vec![ProgramletSection::EMPTY; 2];
     assert_eq!(
-        scan_numeric_programlet_sections(
-            &duplicate,
-            duplicate.len() / CODELET_WORDS,
-            &mut sections,
-        ),
+        scan_programlet_sections(&duplicate, duplicate.len() / CODELET_WORDS, &mut sections,),
         Err(ERROR_MALFORMED)
     );
 
@@ -145,11 +140,7 @@ fn rejects_duplicate_or_mismatched_programlet_section_names() {
     let close = mismatched.len() - CODELET_WORDS;
     mismatched[close + 2] = 0x2222;
     assert_eq!(
-        scan_numeric_programlet_sections(
-            &mismatched,
-            mismatched.len() / CODELET_WORDS,
-            &mut sections,
-        ),
+        scan_programlet_sections(&mismatched, mismatched.len() / CODELET_WORDS, &mut sections,),
         Err(ERROR_MALFORMED)
     );
 }
