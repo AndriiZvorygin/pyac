@@ -66,6 +66,11 @@ bash container/pyac-vliw-runtime/command/parity.sh
 
 It submits scalar, dependency-wave, section-order, and vector-lane `.pyac`
 fixtures through Housekeeper and checks each result against the CPU reference.
+The vector dependency fixture runs all seven existing inline elementwise
+operations, then a dependent vector add. It requires two dependency waves, all
+eight actions to report through the CUDA dependency worker, and zero lane-worker
+actions for that fixture. The probe first checks that the Rust CPU scheduler
+returns the same vector as source-order execution of that `.pyac` program.
 The vector fixture adds two 16-lane float32 vectors, takes elementwise maximum
 and minimum, then multiplies, subtracts, and divides by scalars and applies
 `exponential`. Binary vector actions read the left vector from `source` and the

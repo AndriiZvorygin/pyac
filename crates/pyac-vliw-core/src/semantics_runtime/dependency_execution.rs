@@ -2,6 +2,11 @@ use super::dependency_normalizer::{
     MAX_DEPENDENCY_PROGRAMLET_BINDINGS, MAX_DEPENDENCY_PROGRAMLET_IDENTITIES,
     MAX_DEPENDENCY_PROGRAMLET_NODES, is_supported_local_action,
 };
+use super::programlet_actions::{
+    PROGRAMLET_DEPENDENCY_ACTION_VECTOR, programlet_vector_dependency_is_inline,
+    programlet_vector_slot_at,
+};
+use super::programlet_vector_values::write_local_vector_values;
 use super::*;
 
 /// Executes captured dependency actions. Synchronous workers receive a whole
@@ -174,8 +179,8 @@ pub fn has_dependency_action_run(
     false
 }
 
-/// Find the maximal leading run of at least two supported local scalar
-/// actions. The ordinary interpreter retains control of every other sentence.
+/// Find the maximal leading run of at least two supported local scalar or
+/// inline-vector actions. The ordinary interpreter retains all other sentences.
 pub(super) fn supported_local_action_prefix_end(
     words: &[impl VliwWord],
     base_codelet: usize,
@@ -211,10 +216,10 @@ pub(super) fn supported_local_action_prefix_end(
     Ok(if count >= 2 { cursor } else { start })
 }
 
-/// Execute a bounded scalar-action region in dependency-wave order. The caller
-/// owns the planner buffers so host and device integrations can choose their
-/// own scratch placement. Unsupported effects return `Ok(None)` and leave the
-/// frame unchanged for the sequential interpreter to handle.
+/// Execute a bounded scalar or inline-vector action region in dependency-wave
+/// order. The caller owns planner buffers so host and device integrations can
+/// choose their scratch placement. Unsupported effects return `Ok(None)` and
+/// leave the frame unchanged for the interpreter to handle.
 #[allow(clippy::too_many_arguments)]
 pub fn execute_scheduled_local_actions(
     words: &[impl VliwWord],
@@ -246,9 +251,9 @@ pub fn execute_scheduled_local_actions(
     )
 }
 
-/// Schedule a bounded scalar-action region through the caller's worker. A
-/// synchronous worker receives ready waves; a pipelined worker can keep a
-/// bounded set of actions in flight and release successors as each completes.
+/// Schedule a bounded scalar or inline-vector action region through the
+/// caller's worker. A synchronous worker receives ready waves; a pipelined
+/// worker can keep actions in flight and release successors as each completes.
 #[allow(clippy::too_many_arguments)]
 pub fn execute_scheduled_local_actions_with_executor(
     words: &[impl VliwWord],
@@ -300,6 +305,62 @@ pub fn execute_scheduled_local_actions_with_executor(
     if scratch.nodes[..shape.node_count]
         .iter()
         .any(|node| node.opaque)
+    {
+        return Ok(None);
+    }
+    let mut vector_preflight_index = 0usize;
+    let mut vector_node_count = 0usize;
+    let mut vector_nodes = [false; MAX_DEPENDENCY_PROGRAMLET_NODES];
+    while vector_preflight_index < shape.node_count {
+        let sentence_start = sentence_start_for_ordinal(
+            words,
+            base_codelet,
+            codelet_count,
+            routine_start,
+            routine_end,
+            vector_preflight_index,
+        )?;
+        let (token_count, _) = collect_sentence_at(
+            words,
+            base_codelet + codelet_count,
+            base_codelet,
+            codelet_count,
+            sentence_start,
+        )?;
+        let tokens = SentenceView::new(words, base_codelet + sentence_start, token_count);
+        let mut sentence = ParsedSentence::empty();
+        let parse_error = parse_programlet_dependency_sentence(&tokens, &mut sentence);
+        if parse_error != 0 {
+            return Err(parse_error);
+        }
+        let is_vector_action = sentence.field(DESTINATION).is_some_and(|destination| {
+            let mut name = NameSpan::EMPTY;
+            let mut kind = 0;
+            typed_name_span(&tokens, destination, &mut name, &mut kind) == 0
+                && kind == VALUE_VECTOR_FLOAT
+        });
+        if is_vector_action {
+            if !programlet_vector_dependency_is_inline(
+                &sentence,
+                &tokens,
+                names,
+                frames,
+                frame_index,
+            ) {
+                return Ok(None);
+            }
+            vector_nodes[vector_preflight_index] = true;
+            vector_node_count += 1;
+        }
+        vector_preflight_index += 1;
+    }
+    if vector_node_count != 0
+        && (vector_node_count < 2
+            || !vector_actions_have_distinct_destinations(
+                &scratch.nodes[..shape.node_count],
+                &scratch.identities[..shape.identity_count],
+                &vector_nodes[..shape.node_count],
+            ))
     {
         return Ok(None);
     }
@@ -411,17 +472,11 @@ pub fn execute_scheduled_local_actions_with_executor(
         if !frame_row_is_valid::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&frames.slots, frame_index) {
             return Err(ERROR_MALFORMED);
         }
-        let slots =
-            frame_row_mut::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&mut frames.slots, frame_index);
         for (action, result) in wave_actions.iter().zip(wave_results.iter()) {
-            let slot_index = action.target_slot as usize;
-            if slot_index >= MAX_PROGRAMLET_LOCAL_SLOTS {
-                return Err(ERROR_MALFORMED);
-            }
-            let mut slot = array_at!(*slots, slot_index);
-            slot.value = result.value;
-            slot.value_kind = result.value_kind;
-            array_put!(slots, slot_index, slot);
+            validate_dependency_action_result(action, result, frames, frame_index)?;
+        }
+        for (action, result) in wave_actions.iter().zip(wave_results.iter()) {
+            commit_dependency_action_result(action, result, frames, frame_index)?;
         }
         position = 0;
         while position < ready_count {
@@ -517,20 +572,9 @@ fn execute_pipelined_local_actions(
         if completion.result.error != 0 {
             return Err(completion.result.error);
         }
-        if !frame_row_is_valid::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&frames.slots, frame_index) {
-            return Err(ERROR_MALFORMED);
-        }
         let action = scratch.actions[node_index];
-        let slot_index = action.target_slot as usize;
-        if slot_index >= MAX_PROGRAMLET_LOCAL_SLOTS {
-            return Err(ERROR_MALFORMED);
-        }
-        let slots =
-            frame_row_mut::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&mut frames.slots, frame_index);
-        let mut slot = array_at!(*slots, slot_index);
-        slot.value = completion.result.value;
-        slot.value_kind = completion.result.value_kind;
-        array_put!(slots, slot_index, slot);
+        validate_dependency_action_result(&action, &completion.result, frames, frame_index)?;
+        commit_dependency_action_result(&action, &completion.result, frames, frame_index)?;
         complete_dependency_node(
             node_count,
             &scratch.edge_matrix,
@@ -542,6 +586,113 @@ fn execute_pipelined_local_actions(
         completed_nodes += 1;
         in_flight -= 1;
     }
+    Ok(())
+}
+
+fn validate_dependency_action_result(
+    action: &ProgramletDependencyAction,
+    result: &ProgramletDependencyActionResult,
+    frames: &ProgramletStack,
+    frame_index: usize,
+) -> Result<(), u32> {
+    if action.kind == PROGRAMLET_DEPENDENCY_ACTION_VECTOR {
+        if frame_index >= MAX_PROGRAMLET_CALL_DEPTH {
+            return Err(ERROR_MALFORMED);
+        }
+        let slot_index = action.target_slot as usize;
+        if slot_index >= MAX_PROGRAMLET_VECTOR_LOCAL_SLOTS {
+            return Err(ERROR_MALFORMED);
+        }
+        let vector_slot_offset = frame_index * MAX_PROGRAMLET_VECTOR_LOCAL_SLOTS + slot_index;
+        let slot = programlet_vector_slot_at(frames, vector_slot_offset);
+        if slot.storage_binding != 0
+            || slot.value_kind != action.vector_kind
+            || slot.length != action.vector_length
+            || result.vector_kind != action.vector_kind
+            || result.vector_length != action.vector_length
+            || result.vector_length == 0
+            || result.vector_length as usize > MAX_VECTOR_LANES
+        {
+            return Err(ERROR_UNSUPPORTED);
+        }
+        return Ok(());
+    }
+    if !frame_row_is_valid::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&frames.slots, frame_index)
+        || action.target_slot as usize >= MAX_PROGRAMLET_LOCAL_SLOTS
+    {
+        return Err(ERROR_MALFORMED);
+    }
+    Ok(())
+}
+
+fn vector_actions_have_distinct_destinations(
+    nodes: &[DependencyNode],
+    identities: &[VersionedBinding],
+    vector_nodes: &[bool],
+) -> bool {
+    if nodes.len() != vector_nodes.len() {
+        return false;
+    }
+    let mut node_index = 0usize;
+    while node_index < nodes.len() {
+        if vector_nodes[node_index] {
+            let node = nodes[node_index];
+            if node.write_count != 1 {
+                return false;
+            }
+            let identity_id = node.writes[0];
+            let Some(identity) = identity_id
+                .checked_sub(1)
+                .and_then(|index| identities.get(index as usize))
+            else {
+                return false;
+            };
+            let mut previous = 0usize;
+            while previous < node_index {
+                if vector_nodes[previous] {
+                    let prior = nodes[previous];
+                    if prior.write_count != 1 {
+                        return false;
+                    }
+                    let prior_id = prior.writes[0];
+                    let Some(prior_identity) = prior_id
+                        .checked_sub(1)
+                        .and_then(|index| identities.get(index as usize))
+                    else {
+                        return false;
+                    };
+                    if prior_identity.binding == identity.binding {
+                        return false;
+                    }
+                }
+                previous += 1;
+            }
+        }
+        node_index += 1;
+    }
+    true
+}
+
+fn commit_dependency_action_result(
+    action: &ProgramletDependencyAction,
+    result: &ProgramletDependencyActionResult,
+    frames: &mut ProgramletStack,
+    frame_index: usize,
+) -> Result<(), u32> {
+    if action.kind == PROGRAMLET_DEPENDENCY_ACTION_VECTOR {
+        write_local_vector_values(
+            &mut frames.vector_values,
+            frame_index,
+            action.target_slot as usize,
+            &result.vector_values,
+        );
+        return Ok(());
+    }
+    let slots = frame_row_mut::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&mut frames.slots, frame_index);
+    let mut slot = array_at!(*slots, action.target_slot as usize);
+    slot.value = result.value;
+    slot.value_kind = result.value_kind;
+    array_put!(slots, action.target_slot as usize, slot);
     Ok(())
 }
 

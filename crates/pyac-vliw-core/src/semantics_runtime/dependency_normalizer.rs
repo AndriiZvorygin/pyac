@@ -524,6 +524,14 @@ pub(super) fn is_supported_local_action(
     tokens: &SentenceView<'_, impl VliwWord>,
 ) -> bool {
     if contains_marked_token(tokens, CONDITIONAL) {
+        if sentence.field(DESTINATION).is_some_and(|destination| {
+            let mut name = NameSpan::EMPTY;
+            let mut kind = 0;
+            typed_name_span(tokens, destination, &mut name, &mut kind) == 0
+                && kind == VALUE_VECTOR_FLOAT
+        }) {
+            return false;
+        }
         let mut arms = ProgramletConditionalActionArms {
             conditional_at: 0,
             first_start: 0,
@@ -557,10 +565,22 @@ pub(super) fn is_supported_local_action(
         let mut effects = SentenceEffects::EMPTY;
         return derive_sentence_effects(sentence, tokens, &mut effects) == 0 && !effects.opaque;
     }
-    if sentence.verb_length != 1 || contains_marked_token(tokens, DEPENDENT_CLAUSE) {
+    if contains_marked_token(tokens, DEPENDENT_CLAUSE) {
         return false;
     }
     let verb = sentence_at!(*tokens, sentence.verb_start);
+    if let Some(destination) = sentence.field(DESTINATION) {
+        let mut output_name = NameSpan::EMPTY;
+        let mut output_kind = 0;
+        if typed_name_span(tokens, destination, &mut output_name, &mut output_kind) == 0
+            && output_kind == VALUE_VECTOR_FLOAT
+        {
+            return is_supported_vector_local_action(sentence, tokens, verb);
+        }
+    }
+    if sentence.verb_length != 1 {
+        return false;
+    }
     let supported = matches!(
         verb,
         PLUS | SUBTRACT | MULTIPLY | DIVIDE | EXPONENTIAL | XOR | REMAINS | INVERT | BOOLEAN_VERB
@@ -596,4 +616,54 @@ pub(super) fn is_supported_local_action(
         index += 1;
     }
     true
+}
+
+fn is_supported_vector_local_action(
+    sentence: &ParsedSentence,
+    tokens: &SentenceView<'_, impl VliwWord>,
+    verb: u32,
+) -> bool {
+    use super::programlet_vector_actions::{
+        DIVIDE_VERB, EXPONENTIAL_VERB, MAXIMUM_FIRST, MAXIMUM_SECOND, MINIMUM_FIRST,
+        MINIMUM_SECOND, SUBTRACT_VERB,
+    };
+
+    let expected_roles: &[u32] = match verb {
+        PLUS if sentence.verb_length == 1 => &[SOURCE, COMITATIVE, DESTINATION],
+        MAXIMUM_FIRST
+            if sentence.verb_length == 2
+                && sentence_at!(*tokens, sentence.verb_start + 1) == MAXIMUM_SECOND =>
+        {
+            &[SOURCE, COMITATIVE, DESTINATION]
+        }
+        MINIMUM_FIRST
+            if sentence.verb_length == 2
+                && sentence_at!(*tokens, sentence.verb_start + 1) == MINIMUM_SECOND =>
+        {
+            &[SOURCE, COMITATIVE, DESTINATION]
+        }
+        MULTIPLY | SUBTRACT_VERB | DIVIDE_VERB if sentence.verb_length == 1 => {
+            &[SOURCE, COMITATIVE, DESTINATION]
+        }
+        EXPONENTIAL_VERB if sentence.verb_length == 1 => &[SOURCE, DESTINATION],
+        _ => return false,
+    };
+    if sentence.field_count != expected_roles.len() {
+        return false;
+    }
+    let mut seen = 0u32;
+    let mut index = 0usize;
+    while index < sentence.field_count {
+        let role = array_at!(sentence.fields, index).role;
+        let Some(role_index) = expected_roles.iter().position(|expected| *expected == role) else {
+            return false;
+        };
+        let bit = 1u32 << role_index;
+        if seen & bit != 0 {
+            return false;
+        }
+        seen |= bit;
+        index += 1;
+    }
+    seen == (1u32 << expected_roles.len()) - 1
 }

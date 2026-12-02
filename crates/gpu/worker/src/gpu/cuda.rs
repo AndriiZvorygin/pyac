@@ -586,7 +586,10 @@ impl CudaDevice {
         }
         let started = Instant::now();
         let actions = Buffer::upload(&self.driver, actions)?;
-        let output = Buffer::new(&self.driver, results.len() * 3)?;
+        let output = Buffer::new(
+            &self.driver,
+            std::mem::size_of_val(results) / std::mem::size_of::<u32>(),
+        )?;
         let before = Event::new(&self.driver)?;
         let after = Event::new(&self.driver)?;
         let mut action_address = actions.address;

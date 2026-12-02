@@ -167,6 +167,20 @@ inter-procedural call summaries remain open. The float32 and float64 lane worker
 second vector and reuses the maximum kernel by sign-bit inversion. `sum` and
 variance still execute sequentially.
 
+Update 2026-12-01: flat dependency scheduling now also captures inline local
+float32/float64 vectors (up to 16 lanes) into dependency-worker actions. The
+accepted cases are `source` + `comitative` → typed `destination` for vector
+`plus`, elementwise maximum (`gjat bwit`), elementwise minimum (`psec bwit`),
+and vector-by-scalar `multiply`, `subtract`, and `divide`; `exponential` uses
+`source` → typed `destination`. Maximum/minimum keep their two-word operation
+surface. Results commit to the named vector slot only after worker completion.
+Storage-backed vectors, vectors wider than 16 lanes, ambiguous aliases, a
+single vector action, and repeated vector destinations stay on the established
+interpreter/lane-worker path. The CPU probe compares the scheduled program
+against the same `.pyac` program's source-order result; Housekeeper parity adds
+the corresponding CUDA dependency fixture (seven elementwise actions followed
+by a dependent add: 8 CUDA actions in 2 waves, with no vector-lane dispatch).
+
 ## What is parallel today
 
 Three execution modes, three different grains:
@@ -175,7 +189,7 @@ Three execution modes, three different grains:
 |---|---|---|---|
 | `execute_pyac_pack` | one thread per codelet group | `threads(64)` | works |
 | `execute_pyac_programlet` | one invocation runs the whole programlet | `threads(1)` | sequential fallback |
-| `execute_pyac_dependency_wave` | one thread per ready scalar action | one action per nonblocking stream; up to eight in flight | per-action completion for bounded local scalar runs; graph depth is reported separately |
+| `execute_pyac_dependency_wave` | one thread per ready scalar or inline-vector action | one action per nonblocking stream; up to eight in flight | per-action completion for bounded local scalar and ≤16-lane vector runs; graph depth is reported separately |
 | float32 and float64 vector `plus`, `maximum`, `minimum` / scalar `multiply`, `subtract`, `divide`, `exponential` lane worker | one thread per vector lane | one 64-thread block; interpreter waits before continuing | inline-width operations parity-verified for both precisions; full-width float32 chain exercises all seven actions with working-storage output |
 | float32 vector `maximum` / **minimum** reduction (`psec bwit` compound, "the smallest possible quantity"); argmax / argmin | one thread reduces each contiguous group; staged partials | one block per group, repeated launches until one result | accepts counted type-6 quotes and rank-1 external/working-storage vectors through 65,535 lanes; CPU equivalence covers all forms; SWAC parity covers quotes and external storage |
 | float64 vector `maximum` / **minimum** reduction; argmax / argmin | staged groups of eight lanes | one CUDA block per group, repeated launches until one result | counted type-6 quotes and rank-1 external storage through 65,535 lanes; CPU equivalence covers both; SWAC parity covers quote reductions plus external-storage argmin and minimum value |
@@ -187,14 +201,13 @@ per certified loop index. The CUDA section path launches one thread in each
 section's block. Sections run independently; each section body is sequential
 inside. This does not provide lane cooperation within one section.
 
-The dataflow model in §5.2 is explicitly labelled **target contract, not
-implemented**: "the ready-work queue described below is the target model, not
-the implemented one." The current implementation derives and validates a
-bounded static graph for flat scalar actions, then discovers ready nodes
-incrementally. The CUDA path can complete one node and dispatch its successor
-while an unrelated sibling remains in flight; duplicate completions are
-rejected. The CPU reference retains synchronous waves and source-order
-equivalence. Dynamic producers and broader control-aware joins remain open.
+The unrestricted dataflow model in §5.2 remains a target contract. The current
+implementation derives and validates a bounded static graph for flat local
+scalar and inline-vector actions, then discovers ready nodes incrementally.
+The CUDA path can complete one node and dispatch its successor while an
+unrelated sibling remains in flight; duplicate completions are rejected. The
+CPU reference retains synchronous waves and is compared with source-order
+execution. Dynamic producers and broader control-aware joins remain open.
 Unsupported operations become opaque and keep source order.
 
 ## The agreed model (from this design session)
@@ -354,7 +367,7 @@ being removed.
 Full hazard set: RAW (wait for producer), WAW (one writer), WAR (reader before
 overwriter). SSA-style versioning removes WAW and WAR, leaving only RAW.
 
-**Implemented for bounded flat scalar actions:** caller-owned scratch holds the
+**Implemented for bounded flat scalar and inline-vector actions:** caller-owned scratch holds the
 normalized graph, stable topological order, and incremental ready-queue state.
 The graph is validated before any frame mutation. The CUDA scheduler submits up
 to eight ready actions on separate streams, captures completion events, commits
@@ -377,6 +390,16 @@ The latest SWAC run reported maximum dependency concurrency 2 and one dispatch
 while another action remained in flight. Dynamic producers, broader
 control-aware joins, and automatic channel derivation for storage and I/O are
 still needed.
+
+The vector subset accepts the seven existing elementwise operations on inline
+local float32/float64 vectors no wider than 16 lanes. Typed Pyash references are
+captured from their grammatical cases and committed to the declared vector
+destination after completion. The `.pyac` parity probe compares source-order
+and scheduled CPU results, then sends the same fixture through CUDA: seven
+elementwise actions and a dependent add, in two waves, with eight CUDA
+dependency actions and zero lane-worker actions. This keeps the normal vector
+lane path for single actions, repeated destinations, and vector forms outside
+the inline dependency subset.
 
 ### 4. Loop-level parallelism — implemented for the certified projection form
 

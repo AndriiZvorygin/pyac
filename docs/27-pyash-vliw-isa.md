@@ -300,10 +300,11 @@ historical JavaScript interpreter also applies latest-wins, with a warning
 
 ## 5.2 General execution contract
 
-Status: target contract. The current Rust core executes programlets with a
-program counter and a bounded call stack. The ready-work queue described below
-is the target model, not the implemented one; the two must not be conflated
-when reading this section.
+Status: partially implemented. The Rust core still uses a program counter and
+bounded call stack for general programlet execution. Its V1 dependency worker
+executes the recognized flat local-action subset through a ready-work queue;
+the unrestricted model described below remains a target and must not be
+conflated with that bounded implementation.
 
 Instructions carry numbered input/output references, fulfillment state, and
 working-memory locations, and identify reads and writes. Each dependency region
@@ -351,6 +352,21 @@ words in the existing 32-bit result error field, with the first word in the
 high half. It does not silently fall back to sequential execution for an
 invalid V1 return layout. The source-order reference API remains available for
 CPU equivalence checks.
+
+The recognized action subset includes local scalar actions and inline float32
+or float64 vector actions of up to 16 lanes. Vector operands use their normal
+Pyash cases: `source` plus `comitative` for binary operations, `source` plus
+`comitative` for vector-by-scalar operations, and `source` for exponential;
+each writes its typed `destination`. It schedules `plus`, elementwise maximum
+(`gjat bwit`), elementwise minimum (`psec bwit`), scalar `multiply`,
+`subtract`, `divide`, and `exponential`. The executor captures operands from
+the resolved frame before dispatch and commits the result to the declared
+destination slot. This path uses the dependency worker; the separate lane
+worker remains the path for standalone vector actions and wider existing vector
+operations. Storage-backed, oversized, aliased, or otherwise unrecognized
+forms stay on their existing interpreter path. Dynamic producers, arbitrary
+control flow, and a general ready-work queue for every programlet are not
+implemented.
 
 The same representation applies to every runtime cause in the result field.
 These are complete labels, not bit flags: when a reduction propagates a cause,
