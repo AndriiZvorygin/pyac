@@ -69,8 +69,9 @@ projection. One VLIW programlet loops over all 768 matrix rows and writes each
 dot-product result into a declared working-storage output vector. The pack is
 submitted to Housekeeper, and all 768 GPU output lanes are checked bit for bit
 against the Rust CPU interpreter. The CPU reference reports sequential and
-host-parallel `execute_pack` timing, a 1/2/4/8/maximum-worker scaling sweep, and
-the separate storage-preparation time. The host and CUDA paths share the core's
+host-parallel `execute_pack` timing, a powers-of-two worker sweep through the
+maximum, the best measured worker count, and separate storage-preparation time.
+The host and CUDA paths share the core's
 loop eligibility plan and execute the same per-iteration interpreter entry
 point. One warmup job is
 followed by one timed GPU job by default; only timed jobs contribute to the GPU

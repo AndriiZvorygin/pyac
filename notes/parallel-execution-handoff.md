@@ -619,3 +619,26 @@ The first two curves were 1/2/4/8/12 workers at 23.067/16.545/13.722/12.478/
 `execute_pack` timing, including storage preparation; it does not establish
 isolated interpreter-loop scaling. It is CPU-only and does not imply a new GPU
 canary run.
+
+### SWAC host CPU scaling check
+
+The same generated 768x768 pack was run directly on SWAC with the release
+`pyac-projection-bench` binary; no Housekeeper or GPU service was involved.
+SWAC reports an AMD EPYC 7551P with 32 physical cores / 64 logical CPUs. Its
+load average was 1.82 before and after the first run, then 1.50 after the repeat.
+
+| Run | Sequential | 16 workers | 32 workers | 64 workers | Storage preparation |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 54.141 ms | 14.851 ms | **14.341 ms** | 16.428 ms | 10.336 ms |
+| 2 | 51.029 ms | 14.500 ms | **13.706 ms** | 17.627 ms | 10.013 ms |
+
+The full-pack best was 3.77x at 32 workers in run 1 and 3.72x in run 2;
+defaulting to all 64 logical CPUs was slower. The full sweep was
+1/2/4/8/16/32/64 workers: run 1 measured 54.141/30.559/21.726/17.703/14.851/
+14.341/16.428 ms; run 2 measured 51.029/30.060/20.658/16.139/14.500/13.706/
+17.627 ms. `execute_pack` repeats storage preparation on each call. As a rough
+decomposition, subtracting its separately measured preparation median leaves
+about 11x speedup at 32 workers in both runs; this is an estimate, not a direct
+loop-only timing. It explains why the full-pack result is much lower than the
+parallel execution portion. The benchmark now records this worker sweep,
+preparation cost, and best worker count.
