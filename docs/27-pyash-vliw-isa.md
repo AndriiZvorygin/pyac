@@ -451,7 +451,20 @@ loop, the current index is `this` in Genitive followed by Sequence-source
 `fromindex` in Genitive and the numeric type. For example, the projection body
 uses the named input as its left operand, the selected row of a named rank-two
 weight section as its right operand, and writes to the output at the current
-loop index. The matrix row selection and output lane are the same loop index.
+loop index. The matrix concept is `zric hwet` (mathematical matrix; Open English
+WordNet 2025 `n:08284561-n`); its row selection and output lane use the same
+loop index.
+
+The same dot-product sentence also supports row-wise matrix products. For
+`C = A·B`, store `Bᵀ` as a row-major section of shape `n×k`. Each programlet
+call selects one row of rank-two `A` with the Sequence-way `atindex` case
+(`pwoh`, HNUC `0x6127`), then the counted loop selects rows of `Bᵀ` with its
+Locative index and writes the `n` output lanes. Both selected rows must have
+the same inner width. The matrix concept is `zric hwet` (mathematical matrix;
+Open English WordNet 2025 `n:08284561-n`). This row-wise form uses float32
+operands and returns a float32 vector in working storage, up to 65,535 lanes; a
+768-lane projection fits. The caller may invoke the programlet once for each
+row of `A`.
 
 Returning the declared wide vector yields a storage reference: the binding
 index and declared length identify the completed output in caller-owned working

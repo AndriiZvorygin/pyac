@@ -124,7 +124,10 @@ pub(super) fn apply_programlet_dot_product_store(
     working_storage: &mut WorkingStorageView<'_>,
     storage: &StorageView<'_>,
 ) -> Result<(), u32> {
-    if !matches!(sentence.field_count, 3 | 4) {
+    let has_output_lane = sentence.field(LOCATIVE).is_some();
+    let has_input_position = sentence.field(SEQUENCE_WAY).is_some();
+    let expected_field_count = 3 + usize::from(has_output_lane) + usize::from(has_input_position);
+    if sentence.field_count != expected_field_count {
         return Err(ERROR_MALFORMED);
     }
     let left_field = sentence.field(ACCUSATIVE).ok_or(ERROR_MALFORMED)?;
@@ -162,7 +165,10 @@ pub(super) fn apply_programlet_dot_product_store(
     } else {
         1
     };
-    if left_rank != 1 || !matches!(right_rank, 1 | 2) {
+    if !matches!(left_rank, 1 | 2)
+        || !matches!(right_rank, 1 | 2)
+        || (left_rank == 2 && right_rank != 2)
+    {
         return Err(ERROR_UNSUPPORTED);
     }
     if left_reference.vector_length != right_reference.vector_length {
@@ -181,6 +187,30 @@ pub(super) fn apply_programlet_dot_product_store(
         }
         Some(index.bits as usize)
     } else {
+        None
+    };
+    let left_row_index = if left_rank == 2 {
+        // `atindex` (`pwoh`, Sequence-way HNUC `0x6127`) selects the first
+        // dimension position in the left matrix (`zric hwet`, mathematical
+        // matrix; OEWN 2025 `n:08284561-n`).
+        let field = sentence.field(SEQUENCE_WAY).ok_or(ERROR_MALFORMED)?;
+        let mut index = ProgramletNumber::EMPTY;
+        let error = resolve_programlet_value(tokens, field, symbols, arguments, slots, &mut index);
+        if error != 0 {
+            return Err(error);
+        }
+        if index.kind != VALUE_UNSIGNED {
+            return Err(ERROR_UNSUPPORTED);
+        }
+        let index = index.bits as usize;
+        if index >= left_reference.vector_source_length as usize {
+            return Err(ERROR_VECTOR_WIDTH);
+        }
+        Some(index)
+    } else {
+        if sentence.field(SEQUENCE_WAY).is_some() {
+            return Err(ERROR_UNSUPPORTED);
+        }
         None
     };
     let row_index = if right_rank == 2 {
@@ -242,7 +272,7 @@ pub(super) fn apply_programlet_dot_product_store(
                 vector_values,
                 working_storage,
                 storage,
-                None,
+                left_row_index,
                 lane,
             )?;
             let right_value = select_dot_operand_element(
@@ -281,7 +311,7 @@ pub(super) fn apply_programlet_dot_product_store(
                     vector_values,
                     working_storage,
                     storage,
-                    None,
+                    left_row_index,
                     lane,
                 )?;
                 let right_value = select_dot_operand_element(

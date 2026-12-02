@@ -182,9 +182,10 @@ counted uint16 or float32 quote up to 65,535 elements without copying it into a
 local vector; float64 selection is available when the build enables
 `shader-f64`. The `kl6m psas` dot-product reduction accepts equal-width counted
 float quotes up to 65,535 lanes and walks their payloads by reference. It also
-traverses descriptor-sized storage vectors and matrix rows. These are wide
-array consumers; they do not widen fixed-size vector values or elementwise
-operations. Programlet u16 vectors can hold up to 32 values, matching the
+traverses descriptor-sized storage vectors and rows of a matrix, Pyac key
+`zric hwet` (mathematical matrix; Open English WordNet 2025 `n:08284561-n`).
+These are wide array consumers; they do not widen fixed-size vector values or
+elementwise operations. Programlet u16 vectors can hold up to 32 values, matching the
 fixed result buffer. Mutable working arrays currently cover float32 output; they
 do not widen named local vectors, elementwise operations, or arbitrary-length
 sequence-valued results.
@@ -224,6 +225,23 @@ the float-domain error. Without `shader-f64`, reject float64 with the
 unsupported-operation error. Rust CPU and native Vulkan enable `shader-f64`;
 WGSL/WebGPU omits it, so there float32 is supported and float64 is not.
 Implementations MUST preserve the specified operation order and precision.
+
+### Row-wise matrix product
+
+The row-wise matrix product composes the same `kl6m psas` action with the
+counted loop and working output vector. Given `A` of shape `m×k` and a
+pre-transposed, row-major `Bᵀ` of shape `n×k`, one call selects row `i` of `A`
+using Sequence-way `atindex` (`pwoh`, HNUC `0x6127`). On each loop iteration,
+the Locative index selects row `j` of `Bᵀ` and output lane `j`; the dot product
+reduces the matching `k` lanes in ascending order. The selected row widths must
+match. This row-wise form uses float32 operands and writes float32 output rows,
+the type supported by wide mutable working vectors.
+
+Each output row is a caller-owned working-storage vector of 1-65,535 lanes.
+Thus a 768-column row fits, and the caller can invoke the programlet for each
+row of `A` without allocating the full `m×n` result. The existing counted-loop
+planner recognizes the fixed `atindex` parameter separately from the Locative
+loop index, preserving disjoint output writes for parallel execution.
 
 ## 11. Float-vector operations
 

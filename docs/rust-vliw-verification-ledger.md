@@ -1477,3 +1477,30 @@ The deployed parity suite validates that the full runtime still agrees with the
 CPU reference after the binding-layout change. The incompatible-type cases are
 specifically covered at the CPU normalizer boundary; the parity suite does not
 contain those new input fixtures.
+
+## 2026-12-02: Row-wise `zric hwet` Product on Mriczo CUDA
+
+Extended the existing `kl6m psas` dot-product store to accept a rank-two left
+operand selected by Sequence-way `atindex` (`pwoh`, HNUC `0x6127`). A bounded
+loop selects rows of the pre-transposed rank-two right operand and writes one
+output row into a caller-owned float32 working vector. The same row program
+executes through the CPU and CUDA interpreters.
+
+| Field | Evidence |
+| --- | --- |
+| Source revision / checkout | Based on `736a688b94f8aeaeccaab86d6955ceecba122bbe`; working tree dirty at build time |
+| CPU checks | Formatting; `PYAC_REFERENCE_VOLUME=dictionary/reference.pyac cargo test --release -q`; `cargo build --release --all-targets -q`; core no-default-features suite (203 tests); `gpu_parity_shape` (5 tests); rowwise binary test; all passed |
+| GPU and route | Mriczo Housekeeper -> NVIDIA GeForce RTX 3090, driver `550.163.01` -> Rust CUDA VLIW runtime |
+| Runtime image | `liberit/pyac-vliw-runtime:cuda-sm86-4ceaf06b9cd67d56`; image `sha256:c9257cc648a44ba8e389ade161dfe6a4f7a6b1fa553105d7017ac0d786507c1c` |
+| CUDA cubin SHA-256 | `4ceaf06b9cd67d567f0b7121666227228075d188d852b71b8af544d705e51ce1` |
+| Runtime readiness | CUDA cubin initialized in 0.14 s; worker ready in 0.766 s; Housekeeper stayed running |
+| Existing projection canary | 768×768 outputs matched; CPU sequential 20.716 ms; 12-worker CPU 9.506 ms; CUDA kernel 3.709 ms; Housekeeper wall 1,848 ms |
+| Rowwise product canary | 768×768×768, selected row 384; 768 output lanes matched bit-for-bit; CPU sequential 25.845 ms; 12-worker CPU 15.071 ms; CUDA kernel 3.703 ms; Housekeeper wall 1,837 ms |
+| Row throughput | 589,824 MACs / 1.18 MFLOPs; CUDA approximately 0.319 GFLOP/s for one row |
+| Housekeeper parity | 21 execution probes and 3 expected-error probes passed |
+| Deployment | Fresh cubin active on Mriczo; service reloaded independently of Housekeeper |
+
+The rowwise timing uses one warmup and one timed Housekeeper job; CPU timings
+are seven-sample medians. The full 768-row sweep has not been measured. The
+working output remains one row per invocation, with 65,535 lanes available per
+row.

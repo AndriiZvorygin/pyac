@@ -1,7 +1,9 @@
-//! Build a canonical storage-backed 768x768 matrix-vector projection pack and
-//! compare a Housekeeper result with the Rust CPU interpreter. Its row operation
-//! is the **dot product**, Pyac key `kl6m psas`: the sum of pairwise products of
-//! corresponding vector components (the dictionary cites SUMO `MultiplicationFn`).
+//! Build canonical storage-backed 768×768 projection and rowwise product packs
+//! and compare Housekeeper results with the Rust CPU interpreter. A mathematical
+//! **matrix** is Pyac key `zric hwet` (Open English WordNet 2025
+//! `n:08284561-n`). Its row operation is the **dot product**, Pyac key
+//! `kl6m psas`: the sum of pairwise products of corresponding vector components
+//! (the dictionary cites SUMO `MultiplicationFn`).
 
 use std::error::Error;
 use std::fs::{self, File};
@@ -29,6 +31,7 @@ const ACCUSATIVE: u32 = 0x245e;
 const SOURCE: u32 = 0x313e;
 const DESTINATION: u32 = 0x243e;
 const LOCATIVE: u32 = 0x615f;
+const SEQUENCE_WAY: u32 = 0x6127;
 const INSTRUMENTAL: u32 = 0x287e;
 const COMITATIVE: u32 = 0x490f;
 const ESSIVE: u32 = 0x414f;
@@ -75,6 +78,13 @@ fn run() -> Result<(), Box<dyn Error>> {
             }
             prepare(Path::new(&directory))
         }
+        Some("prepare-rowwise") => {
+            let directory = args.next().ok_or("prepare-rowwise requires an output directory")?;
+            if args.next().is_some() {
+                return Err("too many prepare-rowwise arguments".into());
+            }
+            prepare_rowwise(Path::new(&directory))
+        }
         Some("authenticate") => {
             let pack = args.next().ok_or("authenticate requires the job pack")?;
             let output = args.next().ok_or("authenticate requires an output stream")?;
@@ -106,7 +116,19 @@ fn run() -> Result<(), Box<dyn Error>> {
             }
             verify(Path::new(&directory), Path::new(&response), wall_ms)
         }
-        _ => Err("usage: pyac-projection-bench prepare <directory> | authenticate <job.pyac> <upload.pyac> <username> <host-id> <handle-id> <secret.pya> | verify <directory> <response.json> <housekeeper-wall-ms>".into()),
+        Some("verify-rowwise") => {
+            let directory = args.next().ok_or("verify-rowwise requires the benchmark directory")?;
+            let response = args.next().ok_or("verify-rowwise requires a Housekeeper response file")?;
+            let wall_ms = args
+                .next()
+                .ok_or("verify-rowwise requires Housekeeper wall time in milliseconds")?
+                .parse::<f64>()?;
+            if args.next().is_some() {
+                return Err("too many verify-rowwise arguments".into());
+            }
+            verify_rowwise(Path::new(&directory), Path::new(&response), wall_ms)
+        }
+        _ => Err("usage: pyac-projection-bench prepare <directory> | prepare-rowwise <directory> | authenticate <job.pyac> <upload.pyac> <username> <host-id> <handle-id> <secret.pya> | verify <directory> <response.json> <housekeeper-wall-ms> | verify-rowwise <directory> <response.json> <housekeeper-wall-ms>".into()),
     }
 }
 
@@ -477,6 +499,68 @@ fn prepare(directory: &Path) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
+fn prepare_rowwise(directory: &Path) -> Result<(), Box<dyn Error>> {
+    fs::create_dir_all(directory)?;
+    let pack_bytes = rowwise_matrix_product_pack()?;
+    let pack = decode_pack(&pack_bytes)?;
+    let cpu_worker_count = std::thread::available_parallelism()
+        .map(|count| count.get())
+        .unwrap_or(1);
+    let expected = float_results(&execute_pack_sequential(&pack)?)?;
+    let parallel = float_results(&execute_pack_with_parallelism(&pack, cpu_worker_count)?)?;
+    if parallel != expected {
+        return Err("parallel CPU row product differs from sequential reference".into());
+    }
+
+    let mut sequential_samples = Vec::with_capacity(7);
+    let mut parallel_samples = Vec::with_capacity(7);
+    for _ in 0..7 {
+        let started = Instant::now();
+        let actual = float_results(&execute_pack_sequential(&pack)?)?;
+        sequential_samples.push(started.elapsed().as_secs_f64() * 1000.0);
+        if actual != expected {
+            return Err("sequential CPU row product changed between samples".into());
+        }
+
+        let started = Instant::now();
+        let actual = float_results(&execute_pack_with_parallelism(&pack, cpu_worker_count)?)?;
+        parallel_samples.push(started.elapsed().as_secs_f64() * 1000.0);
+        if actual != expected {
+            return Err("parallel CPU row product differs from sequential reference".into());
+        }
+    }
+    sequential_samples.sort_by(f64::total_cmp);
+    parallel_samples.sort_by(f64::total_cmp);
+    let cpu_sequential_median_ms = sequential_samples[sequential_samples.len() / 2];
+    let cpu_parallel_median_ms = parallel_samples[parallel_samples.len() / 2];
+
+    fs::write(directory.join("matrix-row.pyac"), &pack_bytes)?;
+    fs::write(
+        directory.join("matrix-row.expected.json"),
+        serde_json::to_vec(&json!({
+            "width": WIDTH,
+            "selectedRow": WIDTH / 2,
+            "packBytes": pack_bytes.len(),
+            "cpuSequentialMedianMs": cpu_sequential_median_ms,
+            "cpuParallelMedianMs": cpu_parallel_median_ms,
+            "cpuParallelWorkers": cpu_worker_count,
+            "values": expected,
+        }))?,
+    )?;
+    println!(
+        "PREPARED rowwise_matrix_product={}x{}x{} selected_row={} pack_bytes={} cpu_sequential_median_ms={:.3} cpu_parallel_median_ms={:.3} cpu_parallel_workers={}",
+        WIDTH,
+        WIDTH,
+        WIDTH,
+        WIDTH / 2,
+        pack_bytes.len(),
+        cpu_sequential_median_ms,
+        cpu_parallel_median_ms,
+        cpu_worker_count,
+    );
+    Ok(())
+}
+
 fn time_projection(
     pack: &pyac::PyacPack,
     worker_count: usize,
@@ -577,6 +661,77 @@ fn verify(
     Ok(())
 }
 
+fn verify_rowwise(
+    directory: &Path,
+    response_path: &Path,
+    housekeeper_wall_ms: f64,
+) -> Result<(), Box<dyn Error>> {
+    let expected: Value =
+        serde_json::from_slice(&fs::read(directory.join("matrix-row.expected.json"))?)?;
+    let response: Value = serde_json::from_slice(&fs::read(response_path)?)?;
+    let result = find_execution_result(&response)
+        .ok_or_else(|| format!("Housekeeper response has no VLIW result: {response}"))?;
+    let backend = result["backend"].as_str().unwrap_or("unknown");
+    let device = result["device"].as_str().unwrap_or("unknown");
+    let expected_device = std::env::var("PYAC_PROJECTION_EXPECTED_DEVICE").unwrap_or_default();
+    if backend != "rust-cuda-cubin" {
+        return Err(format!("expected rust-cuda-cubin, received {backend}").into());
+    }
+    if !expected_device.is_empty() && !device.contains(&expected_device) {
+        return Err(format!("expected {expected_device}, received {device}").into());
+    }
+    let expected_values = expected["values"]
+        .as_array()
+        .ok_or("CPU expected row values missing")?;
+    let actual_results = result["values"].as_array().ok_or("GPU values missing")?;
+    if actual_results.len() != 1 || actual_results[0]["type"] != "vector" {
+        return Err(format!("GPU did not return one matrix row: {actual_results:?}").into());
+    }
+    let actual_values = actual_results[0]["values"]
+        .as_array()
+        .ok_or("GPU matrix row has no values")?;
+    if actual_values.len() != expected_values.len() {
+        return Err(format!(
+            "GPU returned {} lanes; CPU returned {}",
+            actual_values.len(),
+            expected_values.len()
+        )
+        .into());
+    }
+    for (index, (actual, expected)) in actual_values.iter().zip(expected_values).enumerate() {
+        let actual = float32_value(actual)
+            .ok_or_else(|| format!("GPU output lane {index} is not float32"))?;
+        let expected = expected
+            .as_f64()
+            .ok_or_else(|| format!("CPU output lane {index} is not numeric"))?
+            as f32;
+        if actual.to_bits() != expected.to_bits() {
+            return Err(format!(
+                "output lane {index} differs: CPU {expected:?} ({:#010x}), GPU {actual:?} ({:#010x})",
+                expected.to_bits(),
+                actual.to_bits()
+            )
+            .into());
+        }
+    }
+    println!(
+        "PASS rowwise_matrix_product={}x{}x{} selected_row={} device=\"{}\" cpu_sequential_median_ms={:.3} cpu_parallel_median_ms={:.3} cpu_parallel_workers={} housekeeper_wall_ms={:.3}{}",
+        expected["width"].as_u64().unwrap_or(0),
+        expected["width"].as_u64().unwrap_or(0),
+        expected["width"].as_u64().unwrap_or(0),
+        expected["selectedRow"].as_u64().unwrap_or(0),
+        device,
+        expected["cpuSequentialMedianMs"].as_f64().unwrap_or(0.0),
+        expected["cpuParallelMedianMs"].as_f64().unwrap_or(0.0),
+        expected["cpuParallelWorkers"].as_u64().unwrap_or(1),
+        housekeeper_wall_ms,
+        kernel_timing(result)
+            .map(|ms| format!(" cuda_kernel_ms={ms:.3}"))
+            .unwrap_or_default(),
+    );
+    Ok(())
+}
+
 fn float32_value(value: &Value) -> Option<f32> {
     if value["type"].as_str() == Some("float32") {
         return value["value"].as_f64().map(|value| value as f32);
@@ -645,6 +800,33 @@ fn projection_pack() -> Result<Vec<u8>, Box<dyn Error>> {
     Ok(encode_pack(&codelets)?)
 }
 
+fn rowwise_matrix_product_pack() -> Result<Vec<u8>, Box<dyn Error>> {
+    let left = (0..WIDTH * WIDTH)
+        .map(|index| ((index * 3 + index / WIDTH) % 13) as f32 / 17.0 - 0.2)
+        .collect::<Vec<_>>();
+    let right_transposed = (0..WIDTH * WIDTH)
+        .map(|index| ((index * 7 + index / WIDTH * 3) % 17) as f32 / 19.0 - 0.4)
+        .collect::<Vec<_>>();
+
+    let mut codelets = Vec::with_capacity(160_000);
+    append_rowwise_matrix_product_program(&mut codelets);
+    append_storage_section(
+        &mut codelets,
+        INPUT_NAME,
+        &left,
+        &[WIDTH as u16, WIDTH as u16],
+        "left.bin",
+    )?;
+    append_storage_section(
+        &mut codelets,
+        WEIGHTS_NAME,
+        &right_transposed,
+        &[WIDTH as u16, WIDTH as u16],
+        "right-transposed.bin",
+    )?;
+    Ok(encode_pack(&codelets)?)
+}
+
 fn append_projection_program(codelets: &mut Vec<[u16; CODELET_WORDS]>) {
     let mut definition = vec![NAME_TYPE];
     definition.extend(ROUTINE_NAME);
@@ -708,6 +890,79 @@ fn append_projection_program(codelets: &mut Vec<[u16; CODELET_WORDS]>) {
     append_auto_sentence(codelets, &invocation);
 }
 
+fn append_rowwise_matrix_product_program(codelets: &mut Vec<[u16; CODELET_WORDS]>) {
+    let mut definition = vec![NAME_TYPE];
+    definition.extend(ROUTINE_NAME);
+    definition.push(NOMINATIVE);
+    definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[u32::from(INPUT_NAME)]));
+    definition.push(SOURCE);
+    definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[u32::from(WEIGHTS_NAME)]));
+    definition.extend([INSTRUMENTAL, NUMBER_QUOTE, 0, SEQUENCE_WAY]);
+    definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[u32::from(OUTPUT_NAME)]));
+    definition.extend([DESTINATION, CEREMONY, DEFINITION_MOOD]);
+    append_auto_sentence(codelets, &definition);
+
+    append_mutable_output_vector(codelets, u32::from(OUTPUT_NAME), WIDTH as u32);
+    append_sentence(
+        codelets,
+        &[
+            NAME_TYPE,
+            u32::from(INPUT_NAME),
+            ACCUSATIVE,
+            NAME_TYPE,
+            u32::from(OUTPUT_NAME),
+            DESTINATION,
+            THIS_WORD,
+            GENITIVE_CASE,
+            FROM_INDEX,
+            GENITIVE_CASE,
+            NUMBER_TYPE,
+            LOCATIVE,
+            NAME_TYPE,
+            u32::from(WEIGHTS_NAME),
+            INSTRUMENTAL,
+            THIS_WORD,
+            GENITIVE_CASE,
+            SEQUENCE_WAY,
+            GENITIVE_CASE,
+            NUMBER_TYPE,
+            SEQUENCE_WAY,
+            SCALAR_WORD,
+            PRODUCE_WORD,
+            DEONTIC,
+        ],
+        &[2, 5, 11, 14, 20, 23],
+    );
+    append_auto_sentence(
+        codelets,
+        &[NAME_TYPE, u32::from(OUTPUT_NAME), NOMINATIVE, RETURN_MOOD],
+    );
+    append_auto_sentence(codelets, &[PARAGRAPH_MOOD]);
+
+    let mut invocation = vec![
+        NAME_TYPE,
+        u32::from(INPUT_NAME),
+        SOURCE,
+        NAME_TYPE,
+        u32::from(WEIGHTS_NAME),
+        INSTRUMENTAL,
+        NUMBER_QUOTE,
+        (WIDTH / 2) as u32,
+        SEQUENCE_WAY,
+        NUMBER_QUOTE,
+        0,
+        FROM_INDEX,
+        NUMBER_QUOTE,
+        WIDTH as u32,
+        TO_INDEX,
+    ];
+    invocation.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[u32::from(OUTPUT_NAME)]));
+    invocation.push(DESTINATION);
+    invocation.extend(ROUTINE_NAME);
+    invocation.push(DEONTIC);
+    append_auto_sentence(codelets, &invocation);
+}
+
 fn typed_name(kind: &[u32], name: &[u32]) -> Vec<u32> {
     let mut field = kind.to_vec();
     field.push(NAME_TYPE);
@@ -739,6 +994,7 @@ fn append_auto_sentence(codelets: &mut Vec<[u16; CODELET_WORDS]>, tokens: &[u32]
                     | FROM_INDEX
                     | TO_INDEX
                     | LOCATIVE
+                    | SEQUENCE_WAY
                     | GENITIVE_CASE
                     | REALIS
                     | DEONTIC
@@ -855,7 +1111,10 @@ fn push_u16_vector(tokens: &mut Vec<u32>, values: &[u16]) {
 
 #[cfg(test)]
 mod tests {
-    use super::{PARAGRAPH_MOOD, append_projection_program, decode_pack, projection_pack};
+    use super::{
+        PARAGRAPH_MOOD, WIDTH, append_projection_program, decode_pack, projection_pack,
+        rowwise_matrix_product_pack,
+    };
 
     #[test]
     fn host_parallel_projection_matches_the_sequential_reference() {
@@ -881,5 +1140,18 @@ mod tests {
 
         assert_eq!(close[1], PARAGRAPH_MOOD as u16);
         assert!(close[2..].iter().all(|word| *word == 0));
+    }
+
+    #[test]
+    fn rowwise_matrix_product_matches_sequential_and_parallel_cpu_execution() {
+        let pack = decode_pack(&rowwise_matrix_product_pack().expect("rowwise matrix pack"))
+            .expect("valid rowwise matrix pack");
+        let sequential = pyac::execute_pack_sequential(&pack).expect("sequential CPU result");
+        let parallel =
+            pyac::execute_pack_with_parallelism(&pack, 4).expect("four-worker CPU result");
+
+        assert_eq!(parallel, sequential);
+        let values = super::float_results(&sequential).expect("float32 output row");
+        assert_eq!(values.len(), WIDTH);
     }
 }
