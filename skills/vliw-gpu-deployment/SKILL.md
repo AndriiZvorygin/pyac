@@ -52,9 +52,10 @@ stays running throughout.
 
 After readiness, the canary submits a 768×768 projection through Housekeeper,
 checks all 768 float32 outputs bit-for-bit against the Rust CPU interpreter,
-and reports sequential CPU time, host-parallel CPU time and worker count, CUDA
-kernel time, and Housekeeper wall time. The CPU paths use the same certified
-loop plan and per-iteration interpreter. The timed GPU sample excludes the
+and reports sequential and host-parallel `execute_pack` times, a
+1/2/4/8/maximum-worker CPU sweep, storage-preparation time, CUDA kernel time,
+and Housekeeper wall time. The CPU paths use the same certified loop plan and
+per-iteration interpreter. The timed GPU sample excludes the
 warmup. It also reports kernel-to-CPU and service-wall-to-CPU ratios so
 interpreter parity is not mistaken for a GPU speedup. Housekeeper wall time
 includes admission and queue delays; use `kernelGpuMs` to inspect GPU compute

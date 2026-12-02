@@ -68,10 +68,11 @@ The canary builds a real framed PyAC pack for a 768x768 row-major float32
 projection. One VLIW programlet loops over all 768 matrix rows and writes each
 dot-product result into a declared working-storage output vector. The pack is
 submitted to Housekeeper, and all 768 GPU output lanes are checked bit for bit
-against the Rust CPU interpreter. The CPU reference reports both sequential
-interpreter time and host parallel counted-loop time, including worker count
-and speedup. The host and CUDA paths share the core's loop eligibility plan and
-execute the same per-iteration interpreter entry point. One warmup job is
+against the Rust CPU interpreter. The CPU reference reports sequential and
+host-parallel `execute_pack` timing, a 1/2/4/8/maximum-worker scaling sweep, and
+the separate storage-preparation time. The host and CUDA paths share the core's
+loop eligibility plan and execute the same per-iteration interpreter entry
+point. One warmup job is
 followed by one timed GPU job by default; only timed jobs contribute to the GPU
 medians. The report includes both CPU medians, CUDA kernel median, Housekeeper
 wall-time median, and kernel/service-to-CPU ratios. Housekeeper wall time
