@@ -618,7 +618,7 @@ pub(super) fn is_supported_local_action(
     true
 }
 
-fn is_supported_vector_local_action(
+pub(super) fn is_supported_vector_local_action(
     sentence: &ParsedSentence,
     tokens: &SentenceView<'_, impl VliwWord>,
     verb: u32,

@@ -118,6 +118,49 @@ fn sequence_way_atindex_is_contextual_and_adds_no_dependency_effect() {
 }
 
 #[test]
+fn sequence_way_binding_is_a_dependency_read() {
+    use super::super::programlet_effects::{REFERENCE_READ, REFERENCE_WRITE};
+
+    const INDEX: u32 = 0x9a31;
+    const OUTPUT: u32 = 0x9a32;
+    let tokens = [
+        NAME_TYPE,
+        INDEX,
+        SEQUENCE_WAY,
+        NUMBER_QUOTE,
+        5,
+        ACCUSATIVE,
+        NAME_TYPE,
+        OUTPUT,
+        DESTINATION,
+        PLUS,
+        DEONTIC,
+    ];
+    let mut words = std::vec::Vec::new();
+    append_sentence(&mut words, &tokens, &[2, 5, 8, 10]);
+    let view = SentenceView::new(&words, 0, tokens.len());
+    let mut sentence = ParsedSentence::empty();
+    assert_eq!(parse_sentence(&view, &mut sentence), 0);
+
+    let mut effects = super::super::programlet_effects::SentenceEffects::EMPTY;
+    assert_eq!(
+        super::super::programlet_effects::derive_sentence_effects(&sentence, &view, &mut effects,),
+        0
+    );
+    assert!(!effects.opaque);
+    assert!(
+        effects.references[..effects.reference_count]
+            .iter()
+            .any(|effect| { effect.case_role == SEQUENCE_WAY && effect.access == REFERENCE_READ })
+    );
+    assert!(
+        effects.references[..effects.reference_count]
+            .iter()
+            .any(|effect| { effect.case_role == DESTINATION && effect.access == REFERENCE_WRITE })
+    );
+}
+
+#[test]
 fn projection_effects_mark_current_loop_index_as_a_disjoint_output_lane() {
     const INPUT: u32 = 0x4ac6;
     const OUTPUT: u32 = 0x4930;
@@ -193,7 +236,7 @@ fn nominative_is_a_write_only_when_declaring_a_binding() {
     assert_eq!(case_access(FROM_INDEX, true), Some(REFERENCE_READ));
     assert_eq!(case_access(TO_INDEX, true), Some(REFERENCE_READ));
     assert_eq!(case_access(PERLATIVE, true), Some(REFERENCE_CHANNEL));
-    assert_eq!(case_access(SEQUENCE_WAY, true), None);
+    assert_eq!(case_access(SEQUENCE_WAY, true), Some(REFERENCE_READ));
 }
 
 #[test]

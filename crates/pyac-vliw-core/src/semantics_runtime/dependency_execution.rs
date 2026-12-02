@@ -309,8 +309,6 @@ pub fn execute_scheduled_local_actions_with_executor(
         return Ok(None);
     }
     let mut vector_preflight_index = 0usize;
-    let mut vector_node_count = 0usize;
-    let mut vector_nodes = [false; MAX_DEPENDENCY_PROGRAMLET_NODES];
     while vector_preflight_index < shape.node_count {
         let sentence_start = sentence_start_for_ordinal(
             words,
@@ -349,21 +347,12 @@ pub fn execute_scheduled_local_actions_with_executor(
             ) {
                 return Ok(None);
             }
-            vector_nodes[vector_preflight_index] = true;
-            vector_node_count += 1;
         }
         vector_preflight_index += 1;
     }
-    if vector_node_count != 0
-        && (vector_node_count < 2
-            || !vector_actions_have_distinct_destinations(
-                &scratch.nodes[..shape.node_count],
-                &scratch.identities[..shape.identity_count],
-                &vector_nodes[..shape.node_count],
-            ))
-    {
-        return Ok(None);
-    }
+    // Perlative (`lwah`) channels reuse their route's version-zero binding identity.
+    // That identity is fulfilled at region entry, so the same set supplies
+    // both initial values and the scheduler's known channels.
     let wave_count = match build_dependency_waves(
         &scratch.nodes[..shape.node_count],
         &scratch.identities[..shape.identity_count],
@@ -623,54 +612,6 @@ fn validate_dependency_action_result(
         return Err(ERROR_MALFORMED);
     }
     Ok(())
-}
-
-fn vector_actions_have_distinct_destinations(
-    nodes: &[DependencyNode],
-    identities: &[VersionedBinding],
-    vector_nodes: &[bool],
-) -> bool {
-    if nodes.len() != vector_nodes.len() {
-        return false;
-    }
-    let mut node_index = 0usize;
-    while node_index < nodes.len() {
-        if vector_nodes[node_index] {
-            let node = nodes[node_index];
-            if node.write_count != 1 {
-                return false;
-            }
-            let identity_id = node.writes[0];
-            let Some(identity) = identity_id
-                .checked_sub(1)
-                .and_then(|index| identities.get(index as usize))
-            else {
-                return false;
-            };
-            let mut previous = 0usize;
-            while previous < node_index {
-                if vector_nodes[previous] {
-                    let prior = nodes[previous];
-                    if prior.write_count != 1 {
-                        return false;
-                    }
-                    let prior_id = prior.writes[0];
-                    let Some(prior_identity) = prior_id
-                        .checked_sub(1)
-                        .and_then(|index| identities.get(index as usize))
-                    else {
-                        return false;
-                    };
-                    if prior_identity.binding == identity.binding {
-                        return false;
-                    }
-                }
-                previous += 1;
-            }
-        }
-        node_index += 1;
-    }
-    true
 }
 
 fn commit_dependency_action_result(

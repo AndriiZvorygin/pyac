@@ -9,9 +9,10 @@ normative for encoding and sentence semantics.
 Implementation status updated 2026-12-01: the counted-loop projection slice
 remains implemented. The core has structural binding/version identities, a
 bounded sentence normalizer, a stable dependency-wave builder, and caller-owned
-scratch for flat local scalar actions. The normalizer uses frame/slot identities
-rather than spellings, treats accumulator `plus`/`subtract` as destination reads
-when `source` is absent, and treats `atindex` as contextual. Runtime binding
+scratch for flat local scalar and inline-vector actions. The normalizer uses
+frame/slot identities rather than spellings, treats accumulator
+`plus`/`subtract` as destination reads when `source` is absent, treats a literal
+`atindex` as context, and derives a read for a named value in that case. Runtime binding
 collection is called from the interpreter. Effect analysis extracts whole-vector
 case reads and writes, and vector slots backed by the same working-storage entry
 share one structural identity; ambiguous duplicate aliases decline scheduling.
@@ -20,8 +21,8 @@ alongside case role, access direction, and lane scope. Collected name bindings
 also retain their runtime value category. An explicitly typed case that names
 an incompatible binding makes the sentence opaque, leaving its type diagnostic
 to the ordinary interpreter. Regression tests cover mismatched typed source and
-destination bindings. The dependency-wave
-worker executes scalar actions; a separate lane worker now dispatches float32
+destination bindings. The dependency-wave worker executes bounded scalar and
+inline-vector actions; a separate lane worker dispatches float32
 and float64 vector `plus`, `maximum`, and **minimum** (compound `psec bwit`,
 *"the smallest possible quantity"*), vector-by-scalar `multiply`, `subtract`,
 and `divide`, plus vector `exponential`, with one CUDA thread per lane after the
@@ -74,11 +75,12 @@ terminal `fe` before executing any action. The source-order interpreter remains
 the semantic reference for equivalence tests; it is not a fallback for an
 invalid V1 return layout.
 
-The bounded numeric-action scheduler now accepts Sequence-way `atindex`
-(`pwoh`) as contextual metadata: it contributes neither a value read nor a
-write and does not make the action opaque. A CPU source-order equivalence test
-and the SWAC Housekeeper dependency fixture cover this case. Unknown cases
-remain opaque; the change is limited to the already-defined Pyash case.
+The bounded dependency scheduler treats a literal Sequence-way `atindex`
+(`pwoh`) as contextual metadata with no value dependency. A named value in
+`pwoh` is a read and participates in dependency ordering; an unrecognized form
+makes the action opaque. CPU regression tests cover both literal and named
+values, and the SWAC Housekeeper dependency fixture covers the literal case.
+Unknown cases remain opaque; the change is limited to this existing Pyash case.
 
 Ready scalar actions now cross a worker boundary. The core first validates the
 whole graph to guarantee fallback before mutation on cycles or malformed
@@ -216,8 +218,8 @@ Unsupported operations become opaque and keep source order.
   `DESTINATION` names an output and `NOMINATIVE` declares a binding only in a
   declaration sentence. `SOURCE`, `ACCUSATIVE`, `INSTRUMENTAL`, and other
   operand roles are reads when they name values. Sequence `jlah` (`fromindex`)
-  and `fwuh` (`toindex`) are both read bounds/registers; `pwoh` (`atindex`) is
-  contextual and does not by itself name a memory access. `LOCATIVE` can select
+  and `fwuh` (`toindex`) are both read bounds/registers; a literal in `pwoh`
+  (`atindex`) is context, while a named value in `pwoh` is a read. `LOCATIVE` can select
   a vector lane, including the current loop index. The analyzer must normalize
   each operation's actual signature before deriving effects. `c3` was a
   placeholder and is gone.
@@ -302,7 +304,8 @@ sentence means the flat walk is cheap.
 
 **Implemented for the bounded subset:** case effects resolve to runtime frame
 slots and writes receive sequential versions. Tests cover Sequence `fromindex`
-and `toindex` reads, contextual `atindex`, accumulator destination reads,
+and `toindex` reads, literal `atindex` context and named `atindex` reads,
+accumulator destination reads,
 structural slot identity, versioned packet normalization, whole-vector
 `SOURCE`/`COMITATIVE` reads and `DESTINATION` writes, and working-storage alias
 identity. Ambiguous duplicate names for one working-storage slot fall back
@@ -394,12 +397,17 @@ still needed.
 The vector subset accepts the seven existing elementwise operations on inline
 local float32/float64 vectors no wider than 16 lanes. Typed Pyash references are
 captured from their grammatical cases and committed to the declared vector
-destination after completion. The `.pyac` parity probe compares source-order
-and scheduled CPU results, then sends the same fixture through CUDA: seven
-elementwise actions and a dependent add, in two waves, with eight CUDA
-dependency actions and zero lane-worker actions. This keeps the normal vector
-lane path for single actions, repeated destinations, and vector forms outside
-the inline dependency subset.
+destination after completion. Versioned vector writes to one destination are
+serialized by the dependency graph; CPU regressions cover an accumulator chain
+and a mixed scalar/vector region containing one vector action. A region needs
+at least two total actions; it does not need two vector actions. The `.pyac`
+parity probe compares source-order and scheduled CPU results, then sends its
+existing fixture through CUDA: seven elementwise actions and a dependent add,
+in two waves, with eight CUDA dependency actions and zero lane-worker actions.
+That GPU fixture does not specifically exercise same-destination vector writes
+or a one-vector mixed region; the new regressions cover those cases in the core
+CPU scheduler. Standalone single actions and forms outside the inline
+dependency subset continue through their existing interpreter/lane paths.
 
 ### 4. Loop-level parallelism — implemented for the certified projection form
 
