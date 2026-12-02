@@ -796,7 +796,9 @@ pub unsafe extern "ptx-kernel" fn execute_pyac_sections(
         record[1] = descriptor[2];
         record[2] = descriptor[0];
         record[3] = descriptor[1];
-        record[4..SECTION_HEADER].copy_from_slice(&descriptor[3..]);
+        record[4..SECTION_HEADER].copy_from_slice(
+            &descriptor[3..3 + MAX_PROGRAMLET_SECTION_NAME_WORDS],
+        );
         write_result(result, &mut record[SECTION_HEADER..]);
         section += MAX_PROGRAMLET_SECTION_WORKERS;
     }
