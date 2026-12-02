@@ -600,12 +600,33 @@ normalizer boundary; they do not add separate end-to-end diagnostic fixtures.
 The host `execute_pack` path now uses the same core loop planner as CUDA for the
 certified dot-product projection form. It partitions independent output lanes
 across available host workers, gives each worker private working storage, and
-calls the core's per-iteration interpreter entry point. Unsupported loop
-shapes retain sequential programlet execution. `execute_pack_sequential` is
+calls the core's per-iteration interpreter entry point. Other loop shapes fall
+through to the programlet executor. `execute_pack_sequential` is
 the explicit baseline, and `execute_pack_with_parallelism` allows a caller or
 test to set the worker count. The projection benchmark checks exact result
 equality and reports sequential and parallel CPU medians in addition to CUDA
 and Housekeeper timings.
+
+### 2026-12-02: CPU dependency-wave workers are the default for eligible programlet bodies
+
+`execute_pack` selects the available CPU worker count. For each programlet body,
+the host first tries the certified counted-loop path; if that does not apply and
+the bounded dependency prefilter finds an action run, it passes a CPU
+`DependencyActionExecutor` into the shared core interpreter. Each ready wave is
+evaluated as a batch over scoped CPU workers, and the core commits results only
+after the wave completes. `execute_pack_sequential` remains the source-order
+reference. The explicit `execute_pack_with_parallelism` API controls this worker
+count. Section packets divide the worker budget between concurrent sections and
+per-section action waves or loop lanes.
+
+The eligibility boundary remains the core's bounded normalizer. Opaque and
+unsupported forms decline scheduling; valid data dependencies become graph
+edges and execute in later ready waves. Malformed V1 layouts retain their
+existing error behavior. This does not make the general ready-queue scheduler
+unrestricted. The CPU parity probe exercises scalar and vector dependency
+programs through the default `execute_pack` entry point and compares four-worker
+results with the source-order reference. The worker adapter test checks that a
+CPU ready-wave batch returns the expected values.
 
 An initial paired run on the current host measured 21.506 ms sequential and
 9.154 ms with 12 workers (2.35x), with all 768 output lanes matching exactly.

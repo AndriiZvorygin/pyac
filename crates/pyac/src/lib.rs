@@ -364,15 +364,19 @@ pub(crate) fn execute_pack_sections_with_storage(
         source: programlet_error(error),
     })?;
 
-    map_independent_sections(section_count, worker_count, |section_index| {
+    let worker_count = worker_count.max(1);
+    let action_worker_count = worker_count.div_ceil(section_count.max(1));
+    let section_worker_count = (worker_count / action_worker_count).min(section_count.max(1));
+    map_independent_sections(section_count, section_worker_count, |section_index| {
         let section = sections[section_index];
         let start = section.codelet_start as usize;
-        let value = execute_shared_programlet(
+        let value = execution::programlet::execute_shared_programlet_with_parallelism(
             words,
             start,
             section.codelet_count as usize,
             start,
             &storage,
+            action_worker_count,
         );
         value.map(|value| PyacSectionResult {
             section_index,
