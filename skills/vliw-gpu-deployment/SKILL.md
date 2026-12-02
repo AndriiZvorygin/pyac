@@ -66,6 +66,13 @@ samples exclude their warmups. Housekeeper wall time includes admission and
 queue delays; use `kernelGpuMs` to inspect GPU compute time. The default run is
 one warmup and one timed job for each probe.
 
+Housekeeper's idle reaper can stop the VLIW container with SIGTERM after the
+queue drains. It leaves Housekeeper running and keeps the candidate container
+and cubin installed. To run another parity probe against that same image,
+start `pyac-vliw-runtime` and verify its `/health` response from the
+`gpu-housekeeper` container; a new cubin still goes through the build-and-deploy
+script.
+
 After a CUDA change, run the Housekeeper parity suite as well:
 
 ```sh

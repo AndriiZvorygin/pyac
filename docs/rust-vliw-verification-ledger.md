@@ -1498,7 +1498,7 @@ executes through the CPU and CUDA interpreters.
 | Rowwise product canary | 768×768×768, selected row 384; 768 output lanes matched bit-for-bit; CPU sequential 25.845 ms; 12-worker CPU 15.071 ms; CUDA kernel 3.703 ms; Housekeeper wall 1,837 ms |
 | Row throughput | 589,824 MACs / 1.18 MFLOPs; CUDA approximately 0.319 GFLOP/s for one row |
 | Housekeeper parity | 21 execution probes and 3 expected-error probes passed |
-| Deployment | Fresh cubin active on Mriczo; service reloaded independently of Housekeeper |
+| Deployment | Fresh cubin loaded and passed both canaries; Housekeeper's idle reaper later stopped the idle worker by SIGTERM; Housekeeper remained running and the candidate container/image stayed installed |
 
 The rowwise timing uses one warmup and one timed Housekeeper job; CPU timings
 are seven-sample medians. The full 768-row sweep has not been measured. The
