@@ -519,6 +519,15 @@ pub(super) fn programlet_vector_dependency_is_inline(
     frames: &ProgramletStack,
     frame_index: usize,
 ) -> bool {
+    if sentence.verb_length == 0
+        || !super::dependency_normalizer::is_supported_vector_local_action(
+            sentence,
+            tokens,
+            sentence_at!(*tokens, sentence.verb_start),
+        )
+    {
+        return false;
+    }
     if frame_index >= MAX_PROGRAMLET_CALL_DEPTH {
         return false;
     }

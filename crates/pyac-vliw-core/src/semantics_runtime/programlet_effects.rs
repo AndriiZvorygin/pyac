@@ -166,12 +166,6 @@ pub(super) fn derive_sentence_effects(
             field_index += 1;
             continue;
         }
-        if field.role == SEQUENCE_WAY {
-            // Sequence-way `atindex` qualifies the sentence's context. It does
-            // not read or write the named value as a programlet dependency.
-            field_index += 1;
-            continue;
-        }
         let Some(access) = case_access(field.role, declares_binding) else {
             effects.opaque = true;
             field_index += 1;
@@ -662,14 +656,11 @@ fn is_current_loop_index(tokens: &SentenceView<'_, impl VliwWord>, field: Senten
 ///
 /// Cases identify semantic roles; they do not all map to a memory direction.
 /// In particular, Sequence-source `fromindex` and Sequence-destination
-/// `toindex` supply loop inputs, Sequence-way `atindex` is contextual, and a
-/// V1 Perlative (`lwah`) names an ordered effect channel. `DESTINATION` is the
-/// output role. A Nominative binding is a write only for a declaration
-/// sentence.
+/// `toindex` supply loop inputs, literal Sequence-way `atindex` is context,
+/// and a named value in that case is a read. A V1 Perlative (`lwah`) names an
+/// ordered effect channel. `DESTINATION` is the output role. A Nominative
+/// binding is a write only for a declaration sentence.
 pub(super) const fn case_access(case: u32, declares_binding: bool) -> Option<u32> {
-    if case == SEQUENCE_WAY {
-        return None;
-    }
     if case == PERLATIVE {
         return Some(REFERENCE_CHANNEL);
     }
@@ -689,6 +680,7 @@ pub(super) const fn case_access(case: u32, declares_binding: bool) -> Option<u32
             | ESSIVE
             | FROM_INDEX
             | TO_INDEX
+            | SEQUENCE_WAY
     ) {
         return Some(REFERENCE_READ);
     }

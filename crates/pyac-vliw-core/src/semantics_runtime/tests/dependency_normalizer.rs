@@ -39,9 +39,13 @@ fn append_program_sentence(words: &mut std::vec::Vec<u32>, tokens: &[u32]) {
                 NOMINATIVE
                     | ACCUSATIVE
                     | ESSIVE
+                    | LOCATIVE
                     | DESTINATION
                     | SOURCE
                     | COMITATIVE
+                    | INSTRUMENTAL
+                    | PERLATIVE
+                    | SEQUENCE_WAY
                     | REALIS
                     | DEONTIC
                     | MOOD_DEFINITION
@@ -69,6 +73,29 @@ fn execute_action(
     assert_eq!(parse_sentence(&view, &mut sentence), 0);
     super::super::apply_programlet_number_action(&sentence, &view, names, frames, 0)
         .expect("numeric action executes");
+}
+
+struct EvaluatingExecutor {
+    batch_sizes: std::vec::Vec<usize>,
+}
+
+impl DependencyActionExecutor for EvaluatingExecutor {
+    fn execute_wave(
+        &mut self,
+        actions: &[super::super::programlet_actions::ProgramletDependencyAction],
+        results: &mut [super::super::programlet_actions::ProgramletDependencyActionResult],
+    ) -> Result<(), u32> {
+        assert_eq!(actions.len(), results.len());
+        self.batch_sizes.push(actions.len());
+        for (action, result) in actions.iter().zip(results) {
+            *result =
+                super::super::programlet_actions::evaluate_programlet_dependency_action(*action);
+            if result.error != 0 {
+                return Err(result.error);
+            }
+        }
+        Ok(())
+    }
 }
 
 fn initial_numeric_frame() -> ProgramletStack {
@@ -493,6 +520,343 @@ fn independent_inline_vectors_share_a_wave_then_chain_in_source_order() {
         assert_eq!(minimum, left[lane].min(right[lane]));
         assert_eq!(subtract, left[lane] - 2.0);
         assert_eq!(divide, left[lane] / 2.0);
+    }
+}
+
+#[test]
+fn inline_vector_accumulator_chain_shares_a_destination_in_source_order() {
+    const LEFT: u32 = 0x4930;
+    const RIGHT: u32 = 0x4ac6;
+    const ADDITIONAL: u32 = 0x5184;
+    const ACCUMULATOR: u32 = 0x51a6;
+
+    let mut words = std::vec::Vec::new();
+    append_program_sentence(
+        &mut words,
+        &[
+            NAME_TYPE,
+            LEFT,
+            SOURCE,
+            VECTOR_TYPE,
+            FLOAT_TYPE,
+            NAME_TYPE,
+            RIGHT,
+            COMITATIVE,
+            VECTOR_TYPE,
+            FLOAT_TYPE,
+            NAME_TYPE,
+            ACCUMULATOR,
+            DESTINATION,
+            PLUS,
+            DEONTIC,
+        ],
+    );
+    append_program_sentence(
+        &mut words,
+        &[
+            NAME_TYPE,
+            ACCUMULATOR,
+            SOURCE,
+            VECTOR_TYPE,
+            FLOAT_TYPE,
+            NAME_TYPE,
+            ADDITIONAL,
+            COMITATIVE,
+            VECTOR_TYPE,
+            FLOAT_TYPE,
+            NAME_TYPE,
+            ACCUMULATOR,
+            DESTINATION,
+            PLUS,
+            DEONTIC,
+        ],
+    );
+
+    let mut names = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+    names[..4].copy_from_slice(&[LEFT, RIGHT, ADDITIONAL, ACCUMULATOR]);
+    let mut initial = ProgramletStack::EMPTY;
+    for (index, name_offset) in [0, 1, 2, 3].into_iter().enumerate() {
+        initial.vector_slots[index] = ProgramletVectorSlot {
+            name_offset,
+            name_length: 1,
+            value_kind: VALUE_VECTOR_FLOAT32,
+            length: 4,
+            storage_binding: 0,
+        };
+    }
+    let inputs = [
+        [1.0f32, -2.0, 0.5, 8.0],
+        [3.0f32, 4.0, -0.25, 2.0],
+        [0.5f32, 1.0, 2.0, -4.0],
+    ];
+    for (slot, values) in inputs.iter().enumerate() {
+        let base = slot * RESULT_WORDS;
+        for (lane, value) in values.iter().enumerate() {
+            initial.vector_values[base + lane] = value.to_bits();
+        }
+    }
+
+    let mut scheduled = initial;
+    let mut executor = EvaluatingExecutor {
+        batch_sizes: std::vec::Vec::new(),
+    };
+    let mut scratch = DependencyExecutionScratch::EMPTY;
+    let shape = execute_scheduled_local_actions_with_executor(
+        &words,
+        0,
+        words.len() / CODELET_WORDS,
+        0,
+        words.len() / CODELET_WORDS,
+        0,
+        0,
+        2,
+        &names,
+        &mut scheduled,
+        &mut scratch,
+        &mut executor,
+    )
+    .expect("vector accumulator dependency graph normalizes")
+    .expect("same-destination vector writes are serialized by binding versions");
+
+    assert_eq!(shape.node_count, 2);
+    assert_eq!(executor.batch_sizes, [1, 1]);
+    let accumulator_base = 3 * RESULT_WORDS;
+    let expected = [4.5f32, 3.0, 2.25, 6.0];
+    for (lane, expected) in expected.into_iter().enumerate() {
+        assert_eq!(
+            f32::from_bits(scheduled.vector_values[accumulator_base + lane]),
+            expected
+        );
+    }
+}
+
+#[test]
+fn one_inline_vector_action_does_not_disable_a_mixed_scalar_region() {
+    const SCALAR_X: u32 = 0x7771;
+    const SCALAR_Y: u32 = 0x7772;
+    const VECTOR_LEFT: u32 = 0x7773;
+    const VECTOR_RIGHT: u32 = 0x7774;
+    const VECTOR_OUTPUT: u32 = 0x7775;
+
+    let mut words = std::vec::Vec::new();
+    append_program_sentence(
+        &mut words,
+        &[
+            NUMBER_QUOTE,
+            3,
+            ACCUSATIVE,
+            NUMBER_TYPE,
+            NAME_TYPE,
+            SCALAR_X,
+            DESTINATION,
+            PLUS,
+            DEONTIC,
+        ],
+    );
+    append_program_sentence(
+        &mut words,
+        &[
+            NAME_TYPE,
+            VECTOR_LEFT,
+            SOURCE,
+            VECTOR_TYPE,
+            FLOAT_TYPE,
+            NAME_TYPE,
+            VECTOR_RIGHT,
+            COMITATIVE,
+            VECTOR_TYPE,
+            FLOAT_TYPE,
+            NAME_TYPE,
+            VECTOR_OUTPUT,
+            DESTINATION,
+            PLUS,
+            DEONTIC,
+        ],
+    );
+    append_program_sentence(
+        &mut words,
+        &[
+            NUMBER_QUOTE,
+            4,
+            ACCUSATIVE,
+            NUMBER_TYPE,
+            NAME_TYPE,
+            SCALAR_Y,
+            DESTINATION,
+            PLUS,
+            DEONTIC,
+        ],
+    );
+
+    let mut names = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+    names[..5].copy_from_slice(&[SCALAR_X, SCALAR_Y, VECTOR_LEFT, VECTOR_RIGHT, VECTOR_OUTPUT]);
+    let mut initial = initial_numeric_frame();
+    for (index, name_offset) in [2, 3, 4].into_iter().enumerate() {
+        initial.vector_slots[index] = ProgramletVectorSlot {
+            name_offset,
+            name_length: 1,
+            value_kind: VALUE_VECTOR_FLOAT32,
+            length: 2,
+            storage_binding: 0,
+        };
+    }
+    for (slot, values) in [[1.0f32, 2.0], [3.0f32, 4.0]].into_iter().enumerate() {
+        let base = slot * RESULT_WORDS;
+        for (lane, value) in values.into_iter().enumerate() {
+            initial.vector_values[base + lane] = value.to_bits();
+        }
+    }
+
+    let mut scheduled = initial;
+    let mut executor = EvaluatingExecutor {
+        batch_sizes: std::vec::Vec::new(),
+    };
+    let mut scratch = DependencyExecutionScratch::EMPTY;
+    let shape = execute_scheduled_local_actions_with_executor(
+        &words,
+        0,
+        words.len() / CODELET_WORDS,
+        0,
+        words.len() / CODELET_WORDS,
+        0,
+        0,
+        3,
+        &names,
+        &mut scheduled,
+        &mut scratch,
+        &mut executor,
+    )
+    .expect("mixed action region normalizes")
+    .expect("one eligible vector action stays in the mixed scheduled region");
+
+    assert_eq!(shape.node_count, 3);
+    assert_eq!(executor.batch_sizes, [3]);
+    assert_eq!(scheduled.slots[0][2].value, 3);
+    assert_eq!(scheduled.slots[0][7].value, 4);
+    assert_eq!(
+        &scheduled.vector_values[2 * RESULT_WORDS..2 * RESULT_WORDS + 2],
+        &[4.0f32.to_bits(), 6.0f32.to_bits()]
+    );
+}
+
+#[test]
+fn vector_dependency_shape_and_runtime_eligibility_stay_aligned() {
+    use super::super::dependency_normalizer::is_supported_local_action;
+    use super::super::programlet_actions::programlet_vector_dependency_is_inline;
+    use super::super::programlet_vector_actions::{
+        DIVIDE_VERB, EXPONENTIAL_VERB, MAXIMUM_FIRST, MAXIMUM_SECOND, MINIMUM_FIRST,
+        MINIMUM_SECOND, SUBTRACT_VERB,
+    };
+
+    const LEFT: u32 = 0x4930;
+    const RIGHT: u32 = 0x4ac6;
+    const OUTPUT: u32 = 0x5184;
+
+    fn action_tokens(
+        verb: &[u32],
+        vector_operand: Option<bool>,
+        extra_locative: bool,
+    ) -> std::vec::Vec<u32> {
+        let mut tokens = std::vec![NAME_TYPE, LEFT, SOURCE];
+        match vector_operand {
+            Some(true) => tokens.extend([VECTOR_TYPE, FLOAT_TYPE, NAME_TYPE, RIGHT, COMITATIVE]),
+            Some(false) => tokens.extend([0xd01d, 0, 0x4000, COMITATIVE]),
+            _ => {}
+        }
+        tokens.extend([VECTOR_TYPE, FLOAT_TYPE, NAME_TYPE, OUTPUT, DESTINATION]);
+        if extra_locative {
+            tokens.extend([NUMBER_QUOTE, 0, LOCATIVE]);
+        }
+        tokens.extend_from_slice(verb);
+        tokens.push(DEONTIC);
+        tokens
+    }
+
+    let mut names = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+    names[..3].copy_from_slice(&[LEFT, RIGHT, OUTPUT]);
+    let mut frames = ProgramletStack::EMPTY;
+    for (index, name_offset) in [0, 1, 2].into_iter().enumerate() {
+        frames.vector_slots[index] = ProgramletVectorSlot {
+            name_offset,
+            name_length: 1,
+            value_kind: VALUE_VECTOR_FLOAT32,
+            length: 4,
+            storage_binding: 0,
+        };
+    }
+
+    let accepted: [(&[u32], Option<bool>); 7] = [
+        (&[PLUS], Some(true)),
+        (&[MAXIMUM_FIRST, MAXIMUM_SECOND], Some(true)),
+        (&[MINIMUM_FIRST, MINIMUM_SECOND], Some(true)),
+        (&[MULTIPLY], Some(false)),
+        (&[SUBTRACT_VERB], Some(false)),
+        (&[DIVIDE_VERB], Some(false)),
+        (&[EXPONENTIAL_VERB], None),
+    ];
+    for (verb, vector_operand) in accepted {
+        let mut words = std::vec::Vec::new();
+        append_program_sentence(&mut words, &action_tokens(verb, vector_operand, false));
+        let codelet_count = words.len() / CODELET_WORDS;
+        let (token_count, _) = collect_sentence_at(&words, codelet_count, 0, codelet_count, 0)
+            .expect("accepted vector action boundaries");
+        let view = SentenceView::new(&words, 0, token_count);
+        let mut sentence = ParsedSentence::empty();
+        assert_eq!(parse_sentence(&view, &mut sentence), 0);
+        assert!(is_supported_local_action(&sentence, &view));
+        assert!(programlet_vector_dependency_is_inline(
+            &sentence, &view, &names, &frames, 0
+        ));
+    }
+
+    let rejected = [
+        (action_tokens(&[PLUS], Some(true), true), false, false),
+        // A scalar destination-lane write uses Accusative/Instrumental and
+        // Locative fields, so it is not a whole-vector dependency action.
+        (
+            std::vec![
+                NAME_TYPE,
+                LEFT,
+                ACCUSATIVE,
+                NAME_TYPE,
+                RIGHT,
+                INSTRUMENTAL,
+                VECTOR_TYPE,
+                FLOAT_TYPE,
+                NAME_TYPE,
+                OUTPUT,
+                DESTINATION,
+                NUMBER_QUOTE,
+                0,
+                LOCATIVE,
+                0x0d62,
+                0x8944,
+                DEONTIC,
+            ],
+            false,
+            false,
+        ),
+        // The structural shape is supported, but a vector cannot serve as a
+        // scalar operand for multiply.
+        (action_tokens(&[MULTIPLY], Some(true), false), true, false),
+    ];
+    for (tokens, expected_structural, expected_inline) in rejected {
+        let mut words = std::vec::Vec::new();
+        append_program_sentence(&mut words, &tokens);
+        let codelet_count = words.len() / CODELET_WORDS;
+        let (token_count, _) = collect_sentence_at(&words, codelet_count, 0, codelet_count, 0)
+            .expect("rejected vector action boundaries");
+        let view = SentenceView::new(&words, 0, token_count);
+        let mut sentence = ParsedSentence::empty();
+        assert_eq!(parse_sentence(&view, &mut sentence), 0);
+        assert_eq!(
+            is_supported_local_action(&sentence, &view),
+            expected_structural
+        );
+        assert_eq!(
+            programlet_vector_dependency_is_inline(&sentence, &view, &names, &frames, 0),
+            expected_inline
+        );
     }
 }
 

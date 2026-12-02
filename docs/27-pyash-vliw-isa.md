@@ -344,6 +344,11 @@ CUDA dependency-wave paths implement this form. A Perlative route reference is
 tracked as a channel identity only; it is not also a data read. Other cases
 retain their operation-specific read/write meanings.
 
+For Sequence-way `atindex` (`pwoh`), a literal index contributes sentence
+context without a binding dependency. If the field names a binding, it is a
+read and participates in dependency ordering. An unrecognized value form makes
+the action ineligible for this bounded scheduler.
+
 The Rust V1 dependency-scheduled executor validates the complete return layout
 before it executes any action. Multiple `fe` sentences return `klok hwit`
 (`ERROR_EXCESS_RETURN`); a missing, malformed, or nonterminal return returns
@@ -367,6 +372,11 @@ operations. Storage-backed, oversized, aliased, or otherwise unrecognized
 forms stay on their existing interpreter path. Dynamic producers, arbitrary
 control flow, and a general ready-work queue for every programlet are not
 implemented.
+
+The graph's version edges also order vector writes that target the same local
+slot: a successor is dispatched after its predecessor's result has been
+committed. A region may contain one eligible vector action alongside scalar
+actions; a lone action still uses the existing single-action path.
 
 The same representation applies to every runtime cause in the result field.
 These are complete labels, not bit flags: when a reduction propagates a cause,
