@@ -71,18 +71,32 @@ multiply-accumulate operations (about 1.18 million FLOPs).
 The row's measured CUDA throughput is about 0.319 GFLOP/s. Housekeeper wall
 time includes admission, queue, and transfer overhead. Those historical figures
 measure one output row only. The current full-sweep pack has a measured CPU
-reference of 13,179 ms sequential and 2,465 ms over 12 workers (one median of
-three samples each). The pack is 5,303,744 bytes. GPU and Housekeeper timings
-for the one-request 768-row sweep are pending the fresh CUDA deployment.
+reference on SWAC of 13,477.287 ms sequential and 2,616.525 ms over 12 workers
+(one median of three samples each). The pack is 5,303,744 bytes. The fresh SWAC
+deployment processed all 768 rows from that pack in one Housekeeper job and
+one CUDA kernel launch, with every row bit-identical to the CPU reference.
+
+| Full sweep measurement on SWAC's RTX 3060 | Result |
+| --- | ---: |
+| CPU sequential median, three samples | 13,477.287 ms |
+| CPU parallel median, 12 workers, three samples | 2,616.525 ms |
+| CUDA kernel, one timed sample after warmup | 32,204.871 ms |
+| Housekeeper wall, one timed sample after warmup | 38,339 ms |
+| One-job result check | All 768 rows matched bit-for-bit |
+
+The CUDA kernel currently takes 2.39× the sequential CPU time and 12.31× the
+12-worker CPU time. This verifies single-launch execution and correctness, but
+does not establish a GPU speedup for the interpreted section path.
 
 | Check | Result |
 | --- | --- |
 | `cargo test --release -q` | Passed |
 | `gpu_parity_shape` | 5 passed; shared core remains `no_std` and device kernels build |
 | Rowwise CUDA canary | Bit-identical 768-lane vector on NVIDIA GeForce RTX 3090 |
+| Full 768-row CUDA sweep | One Housekeeper job and one CUDA launch; all 768 rows passed exact CPU comparison on SWAC's RTX 3060 |
 | Housekeeper parity suite | 21 execution probes and 3 expected-error probes passed |
-| Worker deployment | New CUDA image retained on Mriczo; Housekeeper remained running |
-| Cubin SHA-256 | `4ceaf06b9cd67d567f0b7121666227228075d188d852b71b8af544d705e51ce1` |
+| Worker deployment | Fresh CUDA image retained on SWAC; Housekeeper remained running |
+| Cubin SHA-256 | `1bb1d02d85af7b9a03dcd8f2996ef7a588ad8d7300d6f3c3b9d575dfbd41c86f` |
 
 The row operation is implemented and verified on CPU and CUDA, and the current
 one-request sweep returns all 768 result rows in a single pack. A persistent
