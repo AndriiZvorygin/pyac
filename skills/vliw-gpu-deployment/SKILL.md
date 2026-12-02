@@ -58,10 +58,12 @@ lane bit-for-bit with the Rust CPU interpreter. The matrix product is one
 sections. Each row section uses counted Sequence-way `atindex` (`pwoh`, HNUC
 `0x6127`) to select its left row, then a counted loop's Locative index to
 select the pre-transposed right row and output lane. CUDA processes packet
-sections in bounded batches internally; those launches remain one worker
-request. The packet limit is 65,535 sections, allowing a row per 16-bit Pyac
-word identity. The projection reports sequential and host-parallel
-`execute_pack` times, a powers-of-two worker sweep through the maximum, the
+sections in one kernel launch. Up to 256 CUDA blocks reuse their interpreter
+frames by striding across the packet's section ordinals; the whole set remains
+one worker request and one device launch. Section metadata grows with the
+packet; section ordinals are represented as `u32` at the device boundary.
+The projection reports sequential
+and host-parallel `execute_pack` times, a powers-of-two worker sweep through the maximum, the
 best measured worker count, storage-preparation time, CUDA kernel time, and
 Housekeeper wall time. The matrix sweep reports sequential and host-parallel
 CPU medians, CUDA kernel time, and Housekeeper wall time. CPU paths use the same

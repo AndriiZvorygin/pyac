@@ -39,18 +39,22 @@ pub(super) fn prepare_pack(
     let input_words = executable_codelets.as_flattened();
     let sectioned = pyac_vliw_core::has_programlet_section_header(input_words, executable_count);
     let mut section_descriptors = if sectioned {
-        vec![
-            pyac_vliw_core::ProgramletSection::EMPTY;
-            executable_count.min(pyac_vliw_core::MAX_PROGRAMLET_SECTIONS)
-        ]
+        vec![pyac_vliw_core::ProgramletSection::EMPTY; executable_count]
     } else {
         Vec::new()
     };
+    let mut section_name_slots = vec![
+        0;
+        section_descriptors.len().checked_mul(2).ok_or_else(|| {
+            "programlet section-name index exceeds addressable memory".to_owned()
+        })?
+    ];
     let section_count = if sectioned {
         match pyac_vliw_core::scan_numeric_programlet_sections(
             input_words,
             executable_count,
             &mut section_descriptors,
+            &mut section_name_slots,
         ) {
             Ok(count) => count,
             Err(error) => {
@@ -89,10 +93,6 @@ pub(super) fn prepare_pack(
         working_storage_names.extend_from_slice(&names[..name_count]);
         working_storage_payload.resize(payload_words, 0);
     } else if sectioned {
-        working_storage_bindings
-            .reserve(section_count * pyac_vliw_core::MAX_PROGRAMLET_WORKING_STORAGE_BINDINGS);
-        working_storage_names
-            .reserve(section_count * pyac_vliw_core::MAX_PROGRAMLET_SYMBOL_WORDS.min(8));
         for section in &section_descriptors[..section_count] {
             let mut bindings = [pyac_vliw_core::WorkingStorageBinding::EMPTY;
                 pyac_vliw_core::MAX_PROGRAMLET_WORKING_STORAGE_BINDINGS];
@@ -142,7 +142,9 @@ pub(super) fn prepare_pack(
     working_storage_names.resize(working_storage_name_count.max(1), 0);
     working_storage_payload.resize(working_storage_payload.len().max(1), 0);
     let result_records = if sectioned {
-        section_count * SECTION_RESULT_STRIDE
+        section_count
+            .checked_mul(SECTION_RESULT_STRIDE)
+            .ok_or_else(|| "section result size overflows address space".to_owned())?
     } else if programlet {
         RESULT_STRIDE
     } else {
@@ -182,7 +184,11 @@ pub(super) fn prepare_pack(
     };
     #[cfg(not(feature = "cuda"))]
     let parallel_loop = None;
-    let mut section_words = Vec::with_capacity(section_count.max(1) * SECTION_DESCRIPTOR_STRIDE);
+    let section_descriptor_words = section_count
+        .max(1)
+        .checked_mul(SECTION_DESCRIPTOR_STRIDE)
+        .ok_or_else(|| "section descriptor size overflows address space".to_owned())?;
+    let mut section_words = Vec::with_capacity(section_descriptor_words);
     for (section_index, section) in section_descriptors[..section_count].iter().enumerate() {
         section_words.push(section.codelet_start);
         section_words.push(section.codelet_count);

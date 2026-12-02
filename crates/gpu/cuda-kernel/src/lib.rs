@@ -8,8 +8,7 @@ use pyac_vliw_core::{
     CODELET_WORDS, CoreResult, DEFAULT_PROGRAMLET_STEP_BUDGET, ERROR_DIVISION_BY_ZERO,
     ERROR_FLOAT_DOMAIN, ERROR_MALFORMED, preserve_first_runtime_error, programlet_exponential_f32,
     programlet_exponential_f64,
-    MAX_PROGRAMLET_SECTION_NAME_WORDS, MAX_PROGRAMLET_SECTIONS_PER_DEVICE_BATCH,
-    MAX_PROGRAMLET_SYMBOL_WORDS,
+    MAX_PROGRAMLET_SECTION_NAME_WORDS, MAX_PROGRAMLET_SECTION_WORKERS, MAX_PROGRAMLET_SYMBOL_WORDS,
     PROGRAMLET_ROUTINE_DIRECTORY_WORDS, DependencyExecutionScratch, ProgramletDependencyAction,
     ProgramletDependencyActionResult, ProgramletStack, RESULT_WORDS, StorageView,
     WORKING_STORAGE_BINDING_WORDS, WorkingStorageBinding, WorkingStorageView,
@@ -38,9 +37,10 @@ impl FrameStorage {
     };
 }
 
-// The resident worker serializes launches. Each section owns a different slot.
-static mut FRAMES: [FrameStorage; MAX_PROGRAMLET_SECTIONS_PER_DEVICE_BATCH] =
-    [const { FrameStorage::EMPTY }; MAX_PROGRAMLET_SECTIONS_PER_DEVICE_BATCH];
+// The resident worker serializes launches. CUDA blocks reuse these frames for
+// later section ordinals in the same grid-stride kernel launch.
+static mut FRAMES: [FrameStorage; MAX_PROGRAMLET_SECTION_WORKERS] =
+    [const { FrameStorage::EMPTY }; MAX_PROGRAMLET_SECTION_WORKERS];
 
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo<'_>) -> ! {
@@ -679,7 +679,6 @@ pub unsafe extern "ptx-kernel" fn execute_pyac_sections(
     output: *mut u32,
     descriptors: *const u32,
     section_count: u32,
-    section_base: u32,
     directories: *const u32,
     storage_descriptors: *const u32,
     storage_descriptor_words: u32,
@@ -695,22 +694,14 @@ pub unsafe extern "ptx-kernel" fn execute_pyac_sections(
     working_payload_words: u32,
     completion: *mut AtomicU32,
 ) {
-    let section = unsafe { _block_idx_x() } as usize;
+    let frame_slot = unsafe { _block_idx_x() } as usize;
     let section_count = section_count as usize;
     if unsafe { _thread_idx_x() } != 0
-        || section >= section_count
-        || section_count > MAX_PROGRAMLET_SECTIONS_PER_DEVICE_BATCH
+        || frame_slot >= MAX_PROGRAMLET_SECTION_WORKERS
     {
         return;
     }
-    let global_section = section_base as usize + section;
     let input = unsafe { from_raw_parts(input, codelet_count as usize * CODELET_WORDS) };
-    let descriptor = unsafe {
-        from_raw_parts(
-            descriptors.add(section * SECTION_DESCRIPTOR_STRIDE),
-            SECTION_DESCRIPTOR_STRIDE,
-        )
-    };
     let directories = unsafe {
         from_raw_parts(
             directories,
@@ -739,62 +730,74 @@ pub unsafe extern "ptx-kernel" fn execute_pyac_sections(
         from_raw_parts(working_names, working_name_count as usize)
     };
     let section_layout_start = 3 + MAX_PROGRAMLET_SECTION_NAME_WORDS;
-    let binding_start = descriptor[section_layout_start] as usize;
-    let binding_count = descriptor[section_layout_start + 1] as usize;
-    let names_start = descriptor[section_layout_start + 2] as usize;
-    let names_count = descriptor[section_layout_start + 3] as usize;
-    let payload_start = descriptor[section_layout_start + 4] as usize;
-    let payload_count = descriptor[section_layout_start + 5] as usize;
-    let binding_end = binding_start.checked_add(binding_count);
-    let names_end = names_start.checked_add(names_count);
-    let payload_end = payload_start.checked_add(payload_count);
-    let layout_valid = binding_end.is_some_and(|end| end <= all_bindings.len())
-        && names_end.is_some_and(|end| end <= all_working_names.len())
-        && payload_end.is_some_and(|end| end <= working_payload_words as usize);
-    let mut result = if layout_valid {
-        let binding_end = binding_end.unwrap_or(binding_start);
-        let names_end = names_end.unwrap_or(names_start);
-        let payload_end = payload_end.unwrap_or(payload_start);
-        let section_bindings = &all_bindings[binding_start..binding_end];
-        let section_names = &all_working_names[names_start..names_end];
-        // SAFETY: the host packs nonoverlapping payload ranges per section.
-        // Each CUDA block owns exactly one descriptor and this mutable slice.
-        let section_payload = unsafe {
-            from_raw_parts_mut(
-                working_payload.add(payload_start),
-                payload_end - payload_start,
+    let mut section = frame_slot;
+    while section < section_count {
+        let global_section = section;
+        let descriptor = unsafe {
+            from_raw_parts(
+                descriptors.add(section * SECTION_DESCRIPTOR_STRIDE),
+                SECTION_DESCRIPTOR_STRIDE,
             )
         };
-        let mut working = WorkingStorageView::new(section_bindings, section_names, section_payload);
-        unsafe {
-            run_programlet(
-                input,
-                descriptor[0] as usize,
-                descriptor[1] as usize,
-                directories,
-                section,
-                section,
-                &storage,
-                &mut working,
-            )
+        let binding_start = descriptor[section_layout_start] as usize;
+        let binding_count = descriptor[section_layout_start + 1] as usize;
+        let names_start = descriptor[section_layout_start + 2] as usize;
+        let names_count = descriptor[section_layout_start + 3] as usize;
+        let payload_start = descriptor[section_layout_start + 4] as usize;
+        let payload_count = descriptor[section_layout_start + 5] as usize;
+        let binding_end = binding_start.checked_add(binding_count);
+        let names_end = names_start.checked_add(names_count);
+        let payload_end = payload_start.checked_add(payload_count);
+        let layout_valid = binding_end.is_some_and(|end| end <= all_bindings.len())
+            && names_end.is_some_and(|end| end <= all_working_names.len())
+            && payload_end.is_some_and(|end| end <= working_payload_words as usize);
+        let mut result = if layout_valid {
+            let binding_end = binding_end.unwrap_or(binding_start);
+            let names_end = names_end.unwrap_or(names_start);
+            let payload_end = payload_end.unwrap_or(payload_start);
+            let section_bindings = &all_bindings[binding_start..binding_end];
+            let section_names = &all_working_names[names_start..names_end];
+            // SAFETY: the host assigns nonoverlapping payload ranges. One block
+            // reuses its frame but advances to a different range each iteration.
+            let section_payload = unsafe {
+                from_raw_parts_mut(
+                    working_payload.add(payload_start),
+                    payload_end - payload_start,
+                )
+            };
+            let mut working =
+                WorkingStorageView::new(section_bindings, section_names, section_payload);
+            unsafe {
+                run_programlet(
+                    input,
+                    descriptor[0] as usize,
+                    descriptor[1] as usize,
+                    directories,
+                    frame_slot,
+                    section,
+                    &storage,
+                    &mut working,
+                )
+            }
+        } else {
+            CoreResult::failure(ERROR_MALFORMED, 0)
+        };
+        if result.consumed_codelets == 0 && result.error == 0 {
+            result = CoreResult::failure(ERROR_MALFORMED, 0);
         }
-    } else {
-        CoreResult::failure(ERROR_MALFORMED, 0)
-    };
-    if result.consumed_codelets == 0 && result.error == 0 {
-        result = CoreResult::failure(ERROR_MALFORMED, 0);
+        let ticket = unsafe { &*completion }.fetch_add(1, Ordering::Relaxed) as usize;
+        let record = unsafe {
+            from_raw_parts_mut(
+                output.add(ticket * SECTION_RESULT_STRIDE),
+                SECTION_RESULT_STRIDE,
+            )
+        };
+        record[0] = global_section as u32;
+        record[1] = descriptor[2];
+        record[2] = descriptor[0];
+        record[3] = descriptor[1];
+        record[4..SECTION_HEADER].copy_from_slice(&descriptor[3..]);
+        write_result(result, &mut record[SECTION_HEADER..]);
+        section += MAX_PROGRAMLET_SECTION_WORKERS;
     }
-    let ticket = unsafe { &*completion }.fetch_add(1, Ordering::Relaxed) as usize;
-    let record = unsafe {
-        from_raw_parts_mut(
-            output.add(ticket * SECTION_RESULT_STRIDE),
-            SECTION_RESULT_STRIDE,
-        )
-    };
-    record[0] = global_section as u32;
-    record[1] = descriptor[2];
-    record[2] = descriptor[0];
-    record[3] = descriptor[1];
-    record[4..SECTION_HEADER].copy_from_slice(&descriptor[3..]);
-    write_result(result, &mut record[SECTION_HEADER..]);
 }

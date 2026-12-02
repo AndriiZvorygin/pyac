@@ -489,17 +489,20 @@ in the [verification ledger](rust-vliw-verification-ledger.md).
 
 ### Independent named sections
 
-A packet MAY contain up to 65,535 independent sections, leaving room for one
-section per 16-bit Pyac word identity in a single packet. Each section is
+A packet MAY contain as many independent sections as its section metadata and
+available memory can represent. The scanner receives caller-sized output and
+duplicate-name workspaces; section ordinals use `u32` at the device boundary.
+Each section is
 delimited by matching `myocpfun def` and `myocpfun prah` sentences with the
 same `su name`. Names MUST be unique, HNUC-encodable, and at most eight HNUC
 words. Each body MUST
 be a valid pure programlet and MUST neither access another section's local
 state nor depend on another section. Boundaries use ordinary codelets in the
 flat v1 stream and add no container table or codelet limit; packet and step
-budgets still apply. CUDA executors process sections in batches of at most 256
-to bound per-section interpreter scratch; this device scheduling detail does
-not change packet semantics. Executors MAY complete sections in any order and
+budgets still apply. CUDA launches one grid for the complete packet. Up to 256
+blocks each own a reusable interpreter frame and stride across later section
+ordinals, so the packet limit is independent of the device frame pool size.
+Executors MAY complete sections in any order and
 return results in completion order; callers identify them by source ordinal and
 name.
 The JavaScript interpreter completes in source order; Rust may differ.

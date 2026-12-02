@@ -347,16 +347,22 @@ pub(crate) fn execute_pack_sections_with_storage(
             source: SemanticError::UnsupportedProgramlet,
         });
     }
-    let mut sections = vec![
-        pyac_vliw_core::ProgramletSection::EMPTY;
-        codelet_count.min(pyac_vliw_core::MAX_PROGRAMLET_SECTIONS)
-    ];
-    let section_count =
-        pyac_vliw_core::scan_numeric_programlet_sections(words, codelet_count, &mut sections)
-            .map_err(|error| PackExecutionError {
-                index: 0,
-                source: programlet_error(error),
-            })?;
+    let mut sections = vec![pyac_vliw_core::ProgramletSection::EMPTY; codelet_count];
+    let section_name_slot_count = codelet_count.checked_mul(2).ok_or(PackExecutionError {
+        index: 0,
+        source: SemanticError::ProgramletProgramCapacity,
+    })?;
+    let mut section_name_slots = vec![0; section_name_slot_count];
+    let section_count = pyac_vliw_core::scan_numeric_programlet_sections(
+        words,
+        codelet_count,
+        &mut sections,
+        &mut section_name_slots,
+    )
+    .map_err(|error| PackExecutionError {
+        index: 0,
+        source: programlet_error(error),
+    })?;
 
     map_independent_sections(section_count, worker_count, |section_index| {
         let section = sections[section_index];

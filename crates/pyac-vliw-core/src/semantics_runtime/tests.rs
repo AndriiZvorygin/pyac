@@ -1,5 +1,14 @@
 use super::*;
 
+fn scan_programlet_sections(
+    words: &[impl VliwWord],
+    codelet_count: usize,
+    sections: &mut [ProgramletSection],
+) -> Result<usize, u32> {
+    let mut section_name_slots = std::vec![0; sections.len().saturating_mul(2)];
+    super::scan_numeric_programlet_sections(words, codelet_count, sections, &mut section_name_slots)
+}
+
 #[test]
 fn fixed_array_accessors_reject_out_of_bounds_indices() {
     let mut values = [11u32, 12, 13, 14, 15, 16, 17];

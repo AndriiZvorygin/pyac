@@ -46,8 +46,8 @@ the existing parallel loop planner can assign each output lane independently.
 This adds no instruction or execution model. The 768-row benchmark packet has
 768 independently named sections, with one counted 768-lane output loop in
 each. Host execution schedules these sections over the available workers;
-CUDA processes batches of at most 256 sections per kernel launch while keeping
-the full packet and its results in one request.
+CUDA sends the full sweep in one request and one kernel launch, with up to 256
+blocks reusing their interpreter frames to stride across the section set.
 
 The core test `rowwise_matrix_product_selects_a_left_row_and_transposed_right_rows`
 uses a 2×3 left matrix and a 768×3 pre-transposed right matrix. It verifies the

@@ -9,14 +9,9 @@ pub const MAX_VECTOR_LANES: usize = 16;
 
 pub const RESULT_WORDS: usize = 32;
 
-/// Maximum independent programlet sections in one packet. The section index
-/// follows the 16-bit Pyac word space; device workers process larger packets
-/// in batches sized for their interpreter scratch memory.
-pub const MAX_PROGRAMLET_SECTIONS: usize = u16::MAX as usize;
-
-/// Maximum independent sections in one device execution batch. This bounds
-/// per-section interpreter scratch, not the packet's semantic section count.
-pub const MAX_PROGRAMLET_SECTIONS_PER_DEVICE_BATCH: usize = 256;
+/// Number of reusable interpreter frames available to parallel CUDA section
+/// workers. A single kernel launch strides over any remaining packet sections.
+pub const MAX_PROGRAMLET_SECTION_WORKERS: usize = 256;
 
 /// Immutable storage declarations have their own descriptor table limit.
 pub const MAX_STORAGE_SECTIONS: usize = 64;

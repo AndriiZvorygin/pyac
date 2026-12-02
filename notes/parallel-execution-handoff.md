@@ -199,7 +199,7 @@ Three execution modes, three different grains:
 | float32 vector `maximum` / **minimum** reduction (`psec bwit` compound, "the smallest possible quantity"); argmax / argmin | one thread reduces each contiguous group; staged partials | one block per group, repeated launches until one result | accepts counted type-6 quotes and rank-1 external/working-storage vectors through 65,535 lanes; CPU equivalence covers all forms; SWAC parity covers quotes and external storage |
 | float64 vector `maximum` / **minimum** reduction; argmax / argmin | staged groups of eight lanes | one CUDA block per group, repeated launches until one result | counted type-6 quotes and rank-1 external storage through 65,535 lanes; CPU equivalence covers both; SWAC parity covers quote reductions plus external-storage argmin and minimum value |
 | float32 and float64 `sum` (`kl6m psas`) | source-order lane stream | sequential interpreter; no CUDA reduction | counted type-6 quotes through 65,535 lanes; CPU and SWAC parity match; parallel reduction order remains unspecified |
-| `execute_pyac_sections` | one thread per section (≤65,535 per packet; batches of 256 on CUDA) | one thread per CUDA block | works across sections; each section body is sequential |
+| `execute_pyac_sections` | one section per reusable CUDA frame (packet-sized metadata) | one launch; up to 256 blocks stride across section ordinals | works across sections; each section body is sequential |
 
 The 768-wide projection also uses `execute_pyac_parallel_loop`, with one thread
 per certified loop index. The CUDA section path launches one thread in each
