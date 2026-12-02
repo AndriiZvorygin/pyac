@@ -316,7 +316,7 @@ fn vector_arithmetic_derives_whole_vector_case_reads_and_write() {
         assert_eq!(view.token_unchecked(effect.name.start), expected_name);
     }
     assert!(
-        !is_supported_local_action(&sentence, &view),
-        "vector effects are recognized, but the scalar worker ABI does not execute vector actions"
+        is_supported_local_action(&sentence, &view),
+        "the vector action signature is admitted; runtime slots are checked before dispatch"
     );
 }

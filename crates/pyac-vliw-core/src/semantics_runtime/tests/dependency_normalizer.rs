@@ -14,15 +14,19 @@ use super::super::dependency_scheduler::{
 use super::*;
 
 fn append_sentence(words: &mut std::vec::Vec<u32>, tokens: &[u32], boundaries: &[usize]) {
-    let mut codelet = [0u32; CODELET_WORDS];
-    codelet[0] = 1;
-    codelet[1..tokens.len() + 1].copy_from_slice(tokens);
-    for (slot, _) in tokens.iter().enumerate() {
-        if boundaries.contains(&slot) {
-            codelet[0] |= 1 << (slot + 1);
+    for (index, chunk) in tokens.chunks(CODELET_WORDS - 1).enumerate() {
+        let final_codelet = index + 1 == tokens.len().div_ceil(CODELET_WORDS - 1);
+        let offset = index * (CODELET_WORDS - 1);
+        let mut codelet = [0u32; CODELET_WORDS];
+        codelet[0] = u32::from(final_codelet);
+        codelet[1..chunk.len() + 1].copy_from_slice(chunk);
+        for (slot, _) in chunk.iter().enumerate() {
+            if boundaries.contains(&(offset + slot)) == final_codelet {
+                codelet[0] |= 1 << (slot + 1);
+            }
         }
+        words.extend(codelet);
     }
-    words.extend(codelet);
 }
 
 fn append_program_sentence(words: &mut std::vec::Vec<u32>, tokens: &[u32]) {
@@ -286,6 +290,210 @@ fn mismatched_typed_destination_binding_is_rejected_before_dependency_dispatch()
         nodes[0].opaque,
         "mismatched number destination must not be scheduled"
     );
+}
+
+#[test]
+fn independent_inline_vectors_share_a_wave_then_chain_in_source_order() {
+    const LEFT_NAME: u32 = 0x4930;
+    const RIGHT_NAME: u32 = 0x4ac6;
+    const SUM_NAME: u32 = 0x5184;
+    const PRODUCT_NAME: u32 = 0x51a6;
+    const MAXIMUM_NAME: u32 = 0x6844;
+    const MINIMUM_NAME: u32 = 0xa8a0;
+    const SUBTRACT_NAME: u32 = 0x6c0d;
+    const DIVIDE_NAME: u32 = 0xeb0b;
+    const MAXIMUM: u32 = 0xa9b2;
+    const MINIMUM: u32 = 0xeb44;
+    const BOUNDARY: u32 = 0xa831;
+    const SUBTRACT: u32 = 0xabd2;
+    const DIVIDE: u32 = 0x8893;
+
+    let mut words = std::vec::Vec::new();
+    append_program_sentence(
+        &mut words,
+        &[
+            NAME_TYPE,
+            LEFT_NAME,
+            SOURCE,
+            VECTOR_TYPE,
+            FLOAT_TYPE,
+            NAME_TYPE,
+            RIGHT_NAME,
+            COMITATIVE,
+            VECTOR_TYPE,
+            FLOAT_TYPE,
+            NAME_TYPE,
+            SUM_NAME,
+            DESTINATION,
+            PLUS,
+            DEONTIC,
+        ],
+    );
+    for (output_name, operator) in [(MAXIMUM_NAME, MAXIMUM), (MINIMUM_NAME, MINIMUM)] {
+        append_program_sentence(
+            &mut words,
+            &[
+                NAME_TYPE,
+                LEFT_NAME,
+                SOURCE,
+                VECTOR_TYPE,
+                FLOAT_TYPE,
+                NAME_TYPE,
+                RIGHT_NAME,
+                COMITATIVE,
+                VECTOR_TYPE,
+                FLOAT_TYPE,
+                NAME_TYPE,
+                output_name,
+                DESTINATION,
+                operator,
+                BOUNDARY,
+                DEONTIC,
+            ],
+        );
+    }
+    for (output_name, operator) in [(SUBTRACT_NAME, SUBTRACT), (DIVIDE_NAME, DIVIDE)] {
+        append_program_sentence(
+            &mut words,
+            &[
+                NAME_TYPE,
+                LEFT_NAME,
+                SOURCE,
+                0xd01d,
+                0,
+                0x4000,
+                COMITATIVE,
+                VECTOR_TYPE,
+                FLOAT_TYPE,
+                NAME_TYPE,
+                output_name,
+                DESTINATION,
+                operator,
+                DEONTIC,
+            ],
+        );
+    }
+    append_program_sentence(
+        &mut words,
+        &[
+            NAME_TYPE,
+            SUM_NAME,
+            SOURCE,
+            0xd01d,
+            0,
+            0x4000,
+            COMITATIVE,
+            VECTOR_TYPE,
+            FLOAT_TYPE,
+            NAME_TYPE,
+            PRODUCT_NAME,
+            DESTINATION,
+            MULTIPLY,
+            DEONTIC,
+        ],
+    );
+    let names = {
+        let mut names = [0; MAX_PROGRAMLET_SYMBOL_WORDS];
+        names[..8].copy_from_slice(&[
+            LEFT_NAME,
+            RIGHT_NAME,
+            SUM_NAME,
+            PRODUCT_NAME,
+            MAXIMUM_NAME,
+            MINIMUM_NAME,
+            SUBTRACT_NAME,
+            DIVIDE_NAME,
+        ]);
+        names
+    };
+    let mut frames = ProgramletStack::EMPTY;
+    for index in 0..8 {
+        frames.vector_slots[index] = ProgramletVectorSlot {
+            name_offset: index as u32,
+            name_length: 1,
+            value_kind: VALUE_VECTOR_FLOAT32,
+            length: 4,
+            storage_binding: 0,
+        };
+    }
+    let left = [1.0_f32, -2.0, 0.5, 8.0];
+    let right = [3.0_f32, 4.0, -0.25, 2.0];
+    let left_start = 0;
+    let right_start = RESULT_WORDS;
+    for (lane, value) in left.into_iter().enumerate() {
+        frames.vector_values[left_start + lane] = value.to_bits();
+    }
+    for (lane, value) in right.into_iter().enumerate() {
+        frames.vector_values[right_start + lane] = value.to_bits();
+    }
+    struct RecordingExecutor {
+        batch_sizes: std::vec::Vec<usize>,
+    }
+    impl DependencyActionExecutor for RecordingExecutor {
+        fn execute_wave(
+            &mut self,
+            actions: &[super::super::programlet_actions::ProgramletDependencyAction],
+            results: &mut [super::super::programlet_actions::ProgramletDependencyActionResult],
+        ) -> Result<(), u32> {
+            assert_eq!(actions.len(), results.len());
+            self.batch_sizes.push(actions.len());
+            for (action, result) in actions.iter().zip(results) {
+                assert_eq!(
+                    action.kind,
+                    super::super::programlet_actions::PROGRAMLET_DEPENDENCY_ACTION_VECTOR
+                );
+                *result = super::super::programlet_actions::evaluate_programlet_dependency_action(
+                    *action,
+                );
+                assert_eq!(result.error, 0, "vector action failed: {action:?}");
+            }
+            Ok(())
+        }
+    }
+
+    let mut executor = RecordingExecutor {
+        batch_sizes: std::vec::Vec::new(),
+    };
+    let mut scratch = DependencyExecutionScratch::EMPTY;
+    let shape = execute_scheduled_local_actions_with_executor(
+        &words,
+        0,
+        words.len() / CODELET_WORDS,
+        0,
+        words.len() / CODELET_WORDS,
+        0,
+        0,
+        6,
+        &names,
+        &mut frames,
+        &mut scratch,
+        &mut executor,
+    )
+    .expect("vector actions normalize and execute")
+    .expect("both independent vector actions are schedulable");
+
+    assert_eq!(shape.node_count, 6);
+    assert_eq!(executor.batch_sizes, [5, 1]);
+    let sum_start = 2 * RESULT_WORDS;
+    let product_start = 3 * RESULT_WORDS;
+    let maximum_start = 4 * RESULT_WORDS;
+    let minimum_start = 5 * RESULT_WORDS;
+    let subtract_start = 6 * RESULT_WORDS;
+    let divide_start = 7 * RESULT_WORDS;
+    for lane in 0..4 {
+        let sum = f32::from_bits(frames.vector_values[sum_start + lane]);
+        let product = f32::from_bits(frames.vector_values[product_start + lane]);
+        let maximum = f32::from_bits(frames.vector_values[maximum_start + lane]);
+        let minimum = f32::from_bits(frames.vector_values[minimum_start + lane]);
+        let subtract = f32::from_bits(frames.vector_values[subtract_start + lane]);
+        let divide = f32::from_bits(frames.vector_values[divide_start + lane]);
+        assert_eq!(sum, left[lane] + right[lane]);
+        assert_eq!(product, (left[lane] + right[lane]) * 2.0);
+        assert_eq!(maximum, left[lane].max(right[lane]));
+        assert_eq!(minimum, left[lane].min(right[lane]));
+        assert_eq!(subtract, left[lane] - 2.0);
+        assert_eq!(divide, left[lane] / 2.0);
+    }
 }
 
 #[test]

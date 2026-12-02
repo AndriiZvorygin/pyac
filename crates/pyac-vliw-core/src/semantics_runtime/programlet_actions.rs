@@ -1,8 +1,19 @@
+use super::programlet_frame::{ProgramletVectorSlot, VECTOR_SOURCE_LOCAL, VECTOR_SOURCE_QUOTE};
+#[cfg(feature = "shader-f64")]
+use super::programlet_vector_actions::apply_f64;
+use super::programlet_vector_actions::{
+    EXPONENTIAL_VERB, MAXIMUM_FIRST, MAXIMUM_SECOND, MINIMUM_FIRST, MINIMUM_SECOND, apply_f32,
+};
+use super::programlet_vector_values::{
+    ProgramletVectorValue, find_programlet_vector_slot, programlet_vector_argument_reference,
+    read_programlet_float, read_programlet_vector,
+};
+use super::working_storage::WorkingStorageView;
 use super::*;
 
-/// One normalized scalar action that can be evaluated independently of the
-/// mutable programlet frame. This is the worker ABI for a ready dependency
-/// wave: input values are captured before any result in the wave is committed.
+/// One normalized scalar or inline-vector action that can be evaluated
+/// independently of the mutable programlet frame. This is the worker ABI for a
+/// ready dependency wave: input values are captured before wave results commit.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ProgramletDependencyAction {
@@ -12,6 +23,12 @@ pub struct ProgramletDependencyAction {
     pub left_bits: u32,
     pub left_kind: u32,
     pub right_bits: u32,
+    pub right_high: u32,
+    pub scalar_kind: u32,
+    pub vector_kind: u32,
+    pub vector_length: u32,
+    pub left_vector: [u32; RESULT_WORDS],
+    pub right_vector: [u32; RESULT_WORDS],
 }
 
 impl ProgramletDependencyAction {
@@ -22,11 +39,18 @@ impl ProgramletDependencyAction {
         left_bits: 0,
         left_kind: 0,
         right_bits: 0,
+        right_high: 0,
+        scalar_kind: 0,
+        vector_kind: 0,
+        vector_length: 0,
+        left_vector: [0; RESULT_WORDS],
+        right_vector: [0; RESULT_WORDS],
     };
 }
 
 pub const PROGRAMLET_DEPENDENCY_ACTION_NUMBER: u32 = 1;
 pub const PROGRAMLET_DEPENDENCY_ACTION_BOOLEAN_COPY: u32 = 2;
+pub const PROGRAMLET_DEPENDENCY_ACTION_VECTOR: u32 = 3;
 
 /// A worker result for one action. `error` uses the interpreter's normal
 /// error code, so host and CUDA wave executors report the same failure.
@@ -36,6 +60,9 @@ pub struct ProgramletDependencyActionResult {
     pub value: u32,
     pub value_kind: u32,
     pub error: u32,
+    pub vector_kind: u32,
+    pub vector_length: u32,
+    pub vector_values: [u32; RESULT_WORDS],
 }
 
 impl ProgramletDependencyActionResult {
@@ -43,6 +70,9 @@ impl ProgramletDependencyActionResult {
         value: 0,
         value_kind: 0,
         error: 0,
+        vector_kind: 0,
+        vector_length: 0,
+        vector_values: [0; RESULT_WORDS],
     };
 }
 
@@ -51,6 +81,9 @@ impl ProgramletDependencyActionResult {
 pub fn evaluate_programlet_dependency_action(
     action: ProgramletDependencyAction,
 ) -> ProgramletDependencyActionResult {
+    if action.kind == PROGRAMLET_DEPENDENCY_ACTION_VECTOR {
+        return evaluate_programlet_vector_dependency_action(action);
+    }
     let result = match action.kind {
         PROGRAMLET_DEPENDENCY_ACTION_BOOLEAN_COPY
             if action.operator == BOOLEAN_VERB && action.left_kind == VALUE_BOOLEAN =>
@@ -83,7 +116,62 @@ pub fn evaluate_programlet_dependency_action(
         Ok((value, value_kind)) => ProgramletDependencyActionResult {
             value,
             value_kind,
-            error: 0,
+            ..ProgramletDependencyActionResult::EMPTY
+        },
+        Err(error) => ProgramletDependencyActionResult {
+            error,
+            ..ProgramletDependencyActionResult::EMPTY
+        },
+    }
+}
+
+fn evaluate_programlet_vector_dependency_action(
+    action: ProgramletDependencyAction,
+) -> ProgramletDependencyActionResult {
+    if action.vector_length == 0 || action.vector_length as usize > MAX_VECTOR_LANES {
+        return ProgramletDependencyActionResult {
+            error: ERROR_VECTOR_WIDTH,
+            ..ProgramletDependencyActionResult::EMPTY
+        };
+    }
+    let left = ProgramletVectorValue {
+        kind: action.vector_kind,
+        length: action.vector_length as usize,
+        values: action.left_vector,
+    };
+    let vector_operand = matches!(action.operator, PLUS | MAXIMUM_FIRST | MINIMUM_FIRST);
+    let other = vector_operand.then_some(ProgramletVectorValue {
+        kind: action.vector_kind,
+        length: action.vector_length as usize,
+        values: action.right_vector,
+    });
+    let scalar = if vector_operand || action.operator == EXPONENTIAL_VERB {
+        None
+    } else {
+        Some(ProgramletNumber {
+            bits: action.right_bits,
+            high: action.right_high,
+            kind: action.scalar_kind,
+        })
+    };
+    let result = if action.vector_kind == VALUE_VECTOR_FLOAT32 {
+        apply_f32(&left, scalar, other.as_ref(), action.operator)
+    } else {
+        #[cfg(feature = "shader-f64")]
+        if action.vector_kind == VALUE_VECTOR_FLOAT64 {
+            apply_f64(&left, scalar, other.as_ref(), action.operator)
+        } else {
+            Err(ERROR_UNSUPPORTED)
+        }
+        #[cfg(not(feature = "shader-f64"))]
+        Err(ERROR_UNSUPPORTED)
+    };
+    match result {
+        Ok(vector) => ProgramletDependencyActionResult {
+            vector_kind: vector.kind,
+            vector_length: vector.length as u32,
+            vector_values: vector.values,
+            ..ProgramletDependencyActionResult::EMPTY
         },
         Err(error) => ProgramletDependencyActionResult {
             error,
@@ -132,7 +220,7 @@ pub(super) fn prepare_programlet_dependency_action(
     } else {
         sentence
     };
-    if sentence.verb_length != 1 {
+    if sentence.verb_length == 0 {
         return Err(ERROR_MALFORMED);
     }
     let Some(destination) = sentence.field(DESTINATION) else {
@@ -145,11 +233,25 @@ pub(super) fn prepare_programlet_dependency_action(
     if status != 0 {
         return Err(status);
     }
+    let operator = sentence_at!(*tokens, sentence.verb_start);
+    if target_kind == VALUE_VECTOR_FLOAT {
+        return prepare_programlet_vector_dependency_action(
+            sentence,
+            tokens,
+            symbols,
+            frames,
+            frame_index,
+            target_name,
+            operator,
+        );
+    }
+    if sentence.verb_length != 1 {
+        return Err(ERROR_UNSUPPORTED);
+    }
     let Some(target_slot) = find_local_slot(tokens, target_name, symbols, slots) else {
         return Err(ERROR_MALFORMED);
     };
     let target = array_at!(*slots, target_slot);
-    let operator = sentence_at!(*tokens, sentence.verb_start);
     if operator == BOOLEAN_VERB {
         if target_kind != VALUE_BOOLEAN || target.kind != 3 {
             return Err(if target.kind == 4 {
@@ -178,6 +280,7 @@ pub(super) fn prepare_programlet_dependency_action(
             left_bits: value.bits,
             left_kind: value.kind,
             right_bits: 0,
+            ..ProgramletDependencyAction::EMPTY
         });
     }
     if target_kind != VALUE_NUMBER || target.kind != 1 {
@@ -229,6 +332,7 @@ pub(super) fn prepare_programlet_dependency_action(
             left_bits: values[0].bits,
             left_kind: values[0].kind,
             right_bits: 0,
+            ..ProgramletDependencyAction::EMPTY
         });
     }
 
@@ -281,7 +385,261 @@ pub(super) fn prepare_programlet_dependency_action(
         left_bits,
         left_kind: VALUE_UNSIGNED,
         right_bits,
+        ..ProgramletDependencyAction::EMPTY
     })
+}
+
+fn prepare_programlet_vector_dependency_action(
+    sentence: &ParsedSentence,
+    tokens: &SentenceView<'_, impl VliwWord>,
+    symbols: &[u32; MAX_PROGRAMLET_SYMBOL_WORDS],
+    frames: &ProgramletStack,
+    frame_index: usize,
+    target_name: NameSpan,
+    operator: u32,
+) -> Result<ProgramletDependencyAction, u32> {
+    let (expected_verb_length, expected_second) = match operator {
+        MAXIMUM_FIRST => (2, MAXIMUM_SECOND),
+        MINIMUM_FIRST => (2, MINIMUM_SECOND),
+        _ => (1, 0),
+    };
+    if sentence.verb_length != expected_verb_length
+        || (expected_verb_length == 2
+            && sentence_at!(*tokens, sentence.verb_start + 1) != expected_second)
+    {
+        return Err(ERROR_UNSUPPORTED);
+    }
+
+    let vector_slots = programlet_vector_slots(frames, frame_index);
+    let target_slot = find_programlet_vector_slot(tokens, target_name, symbols, &vector_slots)
+        .ok_or(ERROR_MALFORMED)?;
+    let target = array_at!(vector_slots, target_slot);
+    if target.storage_binding != 0
+        || target.length == 0
+        || target.length as usize > MAX_VECTOR_LANES
+        || !matches!(
+            target.value_kind,
+            VALUE_VECTOR_FLOAT32 | VALUE_VECTOR_FLOAT64
+        )
+    {
+        return Err(ERROR_UNSUPPORTED);
+    }
+
+    let source = sentence.field(SOURCE).ok_or(ERROR_MALFORMED)?;
+    let arguments = array_at!(frames.arguments, frame_index);
+    let mut empty_payload = [0u32; 0];
+    let working_storage = WorkingStorageView::new(&[], &[], &mut empty_payload);
+    let source_vector = read_programlet_vector(
+        tokens,
+        source,
+        symbols,
+        &arguments,
+        frame_index,
+        &vector_slots,
+        &frames.vector_values,
+        &working_storage,
+        &super::StorageView::EMPTY,
+    )?;
+    if source_vector.kind != target.value_kind || source_vector.length != target.length as usize {
+        return Err(if source_vector.kind != target.value_kind {
+            ERROR_UNSUPPORTED
+        } else {
+            ERROR_VECTOR_WIDTH
+        });
+    }
+
+    let vector_operand = matches!(operator, PLUS | MAXIMUM_FIRST | MINIMUM_FIRST);
+    let mut right_vector = ProgramletVectorValue {
+        kind: source_vector.kind,
+        length: source_vector.length,
+        values: [0; RESULT_WORDS],
+    };
+    let mut right = ProgramletNumber::EMPTY;
+    if vector_operand {
+        let field = sentence.field(COMITATIVE).ok_or(ERROR_MALFORMED)?;
+        right_vector = read_programlet_vector(
+            tokens,
+            field,
+            symbols,
+            &arguments,
+            frame_index,
+            &vector_slots,
+            &frames.vector_values,
+            &working_storage,
+            &super::StorageView::EMPTY,
+        )?;
+        if right_vector.kind != source_vector.kind || right_vector.length != source_vector.length {
+            return Err(if right_vector.kind != source_vector.kind {
+                ERROR_UNSUPPORTED
+            } else {
+                ERROR_VECTOR_WIDTH
+            });
+        }
+    } else if operator != EXPONENTIAL_VERB {
+        let field = sentence.field(COMITATIVE).ok_or(ERROR_MALFORMED)?;
+        right = read_programlet_float(
+            tokens,
+            field,
+            symbols,
+            &arguments,
+            frame_row::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&frames.slots, frame_index),
+        )?;
+        let expected_scalar_kind = if source_vector.kind == VALUE_VECTOR_FLOAT32 {
+            VALUE_FLOAT32
+        } else {
+            VALUE_FLOAT64
+        };
+        if right.kind != expected_scalar_kind {
+            return Err(ERROR_UNSUPPORTED);
+        }
+    }
+
+    Ok(ProgramletDependencyAction {
+        kind: PROGRAMLET_DEPENDENCY_ACTION_VECTOR,
+        operator,
+        target_slot: target_slot as u32,
+        right_bits: right.bits,
+        right_high: right.high,
+        scalar_kind: right.kind,
+        vector_kind: source_vector.kind,
+        vector_length: source_vector.length as u32,
+        left_vector: source_vector.values,
+        right_vector: right_vector.values,
+        ..ProgramletDependencyAction::EMPTY
+    })
+}
+
+/// Reject vector dependencies that need storage-backed reads or writes before
+/// the scheduler mutates any frame state. Those remain on the ordinary vector
+/// interpreter path.
+pub(super) fn programlet_vector_dependency_is_inline(
+    sentence: &ParsedSentence,
+    tokens: &SentenceView<'_, impl VliwWord>,
+    symbols: &[u32; MAX_PROGRAMLET_SYMBOL_WORDS],
+    frames: &ProgramletStack,
+    frame_index: usize,
+) -> bool {
+    if frame_index >= MAX_PROGRAMLET_CALL_DEPTH {
+        return false;
+    }
+    let Some(destination) = sentence.field(DESTINATION) else {
+        return false;
+    };
+    let mut target_name = NameSpan::EMPTY;
+    let mut target_kind = 0;
+    if typed_output_name(tokens, destination, &mut target_name, &mut target_kind) != 0
+        || target_kind != VALUE_VECTOR_FLOAT
+    {
+        return false;
+    }
+    let vector_slots = programlet_vector_slots(frames, frame_index);
+    let Some(target_index) =
+        find_programlet_vector_slot(tokens, target_name, symbols, &vector_slots)
+    else {
+        return false;
+    };
+    let target = array_at!(vector_slots, target_index);
+    if target.storage_binding != 0
+        || target.length == 0
+        || target.length as usize > MAX_VECTOR_LANES
+        || !matches!(
+            target.value_kind,
+            VALUE_VECTOR_FLOAT32 | VALUE_VECTOR_FLOAT64
+        )
+    {
+        return false;
+    }
+
+    let arguments = array_at!(frames.arguments, frame_index);
+    let mut empty_payload = [0u32; 0];
+    let working_storage = WorkingStorageView::new(&[], &[], &mut empty_payload);
+    let inline_vector = |field: SentenceField| {
+        let Ok(argument) = programlet_vector_argument_reference(
+            tokens,
+            field,
+            symbols,
+            &arguments,
+            frame_index,
+            &vector_slots,
+            &working_storage,
+            &super::StorageView::EMPTY,
+        ) else {
+            return false;
+        };
+        argument.vector_length != 0
+            && argument.vector_length as usize <= MAX_VECTOR_LANES
+            && argument.vector_length == target.length
+            && argument.value_kind == target.value_kind
+            && matches!(
+                argument.vector_source_kind,
+                VECTOR_SOURCE_LOCAL | VECTOR_SOURCE_QUOTE
+            )
+    };
+    let Some(source) = sentence.field(SOURCE) else {
+        return false;
+    };
+    if !inline_vector(source) {
+        return false;
+    }
+    let operator = sentence_at!(*tokens, sentence.verb_start);
+    if matches!(operator, PLUS | MAXIMUM_FIRST | MINIMUM_FIRST) {
+        return sentence.field(COMITATIVE).is_some_and(inline_vector);
+    }
+    if operator == EXPONENTIAL_VERB {
+        return true;
+    }
+    let Some(comitative) = sentence.field(COMITATIVE) else {
+        return false;
+    };
+    read_programlet_float(
+        tokens,
+        comitative,
+        symbols,
+        &arguments,
+        frame_row::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&frames.slots, frame_index),
+    )
+    .is_ok_and(|scalar| {
+        scalar.kind
+            == if target.value_kind == VALUE_VECTOR_FLOAT32 {
+                VALUE_FLOAT32
+            } else {
+                VALUE_FLOAT64
+            }
+    })
+}
+
+fn programlet_vector_slots(
+    frames: &ProgramletStack,
+    frame_index: usize,
+) -> [ProgramletVectorSlot; MAX_PROGRAMLET_VECTOR_LOCAL_SLOTS] {
+    let mut slots = [ProgramletVectorSlot::EMPTY; MAX_PROGRAMLET_VECTOR_LOCAL_SLOTS];
+    if frame_index >= MAX_PROGRAMLET_CALL_DEPTH {
+        return slots;
+    }
+    let base = frame_index * MAX_PROGRAMLET_VECTOR_LOCAL_SLOTS;
+    let mut index = 0usize;
+    while index < MAX_PROGRAMLET_VECTOR_LOCAL_SLOTS {
+        slots[index] = programlet_vector_slot_at(frames, base + index);
+        index += 1;
+    }
+    slots
+}
+
+pub(super) fn programlet_vector_slot_at(
+    frames: &ProgramletStack,
+    flat_index: usize,
+) -> ProgramletVectorSlot {
+    if flat_index >= frames.vector_slots.len() {
+        return ProgramletVectorSlot::EMPTY;
+    }
+    #[cfg(target_arch = "spirv")]
+    {
+        super::fixed_array_read(&frames.vector_slots, flat_index).value
+    }
+    #[cfg(not(target_arch = "spirv"))]
+    {
+        frames.vector_slots[flat_index]
+    }
 }
 
 #[inline(never)]

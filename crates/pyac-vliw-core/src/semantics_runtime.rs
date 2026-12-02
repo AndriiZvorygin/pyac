@@ -481,8 +481,8 @@ use numeric::{
 };
 pub use programlet_actions::{
     PROGRAMLET_DEPENDENCY_ACTION_BOOLEAN_COPY, PROGRAMLET_DEPENDENCY_ACTION_NUMBER,
-    ProgramletDependencyAction, ProgramletDependencyActionResult,
-    evaluate_programlet_dependency_action,
+    PROGRAMLET_DEPENDENCY_ACTION_VECTOR, ProgramletDependencyAction,
+    ProgramletDependencyActionResult, evaluate_programlet_dependency_action,
 };
 use programlet_actions::{
     apply_programlet_boolean_action, apply_programlet_number_action,

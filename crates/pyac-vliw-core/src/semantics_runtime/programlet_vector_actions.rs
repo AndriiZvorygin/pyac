@@ -176,7 +176,7 @@ fn vector_precision_matches(vector_kind: u32, scalar_kind: u32) -> bool {
         || (vector_kind == VALUE_VECTOR_FLOAT64 && scalar_kind == VALUE_FLOAT64)
 }
 
-fn apply_f32(
+pub(super) fn apply_f32(
     vector: &ProgramletVectorValue,
     scalar: Option<ProgramletNumber>,
     other: Option<&ProgramletVectorValue>,
@@ -224,7 +224,7 @@ fn apply_f32(
 }
 
 #[cfg(feature = "shader-f64")]
-fn apply_f64(
+pub(super) fn apply_f64(
     vector: &ProgramletVectorValue,
     scalar: Option<ProgramletNumber>,
     other: Option<&ProgramletVectorValue>,

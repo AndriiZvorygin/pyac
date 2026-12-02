@@ -98,6 +98,11 @@ probes = [
         probe["dependencyPackHex"],
     ),
     (
+        "vector-dependency-wave",
+        probe["vectorDependencyResult"],
+        probe["vectorDependencyPackHex"],
+    ),
+    (
         "sections",
         probe["sectionsResult"],
         probe["sectionsPackHex"],
@@ -279,6 +284,22 @@ for ordinal, case in enumerate(probes):
                     f"{name}: expected all five actions, including the conditional join, "
                     f"on CUDA; got {result.get('cudaDependencyActionCount', 0)}"
                 )
+            if name == "vector-dependency-wave":
+                if result.get("cudaDependencyWaveCount", 0) != 2:
+                    raise RuntimeError(
+                        f"{name}: expected two dependency waves, got "
+                        f"{result.get('cudaDependencyWaveCount', 0)}"
+                    )
+                if result.get("cudaDependencyActionCount", 0) != 8:
+                    raise RuntimeError(
+                        f"{name}: expected all eight vector actions on CUDA, got "
+                        f"{result.get('cudaDependencyActionCount', 0)}"
+                    )
+                if result.get("cudaVectorLaneCount", 0) != 0:
+                    raise RuntimeError(
+                        f"{name}: inline dependency actions should use the dependency "
+                        f"worker, got {result.get('cudaVectorLaneCount', 0)} lane actions"
+                    )
             if name == "vector-lanes" and result.get("cudaVectorLaneCount", 0) != 112:
                 raise RuntimeError(
                     f"{name}: expected 112 CUDA vector lanes across add, maximum, minimum, multiply, subtract, divide, and exponential, got "

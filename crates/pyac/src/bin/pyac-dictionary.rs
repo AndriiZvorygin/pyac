@@ -185,6 +185,50 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
+    let vector_dependency_codelets = vector_dependency_probe_codelets();
+    let vector_dependency_pack_bytes = pyac::encode_pack(&vector_dependency_codelets)?;
+    let vector_dependency_pack = pyac::decode_pack(&vector_dependency_pack_bytes)?;
+    let vector_dependency_values = pyac::execute_pack(&vector_dependency_pack)?;
+    let [pyac::PyacValue::Vector(pyac::literal::VectorElements::Float32(vector_dependency_lanes))] =
+        vector_dependency_values.as_slice()
+    else {
+        return Err(io::Error::other(format!(
+            "CPU vector dependency probe returned unexpected values: {vector_dependency_values:?}"
+        ))
+        .into());
+    };
+    let expected_vector_dependency = [7.0, 6.0, 0.75, 18.0];
+    if vector_dependency_lanes
+        .iter()
+        .map(|bits| f32::from_bits(*bits))
+        .ne(expected_vector_dependency)
+    {
+        return Err(io::Error::other(format!(
+            "CPU vector dependency probe returned {:?}, expected {expected_vector_dependency:?}",
+            vector_dependency_lanes
+                .iter()
+                .map(|bits| f32::from_bits(*bits))
+                .collect::<Vec<_>>()
+        ))
+        .into());
+    }
+    let vector_dependency_result = json!({
+        "type": "vector",
+        "elementType": "float32",
+        "values": vector_dependency_lanes
+            .iter()
+            .map(|bits| f32::from_bits(*bits))
+            .collect::<Vec<_>>()
+    });
+    let (vector_dependency_waves, vector_dependency_actions) =
+        execute_vector_dependency_probe_scheduled(
+            &vector_dependency_pack,
+            vector_dependency_lanes,
+        )?;
+    let vector_dependency_pack_hex = vector_dependency_pack_bytes
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect::<String>();
     let vector_f64_lane_codelets = vector_f64_lane_probe_codelets(2.0);
     let vector_f64_lane_pack_bytes = pyac::encode_pack(&vector_f64_lane_codelets)?;
     let vector_f64_lane_pack = pyac::decode_pack(&vector_f64_lane_pack_bytes)?;
@@ -456,6 +500,10 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .expect("parity probe is a JSON object")
         .extend(
             json!({
+            "vectorDependencyResult": vector_dependency_result,
+            "vectorDependencyPackHex": vector_dependency_pack_hex,
+            "vectorDependencyWaves": vector_dependency_waves,
+            "vectorDependencyActions": vector_dependency_actions,
             "wideF64StorageArgminResult": wide_f64_storage_argmin_result,
             "wideF64StorageArgminPackHex": wide_f64_storage_argmin_pack_hex,
             "wideF64StorageMinimumResult": wide_f64_storage_minimum_result,
@@ -466,6 +514,127 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
             .clone(),
         );
     Ok(probe)
+}
+
+fn execute_vector_dependency_probe_scheduled(
+    pack: &pyac::PyacPack,
+    sequential_values: &[u32],
+) -> Result<(usize, usize), Box<dyn std::error::Error>> {
+    struct ProbeDependencyExecutor {
+        action_count: usize,
+        wave_count: usize,
+    }
+    impl pyac_vliw_core::DependencyActionExecutor for ProbeDependencyExecutor {
+        fn execute_wave(
+            &mut self,
+            actions: &[pyac_vliw_core::ProgramletDependencyAction],
+            results: &mut [pyac_vliw_core::ProgramletDependencyActionResult],
+        ) -> Result<(), u32> {
+            if actions.len() != results.len() {
+                return Err(pyac_vliw_core::ERROR_MALFORMED);
+            }
+            for (action, result) in actions.iter().zip(results.iter_mut()) {
+                if action.kind != pyac_vliw_core::PROGRAMLET_DEPENDENCY_ACTION_VECTOR {
+                    return Err(pyac_vliw_core::ERROR_UNSUPPORTED);
+                }
+                *result = pyac_vliw_core::evaluate_programlet_dependency_action(*action);
+                if result.error != 0 {
+                    return Err(result.error);
+                }
+                self.action_count += 1;
+            }
+            Ok(())
+        }
+
+        fn record_dependency_waves(&mut self, wave_count: usize) {
+            self.wave_count = wave_count;
+        }
+    }
+
+    let words = pack.codelets.as_flattened();
+    let codelet_count = pack.codelets.len();
+    let mut symbols = [0; pyac_vliw_core::MAX_PROGRAMLET_SYMBOL_WORDS];
+    let mut frames = pyac_vliw_core::ProgramletStack::EMPTY;
+    let mut scratch = pyac_vliw_core::DependencyExecutionScratch::EMPTY;
+    let mut bindings = [pyac_vliw_core::WorkingStorageBinding::EMPTY;
+        pyac_vliw_core::MAX_PROGRAMLET_WORKING_STORAGE_BINDINGS];
+    let mut names = [0; pyac_vliw_core::MAX_PROGRAMLET_SYMBOL_WORDS];
+    let (binding_count, name_count, payload_count) =
+        pyac_vliw_core::discover_programlet_working_storage(
+            words,
+            0,
+            codelet_count,
+            &mut bindings,
+            &mut names,
+        )
+        .map_err(pyac::programlet_error)?;
+    let mut payload = vec![0; payload_count];
+    let mut working_storage = pyac_vliw_core::WorkingStorageView::new(
+        &bindings[..binding_count],
+        &names[..name_count],
+        &mut payload,
+    );
+    let mut routine_directory = [0; pyac_vliw_core::PROGRAMLET_ROUTINE_DIRECTORY_WORDS];
+    pyac_vliw_core::build_programlet_routine_directory_words(
+        words,
+        0,
+        codelet_count,
+        &mut routine_directory,
+    )
+    .map_err(pyac::programlet_error)?;
+    let mut executor = ProbeDependencyExecutor {
+        action_count: 0,
+        wave_count: 0,
+    };
+    let result = pyac_vliw_core::execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_executor(
+        words,
+        0,
+        codelet_count,
+        pyac_vliw_core::DEFAULT_PROGRAMLET_STEP_BUDGET,
+        &routine_directory,
+        0,
+        &pyac_vliw_core::StorageView::EMPTY,
+        &mut working_storage,
+        &mut symbols,
+        &mut frames,
+        &mut scratch,
+        &mut executor,
+    );
+    if result.error != 0 {
+        let prepared = scratch
+            .actions
+            .iter()
+            .filter(|action| action.kind != 0)
+            .map(|action| (action.operator, action.target_slot))
+            .collect::<Vec<_>>();
+        return Err(io::Error::other(format!(
+            "CPU vector dependency scheduler failed after {} actions in {} waves; prepared {:?}: {}",
+            executor.action_count,
+            executor.wave_count,
+            prepared,
+            pyac::programlet_error(result.error),
+        ))
+        .into());
+    }
+    if result.value_kind != pyac_vliw_core::VALUE_VECTOR_FLOAT32
+        || result.length as usize != sequential_values.len()
+        || result.values[..sequential_values.len()] != *sequential_values
+    {
+        return Err(io::Error::other(format!(
+            "scheduled CPU vector result {:?} does not match source order {:?}",
+            &result.values[..result.length as usize],
+            sequential_values
+        ))
+        .into());
+    }
+    if executor.wave_count != 2 || executor.action_count != 8 {
+        return Err(io::Error::other(format!(
+            "CPU vector scheduler dispatched {} actions in {} waves, expected 8 in 2",
+            executor.action_count, executor.wave_count
+        ))
+        .into());
+    }
+    Ok((executor.wave_count, executor.action_count))
 }
 
 /// Run all seven elementwise vector sentences over 65,535 external-storage
@@ -1219,9 +1388,218 @@ fn wide_float64_storage_extremum_probe(
     }
 }
 
-/// A `.pyac` program that applies vector addition/maximum, scalar arithmetic,
-/// and exponentiation. Each action writes sixteen independent lanes and
-/// returns them.
+/// A `.pyac` program that runs the seven elementwise vector operations in one
+/// independent wave, then combines two results in a dependent wave.
+fn vector_dependency_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
+    const NAME: u16 = 0x225e;
+    const NOMINATIVE: u16 = 0x24de;
+    const SOURCE: u16 = 0x313e;
+    const COMITATIVE: u16 = 0x490f;
+    const DESTINATION: u16 = 0x243e;
+    const INSTRUMENTAL: u16 = 0x287e;
+    const DEONTIC: u16 = 0x295e;
+    const DEFINITION: u16 = 0x5217;
+    const RETURN: u16 = 0x2d9e;
+    const PARAGRAPH: u16 = 0x4e27;
+    const REALIS: u16 = 0x217e;
+    const CEREMONY: u16 = 0xe8c9;
+    const VECTOR: u16 = 0x2ede;
+    const FLOAT: u16 = 0x4067;
+    const PLURAL_WIDTH: u16 = 0x289e;
+    const FLOAT_CLASS: u16 = 0x4067;
+    const NUMBER_QUOTE: u16 = 0x881d;
+    const VARIABLE: u16 = 0xc8c4;
+    const PLUS: u16 = 0x8a64;
+    const MULTIPLY: u16 = 0xec90;
+    const MAXIMUM_FIRST: u16 = 0xa9b2;
+    const MINIMUM_FIRST: u16 = 0xeb44;
+    const BOUNDARY: u16 = 0xa831;
+    const SUBTRACT: u16 = 0xabd2;
+    const DIVIDE: u16 = 0x8893;
+    const EXPONENTIAL: u16 = 0x8c29;
+    const ROUTINE_FIRST: u16 = 0x6844;
+    const ROUTINE_SECOND: u16 = 0xa8a0;
+    const LEFT: u16 = 0xa8a0;
+    const RIGHT: u16 = 0x6844;
+    const SUM: u16 = 0x5184;
+    const PRODUCT: u16 = 0x51a6;
+    const MAXIMUM: u16 = 0x4ac6;
+    const MINIMUM: u16 = 0x6c0d;
+    const SUBTRACTED: u16 = 0xeb0b;
+    const DIVIDED: u16 = 0x49b3;
+    const EXPONENTIALS: u16 = 0x6845;
+    const ANSWER: u16 = 0x4930;
+    const WIDTH: u16 = 4;
+
+    fn append_sentence(codelets: &mut Vec<[u16; pyac::WORDS_PER_CODELET]>, tokens: &[u16]) {
+        let boundaries = [
+            NOMINATIVE,
+            SOURCE,
+            COMITATIVE,
+            DESTINATION,
+            INSTRUMENTAL,
+            DEONTIC,
+            DEFINITION,
+            RETURN,
+            PARAGRAPH,
+            REALIS,
+        ];
+        for (chunk_index, chunk) in tokens.chunks(pyac::WORDS_PER_CODELET - 1).enumerate() {
+            let final_codelet =
+                chunk_index + 1 == tokens.len().div_ceil(pyac::WORDS_PER_CODELET - 1);
+            let mut codelet = [0u16; pyac::WORDS_PER_CODELET];
+            codelet[0] = u16::from(final_codelet);
+            codelet[1..chunk.len() + 1].copy_from_slice(chunk);
+            for (slot, token) in chunk.iter().enumerate() {
+                if boundaries.contains(token) == final_codelet {
+                    codelet[0] |= 1 << (slot + 1);
+                }
+            }
+            codelets.push(codelet);
+        }
+    }
+
+    fn typed_vector(name: u16) -> [u16; 4] {
+        [VECTOR, FLOAT, NAME, name]
+    }
+
+    fn f32_quote(values: &[f32]) -> Vec<u16> {
+        let mut quote = vec![match values.len() {
+            2 => 0xd11d,
+            3 => 0xd71d,
+            4 => 0xd21d,
+            8 => 0xd31d,
+            16 => 0xd41d,
+            _ => unreachable!("probe uses inline float32 vectors"),
+        }];
+        for value in values {
+            let bits = value.to_bits();
+            quote.extend([bits as u16, (bits >> 16) as u16]);
+        }
+        quote
+    }
+
+    let mut codelets = Vec::new();
+    let mut definition = vec![NAME, ROUTINE_FIRST, ROUTINE_SECOND, NOMINATIVE];
+    definition.extend(typed_vector(LEFT));
+    definition.push(SOURCE);
+    definition.extend(typed_vector(RIGHT));
+    definition.push(COMITATIVE);
+    definition.extend(typed_vector(ANSWER));
+    definition.extend([DESTINATION, CEREMONY, DEFINITION]);
+    append_sentence(&mut codelets, &definition);
+
+    for output in [
+        SUM,
+        PRODUCT,
+        MAXIMUM,
+        MINIMUM,
+        SUBTRACTED,
+        DIVIDED,
+        EXPONENTIALS,
+        ANSWER,
+    ] {
+        append_sentence(
+            &mut codelets,
+            &[
+                FLOAT_CLASS,
+                PLURAL_WIDTH,
+                VECTOR,
+                NAME,
+                output,
+                NOMINATIVE,
+                NUMBER_QUOTE,
+                WIDTH,
+                INSTRUMENTAL,
+                VARIABLE,
+                REALIS,
+            ],
+        );
+    }
+
+    let mut add = vec![NAME, LEFT, SOURCE];
+    add.extend(typed_vector(RIGHT));
+    add.push(COMITATIVE);
+    add.extend(typed_vector(SUM));
+    add.extend([DESTINATION, PLUS, DEONTIC]);
+    append_sentence(&mut codelets, &add);
+
+    let scalar = 2.0f32.to_bits();
+    let mut multiply = vec![
+        NAME,
+        LEFT,
+        SOURCE,
+        0xd01d,
+        scalar as u16,
+        (scalar >> 16) as u16,
+    ];
+    multiply.push(COMITATIVE);
+    multiply.extend(typed_vector(PRODUCT));
+    multiply.extend([DESTINATION, MULTIPLY, DEONTIC]);
+    append_sentence(&mut codelets, &multiply);
+
+    for (output, verb) in [(MAXIMUM, MAXIMUM_FIRST), (MINIMUM, MINIMUM_FIRST)] {
+        let mut action = vec![NAME, LEFT, SOURCE];
+        action.extend(typed_vector(RIGHT));
+        action.push(COMITATIVE);
+        action.extend(typed_vector(output));
+        action.extend([DESTINATION, verb, BOUNDARY, DEONTIC]);
+        append_sentence(&mut codelets, &action);
+    }
+
+    for (output, verb) in [(SUBTRACTED, SUBTRACT), (DIVIDED, DIVIDE)] {
+        let scalar = 2.0f32.to_bits();
+        let mut action = vec![
+            NAME,
+            LEFT,
+            SOURCE,
+            0xd01d,
+            scalar as u16,
+            (scalar >> 16) as u16,
+        ];
+        action.push(COMITATIVE);
+        action.extend(typed_vector(output));
+        action.extend([DESTINATION, verb, DEONTIC]);
+        append_sentence(&mut codelets, &action);
+    }
+
+    let mut exponential = vec![NAME, LEFT, SOURCE];
+    exponential.extend(typed_vector(EXPONENTIALS));
+    exponential.extend([DESTINATION, EXPONENTIAL, DEONTIC]);
+    append_sentence(&mut codelets, &exponential);
+
+    let mut combine = vec![NAME, SUM, SOURCE];
+    combine.extend(typed_vector(MAXIMUM));
+    combine.push(COMITATIVE);
+    combine.extend(typed_vector(ANSWER));
+    combine.extend([DESTINATION, PLUS, DEONTIC]);
+    append_sentence(&mut codelets, &combine);
+
+    append_sentence(&mut codelets, &[NAME, ANSWER, NOMINATIVE, RETURN]);
+    append_sentence(
+        &mut codelets,
+        &[
+            NAME,
+            ROUTINE_FIRST,
+            ROUTINE_SECOND,
+            NOMINATIVE,
+            CEREMONY,
+            PARAGRAPH,
+        ],
+    );
+
+    let left = [1.0, -2.0, 0.5, 8.0];
+    let right = [3.0, 4.0, -0.25, 2.0];
+    let mut invocation = f32_quote(&left);
+    invocation.push(SOURCE);
+    invocation.extend(f32_quote(&right));
+    invocation.push(COMITATIVE);
+    invocation.extend(typed_vector(ANSWER));
+    invocation.extend([DESTINATION, ROUTINE_FIRST, ROUTINE_SECOND, DEONTIC]);
+    append_sentence(&mut codelets, &invocation);
+    codelets
+}
+
 fn vector_lane_worker_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     const NAME: u16 = 0x225e;
     const NOMINATIVE: u16 = 0x24de;
