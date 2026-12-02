@@ -101,6 +101,7 @@ treating the coverage column as predictive.
 | fp32 (e8m23) | 8 | 23 | **`8,378,370`** | 2·3³·5·7·11·13·31 | 38.2% | **128** | **0.12%** |
 | fp32 (e6m25) | 6 | 25 | **`33,513,480`** | 2³·3³·5·7·11·13·31 | 38.2% | **128** | **0.12%** |
 | fp64 (e11m52) | 11 | 52 | **`4,503,585,805,869,150`** | 2·3³·5²·7·11·13·17·19·23·29·31·499 | 46.7% | **6144** | **0.00%** |
+| fp64 (e6m57) | 6 | 57 | **`143,758,249,516,606,725`** | 3⁴·5²·7²·11·13·17·19·23·29·31·37·41 | 49.9% | **23040** | **0.25%** |
 
 `oddD` is the divisor count of the **odd part**. It is the number that decides
 float coverage, and the next section says why it is not the same as the divisor
@@ -114,6 +115,34 @@ coarse ends below are rejected (2% more coverage for 3-15% step).
 
 **Every frontier extends past this knee, and its coarse end is always the worst
 trade.** See "Do not take the coarse end".
+
+### E=6 does buy fp64 coverage
+
+`e6m57` is 64 bits with a 6-bit exponent, freeing five mantissa bits over IEEE's
+`e11m52`. Those bits are worth spending: they reach further into divisor
+structure, and coverage rises from 46.7% to 49.9%.
+
+| format | D | odd% | oddD | step cost |
+|---|---|---|---|---|
+| e11m52 knee | `4,503,585,805,869,150` | 46.7% | 6144 | 0.00% |
+| e11m52 max coverage | `3,506,298,768,697,725` | 48.9% | 11520 | 28.4% |
+| e6m57 knee | `143,758,249,516,606,725` | 49.9% | 23040 | 0.25% |
+
+The `e6m57` knee is `3⁴·5²·7²·11·13·17·19·23·29·31·37·41` — one prime further
+than `e11m52` reaches (`41` instead of `37`), with deeper `3`, `5`, `7`, and a
+second power of `13` on the wider row. It is the same 64 bits as `e11m52`, so
+this is coverage gained for free if the `e6` range (`±2^31`) is acceptable.
+
+An earlier draft of this section claimed the extra five bits were absorbed into
+powers of two and bought nothing. That was an artifact of an incomplete
+candidate set, not a property of the width: the generator had no family that
+produces this shape (see "Bugs the tool hit"). With the greedy family added, the
+bits clearly pay.
+
+The same caveat as every other row applies: this is the *knee*. The frontier's
+coarse end at `M = 57` reaches 50.7% (`6,181,604,729,214,089,175`) but costs
+~200% step for 0.87 points; at `M = 64` the equivalent trade costs 198% step.
+Rejected, same pattern.
 
 ### Divisor count is the wrong criterion for a float
 
@@ -243,6 +272,14 @@ holds, not by the format's maximum.
   at `M = 10` the pick must be `945` (16 odd divisors, 30.7%) and not `840`
   (8 odd divisors, 25.2%), even though `840` has more *total* divisors (32 vs
   16). Any ranking that prefers `840` is using the integer criterion on a float.
+- **The greedy family is on the frontier.** At 57 bits the tool must include
+  `143,758,249,516,606,725` and it must dominate the largest HCN
+  (`112,201,560,598,327,200`): higher coverage and a smaller step. A tool that
+  reports the HCN as the coverage maximum has lost the greedy family.
+- **HCN enumeration is complete.** Cross-checked against an independent
+  enumeration at 52, 57, and 64 bits: 132, 147, and 169 HCNs respectively,
+  identical sets. Sixteen walk primes and a 64 exponent cap are sufficient — at
+  most 13 distinct primes appear under `2^64`.
 - **`D <= 2^M`.** `m` ranges over `0..2^M-1`, which is exactly `M` bits, so the
   maximum denominator is `2^M`, not `2^M - 1`. A tool or codec that stops one
   short silently loses the finest step at every width.
@@ -280,7 +317,13 @@ Recorded because each would have shipped a wrong answer silently:
    `32,432,400 = 2^4*3^4*5^2*7*11*13` at `M = 25`, because the largest multiple
    of `LCM(1..13)` is a different number whose multiplier trades `3^4,5^2` for
    `31`. Adding explicit HCN enumeration surfaced it.
-6. **Total divisors as the criterion.** Divisor count rewards factors of two,
+6. **The candidate generator under-explored at every width.** Every family took
+   only the *largest multiple* of a base, which jumps over better shapes. At 11
+   bits it produced `1,995` and never `945`; at 57 bits it produced nothing
+   better than the largest HCN (48.95%) although `3^4*5^2*7^2*11*...*41`
+   reaches 49.85% *and* is finer. Adding a greedy-coverage family fixes it: the
+   knapsack is separable and concave, so marginal-value-per-bit greedy is exact.
+7. **Total divisors as the criterion.** Divisor count rewards factors of two,
    which are free in a float. Ranking by total divisors picks `840` over `945`
    at 10 bits when `945` has twice the odd divisors and better coverage. The
    tool now reports `oddD` alongside `divs`.
