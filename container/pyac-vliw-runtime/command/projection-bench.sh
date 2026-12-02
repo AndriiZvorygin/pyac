@@ -111,7 +111,11 @@ done
 
 median="$(printf '%s\n' "${wall_times[@]}" | sort -n | awk '{ values[NR]=$1 } END { if (NR % 2) print values[(NR+1)/2]; else printf "%.3f", (values[NR/2]+values[NR/2+1])/2 }')"
 kernel_median="$(printf '%s\n' "${kernel_times[@]}" | sort -n | awk '{ values[NR]=$1 } END { if (NR % 2) print values[(NR+1)/2]; else printf "%.3f", (values[NR/2]+values[NR/2+1])/2 }')"
-cpu_ms="$(jq -r '.cpuMedianMs' "$workdir/expected.json")"
+cpu_ms="$(jq -r '.cpuSequentialMedianMs' "$workdir/expected.json")"
+cpu_parallel_ms="$(jq -r '.cpuParallelMedianMs' "$workdir/expected.json")"
+cpu_parallel_workers="$(jq -r '.cpuParallelWorkers' "$workdir/expected.json")"
+cpu_parallel_speedup="$(jq -r '.cpuParallelSpeedup' "$workdir/expected.json")"
 kernel_vs_cpu="$(awk -v cpu="$cpu_ms" -v gpu="$kernel_median" 'BEGIN { if (cpu == 0) print "inf"; else printf "%.1fx", gpu/cpu }')"
+kernel_vs_parallel_cpu="$(awk -v cpu="$cpu_parallel_ms" -v gpu="$kernel_median" 'BEGIN { if (cpu == 0) print "inf"; else printf "%.1fx", gpu/cpu }')"
 wall_vs_cpu="$(awk -v cpu="$cpu_ms" -v wall="$median" 'BEGIN { if (cpu == 0) print "inf"; else printf "%.1fx", wall/cpu }')"
-echo "PROJECTION_BENCH_OK runs=$iterations width=768 cpu_median_ms=$cpu_ms cuda_kernel_median_ms=$kernel_median cuda_kernel_vs_cpu=${kernel_vs_cpu} housekeeper_wall_median_ms=$median housekeeper_wall_vs_cpu=${wall_vs_cpu} housekeeper=$url target=$target_host"
+echo "PROJECTION_BENCH_OK runs=$iterations width=768 cpu_sequential_median_ms=$cpu_ms cpu_parallel_median_ms=$cpu_parallel_ms cpu_parallel_workers=$cpu_parallel_workers cpu_parallel_speedup=${cpu_parallel_speedup}x cuda_kernel_median_ms=$kernel_median cuda_kernel_vs_cpu=${kernel_vs_cpu} cuda_kernel_vs_parallel_cpu=${kernel_vs_parallel_cpu} housekeeper_wall_median_ms=$median housekeeper_wall_vs_cpu=${wall_vs_cpu} housekeeper=$url target=$target_host"

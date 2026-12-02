@@ -3,14 +3,32 @@
 //! A pack is either flat or split into programlet sections. Both shapes go through
 //! the same per-codelet dispatch; only the framing differs.
 
+use super::programlet::execute_shared_programlet_with_parallelism;
 use crate::semantic::SemanticError;
 use crate::{
     PackExecutionError, PyacPack, PyacValue, VectorElements, execute_date_codelet,
-    execute_pack_sections_with_storage, execute_shared_programlet, execute_vector_codelet,
-    prepare_storage_sections,
+    execute_pack_sections_with_storage, execute_vector_codelet, prepare_storage_sections,
 };
 
 pub fn execute_pack(pack: &PyacPack) -> Result<Vec<PyacValue>, PackExecutionError> {
+    let worker_count = std::thread::available_parallelism()
+        .map(|count| count.get())
+        .unwrap_or(1);
+    execute_pack_with_parallelism(pack, worker_count)
+}
+
+/// Execute a pack without host parallelism. This is the reference path for
+/// comparing the certified counted-loop executor.
+pub fn execute_pack_sequential(pack: &PyacPack) -> Result<Vec<PyacValue>, PackExecutionError> {
+    execute_pack_with_parallelism(pack, 1)
+}
+
+/// Execute certified counted loops with at most `worker_count` host workers.
+/// Unsupported loop shapes retain ordinary source-order execution.
+pub fn execute_pack_with_parallelism(
+    pack: &PyacPack,
+    worker_count: usize,
+) -> Result<Vec<PyacValue>, PackExecutionError> {
     use crate::semantic::{
         NumericCodeletValue, execute_conditional_number_codelets, execute_numeric_codelet,
     };
@@ -29,7 +47,12 @@ pub fn execute_pack(pack: &PyacPack) -> Result<Vec<PyacValue>, PackExecutionErro
         &prepared_storage.payload,
     );
     if pyac_vliw_core::has_programlet_section_header(&words, codelet_count) {
-        let mut sections = execute_pack_sections_with_storage(&words, codelet_count, storage)?;
+        let mut sections = execute_pack_sections_with_storage(
+            &words,
+            codelet_count,
+            storage,
+            worker_count.max(1),
+        )?;
         // This compatibility API drops section identity, so retain its
         // historical source-order result contract. Callers that need actual
         // completion order should use execute_pack_sections instead.
@@ -37,8 +60,15 @@ pub fn execute_pack(pack: &PyacPack) -> Result<Vec<PyacValue>, PackExecutionErro
         return Ok(sections.into_iter().map(|section| section.value).collect());
     }
     if pyac_vliw_core::is_numeric_programlet(&words, codelet_count) {
-        return execute_shared_programlet(&words, 0, codelet_count, 0, &storage)
-            .map(|value| vec![value]);
+        return execute_shared_programlet_with_parallelism(
+            &words,
+            0,
+            codelet_count,
+            0,
+            &storage,
+            worker_count.max(1),
+        )
+        .map(|value| vec![value]);
     }
 
     let mut values = Vec::new();

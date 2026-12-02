@@ -24,7 +24,7 @@ pub use literal::{
 pub use pack_view::{PyacPackView, decode_pack_view};
 mod execution;
 
-pub use execution::pack::execute_pack;
+pub use execution::pack::{execute_pack, execute_pack_sequential, execute_pack_with_parallelism};
 pub use execution::programlet::execute_shared_programlet;
 pub use execution::programlet::programlet_error;
 pub use semantic::{
@@ -329,13 +329,17 @@ pub fn execute_pack_sections(
     );
     let codelet_count = prepared_storage.executable_codelet_count;
     let words = pack.codelets[..codelet_count].as_flattened();
-    execute_pack_sections_with_storage(&words, codelet_count, storage)
+    let worker_count = std::thread::available_parallelism()
+        .map(|count| count.get())
+        .unwrap_or(1);
+    execute_pack_sections_with_storage(&words, codelet_count, storage, worker_count)
 }
 
-fn execute_pack_sections_with_storage(
+pub(crate) fn execute_pack_sections_with_storage(
     words: &[impl pyac_vliw_core::VliwWord + Sync],
     codelet_count: usize,
     storage: pyac_vliw_core::StorageView<'_>,
+    worker_count: usize,
 ) -> Result<Vec<PyacSectionResult>, PackExecutionError> {
     if !pyac_vliw_core::has_programlet_section_header(words, codelet_count) {
         return Err(PackExecutionError {
@@ -352,9 +356,6 @@ fn execute_pack_sections_with_storage(
                 source: programlet_error(error),
             })?;
 
-    let worker_count = std::thread::available_parallelism()
-        .map(|count| count.get())
-        .unwrap_or(1);
     map_independent_sections(section_count, worker_count, |section_index| {
         let section = sections[section_index];
         let start = section.codelet_start as usize;

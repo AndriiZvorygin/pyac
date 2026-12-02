@@ -4,11 +4,29 @@ use crate::semantic::SemanticError;
 use crate::{PackExecutionError, PyacValue, VectorElements};
 
 pub fn execute_shared_programlet(
-    words: &[impl pyac_vliw_core::VliwWord],
+    words: &[impl pyac_vliw_core::VliwWord + Sync],
     base_codelet: usize,
     codelet_count: usize,
     error_index: usize,
     storage: &pyac_vliw_core::StorageView<'_>,
+) -> Result<PyacValue, PackExecutionError> {
+    execute_shared_programlet_with_parallelism(
+        words,
+        base_codelet,
+        codelet_count,
+        error_index,
+        storage,
+        1,
+    )
+}
+
+pub fn execute_shared_programlet_with_parallelism(
+    words: &[impl pyac_vliw_core::VliwWord + Sync],
+    base_codelet: usize,
+    codelet_count: usize,
+    error_index: usize,
+    storage: &pyac_vliw_core::StorageView<'_>,
+    worker_count: usize,
 ) -> Result<PyacValue, PackExecutionError> {
     let mut symbol_words = [0; pyac_vliw_core::MAX_PROGRAMLET_SYMBOL_WORDS];
     let mut frames = pyac_vliw_core::ProgramletStack::EMPTY;
@@ -28,11 +46,6 @@ pub fn execute_shared_programlet(
             source: programlet_error(error),
         })?;
     let mut working_payload = vec![0; working_payload_words];
-    let mut working_storage = pyac_vliw_core::WorkingStorageView::new(
-        &working_bindings[..working_binding_count],
-        &working_names[..working_name_count],
-        &mut working_payload,
-    );
     let mut routine_directory_words = [0; pyac_vliw_core::PROGRAMLET_ROUTINE_DIRECTORY_WORDS];
     let directory_result = pyac_vliw_core::build_programlet_routine_directory_words(
         words,
@@ -46,6 +59,48 @@ pub fn execute_shared_programlet(
             source: programlet_error(error),
         });
     }
+    if worker_count > 1 && working_payload_words != 0 {
+        let plan = {
+            let planning_storage = pyac_vliw_core::WorkingStorageView::new(
+                &working_bindings[..working_binding_count],
+                &working_names[..working_name_count],
+                &mut working_payload,
+            );
+            pyac_vliw_core::plan_parallel_programlet_loop(
+                words,
+                base_codelet,
+                codelet_count,
+                &routine_directory_words,
+                0,
+                storage,
+                &planning_storage,
+            )
+            .ok()
+            .flatten()
+        };
+        if let Some(plan) = plan
+            && let Some(value) = execute_parallel_projection_loop(
+                words,
+                base_codelet,
+                codelet_count,
+                error_index,
+                storage,
+                &routine_directory_words,
+                &working_bindings[..working_binding_count],
+                &working_names[..working_name_count],
+                &working_payload,
+                plan,
+                worker_count,
+            )?
+        {
+            return Ok(value);
+        }
+    }
+    let mut working_storage = pyac_vliw_core::WorkingStorageView::new(
+        &working_bindings[..working_binding_count],
+        &working_names[..working_name_count],
+        &mut working_payload,
+    );
     let result = pyac_vliw_core::execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage(
         words,
         base_codelet,
@@ -135,6 +190,124 @@ pub fn execute_shared_programlet(
         pyac_vliw_core::VALUE_FIXED16 => PyacValue::Fixed16(result.values[0] as u16),
         _ => PyacValue::Unsigned(u64::from(result.values[0])),
     })
+}
+
+struct CpuProjectionWorkerResult {
+    first_error: Option<(usize, PackExecutionError)>,
+    unsupported_result: bool,
+    lane_values: Vec<(usize, u32)>,
+}
+
+fn execute_parallel_projection_loop(
+    words: &[impl pyac_vliw_core::VliwWord + Sync],
+    base_codelet: usize,
+    codelet_count: usize,
+    error_index: usize,
+    storage: &pyac_vliw_core::StorageView<'_>,
+    routine_directory_words: &[u32; pyac_vliw_core::PROGRAMLET_ROUTINE_DIRECTORY_WORDS],
+    working_bindings: &[pyac_vliw_core::WorkingStorageBinding],
+    working_names: &[u32],
+    initial_payload: &[u32],
+    plan: pyac_vliw_core::ProgramletLoopPlan,
+    worker_count: usize,
+) -> Result<Option<PyacValue>, PackExecutionError> {
+    let output_width = plan.output_width as usize;
+    let iteration_count = plan.start_index.abs_diff(plan.end_index) as usize;
+    let worker_count = worker_count.min(iteration_count);
+    if worker_count < 2
+        || plan.start_index != 0
+        || plan.end_index != plan.output_width
+        || output_width == 0
+    {
+        return Ok(None);
+    }
+
+    let workers = crate::map_independent_sections(worker_count, worker_count, |worker_index| {
+        let mut payload = initial_payload.to_vec();
+        let mut working_storage =
+            pyac_vliw_core::WorkingStorageView::new(working_bindings, working_names, &mut payload);
+        let mut lane_values = Vec::with_capacity(iteration_count.div_ceil(worker_count));
+        let mut first_error = None;
+        let mut unsupported_result = false;
+
+        for ordinal in (worker_index..iteration_count).step_by(worker_count) {
+            let lane = plan.start_index as usize + ordinal;
+            let mut symbols = [0; pyac_vliw_core::MAX_PROGRAMLET_SYMBOL_WORDS];
+            let mut frames = pyac_vliw_core::ProgramletStack::EMPTY;
+            let result = pyac_vliw_core::execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_at_loop_iteration(
+                words,
+                base_codelet,
+                codelet_count,
+                pyac_vliw_core::DEFAULT_PROGRAMLET_STEP_BUDGET,
+                routine_directory_words,
+                0,
+                storage,
+                &mut working_storage,
+                &mut symbols,
+                &mut frames,
+                lane as u32,
+            );
+            if result.error != 0 {
+                first_error = Some((
+                    ordinal,
+                    PackExecutionError {
+                        index: error_index,
+                        source: programlet_error(result.error),
+                    },
+                ));
+                break;
+            }
+            let value_bits = match result.value_kind {
+                pyac_vliw_core::VALUE_STORAGE_REFERENCE
+                    if result.values[1] == plan.output_width =>
+                {
+                    working_storage.read_float32(result.values[0] as usize, lane)
+                }
+                pyac_vliw_core::VALUE_VECTOR_FLOAT32 if result.length == plan.output_width => {
+                    result.values.get(lane).copied()
+                }
+                _ => None,
+            };
+            let Some(value_bits) = value_bits else {
+                unsupported_result = true;
+                break;
+            };
+            lane_values.push((lane, value_bits));
+        }
+
+        CpuProjectionWorkerResult {
+            first_error,
+            unsupported_result,
+            lane_values,
+        }
+    });
+
+    if let Some((_, error)) = workers
+        .iter()
+        .filter_map(|worker| worker.first_error.as_ref())
+        .min_by_key(|(ordinal, _)| *ordinal)
+    {
+        return Err(error.clone());
+    }
+    if workers.iter().any(|worker| worker.unsupported_result) {
+        return Ok(None);
+    }
+
+    let mut lanes = vec![None; output_width];
+    for worker in workers {
+        for (lane, value) in worker.lane_values {
+            let Some(target) = lanes.get_mut(lane) else {
+                return Ok(None);
+            };
+            if target.replace(value).is_some() {
+                return Ok(None);
+            }
+        }
+    }
+    let Some(values) = lanes.into_iter().collect::<Option<Vec<_>>>() else {
+        return Ok(None);
+    };
+    Ok(Some(PyacValue::Vector(VectorElements::Float32(values))))
 }
 
 /// **decode**, Pyac key `hkom tyac` ("convert code into ordinary language"): map
