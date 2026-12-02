@@ -594,3 +594,19 @@ independently rebuilt and reloaded with cubin SHA-256
 on the RTX 3060. This validates the guard's deployment in the full runtime; the
 source- and destination-mismatch regressions assert opacity at the CPU
 normalizer boundary; they do not add separate end-to-end diagnostic fixtures.
+
+## 2026-12-02: Host CPU Counted-Loop Execution
+
+The host `execute_pack` path now uses the same core loop planner as CUDA for the
+certified dot-product projection form. It partitions independent output lanes
+across available host workers, gives each worker private working storage, and
+calls the core's per-iteration interpreter entry point. Unsupported loop
+shapes retain sequential programlet execution. `execute_pack_sequential` is
+the explicit baseline, and `execute_pack_with_parallelism` allows a caller or
+test to set the worker count. The projection benchmark checks exact result
+equality and reports sequential and parallel CPU medians in addition to CUDA
+and Housekeeper timings.
+
+On the current host, the 768x768 fixture measured 21.506 ms sequential and
+9.154 ms with 12 workers (2.35x). Its 768 output lanes matched exactly. This is
+a CPU-only measurement; it does not replace or imply a new GPU canary run.

@@ -9,7 +9,10 @@ use std::io::Read;
 use std::path::Path;
 use std::time::Instant;
 
-use pyac::{PyacValue, VectorElements, decode_pack, encode_pack, execute_pack};
+use pyac::{
+    PyacValue, VectorElements, decode_pack, encode_pack, execute_pack_sequential,
+    execute_pack_with_parallelism,
+};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
@@ -364,33 +367,31 @@ fn prepare(directory: &Path) -> Result<(), Box<dyn Error>> {
     fs::create_dir_all(directory)?;
     let pack_bytes = projection_pack()?;
     let pack = decode_pack(&pack_bytes)?;
-    let warmup = float_results(&execute_pack(&pack)?)?;
-    if warmup.len() != WIDTH {
-        return Err(format!(
-            "CPU projection returned {} rows, expected {WIDTH}",
-            warmup.len()
-        )
-        .into());
+    let cpu_worker_count = std::thread::available_parallelism()
+        .map(|count| count.get())
+        .unwrap_or(1);
+    let warmup = float_results(&execute_pack_sequential(&pack)?)?;
+    let parallel_warmup = float_results(&execute_pack_with_parallelism(&pack, cpu_worker_count)?)?;
+    if parallel_warmup != warmup {
+        return Err("parallel CPU projection differs from sequential reference".into());
     }
 
+    let mut sequential_timings_ms = Vec::with_capacity(7);
+    let mut parallel_timings_ms = Vec::with_capacity(7);
     for iteration in 0..7 {
-        let actual = float_results(&execute_pack(&pack)?)?;
-        if actual != warmup {
-            return Err(format!("CPU projection changed at iteration {iteration}").into());
+        if iteration % 2 == 0 {
+            sequential_timings_ms.push(time_projection(&pack, 1, false, &warmup)?);
+            parallel_timings_ms.push(time_projection(&pack, cpu_worker_count, true, &warmup)?);
+        } else {
+            parallel_timings_ms.push(time_projection(&pack, cpu_worker_count, true, &warmup)?);
+            sequential_timings_ms.push(time_projection(&pack, 1, false, &warmup)?);
         }
     }
-    let mut timings_ms = Vec::with_capacity(7);
-    for _ in 0..7 {
-        let started = Instant::now();
-        let actual = float_results(&execute_pack(&pack)?)?;
-        timings_ms.push(started.elapsed().as_secs_f64() * 1000.0);
-        if actual != warmup {
-            return Err("CPU projection result changed during timing".into());
-        }
-        std::hint::black_box(actual);
-    }
-    timings_ms.sort_by(f64::total_cmp);
-    let cpu_median_ms = timings_ms[timings_ms.len() / 2];
+    sequential_timings_ms.sort_by(f64::total_cmp);
+    parallel_timings_ms.sort_by(f64::total_cmp);
+    let cpu_sequential_median_ms = sequential_timings_ms[sequential_timings_ms.len() / 2];
+    let cpu_parallel_median_ms = parallel_timings_ms[parallel_timings_ms.len() / 2];
+    let cpu_parallel_speedup = cpu_sequential_median_ms / cpu_parallel_median_ms;
 
     fs::write(directory.join("projection.pyac"), &pack_bytes)?;
     fs::write(
@@ -399,18 +400,50 @@ fn prepare(directory: &Path) -> Result<(), Box<dyn Error>> {
             "width": WIDTH,
             "rows": WIDTH,
             "packBytes": pack_bytes.len(),
-            "cpuMedianMs": cpu_median_ms,
+            "cpuMedianMs": cpu_sequential_median_ms,
+            "cpuSequentialMedianMs": cpu_sequential_median_ms,
+            "cpuParallelMedianMs": cpu_parallel_median_ms,
+            "cpuParallelWorkers": cpu_worker_count,
+            "cpuParallelSpeedup": cpu_parallel_speedup,
             "values": warmup,
         }))?,
     )?;
     println!(
-        "PREPARED projection={}x{} pack_bytes={} cpu_median_ms={:.3}",
+        "PREPARED projection={}x{} pack_bytes={} cpu_sequential_median_ms={:.3} cpu_parallel_median_ms={:.3} cpu_parallel_workers={} cpu_parallel_speedup={:.2}x",
         WIDTH,
         WIDTH,
         pack_bytes.len(),
-        cpu_median_ms,
+        cpu_sequential_median_ms,
+        cpu_parallel_median_ms,
+        cpu_worker_count,
+        cpu_parallel_speedup,
     );
     Ok(())
+}
+
+fn time_projection(
+    pack: &pyac::PyacPack,
+    worker_count: usize,
+    parallel: bool,
+    expected: &[f64],
+) -> Result<f64, Box<dyn Error>> {
+    let started = Instant::now();
+    let result = if parallel {
+        execute_pack_with_parallelism(pack, worker_count)?
+    } else {
+        execute_pack_sequential(pack)?
+    };
+    let elapsed_ms = started.elapsed().as_secs_f64() * 1000.0;
+    let actual = float_results(&result)?;
+    if actual != expected {
+        return Err(format!(
+            "{} CPU projection result differs from sequential reference",
+            if parallel { "parallel" } else { "sequential" }
+        )
+        .into());
+    }
+    std::hint::black_box(actual);
+    Ok(elapsed_ms)
 }
 
 fn verify(
@@ -466,12 +499,17 @@ fn verify(
         }
     }
     println!(
-        "PASS projection={}x{} device=\"{}\" rows={} cpu_median_ms={:.3} housekeeper_wall_ms={:.3}{}",
+        "PASS projection={}x{} device=\"{}\" rows={} cpu_sequential_median_ms={:.3} cpu_parallel_median_ms={:.3} cpu_parallel_workers={} cpu_parallel_speedup={:.2}x housekeeper_wall_ms={:.3}{}",
         expected["width"].as_u64().unwrap_or(0),
         expected["width"].as_u64().unwrap_or(0),
         device,
         actual_values.len(),
-        expected["cpuMedianMs"].as_f64().unwrap_or(0.0),
+        expected["cpuSequentialMedianMs"]
+            .as_f64()
+            .unwrap_or_else(|| expected["cpuMedianMs"].as_f64().unwrap_or(0.0)),
+        expected["cpuParallelMedianMs"].as_f64().unwrap_or(0.0),
+        expected["cpuParallelWorkers"].as_u64().unwrap_or(1),
+        expected["cpuParallelSpeedup"].as_f64().unwrap_or(0.0),
         housekeeper_wall_ms,
         kernel_timing(result)
             .map(|ms| format!(" cuda_kernel_ms={ms:.3}"))
@@ -757,4 +795,22 @@ fn push_u16_vector(tokens: &mut Vec<u32>, values: &[u16]) {
         tokens.push(values.len() as u32);
     }
     tokens.extend(values.iter().map(|value| u32::from(*value)));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{decode_pack, projection_pack};
+
+    #[test]
+    fn host_parallel_projection_matches_the_sequential_reference() {
+        let pack = decode_pack(&projection_pack().expect("projection pack"))
+            .expect("valid projection pack");
+        let sequential = pyac::execute_pack_sequential(&pack).expect("sequential CPU result");
+        let parallel =
+            pyac::execute_pack_with_parallelism(&pack, 4).expect("four-worker CPU result");
+        let default = pyac::execute_pack(&pack).expect("default CPU result");
+
+        assert_eq!(parallel, sequential);
+        assert_eq!(default, sequential);
+    }
 }
