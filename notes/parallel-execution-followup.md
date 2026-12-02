@@ -20,6 +20,9 @@ them; it is no longer an open implementation checklist.
    restriction is removed. The graph adds edges between successive versions,
    and the executor commits a result before making successors ready. A
    same-destination two-operation vector chain checks the serialized result.
+   The Housekeeper vector-operation fixture also writes successive results to
+   one destination and now reports six dependency actions plus one lane-worker
+   operation on CUDA, with the full result matching the CPU reference.
 
 4. **A single vector action no longer disables a mixed region.** One eligible
    vector action may be scheduled with scalar actions. The normalizer still
@@ -54,9 +57,19 @@ accepted an extra `LOCATIVE` field. After the fixes, these gates passed:
   workspace suite passed with the published volume.
 - `cargo build --release --all-targets -q`: passed.
 - `cargo fmt --all --check` and `git diff --check`: passed.
+- The SWAC deployment canary passed on the RTX 3060. The worker loaded the
+  fresh cubin in 0.14 s; the 768×768 projection measured 3.378 ms CUDA kernel
+  time versus 20.175 ms CPU time (1.739 s Housekeeper wall time).
+- The Housekeeper parity suite passed through SWAC for scalar execution,
+  dependency waves, vectors, reductions, wide storage vectors, and expected
+  error causes. The vector fixtures reported six dependency actions plus one
+  lane-worker operation for both float32 and float64, and matched CPU results.
+  The gate now counts both CUDA paths because eligible vector work can move
+  from the lane worker to dependency actions.
 
-CUDA Housekeeper parity for the resulting cubin is pending deployment and will
-be recorded here after it runs.
+Deployment details: source commit `fb30db03d8cf944fe99c573bcbdef51279e84395`,
+image `liberit/pyac-vliw-runtime:cuda-sm86-e08160698fb257dc`, cubin SHA-256
+`e08160698fb257dcbc01e6d4c10a0e27fb288dcf2aae4e924b969360ee2106cd`.
 
 ## Broader roadmap remains open
 
@@ -64,6 +77,10 @@ be recorded here after it runs.
 - automatic effect derivation for storage and I/O;
 - cooperative section bodies;
 - dynamic producers and a general ready queue over arbitrary control flow.
+
+The single-vector-plus-scalars mixed-region behavior currently has a focused
+core CPU regression. The Housekeeper suite covers the vector destination-version
+chain but does not yet include a scalar action in that same region.
 
 `docs/27-pyash-vliw-isa.md` §5.2 remains labeled partially implemented. The
 bounded action subset does not imply that the unrestricted queue exists.
