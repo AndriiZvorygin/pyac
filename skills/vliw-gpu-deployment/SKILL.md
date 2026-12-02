@@ -50,16 +50,21 @@ cubin, checks that `/health` reports `rust-cuda-cubin` and the expected device
 within 60 seconds, and resumes VLIW admission through Housekeeper. Housekeeper
 stays running throughout.
 
-After readiness, the canary submits a 768×768 projection through Housekeeper,
-checks all 768 float32 outputs bit-for-bit against the Rust CPU interpreter,
-and reports sequential and host-parallel `execute_pack` times, a powers-of-two
-worker sweep through the maximum, the best measured worker count,
-storage-preparation time, CUDA kernel time, and Housekeeper wall time. The CPU
-paths use the same certified loop plan and per-iteration interpreter. The timed GPU sample excludes the
-warmup. It also reports kernel-to-CPU and service-wall-to-CPU ratios so
-interpreter parity is not mistaken for a GPU speedup. Housekeeper wall time
-includes admission and queue delays; use `kernelGpuMs` to inspect GPU compute
-time. The default run is one warmup and one timed job.
+After readiness, the canary submits a 768×768 projection and one row of a
+768×768×768 product of **matrices**, Pyac key `zric hwet` (Open English
+WordNet 2025 `n:08284561-n`), through Housekeeper. It compares both outputs
+bit-for-bit with the Rust CPU interpreter. The matrix-product probe uses two
+rank-two storage sections: Sequence-way `atindex` (`pwoh`, HNUC `0x6127`)
+selects the left row, and the counted loop's Locative index selects the
+pre-transposed right row and output lane. The projection reports sequential and
+host-parallel `execute_pack` times, a powers-of-two worker sweep through the
+maximum, the best measured worker count, storage-preparation time, CUDA kernel
+time, and Housekeeper wall time. The matrix-row probe reports sequential and
+host-parallel CPU medians, CUDA kernel time, and Housekeeper wall time. The CPU
+paths use the same certified loop plan and per-iteration interpreter. Timed GPU
+samples exclude their warmups. Housekeeper wall time includes admission and
+queue delays; use `kernelGpuMs` to inspect GPU compute time. The default run is
+one warmup and one timed job for each probe.
 
 After a CUDA change, run the Housekeeper parity suite as well:
 

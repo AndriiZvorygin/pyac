@@ -203,6 +203,10 @@ pub(super) fn derive_sentence_effects(
             // Truth literals are reference-free.
         } else if is_current_loop_index(tokens, field) {
             effects.loop_index_read = true;
+        } else if is_current_atindex_argument(tokens, field) {
+            // Sequence-way `atindex` is a fixed input argument for this row
+            // pass; the loop's Sequence-source register still selects output
+            // columns independently through the locative field.
         } else {
             effects.opaque = true;
         }
@@ -648,6 +652,19 @@ fn is_current_loop_index(tokens: &SentenceView<'_, impl VliwWord>, field: Senten
         && sentence_at!(*tokens, field.start) == THIS_WORD
         && sentence_at!(*tokens, field.start + 1) == GENITIVE_CASE
         && sentence_at!(*tokens, field.start + 2) == FROM_INDEX
+        && sentence_at!(*tokens, field.start + 3) == GENITIVE_CASE
+        && sentence_at!(*tokens, field.start + 4) == NUMBER_TYPE
+}
+
+fn is_current_atindex_argument(
+    tokens: &SentenceView<'_, impl VliwWord>,
+    field: SentenceField,
+) -> bool {
+    field.role == SEQUENCE_WAY
+        && field.length == 5
+        && sentence_at!(*tokens, field.start) == THIS_WORD
+        && sentence_at!(*tokens, field.start + 1) == GENITIVE_CASE
+        && sentence_at!(*tokens, field.start + 2) == SEQUENCE_WAY
         && sentence_at!(*tokens, field.start + 3) == GENITIVE_CASE
         && sentence_at!(*tokens, field.start + 4) == NUMBER_TYPE
 }
