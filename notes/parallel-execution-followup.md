@@ -71,6 +71,24 @@ Deployment details: source commit `fb30db03d8cf944fe99c573bcbdef51279e84395`,
 image `liberit/pyac-vliw-runtime:cuda-sm86-e08160698fb257dc`, cubin SHA-256
 `e08160698fb257dcbc01e6d4c10a0e27fb288dcf2aae4e924b969360ee2106cd`.
 
+## RTX 3090 retest (2026-12-02)
+
+The same cubin was deployed to Mriczo because its VLIW worker was stopped.
+The worker became ready in 1.491 s and initialized CUDA in 0.18 s.
+After one warmup, three Housekeeper-routed samples passed on the RTX 3090:
+
+- CPU reference median: 21.260 ms.
+- CUDA kernel times: 3.490, 3.206, and 3.135 ms; median 3.206 ms.
+- Housekeeper wall times: 5.521, 5.094, and 2.917 s; median 5.094 s.
+
+The previous recorded RTX 3090 sample was 2.954 ms CUDA, 20.110 ms CPU, and
+2.377 s Housekeeper wall. The current kernel/CPU pair is about 6.6× for kernel
+compute. End-to-end time remains seconds because it includes upload, Housekeeper
+handling, and result return; it is not the GPU kernel duration. Queue and service
+time varied across the three runs, so the wall-time comparison is not controlled.
+The CPU measurement is the unchanged sequential interpreter reference; this
+work adds no CPU parallel speedup.
+
 ## Broader roadmap remains open
 
 - inter-procedural call summaries;
