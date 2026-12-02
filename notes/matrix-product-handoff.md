@@ -81,19 +81,22 @@ and one CUDA kernel launch, with every row bit-identical to the CPU reference.
 
 | Full sweep measurement on SWAC's RTX 3060 | Result |
 | --- | ---: |
-| CPU sequential median, three samples | 14,999.859 ms |
-| CPU parallel median, 12 workers, three samples | 3,156.513 ms |
+| CPU sequential median, three samples | 12,989.615 ms |
+| CPU parallel median, 12 workers, three samples | 3,015.797 ms |
 | CUDA kernel, previous serial-per-section path | 32,204.871 ms |
-| CUDA kernel, row×lane parallel path, one timed sample after warmup | 1,607.811 ms |
-| Housekeeper wall, row×lane path, one timed sample after warmup | 8,115 ms |
+| CUDA kernel, row×lane parallel path, one timed sample after warmup | 1,606.741 ms |
+| Housekeeper wall, row×lane path, one timed sample after warmup | 7,560 ms |
 | One-job result check | All 768 rows matched bit-for-bit |
 
 The row×lane path is about 20× faster than the previous serial-per-section
-kernel, 9.3× faster than sequential CPU execution, and 1.96× faster than the
+kernel, 8.08× faster than sequential CPU execution, and 1.88× faster than the
 12-worker CPU run. Housekeeper wall time includes admission, queue, and transfer
-overhead. A repeated one-row projection on the same RTX 3060 measured 3.356 ms,
-consistent with the earlier 3.45 ms one-row result. That one-row figure is not
-a full-matrix timing: the sweep returns 768 output rows in the same interval.
+overhead. A repeated one-row projection on the same RTX 3060 measured 3.413 ms,
+with CPU sequential/12-worker medians of 21.619/9.372 ms. That one-row figure is
+not a full-matrix timing: the sweep returns 768 output rows in the same
+interval. In this matrix run, the 12 CPU workers were assigned across sections
+with one inner worker per row; these timings measure row-level CPU parallelism,
+not the separate per-action dependency-wave CPU adapter.
 
 | Check | Result |
 | --- | --- |
@@ -102,7 +105,7 @@ a full-matrix timing: the sweep returns 768 output rows in the same interval.
 | Rowwise CUDA canary | Bit-identical 768-lane vector on NVIDIA GeForce RTX 3090 |
 | Full 768-row CUDA sweep | One Housekeeper job and one CUDA launch; all 768 rows passed exact CPU comparison on SWAC's RTX 3060 |
 | Housekeeper parity suite | 21 execution probes and 3 expected-error probes passed on SWAC's RTX 3060 |
-| One-row projection repeat | 3.356 ms CUDA kernel on SWAC's RTX 3060 |
+| One-row projection repeat | 3.413 ms CUDA kernel on SWAC's RTX 3060 |
 | Worker deployment | Fresh CUDA image retained on SWAC; Housekeeper remained running |
 | Cubin SHA-256 | `2c83a9c59af817995316d1b9ae4f3a8c6f4e8273ae2e18ca7a34d2d15b10f2df` |
 
