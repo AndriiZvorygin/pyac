@@ -803,3 +803,162 @@ pub unsafe extern "ptx-kernel" fn execute_pyac_sections(
         section += MAX_PROGRAMLET_SECTION_WORKERS;
     }
 }
+
+/// Execute one certified counted-loop iteration per section/lane pair. The
+/// host launches this once for the entire section set; the core planner has
+/// proved that every lane writes a distinct output and that all sections have
+/// the same loop range.
+#[unsafe(no_mangle)]
+pub unsafe extern "ptx-kernel" fn execute_pyac_section_parallel_loop(
+    input: *const u16,
+    codelet_count: u32,
+    output: *mut u32,
+    descriptors: *const u32,
+    section_count: u32,
+    loop_start: u32,
+    loop_end: u32,
+    work_item_count: u32,
+    directories: *const u32,
+    storage_descriptors: *const u32,
+    storage_descriptor_words: u32,
+    storage_names: *const u32,
+    storage_name_count: u32,
+    storage_payload: *const u32,
+    storage_payload_words: u32,
+    working_bindings: *const u32,
+    working_binding_count: u32,
+    working_names: *const u32,
+    working_name_count: u32,
+    working_payload: *mut u32,
+    working_payload_words: u32,
+    section_errors: *mut AtomicU32,
+) {
+    let linear = (unsafe { _block_idx_x() } as u64)
+        .wrapping_mul(unsafe { _block_dim_x() } as u64)
+        .wrapping_add(unsafe { _thread_idx_x() } as u64) as usize;
+    if linear >= work_item_count as usize {
+        return;
+    }
+    let loop_count = loop_start.abs_diff(loop_end) as usize;
+    if loop_count == 0 {
+        return;
+    }
+    let section = linear / loop_count;
+    if section >= section_count as usize {
+        return;
+    }
+    let loop_offset = (linear % loop_count) as u32;
+    let loop_index = if loop_start < loop_end {
+        loop_start + loop_offset
+    } else {
+        loop_start - loop_offset
+    };
+
+    let input = unsafe { from_raw_parts(input, codelet_count as usize * CODELET_WORDS) };
+    let descriptors = unsafe {
+        from_raw_parts(
+            descriptors,
+            section_count as usize * SECTION_DESCRIPTOR_STRIDE,
+        )
+    };
+    let directories = unsafe {
+        from_raw_parts(
+            directories,
+            PROGRAMLET_ROUTINE_DIRECTORY_WORDS * section_count as usize,
+        )
+    };
+    let storage_descriptors =
+        unsafe { from_raw_parts(storage_descriptors, storage_descriptor_words as usize) };
+    let storage_names = unsafe { from_raw_parts(storage_names, storage_name_count as usize) };
+    let storage_payload = unsafe { from_raw_parts(storage_payload, storage_payload_words as usize) };
+    let storage = StorageView::new(storage_descriptors, storage_names, storage_payload);
+    let all_binding_words = unsafe {
+        from_raw_parts(
+            working_bindings,
+            working_binding_count as usize * WORKING_STORAGE_BINDING_WORDS,
+        )
+    };
+    let all_bindings = unsafe {
+        from_raw_parts(
+            all_binding_words.as_ptr().cast::<WorkingStorageBinding>(),
+            working_binding_count as usize,
+        )
+    };
+    let all_working_names = unsafe { from_raw_parts(working_names, working_name_count as usize) };
+    let descriptor = unsafe {
+        from_raw_parts(
+            descriptors.as_ptr().add(section * SECTION_DESCRIPTOR_STRIDE),
+            SECTION_DESCRIPTOR_STRIDE,
+        )
+    };
+    let section_layout_start = 3 + MAX_PROGRAMLET_SECTION_NAME_WORDS;
+    let binding_start = descriptor[section_layout_start] as usize;
+    let binding_count = descriptor[section_layout_start + 1] as usize;
+    let names_start = descriptor[section_layout_start + 2] as usize;
+    let names_count = descriptor[section_layout_start + 3] as usize;
+    let payload_start = descriptor[section_layout_start + 4] as usize;
+    let payload_count = descriptor[section_layout_start + 5] as usize;
+    let binding_end = binding_start.checked_add(binding_count);
+    let names_end = names_start.checked_add(names_count);
+    let payload_end = payload_start.checked_add(payload_count);
+    let layout_valid = binding_end.is_some_and(|end| end <= all_bindings.len())
+        && names_end.is_some_and(|end| end <= all_working_names.len())
+        && payload_end.is_some_and(|end| end <= working_payload_words as usize);
+    let mut symbols = [0u32; MAX_PROGRAMLET_SYMBOL_WORDS];
+    let mut frames = ProgramletStack::EMPTY;
+    let mut result = if layout_valid {
+        let binding_end = binding_end.unwrap_or(binding_start);
+        let names_end = names_end.unwrap_or(names_start);
+        let payload_end = payload_end.unwrap_or(payload_start);
+        let section_bindings = &all_bindings[binding_start..binding_end];
+        let section_names = &all_working_names[names_start..names_end];
+        // SAFETY: the host's successful loop plan proves lane-disjoint writes,
+        // and each section owns a separate payload range.
+        let mut working = unsafe {
+            WorkingStorageView::new_parallel(
+                section_bindings,
+                section_names,
+                working_payload.add(payload_start),
+                payload_end - payload_start,
+            )
+        };
+        execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_at_loop_iteration(
+            input,
+            descriptor[0] as usize,
+            descriptor[1] as usize,
+            DEFAULT_PROGRAMLET_STEP_BUDGET,
+            directories,
+            section * PROGRAMLET_ROUTINE_DIRECTORY_WORDS,
+            &storage,
+            &mut working,
+            &mut symbols,
+            &mut frames,
+            loop_index,
+        )
+    } else {
+        CoreResult::failure(ERROR_MALFORMED, 0)
+    };
+    if result.consumed_codelets == 0 && result.error == 0 {
+        result = CoreResult::failure(ERROR_MALFORMED, 0);
+    }
+    if result.error != 0 {
+        let error = unsafe { &*section_errors.add(section) };
+        let _ = error.compare_exchange(0, result.error, Ordering::Relaxed, Ordering::Relaxed);
+    }
+    if loop_offset == 0 {
+        let record = unsafe {
+            from_raw_parts_mut(
+                output.add(section * SECTION_RESULT_STRIDE),
+                SECTION_RESULT_STRIDE,
+            )
+        };
+        record[0] = section as u32;
+        record[1] = descriptor[2];
+        record[2] = descriptor[0];
+        record[3] = descriptor[1];
+        record[4..SECTION_HEADER].copy_from_slice(
+            &descriptor[3..3 + MAX_PROGRAMLET_SECTION_NAME_WORDS],
+        );
+        write_result(result, &mut record[SECTION_HEADER..]);
+    }
+}

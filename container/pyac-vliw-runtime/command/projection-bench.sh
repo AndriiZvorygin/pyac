@@ -173,6 +173,11 @@ run_sweep_job() {
           echo "projection-bench: matrix sweep response has no CUDA kernel timing" >&2
           return 1
         }
+        kernel_source="$(jq -r '[.. | objects | select(.runtimeTimingMs.kernelTimingSource? != null) | .runtimeTimingMs.kernelTimingSource][0] // empty' "$response")"
+        [[ "$kernel_source" == "cuda-event-section-parallel-loop" ]] || {
+          echo "projection-bench: matrix sweep did not use the row×lane CUDA path (kernelTimingSource=${kernel_source:-missing})" >&2
+          return 1
+        }
         if [[ "$ordinal" != "0" ]]; then
           sweep_wall_times+=("$wall_ms")
           sweep_kernel_times+=("$kernel_ms")
@@ -205,4 +210,4 @@ sweep_cpu_parallel_ms="$(jq -r '.cpuParallelMedianMs' "$workdir/sweep/matrix-swe
 sweep_cpu_workers="$(jq -r '.cpuParallelWorkers' "$workdir/sweep/matrix-sweep.json")"
 sweep_cuda_gflops="$(awk -v ms="$sweep_kernel_median" 'BEGIN { printf "%.3f", 905969664 / (ms * 1000000) }')"
 sweep_wall_gflops="$(awk -v ms="$sweep_wall_median" 'BEGIN { printf "%.6f", 905969664 / (ms * 1000000) }')"
-echo "MATRIX_SWEEP_BENCH_OK timed_runs=$iterations warmups=1 shape=768x768x768 rows_verified=768 cpu_sequential_median_ms=$sweep_cpu_ms cpu_parallel_median_ms=$sweep_cpu_parallel_ms cpu_parallel_workers=$sweep_cpu_workers cuda_kernel_ms=$sweep_kernel_median cuda_kernel_gflops=$sweep_cuda_gflops housekeeper_wall_ms=$sweep_wall_median housekeeper_wall_gflops=$sweep_wall_gflops one_request_per_sweep=true housekeeper=$url target=$target_host"
+echo "MATRIX_SWEEP_BENCH_OK timed_runs=$iterations warmups=1 shape=768x768x768 rows_verified=768 cpu_sequential_median_ms=$sweep_cpu_ms cpu_parallel_median_ms=$sweep_cpu_parallel_ms cpu_parallel_workers=$sweep_cpu_workers cuda_kernel_path=cuda-event-section-parallel-loop cuda_kernel_ms=$sweep_kernel_median cuda_kernel_gflops=$sweep_cuda_gflops housekeeper_wall_ms=$sweep_wall_median housekeeper_wall_gflops=$sweep_wall_gflops one_request_per_sweep=true housekeeper=$url target=$target_host"

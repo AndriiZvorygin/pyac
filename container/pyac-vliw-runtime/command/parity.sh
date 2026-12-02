@@ -37,6 +37,7 @@ import secrets
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 
 url, probe_path, target_host, source_user, secret_file, workdir, timeout_text = sys.argv[1:]
@@ -86,8 +87,12 @@ def json_request(path, data=None, headers=None, method=None, timeout=30):
     request = urllib.request.Request(
         f"{url}{path}", data=data, headers=headers or {}, method=method
     )
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        return json.loads(response.read())
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return json.loads(response.read())
+    except urllib.error.HTTPError as error:
+        body = error.read().decode("utf-8", errors="replace")[:1000]
+        raise RuntimeError(f"Housekeeper HTTP {error.code} {path}: {body}") from error
 
 
 probes = [
