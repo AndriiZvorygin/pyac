@@ -627,10 +627,7 @@ fn append_projection_program(codelets: &mut Vec<[u16; CODELET_WORDS]>) {
         codelets,
         &[NAME_TYPE, u32::from(OUTPUT_NAME), NOMINATIVE, RETURN_MOOD],
     );
-    let mut close = vec![NAME_TYPE];
-    close.extend(ROUTINE_NAME);
-    close.extend([NOMINATIVE, CEREMONY, PARAGRAPH_MOOD]);
-    append_auto_sentence(codelets, &close);
+    append_auto_sentence(codelets, &[PARAGRAPH_MOOD]);
     let mut invocation = vec![
         NAME_TYPE,
         u32::from(INPUT_NAME),
@@ -799,7 +796,7 @@ fn push_u16_vector(tokens: &mut Vec<u32>, values: &[u16]) {
 
 #[cfg(test)]
 mod tests {
-    use super::{decode_pack, projection_pack};
+    use super::{PARAGRAPH_MOOD, append_projection_program, decode_pack, projection_pack};
 
     #[test]
     fn host_parallel_projection_matches_the_sequential_reference() {
@@ -812,5 +809,18 @@ mod tests {
 
         assert_eq!(parallel, sequential);
         assert_eq!(default, sequential);
+    }
+
+    #[test]
+    fn projection_routine_uses_bare_paragraph_close() {
+        let mut codelets = Vec::new();
+        append_projection_program(&mut codelets);
+        let close = codelets
+            .iter()
+            .find(|codelet| codelet[1..].contains(&(PARAGRAPH_MOOD as u16)))
+            .expect("paragraph close codelet");
+
+        assert_eq!(close[1], PARAGRAPH_MOOD as u16);
+        assert!(close[2..].iter().all(|word| *word == 0));
     }
 }
