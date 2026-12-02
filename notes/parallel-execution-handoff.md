@@ -436,7 +436,16 @@ The CUDA kernel launches one worker per loop index; the analyzer certifies the
 narrow body and range first. The RTX 3090 768x768 Housekeeper canary passes
 against CPU output. The latest clean-image run measured 2.954 ms CUDA-kernel
 time and 20.110 ms CPU time; upload and Housekeeper scheduling dominate
-end-to-end latency.
+end-to-end latency. These CPU values are from the unchanged sequential
+interpreter reference; the CPU path was not parallelized by the scheduler work.
+
+2026-12-02 retest of the same cubin on the RTX 3090: three post-warmup samples
+measured 3.490, 3.206, and 3.135 ms CUDA-kernel time (median 3.206 ms), 21.260
+ms CPU-reference median, and 5.521, 5.094, and 2.917 s Housekeeper wall time
+(median 5.094 s). The prior recorded same-device run had 2.954 ms kernel time
+and 2.377 s wall time. The current kernel/CPU compute ratio is about 6.6×;
+Housekeeper wall time includes upload, scheduling, and response handling and
+varied between runs, so it does not represent kernel speed.
 
 Accumulators are the exception: read-modify-write on the same slot is serial
 unless versioned or recognised as a reduction. Do not parallelise a loop
