@@ -376,10 +376,13 @@ fn prepare(directory: &Path) -> Result<(), Box<dyn Error>> {
         return Err("parallel CPU projection differs from sequential reference".into());
     }
 
-    let mut worker_counts = vec![1, 2, 4, 8, cpu_worker_count]
-        .into_iter()
-        .map(|count| count.min(cpu_worker_count).max(1))
-        .collect::<Vec<_>>();
+    let mut worker_counts = vec![1];
+    let mut next_worker_count = 2usize;
+    while next_worker_count < cpu_worker_count {
+        worker_counts.push(next_worker_count);
+        next_worker_count = next_worker_count.saturating_mul(2);
+    }
+    worker_counts.push(cpu_worker_count);
     worker_counts.sort_unstable();
     worker_counts.dedup();
     let mut scaling_timings = worker_counts
@@ -411,6 +414,11 @@ fn prepare(directory: &Path) -> Result<(), Box<dyn Error>> {
         .expect("maximum-worker CPU timing")
         .1;
     let cpu_parallel_speedup = cpu_sequential_median_ms / cpu_parallel_median_ms;
+    let (cpu_best_worker_count, cpu_best_median_ms) = *cpu_scaling
+        .iter()
+        .min_by(|left, right| left.1.total_cmp(&right.1))
+        .expect("at least one CPU worker timing");
+    let cpu_best_speedup = cpu_sequential_median_ms / cpu_best_median_ms;
 
     let mut storage_preparation_timings_ms = Vec::with_capacity(7);
     for _ in 0..7 {
@@ -435,6 +443,9 @@ fn prepare(directory: &Path) -> Result<(), Box<dyn Error>> {
             "cpuParallelMedianMs": cpu_parallel_median_ms,
             "cpuParallelWorkers": cpu_worker_count,
             "cpuParallelSpeedup": cpu_parallel_speedup,
+            "cpuBestWorkers": cpu_best_worker_count,
+            "cpuBestMedianMs": cpu_best_median_ms,
+            "cpuBestSpeedup": cpu_best_speedup,
             "cpuStoragePreparationMedianMs": storage_preparation_median_ms,
             "cpuWorkerScaling": cpu_scaling.iter().map(|(workers, median_ms)| json!({
                 "workers": workers,
@@ -445,7 +456,7 @@ fn prepare(directory: &Path) -> Result<(), Box<dyn Error>> {
         }))?,
     )?;
     println!(
-        "PREPARED projection={}x{} pack_bytes={} cpu_sequential_median_ms={:.3} cpu_parallel_median_ms={:.3} cpu_parallel_workers={} cpu_parallel_speedup={:.2}x cpu_storage_prepare_median_ms={:.3} cpu_worker_scaling={}",
+        "PREPARED projection={}x{} pack_bytes={} cpu_sequential_median_ms={:.3} cpu_parallel_median_ms={:.3} cpu_parallel_workers={} cpu_parallel_speedup={:.2}x cpu_best_median_ms={:.3} cpu_best_workers={} cpu_best_speedup={:.2}x cpu_storage_prepare_median_ms={:.3} cpu_worker_scaling={}",
         WIDTH,
         WIDTH,
         pack_bytes.len(),
@@ -453,6 +464,9 @@ fn prepare(directory: &Path) -> Result<(), Box<dyn Error>> {
         cpu_parallel_median_ms,
         cpu_worker_count,
         cpu_parallel_speedup,
+        cpu_best_median_ms,
+        cpu_best_worker_count,
+        cpu_best_speedup,
         storage_preparation_median_ms,
         cpu_scaling
             .iter()
