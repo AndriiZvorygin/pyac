@@ -299,7 +299,7 @@ impl CudaDevice {
         let completion_buffer = if section_count > 0 {
             let buffer = Buffer::new(driver, 1)?;
             check(
-                unsafe { (driver.clear)(buffer.address, 0, std::mem::size_of::<u32>()) },
+                unsafe { (driver.clear)(buffer.address, 0, 1) },
                 "clear section completion counter",
             )?;
             Some(buffer)
