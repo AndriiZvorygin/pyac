@@ -376,22 +376,52 @@ fn prepare(directory: &Path) -> Result<(), Box<dyn Error>> {
         return Err("parallel CPU projection differs from sequential reference".into());
     }
 
-    let mut sequential_timings_ms = Vec::with_capacity(7);
-    let mut parallel_timings_ms = Vec::with_capacity(7);
-    for iteration in 0..7 {
-        if iteration % 2 == 0 {
-            sequential_timings_ms.push(time_projection(&pack, 1, false, &warmup)?);
-            parallel_timings_ms.push(time_projection(&pack, cpu_worker_count, true, &warmup)?);
-        } else {
-            parallel_timings_ms.push(time_projection(&pack, cpu_worker_count, true, &warmup)?);
-            sequential_timings_ms.push(time_projection(&pack, 1, false, &warmup)?);
+    let mut worker_counts = vec![1, 2, 4, 8, cpu_worker_count]
+        .into_iter()
+        .map(|count| count.min(cpu_worker_count).max(1))
+        .collect::<Vec<_>>();
+    worker_counts.sort_unstable();
+    worker_counts.dedup();
+    let mut scaling_timings = worker_counts
+        .iter()
+        .map(|workers| (*workers, Vec::with_capacity(7)))
+        .collect::<Vec<_>>();
+    for round in 0..7 {
+        for offset in 0..scaling_timings.len() {
+            let sample_index = (offset + round) % scaling_timings.len();
+            let (workers, timings) = &mut scaling_timings[sample_index];
+            timings.push(time_projection(&pack, *workers, &warmup)?);
         }
     }
-    sequential_timings_ms.sort_by(f64::total_cmp);
-    parallel_timings_ms.sort_by(f64::total_cmp);
-    let cpu_sequential_median_ms = sequential_timings_ms[sequential_timings_ms.len() / 2];
-    let cpu_parallel_median_ms = parallel_timings_ms[parallel_timings_ms.len() / 2];
+    let cpu_scaling = scaling_timings
+        .iter_mut()
+        .map(|(workers, timings)| {
+            timings.sort_by(f64::total_cmp);
+            (*workers, timings[timings.len() / 2])
+        })
+        .collect::<Vec<_>>();
+    let cpu_sequential_median_ms = cpu_scaling
+        .iter()
+        .find(|(workers, _)| *workers == 1)
+        .expect("one-worker CPU timing")
+        .1;
+    let cpu_parallel_median_ms = cpu_scaling
+        .iter()
+        .find(|(workers, _)| *workers == cpu_worker_count)
+        .expect("maximum-worker CPU timing")
+        .1;
     let cpu_parallel_speedup = cpu_sequential_median_ms / cpu_parallel_median_ms;
+
+    let mut storage_preparation_timings_ms = Vec::with_capacity(7);
+    for _ in 0..7 {
+        let started = Instant::now();
+        let prepared = pyac::prepare_storage_sections(&pack.codelets)?;
+        storage_preparation_timings_ms.push(started.elapsed().as_secs_f64() * 1000.0);
+        std::hint::black_box(prepared);
+    }
+    storage_preparation_timings_ms.sort_by(f64::total_cmp);
+    let storage_preparation_median_ms =
+        storage_preparation_timings_ms[storage_preparation_timings_ms.len() / 2];
 
     fs::write(directory.join("projection.pyac"), &pack_bytes)?;
     fs::write(
@@ -405,11 +435,17 @@ fn prepare(directory: &Path) -> Result<(), Box<dyn Error>> {
             "cpuParallelMedianMs": cpu_parallel_median_ms,
             "cpuParallelWorkers": cpu_worker_count,
             "cpuParallelSpeedup": cpu_parallel_speedup,
+            "cpuStoragePreparationMedianMs": storage_preparation_median_ms,
+            "cpuWorkerScaling": cpu_scaling.iter().map(|(workers, median_ms)| json!({
+                "workers": workers,
+                "medianMs": median_ms,
+                "speedup": cpu_sequential_median_ms / median_ms,
+            })).collect::<Vec<_>>(),
             "values": warmup,
         }))?,
     )?;
     println!(
-        "PREPARED projection={}x{} pack_bytes={} cpu_sequential_median_ms={:.3} cpu_parallel_median_ms={:.3} cpu_parallel_workers={} cpu_parallel_speedup={:.2}x",
+        "PREPARED projection={}x{} pack_bytes={} cpu_sequential_median_ms={:.3} cpu_parallel_median_ms={:.3} cpu_parallel_workers={} cpu_parallel_speedup={:.2}x cpu_storage_prepare_median_ms={:.3} cpu_worker_scaling={}",
         WIDTH,
         WIDTH,
         pack_bytes.len(),
@@ -417,6 +453,12 @@ fn prepare(directory: &Path) -> Result<(), Box<dyn Error>> {
         cpu_parallel_median_ms,
         cpu_worker_count,
         cpu_parallel_speedup,
+        storage_preparation_median_ms,
+        cpu_scaling
+            .iter()
+            .map(|(workers, median_ms)| format!("{workers}:{median_ms:.3}ms"))
+            .collect::<Vec<_>>()
+            .join(","),
     );
     Ok(())
 }
@@ -424,21 +466,24 @@ fn prepare(directory: &Path) -> Result<(), Box<dyn Error>> {
 fn time_projection(
     pack: &pyac::PyacPack,
     worker_count: usize,
-    parallel: bool,
     expected: &[f64],
 ) -> Result<f64, Box<dyn Error>> {
     let started = Instant::now();
-    let result = if parallel {
-        execute_pack_with_parallelism(pack, worker_count)?
-    } else {
+    let result = if worker_count == 1 {
         execute_pack_sequential(pack)?
+    } else {
+        execute_pack_with_parallelism(pack, worker_count)?
     };
     let elapsed_ms = started.elapsed().as_secs_f64() * 1000.0;
     let actual = float_results(&result)?;
     if actual != expected {
         return Err(format!(
             "{} CPU projection result differs from sequential reference",
-            if parallel { "parallel" } else { "sequential" }
+            if worker_count == 1 {
+                "sequential"
+            } else {
+                "parallel"
+            }
         )
         .into());
     }

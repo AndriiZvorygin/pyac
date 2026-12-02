@@ -607,6 +607,15 @@ test to set the worker count. The projection benchmark checks exact result
 equality and reports sequential and parallel CPU medians in addition to CUDA
 and Housekeeper timings.
 
-On the current host, the 768x768 fixture measured 21.506 ms sequential and
-9.154 ms with 12 workers (2.35x). Its 768 output lanes matched exactly. This is
-a CPU-only measurement; it does not replace or imply a new GPU canary run.
+An initial paired run on the current host measured 21.506 ms sequential and
+9.154 ms with 12 workers (2.35x), with all 768 output lanes matching exactly.
+A later diagnostic added 1/2/4/8/12-worker timing and measured storage
+preparation separately. Three sweeps measured sequential/12-worker times of
+23.067/12.051 ms, 23.195/10.401 ms, and 33.557/10.902 ms; standalone storage
+preparation took 5.875, 4.525, and 5.207 ms. The host reported a 23.51 load
+average on 12 CPUs immediately after the sweeps, so these timings are noisy.
+The first two curves were 1/2/4/8/12 workers at 23.067/16.545/13.722/12.478/
+12.051 ms and 23.195/16.241/12.882/11.695/10.401 ms. This is full
+`execute_pack` timing, including storage preparation; it does not establish
+isolated interpreter-loop scaling. It is CPU-only and does not imply a new GPU
+canary run.
