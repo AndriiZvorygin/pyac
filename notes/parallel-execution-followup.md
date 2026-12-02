@@ -89,6 +89,14 @@ time varied across the three runs, so the wall-time comparison is not controlled
 The CPU measurement is the unchanged sequential interpreter reference; this
 work adds no CPU parallel speedup.
 
+For the before/after comparison: the Nov 30 interpreted CUDA path measured
+1,839.457 ms in the kernel, 19.724 ms on the CPU reference, and 3.333 s
+Housekeeper wall time. The counted-loop CUDA fast path then measured 3.759 ms
+kernel, 19.253 ms CPU, and 1.824 s Housekeeper wall. That is about a 489×
+kernel improvement and 1.83× end-to-end improvement in those canary samples.
+The 1.839 s figure was kernel time, not Housekeeper wall time. This distinction
+was misstated in the previous conversational summary.
+
 ## Broader roadmap remains open
 
 - inter-procedural call summaries;

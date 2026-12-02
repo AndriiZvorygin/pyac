@@ -439,6 +439,13 @@ time and 20.110 ms CPU time; upload and Housekeeper scheduling dominate
 end-to-end latency. These CPU values are from the unchanged sequential
 interpreter reference; the CPU path was not parallelized by the scheduler work.
 
+The original Nov 30 serial/interpreted CUDA path took 1,839.457 ms in the
+kernel (19.724 ms CPU; 3.333 s Housekeeper wall). The counted-loop fast path on
+the RTX 3090 reduced this to 3.759 ms kernel (19.253 ms CPU; 1.824 s wall):
+about 489× faster kernel compute and 1.83× faster end-to-end in those runs.
+Thus the over-one-second figure was real CUDA kernel time before that fast path,
+not a labeling of Housekeeper wall time. The CPU reference remains sequential.
+
 2026-12-02 retest of the same cubin on the RTX 3090: three post-warmup samples
 measured 3.490, 3.206, and 3.135 ms CUDA-kernel time (median 3.206 ms), 21.260
 ms CPU-reference median, and 5.521, 5.094, and 2.917 s Housekeeper wall time
