@@ -12,7 +12,8 @@ use spirv_std::spirv;
 
 const RESULT_STRIDE: usize = 4 + RESULT_WORDS;
 #[cfg(feature = "vulkan-device-atomics")]
-const SECTION_DESCRIPTOR_STRIDE: usize = 3 + pyac_vliw_core::MAX_PROGRAMLET_SECTION_NAME_WORDS;
+const SECTION_DESCRIPTOR_STRIDE: usize =
+    3 + pyac_vliw_core::MAX_PROGRAMLET_SECTION_NAME_WORDS + 6;
 #[cfg(feature = "vulkan-device-atomics")]
 const SECTION_RESULT_STRIDE: usize =
     4 + pyac_vliw_core::MAX_PROGRAMLET_SECTION_NAME_WORDS + RESULT_STRIDE;

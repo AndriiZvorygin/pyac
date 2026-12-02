@@ -13,10 +13,21 @@ pub(super) struct PreparedPack<'a> {
     pub(super) working_storage_names: Vec<u32>,
     pub(super) working_storage_name_count: usize,
     pub(super) working_storage_payload: Vec<u32>,
+    pub(super) section_working_storage: Vec<SectionWorkingStorageLayout>,
     pub(super) section_count: usize,
     pub(super) programlet: bool,
     pub(super) parallel_loop: Option<pyac_vliw_core::ProgramletLoopPlan>,
     pub(super) result_records: usize,
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+pub(super) struct SectionWorkingStorageLayout {
+    pub(super) binding_start: u32,
+    pub(super) binding_count: u32,
+    pub(super) names_start: u32,
+    pub(super) names_count: u32,
+    pub(super) payload_start: u32,
+    pub(super) payload_words: u32,
 }
 
 pub(super) fn prepare_pack(
@@ -27,8 +38,14 @@ pub(super) fn prepare_pack(
     let executable_codelets = &codelets[..executable_count];
     let input_words = executable_codelets.as_flattened();
     let sectioned = pyac_vliw_core::has_programlet_section_header(input_words, executable_count);
-    let mut section_descriptors =
-        [pyac_vliw_core::ProgramletSection::EMPTY; pyac_vliw_core::MAX_PROGRAMLET_SECTIONS];
+    let mut section_descriptors = if sectioned {
+        vec![
+            pyac_vliw_core::ProgramletSection::EMPTY;
+            executable_count.min(pyac_vliw_core::MAX_PROGRAMLET_SECTIONS)
+        ]
+    } else {
+        Vec::new()
+    };
     let section_count = if sectioned {
         match pyac_vliw_core::scan_numeric_programlet_sections(
             input_words,
@@ -47,30 +64,83 @@ pub(super) fn prepare_pack(
     };
     let programlet =
         !sectioned && pyac_vliw_core::is_numeric_programlet(input_words, executable_count);
-    let mut working_storage_bindings = vec![
-        pyac_vliw_core::WorkingStorageBinding::EMPTY;
-        pyac_vliw_core::MAX_PROGRAMLET_WORKING_STORAGE_BINDINGS
-    ];
-    let mut working_storage_names = vec![0; pyac_vliw_core::MAX_PROGRAMLET_SYMBOL_WORDS];
-    let (working_storage_binding_count, working_storage_name_count, working_payload_words) =
-        if programlet {
+    let mut working_storage_bindings = Vec::new();
+    let mut working_storage_names = Vec::new();
+    let mut working_storage_payload = Vec::new();
+    let mut section_working_storage = Vec::with_capacity(section_count);
+    if programlet {
+        let mut bindings = vec![
+            pyac_vliw_core::WorkingStorageBinding::EMPTY;
+            pyac_vliw_core::MAX_PROGRAMLET_WORKING_STORAGE_BINDINGS
+        ];
+        let mut names = vec![0; pyac_vliw_core::MAX_PROGRAMLET_SYMBOL_WORDS];
+        let (binding_count, name_count, payload_words) =
             pyac_vliw_core::discover_programlet_working_storage(
                 input_words,
                 0,
                 executable_count,
-                &mut working_storage_bindings,
-                &mut working_storage_names,
+                &mut bindings,
+                &mut names,
             )
-            .map_err(|error| format!("malformed programlet working storage (core error {error})"))?
-        } else {
-            (0, 0, 0)
-        };
-    working_storage_bindings.truncate(working_storage_binding_count.max(1));
-    working_storage_names.truncate(working_storage_name_count.max(1));
-    #[cfg(feature = "cuda")]
-    let mut working_storage_payload = vec![0; working_payload_words.max(1)];
-    #[cfg(not(feature = "cuda"))]
-    let working_storage_payload = vec![0; working_payload_words.max(1)];
+            .map_err(|error| {
+                format!("malformed programlet working storage (core error {error})")
+            })?;
+        working_storage_bindings.extend_from_slice(&bindings[..binding_count]);
+        working_storage_names.extend_from_slice(&names[..name_count]);
+        working_storage_payload.resize(payload_words, 0);
+    } else if sectioned {
+        working_storage_bindings
+            .reserve(section_count * pyac_vliw_core::MAX_PROGRAMLET_WORKING_STORAGE_BINDINGS);
+        working_storage_names
+            .reserve(section_count * pyac_vliw_core::MAX_PROGRAMLET_SYMBOL_WORDS.min(8));
+        for section in &section_descriptors[..section_count] {
+            let mut bindings = [pyac_vliw_core::WorkingStorageBinding::EMPTY;
+                pyac_vliw_core::MAX_PROGRAMLET_WORKING_STORAGE_BINDINGS];
+            let mut names = [0; pyac_vliw_core::MAX_PROGRAMLET_SYMBOL_WORDS];
+            let (binding_count, name_count, payload_words) =
+                pyac_vliw_core::discover_programlet_working_storage(
+                    input_words,
+                    section.codelet_start as usize,
+                    section.codelet_count as usize,
+                    &mut bindings,
+                    &mut names,
+                )
+                .map_err(|error| {
+                    format!(
+                        "malformed section {} working storage (core error {error})",
+                        section_working_storage.len()
+                    )
+                })?;
+            let binding_start = working_storage_bindings.len();
+            let names_start = working_storage_names.len();
+            let payload_start = working_storage_payload.len();
+            working_storage_bindings.extend_from_slice(&bindings[..binding_count]);
+            working_storage_names.extend_from_slice(&names[..name_count]);
+            working_storage_payload.resize(payload_start + payload_words, 0);
+            section_working_storage.push(SectionWorkingStorageLayout {
+                binding_start: u32::try_from(binding_start)
+                    .map_err(|_| "section working-storage binding offset overflow")?,
+                binding_count: u32::try_from(binding_count)
+                    .map_err(|_| "section working-storage binding count overflow")?,
+                names_start: u32::try_from(names_start)
+                    .map_err(|_| "section working-storage name offset overflow")?,
+                names_count: u32::try_from(name_count)
+                    .map_err(|_| "section working-storage name count overflow")?,
+                payload_start: u32::try_from(payload_start)
+                    .map_err(|_| "section working-storage payload offset overflow")?,
+                payload_words: u32::try_from(payload_words)
+                    .map_err(|_| "section working-storage payload length overflow")?,
+            });
+        }
+    }
+    let working_storage_binding_count = working_storage_bindings.len();
+    let working_storage_name_count = working_storage_names.len();
+    working_storage_bindings.resize(
+        working_storage_binding_count.max(1),
+        pyac_vliw_core::WorkingStorageBinding::EMPTY,
+    );
+    working_storage_names.resize(working_storage_name_count.max(1), 0);
+    working_storage_payload.resize(working_storage_payload.len().max(1), 0);
     let result_records = if sectioned {
         section_count * SECTION_RESULT_STRIDE
     } else if programlet {
@@ -113,11 +183,23 @@ pub(super) fn prepare_pack(
     #[cfg(not(feature = "cuda"))]
     let parallel_loop = None;
     let mut section_words = Vec::with_capacity(section_count.max(1) * SECTION_DESCRIPTOR_STRIDE);
-    for section in &section_descriptors[..section_count] {
+    for (section_index, section) in section_descriptors[..section_count].iter().enumerate() {
         section_words.push(section.codelet_start);
         section_words.push(section.codelet_count);
         section_words.push(section.name_length);
         section_words.extend_from_slice(&section.name_words);
+        let layout = section_working_storage
+            .get(section_index)
+            .copied()
+            .unwrap_or_default();
+        section_words.extend([
+            layout.binding_start,
+            layout.binding_count,
+            layout.names_start,
+            layout.names_count,
+            layout.payload_start,
+            layout.payload_words,
+        ]);
     }
     if section_words.is_empty() {
         section_words.push(0);
@@ -136,6 +218,7 @@ pub(super) fn prepare_pack(
         working_storage_names,
         working_storage_name_count,
         working_storage_payload,
+        section_working_storage,
         section_count,
         programlet,
         parallel_loop,
@@ -152,12 +235,26 @@ pub(super) fn decode_pack_result(
     device: &str,
     timings: &mut GpuExecutionTiming,
     working_storage: Option<(&[pyac_vliw_core::WorkingStorageBinding], &[u32], &[u32])>,
+    section_working_storage: Option<&[SectionWorkingStorageLayout]>,
 ) -> Result<Value, String> {
     let sectioned = section_count > 0;
     let result_decode_started = Instant::now();
     let decode_result = (|| {
         let section_records = if sectioned {
-            Some(decode_section_records(section_count, output)?)
+            let records = match (section_working_storage, working_storage) {
+                (Some(layouts), Some((bindings, names, payload))) => {
+                    decode_section_records_with_storage(
+                        section_count,
+                        output,
+                        layouts,
+                        bindings,
+                        names,
+                        payload,
+                    )?
+                }
+                _ => decode_section_records(section_count, output)?,
+            };
+            Some(records)
         } else {
             None
         };

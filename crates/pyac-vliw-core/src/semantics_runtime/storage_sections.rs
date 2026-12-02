@@ -1,6 +1,6 @@
 use super::*;
 
-const STORAGE_MAX_SECTIONS: usize = 64;
+const STORAGE_MAX_SECTIONS: usize = MAX_STORAGE_SECTIONS;
 const PAUCAL_NUMBER_TYPE: u32 = 0x309e;
 const NUMBER_WIDTH_TYPE: u32 = 0x327e;
 const PLURAL_NUMBER_TYPE: u32 = 0x289e;

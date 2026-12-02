@@ -1,4 +1,4 @@
-use pyac_vliw_core::{MAX_PROGRAMLET_SECTIONS, StorageSectionRange, scan_storage_sections};
+use pyac_vliw_core::{MAX_STORAGE_SECTIONS, StorageSectionRange, scan_storage_sections};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StorageSectionError {
@@ -30,7 +30,7 @@ pub fn prepare_storage_sections(
     codelets: &[[u16; pyac_vliw_core::CODELET_WORDS]],
 ) -> Result<PyacStorageSections, StorageSectionError> {
     let words = codelets.as_flattened();
-    let mut ranges = [StorageSectionRange::default(); MAX_PROGRAMLET_SECTIONS];
+    let mut ranges = [StorageSectionRange::default(); MAX_STORAGE_SECTIONS];
     let count = scan_storage_sections(words, codelets.len(), &mut ranges).map_err(|_| {
         StorageSectionError {
             codelet_index: 0,

@@ -36,7 +36,7 @@ fn scans_sectioned_programlets_with_inline_conditional_bodies() {
         .iter()
         .flat_map(|codelet| codelet.iter().copied())
         .collect::<std::vec::Vec<_>>();
-    let mut sections = [ProgramletSection::EMPTY; MAX_PROGRAMLET_SECTIONS];
+    let mut sections = std::vec![ProgramletSection::EMPTY; MAX_PROGRAMLET_SECTIONS];
 
     let count = scan_numeric_programlet_sections(&words, codelets.len(), &mut sections).unwrap();
 

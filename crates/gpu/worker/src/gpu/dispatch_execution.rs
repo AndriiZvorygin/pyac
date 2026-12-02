@@ -320,6 +320,7 @@ impl GpuRuntime {
             &self.adapter_name,
             timings,
             None,
+            None,
         )
     }
 }

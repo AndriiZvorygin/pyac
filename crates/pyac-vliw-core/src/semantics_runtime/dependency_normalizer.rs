@@ -1,6 +1,7 @@
 use super::programlet_effects::{
     REFERENCE_CHANNEL, REFERENCE_READ, REFERENCE_WRITE, SentenceEffects, derive_sentence_effects,
 };
+use super::programlet_vector_composition::is_programlet_dot_product_store;
 use super::*;
 
 /// Maximum action sentences accepted by the bounded runtime normalizer. A
@@ -569,6 +570,9 @@ pub(super) fn is_supported_local_action(
         return false;
     }
     let verb = sentence_at!(*tokens, sentence.verb_start);
+    if is_supported_rank_two_dot_product_store(sentence, tokens) {
+        return true;
+    }
     if let Some(destination) = sentence.field(DESTINATION) {
         let mut output_name = NameSpan::EMPTY;
         let mut output_kind = 0;
@@ -616,6 +620,46 @@ pub(super) fn is_supported_local_action(
         index += 1;
     }
     true
+}
+
+fn is_supported_rank_two_dot_product_store(
+    sentence: &ParsedSentence,
+    tokens: &SentenceView<'_, impl VliwWord>,
+) -> bool {
+    const REQUIRED_ROLES: [u32; 5] = [
+        ACCUSATIVE,
+        INSTRUMENTAL,
+        DESTINATION,
+        LOCATIVE,
+        SEQUENCE_WAY,
+    ];
+
+    if !is_programlet_dot_product_store(sentence, tokens)
+        || sentence.field_count != REQUIRED_ROLES.len()
+    {
+        return false;
+    }
+    let mut field_index = 0;
+    while field_index < sentence.field_count {
+        let role = array_at!(sentence.fields, field_index).role;
+        if !REQUIRED_ROLES.contains(&role) {
+            return false;
+        }
+        field_index += 1;
+    }
+    for role in REQUIRED_ROLES {
+        if sentence.field(role).is_none() {
+            return false;
+        }
+    }
+
+    // This signature distinguishes a row from each matrix and a lane in the
+    // output. Its operands are typed by the enclosing routine signature, so
+    // their action fields are intentionally bare names.
+    let mut effects = SentenceEffects::EMPTY;
+    derive_sentence_effects(sentence, tokens, &mut effects) == 0
+        && !effects.opaque
+        && effects.loop_index_read
 }
 
 pub(super) fn is_supported_vector_local_action(
