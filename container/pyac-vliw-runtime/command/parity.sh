@@ -300,16 +300,26 @@ for ordinal, case in enumerate(probes):
                         f"{name}: inline dependency actions should use the dependency "
                         f"worker, got {result.get('cudaVectorLaneCount', 0)} lane actions"
                     )
-            if name == "vector-lanes" and result.get("cudaVectorLaneCount", 0) != 112:
-                raise RuntimeError(
-                    f"{name}: expected 112 CUDA vector lanes across add, maximum, minimum, multiply, subtract, divide, and exponential, got "
-                    f"{result.get('cudaVectorLaneCount', 0)}"
-                )
-            if name == "vector-f64-lanes" and result.get("cudaVectorLaneCount", 0) != 28:
-                raise RuntimeError(
-                    f"{name}: expected all 28 float64 lane executions on CUDA, got "
-                    f"{result.get('cudaVectorLaneCount', 0)}"
-                )
+            if name == "vector-lanes":
+                lane_count = result.get("cudaVectorLaneCount", 0)
+                dependency_actions = result.get("cudaDependencyActionCount", 0)
+                device_operations = dependency_actions + lane_count // 16
+                if lane_count % 16 != 0 or device_operations != 7:
+                    raise RuntimeError(
+                        f"{name}: expected all seven vector operations to run on CUDA "
+                        f"(dependency actions plus 16-lane operations), got "
+                        f"{dependency_actions} dependency actions and {lane_count} lanes"
+                    )
+            if name == "vector-f64-lanes":
+                lane_count = result.get("cudaVectorLaneCount", 0)
+                dependency_actions = result.get("cudaDependencyActionCount", 0)
+                device_operations = dependency_actions + lane_count // 4
+                if lane_count % 4 != 0 or device_operations != 7:
+                    raise RuntimeError(
+                        f"{name}: expected all seven float64 vector operations to run "
+                        f"on CUDA (dependency actions plus 4-lane operations), got "
+                        f"{dependency_actions} dependency actions and {lane_count} lanes"
+                    )
             if name in {
                 "vector-argmax",
                 "vector-maximum-value",

@@ -37,8 +37,11 @@ two exponentials over 65,535 lanes. SWAC Housekeeper parity passed with a
 65,535-lane external-storage input chained through all seven actions and
 invocation working-storage vectors; the full result matched and CUDA reported
 458,745 lane executions.
-Housekeeper CUDA parity covers 112 inline-width float32 lanes and 28 float64
-lanes on SWAC's RTX 3060. The staged float32 maximum and minimum reductions (minimum compound
+Housekeeper CUDA parity covers the seven inline vector operations over 16
+float32 lanes and four float64 lanes on SWAC's RTX 3060: 112 float32 lane values
+and 28 float64 lane values. With dependency scheduling enabled, each fixture
+reports six dependency actions and one lane-worker operation; all outputs match
+the CPU reference. The staged float32 maximum and minimum reductions (minimum compound
 `psec bwit`, *"the smallest possible quantity"*) each return their first
 matching index or extremum value. They read counted type-6 quotes and rank-1
 vectors in external or invocation working storage, so these paths are not
@@ -404,10 +407,21 @@ at least two total actions; it does not need two vector actions. The `.pyac`
 parity probe compares source-order and scheduled CPU results, then sends its
 existing fixture through CUDA: seven elementwise actions and a dependent add,
 in two waves, with eight CUDA dependency actions and zero lane-worker actions.
-That GPU fixture does not specifically exercise same-destination vector writes
-or a one-vector mixed region; the new regressions cover those cases in the core
-CPU scheduler. Standalone single actions and forms outside the inline
-dependency subset continue through their existing interpreter/lane paths.
+The separate seven-operation vector fixture also writes successive results to
+one destination; it now reports six dependency actions plus one lane-worker
+operation for both precisions and matches CPU results. The one-vector mixed
+scalar/vector region remains covered by the core CPU regression. Standalone
+single actions and forms outside the inline dependency subset continue through
+their existing interpreter/lane paths.
+
+The 2026-12-01 follow-up build was deployed to SWAC from clean commit
+`fb30db03d8cf944fe99c573bcbdef51279e84395`. Its cubin SHA-256 is
+`e08160698fb257dcbc01e6d4c10a0e27fb288dcf2aae4e924b969360ee2106cd`.
+The RTX 3060 loaded CUDA in 0.14 s. The 768×768 canary passed at 3.378 ms CUDA
+kernel time versus 20.175 ms CPU time; Housekeeper wall time was 1.739 s.
+The complete SWAC Housekeeper parity script passed. Its float32 and float64
+vector checks count both dependency actions and lane-worker operations, since
+the new scheduler moves eligible operations between those paths.
 
 ### 4. Loop-level parallelism — implemented for the certified projection form
 
