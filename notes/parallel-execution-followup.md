@@ -87,7 +87,7 @@ compute. End-to-end time remains seconds because it includes upload, Housekeeper
 handling, and result return; it is not the GPU kernel duration. Queue and service
 time varied across the three runs, so the wall-time comparison is not controlled.
 The CPU measurement is the unchanged sequential interpreter reference; this
-work adds no CPU parallel speedup.
+comparison did not include CPU parallel speedup.
 
 For the before/after comparison: the Nov 30 interpreted CUDA path measured
 1,839.457 ms in the kernel, 19.724 ms on the CPU reference, and 3.333 s
@@ -96,6 +96,16 @@ kernel, 19.253 ms CPU, and 1.824 s Housekeeper wall. That is about a 489×
 kernel improvement and 1.83× end-to-end improvement in those canary samples.
 The 1.839 s figure was kernel time, not Housekeeper wall time. This distinction
 was misstated in the previous conversational summary.
+
+## Current CPU status (2026-12-02)
+
+The later host integration passes a CPU `DependencyActionExecutor` from the
+default `pyac::execute_pack` path for eligible programlet bodies, including
+section bodies when the worker budget permits. It evaluates each core-produced
+ready wave across scoped host workers and preserves `execute_pack_sequential`
+as the source-order reference. The 2026-12-01
+statement above records the earlier GPU-only scheduler integration. See the
+current implementation section in `notes/parallel-execution-handoff.md`.
 
 ## Broader roadmap remains open
 

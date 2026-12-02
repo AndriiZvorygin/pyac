@@ -101,18 +101,39 @@ pub fn execute_shared_programlet_with_parallelism(
         &working_names[..working_name_count],
         &mut working_payload,
     );
-    let result = pyac_vliw_core::execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage(
-        words,
-        base_codelet,
-        codelet_count,
-        pyac_vliw_core::DEFAULT_PROGRAMLET_STEP_BUDGET,
-        &routine_directory_words,
-        0,
-        storage,
-        &mut working_storage,
-        &mut symbol_words,
-        &mut frames,
-    );
+    let result = if worker_count > 1
+        && pyac_vliw_core::has_dependency_action_run(words, base_codelet, codelet_count)
+    {
+        let mut scratch = pyac_vliw_core::DependencyExecutionScratch::EMPTY;
+        let mut executor = CpuDependencyWaveExecutor { worker_count };
+        pyac_vliw_core::execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_executor(
+            words,
+            base_codelet,
+            codelet_count,
+            pyac_vliw_core::DEFAULT_PROGRAMLET_STEP_BUDGET,
+            &routine_directory_words,
+            0,
+            storage,
+            &mut working_storage,
+            &mut symbol_words,
+            &mut frames,
+            &mut scratch,
+            &mut executor,
+        )
+    } else {
+        pyac_vliw_core::execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage(
+            words,
+            base_codelet,
+            codelet_count,
+            pyac_vliw_core::DEFAULT_PROGRAMLET_STEP_BUDGET,
+            &routine_directory_words,
+            0,
+            storage,
+            &mut working_storage,
+            &mut symbol_words,
+            &mut frames,
+        )
+    };
     if result.error != 0 {
         return Err(PackExecutionError {
             index: error_index,
@@ -190,6 +211,28 @@ pub fn execute_shared_programlet_with_parallelism(
         pyac_vliw_core::VALUE_FIXED16 => PyacValue::Fixed16(result.values[0] as u16),
         _ => PyacValue::Unsigned(u64::from(result.values[0])),
     })
+}
+
+struct CpuDependencyWaveExecutor {
+    worker_count: usize,
+}
+
+impl pyac_vliw_core::DependencyActionExecutor for CpuDependencyWaveExecutor {
+    fn execute_wave(
+        &mut self,
+        actions: &[pyac_vliw_core::ProgramletDependencyAction],
+        results: &mut [pyac_vliw_core::ProgramletDependencyActionResult],
+    ) -> Result<(), u32> {
+        if actions.len() != results.len() {
+            return Err(pyac_vliw_core::ERROR_MALFORMED);
+        }
+        let evaluated =
+            crate::map_independent_sections(actions.len(), self.worker_count, |index| {
+                pyac_vliw_core::evaluate_programlet_dependency_action(actions[index])
+            });
+        results.copy_from_slice(&evaluated);
+        Ok(())
+    }
 }
 
 struct CpuProjectionWorkerResult {
@@ -330,5 +373,47 @@ pub fn programlet_error(error: u32) -> SemanticError {
         pyac_vliw_core::ERROR_CALL_DEPTH => SemanticError::ProgramletCallDepth,
         pyac_vliw_core::ERROR_UNSUPPORTED => SemanticError::UnsupportedProgramlet,
         _ => SemanticError::MalformedProgramlet,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cpu_dependency_wave_worker_evaluates_the_independent_batch() {
+        use pyac_vliw_core::{
+            DependencyActionExecutor, PROGRAMLET_DEPENDENCY_ACTION_NUMBER,
+            ProgramletDependencyAction, ProgramletDependencyActionResult, VALUE_UNSIGNED,
+        };
+
+        let actions = [
+            ProgramletDependencyAction {
+                kind: PROGRAMLET_DEPENDENCY_ACTION_NUMBER,
+                operator: 0x8a64, // `plus`
+                left_bits: 1,
+                left_kind: VALUE_UNSIGNED,
+                right_bits: 2,
+                ..ProgramletDependencyAction::EMPTY
+            },
+            ProgramletDependencyAction {
+                kind: PROGRAMLET_DEPENDENCY_ACTION_NUMBER,
+                operator: 0x8a64, // `plus`
+                left_bits: 7,
+                left_kind: VALUE_UNSIGNED,
+                right_bits: 5,
+                ..ProgramletDependencyAction::EMPTY
+            },
+        ];
+        let mut results = [ProgramletDependencyActionResult::EMPTY; 2];
+        let mut executor = CpuDependencyWaveExecutor { worker_count: 2 };
+
+        executor
+            .execute_wave(&actions, &mut results)
+            .expect("CPU worker evaluates the ready dependency wave");
+
+        assert_eq!(results[0].value, 3);
+        assert_eq!(results[1].value, 12);
+        assert!(results.iter().all(|result| result.error == 0));
     }
 }

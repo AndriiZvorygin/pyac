@@ -118,6 +118,16 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
     let dependency_pack_bytes = pyac::encode_pack(&dependency_codelets)?;
     let dependency_pack = pyac::decode_pack(&dependency_pack_bytes)?;
     let dependency_values = pyac::execute_pack(&dependency_pack)?;
+    let dependency_parallel_values = pyac::execute_pack_with_parallelism(&dependency_pack, 4)?;
+    let dependency_sequential_values = pyac::execute_pack_sequential(&dependency_pack)?;
+    if dependency_values != dependency_parallel_values
+        || dependency_parallel_values != dependency_sequential_values
+    {
+        return Err(io::Error::other(
+            "CPU dependency-wave execution differs from default or source-order execution",
+        )
+        .into());
+    }
     let [pyac::PyacValue::Unsigned(dependency_value)] = dependency_values.as_slice() else {
         return Err(io::Error::other(format!(
             "CPU dependency scheduler probe returned unexpected values: {dependency_values:?}"
@@ -189,6 +199,18 @@ fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
     let vector_dependency_pack_bytes = pyac::encode_pack(&vector_dependency_codelets)?;
     let vector_dependency_pack = pyac::decode_pack(&vector_dependency_pack_bytes)?;
     let vector_dependency_values = pyac::execute_pack(&vector_dependency_pack)?;
+    let vector_dependency_parallel_values =
+        pyac::execute_pack_with_parallelism(&vector_dependency_pack, 4)?;
+    let vector_dependency_sequential_values =
+        pyac::execute_pack_sequential(&vector_dependency_pack)?;
+    if vector_dependency_values != vector_dependency_parallel_values
+        || vector_dependency_parallel_values != vector_dependency_sequential_values
+    {
+        return Err(io::Error::other(
+            "CPU vector dependency-wave execution differs from default or source-order execution",
+        )
+        .into());
+    }
     let [pyac::PyacValue::Vector(pyac::literal::VectorElements::Float32(vector_dependency_lanes))] =
         vector_dependency_values.as_slice()
     else {

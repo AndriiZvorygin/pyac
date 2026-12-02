@@ -49,6 +49,10 @@ The host verifies that every section has the same certified loop plan. CUDA
 flattens `(section, loop index)` into one work-item range and executes the full
 set in one kernel launch. This lets the GPU parallelize across both output rows
 and columns while preserving the one-pack, one-request interface.
+This sectioned matrix kernel is separate from CUDA's per-action
+dependency-wave worker, which handles eligible flat programlets. The CPU pack
+executor can also schedule eligible actions inside section bodies when its
+worker budget permits.
 
 The core test `rowwise_matrix_product_selects_a_left_row_and_transposed_right_rows`
 uses a 2×3 left matrix and a 768×3 pre-transposed right matrix. It verifies the

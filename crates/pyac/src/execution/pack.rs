@@ -17,14 +17,15 @@ pub fn execute_pack(pack: &PyacPack) -> Result<Vec<PyacValue>, PackExecutionErro
     execute_pack_with_parallelism(pack, worker_count)
 }
 
-/// Execute a pack without host parallelism. This is the reference path for
-/// comparing the certified counted-loop executor.
+/// Execute a pack without host parallelism. This is the source-order reference
+/// for comparing the host programlet parallel paths.
 pub fn execute_pack_sequential(pack: &PyacPack) -> Result<Vec<PyacValue>, PackExecutionError> {
     execute_pack_with_parallelism(pack, 1)
 }
 
-/// Execute certified counted loops with at most `worker_count` host workers.
-/// Unsupported loop shapes retain ordinary source-order execution.
+/// Execute certified programlet loops and dependency waves with at most
+/// `worker_count` host workers. Unsupported or opaque forms retain interpreter
+/// execution.
 pub fn execute_pack_with_parallelism(
     pack: &PyacPack,
     worker_count: usize,
