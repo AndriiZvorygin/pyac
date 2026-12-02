@@ -21,6 +21,10 @@ path = "src/bin/pyac.rs"
 name = "pyac-projection-bench"
 path = "src/bin/pyac-projection-bench.rs"
 
+[[bin]]
+name = "pyac-mantissa-base"
+path = "src/bin/pyac-mantissa-base.rs"
+
 [[bench]]
 name = "dictionary_index"
 harness = false
