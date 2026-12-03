@@ -209,4 +209,27 @@ mod tests {
         assert_eq!(runtime_type.length, 1);
         assert_eq!(runtime_type.words[0], dictionary_type);
     }
+
+    #[test]
+    fn vector_signature_type_matches_the_dictionary_spelling() {
+        let dictionary = include_str!("../../../../dictionary/tyac.pya");
+        let vector_signature = dictionary
+            .lines()
+            .find(|line| {
+                line.split_whitespace()
+                    .collect::<std::vec::Vec<_>>()
+                    .windows(4)
+                    .any(|words| words == ["la", "do", "gi", "ma"])
+            })
+            .expect("tyac has a numeric output signature in the authored dictionary");
+        assert!(vector_signature.contains("ve gi ka"));
+        assert!(!vector_signature.contains("dlek gi"));
+        assert!(vector_signature.contains("nyak srim"));
+
+        let runtime_type =
+            canonical_type(VALUE_VECTOR_U16).expect("uint16 vector type is canonical");
+        assert_eq!(runtime_type.length, 2);
+        assert!(runtime_type.words.contains(&VECTOR_GRAMMAR));
+        assert_eq!(runtime_type.words, [VECTOR_GRAMMAR, NUMBER_TYPE]);
+    }
 }

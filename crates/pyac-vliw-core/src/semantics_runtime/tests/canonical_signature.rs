@@ -188,7 +188,7 @@ fn packing_a_noun_class_is_reversible() {
         NAME_TYPE,
         NUMBER_TYPE,
         BOOLEAN_TYPE,
-        VECTOR_TYPE,
+        VECTOR_GRAMMAR,
         0x0001,
         0xffff,
     ] {

@@ -190,8 +190,7 @@ pub(super) fn resolve_storage_section_vector(
             let element_count = storage.descriptor(section, 5).ok_or(ERROR_MALFORMED)? as usize;
             let element_type = storage.descriptor(section, 6).ok_or(ERROR_MALFORMED)?;
             let rank = storage.descriptor(section, 7).ok_or(ERROR_MALFORMED)?;
-            if !matches!(element_type, FLOAT_CLASS | FLOAT_TYPE) || !matches!(element_width, 4 | 8)
-            {
+            if !matches!(element_type, FLOAT_CLASS) || !matches!(element_width, 4 | 8) {
                 return Err(ERROR_UNSUPPORTED);
             }
             if element_count == 0

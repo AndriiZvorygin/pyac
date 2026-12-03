@@ -435,7 +435,7 @@ mod tests {
     fn typed_this_reference_keeps_its_case_role_inside_the_value() {
         let mut codelets = [[0u32; CODELET_WIDTH]; 4];
         let count = encode_sentence(
-            "dlek flut hzit lwah tsah ti lwoh ti do lwoh flut hnap ma tyac tu",
+            "fyih ve hzit lwah tsah ti lwoh ti do lwoh fyih hnap ma tyac tu",
             &mut codelets,
         )
         .expect("the case role inside a typed argument reference is value data");

@@ -54,6 +54,29 @@ use words::{
     WORD_QUOTE, WordClass, classify,
 };
 
+// A type prefix ends in `ve <name>`; a literal vector ends in `ve <decimal count>`.
+fn vector_type_word(letters: &[u8], first: u32, mut cursor: usize) -> bool {
+    let mut current = first;
+    loop {
+        if current == VECTOR_WORD {
+            while cursor < letters.len() && letters[cursor].is_ascii_whitespace() {
+                cursor += 1;
+            }
+            return letters
+                .get(cursor)
+                .is_some_and(|glyph| is_letter(*glyph) && !glyph.is_ascii_digit());
+        }
+        if current != SIGN_WORD && current != FLOAT_WORD && vector_width(current).is_none() {
+            return false;
+        }
+        let Some((next, after_next)) = peek_word(letters, cursor) else {
+            return false;
+        };
+        current = next;
+        cursor = after_next;
+    }
+}
+
 /// Encode one PyAC sentence into `codelets`, returning how many were filled.
 ///
 /// The leading-word conventions keep the scan forward-only: `do` introduces a
@@ -279,10 +302,11 @@ pub fn encode_sentence_with(
         // the optional sign/width prefix and `ve`, then emit the vector header,
         // the count when the header form needs it, and the lanes. If it is not a
         // vector opener, fall through so a bare width word still opens a number.
-        if honuc == VECTOR_WORD
-            || honuc == SIGN_WORD
-            || honuc == FLOAT_WORD
-            || vector_width(honuc).is_some()
+        if !vector_type_word(letters, honuc, index)
+            && (honuc == VECTOR_WORD
+                || honuc == SIGN_WORD
+                || honuc == FLOAT_WORD
+                || vector_width(honuc).is_some())
         {
             let mut cursor = index;
             // sort: 4 uint, 5 int, 6 float.

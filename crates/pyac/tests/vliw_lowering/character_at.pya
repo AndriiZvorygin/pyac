@@ -5,14 +5,14 @@
 # (HNUC 495f). The requested position is marked locative `lwoh` (HNUC 615f),
 # identifying where in the collection the read occurs. Range iteration
 # uses Sequence-source `jlah`/Sequence-destination `fwuh` for `fromindex`/`toindex`.
-# The input name is `hwus` (text); `dlek flut` denotes the vector-float type,
-# not a lexical compound. `sric ksuh` initiates the ceremony definition; bare
+# The input name is `hwus` (text); `fyih ve` denotes a floating-point vector.
+# `sric ksuh` initiates the ceremony definition; bare
 # `prah` closes it. `fe` is the distinct return marker.
-# Other linked terms: `dlek` (vector), `flut` (float), `hgut` (count),
+# Other linked terms: `ve` (vector marker), `fyih` (floating-point class), `hgut` (count),
 # `hnap` (answer), and `hwus` (text).
 # The caller packages Unicode scalar values as exact float32 integers; this
 # program owns the indexed read. This is a bootstrap probe, not the tokenizer.
-gi tyac na dlek flut gi hwus lwah do gi hgut lwoh flut gi hnap ma sric ksuh
-dlek flut gi hwus lwah tsah ti lwoh ti do lwoh flut gi hnap ma tyac tu
+gi tyac na fyih ve gi hwus lwah do gi hgut lwoh fyih gi hnap ma sric ksuh
+fyih ve gi hwus lwah tsah ti lwoh ti do lwoh fyih gi hnap ma tyac tu
 gi hnap na fe
 prah

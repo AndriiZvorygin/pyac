@@ -181,11 +181,11 @@ fn storage_element_type(
     essence: SentenceField,
 ) -> Result<(u32, u32), u32> {
     if essence.length == 2 && tokens.token(essence.start) == Some(NAME_TYPE) {
-        if tokens.token(essence.start + 1) != Some(FLOAT_TYPE) {
+        if tokens.token(essence.start + 1) != Some(FLOAT_CLASS) {
             return Err(ERROR_UNSUPPORTED);
         }
         // Named float width is resolved after byte length and shape are known.
-        return Ok((0, FLOAT_TYPE));
+        return Ok((0, FLOAT_CLASS));
     }
     let (element_type, width) = element_type_of(tokens, essence).ok_or(ERROR_MALFORMED)?;
     Ok((width, element_type))
