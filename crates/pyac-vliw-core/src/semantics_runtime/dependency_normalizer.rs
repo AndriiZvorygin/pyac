@@ -569,6 +569,9 @@ pub(super) fn is_supported_local_action(
     if contains_marked_token(tokens, DEPENDENT_CLAUSE) {
         return false;
     }
+    if super::programlet_actions::is_supported_text_action(sentence, tokens) {
+        return true;
+    }
     let verb = sentence_at!(*tokens, sentence.verb_start);
     if is_supported_rank_two_dot_product_store(sentence, tokens) {
         return true;

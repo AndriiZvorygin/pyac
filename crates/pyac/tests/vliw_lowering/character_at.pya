@@ -1,8 +1,9 @@
-# **choose**, Pyac key `kcut` (`pyash dict from pyac kcut`), WordNet
-# `v:00676526-v`: *"pick out, select, or choose from a number of alternatives"*.
+# **read**, Pyac key `tyac` (`pyash dict from pyac tyac`), WordNet
+# `v:00628065-v`: *"look at, interpret, and say out loud something that is
+# written or printed"*.
 # The collection is marked with interior-way `in`, the perlative case `lwah`
-# (HNUC 495f). The selected position is marked locative `lwoh` (HNUC 615f),
-# because it identifies the position of the selection. Range iteration
+# (HNUC 495f). The requested position is marked locative `lwoh` (HNUC 615f),
+# identifying where in the collection the read occurs. Range iteration
 # uses Sequence-source `jlah`/Sequence-destination `fwuh` for `fromindex`/`toindex`.
 # The input name is `hwus` (text); `dlek flut` denotes the vector-float type,
 # not a lexical compound. `sric ksuh` initiates the ceremony definition; bare
@@ -10,8 +11,8 @@
 # Other linked terms: `dlek` (vector), `flut` (float), `hgut` (count),
 # `hnap` (answer), and `hwus` (text).
 # The caller packages Unicode scalar values as exact float32 integers; this
-# program owns the indexed selection. This is a bootstrap probe, not the tokenizer.
-gi kcut na dlek flut gi hwus lwah do gi hgut lwoh flut gi hnap ma sric ksuh
-dlek flut gi hwus lwah tsah ti lwoh ti do lwoh flut gi hnap ma kcut tu
+# program owns the indexed read. This is a bootstrap probe, not the tokenizer.
+gi tyac na dlek flut gi hwus lwah do gi hgut lwoh flut gi hnap ma sric ksuh
+dlek flut gi hwus lwah tsah ti lwoh ti do lwoh flut gi hnap ma tyac tu
 gi hnap na fe
 prah

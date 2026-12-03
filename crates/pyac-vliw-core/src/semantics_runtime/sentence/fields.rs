@@ -92,20 +92,14 @@ impl FieldBuilder {
     ) -> u32 {
         let mut offset = start;
         while offset < end {
-            let header = tokens.header_for(offset);
-            let complete = header & 1 != 0;
-            let mut slot = tokens.slot_for(offset);
-            while slot < CODELET_WORDS && offset < end {
-                if (header & (1 << slot) != 0) == complete {
-                    let token = tokens.token_unchecked(offset);
-                    let error = self.accept_boundary(tokens, token, offset, end);
-                    if error != 0 || self.mood != 0 {
-                        return error;
-                    }
+            if tokens.boundary(offset) {
+                let token = tokens.token_unchecked(offset);
+                let error = self.accept_boundary(tokens, token, offset, end);
+                if error != 0 || self.mood != 0 {
+                    return error;
                 }
-                slot += 1;
-                offset += 1;
             }
+            offset += 1;
         }
         0
     }
@@ -122,6 +116,11 @@ impl FieldBuilder {
         let mut index = start;
         while index < end {
             let token = tokens.token_unchecked(index);
+            if (token == DEPENDENT_CLAUSE || token == CLAUSE_TAIL) && tokens.is_quote_payload(index)
+            {
+                index += 1;
+                continue;
+            }
             if token == DEPENDENT_CLAUSE {
                 depth += 1;
                 index += 1;
@@ -189,9 +188,10 @@ pub(crate) fn validate_field_tags(
     }
     // A field holding a nested clause is a sentence in its own right, and is
     // validated when that clause is parsed.
-    if (start..end)
-        .any(|index| matches!(sentence_at!(*tokens, index), DEPENDENT_CLAUSE | CLAUSE_TAIL))
-    {
+    if (start..end).any(|index| {
+        matches!(sentence_at!(*tokens, index), DEPENDENT_CLAUSE | CLAUSE_TAIL)
+            && !tokens.is_quote_payload(index)
+    }) {
         return 0;
     }
     // A quoted value is its own encoding, not a name.

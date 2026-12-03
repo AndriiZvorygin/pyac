@@ -126,10 +126,13 @@ resolved root rather than writing a partial source set.
 
 ## Values
 
-**Text** is a `zi` frame: `zi.kyit.<payload>.kyit.zi`. `kyit` is the text noun
-class; `zi` is `quoted_` (`0x229e`). A literal `.kyit.zi` inside the payload is
-escaped with a backslash. Text of **15 or more UTF-16 units** spills into *raw
-continuation codelets* where all sixteen slots are payload (no summary word).
+**Text** is a quote headed by `0x0e1d` and followed by a UTF-16 unit count and
+payload. The legacy source form is `zi.kyit.<payload>.kyit.zi`; a literal
+`.kyit.zi` inside it uses its existing backslash escape. New source may use the
+readable `tyeh "..."` spelling with JSON-style escapes. Both source forms encode
+the same quote; `tyeh` adds no binary word. Text of **15 or more UTF-16 units**
+spills into *raw continuation codelets* where all sixteen slots are payload (no
+summary word).
 
 **Numbers are not `zi` frames.** They are decimal digit words after a width word:
 `do` 16-bit, `po` 8-bit, `pu` 32-bit, `tl6h` 64-bit; `tc6h` marks signed, `fyih`
