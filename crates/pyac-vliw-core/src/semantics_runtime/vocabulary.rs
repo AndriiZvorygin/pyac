@@ -209,6 +209,16 @@ pub(crate) const INVERT: u32 = 0xaad2;
 
 pub(crate) const QUOTE_DENOTE: u32 = 0x001d;
 
+/// Text quote header (`zi.kyit` / `tyeh`), followed by a UTF-16 unit count.
+pub(crate) const TEXT_QUOTE: u32 = 0x0e1d;
+
+/// Pyac `tyac` (*read*), used to read one indexed Unicode scalar from text.
+pub(crate) const TEXT_READ: u32 = 0xe90a;
+
+/// Pyac `dvis lyan` (*length*), the text-length operation.
+pub(crate) const TEXT_LENGTH_FIRST: u32 = 0x8893;
+pub(crate) const TEXT_LENGTH_SECOND: u32 = 0x690b;
+
 pub(crate) const NAME_TYPE: u32 = 0x225e;
 
 pub(crate) const NUMBER_TYPE: u32 = 0x327e;

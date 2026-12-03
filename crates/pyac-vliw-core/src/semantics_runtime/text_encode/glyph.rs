@@ -4,13 +4,14 @@
 //! `derive_first_word`. A word's length follows from its glyph shapes, which is
 //! what makes the scan forward-only.
 
-/// Glyphs that start or continue a consonant.
+/// Glyphs that start or continue a consonant. Uppercase `Q` is an assigned
+/// consonant in the word codec and must round-trip through glyph source too.
 ///
 /// The C's `consonant_group` also lists `1`, but the word codec maps `1` to vowel
 /// code 6, so classifying it as a consonant here would make words like `l1`
 /// unparseable while the codec happily encodes them. The codec's assignment wins:
 /// `1` is a vowel.
-pub(super) const CONSONANT_GLYPHS: &[u8] = b"ptkfscxbdgvzjnmqrlyw8h.";
+pub(super) const CONSONANT_GLYPHS: &[u8] = b"ptkfscxbdgvzjnmqrlyw8hQ.";
 /// Vowels, in the codec's order. `1` and `3` are vowel codes the C's
 /// `vowel_group` omits but the word codec assigns.
 pub(super) const VOWEL_GLYPHS: &[u8] = b"iaueo631";

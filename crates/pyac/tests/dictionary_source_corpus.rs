@@ -299,24 +299,43 @@ fn a_reference_round_trips() {
 #[test]
 fn an_operation_signature_with_arguments_and_results_round_trips() {
     let mut entry = empty_entry();
+    let name_class = pyac_vliw_core::word_code::encode("gi").unwrap();
     entry.operation_signatures.push(OperationSignature {
-        verb: vec![0x680b],
+        verb: vec![pyac_vliw_core::word_code::encode("plus").unwrap()],
         mood: vec![0x217e],
-        arguments: vec![OperationParameter {
-            case_type: ArgumentSlot {
-                grammatical_case: vec![0x245e],
-                noun_class: vec![0x0e1d],
+        arguments: vec![
+            OperationParameter {
+                case_type: ArgumentSlot {
+                    grammatical_case: vec![0x245e],
+                    noun_class: vec![name_class],
+                },
+                tag_label: "subject".into(),
+                descriptive_specification: "the value being evaluated".into(),
             },
-            tag_label: "subject".into(),
-            descriptive_specification: "the value being evaluated".into(),
-        }],
+            OperationParameter {
+                case_type: ArgumentSlot {
+                    grammatical_case: vec![0x243e, 0x495f],
+                    noun_class: vec![pyac_vliw_core::word_code::encode("dlek").unwrap(), 0x327e],
+                },
+                tag_label: "amount".into(),
+                descriptive_specification: "the numeric amount".into(),
+            },
+        ],
         results: vec![OperationResult {
-            noun_class: vec![0x0e1d],
+            noun_class: vec![name_class],
             tag_label: "sum".into(),
             descriptive_specification: "the computed result".into(),
         }],
+        rust_handler: Some("pyac_vliw_core::semantics_runtime::dispatch::interpret_group".into()),
     });
-    round_trips("signature", volume(entry));
+    let volume = volume(entry);
+    let source = pyac::dictionary::decode_pyac_source(&volume).expect("render signature source");
+    assert!(source.contains("la wo gi ka"));
+    assert!(source.contains("dlek wo do"));
+    assert!(source.contains("plus li ko so"));
+    assert!(source.contains("pyac_vliw_core::semantics_runtime::dispatch::interpret_group"));
+    assert!(!source.contains("yu nyak srim li\nve"));
+    round_trips("signature", volume);
 }
 
 #[test]

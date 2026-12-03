@@ -266,6 +266,7 @@ fn operation_signature_lookup_uses_structure_not_argument_labels_or_order() {
             tag_label: "sum".into(),
             descriptive_specification: "the computed result".into(),
         }],
+        rust_handler: None,
     });
     let mut second = entry(&[42], 1);
     second.operation_signatures.push(OperationSignature {
@@ -290,6 +291,7 @@ fn operation_signature_lookup_uses_structure_not_argument_labels_or_order() {
             },
         ],
         results: Vec::new(),
+        rust_handler: None,
     });
     let index = DictionaryIndex::new(2, vec![first, second]).expect("valid signatures");
     let key = OperationSignatureKey::new(
@@ -349,6 +351,7 @@ fn operation_signature_rejects_repeated_cases() {
             },
         ],
         results: Vec::new(),
+        rust_handler: None,
     });
     assert!(matches!(
         DictionaryIndex::new(1, vec![invalid]),

@@ -33,6 +33,7 @@ pub(super) fn parse_signature(words: &[u16], line: usize) -> Result<SignatureRec
         mood,
         arguments,
         results: Vec::new(),
+        rust_handler: None,
     })
 }
 pub(super) fn parse_slot(words: &[u16], line: usize) -> Result<(Vec<u16>, Vec<u16>), SourceError> {

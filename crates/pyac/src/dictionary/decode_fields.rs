@@ -3,7 +3,9 @@
 use super::super::operation::{ArgumentSlot, OperationParameter, OperationSignature};
 use super::super::reader_codec::{Sentence, take_number, take_text, take_uint32, take_vector};
 use super::super::volume::DictionaryVolumeError;
-use super::super::words::{MOODS, NUMBER_QUOTE, TEXT_QUOTE, WORD_NOUN_CLASS};
+use super::super::words::{
+    CLAUSE_TAIL, DEPENDENT_CLAUSE, MOODS, NUMBER_QUOTE, TEXT_QUOTE, WORD_NOUN_CLASS,
+};
 
 fn fail(message: String) -> DictionaryVolumeError {
     DictionaryVolumeError::InvalidEntry(Box::leak(message.into_boxed_str()))
@@ -16,6 +18,7 @@ pub(super) enum Field {
     Number(u16, u16),
     Uint32(u16, #[allow(dead_code)] u32),
     Word(u16, u16),
+    Clause(u16, Vec<u16>, Vec<bool>),
 }
 
 impl Field {
@@ -26,6 +29,7 @@ impl Field {
             | Field::Number(case, _)
             | Field::Uint32(case, _)
             | Field::Word(case, _) => *case,
+            Field::Clause(case, _, _) => *case,
         }
     }
 }
@@ -86,7 +90,7 @@ pub(super) fn read_fields(sentence: &Sentence) -> Result<ParsedRecord, Dictionar
         .unwrap_or(cursor);
     let mut fields = Vec::new();
     while cursor < field_end {
-        let value = read_value(words, &mut cursor)?;
+        let value = read_value(sentence, &mut cursor)?;
         let case = *words
             .get(cursor)
             .ok_or_else(|| fail("record field has no case word".to_owned()))?;
@@ -97,6 +101,7 @@ pub(super) fn read_fields(sentence: &Sentence) -> Result<ParsedRecord, Dictionar
             Value::Number(number) => Field::Number(case, number),
             Value::Uint32(number) => Field::Uint32(case, number),
             Value::Word(word) => Field::Word(case, word),
+            Value::Clause(words, boundaries) => Field::Clause(case, words, boundaries),
         });
     }
     let predicate_end = words.len().saturating_sub(1);
@@ -135,12 +140,27 @@ enum Value {
     Number(u16),
     Uint32(u32),
     Word(u16),
+    Clause(Vec<u16>, Vec<bool>),
 }
 
-fn read_value(words: &[u16], cursor: &mut usize) -> Result<Value, DictionaryVolumeError> {
+fn read_value(sentence: &Sentence, cursor: &mut usize) -> Result<Value, DictionaryVolumeError> {
+    let words = &sentence.words;
     let header = *words
         .get(*cursor)
         .ok_or_else(|| fail("record field is truncated".to_owned()))?;
+    if header == DEPENDENT_CLAUSE {
+        *cursor += 1;
+        let start = *cursor;
+        let close = words[start..]
+            .iter()
+            .rposition(|word| *word == CLAUSE_TAIL)
+            .map(|offset| start + offset)
+            .ok_or_else(|| fail("dependent clause has no ko close".to_owned()))?;
+        let clause_words = words[start..close].to_vec();
+        let clause_boundaries = sentence.boundaries[start..close].to_vec();
+        *cursor = close + 1;
+        return Ok(Value::Clause(clause_words, clause_boundaries));
+    }
     // A text literal is its own header word; a uint16 vector is a quote header
     // with sort 4 and two-byte scalars; anything else is a plain uint32 quote.
     // Deciding from the header keeps the readers as the only validators.
@@ -208,6 +228,7 @@ pub(super) fn decode_signature(
         mood,
         arguments,
         results: Vec::new(),
+        rust_handler: None,
     })
 }
 

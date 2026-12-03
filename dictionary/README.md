@@ -11,12 +11,12 @@ dictionary key.
 | file | role |
 |---|---|
 | `hze2t.pya` | the two profile sentences required by the volume |
-| `tlut_tyas_01.pya` … `tlut_tyas_05.pya` | entries grouped by computed glyph layer |
+| `tlut_tyas_01.pya` … `tlut_tyas_04.pya` | entries grouped by computed glyph layer |
 | `<verb>.pya` | operation records for signatures with that verb |
-| `reference.pyac` | compiled v8 volume, tracked through Git LFS |
+| `reference.pyac` | compiled v9 volume, tracked through Git LFS |
 | `reference.idx.pyac` | derived lookup companion, git-ignored |
 
-The source tree has 64,601 entries across five numbered portions, plus 96
+The source tree has 64,614 entries across four numbered portions, plus 96
 operation files. Each portion is under 22 MB. There is no whole-source dump,
 English-form dictionary source, layer list, or manifest.
 
@@ -42,6 +42,14 @@ numbered portions, then root-level operation files in filename order. The
 assembler reads the operation rows and attaches them back to their owning entry.
 It classifies each glyph line by encoding it and reading the sentence's cases. The
 file stem is the signature verb and may differ from the owning entry key.
+
+Operation signatures are authored as readable nested Pyash sentences in their
+verb files. Each argument value is followed by its grammatical-case suffix, then
+the verb and mood; the clause closes before the `nyak srim` signature predicate.
+Argument labels and descriptions are quoted text rows. A signature may also cite
+the Rust source path for a built-in primitive in its source case. These records
+are not authored as length-prefixed numeric vectors; the compiler encodes their
+Pyac words as ordinary codelets in the volume.
 
 ## Compile the source
 

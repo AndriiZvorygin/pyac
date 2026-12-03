@@ -46,8 +46,8 @@ pub use words::{is_case, is_grammar};
 
 use builder::Builder;
 use literals::{
-    FLOAT_WORD, SIGN_WORD, encode_zi_text, parse_zi_frame, peek_word, read_decimal, vector_header,
-    vector_width,
+    FLOAT_WORD, SIGN_WORD, encode_json_text, encode_zi_text, parse_tyeh_text, parse_zi_frame,
+    peek_word, read_decimal, vector_header, vector_width,
 };
 use words::{
     CASE_WORDS, NAME_WORD, NOMINATIVE_WORD, NUMBER_QUOTE, NUMBER_WORD, VECTOR_WORD, WIDTH_WORDS,
@@ -114,6 +114,15 @@ pub fn encode_sentence_with(
         }
         let rest = &letters[index..];
 
+        // `tyeh "..."` is the readable spelling of a text quote. The text
+        // grammar word is a source-level type marker, just like the existing
+        // `zi.kyit...kyit.zi` frame; both produce the same quote payload.
+        if let Some((consumed, payload)) = parse_tyeh_text(rest)? {
+            encode_json_text(&mut builder, payload)?;
+            index += consumed;
+            continue;
+        }
+
         // A `zi.<kind>.<payload>.<kind>.zi` frame is a text value. It spans the
         // dots and any spaces inside, so it is taken whole before the word scan.
         if let Some((consumed, kind, payload)) = parse_zi_frame(rest) {
@@ -149,22 +158,49 @@ pub fn encode_sentence_with(
         // what makes the head's payload start quoted.
         //
         // This must come before the escape below: at a value position a `wo` is the
-        // head unless the next field case closes a typed word value.
+        // head unless the next field case closes a typed word value. A typed word
+        // value may be a compound: consume lexical roots (and the name introducer)
+        // up to its case suffix. The nominative still selects an entry head.
         if honuc == WORD_QUOTE && at_value {
-            let typed_word_value = peek_word(letters, index)
-                .and_then(|(root, after_root)| {
-                    peek_word(letters, after_root).map(|(case, _)| (root, after_root, case))
-                })
-                .is_some_and(|(_, _, case)| {
-                    classify(case) == WordClass::Case && case != NOMINATIVE_WORD
-                });
-            if typed_word_value {
-                let Some((root, after_root)) = peek_word(letters, index) else {
-                    return Err(ParseError::BadGlyph);
+            let mut end = index;
+            let mut has_value_word = false;
+            let mut quotes_next = true;
+            let typed_word_end = loop {
+                let Some((candidate, after_candidate)) = peek_word(letters, end) else {
+                    break None;
                 };
+                if classify(candidate) == WordClass::Case && !quotes_next {
+                    break (has_value_word && candidate != NOMINATIVE_WORD).then_some(end);
+                }
+                if candidate == WORD_QUOTE && !quotes_next {
+                    quotes_next = true;
+                    end = after_candidate;
+                    continue;
+                }
+                // The first word of a type may itself be grammar: for example,
+                // `wo do ka` is a numeric value in the accusative case. `wo` quotes
+                // the typed value through its case suffix, so grammar words inside
+                // that phrase are data unless they are the terminating case.
+                has_value_word = true;
+                quotes_next = false;
+                end = after_candidate;
+            };
+            if let Some(value_end) = typed_word_end {
                 builder.push(honuc, false)?;
-                builder.push(root, false)?;
-                index = after_root;
+                let mut quotes_next = true;
+                while index < value_end {
+                    let Some((word, after_word)) = peek_word(letters, index) else {
+                        return Err(ParseError::BadGlyph);
+                    };
+                    if word == WORD_QUOTE && !quotes_next {
+                        quotes_next = true;
+                        index = after_word;
+                        continue;
+                    }
+                    builder.push(word, false)?;
+                    quotes_next = false;
+                    index = after_word;
+                }
                 at_value = false;
                 continue;
             }

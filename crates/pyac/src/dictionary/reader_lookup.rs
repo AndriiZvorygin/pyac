@@ -208,6 +208,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                     })
                     .collect(),
                 results: Vec::new(),
+                rust_handler: None,
             };
             let signature = super::volume_records::signature_words(&signature)
                 .map_err(DictionaryReadError::Volume)?;

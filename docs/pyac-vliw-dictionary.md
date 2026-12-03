@@ -1,8 +1,8 @@
 # Pyac VLIW Multilingual Dictionary
 
-Status: Rust writes dictionary profile v8. The `.pyac` volume holds the profile
+Status: Rust writes dictionary profile v9. The `.pyac` volume holds the profile
 and entries; its digest-bound `.idx.pyac` companion holds lookup indexes.
-Readers accept v8 only; earlier profile versions are rejected.
+Readers accept v8 and v9; earlier profile versions are rejected.
 
 **Index**, Pyac key `lwat txik` (Open English WordNet 2025 `n:06503777-n`),
 names the alphabetical listing concept. Here the companion index is the derived
@@ -25,9 +25,9 @@ canonical Pyac entry's spelling identifies its concept-sense; the corresponding
 establishes identity.
 
 The accepted-vocabulary source is the glyph file tree under `dictionary/`, with
-v8 profile metadata and semantically typed entry rows. Rust compiles it into
+v9 profile metadata and semantically typed entry rows. Rust compiles it into
 `dictionary/reference.pyac` and writes the derived index to
-`dictionary/reference.idx.pyac`. The volume contains 64,601 entries. This
+`dictionary/reference.idx.pyac`. The volume contains 64,614 entries. This
 snapshot includes 7,084 promoted SUMO source links (5,658 `superclass-of` and
 1,426 `equivalent-to`). The previously documented 3,363-key regeneration gate
 described an older snapshot; the accepted source has since been regenerated.
@@ -39,7 +39,7 @@ multilingual dictionary as glyph Pyac sentences encoded in the existing
 ## 1. Design boundary
 
 The outer container remains the `.pyac` v1 format: one 32-byte header sentence
-followed by a flat, ordered stream of sixteen-word codelets. The v8 volume holds
+followed by a flat, ordered stream of sixteen-word codelets. The v8 and v9 volumes hold
 the profile sentences and entries. It has no table of contents or lookup
 indexes. The companion holds only derived indexes and names its exact volume by
 SHA-256 digest; it does not contain dictionary truth. There is no binary
@@ -51,7 +51,7 @@ concrete volume kind. The profile and metadata are glyph Pyac sentences:
 
 ```text
 lyin kwon na zi.kyit.reference.kyit.zi ka hwus li
-lyin kwon na zi.kyit.reference.kyit.zi ka ve 2 1 0 swih zi.kyit.fr,pyac.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/8.kyit.zi mwah hwus li
+lyin kwon na zi.kyit.reference.kyit.zi ka ve 2 1 0 swih zi.kyit.fr,pyac.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/9.kyit.zi mwah hwus li
 ```
 
 The volume is read as dictionary data; lookup does not execute its declarative
@@ -75,7 +75,7 @@ Each entry begins with `<key> na tlat kwon ksuh`. That declaration owns the
 following rows through the next declaration. Data rows omit the owner key and
 end in a semantic predicate such as `ryan` (translation), `tlat hfam` (alternate
 Pyac word form, with its target in the accusative), `hgaf hfam` (grammatical
-form), or `rwoc hl6n` (link). The v8 entries section begins after
+form), or `rwoc hl6n` (link). The v8/v9 entries section begins after
 profile metadata and ends at the pack's actual file length.
 There is no per-entry `prah`: the next `ksuh` starts the next entry, and the
 volume boundary ends the last one.
@@ -118,8 +118,30 @@ homonyms. Apply into a separate source directory, inspect it, compile it, then
 apportion the compiled volume and compare the resulting glyph files before
 replacing the authored shards.
 
-The v8 source does not emit `hxik pfun` component-vector rows. Entry layer is
+The authored source does not emit `hxik pfun` component-vector rows. Entry layer is
 computed from the entry key alone.
+
+### Operation signatures and Rust implementations
+
+Each operation file is named for the signature verb. A signature row contains
+the actual Pyash sentence as a dependent clause: arguments appear as typed values
+with their case suffixes, followed by the verb and mood. The `ko` closes that
+sentence; the surrounding `so nyak srim` identifies the dispatch row. For
+example, `plus.pya` contains:
+
+```text
+la wo do ma wo do ka plus tu ko so zi.kyit.crates/pyac-vliw-core/src/semantics_runtime/numeric.rs::number_operator.kyit.zi yu nyak srim li
+```
+
+The `so` field is an optional Rust source path for a built-in primitive. It is
+stored on that signature row, so the source location is visible in the glyph
+file and the volume. It is not a numeric handler id. Argument labels and
+descriptions follow as quoted text rows with the `hrut` predicate.
+
+Authored operation signatures do not use packed numeric vectors. The compiler
+encodes the sentence's Pyac words as numeric codelets in the binary volume, as
+it does for every other Pyash sentence. The optional `.idx.pyac` companion
+derives its lookup keys from those same signature records.
 
 ### Compositional case grid
 
@@ -158,7 +180,7 @@ Pyac key, lexicographically, with a shorter prefix first. The
 sequence itself is the identity; no separate entry ID participates in sorting
 or lookup.
 
-v8 derives the entries range from the profile metadata boundary and actual file
+v8 and v9 derive the entries range from the profile metadata boundary and actual file
 length. Its companion index can be rebuilt from declarations and typed rows.
 
 ## 3. Entry identity and terminology
@@ -397,7 +419,7 @@ A conforming volume and reader MUST:
   codelets;
 - give each Pyac key exactly one entry and one meaning; conflicting senses
   require distinct keys;
-- derive the v8 entries range from the actual pack length, require declarations
+- derive the v8/v9 entries range from the actual pack length, require declarations
   to be strictly sorted, and reject missing references;
 - resolve every index posting to an existing Pyac key and entry range;
 - preserve each external sense identifier and its linked Pyac key exactly;
@@ -441,12 +463,12 @@ cargo run --release --bin pyac-dictionary -- verify dictionary/reference.pyac
 rebuilds the companion automatically after direct volume edits. Surface lookups
 return every matching canonical key for homographs.
 
-Authored `.pya` sources use a v8 profile pair followed by declaration-led
+Authored `.pya` sources use a v9 profile pair followed by declaration-led
 entry blocks. For example:
 
 ```text
 lyin kwon na zi.kyit.reference.kyit.zi ka hwus li
-lyin kwon na zi.kyit.reference.kyit.zi ka ve 2 1 0 swih zi.kyit.fr,pyac.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/8.kyit.zi mwah hwus li
+lyin kwon na zi.kyit.reference.kyit.zi ka ve 2 1 0 swih zi.kyit.fr,pyac.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/9.kyit.zi mwah hwus li
 ca na tlat kwon ksuh
 zi.kyit.fr.kyit.zi swih zi.kyit.example.kyit.zi ka ryan li
 prah
@@ -535,4 +557,4 @@ For each proposed entry:
    rows for Pyac definitions and ensure referenced keys resolve.
 5. Describe operation signatures by verb, mood, grammatical cases, and value
    types; keep argument labels and explanations in their descriptor rows.
-6. Compile the glyph source and verify the resulting v8 volume.
+6. Compile the glyph source and verify the resulting v9 volume.
