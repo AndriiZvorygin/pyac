@@ -26,7 +26,7 @@ use super::volume::{
 };
 use super::words::{
     ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION, ESSIVE,
-    GRAMMATICAL_FORM, INSTRUMENTAL, MOODS, OPERATION_ARGUMENT, OPERATION_RESULT,
+    GRAMMATICAL_FORM, INSTRUMENTAL, MOODS, NAME_TYPE, OPERATION_ARGUMENT, OPERATION_RESULT,
     OPERATION_SIGNATURE, REALIS, SEQUENCE_WAY_CASE, SOURCE, SOURCE_LINK, TASK, TRANSLATION,
     WORD_FORM,
 };
@@ -405,10 +405,20 @@ fn decode_signature_sentence(
                 "operation argument needs a typed value followed by its case",
             ));
         }
+        let noun_class = &words[start..case_start];
+        if noun_class
+            .iter()
+            .position(|word| *word == NAME_TYPE)
+            .is_some_and(|name_tag| name_tag + 1 != noun_class.len())
+        {
+            return Err(DictionaryVolumeError::InvalidEntry(
+                "operation signature name tag must follow its type words",
+            ));
+        }
         arguments.push(super::operation::OperationParameter {
             case_type: super::operation::ArgumentSlot {
                 grammatical_case: words[case_start..=end].to_vec(),
-                noun_class: words[start..case_start].to_vec(),
+                noun_class: noun_class.to_vec(),
             },
         });
         start = end + 1;
@@ -466,4 +476,49 @@ pub(super) fn native_definition_words(
             "native definition row has no closed Pyash clause",
         ))?;
     Ok(&words[1..close])
+}
+
+#[cfg(test)]
+mod operation_signature_tests {
+    use super::*;
+
+    #[test]
+    fn signature_type_precedes_its_name_tag() {
+        let word = |spelling| pyac_vliw_core::word_code::encode(spelling).unwrap();
+        let words = [
+            word("tyeh"),
+            word("gi"),
+            word("ma"),
+            word("tyac"),
+            word("tu"),
+        ];
+        let boundaries = [false; 5];
+
+        let signature = decode_signature_sentence(&words, &boundaries).unwrap();
+        assert_eq!(signature.arguments.len(), 1);
+        assert_eq!(
+            signature.arguments[0].case_type.noun_class,
+            [word("tyeh"), word("gi")]
+        );
+        assert_eq!(signature.verb, [word("tyac")]);
+    }
+
+    #[test]
+    fn signature_name_tag_must_follow_its_type_words() {
+        let word = |spelling| pyac_vliw_core::word_code::encode(spelling).unwrap();
+        let words = [
+            word("gi"),
+            word("tyeh"),
+            word("ma"),
+            word("tyac"),
+            word("tu"),
+        ];
+        let boundaries = [false; 5];
+
+        assert!(matches!(
+            decode_signature_sentence(&words, &boundaries),
+            Err(DictionaryVolumeError::InvalidEntry(reason))
+                if reason == "operation signature name tag must follow its type words"
+        ));
+    }
 }

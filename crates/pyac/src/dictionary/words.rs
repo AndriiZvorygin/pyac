@@ -24,6 +24,8 @@
 /// head therefore uses this class, not `name_` (`gi`, 0x225E), which names a
 /// value.
 pub(super) const WORD_NOUN_CLASS: u16 = 0x30be;
+/// The name-type marker (`gi`, HNUC 0x225E) used after a signature's type words.
+pub(super) const NAME_TYPE: u16 = 0x225e;
 /// Nominative case (`na`).
 pub(super) const NOMINATIVE: u16 = 0x24de;
 /// Accusative case (`ka`).
