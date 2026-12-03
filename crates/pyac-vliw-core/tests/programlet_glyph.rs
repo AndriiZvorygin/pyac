@@ -32,12 +32,12 @@ fn run_glyph_program(source: &str) -> pyac_vliw_core::CoreResult {
 #[test]
 fn glyph_ceremony_return_flows_to_its_caller() {
     // `do <digit words>` is the returned numeric literal; `do gi <root>` names
-    // typed numeric slots in the ceremony signature and call.
+    // the typed numeric result slot in the ceremony and call.
     let source = "\
-gi hnap na do gi hgut so do gi hwas ma sric ksuh
+gi hnap na do gi hwas ma sric ksuh
 do tyin hyik ka fe
 gi hnap na sric prah
-do hfak so do gi hwas ma hnap tu
+do gi hwas ma hnap tu
 ";
     let result = run_glyph_program(source);
 
