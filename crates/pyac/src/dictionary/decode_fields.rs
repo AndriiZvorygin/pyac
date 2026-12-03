@@ -1,6 +1,5 @@
 //! Parsing helpers for dictionary entry fields and operation signatures.
 
-use super::super::operation::ArgumentSlot;
 use super::super::reader_codec::{Sentence, take_number, take_text, take_uint32, take_vector};
 use super::super::volume::DictionaryVolumeError;
 use super::super::words::{
@@ -192,37 +191,4 @@ fn read_value(sentence: &Sentence, cursor: &mut usize) -> Result<Value, Dictiona
     take_uint32(words, cursor)
         .map(Value::Uint32)
         .map_err(|error| fail(error.to_string()))
-}
-
-/// An argument's descriptor packs the case sequence then the noun-class sequence,
-/// each length-prefixed.
-pub(super) fn decode_slot(slot: &[u16]) -> Result<ArgumentSlot, DictionaryVolumeError> {
-    let mut cursor = 0;
-    let grammatical_case = take_sequence(slot, &mut cursor)?;
-    let noun_class = take_sequence(slot, &mut cursor)?;
-    if cursor != slot.len() {
-        return Err(DictionaryVolumeError::InvalidEntry(
-            "operation argument descriptor has trailing words",
-        ));
-    }
-    Ok(ArgumentSlot {
-        grammatical_case,
-        noun_class,
-    })
-}
-
-fn take_sequence(words: &[u16], cursor: &mut usize) -> Result<Vec<u16>, DictionaryVolumeError> {
-    let count = *words
-        .get(*cursor)
-        .ok_or_else(|| fail("sequence has no length prefix".to_owned()))? as usize;
-    *cursor += 1;
-    let end = cursor
-        .checked_add(count)
-        .ok_or_else(|| fail("sequence length overflows".to_owned()))?;
-    let values = words
-        .get(*cursor..end)
-        .ok_or_else(|| fail("sequence is truncated".to_owned()))?
-        .to_vec();
-    *cursor = end;
-    Ok(values)
 }

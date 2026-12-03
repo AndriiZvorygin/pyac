@@ -329,8 +329,8 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
     }
     for signature in &entry.operation_signatures {
         // The operation signature is the actual Pyash sentence, nested as the
-        // source of this dispatch-table row. Values precede their case suffixes;
-        // verb and mood close the sentence in their ordinary positions.
+        // source of this dispatch-table row. Result noun classes use their essive
+        // marker in the same clause, before the operation verb.
         let body = spell_words(&signature_sentence_words(signature))?;
         if let Some(handler) = &signature.rust_handler {
             let _ = writeln!(
@@ -356,17 +356,6 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
                 spell(SOURCE),
                 spell(OPERATION_SIGNATURE[0]),
                 spell(OPERATION_SIGNATURE[1]),
-                tail
-            );
-        }
-        for result in &signature.results {
-            let _ = writeln!(
-                out,
-                "{} {} {} {} {}",
-                frame(&spell_words(&result.noun_class)?),
-                spell(ESSIVE),
-                spell(OPERATION_RESULT[0]),
-                spell(OPERATION_RESULT[1]),
                 tail
             );
         }
@@ -401,6 +390,11 @@ fn signature_sentence_words(signature: &super::operation::OperationSignature) ->
         words.extend(argument.case_type.noun_class.iter().copied());
         words.extend(argument.case_type.grammatical_case.iter().copied());
     }
+    for result in &signature.results {
+        words.extend(result.noun_class.iter().copied());
+        words.push(ESSIVE);
+        words.extend(OPERATION_RESULT);
+    }
     words.extend(signature.verb.iter().copied());
     words.extend(signature.mood.iter().copied());
     words
@@ -421,4 +415,28 @@ fn spell_words(words: &[u16]) -> Result<String, DecodeError> {
         out.push_str(&String::from_utf8_lossy(&buffer[..length]));
     }
     Ok(out)
+}
+
+#[cfg(test)]
+mod operation_signature_tests {
+    use super::*;
+
+    #[test]
+    fn results_render_inside_the_signature_clause() {
+        let word = |spelling| pyac_vliw_core::word_code::encode(spelling).unwrap();
+        let signature = super::super::operation::OperationSignature {
+            verb: vec![word("tyac")],
+            mood: vec![word("tu")],
+            arguments: Vec::new(),
+            results: vec![super::super::operation::OperationResult {
+                noun_class: vec![word("bluh")],
+            }],
+            rust_handler: None,
+        };
+
+        assert_eq!(
+            spell_words(&signature_sentence_words(&signature)).unwrap(),
+            "bluh swih tlic ksik tyac tu"
+        );
+    }
 }

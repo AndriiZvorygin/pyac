@@ -33,15 +33,17 @@
 //! and names the noun class it accepts. They are part of the key, because the
 //! caller's case words have to match.
 //!
-//! `results` are the **outputs**: keyed by noun class only, with no case. They
-//! are not part of the key, so two signatures that differ only in what they
-//! produce are the same dispatch target.
+//! `results` are the **outputs**: keyed by noun class only, with no dispatch
+//! case. The clause writes an output noun class followed by the essive case and
+//! `tlic ksik`, before the operation verb. Results are not part of the key, so
+//! two signatures that differ only in what they produce are the same dispatch
+//! target.
 //!
 //! Input versus output is the *case* axis, not the mood. Reading a mood as a
 //! direction is the mistake this note exists to prevent. Today the shipped
 //! root-level operation files (`dictionary/<verb>.pya`) declare no results, so every
-//! real signature is input-only; the field is kept because the wire format and
-//! the volume carry it.
+//! shipped signature is input-only; the field remains available for outputs
+//! declared in the signature clause.
 //!
 use std::cmp::Ordering;
 

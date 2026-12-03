@@ -18,7 +18,6 @@
 
 use std::io::{Read, Seek};
 
-use super::operation::OperationResult;
 use super::reader::DictionaryFileReader;
 use super::reader_codec::Sentence;
 use super::volume::{
@@ -26,16 +25,15 @@ use super::volume::{
 };
 use super::words::{
     ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION, ESSIVE,
-    GRAMMATICAL_FORM, INSTRUMENTAL, MOODS, NAME_TYPE, OPERATION_ARGUMENT, OPERATION_RESULT,
-    OPERATION_SIGNATURE, REALIS, SEQUENCE_WAY_CASE, SOURCE, SOURCE_LINK, TASK, TRANSLATION,
-    WORD_FORM,
+    GRAMMATICAL_FORM, INSTRUMENTAL, MOODS, NAME_TYPE, OPERATION_RESULT, OPERATION_SIGNATURE,
+    REALIS, SEQUENCE_WAY_CASE, SOURCE, SOURCE_LINK, TASK, TRANSLATION, WORD_FORM,
 };
 use crate::WORDS_PER_CODELET;
 use unicode_normalization::UnicodeNormalization;
 
 #[path = "decode_fields.rs"]
 mod fields;
-use fields::{Field, decode_slot, is_record_sentence, read_fields};
+use fields::{Field, is_record_sentence, read_fields};
 
 /// Read every entry of a v8 volume into the editable model.
 ///
@@ -139,8 +137,6 @@ pub(super) fn decode_entry(
         operation_signatures: Vec::new(),
         definition: None,
     };
-    let mut pending_signature = false;
-    let mut next_argument = 0usize;
     for sentence in sentences {
         if !is_record_sentence(sentence) {
             return Err(fail(format!(
@@ -230,8 +226,6 @@ pub(super) fn decode_entry(
                 entry
                     .operation_signatures
                     .push(decode_signature_sentence(&words, &boundaries)?);
-                pending_signature = true;
-                next_argument = 0;
             }
             (
                 [SOURCE, INSTRUMENTAL],
@@ -240,113 +234,6 @@ pub(super) fn decode_entry(
                 let mut signature = decode_signature_sentence(&words, &boundaries)?;
                 signature.rust_handler = Some(handler.clone());
                 entry.operation_signatures.push(signature);
-                pending_signature = true;
-                next_argument = 0;
-            }
-            (
-                [ESSIVE, SOURCE, DESTINATION],
-                [
-                    Field::Vector(_, slot),
-                    Field::Text(_, _),
-                    Field::Text(_, _),
-                ],
-            ) if predicate == OPERATION_ARGUMENT => {
-                if !pending_signature {
-                    return Err(DictionaryVolumeError::InvalidEntry(
-                        "operation argument precedes its signature",
-                    ));
-                }
-                let case_type = decode_slot(slot)?;
-                let matching_argument = entry
-                    .operation_signatures
-                    .last_mut()
-                    .expect("signature present")
-                    .arguments
-                    .iter()
-                    .any(|argument| argument.case_type == case_type);
-                if !matching_argument {
-                    return Err(DictionaryVolumeError::InvalidEntry(
-                        "operation argument descriptor has no matching slot in its dispatch",
-                    ));
-                }
-                next_argument += 1;
-            }
-            ([ESSIVE, SOURCE], [Field::Text(_, label), Field::Text(_, description)])
-                if predicate == OPERATION_ARGUMENT =>
-            {
-                if !pending_signature {
-                    return Err(DictionaryVolumeError::InvalidEntry(
-                        "operation argument precedes its signature",
-                    ));
-                }
-                let _argument = entry
-                    .operation_signatures
-                    .last_mut()
-                    .and_then(|signature| signature.arguments.get_mut(next_argument))
-                    .ok_or(DictionaryVolumeError::InvalidEntry(
-                        "operation argument descriptor has no matching signature slot",
-                    ))?;
-                let _ = (label, description);
-                next_argument += 1;
-            }
-            ([ESSIVE], [Field::Text(_, noun_class)]) if predicate == OPERATION_RESULT => {
-                if !pending_signature {
-                    return Err(DictionaryVolumeError::InvalidEntry(
-                        "operation result precedes its signature",
-                    ));
-                }
-                entry
-                    .operation_signatures
-                    .last_mut()
-                    .expect("signature present")
-                    .results
-                    .push(OperationResult {
-                        noun_class: parse_word_list(noun_class)?,
-                    });
-            }
-            (
-                [ESSIVE, INSTRUMENTAL, COMITATIVE],
-                [
-                    Field::Vector(_, noun_class),
-                    Field::Text(_, label),
-                    Field::Text(_, description),
-                ],
-            ) if predicate == OPERATION_RESULT => {
-                if !pending_signature {
-                    return Err(DictionaryVolumeError::InvalidEntry(
-                        "operation result precedes its signature",
-                    ));
-                }
-                entry
-                    .operation_signatures
-                    .last_mut()
-                    .expect("signature present")
-                    .results
-                    .push(OperationResult {
-                        noun_class: noun_class.clone(),
-                    });
-            }
-            (
-                [ESSIVE, INSTRUMENTAL, COMITATIVE],
-                [
-                    Field::Text(_, noun_class),
-                    Field::Text(_, label),
-                    Field::Text(_, description),
-                ],
-            ) if predicate == OPERATION_RESULT => {
-                if !pending_signature {
-                    return Err(DictionaryVolumeError::InvalidEntry(
-                        "operation result precedes its signature",
-                    ));
-                }
-                entry
-                    .operation_signatures
-                    .last_mut()
-                    .expect("signature present")
-                    .results
-                    .push(OperationResult {
-                        noun_class: parse_word_list(noun_class)?,
-                    });
             }
             _ => {
                 return Err(DictionaryVolumeError::InvalidEntry(
@@ -360,7 +247,7 @@ pub(super) fn decode_entry(
 
 /// Read the dispatch sentence itself: typed values with their case suffixes,
 /// followed by the operation verb and mood.
-fn decode_signature_sentence(
+pub(super) fn decode_signature_sentence(
     words: &[u16],
     boundaries: &[bool],
 ) -> Result<super::operation::OperationSignature, DictionaryVolumeError> {
@@ -377,6 +264,7 @@ fn decode_signature_sentence(
     }
 
     let mut arguments = Vec::new();
+    let mut results = Vec::new();
     let mut start = 0usize;
     while start < words.len() - 1 {
         // Signature fields already give each word its role: type words continue
@@ -410,13 +298,24 @@ fn decode_signature_sentence(
                 "operation signature name tag must follow its type words",
             ));
         }
-        arguments.push(super::operation::OperationParameter {
-            case_type: super::operation::ArgumentSlot {
-                grammatical_case: words[case_start..=end].to_vec(),
+        let result_marker_start = end + 1;
+        let is_result = words
+            .get(result_marker_start..result_marker_start + OPERATION_RESULT.len())
+            == Some(&OPERATION_RESULT[..]);
+        if is_result {
+            results.push(super::operation::OperationResult {
                 noun_class: noun_class.to_vec(),
-            },
-        });
-        start = end + 1;
+            });
+            start = result_marker_start + OPERATION_RESULT.len();
+        } else {
+            arguments.push(super::operation::OperationParameter {
+                case_type: super::operation::ArgumentSlot {
+                    grammatical_case: words[case_start..=end].to_vec(),
+                    noun_class: noun_class.to_vec(),
+                },
+            });
+            start = end + 1;
+        }
     }
     let verb = words[start..words.len() - 1].to_vec();
     if verb.is_empty() {
@@ -428,25 +327,9 @@ fn decode_signature_sentence(
         verb,
         mood: vec![mood],
         arguments,
-        results: Vec::new(),
+        results,
         rust_handler: None,
     })
-}
-
-fn parse_word_list(text: &str) -> Result<Vec<u16>, DictionaryVolumeError> {
-    let words = text
-        .split_whitespace()
-        .map(pyac_vliw_core::word_code::encode)
-        .collect::<Result<Vec<_>, _>>()
-        .map_err(|_| {
-            DictionaryVolumeError::InvalidEntry("operation result has an invalid Pyac word")
-        })?;
-    if words.is_empty() {
-        return Err(DictionaryVolumeError::InvalidEntry(
-            "operation result noun class is empty",
-        ));
-    }
-    Ok(words)
 }
 
 fn is_native_definition_row(sentence: &Sentence) -> bool {
@@ -518,6 +401,56 @@ mod operation_signature_tests {
     }
 
     #[test]
+    fn signature_reads_result_types_from_the_clause() {
+        let word = |spelling| pyac_vliw_core::word_code::encode(spelling).unwrap();
+        let words = [
+            word("bluh"),
+            ESSIVE,
+            OPERATION_RESULT[0],
+            OPERATION_RESULT[1],
+            word("tyac"),
+            word("tu"),
+        ];
+        let boundaries = [false, true, false, false, false, true];
+
+        let signature = decode_signature_sentence(&words, &boundaries).unwrap();
+        assert!(signature.arguments.is_empty());
+        assert_eq!(signature.results.len(), 1);
+        assert_eq!(signature.results[0].noun_class, [word("bluh")]);
+        assert_eq!(signature.verb, [word("tyac")]);
+    }
+
+    #[test]
+    fn glyph_signature_row_round_trips_its_result_type() {
+        let word = |spelling| pyac_vliw_core::word_code::encode(spelling).unwrap();
+        let (_, signature) = super::super::source::encode_line(
+            "la bluh swih tlic ksik tyac tu ko so nyak srim li",
+            1,
+        )
+        .unwrap();
+
+        let entry = decode_entry(&[word("tyac")], &[], &[signature]).unwrap();
+        assert_eq!(entry.operation_signatures.len(), 1);
+        assert_eq!(
+            entry.operation_signatures[0].results[0].noun_class,
+            [word("bluh")]
+        );
+        assert_eq!(entry.operation_signatures[0].verb, [word("tyac")]);
+    }
+
+    #[test]
+    fn separate_operation_result_rows_are_rejected() {
+        let word = |spelling| pyac_vliw_core::word_code::encode(spelling).unwrap();
+        let (_, signature) =
+            super::super::source::encode_line("la tyeh gi ma tyac tu ko so nyak srim li", 1)
+                .unwrap();
+        let (_, result) =
+            super::super::source::encode_line("zi.kyit.tyeh.kyit.zi swih tlic ksik li", 2).unwrap();
+
+        assert!(decode_entry(&[word("tyac")], &[], &[signature, result]).is_err());
+    }
+
+    #[test]
     fn packed_vector_operation_signature_rows_are_rejected() {
         let word = |spelling| pyac_vliw_core::word_code::encode(spelling).unwrap();
         let dispatch = [
@@ -553,6 +486,47 @@ mod operation_signature_tests {
         assert!(
             decode_entry(&[word("tyac")], &[], &[row]).is_err(),
             "packed vector signature rows are no longer a dictionary representation"
+        );
+    }
+
+    #[test]
+    fn separate_operation_argument_rows_are_rejected() {
+        let word = |spelling| pyac_vliw_core::word_code::encode(spelling).unwrap();
+        let (_, signature) =
+            super::super::source::encode_line("la tyeh gi ma tyac tu ko so nyak srim li", 1)
+                .unwrap();
+
+        let slot = [1, word("ma"), 2, word("tyeh"), word("gi")];
+        let mut words = vec![0x8e1d, slot.len() as u16];
+        words.extend(slot);
+        words.push(ESSIVE);
+        words.extend([0x0e1d, 5]);
+        words.extend("input".encode_utf16());
+        words.push(SOURCE);
+        words.extend([0x0e1d, 3]);
+        words.extend("arg".encode_utf16());
+        words.extend([DESTINATION, word("hrut"), REALIS]);
+        let mut boundaries = vec![false; words.len()];
+        let mut cursor = 0;
+        for case in [ESSIVE, SOURCE, DESTINATION, REALIS] {
+            let index = words[cursor..]
+                .iter()
+                .position(|word| *word == case)
+                .unwrap()
+                + cursor;
+            boundaries[index] = true;
+            cursor = index + 1;
+        }
+        let argument = Sentence {
+            words,
+            boundaries,
+            consumed: 0,
+        };
+
+        let result = decode_entry(&[word("tyac")], &[], &[signature, argument]);
+        assert!(
+            result.is_err(),
+            "operation arguments belong in the signature clause, not separate rows: {result:?}"
         );
     }
 }

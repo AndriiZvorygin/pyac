@@ -114,9 +114,9 @@ buffer with read-time validation.
 structure the source clause spells. Each argument is
 `OperationParameter { case_type: ArgumentSlot { grammatical_case, noun_class } }`;
 the Pyash clause writes the typed value followed by its grammatical case suffix.
-There are no duplicate argument-name or description rows. A result is
-`OperationResult { noun_class }`, written as its type in the essive case under
-`tlic ksik`.
+There are no duplicate argument-name, description, or result rows. A result is
+`OperationResult { noun_class }`, written inline before the operation verb as
+its output type followed by the essive case and `tlic ksik`.
 
 That key includes mood because the reference volume is the global view across
 all classes; the execution table is its `do`-only projection. The volume is
