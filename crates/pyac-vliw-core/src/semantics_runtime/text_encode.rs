@@ -93,6 +93,26 @@ pub fn encode_sentence(
     encode_sentence_with(text, codelets, NumberFormat::DEFAULT)
 }
 
+/// Encode a multiline glyph Pyac program, with one sentence per nonempty line.
+///
+/// This is a convenience wrapper around [`encode_sentence`]: each line is
+/// encoded into the remaining caller-provided codelet buffer, and the total
+/// number of codelets is returned. It allocates nothing, so the same source
+/// representation can feed host tests and the `no_std` runtime.
+pub fn encode_program(
+    text: &str,
+    codelets: &mut [[u32; CODELET_WIDTH]],
+) -> Result<usize, ParseError> {
+    let mut used = 0;
+    for sentence in text.lines().map(str::trim).filter(|line| !line.is_empty()) {
+        used += encode_sentence(sentence, &mut codelets[used..])?;
+    }
+    if used == 0 {
+        return Err(ParseError::Empty);
+    }
+    Ok(used)
+}
+
 /// Encode with an explicit number format.
 pub fn encode_sentence_with(
     text: &str,
