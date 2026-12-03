@@ -8,9 +8,11 @@
 //!
 //! Ordinary glyph rows go through `encode_sentence` and the volume's sentence
 //! reader. Operation signatures use a positional parser because their type words
-//! are unambiguous by field position; it preserves those words directly, without
-//! adding quote markers. Both paths produce sentence and codelet structures that
-//! this file groups into the profile, entries, and records the volume needs.
+//! are data by field position: in particular, the generic encoder reads `do` as a
+//! numeric literal opener and changes it instead of preserving the `do` type word.
+//! The positional path preserves type words directly, without adding quote
+//! markers. Both paths produce sentence and codelet structures that this file
+//! groups into the profile, entries, and records the volume needs.
 //!
 //! # How a line is classified
 //!
@@ -250,19 +252,23 @@ fn operation_signature_parts<'a>(tokens: &[&'a str]) -> Option<(usize, Option<&'
     if tokens.first() != Some(&"la") {
         return None;
     }
-    let length = tokens.len();
-    if length >= 6 && tokens[length - 5..] == ["ko", "so", "nyak", "srim", "li"] {
-        return Some((length - 5, None));
-    }
-    if length >= 8
-        && tokens[length - 7] == "ko"
-        && tokens[length - 6] == "so"
-        && is_text_frame(tokens[length - 5])
-        && tokens[length - 4..] == ["yu", "nyak", "srim", "li"]
-    {
-        return Some((length - 7, Some(tokens[length - 5])));
-    }
-    None
+    tokens
+        .iter()
+        .enumerate()
+        .skip(1)
+        .rev()
+        .find_map(|(clause_end, token)| {
+            if *token != "ko" {
+                return None;
+            }
+            match &tokens[clause_end + 1..] {
+                ["so", "nyak", "srim", "li"] => Some((clause_end, None)),
+                ["so", handler, "yu", "nyak", "srim", "li"] if is_text_frame(handler) => {
+                    Some((clause_end, Some(*handler)))
+                }
+                _ => None,
+            }
+        })
 }
 
 fn is_text_frame(token: &str) -> bool {
@@ -459,3 +465,45 @@ fn declaration_key(sentence: &Sentence) -> Result<Vec<u16>, GlyphError> {
 }
 
 const CODELET_WIDTH: usize = 16;
+
+#[cfg(test)]
+mod operation_signature_encoder_tests {
+    use super::*;
+
+    #[test]
+    fn normal_sentence_encoder_matches_unambiguous_signature_codelets() {
+        for line in [
+            "la tyeh gi ma tyac tu ko so nyak srim li",
+            "la bluh swih tlic ksik tyac tu ko so nyak srim li",
+            "la tyeh ma tyeh ka plus tu ko so zi.kyit.crates/pyac-vliw-core/src/semantics_runtime/numeric.rs::number_operator.kyit.zi yu nyak srim li",
+        ] {
+            let (signature_codelets, _) = encode_line(line, 1).unwrap();
+
+            let mut buffer = [[0u32; CODELET_WIDTH]; 64];
+            let count = pyac_vliw_core::text_encode::encode_sentence(line, &mut buffer)
+                .expect("the ordinary sentence encoder accepts a signature clause");
+            let sentence_codelets = buffer[..count]
+                .iter()
+                .map(|codelet| codelet.map(|word| word as u16))
+                .collect::<Vec<_>>();
+
+            assert_eq!(sentence_codelets, signature_codelets, "{line}");
+        }
+    }
+
+    #[test]
+    fn normal_sentence_encoder_treats_do_type_as_number_literal() {
+        let line = "la do ma do ka plus tu ko so nyak srim li";
+        let (signature_codelets, _) = encode_line(line, 1).unwrap();
+
+        let mut buffer = [[0u32; CODELET_WIDTH]; 64];
+        let count = pyac_vliw_core::text_encode::encode_sentence(line, &mut buffer)
+            .expect("the ordinary sentence encoder parses the line");
+        let sentence_codelets = buffer[..count]
+            .iter()
+            .map(|codelet| codelet.map(|word| word as u16))
+            .collect::<Vec<_>>();
+
+        assert_ne!(sentence_codelets, signature_codelets);
+    }
+}
