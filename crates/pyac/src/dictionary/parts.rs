@@ -3,12 +3,12 @@
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::{Display, Formatter};
 
-use super::reader_codec::{RecordSubject, take_record_subject, take_vector};
+use super::reader_codec::{RecordSubject, take_record_subject};
 use super::source::encode_line;
 use super::volume::DictionaryVolume;
 use super::words::{
-    CLAUSE_TAIL, DECLARATIVE, DEPENDENT_CLAUSE, DICTIONARY_ENTRY, INSTRUMENTAL, LEGACY_COMPONENT,
-    OPERATION_ARGUMENT, OPERATION_RESULT, OPERATION_SIGNATURE, REALIS,
+    CLAUSE_TAIL, DECLARATIVE, DEPENDENT_CLAUSE, DICTIONARY_ENTRY, LEGACY_COMPONENT,
+    OPERATION_SIGNATURE, REALIS,
 };
 
 /// **metadata**, Pyac key `hzeut` (Open English WordNet 2025 `n:08479732-n`):
@@ -49,7 +49,6 @@ impl std::error::Error for PartsError {}
 enum LineShape {
     Entry(String),
     OperationSignature(String),
-    OperationContinuation,
     Record,
     Other,
 }
@@ -105,7 +104,6 @@ pub fn apportion_volume(volume: &DictionaryVolume) -> Result<DictionaryParts, Pa
     let mut operation_files: BTreeMap<String, String> = BTreeMap::new();
     let mut operation_owners = std::collections::HashSet::<(String, String)>::new();
     let mut current: Option<String> = None;
-    let mut active_dispatch: Option<(String, String)> = None;
     for (index, line) in lines.enumerate() {
         if line == "prah" {
             continue;
@@ -126,7 +124,6 @@ pub fn apportion_volume(volume: &DictionaryVolume) -> Result<DictionaryParts, Pa
                     return Err(PartsError(format!("duplicate entry declaration {key:?}")));
                 }
                 current = Some(key);
-                active_dispatch = None;
             }
             Some(LineShape::OperationSignature(verb)) => {
                 let owner = current.as_deref().ok_or_else(|| {
@@ -152,26 +149,6 @@ pub fn apportion_volume(volume: &DictionaryVolume) -> Result<DictionaryParts, Pa
                 }
                 output.push_str(line);
                 output.push('\n');
-                active_dispatch = Some((owner.to_owned(), operation_file_name(&verb)));
-            }
-            Some(LineShape::OperationContinuation) => {
-                let Some((owner, file)) = active_dispatch.as_ref() else {
-                    return Err(PartsError(format!(
-                        "operation continuation at line {} has no preceding signature",
-                        index + 3
-                    )));
-                };
-                if current.as_deref() != Some(owner) {
-                    return Err(PartsError(format!(
-                        "operation continuation at line {} is outside its entry",
-                        index + 3
-                    )));
-                }
-                let output = operation_files
-                    .get_mut(file)
-                    .expect("signature created file");
-                output.push_str(line);
-                output.push('\n');
             }
             Some(LineShape::Record) => {
                 let owner = current.as_deref().ok_or_else(|| {
@@ -182,7 +159,6 @@ pub fn apportion_volume(volume: &DictionaryVolume) -> Result<DictionaryParts, Pa
                     .ok_or_else(|| PartsError(format!("record for missing entry {owner:?}")))?;
                 entry.lines.push_str(line);
                 entry.lines.push('\n');
-                active_dispatch = None;
             }
             Some(LineShape::Other) | None => {
                 return Err(PartsError(format!(
@@ -279,7 +255,7 @@ pub fn assemble_parts(files: &BTreeMap<String, String>) -> Result<String, PartsE
                 Some(LineShape::Record) => {
                     append_record(&mut entries, &current, line, index + 1)?;
                 }
-                Some(LineShape::OperationSignature(_) | LineShape::OperationContinuation) => {
+                Some(LineShape::OperationSignature(_)) => {
                     return Err(PartsError(format!(
                         "operation record appears in vocabulary portion {name:?}"
                     )));
@@ -347,22 +323,6 @@ pub fn assemble_parts(files: &BTreeMap<String, String>) -> Result<String, PartsE
                         ))
                     })?;
                     owner_has_signature = true;
-                    let output = dispatch_by_key.entry(owner.clone()).or_default();
-                    output.push_str(line);
-                    output.push('\n');
-                    has_dispatch = true;
-                }
-                Some(LineShape::OperationContinuation) => {
-                    let owner = active_owner.as_ref().ok_or_else(|| {
-                        PartsError(format!(
-                            "operation continuation in {name:?} precedes its owner declaration"
-                        ))
-                    })?;
-                    if !owner_has_signature {
-                        return Err(PartsError(format!(
-                            "operation continuation in {name:?} has no preceding signature"
-                        )));
-                    }
                     let output = dispatch_by_key.entry(owner.clone()).or_default();
                     output.push_str(line);
                     output.push('\n');
@@ -446,25 +406,16 @@ fn line_shape(line: &str) -> Option<LineShape> {
     if ends_with_predicate(words, &OPERATION_SIGNATURE) {
         if words.first() == Some(&DEPENDENT_CLAUSE) {
             let close = words.iter().rposition(|word| *word == CLAUSE_TAIL)?;
-            let mood_index = close.checked_sub(1)?;
-            let last_argument_case = (1..mood_index)
-                .rev()
-                .find(|index| sentence.boundaries[*index])
-                .map_or(1, |index| index + 1);
-            let verb = words.get(last_argument_case..mood_index)?;
-            return Some(LineShape::OperationSignature(key_spelling(verb)?));
+            let signature = super::decode::decode_signature_sentence(
+                words.get(1..close)?,
+                sentence.boundaries.get(1..close)?,
+            )
+            .ok()?;
+            return Some(LineShape::OperationSignature(key_spelling(
+                &signature.verb,
+            )?));
         }
-        let mut cursor = 0;
-        let vector = take_vector(words, &mut cursor).ok()?;
-        if words.get(cursor) != Some(&INSTRUMENTAL) {
-            return Some(LineShape::Other);
-        }
-        return Some(LineShape::OperationSignature(signature_verb(&vector)?));
-    }
-    if ends_with_predicate(words, &OPERATION_ARGUMENT)
-        || ends_with_predicate(words, &OPERATION_RESULT)
-    {
-        return Some(LineShape::OperationContinuation);
+        return Some(LineShape::Other);
     }
     if ends_with_predicate(words, &LEGACY_COMPONENT) {
         // Component rows are not part of the v8 source model. Keeping them out of
@@ -478,14 +429,6 @@ fn ends_with_predicate(words: &[u16], predicate: &[u16]) -> bool {
     words.len() > predicate.len()
         && words.last() == Some(&REALIS)
         && words[words.len() - predicate.len() - 1..words.len() - 1] == *predicate
-}
-
-fn signature_verb(vector: &[u16]) -> Option<String> {
-    let length = usize::from(*vector.first()?);
-    if length == 0 {
-        return None;
-    }
-    key_spelling(vector.get(1..1 + length)?)
 }
 
 fn operation_file_name(verb: &str) -> String {
@@ -577,9 +520,7 @@ mod tests {
                     LineShape::Record => {
                         assert!(current.is_some(), "record follows its entry");
                     }
-                    LineShape::OperationSignature(_)
-                    | LineShape::OperationContinuation
-                    | LineShape::Other => {
+                    LineShape::OperationSignature(_) | LineShape::Other => {
                         panic!("unexpected line in vocabulary portion {name}: {line}");
                     }
                 }

@@ -100,7 +100,6 @@ pub(super) const DEFINITION: [u16; 2] = [43428, 51206]; // pcat nyif
 pub(super) const LEGACY_COMPONENT: [u16; 2] = [10448, 27268]; // hxik pfun
 pub(super) const TASK: [u16; 2] = [35117, 44074]; // cwas twot
 pub(super) const OPERATION_SIGNATURE: [u16; 2] = [10502, 2249]; // nyak srim
-pub(super) const OPERATION_ARGUMENT: [u16; 1] = [43632]; // hrut
 pub(super) const OPERATION_RESULT: [u16; 2] = [59498, 10306]; // tlic ksik
 
 // Quote headers. These open a typed literal in the codelet stream; they are not

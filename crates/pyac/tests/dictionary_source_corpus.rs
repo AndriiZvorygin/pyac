@@ -335,7 +335,8 @@ fn an_operation_signature_with_arguments_and_results_round_trips() {
         !source.contains("so hrut li"),
         "argument labels and generic descriptions are redundant with the signature clause"
     );
-    assert!(source.contains("zi.kyit.gi.kyit.zi swih tlic ksik li"));
+    assert!(source.contains("gi swih tlic ksik plus li"));
+    assert!(!source.contains("zi.kyit.gi.kyit.zi swih tlic ksik li"));
     assert!(!source.contains("yu nyak srim li\nve"));
     let reparsed = parse_glyph_source(&source).expect("parse rendered signature");
     assert_eq!(

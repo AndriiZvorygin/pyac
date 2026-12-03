@@ -150,9 +150,9 @@ and mood close the clause. A root-based type can use fixed state fields such as
 position, the state markers make the root values clear, so they do not need
 `wo`. `wo` remains available for quoting grammar words in ordinary sentence
 syntax; the `fweh` type needs no quote marker.
-There are no separate argument label or description rows. A result
-row, when present, names only its output noun class with the essive case and
-`tlic ksik`.
+There are no separate argument label, description, or result rows. If a result
+is declared, its output noun class is followed by `swih tlic ksik` inside the
+same signature clause, before the operation verb and mood.
 
 Authored operation signatures do not use packed numeric vectors. The compiler
 encodes the sentence's Pyac words as numeric codelets in the binary volume, as
