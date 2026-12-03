@@ -1,6 +1,6 @@
 //! Parsing helpers for dictionary entry fields and operation signatures.
 
-use super::super::operation::{ArgumentSlot, OperationParameter, OperationSignature};
+use super::super::operation::ArgumentSlot;
 use super::super::reader_codec::{Sentence, take_number, take_text, take_uint32, take_vector};
 use super::super::volume::DictionaryVolumeError;
 use super::super::words::{
@@ -192,42 +192,6 @@ fn read_value(sentence: &Sentence, cursor: &mut usize) -> Result<Value, Dictiona
     take_uint32(words, cursor)
         .map(Value::Uint32)
         .map_err(|error| fail(error.to_string()))
-}
-
-pub(super) fn decode_signature(
-    dispatch: &[u16],
-) -> Result<OperationSignature, DictionaryVolumeError> {
-    let mut cursor = 0;
-    let verb = take_sequence(dispatch, &mut cursor)?;
-    let mood = take_sequence(dispatch, &mut cursor)?;
-    let count = *dispatch
-        .get(cursor)
-        .ok_or_else(|| fail("signature has no argument count".to_owned()))?
-        as usize;
-    cursor += 1;
-    let mut arguments = Vec::with_capacity(count);
-    for _ in 0..count {
-        let case = take_sequence(dispatch, &mut cursor)?;
-        let noun_class = take_sequence(dispatch, &mut cursor)?;
-        arguments.push(OperationParameter {
-            case_type: ArgumentSlot {
-                grammatical_case: case,
-                noun_class,
-            },
-        });
-    }
-    if cursor != dispatch.len() {
-        return Err(DictionaryVolumeError::InvalidEntry(
-            "operation signature dispatch has trailing words",
-        ));
-    }
-    Ok(OperationSignature {
-        verb,
-        mood,
-        arguments,
-        results: Vec::new(),
-        rust_handler: None,
-    })
 }
 
 /// An argument's descriptor packs the case sequence then the noun-class sequence,
