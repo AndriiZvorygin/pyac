@@ -127,16 +127,21 @@ Each operation file is named for the signature verb. A signature row contains
 the actual Pyash sentence as a dependent clause: arguments appear as typed values
 with their case suffixes, followed by the verb and mood. The `ko` closes that
 sentence; the surrounding `so nyak srim` identifies the dispatch row. For
-example, `plus.pya` contains:
+example, `tyac.pya` contains:
 
 ```text
-la wo do ma wo do ka plus tu ko so zi.kyit.crates/pyac-vliw-core/src/semantics_runtime/numeric.rs::number_operator.kyit.zi yu nyak srim li
+la wo gi do ma wo gi dlek ka wo do te tyac tu ko so nyak srim li
 ```
 
 The `so` field is an optional Rust source path for a built-in primitive. It is
 stored on that signature row, so the source location is visible in the glyph
-file and the volume. It is not a numeric handler id. Argument labels and
-descriptions follow as quoted text rows with the `hrut` predicate.
+file and the volume. It is not a numeric handler id. In the example, `wo gi do`
+is the first typed value, `ma` its case suffix; `wo gi dlek` is the next typed
+value, followed by `ka`; `wo do` is the third typed value, followed by `te`.
+The type words precede their case suffix, and the verb and mood close the
+clause. There are no separate argument label or description rows. A result
+row, when present, names only its output noun class with the essive case and
+`tlic ksik`.
 
 Authored operation signatures do not use packed numeric vectors. The compiler
 encodes the sentence's Pyac words as numeric codelets in the binary volume, as
@@ -555,6 +560,8 @@ For each proposed entry:
    `hgaf hfam` typed-word row on the lexical concept entry.
 4. Link source definitions to their exact source records. Use native definition
    rows for Pyac definitions and ensure referenced keys resolve.
-5. Describe operation signatures by verb, mood, grammatical cases, and value
-   types; keep argument labels and explanations in their descriptor rows.
+5. Describe operation signatures as Pyash clauses: typed argument words followed
+   by their case suffixes, then the verb and mood. The clause carries each
+   argument's type and role directly, so there are no separate argument-label
+   rows.
 6. Compile the glyph source and verify the resulting v9 volume.

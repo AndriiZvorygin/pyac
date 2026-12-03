@@ -7,7 +7,7 @@ use super::records::{
     DictionarySource, EntryRecord, LexicalFormRecord, ResultRecord, SourceGlossRecord,
     SourceLinkRecord, VolumeMetadataRecord,
 };
-use super::signatures::{parse_signature, parse_slot};
+use super::signatures::parse_signature;
 use std::collections::HashMap;
 
 /// Parse the whole source into a build request.
@@ -198,39 +198,6 @@ fn apply_record(
                 .operation_signatures
                 .push(parse_signature(&words, line)?);
         }
-        "operation-argument" => {
-            let Some(words) = vector("as") else {
-                return Err(SourceError::Unsupported {
-                    line,
-                    text: "operation-argument requires an as vector".to_owned(),
-                });
-            };
-            let Some(signature) = entry.operation_signatures.last_mut() else {
-                return Err(SourceError::Orphan {
-                    line,
-                    key: "operation-argument".to_owned(),
-                });
-            };
-            let (grammatical_case, noun_class) = parse_slot(&words, line)?;
-            let label = text("from", "operation argument name")?;
-            let description = text("to", "operation argument description")?;
-            // Fill the argument the signature's dispatch key already declared.
-            // Pushing would double the list and leave the declared one unlabelled
-            // — the defect the volume decoder had.
-            let Some(argument) = signature.arguments.iter_mut().find(|argument| {
-                argument.grammatical_case == grammatical_case
-                    && argument.noun_class == noun_class
-                    && argument.tag_label.is_empty()
-            }) else {
-                return Err(SourceError::Unsupported {
-                    line,
-                    text: "operation-argument does not match an argument in its signature"
-                        .to_owned(),
-                });
-            };
-            argument.tag_label = label;
-            argument.descriptive_specification = description;
-        }
         "operation-result" => {
             let Some(words) = vector("as") else {
                 return Err(SourceError::Unsupported {
@@ -244,11 +211,7 @@ fn apply_record(
                     key: "operation-result".to_owned(),
                 });
             };
-            signature.results.push(ResultRecord {
-                noun_class: words,
-                tag_label: text("from", "operation result name")?,
-                descriptive_specification: text("to", "operation result description")?,
-            });
+            signature.results.push(ResultRecord { noun_class: words });
         }
         "definition" => {
             // The body is pre-lowered codelets, written flat as `from ve <n> <words…>`

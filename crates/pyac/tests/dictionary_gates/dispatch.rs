@@ -66,7 +66,7 @@ fn every_operation_record_is_preserved() {
         .entries
         .iter()
         .flat_map(|entry| &entry.operation_signatures)
-        .map(|signature| 1 + signature.arguments.len() + signature.results.len())
+        .map(|signature| 1 + signature.results.len())
         .sum();
     let actual: usize = parts
         .files
@@ -74,6 +74,12 @@ fn every_operation_record_is_preserved() {
         .filter(|(name, _)| name != PROFILE_SOURCE_FILE && !name.starts_with("tlut_tyas_"))
         .map(|(_, body)| body.lines().filter(|line| !line.ends_with("ksuh")).count())
         .sum();
+    assert!(
+        parts.files.iter().all(|(_, body)| !body
+            .lines()
+            .any(|line| line.ends_with("so hrut li"))),
+        "argument names and descriptions belong in the signature types, not hrut rows"
+    );
     assert_eq!(
         actual, expected,
         "apportion lost or duplicated operation records"

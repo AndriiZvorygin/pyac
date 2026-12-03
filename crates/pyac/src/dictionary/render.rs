@@ -157,26 +157,12 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
             word_list(&signature_words(signature)),
             text("operation-signature")
         );
-        for argument in &signature.arguments {
-            let slot = slot_words(argument);
-            let _ = writeln!(
-                out,
-                "su name tlat kwon ob {key} as ve {} {} from {} to {} at {} be text ya",
-                slot.len(),
-                word_list(&slot),
-                text(&argument.tag_label),
-                text(&argument.descriptive_specification),
-                text("operation-argument")
-            );
-        }
         for result in &signature.results {
             let _ = writeln!(
                 out,
-                "su name tlat kwon ob {key} as ve {} {} from {} to {} at {} be text ya",
+                "su name tlat kwon ob {key} as ve {} {} at {} be text ya",
                 result.noun_class.len(),
                 word_list(&result.noun_class),
-                text(&result.tag_label),
-                text(&result.descriptive_specification),
                 text("operation-result")
             );
         }
@@ -208,16 +194,6 @@ fn signature_words(signature: &OperationSignature) -> Vec<u16> {
         words.push(argument.case_type.noun_class.len() as u16);
         words.extend(argument.case_type.noun_class.iter().copied());
     }
-    words
-}
-
-/// One argument slot as the `as ve` descriptor `parse_slot` reads.
-fn slot_words(argument: &super::operation::OperationParameter) -> Vec<u16> {
-    let mut words = Vec::new();
-    words.push(argument.case_type.grammatical_case.len() as u16);
-    words.extend(argument.case_type.grammatical_case.iter().copied());
-    words.push(argument.case_type.noun_class.len() as u16);
-    words.extend(argument.case_type.noun_class.iter().copied());
     words
 }
 

@@ -84,8 +84,6 @@ fn fixture() -> DictionaryVolume {
                         grammatical_case: vec![0x245e],
                         noun_class: vec![0x225e],
                     },
-                    tag_label: "sujet".to_owned(),
-                    descriptive_specification: "valeur à propos de l'entrée".to_owned(),
                 }],
                 results: Vec::new(),
                 rust_handler: None,

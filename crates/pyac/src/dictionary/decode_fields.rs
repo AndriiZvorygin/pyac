@@ -214,8 +214,6 @@ pub(super) fn decode_signature(
                 grammatical_case: case,
                 noun_class,
             },
-            tag_label: String::new(),
-            descriptive_specification: String::new(),
         });
     }
     if cursor != dispatch.len() {

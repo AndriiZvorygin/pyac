@@ -171,9 +171,7 @@ fn documented_senses_are_the_ones_in_the_reference_volume() {
     let source = read("src/dictionary/operation.rs");
     // (sense id, pya key, where it should be cited)
     let expected = [
-        ("n:06367706-n", "tlas hrut", "OperationArgument"),
-        ("n:07217239-n", "tyec dlut", "label"),
-        ("n:06737512-n", "drut pfif", "description"),
+        ("n:06367706-n", "tlas hrut", "parameter"),
         ("n:06321935-n", "gvak", "grammatical_case"),
     ];
     for (sense, key, what) in expected {
@@ -188,23 +186,14 @@ fn documented_senses_are_the_ones_in_the_reference_volume() {
     }
 }
 
-/// Documentation fields are named for their compound, never `name`. `name` is
-/// the name noun class (`gi`), and a field called `name` invites a reader to put
-/// the noun class into a documentation slot.
+/// Argument identity comes from the signature's noun class and case; it has no
+/// duplicated label or description fields.
 #[test]
-fn documentation_fields_are_named_for_their_compound() {
+fn operation_parameters_store_dispatch_data_only() {
     let source = read("src/dictionary/operation.rs");
     assert!(
-        !source.contains("pub name: String"),
-        "operation.rs has a documentation field called `name`; that is the name noun class, use `tag_label`"
-    );
-    assert!(
-        source.contains("pub tag_label: String"),
-        "operation.rs should carry a tag label as `tag_label`; Pyac key `tyec dlut`"
-    );
-    assert!(
-        source.contains("pub descriptive_specification: String"),
-        "operation.rs should carry a description as `descriptive_specification`; Pyac key `drut pfif`"
+        !source.contains("tag_label") && !source.contains("descriptive_specification"),
+        "operation parameters should not repeat data already present in the signature"
     );
 }
 

@@ -201,11 +201,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                     .arguments()
                     .iter()
                     .cloned()
-                    .map(|case_type| OperationParameter {
-                        case_type,
-                        tag_label: String::new(),
-                        descriptive_specification: String::new(),
-                    })
+                    .map(|case_type| OperationParameter { case_type })
                     .collect(),
                 results: Vec::new(),
                 rust_handler: None,

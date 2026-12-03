@@ -38,8 +38,6 @@ fn main() {
                         grammatical_case: vec![601],
                         noun_class: vec![602],
                     },
-                    tag_label: "input value".into(),
-                    descriptive_specification: "the value consumed by this operation".into(),
                 }],
                 results: Vec::new(),
                 rust_handler: None,

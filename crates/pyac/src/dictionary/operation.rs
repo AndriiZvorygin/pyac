@@ -18,14 +18,8 @@
 //! dispatch identity = verb + mood + sorted[(grammatical_case, noun_class)]
 //! ```
 //!
-//! `descriptive_specification` and `tag_label` are documentation. They never
-//! enter the key and never affect matching; `tag_label` does take part in sort
-//! order (see the ordering in `volume.rs`), so two otherwise-identical
-//! signatures may be ordered by their labels, but a lookup never compares them.
-//!
-//! `name` is the `name_` noun class (`gi`, 0x225e). It must never be used as a
-//! field name for documentation — doing so is what made readers try to put the
-//! noun class into a documentation slot.
+//! The signature clause itself carries each argument's type and case. There are
+//! no separate argument labels or descriptions to repeat those fields.
 //!
 //! `OperationSignatureKey` here stores the identity as `Vec<u16>` HNUCs.
 //! `SignatureView` in `pyac-vliw-core`'s `canonical_signature` stores the same
@@ -49,21 +43,6 @@
 //! real signature is input-only; the field is kept because the wire format and
 //! the volume carry it.
 //!
-//! # Surface labels are vocabulary, and today they are not
-//!
-//! Any word the machine reads inside a pyac record should be a vocabulary entry:
-//! a WordNet sense, an HNUC, and a spelling that agrees with the reference
-//! volume. `label` does **not** meet that bar. The volume's argument labels are
-//! the raw case tokens (`ob`, `with`, `as`, `su`), and several of them collide
-//! with unrelated English words — `pyash dict from en ob` answers "obstetrics",
-//! `as` answers "arsenic".
-//!
-//! That is tolerable only because nothing reads the label for meaning: it is
-//! checked non-empty and used for sort order, never compared in a lookup or used
-//! to dispatch. It is documentation that happens to be phrased in case tokens.
-//! If a label ever becomes machine-meaningful, it must first become a real
-//! vocabulary word.
-
 use std::cmp::Ordering;
 
 use super::DictionaryEntry;
@@ -103,33 +82,20 @@ pub struct ArgumentSlot {
 /// Use the compound, not a bare word: `pyash dict from en argument` returns eight
 /// senses and `parameter` four, so only the compound names this one.
 ///
-/// `case_type` is the contract; `tag_label` and `descriptive_specification` are
-/// documentation and never take part in matching. `tag_label` does affect sort
-/// order (see `volume.rs`).
+/// `case_type` is the full dispatch contract: the accepted noun class and the
+/// grammatical case it occupies.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OperationParameter {
     pub case_type: ArgumentSlot,
-    /// Documentation: the compound **`tag label`**, Pyac key `tyec dlut`:
-    /// `pyash dict from pyac "tyec dlut"`. WordNet citation `n:07217239-n`, *"a
-    /// brief description given for purposes of identification"*.
-    ///
-    /// Not the `name_` noun class, and never part of the key.
-    pub tag_label: String,
-    /// Documentation: the compound **`descriptive specification`**, Pyac key
-    /// `drut pfif`: `pyash dict from pyac "drut pfif"`. WordNet citation
-    /// `n:06737512-n`, *"a statement that represents something in words"*.
-    pub descriptive_specification: String,
 }
 
 /// One output, keyed by noun class only — no case, and not part of the key.
 /// **operation-result**, Pyac key `tlic ksik` (`pyash dict from pyac tlic
-/// ksik`): *"something that results"*.
+/// ksik`): *"something that results"*. The output noun class is the complete
+/// result declaration; a label and description would only restate it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OperationResult {
     pub noun_class: Vec<u16>,
-    /// Documentation, as on `OperationParameter`.
-    pub tag_label: String,
-    pub descriptive_specification: String,
 }
 
 /// **operation-signature**, Pyac key `nyak srim` (`pyash dict from pyac nyak
@@ -199,6 +165,20 @@ pub(super) fn validate_signature(signature: &OperationSignature) -> Option<&'sta
     }) {
         return Some("each argument must declare a case and noun class");
     }
+    if signature.arguments.iter().any(|argument| {
+        argument
+            .case_type
+            .noun_class
+            .iter()
+            .any(|word| pyac_vliw_core::text_encode::is_case(*word))
+    }) || signature.results.iter().any(|result| {
+        result
+            .noun_class
+            .iter()
+            .any(|word| pyac_vliw_core::text_encode::is_case(*word))
+    }) {
+        return Some("a noun class cannot contain a grammatical case word");
+    }
     if signature
         .arguments
         .windows(2)
@@ -206,17 +186,12 @@ pub(super) fn validate_signature(signature: &OperationSignature) -> Option<&'sta
     {
         return Some("an argument case may occur only once");
     }
-    if signature.arguments.iter().any(|argument| {
-        argument.tag_label.trim().is_empty() || argument.descriptive_specification.trim().is_empty()
-    }) {
-        return Some("each argument needs a semantic name and description");
-    }
-    if signature.results.iter().any(|result| {
-        result.noun_class.is_empty()
-            || result.tag_label.trim().is_empty()
-            || result.descriptive_specification.trim().is_empty()
-    }) {
-        return Some("each result needs a type, semantic name, and description");
+    if signature
+        .results
+        .iter()
+        .any(|result| result.noun_class.is_empty())
+    {
+        return Some("each result must declare a noun class");
     }
     None
 }

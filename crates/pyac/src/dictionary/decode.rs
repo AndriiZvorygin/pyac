@@ -252,8 +252,8 @@ pub(super) fn decode_entry(
                 [ESSIVE, SOURCE, DESTINATION],
                 [
                     Field::Vector(_, slot),
-                    Field::Text(_, label),
-                    Field::Text(_, description),
+                    Field::Text(_, _),
+                    Field::Text(_, _),
                 ],
             ) if predicate == OPERATION_ARGUMENT => {
                 if !pending_signature {
@@ -262,23 +262,18 @@ pub(super) fn decode_entry(
                     ));
                 }
                 let case_type = decode_slot(slot)?;
-                let arguments = &mut entry
+                let matching_argument = entry
                     .operation_signatures
                     .last_mut()
                     .expect("signature present")
-                    .arguments;
-                let target = arguments
-                    .iter_mut()
-                    .find(|argument| {
-                        argument.case_type == case_type && argument.tag_label.is_empty()
-                    })
-                    .ok_or_else(|| {
-                        DictionaryVolumeError::InvalidEntry(
-                            "operation argument descriptor has no matching slot in its dispatch",
-                        )
-                    })?;
-                target.tag_label = label.clone();
-                target.descriptive_specification = description.clone();
+                    .arguments
+                    .iter()
+                    .any(|argument| argument.case_type == case_type);
+                if !matching_argument {
+                    return Err(DictionaryVolumeError::InvalidEntry(
+                        "operation argument descriptor has no matching slot in its dispatch",
+                    ));
+                }
                 next_argument += 1;
             }
             ([ESSIVE, SOURCE], [Field::Text(_, label), Field::Text(_, description)])
@@ -289,16 +284,30 @@ pub(super) fn decode_entry(
                         "operation argument precedes its signature",
                     ));
                 }
-                let argument = entry
+                let _argument = entry
                     .operation_signatures
                     .last_mut()
                     .and_then(|signature| signature.arguments.get_mut(next_argument))
                     .ok_or(DictionaryVolumeError::InvalidEntry(
                         "operation argument descriptor has no matching signature slot",
                     ))?;
-                argument.tag_label = label.clone();
-                argument.descriptive_specification = description.clone();
+                let _ = (label, description);
                 next_argument += 1;
+            }
+            ([ESSIVE], [Field::Text(_, noun_class)]) if predicate == OPERATION_RESULT => {
+                if !pending_signature {
+                    return Err(DictionaryVolumeError::InvalidEntry(
+                        "operation result precedes its signature",
+                    ));
+                }
+                entry
+                    .operation_signatures
+                    .last_mut()
+                    .expect("signature present")
+                    .results
+                    .push(OperationResult {
+                        noun_class: parse_word_list(noun_class)?,
+                    });
             }
             (
                 [ESSIVE, INSTRUMENTAL, COMITATIVE],
@@ -320,8 +329,6 @@ pub(super) fn decode_entry(
                     .results
                     .push(OperationResult {
                         noun_class: noun_class.clone(),
-                        tag_label: label.clone(),
-                        descriptive_specification: description.clone(),
                     });
             }
             (
@@ -344,8 +351,6 @@ pub(super) fn decode_entry(
                     .results
                     .push(OperationResult {
                         noun_class: parse_word_list(noun_class)?,
-                        tag_label: label.clone(),
-                        descriptive_specification: description.clone(),
                     });
             }
             _ => {
@@ -379,11 +384,12 @@ fn decode_signature_sentence(
     let mut arguments = Vec::new();
     let mut start = 0usize;
     while start < words.len() - 1 {
-        // A dependent-clause payload retains its words but its enclosing sentence
-        // bitmap does not reliably mark the nested case endings. Read the suffixes
-        // directly. Adjacent case words form a compositional case; a leading `wo`
-        // types the first following case word as data when another case follows it.
-        let mut case_start = start + usize::from(words[start] == WORD_NOUN_CLASS);
+        // A leading `wo` marks the type as a typed word value. The text parser
+        // removes internal quote escapes but retains root words, including a
+        // literal `wo`; therefore only the leading marker is syntax here.
+        // Cases terminate the type and are never accepted within it.
+        let type_start = start + usize::from(words[start] == WORD_NOUN_CLASS);
+        let mut case_start = type_start;
         while case_start < words.len() - 1
             && !pyac_vliw_core::text_encode::is_case(words[case_start])
         {
@@ -397,25 +403,16 @@ fn decode_signature_sentence(
             end += 1;
         }
 
-        // If the typed value begins with a quoted case word (`wo ka ka`), the
-        // first case is its noun class and the remaining case suffix closes it.
-        if words[start] == WORD_NOUN_CLASS && case_start == start + 1 && end > case_start {
-            case_start += 1;
-        }
-
-        if case_start <= start {
+        if case_start <= type_start {
             return Err(DictionaryVolumeError::InvalidEntry(
                 "operation argument needs a typed value followed by its case",
             ));
         }
-        let type_start = start + usize::from(words[start] == WORD_NOUN_CLASS);
         arguments.push(super::operation::OperationParameter {
             case_type: super::operation::ArgumentSlot {
                 grammatical_case: words[case_start..=end].to_vec(),
                 noun_class: words[type_start..case_start].to_vec(),
             },
-            tag_label: String::new(),
-            descriptive_specification: String::new(),
         });
         start = end + 1;
     }
