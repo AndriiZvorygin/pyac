@@ -261,7 +261,7 @@ fn every_marked_grammar_atom_has_a_reciprocal_root_link() {
         .collect::<Vec<_>>();
     assert_eq!(
         grammar_entries.len(),
-        501,
+        502,
         "update the grammar atom inventory"
     );
 
