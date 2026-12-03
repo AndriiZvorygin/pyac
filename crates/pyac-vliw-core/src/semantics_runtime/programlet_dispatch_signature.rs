@@ -33,6 +33,9 @@ impl SignatureCase {
 pub(super) fn canonical_type(value_type: u32) -> Result<SignatureType, u32> {
     match value_type {
         VALUE_UNSIGNED | VALUE_SIGNED | VALUE_NUMBER => Ok(SignatureType::new(NUMBER_TYPE, 0, 1)),
+        // Map the existing `tyeh` quote marker for key comparison only. This adds
+        // no text value kind or text operation support.
+        TEXT_QUOTE => Ok(SignatureType::new(TEXT_TYPE, 0, 1)),
         VALUE_BOOLEAN => Ok(SignatureType::new(BOOLEAN_TYPE, 0, 1)),
         VALUE_FLOAT32 | VALUE_FLOAT64 | VALUE_FLOAT => Ok(SignatureType::new(FLOAT_CLASS, 0, 1)),
         VALUE_VECTOR_U16 => Ok(SignatureType::new(VECTOR_GRAMMAR, NUMBER_TYPE, 2)),
@@ -180,5 +183,30 @@ fn compare_words(left: u32, right: u32) -> i32 {
         1
     } else {
         0
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn text_signature_type_matches_the_dictionary_spelling() {
+        let dictionary = include_str!("../../../../dictionary/tyac.pya");
+        let text_signature = dictionary
+            .lines()
+            .find(|line| {
+                line.split_whitespace()
+                    .collect::<std::vec::Vec<_>>()
+                    .windows(3)
+                    .any(|words| words == ["la", "tyeh", "ka"])
+            })
+            .expect("tyac has a text input signature in the authored dictionary");
+        assert!(text_signature.contains("nyak srim"));
+
+        let dictionary_type = crate::word_code::encode("tyeh").unwrap() as u32;
+        let runtime_type = canonical_type(TEXT_QUOTE).expect("text quote type is canonical");
+        assert_eq!(runtime_type.length, 1);
+        assert_eq!(runtime_type.words[0], dictionary_type);
     }
 }

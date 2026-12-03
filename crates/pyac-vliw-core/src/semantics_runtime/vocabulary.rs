@@ -223,6 +223,9 @@ pub(crate) const NAME_TYPE: u32 = 0x225e;
 
 pub(crate) const NUMBER_TYPE: u32 = 0x327e;
 
+/// Pyac `tyeh`, the text type word used in operation signatures.
+pub(crate) const TEXT_TYPE: u32 = 0x5857;
+
 pub(crate) const BOOLEAN_TYPE: u32 = 0x538f;
 
 pub(crate) const VECTOR_TYPE: u32 = 0x2b73;
