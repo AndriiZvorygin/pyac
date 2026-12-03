@@ -35,7 +35,7 @@ use unicode_normalization::UnicodeNormalization;
 
 #[path = "decode_fields.rs"]
 mod fields;
-use fields::{Field, decode_signature, decode_slot, is_record_sentence, read_fields};
+use fields::{Field, decode_slot, is_record_sentence, read_fields};
 
 /// Read every entry of a v8 volume into the editable model.
 ///
@@ -223,11 +223,6 @@ pub(super) fn decode_entry(
             }
             ([DESTINATION], [Field::Vector(_, reference)]) if predicate == SOURCE_LINK => {
                 entry.references.push(reference.clone());
-            }
-            ([INSTRUMENTAL], [Field::Vector(_, dispatch)]) if predicate == OPERATION_SIGNATURE => {
-                entry.operation_signatures.push(decode_signature(dispatch)?);
-                pending_signature = true;
-                next_argument = 0;
             }
             ([SOURCE], [Field::Clause(_, words, boundaries)])
                 if predicate == OPERATION_SIGNATURE =>
@@ -520,5 +515,44 @@ mod operation_signature_tests {
             Err(DictionaryVolumeError::InvalidEntry(reason))
                 if reason == "operation signature name tag must follow its type words"
         ));
+    }
+
+    #[test]
+    fn packed_vector_operation_signature_rows_are_rejected() {
+        let word = |spelling| pyac_vliw_core::word_code::encode(spelling).unwrap();
+        let dispatch = [
+            1,
+            word("tyac"),
+            1,
+            word("tu"),
+            1,
+            1,
+            word("ma"),
+            2,
+            word("tyeh"),
+            word("gi"),
+        ];
+        let mut words = vec![0x8e1d, dispatch.len() as u16];
+        words.extend(dispatch);
+        words.extend([
+            INSTRUMENTAL,
+            OPERATION_SIGNATURE[0],
+            OPERATION_SIGNATURE[1],
+            REALIS,
+        ]);
+        let mut boundaries = vec![false; words.len()];
+        boundaries[words.len() - 4] = true;
+        let final_boundary = boundaries.len() - 1;
+        boundaries[final_boundary] = true;
+        let row = Sentence {
+            words,
+            boundaries,
+            consumed: 0,
+        };
+
+        assert!(
+            decode_entry(&[word("tyac")], &[], &[row]).is_err(),
+            "packed vector signature rows are no longer a dictionary representation"
+        );
     }
 }
