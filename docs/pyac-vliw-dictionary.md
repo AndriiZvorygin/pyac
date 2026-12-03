@@ -157,9 +157,29 @@ and mood close the clause. A root-based type can use fixed state fields such as
 position, the state markers make the root values clear, so they do not need
 `wo`. `wo` remains available for quoting grammar words in ordinary sentence
 syntax; the `fweh` type needs no quote marker.
-There are no separate argument label, description, or result rows. If a result
-is declared, its output noun class is followed by `swih tlic ksik` inside the
-same signature clause, before the operation verb and mood.
+The signature sentence supplies the dispatch types and cases. Human-readable
+signature documentation should also say what each operand means for that
+operation; a note such as “value supplied in the source case” only repeats the
+case. For example, the implemented indexed-text-read signature is:
+
+```text
+la do gi ma tyeh so do pwoh tyac tu ko so zi.kyit.crates/pyac-vliw-core/src/semantics_runtime/programlet_actions.rs::text_action_value.kyit.zi yu nyak srim li
+```
+
+| Signature part | Meaning in `tyac` |
+|---|---|
+| `tyeh so` | text (`tyeh`) to read, supplied as the discourse source (`so`, `fromtext`) |
+| `do pwoh` | zero-based scalar position in that text (`pwoh`, `atindex`) |
+| `do gi ma` | destination slot (`ma`) for the returned Unicode scalar |
+
+The case meanings are grounded in the compositional case grid below. Parameter
+descriptions explain each operand’s role in the named operation and do not
+change dispatch identity. Where an operation takes a language value, `byah`
+names the language concept; `swih` marks its essive role when that is sufficient
+for the signature.
+
+If a result is declared, its output noun class is followed by `swih tlic ksik`
+inside the same signature clause, before the operation verb and mood.
 
 The dedicated signature encoder remains necessary for the `do` type word. In a
 signature type position `do` is data; the ordinary sentence encoder reads it as
