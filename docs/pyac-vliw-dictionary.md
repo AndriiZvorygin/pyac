@@ -140,8 +140,9 @@ file and the volume. It is not a numeric handler id or a function pointer read
 by the interpreter; runtime dispatch remains in Rust. A path is attached only
 where a current Rust handler covers that row's declared type and case shape.
 The marked rows cover scalar arithmetic, supported numeric programlet writes,
-numeric and boolean comparisons, clause negation, and indexed text reads. The
-exact Rust source path is present on each marked row. In the example, `do gi`
+numeric and boolean comparisons, clause negation, indexed text reads, and text
+length. Each marked row carries its exact Rust source path. In the example,
+`do gi`
 is the first type, `ma` its case suffix; `ve gi` is the next type, followed
 by `ka`; `do` is the third type, followed by `te`. `ve` is the grammatical
 vector type word; `dlek` is its lexical root. Signature positions carry
