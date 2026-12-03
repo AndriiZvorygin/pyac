@@ -2760,10 +2760,7 @@ fn main_programlet_path_schedules_independent_actions_and_rejects_invalid_fe_lay
         ],
     );
     append_program_sentence(&mut words, &[NAME_TYPE, OUTPUT, NOMINATIVE, MOOD_RETURN]);
-    append_program_sentence(
-        &mut words,
-        &[NAME_TYPE, ROUTINE, NOMINATIVE, CEREMONY, MOOD_PARAGRAPH],
-    );
+    append_program_sentence(&mut words, &[MOOD_PARAGRAPH]);
     append_program_sentence(
         &mut words,
         &[
@@ -2969,10 +2966,7 @@ fn terminal_return_scan_accepts_a_conditional_action_sentence() {
         ],
     );
     append_program_sentence(&mut words, &[NAME_TYPE, X, NOMINATIVE, MOOD_RETURN]);
-    append_program_sentence(
-        &mut words,
-        &[NAME_TYPE, Y, NOMINATIVE, CEREMONY, MOOD_PARAGRAPH],
-    );
+    append_program_sentence(&mut words, &[MOOD_PARAGRAPH]);
 
     let codelet_count = words.len() / CODELET_WORDS;
     assert_eq!(
@@ -2989,14 +2983,10 @@ fn terminal_return_scan_accepts_a_conditional_action_sentence() {
 
 #[test]
 fn v1_return_layout_requires_exactly_one_terminal_fe() {
-    const ROUTINE: u32 = 0xaa90;
     const OUTPUT: u32 = 0x4ac6;
 
     let mut no_return = std::vec::Vec::new();
-    append_program_sentence(
-        &mut no_return,
-        &[NAME_TYPE, ROUTINE, NOMINATIVE, CEREMONY, MOOD_PARAGRAPH],
-    );
+    append_program_sentence(&mut no_return, &[MOOD_PARAGRAPH]);
     let no_return_count = no_return.len() / CODELET_WORDS;
     assert_eq!(
         super::super::programlet_effects::validate_v1_terminal_fe_layout(
@@ -3018,10 +3008,7 @@ fn v1_return_layout_requires_exactly_one_terminal_fe() {
         &mut nonterminal_return,
         &[NUMBER_QUOTE, 8, NOMINATIVE, REALIS],
     );
-    append_program_sentence(
-        &mut nonterminal_return,
-        &[NAME_TYPE, ROUTINE, NOMINATIVE, CEREMONY, MOOD_PARAGRAPH],
-    );
+    append_program_sentence(&mut nonterminal_return, &[MOOD_PARAGRAPH]);
     let nonterminal_return_count = nonterminal_return.len() / CODELET_WORDS;
     assert_eq!(
         super::super::programlet_effects::validate_v1_terminal_fe_layout(
@@ -3041,10 +3028,7 @@ fn v1_return_layout_requires_exactly_one_terminal_fe() {
             &[NAME_TYPE, OUTPUT, NOMINATIVE, MOOD_RETURN],
         );
     }
-    append_program_sentence(
-        &mut multiple_returns,
-        &[NAME_TYPE, ROUTINE, NOMINATIVE, CEREMONY, MOOD_PARAGRAPH],
-    );
+    append_program_sentence(&mut multiple_returns, &[MOOD_PARAGRAPH]);
     let multiple_return_count = multiple_returns.len() / CODELET_WORDS;
     assert_eq!(
         super::super::programlet_effects::validate_v1_terminal_fe_layout(

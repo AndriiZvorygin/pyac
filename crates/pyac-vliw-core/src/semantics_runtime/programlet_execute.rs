@@ -486,7 +486,6 @@ fn execute_numeric_programlet_at_with_directory_view(
                 let mut result = CoreResult::empty();
                 let close_status = close_programlet_paragraph(
                     &sentence,
-                    &sentence_view,
                     symbol_words,
                     working_storage,
                     frames,

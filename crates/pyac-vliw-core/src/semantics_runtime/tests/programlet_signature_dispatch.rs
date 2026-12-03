@@ -75,7 +75,7 @@ fn append_overload(
     result.extend([ACCUSATIVE, MOOD_RETURN]);
     let boundary = result.len() - 2;
     append_sentence(words, &result, &[boundary, boundary + 1]);
-    append_close(words, ROUTINE);
+    append_close(words);
 }
 
 fn append_definition(
@@ -96,12 +96,8 @@ fn append_definition(
     append_auto(words, &definition);
 }
 
-fn append_close(words: &mut std::vec::Vec<u32>, routine: u32) {
-    append_sentence(
-        words,
-        &[NAME_TYPE, routine, NOMINATIVE, CEREMONY, MOOD_PARAGRAPH],
-        &[2, 4],
-    );
+fn append_close(words: &mut std::vec::Vec<u32>) {
+    append_auto(words, &[MOOD_PARAGRAPH]);
 }
 
 fn append_number_call(words: &mut std::vec::Vec<u32>, input: u32, kind: u32) {
@@ -240,10 +236,7 @@ fn case_source_order_does_not_change_programlet_signature_lookup() {
     append_auto(&mut words, &definition);
 
     append_auto(&mut words, &[NUMBER_QUOTE, 23, ACCUSATIVE, MOOD_RETURN]);
-    append_auto(
-        &mut words,
-        &[NAME_TYPE, ROUTINE, NOMINATIVE, CEREMONY, MOOD_PARAGRAPH],
-    );
+    append_auto(&mut words, &[MOOD_PARAGRAPH]);
     let mut call = std::vec![NUMBER_QUOTE, 3, SOURCE, NUMBER_QUOTE, 4, COMITATIVE];
     call.extend(output);
     call.extend([DESTINATION, ROUTINE, DEONTIC]);
@@ -266,7 +259,7 @@ fn nested_programlet_calls_use_the_same_signature_directory() {
         NUMBER_TYPE,
     );
     append_auto(&mut words, &[NUMBER_QUOTE, 31, ACCUSATIVE, MOOD_RETURN]);
-    append_close(&mut words, INNER_ROUTINE);
+    append_close(&mut words);
 
     append_definition(
         &mut words,
@@ -281,7 +274,7 @@ fn nested_programlet_calls_use_the_same_signature_directory() {
     nested_call.extend([DESTINATION, INNER_ROUTINE, DEONTIC]);
     append_auto(&mut words, &nested_call);
     append_auto(&mut words, &[NAME_TYPE, OUTPUT, NOMINATIVE, MOOD_RETURN]);
-    append_close(&mut words, OUTER_ROUTINE);
+    append_close(&mut words);
     append_number_call_to(&mut words, 5, NUMBER_TYPE, OUTER_ROUTINE);
 
     let result = run(&words);
