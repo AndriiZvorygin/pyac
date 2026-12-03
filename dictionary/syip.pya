@@ -1,17 +1,8 @@
 syip na tlat kwon ksuh
-la do ka do so syip tu ko so nyak srim li
-la do ka do gi so syip tu ko so nyak srim li
-la do gi ka do so syip tu ko so nyak srim li
-la bluh ka bluh so syip tu ko so nyak srim li
-la bluh ka bluh gi so syip tu ko so nyak srim li
-la bluh gi ka bluh gi so syip tu ko so nyak srim li
 la tyeh ka tyeh so syip tu ko so nyak srim li
 la tyeh ka tyeh gi so syip tu ko so nyak srim li
 la tyeh gi ka tyeh so syip tu ko so nyak srim li
 la tyeh gi ka tyeh gi so syip tu ko so nyak srim li
-la do na do so syip tu ko so nyak srim li
-la do na do gi so syip tu ko so nyak srim li
-la bluh na bluh gi so syip tu ko so nyak srim li
 la tyeh na tyeh gi so syip tu ko so nyak srim li
 la do so syip tu ko so nyak srim li
 la do gi so syip tu ko so nyak srim li
@@ -19,3 +10,12 @@ la bluh so syip tu ko so nyak srim li
 la bluh gi so syip tu ko so nyak srim li
 la tyeh so syip tu ko so nyak srim li
 la tyeh gi so syip tu ko so nyak srim li
+la do ka do so syip tu ko so zi.kyit.crates/pyac-vliw-core/src/semantics_runtime/boolean.rs::boolean_comparison.kyit.zi yu nyak srim li
+la bluh ka bluh so syip tu ko so zi.kyit.crates/pyac-vliw-core/src/semantics_runtime/boolean.rs::boolean_comparison.kyit.zi yu nyak srim li
+la do na do so syip tu ko so zi.kyit.crates/pyac-vliw-core/src/semantics_runtime/boolean.rs::boolean_comparison.kyit.zi yu nyak srim li
+la do ka do gi so syip tu ko so zi.kyit.crates/pyac-vliw-core/src/semantics_runtime/boolean.rs::evaluate_boolean_leaf_with_env.kyit.zi yu nyak srim li
+la do gi ka do so syip tu ko so zi.kyit.crates/pyac-vliw-core/src/semantics_runtime/boolean.rs::evaluate_boolean_leaf_with_env.kyit.zi yu nyak srim li
+la bluh ka bluh gi so syip tu ko so zi.kyit.crates/pyac-vliw-core/src/semantics_runtime/boolean.rs::evaluate_boolean_leaf_with_env.kyit.zi yu nyak srim li
+la bluh gi ka bluh gi so syip tu ko so zi.kyit.crates/pyac-vliw-core/src/semantics_runtime/boolean.rs::evaluate_boolean_leaf_with_env.kyit.zi yu nyak srim li
+la do na do gi so syip tu ko so zi.kyit.crates/pyac-vliw-core/src/semantics_runtime/boolean.rs::evaluate_boolean_leaf_with_env.kyit.zi yu nyak srim li
+la bluh na bluh gi so syip tu ko so zi.kyit.crates/pyac-vliw-core/src/semantics_runtime/boolean.rs::evaluate_boolean_leaf_with_env.kyit.zi yu nyak srim li

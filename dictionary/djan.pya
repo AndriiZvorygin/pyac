@@ -1,9 +1,9 @@
 djan na tlat kwon ksuh
-la do ka do so djan tu ko so nyak srim li
-la do ka do gi so djan tu ko so nyak srim li
-la do gi ka do so djan tu ko so nyak srim li
-la do gi ka do gi so djan tu ko so nyak srim li
-la do na do so djan tu ko so nyak srim li
-la do na do gi so djan tu ko so nyak srim li
 la do so djan tu ko so nyak srim li
 la do gi so djan tu ko so nyak srim li
+la do ka do so djan tu ko so zi.kyit.crates/pyac-vliw-core/src/semantics_runtime/boolean.rs::boolean_comparison.kyit.zi yu nyak srim li
+la do na do so djan tu ko so zi.kyit.crates/pyac-vliw-core/src/semantics_runtime/boolean.rs::boolean_comparison.kyit.zi yu nyak srim li
+la do ka do gi so djan tu ko so zi.kyit.crates/pyac-vliw-core/src/semantics_runtime/boolean.rs::evaluate_boolean_leaf_with_env.kyit.zi yu nyak srim li
+la do gi ka do so djan tu ko so zi.kyit.crates/pyac-vliw-core/src/semantics_runtime/boolean.rs::evaluate_boolean_leaf_with_env.kyit.zi yu nyak srim li
+la do gi ka do gi so djan tu ko so zi.kyit.crates/pyac-vliw-core/src/semantics_runtime/boolean.rs::evaluate_boolean_leaf_with_env.kyit.zi yu nyak srim li
+la do na do gi so djan tu ko so zi.kyit.crates/pyac-vliw-core/src/semantics_runtime/boolean.rs::evaluate_boolean_leaf_with_env.kyit.zi yu nyak srim li

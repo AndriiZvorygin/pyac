@@ -121,6 +121,9 @@ its output type followed by the essive case and `tlic ksik`.
 That key includes mood because the reference volume is the global view across
 all classes; the execution table is its `do`-only projection. The volume is
 `dictionary/reference.pyac`, built from the glyph source files in `dictionary/`.
+An optional Rust source path on a signature row documents the matching
+implementation. It is not loaded by `interpret_group`; executable routing and
+the supported-shape checks remain in the Rust core.
 
 ## 6. Revision semantics
 

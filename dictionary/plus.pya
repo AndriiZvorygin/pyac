@@ -2,8 +2,6 @@ plus na tlat kwon ksuh
 la ve gi ma do ka do te plus tu ko so nyak srim li
 la ve gi ma do ka do te plus tu ko so nyak srim li
 la do gi ma plus tu ko so nyak srim li
-la do gi ma do ka plus tu ko so nyak srim li
-la do gi ma do gi ka plus tu ko so nyak srim li
 la do gi ma tyeh ka plus tu ko so nyak srim li
 la tyeh ma tyeh ka plus tu ko so nyak srim li
 la tyeh gi ma do ka plus tu ko so nyak srim li
@@ -22,9 +20,11 @@ la do ka do te ve gi so plus tu ko so nyak srim li
 la do ka do te ve gi so plus tu ko so nyak srim li
 la do ka do te ve gi so plus tu ko so nyak srim li
 la do ka do te ve gi so plus tu ko so nyak srim li
-la do ka do so plus tu ko so nyak srim li
-la do ka do so plus tu ko so nyak srim li
 la do ka do gi so plus tu ko so nyak srim li
 la do ka do gi so plus tu ko so nyak srim li
 la do gi ka do te do so plus tu ko so nyak srim li
-la do ma do ka plus tu ko so zi.kyit.crates/pyac-vliw-core/src/semantics_runtime/numeric.rs::number_operator.kyit.zi yu nyak srim li
+la do ma do ka plus tu ko so zi.kyit.crates/pyac-vliw-core/src/semantics_runtime/numeric.rs::arithmetic.kyit.zi yu nyak srim li
+la do ka do so plus tu ko so zi.kyit.crates/pyac-vliw-core/src/semantics_runtime/numeric.rs::arithmetic.kyit.zi yu nyak srim li
+la do ka do so plus tu ko so zi.kyit.crates/pyac-vliw-core/src/semantics_runtime/numeric.rs::arithmetic.kyit.zi yu nyak srim li
+la do gi ma do ka plus tu ko so zi.kyit.crates/pyac-vliw-core/src/semantics_runtime/programlet_actions.rs::apply_programlet_number_action.kyit.zi yu nyak srim li
+la do gi ma do gi ka plus tu ko so zi.kyit.crates/pyac-vliw-core/src/semantics_runtime/programlet_actions.rs::apply_programlet_number_action.kyit.zi yu nyak srim li
