@@ -148,7 +148,7 @@ exists for the first; the loop does not yet exist for the rest.
 | Define a new word (body) at runtime | Yes: ceremony definitions register a signature at definition time. |
 | Define a new signature shape | Yes: any set of cases and types, within the executable value families. |
 | Persist a definition | No: the registry is rebuilt per pack. Durable vocabulary is a catalog workflow, not yet a runtime act. |
-| Introspect the vocabulary | No in-language reflection; host commands (`vocab_suggest`, `kwon`) only. The reference dictionary already carries operation signatures with argument names and descriptions; the runtime does not consume them yet. |
+| Introspect the vocabulary | No in-language reflection; host commands (`vocab_suggest`, `kwon`) only. The reference dictionary carries operation signatures as verb, mood, type, and case. Operation-specific operand explanations belong in the human-readable signature documentation; they do not enter runtime dispatch. |
 | Revise a definition | Yes: equal signature keys resolve to the latest definition. |
 
 Two scales that are easy to confuse:
