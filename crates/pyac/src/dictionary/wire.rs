@@ -324,6 +324,24 @@ fn pack_words(
     Ok(output)
 }
 
+/// Pack literal sentence words with their case boundaries and raw text regions.
+/// Dictionary operation signatures use this path because their type fields are
+/// unambiguous by position and must not acquire quote words from the text parser.
+pub(super) fn pack_sentence_words(
+    words: &[u16],
+    boundaries: &[usize],
+    raw_text: &[(usize, usize)],
+) -> Result<Vec<[u16; WORDS_PER_CODELET]>, DictionaryWireError> {
+    let raw_text = raw_text
+        .iter()
+        .map(|(start, length)| RawText {
+            start: *start,
+            length: *length,
+        })
+        .collect::<Vec<_>>();
+    pack_words(words, boundaries, &raw_text, false)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -325,11 +325,11 @@ fn an_operation_signature_with_arguments_and_results_round_trips() {
     let expected_signature = entry.operation_signatures[0].clone();
     let volume = volume(entry);
     let source = pyac::dictionary::decode_pyac_source(&volume).expect("render signature source");
-    assert!(source.contains("la wo gi ka"));
-    assert!(source.contains("wo dlek do"));
+    assert!(source.contains("la gi ka"));
+    assert!(source.contains("dlek do"));
     assert!(source.contains("plus li ko so"));
-    assert!(!source.contains("wo gi wo"));
-    assert!(!source.contains("wo dlek wo do"));
+    assert!(!source.contains("la wo gi"));
+    assert!(!source.contains("wo dlek"));
     assert!(source.contains("pyac_vliw_core::semantics_runtime::dispatch::interpret_group"));
     assert!(
         !source.contains("so hrut li"),

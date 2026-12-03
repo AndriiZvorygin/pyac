@@ -28,7 +28,7 @@ use super::words::{
     ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION, ESSIVE,
     GRAMMATICAL_FORM, INSTRUMENTAL, MOODS, OPERATION_ARGUMENT, OPERATION_RESULT,
     OPERATION_SIGNATURE, REALIS, SEQUENCE_WAY_CASE, SOURCE, SOURCE_LINK, TASK, TRANSLATION,
-    WORD_FORM, WORD_NOUN_CLASS,
+    WORD_FORM,
 };
 use crate::WORDS_PER_CODELET;
 use unicode_normalization::UnicodeNormalization;
@@ -384,12 +384,9 @@ fn decode_signature_sentence(
     let mut arguments = Vec::new();
     let mut start = 0usize;
     while start < words.len() - 1 {
-        // A leading `wo` marks the type as a typed word value. The text parser
-        // removes internal quote escapes but retains root words, including a
-        // literal `wo`; therefore only the leading marker is syntax here.
-        // Cases terminate the type and are never accepted within it.
-        let type_start = start + usize::from(words[start] == WORD_NOUN_CLASS);
-        let mut case_start = type_start;
+        // Signature fields already give each word its role: type words continue
+        // until the case suffix begins. No quote marker is part of the type.
+        let mut case_start = start;
         while case_start < words.len() - 1
             && !pyac_vliw_core::text_encode::is_case(words[case_start])
         {
@@ -403,7 +400,7 @@ fn decode_signature_sentence(
             end += 1;
         }
 
-        if case_start <= type_start {
+        if case_start <= start {
             return Err(DictionaryVolumeError::InvalidEntry(
                 "operation argument needs a typed value followed by its case",
             ));
@@ -411,7 +408,7 @@ fn decode_signature_sentence(
         arguments.push(super::operation::OperationParameter {
             case_type: super::operation::ArgumentSlot {
                 grammatical_case: words[case_start..=end].to_vec(),
-                noun_class: words[type_start..case_start].to_vec(),
+                noun_class: words[start..case_start].to_vec(),
             },
         });
         start = end + 1;
