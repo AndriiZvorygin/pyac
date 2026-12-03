@@ -36,9 +36,9 @@ use super::volume::{DictionaryVolume, DictionaryVolumeEntry};
 use super::volume_records::PROFILE_VERSION_V9;
 use super::words::{
     ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, DECLARATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION,
-    DICTIONARY_ENTRY, ESSIVE, GRAMMATICAL_FORM, INSTRUMENTAL, NOMINATIVE,
-    OPERATION_RESULT, OPERATION_SIGNATURE, PARAGRAPH, REALIS, SEQUENCE_WAY_CASE, SOURCE,
-    SOURCE_LINK, TASK, TEXT_VERB, TRANSLATION, WORD_FORM, WORD_NOUN_CLASS,
+    DICTIONARY_ENTRY, ESSIVE, GRAMMATICAL_FORM, INSTRUMENTAL, NOMINATIVE, OPERATION_RESULT,
+    OPERATION_SIGNATURE, PARAGRAPH, REALIS, SEQUENCE_WAY_CASE, SOURCE, SOURCE_LINK, TASK,
+    TEXT_VERB, TRANSLATION, WORD_FORM, WORD_NOUN_CLASS,
 };
 
 /// The vector grammar word, `ve`.
@@ -396,19 +396,9 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
 fn signature_sentence_words(signature: &super::operation::OperationSignature) -> Vec<u16> {
     let mut words = Vec::new();
     for argument in &signature.arguments {
-        let noun_class = &argument.case_type.noun_class;
-        // One `wo` introduces a typed word run when any member is grammatical.
-        // Cases cannot occur inside a noun class: they are always the suffix
-        // that follows the complete type.
-        if noun_class.iter().any(|word| needs_quote(*word)) {
-            words.push(WORD_NOUN_CLASS);
-        }
-        for (index, word) in noun_class.iter().enumerate() {
-            if index != 0 && *word == WORD_NOUN_CLASS {
-                words.push(WORD_NOUN_CLASS);
-            }
-            words.push(*word);
-        }
+        // Signature position identifies the type directly. Preserve its words
+        // verbatim; `wo` would be an extra quote word, not part of the type.
+        words.extend(argument.case_type.noun_class.iter().copied());
         words.extend(argument.case_type.grammatical_case.iter().copied());
     }
     words.extend(signature.verb.iter().copied());

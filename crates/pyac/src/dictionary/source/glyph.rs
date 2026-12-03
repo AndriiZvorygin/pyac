@@ -4,13 +4,13 @@
 //! glyph text; this turns glyph text back into a volume, so the glyph form is a
 //! source tree rather than a one-way dump.
 //!
-//! # It does not parse glyph Pyac
+//! # Line parsing
 //!
-//! `encode_sentence` is the glyph parser. It is the function the volume writer and
-//! the tablets already go through, and it turns one line of Pyac into codelets.
-//! Nothing here re-reads words: this file only groups sentences into the shape the
-//! volume format needs — the profile pair, then each entry's declaration and its
-//! records.
+//! Ordinary glyph rows go through `encode_sentence` and the volume's sentence
+//! reader. Operation signatures use a positional parser because their type words
+//! are unambiguous by field position; it preserves those words directly, without
+//! adding quote markers. Both paths produce sentence and codelet structures that
+//! this file groups into the profile, entries, and records the volume needs.
 //!
 //! # How a line is classified
 //!
@@ -25,13 +25,13 @@
 //! 3. Anything else is a record, and belongs to the entry the last declaration
 //!    opened.
 //!
-//! # Why the sentences are read back
+//! # Reading ordinary rows back
 //!
-//! A rendered line is one sentence, but a sentence can span several codelets: a
+//! An ordinary rendered line is one sentence, but it can span several codelets: a
 //! text quote over fourteen units spills into continuation codelets whose word 0 is
 //! payload. `decode_entry` wants sentences, not codelets, so they are read back
-//! through the reader's own splitter rather than re-derived. One implementation of
-//! that rule, not two.
+//! through the reader's own splitter rather than re-derived. Signature rows instead
+//! use their explicit type/case structure to build the same words and boundaries.
 
 use std::io::Cursor;
 
@@ -42,7 +42,10 @@ use super::super::reader_codec::{
 };
 use super::super::volume::{DictionaryMetadata, DictionaryVolume, DictionaryVolumeError};
 use super::super::volume_records::{PROFILE_SUBJECT, PROFILE_VERSION_V8, PROFILE_VERSION_V9};
-use super::super::words::{ACCUSATIVE, COMITATIVE, DECLARATIVE, DICTIONARY_ENTRY, ESSIVE, SOURCE};
+use super::super::words::{
+    ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, DECLARATIVE, DEPENDENT_CLAUSE, DICTIONARY_ENTRY, ESSIVE,
+    INSTRUMENTAL, MOODS, OPERATION_SIGNATURE, REALIS, SOURCE, TEXT_QUOTE,
+};
 use crate::WORDS_PER_CODELET;
 
 /// Why a glyph source could not be read.
@@ -188,14 +191,33 @@ pub fn parse_glyph_source(text: &str) -> Result<DictionaryVolume, GlyphError> {
     Ok(DictionaryVolume { metadata, entries })
 }
 
-/// Encode one line and read it back as sentences.
+/// Encode one glyph line and return its sentence representation.
 ///
-/// A line is one sentence, but it may span several codelets, so this returns every
-/// codelet the sentence occupies along with the sentence itself.
+/// Ordinary rows use the shared sentence encoder and reader. Signature rows use a
+/// positional parser so their type and case words remain unchanged.
 pub(crate) fn encode_line(
     line: &str,
     line_number: usize,
 ) -> Result<(Vec<[u16; WORDS_PER_CODELET]>, Sentence), GlyphError> {
+    let tokens = line.split_whitespace().collect::<Vec<_>>();
+    if let Some((clause_end, handler_frame)) = operation_signature_parts(&tokens) {
+        let (sentence, raw_text) =
+            signature_sentence(&tokens, clause_end, handler_frame, line_number)?;
+        let boundaries = sentence
+            .boundaries
+            .iter()
+            .enumerate()
+            .filter_map(|(index, boundary)| boundary.then_some(index + 1))
+            .collect::<Vec<_>>();
+        let codelets =
+            super::super::wire::pack_sentence_words(&sentence.words, &boundaries, &raw_text)
+                .map_err(|error| GlyphError::Encode {
+                    line: line_number,
+                    reason: error.to_string(),
+                })?;
+        return Ok((codelets, sentence));
+    }
+
     let mut buffer = [[0u32; CODELET_WIDTH]; 64];
     let filled =
         pyac_vliw_core::text_encode::encode_sentence(line, &mut buffer).map_err(|error| {
@@ -219,6 +241,123 @@ pub(crate) fn encode_line(
         reason: error.to_string(),
     })?;
     Ok((codelets, sentence))
+}
+
+/// Locate a signature clause whose type words are written directly, without a
+/// `wo` quote word. Signature fields have a fixed structure, so grammar words in
+/// these positions are data by position.
+fn operation_signature_parts<'a>(tokens: &[&'a str]) -> Option<(usize, Option<&'a str>)> {
+    if tokens.first() != Some(&"la") {
+        return None;
+    }
+    let length = tokens.len();
+    if length >= 6 && tokens[length - 5..] == ["ko", "so", "nyak", "srim", "li"] {
+        return Some((length - 5, None));
+    }
+    if length >= 8
+        && tokens[length - 7] == "ko"
+        && tokens[length - 6] == "so"
+        && is_text_frame(tokens[length - 5])
+        && tokens[length - 4..] == ["yu", "nyak", "srim", "li"]
+    {
+        return Some((length - 7, Some(tokens[length - 5])));
+    }
+    None
+}
+
+fn is_text_frame(token: &str) -> bool {
+    token.starts_with("zi.kyit.") && token.ends_with(".kyit.zi")
+}
+
+/// Build a dictionary signature record from its literal Pyac words. This keeps
+/// signature types one-to-one with the source instead of routing them through the
+/// sentence parser's quote and literal shortcuts.
+fn signature_sentence(
+    tokens: &[&str],
+    clause_end: usize,
+    handler_frame: Option<&str>,
+    line_number: usize,
+) -> Result<(Sentence, Vec<(usize, usize)>), GlyphError> {
+    let parse_word = |spelling: &str| {
+        pyac_vliw_core::word_code::encode(spelling).map_err(|error| GlyphError::Encode {
+            line: line_number,
+            reason: format!("invalid word in operation signature `{spelling}`: {error:?}"),
+        })
+    };
+
+    let body = tokens[1..clause_end]
+        .iter()
+        .map(|word| parse_word(word))
+        .collect::<Result<Vec<_>, _>>()?;
+    if body.is_empty() || !MOODS.contains(body.last().expect("non-empty checked")) {
+        return Err(GlyphError::Encode {
+            line: line_number,
+            reason: "operation signature must end its clause with a mood".into(),
+        });
+    }
+
+    let mut words = vec![DEPENDENT_CLAUSE];
+    let mut boundaries = vec![false];
+    let mut raw_text = Vec::new();
+    for (index, word) in body.iter().copied().enumerate() {
+        words.push(word);
+        let final_mood = index + 1 == body.len();
+        let end_of_case = pyac_vliw_core::text_encode::is_case(word)
+            && (index + 1 == body.len() - 1
+                || !pyac_vliw_core::text_encode::is_case(body[index + 1]));
+        boundaries.push(final_mood || end_of_case);
+    }
+    words.push(CLAUSE_TAIL);
+    boundaries.push(false);
+    words.push(SOURCE);
+    boundaries.push(true);
+
+    if let Some(frame) = handler_frame {
+        let text = parse_text_frame(frame).ok_or_else(|| GlyphError::Encode {
+            line: line_number,
+            reason: "malformed Rust handler text frame in operation signature".into(),
+        })?;
+        let payload = text.encode_utf16().collect::<Vec<_>>();
+        let length = u16::try_from(payload.len()).map_err(|_| GlyphError::Encode {
+            line: line_number,
+            reason: "Rust handler text frame exceeds the uint16 text length".into(),
+        })?;
+        words.push(TEXT_QUOTE);
+        boundaries.push(false);
+        words.push(length);
+        boundaries.push(false);
+        let raw_start = words.len();
+        for word in payload {
+            words.push(word);
+            boundaries.push(false);
+        }
+        raw_text.push((raw_start, usize::from(length)));
+        words.push(INSTRUMENTAL);
+        boundaries.push(true);
+    }
+
+    words.extend(OPERATION_SIGNATURE);
+    boundaries.extend([false; 2]);
+    words.push(REALIS);
+    boundaries.push(true);
+
+    Ok((
+        Sentence {
+            words,
+            boundaries,
+            consumed: 0,
+        },
+        raw_text,
+    ))
+}
+
+fn parse_text_frame(frame: &str) -> Option<String> {
+    let payload = frame.strip_prefix("zi.kyit.")?.strip_suffix(".kyit.zi")?;
+    Some(
+        payload
+            .replace("\\.kyit.zi", ".kyit.zi")
+            .replace("\\\\", "\\"),
+    )
 }
 
 /// Whether a sentence is the pack header rather than a record.
