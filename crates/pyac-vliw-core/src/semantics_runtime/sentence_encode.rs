@@ -77,8 +77,8 @@ pub fn validate(sentence: &EncodeSentence<'_>) -> Result<(), EncodeError> {
     if sentence.fields.len() > MAX_SENTENCE_FIELDS {
         return Err(EncodeError::TooManyFields);
     }
-    // Return has no verb. A bare paragraph-close marker also has no fields or
-    // verb; a named close sentence keeps its matching verb.
+    // A `fe` return has no verb. `prah` is valid alone; the general codec also
+    // permits fields for named `myoc pfun` section boundaries.
     let verb_required = match sentence.mood {
         MOOD_RETURN => false,
         MOOD_PARAGRAPH => !sentence.fields.is_empty(),

@@ -44,10 +44,8 @@ fn flow(width_word: u16, value: u16) -> Flow {
         [
             0x0019, 0x225e, 0xaa90, 0x24de, 0x2d9e, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         ],
-        // gi hgut hyas na | ceremony prah
-        [
-            0x0051, 0x225e, 0xaa90, 0x8918, 0x24de, 0xe8c9, 0x4e27, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        ],
+        // prah
+        [0x0003, 0x4e27, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         // do gi 4930 ma | hgut hyas tu
         [
             0x0091, 0x327e, 0x225e, 0x4930, 0x243e, 0xaa90, 0x8918, 0x295e, 0, 0, 0, 0, 0, 0, 0, 0,

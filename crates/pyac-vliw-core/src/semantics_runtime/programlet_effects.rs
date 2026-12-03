@@ -111,7 +111,10 @@ pub(super) fn validate_v1_terminal_fe_layout(
             if parse_error != 0 {
                 return Err(parse_error);
             }
-            if sentence.mood != MOOD_PARAGRAPH {
+            if sentence.mood != MOOD_PARAGRAPH
+                || sentence.field_count != 0
+                || sentence.verb_length != 0
+            {
                 return Err(ERROR_MALFORMED);
             }
             if return_count == 0

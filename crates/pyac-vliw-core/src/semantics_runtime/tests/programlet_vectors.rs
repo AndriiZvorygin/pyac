@@ -136,15 +136,7 @@ fn append_softmax_program(words: &mut std::vec::Vec<u32>, mut invocation: std::v
 
     let ret = [NAME_TYPE, ANSWER_NAME, NOMINATIVE, MOOD_RETURN];
     append_sentence(words, &ret, &[2, 3]);
-    let close = [
-        NAME_TYPE,
-        SOFTMAX_NAME[0],
-        SOFTMAX_NAME[1],
-        NOMINATIVE,
-        CEREMONY,
-        MOOD_PARAGRAPH,
-    ];
-    append_auto(words, &close);
+    append_auto(words, &[MOOD_PARAGRAPH]);
 
     invocation.push(SOURCE);
     invocation.extend(typed_name(&[FLOAT_CLASS, VECTOR_GRAMMAR], &[ANSWER_NAME]));
@@ -196,17 +188,7 @@ fn append_vector_binary(words: &mut std::vec::Vec<u32>, left: &[f32], right: &[f
     append_auto(words, &add);
 
     append_auto(words, &[NAME_TYPE, output_name, NOMINATIVE, MOOD_RETURN]);
-    append_auto(
-        words,
-        &[
-            NAME_TYPE,
-            routine[0],
-            routine[1],
-            NOMINATIVE,
-            CEREMONY,
-            MOOD_PARAGRAPH,
-        ],
-    );
+    append_auto(words, &[MOOD_PARAGRAPH]);
 
     let mut invocation = f32_quote(left);
     invocation.push(SOURCE);
@@ -245,17 +227,7 @@ fn append_vector_action(
     append_auto(words, &action);
 
     append_auto(words, &[NAME_TYPE, ANSWER_NAME, NOMINATIVE, MOOD_RETURN]);
-    append_auto(
-        words,
-        &[
-            NAME_TYPE,
-            routine[0],
-            routine[1],
-            NOMINATIVE,
-            CEREMONY,
-            MOOD_PARAGRAPH,
-        ],
-    );
+    append_auto(words, &[MOOD_PARAGRAPH]);
 
     let mut invocation = f32_quote(input);
     invocation.push(SOURCE);
@@ -314,17 +286,7 @@ fn append_f64_vector_operation(
     append_auto(words, &action);
 
     append_auto(words, &[NAME_TYPE, ANSWER_NAME, NOMINATIVE, MOOD_RETURN]);
-    append_auto(
-        words,
-        &[
-            NAME_TYPE,
-            SOFTMAX_NAME[0],
-            SOFTMAX_NAME[1],
-            NOMINATIVE,
-            CEREMONY,
-            MOOD_PARAGRAPH,
-        ],
-    );
+    append_auto(words, &[MOOD_PARAGRAPH]);
 
     let mut invocation = f64_quote(input);
     invocation.push(SOURCE);
@@ -592,16 +554,7 @@ fn append_wide_exponential_program(
     append_auto(words, &maximum_index);
 
     append_auto(words, &[NAME_TYPE, ANSWER_NAME, NOMINATIVE, MOOD_RETURN]);
-    append_auto(
-        words,
-        &[
-            NAME_TYPE,
-            ANSWER_ROUTINE,
-            NOMINATIVE,
-            CEREMONY,
-            MOOD_PARAGRAPH,
-        ],
-    );
+    append_auto(words, &[MOOD_PARAGRAPH]);
 
     let mut invocation = quote;
     invocation.push(SOURCE);
@@ -650,16 +603,7 @@ fn append_wide_vector_action_program(
         words,
         &[NAME_TYPE, EXPONENTIALS_NAME, NOMINATIVE, MOOD_RETURN],
     );
-    append_auto(
-        words,
-        &[
-            NAME_TYPE,
-            ANSWER_ROUTINE,
-            NOMINATIVE,
-            CEREMONY,
-            MOOD_PARAGRAPH,
-        ],
-    );
+    append_auto(words, &[MOOD_PARAGRAPH]);
 
     let mut invocation = left_quote;
     invocation.push(SOURCE);
@@ -714,16 +658,7 @@ fn append_extremum_reduction_program_with_comitative(
     append_auto(words, &extremum_index);
 
     append_auto(words, &[NAME_TYPE, ANSWER_NAME, NOMINATIVE, MOOD_RETURN]);
-    append_auto(
-        words,
-        &[
-            NAME_TYPE,
-            ANSWER_ROUTINE,
-            NOMINATIVE,
-            CEREMONY,
-            MOOD_PARAGRAPH,
-        ],
-    );
+    append_auto(words, &[MOOD_PARAGRAPH]);
 
     let mut invocation = quote;
     invocation.push(SOURCE);
@@ -805,10 +740,7 @@ fn append_projection_program(words: &mut std::vec::Vec<u32>, width: u32) {
     ];
     append_sentence(words, &dot, &[2, 5, 11, 14, 17]);
     append_auto(words, &[NAME_TYPE, ANSWER_NAME, NOMINATIVE, MOOD_RETURN]);
-    let mut close = std::vec![NAME_TYPE];
-    close.extend_from_slice(&PROJECTION_ROUTINE_NAME);
-    close.extend([NOMINATIVE, CEREMONY, MOOD_PARAGRAPH]);
-    append_auto(words, &close);
+    append_auto(words, &[MOOD_PARAGRAPH]);
     let mut invocation = std::vec![
         NAME_TYPE,
         INPUT,
@@ -882,10 +814,7 @@ fn append_matrix_product_row_program(words: &mut std::vec::Vec<u32>, width: u32,
         &[2, 5, 11, 14, 20, 23],
     );
     append_auto(words, &[NAME_TYPE, ANSWER_NAME, NOMINATIVE, MOOD_RETURN]);
-    let mut close = std::vec![NAME_TYPE];
-    close.extend_from_slice(&PROJECTION_ROUTINE_NAME);
-    close.extend([NOMINATIVE, CEREMONY, MOOD_PARAGRAPH]);
-    append_auto(words, &close);
+    append_auto(words, &[MOOD_PARAGRAPH]);
 
     let mut invocation = std::vec![NAME_TYPE, LEFT, SOURCE, NAME_TYPE, RIGHT_TRANSPOSED];
     invocation.extend([
@@ -1415,16 +1344,7 @@ fn programlet_returns_wide_mutable_output_as_a_named_storage_reference() {
     dot.extend([0x0d62, 0x8944, DEONTIC]);
     append_auto(&mut words, &dot);
     append_auto(&mut words, &[NAME_TYPE, OUTPUT, NOMINATIVE, MOOD_RETURN]);
-    append_auto(
-        &mut words,
-        &[
-            NAME_TYPE,
-            ANSWER_ROUTINE,
-            NOMINATIVE,
-            CEREMONY,
-            MOOD_PARAGRAPH,
-        ],
-    );
+    append_auto(&mut words, &[MOOD_PARAGRAPH]);
     append_auto(
         &mut words,
         &[
@@ -2170,16 +2090,7 @@ fn counted_working_storage_vectors_support_maximum_and_minimum_reductions() {
             &mut words,
             &[NAME_TYPE, ANSWER_NAME, NOMINATIVE, MOOD_RETURN],
         );
-        append_auto(
-            &mut words,
-            &[
-                NAME_TYPE,
-                ANSWER_ROUTINE,
-                NOMINATIVE,
-                CEREMONY,
-                MOOD_PARAGRAPH,
-            ],
-        );
+        append_auto(&mut words, &[MOOD_PARAGRAPH]);
         let mut invocation = typed_name(&[output_type], &[ANSWER_NAME]);
         invocation.extend([DESTINATION, ANSWER_ROUTINE, DEONTIC]);
         append_auto(&mut words, &invocation);
@@ -3061,16 +2972,7 @@ fn append_u16_echo_program(words: &mut std::vec::Vec<u32>, values: &[u16]) {
     let mut returned = typed_name(&[VECTOR_GRAMMAR, NUMBER_TYPE], &WORD_FORM_NAME);
     returned.extend([NOMINATIVE, MOOD_RETURN]);
     append_auto(words, &returned);
-    append_auto(
-        words,
-        &[
-            NAME_TYPE,
-            ANSWER_ROUTINE,
-            NOMINATIVE,
-            CEREMONY,
-            MOOD_PARAGRAPH,
-        ],
-    );
+    append_auto(words, &[MOOD_PARAGRAPH]);
 
     let mut invocation = std::vec![0x8e1d, values.len() as u32];
     invocation.extend(values.iter().map(|value| *value as u32));

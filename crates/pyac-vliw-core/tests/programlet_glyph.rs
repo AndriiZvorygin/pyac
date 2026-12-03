@@ -36,7 +36,7 @@ fn glyph_ceremony_return_flows_to_its_caller() {
     let source = "\
 gi hnap na do gi hwas ma sric ksuh
 do tyin hyik ka fe
-gi hnap na sric prah
+prah
 do gi hwas ma hnap tu
 ";
     let result = run_glyph_program(source);
@@ -47,14 +47,28 @@ do gi hwas ma hnap tu
 }
 
 #[test]
+fn glyph_ceremony_close_is_bare_prah() {
+    let source = "\
+gi hnap na do gi hwas ma sric ksuh
+do tyin hyik ka fe
+gi hnap na sric prah
+do gi hwas ma hnap tu
+";
+    assert_eq!(
+        run_glyph_program(source).error,
+        pyac_vliw_core::ERROR_MALFORMED
+    );
+}
+
+#[test]
 fn glyph_ceremony_dispatches_by_numeric_and_boolean_types() {
     let source = "\
 gi pfen na bluh gi hgut so bluh gi hnap ma sric ksuh
 cyin ka fe
-gi pfen na sric prah
+prah
 gi pfen na do gi hgut so do gi hnap ma sric ksuh
 do ksas hyik ka fe
-gi pfen na sric prah
+prah
 do hfak so do gi hnap ma pfen tu
 ";
     let number = run_glyph_program(source);
@@ -65,7 +79,7 @@ do hfak so do gi hnap ma pfen tu
     let boolean_source = "\
 gi pfen na bluh gi hgut so bluh gi hnap ma sric ksuh
 cyin ka fe
-gi pfen na sric prah
+prah
 syan so bluh gi hnap ma pfen tu
 ";
     let boolean = run_glyph_program(boolean_source);
@@ -79,7 +93,7 @@ fn glyph_call_rejects_an_output_type_that_differs_from_its_definition() {
     let source = "\
 gi pfen na do gi hgut so do gi hnap ma sric ksuh
 do ksas hyik ka fe
-gi pfen na sric prah
+prah
 do hfak so bluh gi hnap ma pfen tu
 ";
     assert_eq!(
@@ -93,7 +107,7 @@ fn glyph_call_rejects_an_input_type_without_a_matching_signature() {
     let source = "\
 gi pfen na do gi hgut so do gi hnap ma sric ksuh
 do ksas hyik ka fe
-gi pfen na sric prah
+prah
 syan so bluh gi hnap ma pfen tu
 ";
     assert_eq!(
@@ -107,7 +121,7 @@ fn glyph_signature_lookup_ignores_case_source_order() {
     let source = "\
 gi pfen na do gi hgut mwah do gi gjat so do gi hnap ma sric ksuh
 do tyut tyin ka fe
-gi pfen na sric prah
+prah
 do ksas so do tyin mwah do gi hnap ma pfen tu
 ";
     let result = run_glyph_program(source);
@@ -120,11 +134,11 @@ fn glyph_nested_ceremonies_pass_the_inner_fe_result_to_the_outer_one() {
     let source = "\
 gi pfen na do gi hgut so do gi hnap ma sric ksuh
 do tyin hyik ka fe
-gi pfen na sric prah
+prah
 gi hnap na do gi hgut so do gi hwas ma sric ksuh
 do twun so do gi hnap ma pfen tu
 gi hnap na fe
-gi hnap na sric prah
+prah
 do hfak so do gi hwas ma hnap tu
 ";
     let result = run_glyph_program(source);
@@ -137,10 +151,10 @@ fn glyph_latest_definition_wins_for_the_same_typed_signature() {
     let source = "\
 gi pfen na do gi hgut so do gi hnap ma sric ksuh
 do ksas hyik ka fe
-gi pfen na sric prah
+prah
 gi pfen na do gi hgut so do gi hnap ma sric ksuh
 do ksas tyut ka fe
-gi pfen na sric prah
+prah
 do hfak so do gi hnap ma pfen tu
 ";
     let result = run_glyph_program(source);
