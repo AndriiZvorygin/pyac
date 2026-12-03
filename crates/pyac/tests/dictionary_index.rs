@@ -249,22 +249,16 @@ fn operation_signature_lookup_uses_structure_not_argument_labels_or_order() {
                     grammatical_case: vec![2],
                     noun_class: vec![20],
                 },
-                tag_label: "right operand".into(),
-                descriptive_specification: "the second value".into(),
             },
             OperationParameter {
                 case_type: ArgumentSlot {
                     grammatical_case: vec![1],
                     noun_class: vec![20],
                 },
-                tag_label: "left operand".into(),
-                descriptive_specification: "the first value".into(),
             },
         ],
         results: vec![OperationResult {
             noun_class: vec![20],
-            tag_label: "sum".into(),
-            descriptive_specification: "the computed result".into(),
         }],
         rust_handler: None,
     });
@@ -278,16 +272,12 @@ fn operation_signature_lookup_uses_structure_not_argument_labels_or_order() {
                     grammatical_case: vec![1],
                     noun_class: vec![20],
                 },
-                tag_label: "first".into(),
-                descriptive_specification: "first input".into(),
             },
             OperationParameter {
                 case_type: ArgumentSlot {
                     grammatical_case: vec![2],
                     noun_class: vec![20],
                 },
-                tag_label: "second".into(),
-                descriptive_specification: "second input".into(),
             },
         ],
         results: Vec::new(),
@@ -338,19 +328,54 @@ fn operation_signature_rejects_repeated_cases() {
                     grammatical_case: vec![1],
                     noun_class: vec![20],
                 },
-                tag_label: "first".into(),
-                descriptive_specification: "first input".into(),
             },
             OperationParameter {
                 case_type: ArgumentSlot {
                     grammatical_case: vec![1],
                     noun_class: vec![21],
                 },
-                tag_label: "second".into(),
-                descriptive_specification: "second input".into(),
             },
         ],
         results: Vec::new(),
+        rust_handler: None,
+    });
+    assert!(matches!(
+        DictionaryIndex::new(1, vec![invalid]),
+        Err(DictionaryIndexError::InvalidOperationSignature { .. })
+    ));
+}
+
+#[test]
+fn operation_signature_rejects_case_words_inside_a_noun_class() {
+    let mut invalid = entry(&[52], 0);
+    invalid.operation_signatures.push(OperationSignature {
+        verb: vec![7],
+        mood: vec![8],
+        arguments: vec![OperationParameter {
+            case_type: ArgumentSlot {
+                grammatical_case: vec![0x243e], // ma
+                noun_class: vec![0x245e],       // ka is a case, not a type root
+            },
+        }],
+        results: Vec::new(),
+        rust_handler: None,
+    });
+    assert!(matches!(
+        DictionaryIndex::new(1, vec![invalid]),
+        Err(DictionaryIndexError::InvalidOperationSignature { .. })
+    ));
+}
+
+#[test]
+fn operation_signature_rejects_case_words_inside_a_result_class() {
+    let mut invalid = entry(&[53], 0);
+    invalid.operation_signatures.push(OperationSignature {
+        verb: vec![7],
+        mood: vec![8],
+        arguments: Vec::new(),
+        results: vec![OperationResult {
+            noun_class: vec![0x245e], // ka is a case, not a type root
+        }],
         rust_handler: None,
     });
     assert!(matches!(

@@ -41,23 +41,18 @@ awaiting review, not accepted specifications.
 - Per operation an `OperationSignature` = verb + mood + parameters + results.
   - parameters = case-keyed inputs; each `ArgumentSlot { grammatical_case, noun_class }`, in the key.
   - results = outputs keyed by `noun_class` only (no case); not in the key.
-  - each parameter/result also carries `tag_label` + `descriptive_specification`,
-    which are documentation and never in the key (tag_label affects sort only).
+  - the glyph signature clause carries each input's type and case directly;
+    separate labels and descriptions duplicated that data and have been removed.
+  - a result carries only its output noun class.
 - Naming is layered, and the layers are not interchangeable:
   - Concept: **noun class**, the dispatch discriminator.
   - Dictionary model (`crates/pyac/src/dictionary/operation.rs`): `noun_class`
-    (not "type"/`value_type`), `grammatical_case` (`gvak`), `parameter`
-    (`tlas hrut`), `tag_label` (`tyec dlut`), `descriptive_specification`
-    (`drut pfif`). Guarded by `crates/pyac/tests/vocabulary_naming.rs`.
+    (not "type"/`value_type`), `grammatical_case` (`gvak`), and `parameter`
+    (`tlas hrut`). Guarded by `crates/pyac/tests/vocabulary_naming.rs`.
   - Packed runtime (`pyac-vliw-core`, `SignatureType`): the field is
     `value_type`, a descriptor that packs the noun class with quote sort, scalar
     width, and scalar/vector form. `docs/27-pyash-vliw-isa.md` §5.1 documents it
     at that layer; it is accurate there and is not a synonym to rename away.
-  - JSON wire (`pyac-dictionary.rs`): keys are `value_type` / `name` /
-    `description` on purpose — a published contract with the source producer
-    (`program/library/dictionary/source.mjs`). The Rust fields already carry the
-    canonical names; the JSON keys are the same values under their legacy
-    spellings. Do not rename the wire without the producer.
   - `name` is the `name_` noun class (`gi`, 0x225e); never use it as a
     documentation field.
 
@@ -65,8 +60,8 @@ awaiting review, not accepted specifications.
 - An "expert" = a new operation (new verb, or same verb with a new argument
   noun class) = a new key, so there is no dispatch collision among experts.
 - An operation = three parts:
-  1. Declaration: signature `(verb, cases, noun classes)` + tag_label +
-     descriptive_specification, linked to a WordNet sense.
+  1. Declaration: signature `(verb, cases, noun classes)`, linked to a WordNet
+     sense.
   2. Body: composition (ceremony/programlet over existing operations) first; a
      new primitive only when a composition is insufficient.
   3. Quiz: the behavior contract / fitness gate.

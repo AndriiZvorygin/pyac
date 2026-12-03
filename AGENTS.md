@@ -212,13 +212,15 @@ but `decode … | head` is not — it fills the transcript with half a vocabular
   like `grammatical_case` and `noun_class` are live vocabulary; do not "fix" them.
 - **The source writes case-then-value; the volume writes value-then-case.** Reading
   one as the other parses nothing and reports nothing.
+- **Operation cases are suffixes.** A signature's noun class contains type roots
+  only; grammatical case words follow it and never occur inside the type.
 - **`ve` runs are decimal first.** `10590` is a number, not an oversized hex
   literal. `0x`-prefixed values are hex.
 - **A module body in `src/bin/` is not a binary.** `pack_validation.rs` is
   included by `vliw_runtime.rs` through `#[path]`; hence `autobins = false`.
-- **Name identifiers in English.** Pyac spelling belongs in a doc comment. A
-  field called `name` invites putting the noun class (`gi`) into a documentation
-  slot; the field is `tag_label`.
+- **Name identifiers in English.** Pyac spelling belongs in a doc comment. An
+  operation argument is fully described by `case_type` (its noun class and case);
+  do not add separate labels or explanations that repeat the signature clause.
 - **Every English word that names a vocabulary concept carries its Pyac compound
   at first use in the file.** One comment, next to where the word first appears:
 

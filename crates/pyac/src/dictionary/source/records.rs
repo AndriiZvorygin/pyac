@@ -58,14 +58,10 @@ pub struct SignatureRecord {
 pub struct ArgumentRecord {
     pub grammatical_case: Vec<u16>,
     pub noun_class: Vec<u16>,
-    pub tag_label: String,
-    pub descriptive_specification: String,
 }
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ResultRecord {
     pub noun_class: Vec<u16>,
-    pub tag_label: String,
-    pub descriptive_specification: String,
 }
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct VolumeMetadataRecord {

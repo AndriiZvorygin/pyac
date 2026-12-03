@@ -36,7 +36,7 @@ use super::volume::{DictionaryVolume, DictionaryVolumeEntry};
 use super::volume_records::PROFILE_VERSION_V9;
 use super::words::{
     ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, DECLARATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION,
-    DICTIONARY_ENTRY, ESSIVE, GRAMMATICAL_FORM, INSTRUMENTAL, NOMINATIVE, OPERATION_ARGUMENT,
+    DICTIONARY_ENTRY, ESSIVE, GRAMMATICAL_FORM, INSTRUMENTAL, NOMINATIVE,
     OPERATION_RESULT, OPERATION_SIGNATURE, PARAGRAPH, REALIS, SEQUENCE_WAY_CASE, SOURCE,
     SOURCE_LINK, TASK, TEXT_VERB, TRANSLATION, WORD_FORM, WORD_NOUN_CLASS,
 };
@@ -359,28 +359,12 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
                 tail
             );
         }
-        for argument in &signature.arguments {
-            let _ = writeln!(
-                out,
-                "{} {} {} {} {} {}",
-                frame(&argument.tag_label),
-                spell(ESSIVE),
-                frame(&argument.descriptive_specification),
-                spell(SOURCE),
-                spell(OPERATION_ARGUMENT[0]),
-                tail
-            );
-        }
         for result in &signature.results {
             let _ = writeln!(
                 out,
-                "{} {} {} {} {} {} {} {} {}",
+                "{} {} {} {} {}",
                 frame(&spell_words(&result.noun_class)?),
                 spell(ESSIVE),
-                frame(&result.tag_label),
-                spell(INSTRUMENTAL),
-                frame(&result.descriptive_specification),
-                spell(COMITATIVE),
                 spell(OPERATION_RESULT[0]),
                 spell(OPERATION_RESULT[1]),
                 tail
@@ -412,8 +396,15 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
 fn signature_sentence_words(signature: &super::operation::OperationSignature) -> Vec<u16> {
     let mut words = Vec::new();
     for argument in &signature.arguments {
-        for word in &argument.case_type.noun_class {
-            if needs_quote(*word) {
+        let noun_class = &argument.case_type.noun_class;
+        // One `wo` introduces a typed word run when any member is grammatical.
+        // Cases cannot occur inside a noun class: they are always the suffix
+        // that follows the complete type.
+        if noun_class.iter().any(|word| needs_quote(*word)) {
+            words.push(WORD_NOUN_CLASS);
+        }
+        for (index, word) in noun_class.iter().enumerate() {
+            if index != 0 && *word == WORD_NOUN_CLASS {
                 words.push(WORD_NOUN_CLASS);
             }
             words.push(*word);

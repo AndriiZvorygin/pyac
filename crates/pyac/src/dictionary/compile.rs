@@ -103,8 +103,6 @@ pub fn source_to_volume(
                                     grammatical_case: argument.grammatical_case,
                                     noun_class: argument.noun_class,
                                 },
-                                tag_label: argument.tag_label,
-                                descriptive_specification: argument.descriptive_specification,
                             })
                             .collect(),
                         results: signature
@@ -112,8 +110,6 @@ pub fn source_to_volume(
                             .into_iter()
                             .map(|result| OperationResult {
                                 noun_class: result.noun_class,
-                                tag_label: result.tag_label,
-                                descriptive_specification: result.descriptive_specification,
                             })
                             .collect(),
                         rust_handler: signature.rust_handler,

@@ -309,32 +309,39 @@ fn an_operation_signature_with_arguments_and_results_round_trips() {
                     grammatical_case: vec![0x245e],
                     noun_class: vec![name_class],
                 },
-                tag_label: "subject".into(),
-                descriptive_specification: "the value being evaluated".into(),
             },
             OperationParameter {
                 case_type: ArgumentSlot {
                     grammatical_case: vec![0x243e, 0x495f],
                     noun_class: vec![pyac_vliw_core::word_code::encode("dlek").unwrap(), 0x327e],
                 },
-                tag_label: "amount".into(),
-                descriptive_specification: "the numeric amount".into(),
             },
         ],
         results: vec![OperationResult {
             noun_class: vec![name_class],
-            tag_label: "sum".into(),
-            descriptive_specification: "the computed result".into(),
         }],
         rust_handler: Some("pyac_vliw_core::semantics_runtime::dispatch::interpret_group".into()),
     });
+    let expected_signature = entry.operation_signatures[0].clone();
     let volume = volume(entry);
     let source = pyac::dictionary::decode_pyac_source(&volume).expect("render signature source");
     assert!(source.contains("la wo gi ka"));
-    assert!(source.contains("dlek wo do"));
+    assert!(source.contains("wo dlek do"));
     assert!(source.contains("plus li ko so"));
+    assert!(!source.contains("wo gi wo"));
+    assert!(!source.contains("wo dlek wo do"));
     assert!(source.contains("pyac_vliw_core::semantics_runtime::dispatch::interpret_group"));
+    assert!(
+        !source.contains("so hrut li"),
+        "argument labels and generic descriptions are redundant with the signature clause"
+    );
+    assert!(source.contains("zi.kyit.gi.kyit.zi swih tlic ksik li"));
     assert!(!source.contains("yu nyak srim li\nve"));
+    let reparsed = parse_glyph_source(&source).expect("parse rendered signature");
+    assert_eq!(
+        reparsed.entries[0].operation_signatures[0], expected_signature,
+        "glyph signature words decode to the same dispatch types and cases"
+    );
     round_trips("signature", volume);
 }
 

@@ -91,9 +91,15 @@ The supported row predicates and fields are:
 | `pcat nyif` | source gloss fields or `la … ko` clause | definition |
 | `hxik pfun` | component key vector `so` | component |
 | `cwas twot` | task key vector `mwah` | task |
-| `nyak srim` | dispatch vector `yu` | operation signature |
-| `hrut` | slot vector and descriptors | operation argument |
-| `tlic ksik` | result class and descriptors | operation result |
+| `nyak srim` | Pyash signature clause in `so`; optional Rust source path in `yu` | operation signature |
+| `tlic ksik` | output noun class in essive `swih` | operation result |
+
+The signature clause writes each argument's typed Pyac words followed by its
+case suffix, then the verb and mood. A leading `wo` quotes a typed run when its
+words include grammar; it is framing syntax and is removed by the decoder. A
+case word belongs only in the suffix, never inside a noun class. Do not add
+separate argument-label or description rows: the type and case already identify
+each dispatch input.
 
 Case words: `na` nominative, `ka` accusative, `swih` essive, `so` source, `ma`
 destination, `yu` instrumental, `mwah` comitative. Data rows end in `li`.

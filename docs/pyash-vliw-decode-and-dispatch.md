@@ -110,22 +110,17 @@ buffer with read-time validation.
 
 ### Dispatch dictionary
 
-The reference dictionary already carries the descriptive table. In
-`crates/pyac/src/dictionary/operation.rs`, `OperationSignature { verb, mood,
-arguments, results }` has `OperationParameter { case_type: ArgumentSlot {
-grammatical_case, noun_class }, tag_label, descriptive_specification }` and
-`OperationResult { noun_class, tag_label, descriptive_specification }`, with
-validation requiring a tag label and descriptive specification for every
-parameter and result. The JSON wire keeps the legacy key spellings
-(`value_type`, `name`, `description`) as a published contract with the source
-producer; those keys carry the same values as `noun_class`, `tag_label`, and
-`descriptive_specification`.
+`OperationSignature { verb, mood, arguments, results }` stores the same
+structure the source clause spells. Each argument is
+`OperationParameter { case_type: ArgumentSlot { grammatical_case, noun_class } }`;
+the Pyash clause writes the typed value followed by its grammatical case suffix.
+There are no duplicate argument-name or description rows. A result is
+`OperationResult { noun_class }`, written as its type in the essive case under
+`tlic ksik`.
 
 That key includes mood because the reference volume is the global view across
 all classes; the execution table is its `do`-only projection. The volume is
-`dictionary/reference.pyac`, built from the glyph source files in `dictionary/`. It
-keeps multiple named results, so the runtime's single destination fold is the
-part that should eventually adopt the dictionary's shape, not the reverse.
+`dictionary/reference.pyac`, built from the glyph source files in `dictionary/`.
 
 ## 6. Revision semantics
 

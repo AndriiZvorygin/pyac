@@ -200,18 +200,9 @@ fn canonicalize_entry(entry: &mut DictionaryVolumeEntry) {
         signature
             .arguments
             .sort_by(|left, right| left.case_type.cmp(&right.case_type));
-        signature.results.sort_by(|left, right| {
-            (
-                &left.noun_class,
-                &left.tag_label,
-                &left.descriptive_specification,
-            )
-                .cmp(&(
-                    &right.noun_class,
-                    &right.tag_label,
-                    &right.descriptive_specification,
-                ))
-        });
+        signature
+            .results
+            .sort_by(|left, right| left.noun_class.cmp(&right.noun_class));
     }
     entry.operation_signatures.sort_by(|left, right| {
         left.verb
@@ -221,38 +212,14 @@ fn canonicalize_entry(entry: &mut DictionaryVolumeEntry) {
             .then_with(|| {
                 left.arguments
                     .iter()
-                    .map(|arg| {
-                        (
-                            &arg.case_type,
-                            &arg.tag_label,
-                            &arg.descriptive_specification,
-                        )
-                    })
-                    .cmp(right.arguments.iter().map(|arg| {
-                        (
-                            &arg.case_type,
-                            &arg.tag_label,
-                            &arg.descriptive_specification,
-                        )
-                    }))
+                    .map(|arg| &arg.case_type)
+                    .cmp(right.arguments.iter().map(|arg| &arg.case_type))
             })
             .then_with(|| {
                 left.results
                     .iter()
-                    .map(|result| {
-                        (
-                            &result.noun_class,
-                            &result.tag_label,
-                            &result.descriptive_specification,
-                        )
-                    })
-                    .cmp(right.results.iter().map(|result| {
-                        (
-                            &result.noun_class,
-                            &result.tag_label,
-                            &result.descriptive_specification,
-                        )
-                    }))
+                    .map(|result| &result.noun_class)
+                    .cmp(right.results.iter().map(|result| &result.noun_class))
             })
     });
 }
