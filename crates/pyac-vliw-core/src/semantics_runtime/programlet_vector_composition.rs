@@ -13,7 +13,7 @@ use super::programlet_vector_values::{
 use super::scalar_product::{PRODUCE_WORD, SCALAR_WORD};
 use super::*;
 
-const SELECT_VERB: u32 = 0xaaa2;
+const READ_VERB: u32 = TEXT_READ;
 
 pub(super) fn is_programlet_vector_declaration(
     sentence: &ParsedSentence,
@@ -416,7 +416,7 @@ pub(super) fn is_programlet_vector_select(
 ) -> bool {
     if sentence.mood != DEONTIC
         || sentence.verb_length != 1
-        || sentence_at!(*tokens, sentence.verb_start) != SELECT_VERB
+        || sentence_at!(*tokens, sentence.verb_start) != READ_VERB
     {
         return false;
     }

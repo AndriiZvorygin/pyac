@@ -183,6 +183,20 @@ padding is zero; the next vector resumes indexed encoding. The count defines
 the raw extent. A decoder MUST skip exactly that many vectors and reject a
 missing block or nonzero final padding. Short quotes stay inline.
 
+Text source literals accept the readable `tyeh "..."` form with JSON escapes
+(`\"`, `\\`, `\/`, `\b`, `\f`, `\n`, `\r`, `\t`, and `\uXXXX`, including
+valid surrogate pairs). The legacy `zi.kyit.<payload>.kyit.zi` form remains valid
+with its existing escaping rules. Both source forms encode the same `0x0E1D`
+text quote, UTF-16 unit count, and payload; `tyeh` is not an additional wire
+word. The shorter spelling changes source size, not `.pyac` bytes.
+
+The bounded VLIW runtime reads a text quote with `tyac` at Sequence-way
+`atindex` (`pwoh`) and reports its code point as uint32. The `dvis lyan`
+operation reports the number of Unicode code points as uint32. Combining marks
+count separately. Wide text quotes use their declared UTF-16 extent to traverse
+raw continuation codelets; invalid surrogate pairs and out-of-range indexes
+return a malformed-value error.
+
 Vector quote layout and continuation rules are defined in
 `28-pyash-vliw-targets.md`.
 
@@ -420,19 +434,22 @@ same width. Negative values return the shared float-domain error. LayerNorm is
 composable from these primitives and ordinary vector operations; it adds no
 fused opcode.
 
-### Indexed counted-array selection
+### Indexed counted-array read
 
-The existing `kcut` selection sentence chooses one element from a counted
-uint16 quote or a type-6 float32 quote; float64 is available when the build
-enables `shader-f64`. The collection uses the perlative case `lwah`
+The `tyac` read sentence retrieves the element at the requested index from a
+counted uint16 quote or a type-6 float32 quote; float64 is available when the
+build enables `shader-f64`. The collection uses the perlative case `lwah`
 (`0x495f`); the zero-based element index uses the locative case `lwoh`
-(`0x615f`). It returns the selected scalar without copying a wide quote into a
+(`0x615f`). It returns the indexed scalar without copying a wide quote into a
 programlet-local vector. The count may be 1 through 65,535. Ordinary float
 vector locals and elementwise arithmetic remain limited to 16 lanes. The
 `kl6m psas` dot-product reduction can read a counted float quote up to 65,535
 lanes directly, without copying it into a local vector. Programlet u16 vectors
 can hold up to 32 values, matching the fixed `CoreResult` word capacity; this
 does not provide arbitrary-length sequence results.
+
+`tyac` reads an item at a specified index. `kcut` means choosing among
+alternatives.
 
 ### Programlet working output arrays
 

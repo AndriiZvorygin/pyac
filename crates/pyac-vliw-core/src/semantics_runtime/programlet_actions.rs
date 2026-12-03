@@ -51,6 +51,7 @@ impl ProgramletDependencyAction {
 pub const PROGRAMLET_DEPENDENCY_ACTION_NUMBER: u32 = 1;
 pub const PROGRAMLET_DEPENDENCY_ACTION_BOOLEAN_COPY: u32 = 2;
 pub const PROGRAMLET_DEPENDENCY_ACTION_VECTOR: u32 = 3;
+pub const PROGRAMLET_DEPENDENCY_ACTION_TEXT: u32 = 4;
 
 /// A worker result for one action. `error` uses the interpreter's normal
 /// error code, so host and CUDA wave executors report the same failure.
@@ -83,6 +84,13 @@ pub fn evaluate_programlet_dependency_action(
 ) -> ProgramletDependencyActionResult {
     if action.kind == PROGRAMLET_DEPENDENCY_ACTION_VECTOR {
         return evaluate_programlet_vector_dependency_action(action);
+    }
+    if action.kind == PROGRAMLET_DEPENDENCY_ACTION_TEXT {
+        return ProgramletDependencyActionResult {
+            value: action.left_bits,
+            value_kind: VALUE_UNSIGNED,
+            ..ProgramletDependencyActionResult::EMPTY
+        };
     }
     let result = match action.kind {
         PROGRAMLET_DEPENDENCY_ACTION_BOOLEAN_COPY
@@ -122,6 +130,107 @@ pub fn evaluate_programlet_dependency_action(
             error,
             ..ProgramletDependencyActionResult::EMPTY
         },
+    }
+}
+
+/// True when a sentence is a text length or indexed text-read action.
+///
+/// **read**, Pyac `tyac` (*read*), retrieves one Unicode scalar at its
+/// Sequence-way `atindex` position. **length**, Pyac `dvis lyan` (*length*),
+/// counts Unicode scalar values in the source text.
+pub(super) fn is_supported_text_action(
+    sentence: &ParsedSentence,
+    tokens: &SentenceView<'_, impl VliwWord>,
+) -> bool {
+    let is_read =
+        sentence.verb_length == 1 && sentence_at!(*tokens, sentence.verb_start) == TEXT_READ;
+    let is_length = sentence.verb_length == 2
+        && sentence_at!(*tokens, sentence.verb_start) == TEXT_LENGTH_FIRST
+        && sentence_at!(*tokens, sentence.verb_start + 1) == TEXT_LENGTH_SECOND;
+    if !is_read && !is_length {
+        return false;
+    }
+    let Some(source) = sentence.field(SOURCE) else {
+        return false;
+    };
+    let Some(destination) = sentence.field(DESTINATION) else {
+        return false;
+    };
+    if source.length < 2 || sentence_at!(*tokens, source.start) != TEXT_QUOTE {
+        return false;
+    }
+    let count = sentence_at!(*tokens, source.start + 1) as usize;
+    if source.length != count + 2 {
+        return false;
+    }
+    if is_read {
+        let Some(index) = sentence.field(SEQUENCE_WAY) else {
+            return false;
+        };
+        if super::programlet_values::number_value(tokens, index).is_err() {
+            return false;
+        }
+    } else if sentence.field(SEQUENCE_WAY).is_some() {
+        return false;
+    }
+    let mut target_name = NameSpan::EMPTY;
+    let mut target_kind = 0;
+    typed_output_name(tokens, destination, &mut target_name, &mut target_kind) == 0
+        && target_kind == VALUE_NUMBER
+        && sentence.field_count == if is_read { 3 } else { 2 }
+        && sentence.fields[..sentence.field_count]
+            .iter()
+            .all(|field| matches!(field.role, SOURCE | SEQUENCE_WAY | DESTINATION))
+}
+
+fn text_action_value(
+    sentence: &ParsedSentence,
+    tokens: &SentenceView<'_, impl VliwWord>,
+) -> Result<u32, u32> {
+    let source = sentence.field(SOURCE).ok_or(ERROR_MALFORMED)?;
+    if source.length < 2 || sentence_at!(*tokens, source.start) != TEXT_QUOTE {
+        return Err(ERROR_MALFORMED);
+    }
+    let units = sentence_at!(*tokens, source.start + 1) as usize;
+    if source.length != units + 2 {
+        return Err(ERROR_MALFORMED);
+    }
+    let selected = if sentence.verb_length == 1 {
+        let index = sentence.field(SEQUENCE_WAY).ok_or(ERROR_MALFORMED)?;
+        Some(super::programlet_values::number_value(tokens, index)? as usize)
+    } else {
+        None
+    };
+    let mut unit_index = 0usize;
+    let mut codepoint_index = 0usize;
+    let mut selected_value = None;
+    while unit_index < units {
+        let first = sentence_at!(*tokens, source.start + 2 + unit_index) as u16;
+        let scalar = if (0xd800..=0xdbff).contains(&first) {
+            if unit_index + 1 >= units {
+                return Err(ERROR_MALFORMED);
+            }
+            let second = sentence_at!(*tokens, source.start + 3 + unit_index) as u16;
+            if !(0xdc00..=0xdfff).contains(&second) {
+                return Err(ERROR_MALFORMED);
+            }
+            unit_index += 2;
+            0x10000 + ((u32::from(first - 0xd800) << 10) | u32::from(second - 0xdc00))
+        } else if (0xdc00..=0xdfff).contains(&first) {
+            return Err(ERROR_MALFORMED);
+        } else {
+            unit_index += 1;
+            u32::from(first)
+        };
+        if selected == Some(codepoint_index) {
+            selected_value = Some(scalar);
+        }
+        codepoint_index += 1;
+    }
+    if selected.is_some() {
+        selected_value.ok_or(ERROR_MALFORMED)
+    } else {
+        Ok(codepoint_index as u32)
     }
 }
 
@@ -234,6 +343,27 @@ pub(super) fn prepare_programlet_dependency_action(
         return Err(status);
     }
     let operator = sentence_at!(*tokens, sentence.verb_start);
+    if is_supported_text_action(sentence, tokens) {
+        let Some(target_slot) = find_local_slot(tokens, target_name, symbols, slots) else {
+            return Err(ERROR_MALFORMED);
+        };
+        let target = array_at!(*slots, target_slot);
+        if target.kind != 1 {
+            return Err(if matches!(target.kind, 2 | 4) {
+                ERROR_CONSTANT_WRITE
+            } else {
+                ERROR_UNSUPPORTED
+            });
+        }
+        return Ok(ProgramletDependencyAction {
+            kind: PROGRAMLET_DEPENDENCY_ACTION_TEXT,
+            operator,
+            target_slot: target_slot as u32,
+            left_bits: text_action_value(sentence, tokens)?,
+            left_kind: VALUE_UNSIGNED,
+            ..ProgramletDependencyAction::EMPTY
+        });
+    }
     if target_kind == VALUE_VECTOR_FLOAT {
         return prepare_programlet_vector_dependency_action(
             sentence,
@@ -659,6 +789,41 @@ pub(super) fn apply_programlet_number_action(
     frames: &mut ProgramletStack,
     frame_index: usize,
 ) -> Result<(), u32> {
+    if is_supported_text_action(sentence, tokens) {
+        if frame_index >= MAX_PROGRAMLET_CALL_DEPTH
+            || !frame_row_is_valid::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&frames.slots, frame_index)
+        {
+            return Err(ERROR_MALFORMED);
+        }
+        let destination = sentence.field(DESTINATION).ok_or(ERROR_MALFORMED)?;
+        let mut target_name = NameSpan::EMPTY;
+        let mut target_kind = 0;
+        let status = typed_output_name(tokens, destination, &mut target_name, &mut target_kind);
+        if status != 0 {
+            return Err(status);
+        }
+        if target_kind != VALUE_NUMBER {
+            return Err(ERROR_UNSUPPORTED);
+        }
+        let value = text_action_value(sentence, tokens)?;
+        let slots =
+            frame_row_mut::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&mut frames.slots, frame_index);
+        let Some(target_index) = find_local_slot(tokens, target_name, symbols, slots) else {
+            return Err(ERROR_MALFORMED);
+        };
+        let mut target = array_at!(*slots, target_index);
+        if target.kind != 1 {
+            return Err(if matches!(target.kind, 2 | 4) {
+                ERROR_CONSTANT_WRITE
+            } else {
+                ERROR_UNSUPPORTED
+            });
+        }
+        target.value = value;
+        target.value_kind = VALUE_UNSIGNED;
+        array_put!(slots, target_index, target);
+        return Ok(());
+    }
     let arguments = array_at!(frames.arguments, frame_index);
     if !frame_row_is_valid::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&frames.slots, frame_index) {
         return Err(ERROR_MALFORMED);
@@ -851,4 +1016,62 @@ pub(super) fn apply_programlet_boolean_action(
     target.value_kind = VALUE_BOOLEAN;
     array_put!(slots, target_index, target);
     Ok(())
+}
+
+#[cfg(test)]
+mod text_action_tests {
+    use super::*;
+
+    fn parse_runtime_sentence(source: &str) -> (std::vec::Vec<u32>, usize, ParsedSentence) {
+        let mut codelets = std::vec![[0u32; crate::text_encode::CODELET_WIDTH]; 8];
+        let codelet_count = crate::text_encode::encode_sentence(source, &mut codelets)
+            .expect("Pyash source encodes");
+        let words = codelets[..codelet_count]
+            .iter()
+            .flat_map(|codelet| codelet.iter().copied())
+            .collect::<std::vec::Vec<_>>();
+        let (token_count, next_codelet) =
+            collect_sentence(&words, codelet_count, 0).expect("sentence collects");
+        assert_eq!(next_codelet, codelet_count);
+        let tokens = SentenceView::new(&words, 0, token_count);
+        let mut sentence = ParsedSentence::empty();
+        assert_eq!(parse_sentence(&tokens, &mut sentence), 0);
+        (words, token_count, sentence)
+    }
+
+    /// **text**, Pyac key `tyeh`; **read**, Pyac key `tyac`.
+    #[test]
+    fn indexed_read_keeps_a_clause_marker_inside_a_wide_text_quote_as_data() {
+        let source = "tyeh \"abcdefghijklmno\" so do zron pwoh do gi hnap ma tyac tu";
+        let mut codelets = std::vec![[0u32; crate::text_encode::CODELET_WIDTH]; 8];
+        let codelet_count = crate::text_encode::encode_sentence(source, &mut codelets)
+            .expect("Pyash source encodes");
+        let raw_text = codelets[..codelet_count]
+            .iter_mut()
+            .find(|codelet| codelet[0] == u32::from(b'a'))
+            .expect("wide text starts a raw codelet");
+        raw_text[0] = DEPENDENT_CLAUSE;
+        let words = codelets[..codelet_count]
+            .iter()
+            .flat_map(|codelet| codelet.iter().copied())
+            .collect::<std::vec::Vec<_>>();
+        let (token_count, next_codelet) =
+            collect_sentence(&words, codelet_count, 0).expect("sentence collects");
+        assert_eq!(next_codelet, codelet_count);
+        let mut sentence = ParsedSentence::empty();
+        let tokens = SentenceView::new(&words, 0, token_count);
+        assert_eq!(parse_sentence(&tokens, &mut sentence), 0);
+        let tokens = SentenceView::new(&words, 0, token_count);
+        assert!(is_supported_text_action(&sentence, &tokens));
+        assert_eq!(text_action_value(&sentence, &tokens), Ok(0x257e));
+    }
+
+    #[test]
+    fn text_length_counts_a_surrogate_pair_as_one_code_point() {
+        let (words, token_count, sentence) =
+            parse_runtime_sentence("tyeh \"abcdefghijklmn😀\" so do gi hnap ma dvis lyan tu");
+        let tokens = SentenceView::new(&words, 0, token_count);
+        assert!(is_supported_text_action(&sentence, &tokens));
+        assert_eq!(text_action_value(&sentence, &tokens), Ok(15));
+    }
 }

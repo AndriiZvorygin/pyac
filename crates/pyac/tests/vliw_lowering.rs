@@ -104,7 +104,7 @@ fn append_character_vector_invocation(
     }
     source.push_str(" lwah do ");
     source.push_str(index_words);
-    source.push_str(" lwoh flut gi hnap ma kcut tu");
+    source.push_str(" lwoh flut gi hnap ma tyac tu");
     append_sentence(&source, codelets);
 }
 
@@ -122,12 +122,12 @@ fn append_hnuc_vector_invocation(
     // and its output as NUMBER_TYPE in the resulting words below.
     source.push_str(" lwah do ");
     source.push_str(index_words);
-    source.push_str(" lwoh flut gi hnap ma kcut tu");
+    source.push_str(" lwoh flut gi hnap ma tyac tu");
     append_sentence(&source, codelets);
 }
 
 #[test]
-fn vliw_program_selects_a_character_lane_from_the_supplied_text_vector() {
+fn vliw_program_reads_a_character_lane_from_the_supplied_text_vector() {
     let mut cases = vec![
         ("dog".to_owned(), "hyik", 111.0f32),
         ("dog".to_owned(), "tyut", 103.0f32),
@@ -160,15 +160,15 @@ fn vliw_program_selects_a_character_lane_from_the_supplied_text_vector() {
 }
 
 #[test]
-fn vliw_program_chooses_a_pyac_word_from_a_u16_vector() {
+fn vliw_program_reads_a_pyac_word_from_a_u16_vector() {
     let mut codelets = program();
     let values = (0..17).map(|value| value as u16).collect::<Vec<_>>();
     let mut values = values;
     values[16] = 0xaaa2; // `kcut` itself is a real Pyac HNUC in this test data.
     append_hnuc_vector_invocation(&values, "hyik hlis", &mut codelets);
     // The source encoder currently reads `do` in a typed-name signature as a
-    // number-literal opener. Retype the known float-typed `kcut` probe after
-    // encoding so this exercises its same operation with a u16 word collection.
+    // number-literal opener. Retype the known float-typed `tyac` read probe
+    // after encoding so it exercises the operation with a u16 word collection.
     for word in codelets.iter_mut().flat_map(|codelet| codelet.iter_mut()) {
         if *word == 0xaa6c {
             *word = 0x327e;

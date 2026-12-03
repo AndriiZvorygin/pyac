@@ -88,6 +88,14 @@ The decoder accepts unsigned numeric, single-character, and paragraph-letter
 payloads. Surface number rendering currently covers legacy zero through twenty;
 larger numbers remain structured until compound surface composition is added.
 
+The Rust source encoder also accepts `tyeh "..."` with JSON-style escapes.
+It emits the same text quote as the legacy `zi.kyit...kyit.zi` form. Programlet
+actions can apply `tyac` to read the code point at Sequence-way `atindex`
+(`pwoh`), or `dvis lyan` to count Unicode code points. Both return uint32;
+combining marks count separately, and supplementary characters count once.
+Wide quote continuation data is traversed by the sentence view using the quote's
+UTF-16 count.
+
 ## Numeric vector arithmetic
 
 Numeric arithmetic may take an existing unsigned numeric vector in `ob` and
@@ -197,8 +205,8 @@ not an index.
 The shared Rust runtime supports inline and uniquely resolved preceding named
 vectors, indexed continuation, 1-16 lanes, finite-value checks, same-width
 addition, scalar scaling, and ascending-lane sum. These are fixed-size vector
-operations; counted quotes have separate wide-array consumers for selection and
-dot-product reduction. Programlet mutable float32 output arrays use caller-owned
+operations; counted quotes have separate wide-array consumers for indexed reads
+and dot-product reduction. Programlet mutable float32 output arrays use caller-owned
 working storage and can be filled by indexed `kl6m psas` writes inside the
 bounded loop. The 768-wide projection benchmark uses this VLIW path with a
 named rank-two storage section, rather than generating one scalar sentence per

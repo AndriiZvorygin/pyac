@@ -177,9 +177,9 @@ vector widths use quote thickness 6 and a 16-bit logical element count
 (1-65,535), followed by typed payload. Text arrays use letter sort, thickness
 6, the sequence bit, a string count, then individually framed members. Indexed
 continuation applies to both. The wire and dictionary codecs preserve these
-counts. The programlet `kcut` selection operation can choose one element from a
-counted uint16 or float32 quote up to 65,535 elements without copying it into a
-local vector; float64 selection is available when the build enables
+counts. The programlet `tyac` read operation retrieves the indexed element from
+a counted uint16 or float32 quote up to 65,535 elements without copying it into
+a local vector; float64 reads are available when the build enables
 `shader-f64`. The `kl6m psas` dot-product reduction accepts equal-width counted
 float quotes up to 65,535 lanes and walks their payloads by reference. It also
 traverses descriptor-sized storage vectors and rows of a matrix, Pyac key

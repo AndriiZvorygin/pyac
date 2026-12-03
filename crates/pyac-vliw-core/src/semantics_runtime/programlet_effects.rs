@@ -199,6 +199,8 @@ pub(super) fn derive_sentence_effects(
             && numeric::quote_header(sentence_at!(*tokens, field.start)).valid != 0
         {
             // A typed literal is a value, not a reference.
+        } else if field.length >= 2 && sentence_at!(*tokens, field.start) == TEXT_QUOTE {
+            // A text literal is a value, not a named dependency.
         } else if field.length == 1 && matches!(sentence_at!(*tokens, field.start), TRUTH | LIE) {
             // Truth literals are reference-free.
         } else if is_current_loop_index(tokens, field) {
