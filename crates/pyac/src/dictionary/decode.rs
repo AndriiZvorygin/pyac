@@ -245,8 +245,8 @@ pub(super) fn decode_entry(
     Ok(entry)
 }
 
-/// Read the dispatch sentence itself: typed values with their case suffixes,
-/// followed by the operation verb and mood.
+/// Read the dispatch sentence itself: typed inputs with case suffixes, optional
+/// output noun classes in essive under `tlic ksik`, then the verb and mood.
 pub(super) fn decode_signature_sentence(
     words: &[u16],
     boundaries: &[bool],
