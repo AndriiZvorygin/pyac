@@ -6,8 +6,8 @@ use std::vec::Vec;
 // place that intent belongs — an atom does not mean "logits" because a test
 // section is called logits.
 //
-// `psin` = weight, `hzit` = feature, `hgut` = count, `dlek` = vector,
-// `hnap` = answer.
+// `psin` = weight, `hzit` = feature, `hgut` = count, `dlek` = vector root
+// used as an identifier, `hnap` = answer. Type declarations use `ve`.
 const WEIGHT_WORD: u32 = 0x6844;
 const FEATURE_WORD: u32 = 0xa8a0;
 const COUNT_WORD: u32 = 0xaa90;
@@ -15,7 +15,7 @@ const VECTOR_WORD: u32 = 0x2b73;
 const ANSWER_WORD: u32 = 0x4930;
 const PROJECTION_INPUT_WORD: u32 = 0x4ac6;
 const PROJECTION_ROUTINE_NAME: [u32; 2] = [0xeb0b, 0x49b3];
-const FLOAT32_VECTOR_TYPE: [u32; 3] = [FLOAT_CLASS, PLURAL_WIDTH, 0x2ede];
+const FLOAT32_VECTOR_GRAMMAR: [u32; 3] = [FLOAT_CLASS, PLURAL_WIDTH, VECTOR_GRAMMAR];
 
 /// The softmax section name is the two-word `weight feature`.
 const SOFTMAX_NAME: [u32; 2] = [WEIGHT_WORD, FEATURE_WORD];
@@ -94,15 +94,15 @@ fn append_softmax_program(words: &mut std::vec::Vec<u32>, mut invocation: std::v
     let mut definition = std::vec![NAME_TYPE];
     definition.extend(SOFTMAX_NAME);
     definition.push(NOMINATIVE);
-    definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[LOGITS_NAME]));
+    definition.extend(typed_name(&[FLOAT_CLASS, VECTOR_GRAMMAR], &[LOGITS_NAME]));
     definition.push(SOURCE);
-    definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[ANSWER_NAME]));
+    definition.extend(typed_name(&[FLOAT_CLASS, VECTOR_GRAMMAR], &[ANSWER_NAME]));
     definition.push(DESTINATION);
     definition.extend([CEREMONY, MOOD_DEFINITION]);
     append_auto(words, &definition);
 
     let mut maximum = std::vec![NAME_TYPE, LOGITS_NAME, SOURCE];
-    maximum.extend(typed_name(&[FLOAT_TYPE], &[MAXIMUM_NAME]));
+    maximum.extend(typed_name(&[FLOAT_CLASS], &[MAXIMUM_NAME]));
     maximum.push(DESTINATION);
     maximum.extend([0xa9b2, 0xa831, DEONTIC]);
     append_auto(words, &maximum);
@@ -110,24 +110,27 @@ fn append_softmax_program(words: &mut std::vec::Vec<u32>, mut invocation: std::v
     let mut subtract = std::vec![NAME_TYPE, LOGITS_NAME, SOURCE];
     subtract.extend(typed_name(&[], &[MAXIMUM_NAME]));
     subtract.push(COMITATIVE);
-    subtract.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[SHIFTED_NAME]));
+    subtract.extend(typed_name(&[FLOAT_CLASS, VECTOR_GRAMMAR], &[SHIFTED_NAME]));
     subtract.extend([DESTINATION, 0xabd2, DEONTIC]);
     append_auto(words, &subtract);
 
     let mut exponential = std::vec![NAME_TYPE, SHIFTED_NAME, SOURCE];
-    exponential.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[EXPONENTIALS_NAME]));
+    exponential.extend(typed_name(
+        &[FLOAT_CLASS, VECTOR_GRAMMAR],
+        &[EXPONENTIALS_NAME],
+    ));
     exponential.extend([DESTINATION, 0x8c29, DEONTIC]);
     append_auto(words, &exponential);
 
     let mut sum = std::vec![NAME_TYPE, EXPONENTIALS_NAME, SOURCE];
-    sum.extend(typed_name(&[FLOAT_TYPE], &[DENOMINATOR_NAME]));
+    sum.extend(typed_name(&[FLOAT_CLASS], &[DENOMINATOR_NAME]));
     sum.extend([DESTINATION, 0xbc8a, DEONTIC]);
     append_auto(words, &sum);
 
     let mut divide = std::vec![NAME_TYPE, EXPONENTIALS_NAME, SOURCE];
     divide.extend(typed_name(&[], &[DENOMINATOR_NAME]));
     divide.push(COMITATIVE);
-    divide.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[ANSWER_NAME]));
+    divide.extend(typed_name(&[FLOAT_CLASS, VECTOR_GRAMMAR], &[ANSWER_NAME]));
     divide.extend([DESTINATION, 0x8893, DEONTIC]);
     append_auto(words, &divide);
 
@@ -144,7 +147,7 @@ fn append_softmax_program(words: &mut std::vec::Vec<u32>, mut invocation: std::v
     append_auto(words, &close);
 
     invocation.push(SOURCE);
-    invocation.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[ANSWER_NAME]));
+    invocation.extend(typed_name(&[FLOAT_CLASS, VECTOR_GRAMMAR], &[ANSWER_NAME]));
     invocation.push(DESTINATION);
     invocation.extend([SOFTMAX_NAME[0], SOFTMAX_NAME[1], DEONTIC]);
     append_auto(words, &invocation);
@@ -175,18 +178,18 @@ fn append_vector_binary(words: &mut std::vec::Vec<u32>, left: &[f32], right: &[f
     let right_name = WEIGHT_WORD;
     let output_name = ANSWER_NAME;
     let mut definition = std::vec![NAME_TYPE, routine[0], routine[1], NOMINATIVE];
-    definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[left_name]));
+    definition.extend(typed_name(&[FLOAT_CLASS, VECTOR_GRAMMAR], &[left_name]));
     definition.push(SOURCE);
-    definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[right_name]));
+    definition.extend(typed_name(&[FLOAT_CLASS, VECTOR_GRAMMAR], &[right_name]));
     definition.push(COMITATIVE);
-    definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[output_name]));
+    definition.extend(typed_name(&[FLOAT_CLASS, VECTOR_GRAMMAR], &[output_name]));
     definition.extend([DESTINATION, CEREMONY, MOOD_DEFINITION]);
     append_auto(words, &definition);
 
     let mut add = std::vec![NAME_TYPE, left_name, SOURCE];
-    add.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[right_name]));
+    add.extend(typed_name(&[FLOAT_CLASS, VECTOR_GRAMMAR], &[right_name]));
     add.push(COMITATIVE);
-    add.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[output_name]));
+    add.extend(typed_name(&[FLOAT_CLASS, VECTOR_GRAMMAR], &[output_name]));
     add.push(DESTINATION);
     add.extend_from_slice(verb);
     add.push(DEONTIC);
@@ -209,7 +212,7 @@ fn append_vector_binary(words: &mut std::vec::Vec<u32>, left: &[f32], right: &[f
     invocation.push(SOURCE);
     invocation.extend(f32_quote(right));
     invocation.push(COMITATIVE);
-    invocation.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[output_name]));
+    invocation.extend(typed_name(&[FLOAT_CLASS, VECTOR_GRAMMAR], &[output_name]));
     invocation.extend([DESTINATION, routine[0], routine[1], DEONTIC]);
     append_auto(words, &invocation);
 }
@@ -222,13 +225,13 @@ fn append_vector_action(
 ) {
     let routine = SOFTMAX_NAME;
     let mut definition = std::vec![NAME_TYPE, routine[0], routine[1], NOMINATIVE];
-    definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[LOGITS_NAME]));
+    definition.extend(typed_name(&[FLOAT_CLASS, VECTOR_GRAMMAR], &[LOGITS_NAME]));
     definition.push(SOURCE);
     if scalar.is_some() {
-        definition.extend(typed_name(&[FLOAT_TYPE], &[WEIGHT_WORD]));
+        definition.extend(typed_name(&[FLOAT_CLASS], &[WEIGHT_WORD]));
         definition.push(COMITATIVE);
     }
-    definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[ANSWER_NAME]));
+    definition.extend(typed_name(&[FLOAT_CLASS, VECTOR_GRAMMAR], &[ANSWER_NAME]));
     definition.extend([DESTINATION, CEREMONY, MOOD_DEFINITION]);
     append_auto(words, &definition);
 
@@ -237,7 +240,7 @@ fn append_vector_action(
         action.extend([0xd01d, scalar.to_bits() & 0xffff, scalar.to_bits() >> 16]);
         action.push(COMITATIVE);
     }
-    action.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[ANSWER_NAME]));
+    action.extend(typed_name(&[FLOAT_CLASS, VECTOR_GRAMMAR], &[ANSWER_NAME]));
     action.extend([DESTINATION, verb, DEONTIC]);
     append_auto(words, &action);
 
@@ -260,7 +263,7 @@ fn append_vector_action(
         invocation.extend([0xd01d, scalar.to_bits() & 0xffff, scalar.to_bits() >> 16]);
         invocation.push(COMITATIVE);
     }
-    invocation.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[ANSWER_NAME]));
+    invocation.extend(typed_name(&[FLOAT_CLASS, VECTOR_GRAMMAR], &[ANSWER_NAME]));
     invocation.extend([DESTINATION, routine[0], routine[1], DEONTIC]);
     append_auto(words, &invocation);
 }
@@ -274,22 +277,22 @@ fn append_f64_vector_operation(
     verb: &[u32],
 ) {
     let mut definition = std::vec![NAME_TYPE, SOFTMAX_NAME[0], SOFTMAX_NAME[1], NOMINATIVE];
-    definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[LOGITS_NAME]));
+    definition.extend(typed_name(&[FLOAT_CLASS, VECTOR_GRAMMAR], &[LOGITS_NAME]));
     definition.push(SOURCE);
     if other_vector.is_some() {
-        definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[WEIGHT_WORD]));
+        definition.extend(typed_name(&[FLOAT_CLASS, VECTOR_GRAMMAR], &[WEIGHT_WORD]));
         definition.push(COMITATIVE);
     } else if scalar.is_some() {
-        definition.extend(typed_name(&[FLOAT_TYPE], &[WEIGHT_WORD]));
+        definition.extend(typed_name(&[FLOAT_CLASS], &[WEIGHT_WORD]));
         definition.push(COMITATIVE);
     }
-    definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[ANSWER_NAME]));
+    definition.extend(typed_name(&[FLOAT_CLASS, VECTOR_GRAMMAR], &[ANSWER_NAME]));
     definition.extend([DESTINATION, CEREMONY, MOOD_DEFINITION]);
     append_auto(words, &definition);
 
     let mut action = std::vec![NAME_TYPE, LOGITS_NAME, SOURCE];
     if other_vector.is_some() {
-        action.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[WEIGHT_WORD]));
+        action.extend(typed_name(&[FLOAT_CLASS, VECTOR_GRAMMAR], &[WEIGHT_WORD]));
         action.push(COMITATIVE);
     } else if let Some(scalar) = scalar {
         let bits = scalar.to_bits();
@@ -302,7 +305,7 @@ fn append_f64_vector_operation(
             COMITATIVE,
         ]);
     }
-    action.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[ANSWER_NAME]));
+    action.extend(typed_name(&[FLOAT_CLASS, VECTOR_GRAMMAR], &[ANSWER_NAME]));
     action.extend([DESTINATION, verb[0]]);
     if verb.len() == 2 {
         action.push(verb[1]);
@@ -339,7 +342,7 @@ fn append_f64_vector_operation(
             COMITATIVE,
         ]);
     }
-    invocation.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[ANSWER_NAME]));
+    invocation.extend(typed_name(&[FLOAT_CLASS, VECTOR_GRAMMAR], &[ANSWER_NAME]));
     invocation.extend([DESTINATION, SOFTMAX_NAME[0], SOFTMAX_NAME[1], DEONTIC]);
     append_auto(words, &invocation);
 }
@@ -562,7 +565,7 @@ fn append_wide_exponential_program(
     lanes: usize,
 ) {
     let mut definition = std::vec![NAME_TYPE, ANSWER_ROUTINE, NOMINATIVE];
-    definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[LOGITS_NAME]));
+    definition.extend(typed_name(&FLOAT32_VECTOR_GRAMMAR, &[LOGITS_NAME]));
     definition.push(SOURCE);
     definition.extend(typed_name(&[NUMBER_TYPE], &[ANSWER_NAME]));
     definition.extend([DESTINATION, CEREMONY, MOOD_DEFINITION]);
@@ -571,13 +574,13 @@ fn append_wide_exponential_program(
     append_mutable_output_vector(words, EXPONENTIALS_NAME, lanes as u32);
     append_mutable_output_vector(words, SECOND_EXPONENTIALS_NAME, lanes as u32);
     let mut exponential = std::vec![NAME_TYPE, LOGITS_NAME, SOURCE];
-    exponential.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[EXPONENTIALS_NAME]));
+    exponential.extend(typed_name(&FLOAT32_VECTOR_GRAMMAR, &[EXPONENTIALS_NAME]));
     exponential.extend([DESTINATION, EXPONENTIAL, DEONTIC]);
     append_auto(words, &exponential);
 
     let mut second_exponential = std::vec![NAME_TYPE, EXPONENTIALS_NAME, SOURCE];
     second_exponential.extend(typed_name(
-        &FLOAT32_VECTOR_TYPE,
+        &FLOAT32_VECTOR_GRAMMAR,
         &[SECOND_EXPONENTIALS_NAME],
     ));
     second_exponential.extend([DESTINATION, EXPONENTIAL, DEONTIC]);
@@ -616,29 +619,29 @@ fn append_wide_vector_action_program(
     lanes: usize,
 ) {
     let mut definition = std::vec![NAME_TYPE, ANSWER_ROUTINE, NOMINATIVE];
-    definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[LOGITS_NAME]));
+    definition.extend(typed_name(&FLOAT32_VECTOR_GRAMMAR, &[LOGITS_NAME]));
     definition.push(SOURCE);
     if right_vector_quote.is_some() {
-        definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[WEIGHT_WORD]));
+        definition.extend(typed_name(&FLOAT32_VECTOR_GRAMMAR, &[WEIGHT_WORD]));
         definition.push(COMITATIVE);
     } else if scalar.is_some() {
-        definition.extend(typed_name(&[FLOAT_TYPE], &[COUNT_WORD]));
+        definition.extend(typed_name(&[FLOAT_CLASS], &[COUNT_WORD]));
         definition.push(COMITATIVE);
     }
-    definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[ANSWER_NAME]));
+    definition.extend(typed_name(&FLOAT32_VECTOR_GRAMMAR, &[ANSWER_NAME]));
     definition.extend([DESTINATION, CEREMONY, MOOD_DEFINITION]);
     append_auto(words, &definition);
 
     append_mutable_output_vector(words, EXPONENTIALS_NAME, lanes as u32);
     let mut action = std::vec![NAME_TYPE, LOGITS_NAME, SOURCE];
     if right_vector_quote.is_some() {
-        action.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[WEIGHT_WORD]));
+        action.extend(typed_name(&FLOAT32_VECTOR_GRAMMAR, &[WEIGHT_WORD]));
         action.push(COMITATIVE);
     } else if scalar.is_some() {
-        action.extend(typed_name(&[FLOAT_TYPE], &[COUNT_WORD]));
+        action.extend(typed_name(&[FLOAT_CLASS], &[COUNT_WORD]));
         action.push(COMITATIVE);
     }
-    action.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[EXPONENTIALS_NAME]));
+    action.extend(typed_name(&FLOAT32_VECTOR_GRAMMAR, &[EXPONENTIALS_NAME]));
     action.push(DESTINATION);
     action.extend_from_slice(verb);
     action.push(DEONTIC);
@@ -667,7 +670,7 @@ fn append_wide_vector_action_program(
         let bits = value.to_bits();
         invocation.extend([0xd01d, bits & 0xffff, bits >> 16, COMITATIVE]);
     }
-    invocation.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[ANSWER_NAME]));
+    invocation.extend(typed_name(&FLOAT32_VECTOR_GRAMMAR, &[ANSWER_NAME]));
     invocation.extend([DESTINATION, ANSWER_ROUTINE, DEONTIC]);
     append_auto(words, &invocation);
 }
@@ -689,10 +692,10 @@ fn append_extremum_reduction_program_with_comitative(
     comitative: Option<f32>,
 ) {
     let mut definition = std::vec![NAME_TYPE, ANSWER_ROUTINE, NOMINATIVE];
-    definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[LOGITS_NAME]));
+    definition.extend(typed_name(&[FLOAT_CLASS, VECTOR_GRAMMAR], &[LOGITS_NAME]));
     definition.push(SOURCE);
     if comitative.is_some() {
-        definition.extend(typed_name(&[FLOAT_TYPE], &[COUNT_WORD]));
+        definition.extend(typed_name(&[FLOAT_CLASS], &[COUNT_WORD]));
         definition.push(COMITATIVE);
     }
     definition.extend(typed_name(&[output_type], &[ANSWER_NAME]));
@@ -701,7 +704,7 @@ fn append_extremum_reduction_program_with_comitative(
 
     let mut extremum_index = std::vec![NAME_TYPE, LOGITS_NAME, SOURCE];
     if comitative.is_some() {
-        extremum_index.extend(typed_name(&[FLOAT_TYPE], &[COUNT_WORD]));
+        extremum_index.extend(typed_name(&[FLOAT_CLASS], &[COUNT_WORD]));
         extremum_index.push(COMITATIVE);
     }
     extremum_index.extend(typed_name(&[output_type], &[ANSWER_NAME]));
@@ -753,7 +756,7 @@ fn f32_quote(values: &[f32]) -> std::vec::Vec<u32> {
 }
 
 fn append_mutable_output_vector(words: &mut std::vec::Vec<u32>, name: u32, length: u32) {
-    let mut tokens = typed_name(&FLOAT32_VECTOR_TYPE, &[name]);
+    let mut tokens = typed_name(&FLOAT32_VECTOR_GRAMMAR, &[name]);
     tokens.extend([
         NOMINATIVE,
         NUMBER_QUOTE,
@@ -771,11 +774,11 @@ fn append_projection_program(words: &mut std::vec::Vec<u32>, width: u32) {
     let mut definition = std::vec![NAME_TYPE];
     definition.extend_from_slice(&PROJECTION_ROUTINE_NAME);
     definition.push(NOMINATIVE);
-    definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[INPUT]));
+    definition.extend(typed_name(&FLOAT32_VECTOR_GRAMMAR, &[INPUT]));
     definition.push(SOURCE);
-    definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[WEIGHTS]));
+    definition.extend(typed_name(&FLOAT32_VECTOR_GRAMMAR, &[WEIGHTS]));
     definition.push(INSTRUMENTAL);
-    definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[ANSWER_NAME]));
+    definition.extend(typed_name(&FLOAT32_VECTOR_GRAMMAR, &[ANSWER_NAME]));
     definition.extend([DESTINATION, CEREMONY, MOOD_DEFINITION]);
     append_auto(words, &definition);
 
@@ -838,12 +841,12 @@ fn append_matrix_product_row_program(words: &mut std::vec::Vec<u32>, width: u32,
     let mut definition = std::vec![NAME_TYPE];
     definition.extend_from_slice(&PROJECTION_ROUTINE_NAME);
     definition.push(NOMINATIVE);
-    definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[LEFT]));
+    definition.extend(typed_name(&FLOAT32_VECTOR_GRAMMAR, &[LEFT]));
     definition.push(SOURCE);
-    definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[RIGHT_TRANSPOSED]));
+    definition.extend(typed_name(&FLOAT32_VECTOR_GRAMMAR, &[RIGHT_TRANSPOSED]));
     definition.push(INSTRUMENTAL);
     definition.extend([NUMBER_QUOTE, 0, SEQUENCE_WAY]);
-    definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[ANSWER_NAME]));
+    definition.extend(typed_name(&FLOAT32_VECTOR_GRAMMAR, &[ANSWER_NAME]));
     definition.extend([DESTINATION, CEREMONY, MOOD_DEFINITION]);
     append_auto(words, &definition);
 
@@ -897,7 +900,7 @@ fn append_matrix_product_row_program(words: &mut std::vec::Vec<u32>, width: u32,
         width,
         TO_INDEX,
     ]);
-    invocation.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[ANSWER_NAME]));
+    invocation.extend(typed_name(&FLOAT32_VECTOR_GRAMMAR, &[ANSWER_NAME]));
     invocation.push(DESTINATION);
     invocation.extend_from_slice(&PROJECTION_ROUTINE_NAME);
     invocation.push(DEONTIC);
@@ -946,7 +949,7 @@ fn matrix_storage(
             byte_length,
             4,
             matrix.len() as u32,
-            FLOAT_TYPE,
+            FLOAT_CLASS,
             2,
             rows as u32,
             columns as u32,
@@ -1010,7 +1013,7 @@ fn projection_storage(
         (width * 4) as u32,
         4,
         width as u32,
-        FLOAT_TYPE,
+        FLOAT_CLASS,
         1,
         width as u32,
         0,
@@ -1026,7 +1029,7 @@ fn projection_storage(
         (width * width * 4) as u32,
         4,
         (width * width) as u32,
-        FLOAT_TYPE,
+        FLOAT_CLASS,
         2,
         width as u32,
         width as u32,
@@ -1119,7 +1122,7 @@ fn scalar_subtraction_signature_does_not_enter_vector_dispatch() {
         0,
         0x4000,
         COMITATIVE,
-        FLOAT_TYPE,
+        FLOAT_CLASS,
         NAME_TYPE,
         ANSWER_NAME,
         DESTINATION,
@@ -1341,7 +1344,7 @@ fn programlet_dot_product_consumes_768_lane_counted_quote_arguments() {
     tokens.extend(f32_quote(&right_values));
     let right_case = tokens.len();
     tokens.push(INSTRUMENTAL);
-    tokens.extend([FLOAT_TYPE, NAME_TYPE, ANSWER_NAME]);
+    tokens.extend([FLOAT_CLASS, NAME_TYPE, ANSWER_NAME]);
     let destination_case = tokens.len();
     tokens.extend([DESTINATION, 0x0d62, 0x8944, DEONTIC]);
     let mood = tokens.len() - 1;
@@ -1389,7 +1392,7 @@ fn programlet_returns_wide_mutable_output_as_a_named_storage_reference() {
 
     let mut words = std::vec::Vec::new();
     let mut definition = std::vec![NAME_TYPE, ANSWER_ROUTINE, NOMINATIVE];
-    definition.extend(typed_name(&[VECTOR_TYPE, FLOAT_TYPE], &[OUTPUT]));
+    definition.extend(typed_name(&[FLOAT_CLASS, VECTOR_GRAMMAR], &[OUTPUT]));
     definition.extend([DESTINATION, CEREMONY, MOOD_DEFINITION]);
     append_auto(&mut words, &definition);
 
@@ -1425,8 +1428,8 @@ fn programlet_returns_wide_mutable_output_as_a_named_storage_reference() {
     append_auto(
         &mut words,
         &[
-            VECTOR_TYPE,
-            FLOAT_TYPE,
+            FLOAT_CLASS,
+            VECTOR_GRAMMAR,
             NAME_TYPE,
             OUTPUT,
             DESTINATION,
@@ -1925,7 +1928,7 @@ fn minimum_with_unsigned_output_returns_the_first_minimum_index() {
 #[test]
 fn minimum_with_float_output_returns_the_minimum_value() {
     let mut words = std::vec::Vec::new();
-    append_minimum_reduction_program(&mut words, f32_quote(&[3.0, -2.0, -2.0, 0.0]), FLOAT_TYPE);
+    append_minimum_reduction_program(&mut words, f32_quote(&[3.0, -2.0, -2.0, 0.0]), FLOAT_CLASS);
     let result = run(&words);
     assert_eq!(result.error, 0, "{result:?}");
     assert_eq!(result.value_kind, VALUE_FLOAT32);
@@ -1949,7 +1952,7 @@ fn minimum_reduction_rejects_a_comitative_operand() {
     append_extremum_reduction_program_with_comitative(
         &mut words,
         f32_quote(&[1.0, -1.0]),
-        FLOAT_TYPE,
+        FLOAT_CLASS,
         &[0xeb44, 0xa831],
         Some(1.0),
     );
@@ -1984,7 +1987,7 @@ fn parallel_minimum_value_worker_matches_sequential_semantics() {
     let mut values = std::vec![1.0f32; 128];
     values[63] = -100.0;
     values[64] = -100.0;
-    append_minimum_reduction_program(&mut words, f32_quote(&values), FLOAT_TYPE);
+    append_minimum_reduction_program(&mut words, f32_quote(&values), FLOAT_CLASS);
 
     let expected = run(&words);
     assert_eq!(expected.error, 0, "{expected:?}");
@@ -2003,7 +2006,7 @@ fn parallel_minimum_value_worker_matches_sequential_semantics() {
 fn parallel_minimum_preserves_the_first_signed_zero_tie() {
     for values in [[0.0f32, -0.0], [-0.0, 0.0]] {
         let mut words = std::vec::Vec::new();
-        append_minimum_reduction_program(&mut words, f32_quote(&values), FLOAT_TYPE);
+        append_minimum_reduction_program(&mut words, f32_quote(&values), FLOAT_CLASS);
         let expected = run(&words);
         assert_eq!(expected.error, 0, "{expected:?}");
         let (actual, calls, lanes) = run_with_counting_lane_executor(&words);
@@ -2047,7 +2050,7 @@ fn counted_storage_vectors_support_maximum_and_minimum_reductions() {
         (LANES * 4) as u32,
         4,
         LANES as u32,
-        FLOAT_TYPE,
+        FLOAT_CLASS,
         1,
         LANES as u32,
         0,
@@ -2065,7 +2068,7 @@ fn counted_storage_vectors_support_maximum_and_minimum_reductions() {
         (&[0xa9b2, 0xa831][..], NUMBER_TYPE, VALUE_UNSIGNED, 65_533),
         (
             &[0xeb44, 0xa831][..],
-            FLOAT_TYPE,
+            FLOAT_CLASS,
             VALUE_FLOAT32,
             1.0f32.to_bits(),
         ),
@@ -2073,7 +2076,7 @@ fn counted_storage_vectors_support_maximum_and_minimum_reductions() {
         let mut words = std::vec::Vec::new();
         append_extremum_reduction_program(
             &mut words,
-            typed_name(&FLOAT32_VECTOR_TYPE, &[LOGITS_NAME]),
+            typed_name(&FLOAT32_VECTOR_GRAMMAR, &[LOGITS_NAME]),
             output_type,
             verb,
         );
@@ -2148,7 +2151,7 @@ fn counted_working_storage_vectors_support_maximum_and_minimum_reductions() {
         (&[0xa9b2, 0xa831][..], NUMBER_TYPE, VALUE_UNSIGNED, 0),
         (
             &[0xeb44, 0xa831][..],
-            FLOAT_TYPE,
+            FLOAT_CLASS,
             VALUE_FLOAT32,
             0.0f32.to_bits(),
         ),
@@ -2267,7 +2270,7 @@ fn counted_quote_sum_supports_full_width_sequentially() {
         .map(|lane| (lane % 4) as f32 / 4.0 - 0.25)
         .collect::<std::vec::Vec<_>>();
     let mut words = std::vec::Vec::new();
-    append_extremum_reduction_program(&mut words, f32_quote(&values), FLOAT_TYPE, &[0xbc8a]);
+    append_extremum_reduction_program(&mut words, f32_quote(&values), FLOAT_CLASS, &[0xbc8a]);
 
     let result = run(&words);
     let expected = values
@@ -2289,7 +2292,7 @@ fn counted_float64_quote_sum_supports_full_width_sequentially() {
         .map(|lane| (lane % 4) as f64 / 4.0 - 0.25)
         .collect::<std::vec::Vec<_>>();
     let mut words = std::vec::Vec::new();
-    append_extremum_reduction_program(&mut words, f64_quote(&values), FLOAT_TYPE, &[0xbc8a]);
+    append_extremum_reduction_program(&mut words, f64_quote(&values), FLOAT_CLASS, &[0xbc8a]);
 
     let result = run(&words);
     let expected = values
@@ -2351,7 +2354,7 @@ fn counted_float64_quote_minimum_value_supports_full_width() {
     values[65_533] = -100.0;
     values[65_534] = -100.0;
     let mut words = std::vec::Vec::new();
-    append_minimum_reduction_program(&mut words, f64_quote(&values), FLOAT_TYPE);
+    append_minimum_reduction_program(&mut words, f64_quote(&values), FLOAT_CLASS);
 
     let result = run(&words);
     let (worker_result, calls, lanes) = run_with_counting_lane_executor(&words);
@@ -2386,7 +2389,7 @@ fn counted_external_float64_storage_supports_minimum_value_and_first_argmin() {
         (LANES * 8) as u32,
         8,
         LANES as u32,
-        FLOAT_TYPE,
+        FLOAT_CLASS,
         1,
         LANES as u32,
         0,
@@ -2402,7 +2405,7 @@ fn counted_external_float64_storage_supports_minimum_value_and_first_argmin() {
 
     for (output_type, expected_kind, expected_value) in [
         (NUMBER_TYPE, VALUE_UNSIGNED, 65_533),
-        (FLOAT_TYPE, VALUE_FLOAT64, (-100.0f64).to_bits() as u32),
+        (FLOAT_CLASS, VALUE_FLOAT64, (-100.0f64).to_bits() as u32),
     ] {
         let mut words = std::vec::Vec::new();
         let input_type = [FLOAT_CLASS, 0x6b57, VECTOR_GRAMMAR];
@@ -2903,7 +2906,7 @@ fn parallel_maximum_value_worker_matches_sequential_semantics() {
     let mut values = std::vec![-1.0f32; 128];
     values[63] = 100.0;
     values[64] = 100.0;
-    append_maximum_reduction_program(&mut words, f32_quote(&values), FLOAT_TYPE);
+    append_maximum_reduction_program(&mut words, f32_quote(&values), FLOAT_CLASS);
     let expected = run(&words);
     assert_eq!(expected.error, 0, "{expected:?}");
     assert_eq!(expected.value_kind, VALUE_FLOAT32);
@@ -3049,13 +3052,13 @@ fn float64_vector_operations_use_the_lane_worker_and_match_sequential_semantics(
 
 fn append_u16_echo_program(words: &mut std::vec::Vec<u32>, values: &[u16]) {
     let mut definition = std::vec![NAME_TYPE, ANSWER_ROUTINE, NOMINATIVE];
-    definition.extend(typed_name(&[VECTOR_TYPE, NUMBER_TYPE], &WORD_FORM_NAME));
+    definition.extend(typed_name(&[VECTOR_GRAMMAR, NUMBER_TYPE], &WORD_FORM_NAME));
     definition.push(SOURCE);
-    definition.extend(typed_name(&[VECTOR_TYPE, NUMBER_TYPE], &[ANSWER_NAME]));
+    definition.extend(typed_name(&[VECTOR_GRAMMAR, NUMBER_TYPE], &[ANSWER_NAME]));
     definition.extend([DESTINATION, CEREMONY, MOOD_DEFINITION]);
     append_auto(words, &definition);
 
-    let mut returned = typed_name(&[VECTOR_TYPE, NUMBER_TYPE], &WORD_FORM_NAME);
+    let mut returned = typed_name(&[VECTOR_GRAMMAR, NUMBER_TYPE], &WORD_FORM_NAME);
     returned.extend([NOMINATIVE, MOOD_RETURN]);
     append_auto(words, &returned);
     append_auto(
@@ -3072,7 +3075,7 @@ fn append_u16_echo_program(words: &mut std::vec::Vec<u32>, values: &[u16]) {
     let mut invocation = std::vec![0x8e1d, values.len() as u32];
     invocation.extend(values.iter().map(|value| *value as u32));
     invocation.push(SOURCE);
-    invocation.extend(typed_name(&[VECTOR_TYPE, NUMBER_TYPE], &[ANSWER_NAME]));
+    invocation.extend(typed_name(&[VECTOR_GRAMMAR, NUMBER_TYPE], &[ANSWER_NAME]));
     invocation.push(DESTINATION);
     invocation.extend([ANSWER_ROUTINE, DEONTIC]);
     append_auto(words, &invocation);

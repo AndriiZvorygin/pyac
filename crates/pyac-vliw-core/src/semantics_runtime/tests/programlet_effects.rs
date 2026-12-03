@@ -318,16 +318,16 @@ fn vector_arithmetic_derives_whole_vector_case_reads_and_write() {
     let other = 0x4930;
     let output = 0x6844;
     let tokens = [
-        VECTOR_TYPE,
-        FLOAT_TYPE,
+        FLOAT_CLASS,
+        VECTOR_GRAMMAR,
         input,
         SOURCE,
-        VECTOR_TYPE,
-        FLOAT_TYPE,
+        FLOAT_CLASS,
+        VECTOR_GRAMMAR,
         other,
         COMITATIVE,
-        VECTOR_TYPE,
-        FLOAT_TYPE,
+        FLOAT_CLASS,
+        VECTOR_GRAMMAR,
         output,
         DESTINATION,
         PLUS,

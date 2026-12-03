@@ -149,7 +149,7 @@ fn typed_name_span_decodes_scalar_vector_and_untyped_field_layouts() {
     let mut vector_words = std::vec::Vec::new();
     append_sentence(
         &mut vector_words,
-        &[VECTOR_TYPE, FLOAT_TYPE, NAME_TYPE, 0xaaa2],
+        &[FLOAT_CLASS, VECTOR_GRAMMAR, NAME_TYPE, 0xaaa2],
         &[4],
     );
     let vector_view = SentenceView::new(&vector_words, 0, 4);
@@ -168,6 +168,28 @@ fn typed_name_span_decodes_scalar_vector_and_untyped_field_layouts() {
     );
     assert_eq!(kind, VALUE_VECTOR_FLOAT);
     assert_eq!((name.start, name.length), (3, 1));
+
+    // The lexical roots `dlek` (vector) and `flut` (float) are not type words.
+    let mut root_typed_words = std::vec::Vec::new();
+    append_sentence(
+        &mut root_typed_words,
+        &[0x2b73, 0xaa6c, NAME_TYPE, 0xaaa2],
+        &[4],
+    );
+    let root_typed_view = SentenceView::new(&root_typed_words, 0, 4);
+    assert_eq!(
+        typed_name_span(
+            &root_typed_view,
+            SentenceField {
+                role: NOMINATIVE,
+                start: 0,
+                length: 4,
+            },
+            &mut name,
+            &mut kind,
+        ),
+        ERROR_MALFORMED
+    );
 
     let mut plain_words = std::vec::Vec::new();
     append_sentence(&mut plain_words, &[NAME_TYPE, 0x9abc], &[2]);

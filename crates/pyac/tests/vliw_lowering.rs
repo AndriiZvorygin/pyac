@@ -104,7 +104,7 @@ fn append_character_vector_invocation(
     }
     source.push_str(" lwah do ");
     source.push_str(index_words);
-    source.push_str(" lwoh flut gi hnap ma tyac tu");
+    source.push_str(" lwoh fyih gi hnap ma tyac tu");
     append_sentence(&source, codelets);
 }
 
@@ -118,11 +118,11 @@ fn append_hnuc_vector_invocation(
         source.push(' ');
         source.push_str(&value.to_string());
     }
-    // `flut` is a source-encoder placeholder here; the test retypes the routine
+    // `fyih` is a source-encoder placeholder here; the test retypes the routine
     // and its output as NUMBER_TYPE in the resulting words below.
     source.push_str(" lwah do ");
     source.push_str(index_words);
-    source.push_str(" lwoh flut gi hnap ma tyac tu");
+    source.push_str(" lwoh fyih gi hnap ma tyac tu");
     append_sentence(&source, codelets);
 }
 

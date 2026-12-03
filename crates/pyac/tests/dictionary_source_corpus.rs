@@ -313,7 +313,7 @@ fn an_operation_signature_with_arguments_and_results_round_trips() {
             OperationParameter {
                 case_type: ArgumentSlot {
                     grammatical_case: vec![0x243e, 0x495f],
-                    noun_class: vec![pyac_vliw_core::word_code::encode("dlek").unwrap(), 0x327e],
+                    noun_class: vec![pyac_vliw_core::word_code::encode("ve").unwrap(), 0x327e],
                 },
             },
         ],
@@ -326,10 +326,10 @@ fn an_operation_signature_with_arguments_and_results_round_trips() {
     let volume = volume(entry);
     let source = pyac::dictionary::decode_pyac_source(&volume).expect("render signature source");
     assert!(source.contains("la gi ka"));
-    assert!(source.contains("dlek do"));
+    assert!(source.contains("ve do"));
     assert!(source.contains("plus li ko so"));
     assert!(!source.contains("la wo gi"));
-    assert!(!source.contains("wo dlek"));
+    assert!(!source.contains("wo ve"));
     assert!(source.contains("pyac_vliw_core::semantics_runtime::dispatch::interpret_group"));
     assert!(
         !source.contains("so hrut li"),
@@ -344,6 +344,89 @@ fn an_operation_signature_with_arguments_and_results_round_trips() {
         "glyph signature words decode to the same dispatch types and cases"
     );
     round_trips("signature", volume);
+}
+
+#[test]
+fn tyac_text_read_signature_names_its_vector_type_and_rust_source() {
+    let source = include_str!("../../../dictionary/tyac.pya");
+    let rust_source =
+        "crates/pyac-vliw-core/src/semantics_runtime/programlet_actions.rs::text_action_value";
+    assert!(source.lines().any(|line| {
+        line == format!(
+            "la do gi ma tyeh so do pwoh tyac tu ko so zi.kyit.{rust_source}.kyit.zi yu nyak srim li"
+        )
+    }));
+}
+
+#[test]
+fn operation_vector_types_use_the_grammar_word_ve() {
+    let dictionary = std::fs::read_dir("../../dictionary").expect("dictionary source directory");
+    for entry in dictionary {
+        let path = entry.expect("dictionary entry").path();
+        if path.extension().is_none_or(|extension| extension != "pya")
+            || path
+                .file_name()
+                .is_some_and(|name| name.to_string_lossy().starts_with("tlut_tyas_"))
+        {
+            continue;
+        }
+        let source = std::fs::read_to_string(&path).expect("operation source");
+        for line in source
+            .lines()
+            .filter(|line| line.starts_with("la ") && line.contains("nyak srim li"))
+        {
+            let words = line.split_whitespace().collect::<Vec<_>>();
+            let mood = words
+                .iter()
+                .position(|word| *word == "tu")
+                .expect("signature mood");
+            for index in 1..mood {
+                if words[index] == "dlek" {
+                    assert_eq!(
+                        words.get(index + 1),
+                        Some(&"jrac"),
+                        "{} uses lexical root dlek as a type: {line}",
+                        path.display()
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn krot_result_types_follow_the_sliced_value_type() {
+    let source = include_str!("../../../dictionary/krot.pya");
+    for line in source.lines().filter(|line| line.starts_with("la ")) {
+        let words = line.split_whitespace().collect::<Vec<_>>();
+        assert_ne!(words.get(1), Some(&"jric"), "{line}");
+        if words.contains(&"fweh") {
+            assert_eq!(&words[1..4], &["fweh", "gi", "ma"], "{line}");
+        } else {
+            assert_eq!(&words[1..4], &["tyeh", "gi", "ma"], "{line}");
+        }
+    }
+}
+
+#[test]
+fn operation_signatures_do_not_use_jric_as_a_type_word() {
+    for path in std::fs::read_dir("../../dictionary").expect("dictionary source directory") {
+        let path = path.expect("dictionary entry").path();
+        if path.extension().is_none_or(|extension| extension != "pya")
+            || path
+                .file_name()
+                .is_some_and(|name| name.to_string_lossy().starts_with("tlut_tyas_"))
+        {
+            continue;
+        }
+        let source = std::fs::read_to_string(path).expect("operation source");
+        for line in source
+            .lines()
+            .filter(|line| line.starts_with("la ") && line.contains("nyak srim li"))
+        {
+            assert!(!line.contains("jric gi"), "{line}");
+        }
+    }
 }
 
 #[test]
