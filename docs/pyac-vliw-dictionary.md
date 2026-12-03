@@ -130,17 +130,19 @@ sentence; the surrounding `so nyak srim` identifies the dispatch row. For
 example, `tyac.pya` contains numeric and filename types:
 
 ```text
-la gi do ma gi dlek ka do te tyac tu ko so nyak srim li
+la do gi ma gi dlek ka do te tyac tu ko so nyak srim li
 la fweh ka tyac tu ko so nyak srim li
 ```
 
 The `so` field is an optional Rust source path for a built-in primitive. It is
 stored on that signature row, so the source location is visible in the glyph
-file and the volume. It is not a numeric handler id. In the example, `gi do`
+file and the volume. It is not a numeric handler id. In the example, `do gi`
 is the first type, `ma` its case suffix; `gi dlek` is the next type, followed
 by `ka`; `do` is the third type, followed by `te`. Signature positions carry
 their type words directly, so no quote word is added during rendering or needed
-when reading the signature.
+when reading the signature. The `do gi` order matches the runtime's typed-name
+prefix (`do gi <name>`); the dictionary reader and writer preserve that word
+order exactly.
 `fweh` is the filename type and links to lexical root `vlam`; the signature
 uses the grammar type word. Type words precede their case suffix, and the verb
 and mood close the clause. A root-based type can use fixed state fields such as
