@@ -43,6 +43,47 @@ pub(super) fn parse_zi_frame(text: &[u8]) -> Option<(usize, &[u8], &[u8])> {
     }
     None
 }
+
+/// Find a readable `tyeh "..."` text literal at the start of `text`.
+///
+/// `tyeh` is the existing grammar word for text. It is a literal introducer in
+/// this form and is encoded as the same text quote as a `zi.kyit` frame. The
+/// payload is returned without its surrounding quotation marks; JSON escapes
+/// are decoded by [`encode_json_text`].
+pub(super) fn parse_tyeh_text(text: &[u8]) -> Result<Option<(usize, &[u8])>, ParseError> {
+    let Some(rest) = text.strip_prefix(b"tyeh") else {
+        return Ok(None);
+    };
+    if rest.first().is_none_or(|byte| !byte.is_ascii_whitespace()) {
+        return Ok(None);
+    }
+    let mut quote_at = 4;
+    while quote_at < text.len() && text[quote_at].is_ascii_whitespace() {
+        quote_at += 1;
+    }
+    if text.get(quote_at) != Some(&b'"') {
+        return Ok(None);
+    }
+
+    let payload_start = quote_at + 1;
+    let mut index = payload_start;
+    while index < text.len() {
+        match text[index] {
+            b'\\' => {
+                // The full escape is validated in the encoding pass. Skipping
+                // one escaped byte here ensures `\"` does not close the text.
+                index += 1;
+                if index == text.len() {
+                    return Err(ParseError::BadGlyph);
+                }
+                index += 1;
+            }
+            b'"' => return Ok(Some((index + 1, &text[payload_start..index]))),
+            _ => index += 1,
+        }
+    }
+    Err(ParseError::BadGlyph)
+}
 /// Encode a text quote payload: `TEXT_QUOTE`, the UTF-16 unit count, then units.
 ///
 /// A backslash escapes the next character, so a payload can carry the frame's own
@@ -78,6 +119,139 @@ pub(super) fn encode_zi_text(builder: &mut Builder<'_>, payload: &[u8]) -> Resul
         builder.end_raw_region()?;
     }
     Ok(())
+}
+
+/// Encode the content of a JSON-style quoted string using the existing text
+/// quote wire representation. The opening and closing `"` have already been
+/// removed by [`parse_tyeh_text`].
+pub(super) fn encode_json_text(
+    builder: &mut Builder<'_>,
+    payload: &[u8],
+) -> Result<(), ParseError> {
+    let mut cursor = 0;
+    let mut count = 0u32;
+    while let Some(scalar) = next_json_scalar(payload, &mut cursor)? {
+        count = count
+            .checked_add(if scalar > 0xffff { 2 } else { 1 })
+            .ok_or(ParseError::BadGlyph)?;
+    }
+    if count > u32::from(u16::MAX) {
+        return Err(ParseError::BadGlyph);
+    }
+
+    builder.push(TEXT_QUOTE, false)?;
+    builder.push(count, false)?;
+    let raw = count > 14;
+    if raw {
+        builder.begin_raw_region()?;
+    }
+    cursor = 0;
+    while let Some(scalar) = next_json_scalar(payload, &mut cursor)? {
+        let mut units = [0u16; 2];
+        let len = scalar_to_utf16(scalar, &mut units)?;
+        for unit in &units[..len] {
+            if raw {
+                builder.push_raw(u32::from(*unit))?;
+            } else {
+                builder.push(u32::from(*unit), false)?;
+            }
+        }
+    }
+    if raw {
+        builder.end_raw_region()?;
+    }
+    Ok(())
+}
+
+fn next_json_scalar(bytes: &[u8], cursor: &mut usize) -> Result<Option<u32>, ParseError> {
+    if *cursor >= bytes.len() {
+        return Ok(None);
+    }
+    let first = bytes[*cursor];
+    *cursor += 1;
+    if first == b'\\' {
+        let escape = *bytes.get(*cursor).ok_or(ParseError::BadGlyph)?;
+        *cursor += 1;
+        return match escape {
+            b'"' => Ok(Some(u32::from(b'"'))),
+            b'\\' => Ok(Some(u32::from(b'\\'))),
+            b'/' => Ok(Some(u32::from(b'/'))),
+            b'b' => Ok(Some(0x08)),
+            b'f' => Ok(Some(0x0c)),
+            b'n' => Ok(Some(0x0a)),
+            b'r' => Ok(Some(0x0d)),
+            b't' => Ok(Some(0x09)),
+            b'u' => {
+                let first_unit = read_hex_quad(bytes, cursor)?;
+                if (0xd800..=0xdbff).contains(&first_unit) {
+                    if bytes.get(*cursor..*cursor + 2) != Some(b"\\u") {
+                        return Err(ParseError::BadGlyph);
+                    }
+                    *cursor += 2;
+                    let second_unit = read_hex_quad(bytes, cursor)?;
+                    if !(0xdc00..=0xdfff).contains(&second_unit) {
+                        return Err(ParseError::BadGlyph);
+                    }
+                    let high = u32::from(first_unit - 0xd800);
+                    let low = u32::from(second_unit - 0xdc00);
+                    Ok(Some(0x10000 + ((high << 10) | low)))
+                } else if (0xdc00..=0xdfff).contains(&first_unit) {
+                    Err(ParseError::BadGlyph)
+                } else {
+                    Ok(Some(u32::from(first_unit)))
+                }
+            }
+            _ => Err(ParseError::BadGlyph),
+        };
+    }
+    if first < 0x20 {
+        return Err(ParseError::BadGlyph);
+    }
+    let width = match first {
+        0x00..=0x7f => 1,
+        0xc2..=0xdf => 2,
+        0xe0..=0xef => 3,
+        0xf0..=0xf4 => 4,
+        _ => return Err(ParseError::BadGlyph),
+    };
+    let start = *cursor - 1;
+    let end = start.checked_add(width).ok_or(ParseError::BadGlyph)?;
+    let slice = bytes.get(start..end).ok_or(ParseError::BadGlyph)?;
+    let text = core::str::from_utf8(slice).map_err(|_| ParseError::BadGlyph)?;
+    let scalar = text.chars().next().ok_or(ParseError::BadGlyph)? as u32;
+    *cursor = end;
+    Ok(Some(scalar))
+}
+
+fn read_hex_quad(bytes: &[u8], cursor: &mut usize) -> Result<u16, ParseError> {
+    let end = cursor.checked_add(4).ok_or(ParseError::BadGlyph)?;
+    let digits = bytes.get(*cursor..end).ok_or(ParseError::BadGlyph)?;
+    let mut value = 0u16;
+    for digit in digits {
+        let nibble = match digit {
+            b'0'..=b'9' => digit - b'0',
+            b'a'..=b'f' => digit - b'a' + 10,
+            b'A'..=b'F' => digit - b'A' + 10,
+            _ => return Err(ParseError::BadGlyph),
+        };
+        value = (value << 4) | u16::from(nibble);
+    }
+    *cursor = end;
+    Ok(value)
+}
+
+fn scalar_to_utf16(scalar: u32, output: &mut [u16; 2]) -> Result<usize, ParseError> {
+    if scalar <= 0xffff && !(0xd800..=0xdfff).contains(&scalar) {
+        output[0] = scalar as u16;
+        return Ok(1);
+    }
+    if scalar > 0x10ffff {
+        return Err(ParseError::BadGlyph);
+    }
+    let adjusted = scalar - 0x10000;
+    output[0] = 0xd800 | ((adjusted >> 10) as u16);
+    output[1] = 0xdc00 | ((adjusted & 0x3ff) as u16);
+    Ok(2)
 }
 /// The UTF-16 unit count of an (optionally backslash-escaped) frame payload.
 pub(super) fn zi_unit_count(text: &str) -> Result<u32, ParseError> {

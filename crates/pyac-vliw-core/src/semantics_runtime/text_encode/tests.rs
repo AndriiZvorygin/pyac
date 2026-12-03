@@ -88,6 +88,88 @@ mod tests {
     }
 
     #[test]
+    fn word_quote_takes_a_multiword_typed_value_to_its_case_suffix() {
+        let mut value = [[0u32; CODELET_WIDTH]; 4];
+        let count = encode_sentence("wo gi bluh ka plus li", &mut value).expect("typed value");
+        assert_eq!(count, 1);
+        assert_eq!(
+            value[0][2],
+            u32::from(crate::word_code::encode("gi").unwrap())
+        );
+        assert_eq!(
+            value[0][3],
+            u32::from(crate::word_code::encode("bluh").unwrap())
+        );
+        assert_ne!(value[0][0] & (1 << 4), 0, "ka closes the typed value");
+        assert_ne!(value[0][0] & (1 << 6), 0, "li closes the sentence");
+
+        let mut grammar_type = [[0u32; CODELET_WIDTH]; 4];
+        let count = encode_sentence("wo do ka plus li", &mut grammar_type)
+            .expect("a grammar word can name the typed value");
+        assert_eq!(count, 1);
+        assert_eq!(grammar_type[0][1], 0x30be, "wo opens the typed value");
+        assert_eq!(grammar_type[0][2], 0x327e, "do is the quoted type word");
+        assert_ne!(
+            grammar_type[0][0] & (1 << 3),
+            0,
+            "ka closes the typed value"
+        );
+
+        let mut compound_grammar_type = [[0u32; CODELET_WIDTH]; 4];
+        let count = encode_sentence("wo gi wo do ka plus li", &mut compound_grammar_type)
+            .expect("each grammar word in a compound type can be quoted");
+        assert_eq!(count, 1);
+        assert_eq!(
+            &compound_grammar_type[0][1..=4],
+            &[0x30be, 0x225e, 0x327e, 0x245e]
+        );
+
+        let mut quoted_word_type = [[0u32; CODELET_WIDTH]; 4];
+        let count = encode_sentence("wo gi wo wo ka plus li", &mut quoted_word_type)
+            .expect("the quote word can itself name a typed value");
+        assert_eq!(count, 1);
+        assert_eq!(
+            &quoted_word_type[0][1..=4],
+            &[0x30be, 0x225e, 0x30be, 0x245e]
+        );
+
+        let mut case_type = [[0u32; CODELET_WIDTH]; 4];
+        let count = encode_sentence("wo ka ka plus li", &mut case_type)
+            .expect("a case word can name a quoted type");
+        assert_eq!(count, 1);
+        assert_eq!(case_type[0][2], 0x245e, "the first ka is the type word");
+        assert_ne!(
+            case_type[0][0] & (1 << 3),
+            0,
+            "the second ka closes the value"
+        );
+
+        let mut key = [[0u32; CODELET_WIDTH]; 4];
+        let count =
+            encode_sentence("wo gi bluh na tlat kwon ksuh", &mut key).expect("compound key");
+        assert_eq!(count, 1);
+        assert_eq!(
+            key[0][2],
+            u32::from(crate::word_code::encode("gi").unwrap())
+        );
+        assert_eq!(
+            key[0][3],
+            u32::from(crate::word_code::encode("bluh").unwrap())
+        );
+        assert_ne!(key[0][0] & (1 << 4), 0, "na closes the entry key");
+        assert_eq!(key[0][0] & (1 << 2), 0, "the name word is key data");
+        assert_eq!(key[0][0] & (1 << 3), 0, "the second word is key data");
+    }
+
+    #[test]
+    fn uppercase_q_word_codec_glyph_is_accepted_by_glyph_parser() {
+        let word = crate::word_code::encode("Qyis").expect("Q is a codec consonant");
+        let mut codelets = [[0u32; CODELET_WIDTH]; 4];
+        assert_eq!(encode_sentence("Qyis li", &mut codelets), Ok(1));
+        assert_eq!(codelets[0][1], u32::from(word));
+    }
+
+    #[test]
     fn a_typed_word_value_is_not_mistaken_for_a_record_head() {
         // The following accusative `ka` distinguishes this typed word value from
         // `wo <key> na`, which is a dictionary record head.
@@ -353,7 +435,7 @@ mod tests {
     fn typed_this_reference_keeps_its_case_role_inside_the_value() {
         let mut codelets = [[0u32; CODELET_WIDTH]; 4];
         let count = encode_sentence(
-            "dlek flut hzit lwah tsah ti lwoh ti do lwoh flut hnap ma kcut tu",
+            "dlek flut hzit lwah tsah ti lwoh ti do lwoh flut hnap ma tyac tu",
             &mut codelets,
         )
         .expect("the case role inside a typed argument reference is value data");

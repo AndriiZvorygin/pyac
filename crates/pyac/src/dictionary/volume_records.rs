@@ -13,6 +13,7 @@ pub(super) const PROFILE_VERSION_V3: &str = "pyac-vliw-dictionary/3";
 pub(super) const PROFILE_VERSION: &str = "pyac-vliw-dictionary/4";
 pub(super) const PROFILE_VERSION_V5: &str = "pyac-vliw-dictionary/5";
 pub(super) const PROFILE_VERSION_V8: &str = "pyac-vliw-dictionary/8";
+pub(super) const PROFILE_VERSION_V9: &str = "pyac-vliw-dictionary/9";
 pub(super) const TOC_ROLES: [&str; 7] = [
     "metadata",
     "canonical-index",
@@ -87,7 +88,7 @@ fn append_argument_type(
     append_sequence(output, &key.noun_class)
 }
 
-pub(super) fn profile_records_v8(
+pub(super) fn profile_records_v9(
     metadata: &DictionaryMetadata,
 ) -> Result<(Vec<[u16; WORDS_PER_CODELET]>, Vec<[u16; WORDS_PER_CODELET]>), DictionaryVolumeError> {
     let marker = sentence(
@@ -103,13 +104,13 @@ pub(super) fn profile_records_v8(
             vector_field(ESSIVE, &revision),
             text_field(SOURCE, &languages),
             text_field(DESTINATION, &metadata.normalization_policy),
-            text_field(COMITATIVE, PROFILE_VERSION_V8),
+            text_field(COMITATIVE, PROFILE_VERSION_V9),
         ],
     )?;
     Ok((marker, metadata_record))
 }
 
-pub(super) fn encode_entry_v8(
+pub(super) fn encode_entry_v9(
     entry: &DictionaryVolumeEntry,
 ) -> Result<EncodedEntry, DictionaryVolumeError> {
     if entry.key.is_empty() {

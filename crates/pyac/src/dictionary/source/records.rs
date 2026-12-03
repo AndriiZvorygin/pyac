@@ -52,6 +52,7 @@ pub struct SignatureRecord {
     pub mood: Vec<u16>,
     pub arguments: Vec<ArgumentRecord>,
     pub results: Vec<ResultRecord>,
+    pub rust_handler: Option<String>,
 }
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ArgumentRecord {

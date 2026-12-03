@@ -116,6 +116,7 @@ pub fn source_to_volume(
                                 descriptive_specification: result.descriptive_specification,
                             })
                             .collect(),
+                        rust_handler: signature.rust_handler,
                     })
                     .collect(),
                 definition,

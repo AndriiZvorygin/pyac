@@ -42,6 +42,7 @@ fn main() {
                     descriptive_specification: "the value consumed by this operation".into(),
                 }],
                 results: Vec::new(),
+                rust_handler: None,
             }],
         })
         .collect();

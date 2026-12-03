@@ -141,6 +141,10 @@ pub struct OperationSignature {
     pub arguments: Vec<OperationParameter>,
     /// The operation results, Pyac key `tlic ksik`.
     pub results: Vec<OperationResult>,
+    /// Explicit Rust source path for a built-in primitive, if this signature is
+    /// implemented by the normative runtime. This is source data, not a function
+    /// pointer or a numeric opcode.
+    pub rust_handler: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
@@ -182,6 +186,13 @@ pub(super) struct OperationPosting {
 pub(super) fn validate_signature(signature: &OperationSignature) -> Option<&'static str> {
     if signature.verb.is_empty() || signature.mood.is_empty() {
         return Some("verb and mood keys must be present");
+    }
+    if signature
+        .rust_handler
+        .as_ref()
+        .is_some_and(|handler| handler.trim().is_empty())
+    {
+        return Some("Rust handler path must be non-empty when present");
     }
     if signature.arguments.iter().any(|argument| {
         argument.case_type.grammatical_case.is_empty() || argument.case_type.noun_class.is_empty()

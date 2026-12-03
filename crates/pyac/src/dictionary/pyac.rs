@@ -33,7 +33,7 @@ use std::fmt::Write;
 use super::glyph_words;
 use super::render::DecodeError;
 use super::volume::{DictionaryVolume, DictionaryVolumeEntry};
-use super::volume_records::PROFILE_VERSION_V8;
+use super::volume_records::PROFILE_VERSION_V9;
 use super::words::{
     ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, DECLARATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION,
     DICTIONARY_ENTRY, ESSIVE, GRAMMATICAL_FORM, INSTRUMENTAL, NOMINATIVE, OPERATION_ARGUMENT,
@@ -187,7 +187,7 @@ fn write_profile(
         spell(SOURCE),
         frame(&metadata.normalization_policy),
         spell(DESTINATION),
-        frame(PROFILE_VERSION_V8),
+        frame(PROFILE_VERSION_V9),
         spell(COMITATIVE)
     );
     Ok(())
@@ -328,26 +328,45 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
         );
     }
     for signature in &entry.operation_signatures {
-        // The dispatch vector: verb, mood, then one slot per argument.
-        let _ = writeln!(
-            out,
-            "{} {} {} {} {}",
-            vector(&dispatch_words(signature)),
-            spell(INSTRUMENTAL),
-            spell(OPERATION_SIGNATURE[0]),
-            spell(OPERATION_SIGNATURE[1]),
-            tail
-        );
+        // The operation signature is the actual Pyash sentence, nested as the
+        // source of this dispatch-table row. Values precede their case suffixes;
+        // verb and mood close the sentence in their ordinary positions.
+        let body = spell_words(&signature_sentence_words(signature))?;
+        if let Some(handler) = &signature.rust_handler {
+            let _ = writeln!(
+                out,
+                "{} {} {} {} {} {} {} {} {}",
+                spell(DEPENDENT_CLAUSE),
+                body,
+                spell(CLAUSE_TAIL),
+                spell(SOURCE),
+                frame(handler),
+                spell(INSTRUMENTAL),
+                spell(OPERATION_SIGNATURE[0]),
+                spell(OPERATION_SIGNATURE[1]),
+                tail
+            );
+        } else {
+            let _ = writeln!(
+                out,
+                "{} {} {} {} {} {} {}",
+                spell(DEPENDENT_CLAUSE),
+                body,
+                spell(CLAUSE_TAIL),
+                spell(SOURCE),
+                spell(OPERATION_SIGNATURE[0]),
+                spell(OPERATION_SIGNATURE[1]),
+                tail
+            );
+        }
         for argument in &signature.arguments {
             let _ = writeln!(
                 out,
-                "{} {} {} {} {} {} {} {}",
-                vector(&slot_words(argument)),
-                spell(ESSIVE),
+                "{} {} {} {} {} {}",
                 frame(&argument.tag_label),
-                spell(SOURCE),
+                spell(ESSIVE),
                 frame(&argument.descriptive_specification),
-                spell(DESTINATION),
+                spell(SOURCE),
                 spell(OPERATION_ARGUMENT[0]),
                 tail
             );
@@ -356,7 +375,7 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
             let _ = writeln!(
                 out,
                 "{} {} {} {} {} {} {} {} {}",
-                vector(&result.noun_class),
+                frame(&spell_words(&result.noun_class)?),
                 spell(ESSIVE),
                 frame(&result.tag_label),
                 spell(INSTRUMENTAL),
@@ -390,30 +409,35 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
     Ok(())
 }
 
-/// The dispatch key words of a signature, in `parse_signature` order: verb, mood,
-/// then each argument as case-length, case, class-length, class.
-fn dispatch_words(signature: &super::operation::OperationSignature) -> Vec<u16> {
+fn signature_sentence_words(signature: &super::operation::OperationSignature) -> Vec<u16> {
     let mut words = Vec::new();
-    words.push(signature.verb.len() as u16);
-    words.extend(signature.verb.iter().copied());
-    words.push(signature.mood.len() as u16);
-    words.extend(signature.mood.iter().copied());
-    words.push(signature.arguments.len() as u16);
     for argument in &signature.arguments {
-        words.push(argument.case_type.grammatical_case.len() as u16);
+        for word in &argument.case_type.noun_class {
+            if needs_quote(*word) {
+                words.push(WORD_NOUN_CLASS);
+            }
+            words.push(*word);
+        }
         words.extend(argument.case_type.grammatical_case.iter().copied());
-        words.push(argument.case_type.noun_class.len() as u16);
-        words.extend(argument.case_type.noun_class.iter().copied());
     }
+    words.extend(signature.verb.iter().copied());
+    words.extend(signature.mood.iter().copied());
     words
 }
 
-/// One argument slot as the `swih ve` descriptor `parse_slot` reads.
-fn slot_words(argument: &super::operation::OperationParameter) -> Vec<u16> {
-    let mut words = Vec::new();
-    words.push(argument.case_type.grammatical_case.len() as u16);
-    words.extend(argument.case_type.grammatical_case.iter().copied());
-    words.push(argument.case_type.noun_class.len() as u16);
-    words.extend(argument.case_type.noun_class.iter().copied());
-    words
+fn spell_words(words: &[u16]) -> Result<String, DecodeError> {
+    if words.is_empty() {
+        return Err(DecodeError::EmptyKey);
+    }
+    let mut out = String::new();
+    for word in words {
+        let mut buffer = [0u8; 8];
+        let length = pyac_vliw_core::word_code::decode_tone_approximation(*word, &mut buffer)
+            .map_err(|_| DecodeError::UnspellableKey { hnuc: *word })?;
+        if !out.is_empty() {
+            out.push(' ');
+        }
+        out.push_str(&String::from_utf8_lossy(&buffer[..length]));
+    }
+    Ok(out)
 }

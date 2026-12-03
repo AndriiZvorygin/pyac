@@ -78,16 +78,17 @@ fn fixture() -> DictionaryVolume {
             references: Vec::new(),
             operation_signatures: vec![OperationSignature {
                 verb: vec![0xa96a],
-                mood: vec![0x245e],
+                mood: vec![0x217e],
                 arguments: vec![OperationParameter {
                     case_type: ArgumentSlot {
-                        grammatical_case: vec![0x229e],
+                        grammatical_case: vec![0x245e],
                         noun_class: vec![0x225e],
                     },
                     tag_label: "sujet".to_owned(),
                     descriptive_specification: "valeur à propos de l'entrée".to_owned(),
                 }],
                 results: Vec::new(),
+                rust_handler: None,
             }],
             definition: Some(definition),
         }],

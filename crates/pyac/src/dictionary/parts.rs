@@ -7,8 +7,8 @@ use super::reader_codec::{RecordSubject, take_record_subject, take_vector};
 use super::source::encode_line;
 use super::volume::DictionaryVolume;
 use super::words::{
-    DECLARATIVE, DICTIONARY_ENTRY, INSTRUMENTAL, LEGACY_COMPONENT, OPERATION_ARGUMENT,
-    OPERATION_RESULT, OPERATION_SIGNATURE, REALIS,
+    CLAUSE_TAIL, DECLARATIVE, DEPENDENT_CLAUSE, DICTIONARY_ENTRY, INSTRUMENTAL, LEGACY_COMPONENT,
+    OPERATION_ARGUMENT, OPERATION_RESULT, OPERATION_SIGNATURE, REALIS,
 };
 
 /// **metadata**, Pyac key `hzeut` (Open English WordNet 2025 `n:08479732-n`):
@@ -444,6 +444,16 @@ fn line_shape(line: &str) -> Option<LineShape> {
     }
 
     if ends_with_predicate(words, &OPERATION_SIGNATURE) {
+        if words.first() == Some(&DEPENDENT_CLAUSE) {
+            let close = words.iter().rposition(|word| *word == CLAUSE_TAIL)?;
+            let mood_index = close.checked_sub(1)?;
+            let last_argument_case = (1..mood_index)
+                .rev()
+                .find(|index| sentence.boundaries[*index])
+                .map_or(1, |index| index + 1);
+            let verb = words.get(last_argument_case..mood_index)?;
+            return Some(LineShape::OperationSignature(key_spelling(verb)?));
+        }
         let mut cursor = 0;
         let vector = take_vector(words, &mut cursor).ok()?;
         if words.get(cursor) != Some(&INSTRUMENTAL) {

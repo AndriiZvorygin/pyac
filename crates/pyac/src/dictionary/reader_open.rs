@@ -176,7 +176,9 @@ impl DictionaryFileReader<std::fs::File> {
     /// companion beside the volume when it is absent or stale.
     pub fn open_with_index(path: &Path) -> Result<Self, DictionaryReadError> {
         let mut reader = Self::open(File::open(path)?)?;
-        if reader.profile_version == PROFILE_VERSION_V8 {
+        if reader.profile_version == PROFILE_VERSION_V8
+            || reader.profile_version == super::volume_records::PROFILE_VERSION_V9
+        {
             let volume_bytes = std::fs::read(path)?;
             reader.sidecar_index = Some(load_or_rebuild(path, &volume_bytes, &mut reader)?);
         }
@@ -206,7 +208,8 @@ fn read_profile_records<R: Read + Seek>(
         })?;
     let version_four = profile_version == PROFILE_VERSION;
     let version_five = profile_version == PROFILE_VERSION_V5;
-    let version_eight = profile_version == PROFILE_VERSION_V8;
+    let version_eight = profile_version == PROFILE_VERSION_V8
+        || profile_version == super::volume_records::PROFILE_VERSION_V9;
     Ok(ProfileRecords {
         kind,
         marker_count,
