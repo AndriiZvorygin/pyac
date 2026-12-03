@@ -27,7 +27,7 @@ establishes identity.
 The accepted-vocabulary source is the glyph file tree under `dictionary/`, with
 v9 profile metadata and semantically typed entry rows. Rust compiles it into
 `dictionary/reference.pyac` and writes the derived index to
-`dictionary/reference.idx.pyac`. The volume contains 64,614 entries. This
+`dictionary/reference.idx.pyac`. The volume contains 64,615 entries. This
 snapshot includes 7,084 promoted SUMO source links (5,658 `superclass-of` and
 1,426 `equivalent-to`). The previously documented 3,363-key regeneration gate
 described an older snapshot; the accepted source has since been regenerated.
@@ -105,7 +105,7 @@ The dictionary mirrors every runtime sentence case, mood, and clause marker,
 plus the runtime number, type, coordination, quantifier, quote, demonstrative,
 paragraph, and return markers that have lexical roots. The coverage gate
 enumerates the 70 runtime pairs and checks both directions. More broadly,
-grammar atoms are marked by an English translation ending in `_`; all 501 such
+grammar atoms are marked by an English translation ending in `_`; all 502 such
 entries now have reciprocal lexical-root links, checked by the same gate. Each
 context and case term in the compositional grid has a dictionary entry and a
 reciprocal lexical-root link.
@@ -127,10 +127,11 @@ Each operation file is named for the signature verb. A signature row contains
 the actual Pyash sentence as a dependent clause: arguments appear as typed values
 with their case suffixes, followed by the verb and mood. The `ko` closes that
 sentence; the surrounding `so nyak srim` identifies the dispatch row. For
-example, `tyac.pya` contains:
+example, `tyac.pya` contains numeric and filename types:
 
 ```text
 la wo gi do ma wo gi dlek ka wo do te tyac tu ko so nyak srim li
+la fweh ka tyac tu ko so nyak srim li
 ```
 
 The `so` field is an optional Rust source path for a built-in primitive. It is
@@ -138,8 +139,14 @@ stored on that signature row, so the source location is visible in the glyph
 file and the volume. It is not a numeric handler id. In the example, `wo gi do`
 is the first typed value, `ma` its case suffix; `wo gi dlek` is the next typed
 value, followed by `ka`; `wo do` is the third typed value, followed by `te`.
-The type words precede their case suffix, and the verb and mood close the
-clause. There are no separate argument label or description rows. A result
+`fweh` is the filename type and links to lexical root `vlam`; the signature
+uses the grammar type word. Type words precede their case suffix, and the verb
+and mood close the clause. A root-based type can use fixed state fields such as
+`txih pyash kxeh pyac` (`fromstate pyash tostate pyac`). In this signature
+position, the state markers make the root values clear, so they do not need
+`wo`. `wo` remains available for quoting grammar words in ordinary sentence
+syntax; the `fweh` type needs no quote marker.
+There are no separate argument label or description rows. A result
 row, when present, names only its output noun class with the essive case and
 `tlic ksik`.
 

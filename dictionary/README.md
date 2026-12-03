@@ -16,7 +16,7 @@ dictionary key.
 | `reference.pyac` | compiled v9 volume, tracked through Git LFS |
 | `reference.idx.pyac` | derived lookup companion, git-ignored |
 
-The source tree has 64,614 entries across four numbered portions, plus 96
+The source tree has 64,615 entries across four numbered portions, plus 96
 operation files. Each portion is under 22 MB. There is no whole-source dump,
 English-form dictionary source, layer list, or manifest.
 
