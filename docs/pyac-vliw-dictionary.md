@@ -154,6 +154,12 @@ There are no separate argument label, description, or result rows. If a result
 is declared, its output noun class is followed by `swih tlic ksik` inside the
 same signature clause, before the operation verb and mood.
 
+The dedicated signature encoder remains necessary for the `do` type word. In a
+signature type position `do` is data; the ordinary sentence encoder reads it as
+the opener for a number literal and emits different codelets. Tests pin the
+ordinary encoder's codelet parity for signatures whose type words have no such
+collision.
+
 Authored operation signatures do not use packed numeric vectors. The compiler
 encodes the sentence's Pyac words as numeric codelets in the binary volume, as
 it does for every other Pyash sentence. The optional `.idx.pyac` companion
