@@ -16,7 +16,7 @@ fn operation_files_are_separate_and_named_for_their_signature_verb() {
         .iter()
         .filter(|(name, _)| name != PROFILE_SOURCE_FILE && !name.starts_with("tlut_tyas_"))
         .collect();
-    assert_eq!(operations.len(), 96, "one operation file per verb");
+    assert_eq!(operations.len(), 97, "one operation file per verb");
     for (name, body) in operations {
         assert!(name.ends_with(".pya"), "{name} is glyph source");
         assert!(body.lines().count() > 0, "{name} has dispatch records");
@@ -106,7 +106,7 @@ fn every_signature_has_a_file_named_for_its_verb() {
         .map(str::to_owned)
         .collect();
     assert_eq!(actual, expected, "one operation file per signature verb");
-    assert_eq!(actual.len(), 96);
+    assert_eq!(actual.len(), 97);
 }
 
 fn spelling(key: &[u16]) -> String {

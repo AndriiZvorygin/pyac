@@ -188,11 +188,13 @@ pub(crate) fn wide_float64_reduction_probe(
     }
 }
 
-pub(crate) fn wide_float64_storage_argmin_probe() -> Result<(Vec<u8>, Value), Box<dyn std::error::Error>> {
+pub(crate) fn wide_float64_storage_argmin_probe()
+-> Result<(Vec<u8>, Value), Box<dyn std::error::Error>> {
     wide_float64_storage_extremum_probe(true)
 }
 
-pub(crate) fn wide_float64_storage_minimum_probe() -> Result<(Vec<u8>, Value), Box<dyn std::error::Error>> {
+pub(crate) fn wide_float64_storage_minimum_probe()
+-> Result<(Vec<u8>, Value), Box<dyn std::error::Error>> {
     wide_float64_storage_extremum_probe(false)
 }
 
