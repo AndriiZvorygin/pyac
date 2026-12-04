@@ -27,7 +27,7 @@ establishes identity.
 The accepted-vocabulary source is the glyph file tree under `dictionary/`, with
 v9 profile metadata and semantically typed entry rows. Rust compiles it into
 `dictionary/reference.pyac` and writes the derived index to
-`dictionary/reference.idx.pyac`. The volume contains 64,615 entries. This
+`dictionary/reference.idx.pyac`. The volume contains 64,616 entries. This
 snapshot includes 7,084 promoted SUMO source links (5,658 `superclass-of` and
 1,426 `equivalent-to`). The previously documented 3,363-key regeneration gate
 described an older snapshot; the accepted source has since been regenerated.
