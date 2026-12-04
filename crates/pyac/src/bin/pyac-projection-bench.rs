@@ -1081,7 +1081,7 @@ fn rowwise_matrix_product_pack_for_row(selected_row: usize) -> Result<Vec<u8>, B
         WEIGHTS_NAME,
         &right_transposed,
         &[WIDTH as u16, WIDTH as u16],
-        "right-transposed.bin",
+        "right.bin",
     )?;
     Ok(encode_pack(&codelets)?)
 }
@@ -1138,7 +1138,7 @@ fn rowwise_matrix_product_batch_pack(
         WEIGHTS_NAME,
         &right_transposed,
         &[WIDTH as u16, WIDTH as u16],
-        "right-transposed.bin",
+        "right.bin",
     )?;
     Ok(encode_pack(&codelets)?)
 }

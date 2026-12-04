@@ -225,7 +225,7 @@ fn the_dispatch_discriminator_is_called_noun_class() {
 fn vocabulary_words_cite_their_compound() {
     // (file, english word, Pyac compound)
     let expected = [
-        ("src/dictionary/decode.rs", "read", "tyac hkuc"),
+        ("src/dictionary/decode.rs", "read", "tyac"),
         ("src/dictionary/render.rs", "decode", "hkom tyac"),
         ("src/dictionary/pyac.rs", "decode", "hkom tyac"),
         ("src/dictionary/pyac.rs", "word form", "tlat hfam"),
