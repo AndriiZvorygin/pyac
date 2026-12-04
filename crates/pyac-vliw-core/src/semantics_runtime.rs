@@ -5,6 +5,15 @@
 // codelet range first. `deny` rather than `forbid`, so a new site must be added
 // deliberately with an allowance.
 #![deny(unsafe_code)]
+// Programlet execution threads the same machine-state handles through every
+// step: the sentence, the symbol table, local slots, vector slots, working
+// storage, immutable storage, and the frame index. Those are the machine's
+// registers, not a parameter list to refactor into a struct — bundling them
+// would hide which step touches which part of the state, and the whole point of
+// this module is that each step's reads are visible. Allowed once for the crate
+// rather than at a hundred sites, so a genuinely accidental wide signature does
+// not hide among intentional ones.
+#![allow(clippy::too_many_arguments)]
 #[path = "semantics_runtime/vocabulary.rs"]
 mod vocabulary;
 #[path = "semantics_runtime/word_input.rs"]

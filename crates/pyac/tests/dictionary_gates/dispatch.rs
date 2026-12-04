@@ -75,9 +75,10 @@ fn every_operation_record_is_preserved() {
         .map(|(_, body)| body.lines().filter(|line| !line.ends_with("ksuh")).count())
         .sum();
     assert!(
-        parts.files.iter().all(|(_, body)| !body
-            .lines()
-            .any(|line| line.ends_with("so hrut li"))),
+        parts
+            .files
+            .iter()
+            .all(|(_, body)| !body.lines().any(|line| line.ends_with("so hrut li"))),
         "argument names and descriptions belong in the signature types, not hrut rows"
     );
     assert_eq!(
