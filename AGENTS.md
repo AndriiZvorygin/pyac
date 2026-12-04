@@ -291,3 +291,52 @@ codec, run the full suite with a real volume:
 cargo test --release
 PYAC_REFERENCE_VOLUME=dictionary/reference.pyac cargo test --release
 ```
+
+### Sign the commit with the exact model that wrote it
+
+Every agent commit carries the model that produced it, not a generic bot name:
+
+```
+Co-authored-by: CommandCodeBot <noreply@commandcode.ai>
+Signed-off-by: <exact model id, e.g. gpt-6-luna>
+```
+
+`CommandCodeBot` names the harness. The harness alone cannot answer "which commit
+did this model write", and a repo-wide audit that asks *did an agent weaken a
+test* needs that answer per commit. An audit that can only bucket "harness"
+against "human" must fold every untrailered commit into one author, which makes a
+specific model's work indistinguishable from the human's. That is not
+hypothetical: it is why the first sabotage audit of this repository could not
+separate the two, and had to be re-run assuming the opposite.
+
+Write the model id exactly as the runtime reports it. Do not abbreviate it, do not
+write `agent`, and do not reuse another model's id. If the model that produced the
+change is unknown, say so in the trailer rather than guessing.
+
+Use `scripts/model-id.sh` to read it:
+
+```sh
+scripts/model-id.sh            # deepseek/deepseek-v4.1-flash
+scripts/model-id.sh --trailer  # Signed-off-by: deepseek/deepseek-v4.1-flash
+```
+
+It reads the model recorded on the last assistant turn in the session log, and it
+exits non-zero rather than emit a guess — a caller that commits must propagate
+that failure, never sign anyway.
+
+Two traps it exists to avoid:
+
+- **`~/.commandcode/config.json` is not the answer.** It holds the configured
+  default, which stops matching the active model as soon as `/model` is used.
+  `cmd config get model` reads that file and therefore reports the wrong model.
+- **A model cannot read its own id by introspection.** Asking the model is not a
+  source. The session log is.
+
+The session log is the right source because sessions switch models often: the
+session metadata records only the model the session *opened* with, while every
+assistant turn carries the model that produced it. The script reports the last
+one, which is the model writing now.
+
+`scripts/model-id.sh` is committed with this rule. A commit procedure that depends
+on a script is only reproducible if the script is in the repository, so a change
+that adds or depends on a helper script must add the script in the same commit.
