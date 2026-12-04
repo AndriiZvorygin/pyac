@@ -216,6 +216,7 @@ fn score_entry(
     sumo: Option<&SumoCrosswalk>,
     entry: &DictionaryVolumeEntry,
     known: &BTreeSet<String>,
+    claimed: &BTreeSet<String>,
     spelling: &str,
 ) -> Option<Decision> {
     if lookup_surfaces(entry).is_empty() {
@@ -288,8 +289,11 @@ fn score_entry(
     // not available here. Without this the pass links every entry whose surface matches
     // an already-cited one to the same sense — the defect that produced 1,721 duplicate
     // citations in an earlier run and had to be undone.
-    let claimed_elsewhere = identifiers.iter().filter(|id| known.contains(*id)).count();
-    identifiers.retain(|id| !known.contains(id));
+    let claimed_elsewhere = identifiers
+        .iter()
+        .filter(|id| claimed.contains(*id))
+        .count();
+    identifiers.retain(|id| !claimed.contains(id));
 
     let mut candidates: Vec<Candidate> = identifiers
         .into_iter()
@@ -346,7 +350,8 @@ fn score_entry(
 /// The synsets the dictionary already cites from this exact release.
 ///
 /// A snapshot taken before any decision, so applying one link cannot change the score
-/// of the next. Without it the result would depend on entry order.
+/// of the next. Batch claims are tracked separately and only prevent the same exact
+/// sense from being assigned twice.
 ///
 /// Sense ids can change between releases, so an id from another WordNet generation is
 /// not an anchor in this graph.
@@ -370,6 +375,10 @@ fn bare_synset_id(identifier: &str) -> &str {
     }
 }
 
+#[cfg(test)]
+#[path = "pyac_linker_tests.rs"]
+mod tests;
+
 /// Plan a WordNet link or missing WordNet gloss for every English lemma match.
 pub fn plan(
     volume: &DictionaryVolume,
@@ -378,9 +387,13 @@ pub fn plan(
     spelling_of: impl Fn(&[u16]) -> Result<String, String>,
 ) -> LinkReport {
     let known = known_synsets(volume);
+    let mut claimed = known.clone();
     let mut report = LinkReport::default();
+    // Lexicographic Pyac-key order makes shared-sense ownership stable across row order.
+    let mut entries: Vec<_> = volume.entries.iter().collect();
+    entries.sort_by(|left, right| left.key.cmp(&right.key));
 
-    for entry in &volume.entries {
+    for entry in entries {
         if has_paired_source_gloss(entry) {
             report.already_covered += 1;
             continue;
@@ -400,9 +413,11 @@ pub fn plan(
             report.no_surface += 1;
             continue;
         };
-        match score_entry(graph, sumo, entry, &known, &spelling) {
+        match score_entry(graph, sumo, entry, &known, &claimed, &spelling) {
             None => report.no_lemma += 1,
             Some(decision) if decision.chosen().is_some() => {
+                let chosen = decision.chosen().expect("guard checked the chosen sense");
+                claimed.insert(bare_synset_id(&chosen.identifier).to_owned());
                 report.sumo_matches += usize::from(
                     decision
                         .chosen()
