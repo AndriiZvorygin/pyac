@@ -255,6 +255,34 @@ but `decode … | head` is not — it fills the transcript with half a vocabular
   defect class they were written for.
 - **Do not widen the verb or crate surface without a parity target.** More code is
   not more capability.
+- **Do not let a file grow past 16 KB.** See "Keep every file under 16 KB".
+
+## Keep every file under 16 KB
+
+A source file in `crates/` stays under **16 KB**. At `a1884ad` every file in
+`crates/` met this; it is a standing rule, not an aspiration. When a file grows
+past it, split by concern — `pack_execution.rs` was 63 KB and became an entry
+point with eight modules grouped by what they exercise; `reader.rs` split into
+entry reads, index lookups, legacy index paths, and opening a volume.
+
+The reason is reviewability. A 100 KB file cannot be read in one pass, so a
+reviewer sees whatever the diff shows and takes the rest on trust. That is the
+condition under which a weakened test or a gutted function survives review — the
+defect class this repository has already had to audit for. Splitting also keeps a
+module's constants next to the code that uses them, which is why
+`pack_execution`'s thirty codelet fixtures stay local rather than in a shared
+file.
+
+Two consequences that are easy to get wrong:
+
+- **Tests count.** The largest offenders were test modules, because a long list of
+  `#[test]` fns feels like one subject. Group them by the feature they exercise.
+- **A split must not move the assertions anywhere they stop running.** After a
+  split, the assertion count for the affected tests is unchanged. A move that
+  loses assertions reads as a deletion to any history audit.
+
+`scripts/agent-audit.sh` reports every file over the limit. Run it before
+committing a large change.
 
 ## Scope discipline
 
