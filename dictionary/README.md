@@ -13,7 +13,7 @@ dictionary key.
 | `hze2t.pya` | the two profile sentences required by the volume |
 | `tlut_tyas_01.pya` … `tlut_tyas_04.pya` | entries grouped by computed glyph layer |
 | `<verb>.pya` | operation records for signatures with that verb |
-| `reference.pyac` | compiled v9 volume, tracked through Git LFS |
+| `reference.pyac` | compiled v9 volume, regular Git binary blob (~67 MiB; under GitHub's 100 MiB per-file limit) |
 | `reference.idx.pyac` | derived lookup companion, git-ignored |
 
 The source tree has 64,616 entries across four numbered portions, plus 96
@@ -84,17 +84,19 @@ published bytes. `apportion` proves the published volume recreates the source.
 
 ## Working without the volume
 
-The volume is a build artifact. A clean clone can compile the source without LFS:
+The volume is a build artifact. A clean clone includes the published volume and can
+also compile the source independently:
 
 ```sh
 cargo run --release --bin pyac-dictionary -- \
   compile dictionary /tmp/reference.pyac
 ```
 
-If the LFS volume is present, the full-strength gates also compare against it.
-When it is absent, only gates that need the published bytes skip; the source still
-parses and compiles at full scale. The `.idx.pyac` companion is derived and
-git-ignored, and path-based lookup rebuilds it if it is absent or stale.
+Set `PYAC_REFERENCE_VOLUME=dictionary/reference.pyac` to run the full-strength
+gates against the published bytes. If the volume is intentionally absent, only
+those gates skip; the source still parses and compiles at full scale. The
+`.idx.pyac` companion is derived and git-ignored, and path-based lookup rebuilds it
+if it is absent or stale.
 
 ## Other source output
 
