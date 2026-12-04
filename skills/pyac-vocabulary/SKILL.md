@@ -10,9 +10,11 @@ description: Work with the Pyac dictionary — its glyph source files, compiled 
 > agent harness. Read it directly, or point any agent at `skills/README.md`.
 > The repository is the source of truth; the skill is a reading path through it.
 
-The vocabulary is an **80 MiB volume** (`dictionary/reference.pyac`, on LFS) compiled
-from glyph source files in `dictionary/`. Rust is normative. The source files are
-the build input and remain available without LFS.
+The vocabulary is a **67 MiB volume** (`dictionary/reference.pyac`) compiled from
+glyph source files in `dictionary/`. It is stored as a regular Git binary blob,
+below GitHub's 100 MiB per-file limit. Keep future versions out of Git LFS; older
+commits may still contain historical LFS pointers. Rust is normative, and the glyph
+files are the authored build input.
 
 ## The three invariants
 

@@ -100,7 +100,8 @@ pyac lower from en text "the dog that sees the cat sleeps." to file /tmp/result.
 
 `compile` takes about 6.5 s for 64,601 entries. Its volume output is **byte-identical**
 to the published artifact and it writes the derived `.idx.pyac` companion. The
-glyph source is checked in, so a clone can build without fetching the LFS volume.
+glyph source and 67 MiB compiled volume are both checked in, so a clone needs no
+LFS fetch to build or run the dictionary gates.
 
 `apportion` then `compile` is byte-identical, and apportioning the published volume
 recreates every checked-in source file byte for byte. There is no JSON form of the

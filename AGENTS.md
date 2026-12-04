@@ -59,8 +59,10 @@ English surface. Those are attributes of an entry, not names for it.
 
 ### 3. The volume is a build artifact
 
-`dictionary/reference.pyac` is a reproducible build artifact tracked through Git
-LFS. A clean checkout regenerates it from the committed glyph source:
+`dictionary/reference.pyac` is a reproducible build artifact committed as a regular
+Git binary blob. It is about 67 MiB, below GitHub's 100 MiB per-file limit; keep
+it out of Git LFS. Older commits may still contain historical LFS pointers. A
+clean checkout regenerates the volume from the committed glyph source:
 
 ```sh
 cargo run --release --bin pyac-dictionary -- compile dictionary dictionary/reference.pyac
@@ -88,12 +90,12 @@ direction is also gated: apportioning the volume must reproduce every checked-in
 glyph file. If either stops being identical, that is a defect, not a reason to
 relax the test.
 
-The byte comparison needs the published volume, so it skips if LFS is absent. The
-source still parses and compiles at full scale from the checked-in files, so a
-clean clone can check the self-hosting path.
+The byte comparison uses the published volume included in a clean checkout. The
+source also parses and compiles at full scale from the checked-in files, so a
+clone can check the self-hosting path.
 
-Only tests that compare against the published volume skip when it is absent. Do not
-turn those skips into failures; a clone has to build.
+Only tests that compare against the published volume skip when it is intentionally
+absent. Do not turn those skips into failures; a source-only build must still work.
 
 Operation files are named by signature verb. A dispatch record's subject is its
 owning entry key, which can differ from the verb. The assembler checks the file
