@@ -574,7 +574,8 @@ pub(crate) fn execute_vector_dependency_probe_scheduled(
 
 /// Run all seven elementwise vector sentences over 65,535 external-storage
 /// lanes and return the final working-storage vector for exact CUDA comparison.
-pub(crate) fn wide_elementwise_storage_probe() -> Result<(Vec<u8>, Value), Box<dyn std::error::Error>> {
+pub(crate) fn wide_elementwise_storage_probe()
+-> Result<(Vec<u8>, Value), Box<dyn std::error::Error>> {
     const WORDS: usize = pyac::WORDS_PER_CODELET;
     const PAYLOAD_WORDS: usize = WORDS - 1;
     const NAME: u16 = 0x225e;

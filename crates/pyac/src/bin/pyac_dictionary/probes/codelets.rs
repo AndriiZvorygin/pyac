@@ -4,7 +4,6 @@ use std::io;
 
 use pyac::PyacValue;
 
-
 /// independent wave, then combines two results in a dependent wave.
 pub(crate) fn vector_dependency_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     const NAME: u16 = 0x225e;
@@ -1176,7 +1175,9 @@ pub(crate) fn return_layout_failure_pack_hex(
         .collect())
 }
 
-pub(crate) fn execute_scheduled_probe(pack: &pyac::PyacPack) -> Result<String, Box<dyn std::error::Error>> {
+pub(crate) fn execute_scheduled_probe(
+    pack: &pyac::PyacPack,
+) -> Result<String, Box<dyn std::error::Error>> {
     let words = pack.codelets.as_flattened();
     let codelet_count = pack.codelets.len();
     let mut symbols = [0; pyac_vliw_core::MAX_PROGRAMLET_SYMBOL_WORDS];
