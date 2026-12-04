@@ -37,7 +37,7 @@ use fields::{Field, is_record_sentence, read_fields};
 
 /// Read every entry of a v8 volume into the editable model.
 ///
-/// **read**, Pyac key `tyac hkuc` (Open English WordNet 2025 `v:00628065-v`):
+/// **read**, Pyac key `tyac` (Open English WordNet 2025 `v:00628065-v`):
 /// *"look at, interpret, and say out loud something that is written or printed"*.
 /// This is the deserialize step, not `decode` —
 /// `decode` is reserved for turning the coded volume into ordinary source text
