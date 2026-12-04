@@ -3849,3 +3849,23 @@ These entries have neither an external/project source citation nor an internal g
 - `zl6n` (`tlut_tyas_04.pya:101446`)
 - `zl6t` (`tlut_tyas_04.pya:101494`)
 - `zyan kxaun` (`tlut_tyas_04.pya:101823`)
+
+## Pyash atom collision-refinery comparison — 2026-12-04
+
+The review committed in Pyash as `f73349c69` records source hash
+`fdbd44b9334d54a795294ec77b3a04c9bb06918f392ab1e0cea7b12261778d14`. It matches
+the hash of these four glyph portions before this update. All 1,822 review
+spellings matching a one-word entry here have WordNet citation lists identical to
+the source evidence recorded in the review. The remaining 764 review spellings do
+not match a one-word declaration in this dictionary.
+
+Of the 575 matched entries with multiple WordNet citations, 574 selected a sense
+already cited. The exception is `pxut`: the selected Open English WordNet 2025
+adjective `a:01001023-a` has the gloss “having or covered with feathers,” matching
+the existing English form `feathered`. Its citation and gloss were added to the
+`pxut` glyph entry; all existing citations and glosses remain.
+
+The refinery's “active” choice controls Pyash's English WordNet bridge. The Pyac
+dictionary format has no active-bridge field, so the existing 574 winning citations
+need no duplicate rows. The decisions for spellings without a matching dictionary
+entry were not imported.
