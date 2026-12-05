@@ -25,9 +25,18 @@ pub(super) fn render_english(
     let file = fs::File::open(volume_path)?;
     let volume = read_volume(&file)?;
 
+    // Build lookup table: Pyac word -> English translation
+    let mut lookup: std::collections::HashMap<String, String> = std::collections::HashMap::new();
+    for entry in &volume.entries {
+        let key_words = spell_key(&entry.key)?;
+        if let Some(form) = entry.lexical_forms.iter().find(|f| f.language == "en") {
+            lookup.insert(key_words, form.surface.clone());
+        }
+    }
+
     let mut output = String::new();
     for entry in &volume.entries {
-        render_entry(entry, &mut output)?;
+        render_entry(entry, &lookup, &mut output)?;
     }
 
     // Write the rendered English to a file.
@@ -45,34 +54,58 @@ pub(super) fn render_english(
 
 /// Decode a single entry into 1:1 English.
 ///
-/// Translates Pyac grammar markers to English grammar words (from case table).
-/// Non-grammar words use their proper English meanings.
+/// Translates Pyac grammar markers to English by looking them up in the dictionary.
 /// No punctuation except quotation marks. No whitespace reliance. Speakable language.
-fn render_entry(entry: &pyac::dictionary::DictionaryVolumeEntry, out: &mut String) -> Result<(), Box<dyn std::error::Error>> {
+fn render_entry(
+    entry: &pyac::dictionary::DictionaryVolumeEntry,
+    lookup: &std::collections::HashMap<String, String>,
+    out: &mut String,
+) -> Result<(), Box<dyn std::error::Error>> {
     // Decode the key.
     let key_words = spell_key(&entry.key)?;
     
-    // Entry header: <key> nom word dictionary def
-    writeln!(out, "{key_words} nom word dictionary def")?;
+    // Look up marker translations from the dictionary
+    let na = lookup.get("na").map(|s| s.as_str()).unwrap_or("na");
+    let tlat = lookup.get("tlat").map(|s| s.as_str()).unwrap_or("tlat");
+    let kwon = lookup.get("kwon").map(|s| s.as_str()).unwrap_or("kwon");
+    let ksuh = lookup.get("ksuh").map(|s| s.as_str()).unwrap_or("ksuh");
+    let swih = lookup.get("swih").map(|s| s.as_str()).unwrap_or("swih");
+    let ka = lookup.get("ka").map(|s| s.as_str()).unwrap_or("ka");
+    let ryan = lookup.get("ryan").map(|s| s.as_str()).unwrap_or("ryan");
+    let nwuk = lookup.get("nwuk").map(|s| s.as_str()).unwrap_or("nwuk");
+    let li = lookup.get("li").map(|s| s.as_str()).unwrap_or("li");
+    let so = lookup.get("so").map(|s| s.as_str()).unwrap_or("so");
+    let ma = lookup.get("ma").map(|s| s.as_str()).unwrap_or("ma");
+    let yu = lookup.get("yu").map(|s| s.as_str()).unwrap_or("yu");
+    let rwoc = lookup.get("rwoc").map(|s| s.as_str()).unwrap_or("rwoc");
+    let hl6n = lookup.get("hl6n").map(|s| s.as_str()).unwrap_or("hl6n");
+    let do_word = lookup.get("do").map(|s| s.as_str()).unwrap_or("do");
+    let zron = lookup.get("zron").map(|s| s.as_str()).unwrap_or("zron");
+    let pwoh = lookup.get("pwoh").map(|s| s.as_str()).unwrap_or("pwoh");
+    let pcat = lookup.get("pcat").map(|s| s.as_str()).unwrap_or("pcat");
+    let nyif = lookup.get("nyif").map(|s| s.as_str()).unwrap_or("nyif");
     
-    // Lexical forms: <language> as "<translation>" ob translation real
+    // Entry header: <key> <na> <tlat> <kwon> <ksuh>
+    writeln!(out, "{key_words} {na} {tlat} {kwon} {ksuh}")?;
+    
+    // Lexical forms: <language> <swih> "<translation>" <ka> <ryan> <li>
     for form in &entry.lexical_forms {
-        writeln!(out, "{} as \"{}\" ob translation real", form.language, form.surface)?;
+        writeln!(out, "{} {swih} \"{}\" {ka} {ryan} {li}", form.language, form.surface)?;
     }
     
-    // Unique forms: <language> as "<translation>" ob unique translation real
+    // Unique forms: <language> <swih> "<translation>" <ka> <nwuk> <ryan> <li>
     for form in &entry.unique_forms {
-        writeln!(out, "{} as \"{}\" ob unique translation real", form.language, form.surface)?;
+        writeln!(out, "{} {swih} \"{}\" {ka} {nwuk} {ryan} {li}", form.language, form.surface)?;
     }
     
-    // Source links: <dataset> as "<release>" from "<identifier>" to "<relation>" inst seq contact real
+    // Source links: <dataset> <swih> "<release>" <so> "<identifier>" <ma> "<relation>" <yu> <rwoc> <hl6n> <li>
     for link in &entry.source_links {
-        writeln!(out, "{} as \"{}\" from \"{}\" to \"{}\" inst seq contact real", link.dataset, link.release, link.identifier, link.relation)?;
+        writeln!(out, "{} {swih} \"{}\" {so} \"{}\" {ma} \"{}\" {yu} {rwoc} {hl6n} {li}", link.dataset, link.release, link.identifier, link.relation)?;
     }
     
-    // Source glosses: <language> as "<text>" ob num zero seq-way understand connotation real
+    // Source glosses: <language> <swih> "<text>" <ka> <do_word> <zron> <pwoh> <pcat> <nyif> <li>
     for gloss in &entry.source_glosses {
-        writeln!(out, "{} as \"{}\" ob num zero seq-way understand connotation real", gloss.language, gloss.text)?;
+        writeln!(out, "{} {swih} \"{}\" {ka} {do_word} {zron} {pwoh} {pcat} {nyif} {li}", gloss.language, gloss.text)?;
     }
     
     Ok(())
