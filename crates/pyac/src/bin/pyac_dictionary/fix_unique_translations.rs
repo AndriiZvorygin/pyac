@@ -1,0 +1,55 @@
+//! Fix entries that have multiple unique translations.
+//!
+//! This migration ensures each entry has at most one `nwuk ryan` (unique translation).
+//! When an entry has multiple unique translations, this keeps only the first one.
+
+use super::*;
+use unicode_normalization::UnicodeNormalization;
+
+/// Fix entries with multiple unique translations by keeping only the first one.
+///
+/// **fix unique translations**: scan the dictionary for entries with multiple
+/// `unique_forms`, and keep only the first one. The result is written back over
+/// the dictionary directory.
+pub(super) fn fix_unique_translations(
+    args: &[String],
+) -> Result<Value, Box<dyn std::error::Error>> {
+    if !(args.len() == 2) {
+        return Err(usage().into());
+    }
+    let dictionary_dir = Path::new(&args[1]);
+
+    // 1. Assemble and parse the current dictionary source.
+    let source = assemble_parts_directory(dictionary_dir)?;
+    let mut volume = parse_glyph_source(&source)
+        .map_err(|error| io::Error::other(format!("parse glyph source: {error}")))?;
+
+    // 2. Fix entries with multiple unique translations.
+    let mut fixed = 0usize;
+    for entry in &mut volume.entries {
+        if entry.unique_forms.len() > 1 {
+            // Keep only the first unique translation.
+            let first = entry.unique_forms.first().cloned();
+            entry.unique_forms.clear();
+            if let Some(form) = first {
+                entry.unique_forms.push(form);
+            }
+            fixed += 1;
+        }
+    }
+
+    // 3. Re-apportion into the new glyph source tree and write it back.
+    let parts = pyac::dictionary::apportion_volume(&volume)
+        .map_err(|error| io::Error::other(format!("apportion: {error}")))?;
+    fs::create_dir_all(dictionary_dir)?;
+    for (name, body) in &parts.files {
+        atomic_write(&dictionary_dir.join(name), body.as_bytes())?;
+    }
+
+    Ok(json!({
+        "command": "fix-unique-translations",
+        "dictionary": args[1],
+        "fixed": fixed,
+        "filesWritten": parts.files.len(),
+    }))
+}
