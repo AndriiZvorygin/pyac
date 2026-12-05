@@ -21,6 +21,10 @@ use sha2::{Digest, Sha256};
 const WIDTH: usize = 768;
 const INPUT_NAME: u16 = 0x4ac6; // `nrup`, input.
 const OUTPUT_NAME: u16 = 0x4930; // `hnap`, answer.
+/// **weight**, Pyac key `psin` (Open English WordNet 2025 `n:05034009-n`,
+/// *"the vertical force exerted by a mass as a result of gravity"*). This is the
+/// nearest cited sense: a tensor's weight has no entry of its own, and the
+/// physical sense is the one the volume carries for the spelling.
 const WEIGHTS_NAME: u16 = 0x6844;
 const ROUTINE_NAME: [u32; 2] = [0xeb0b, 0x49b3]; // `lyec djap`, linear algebra.
 const NAME_TYPE: u32 = 0x225e;
@@ -1074,14 +1078,17 @@ fn rowwise_matrix_product_pack_for_row(selected_row: usize) -> Result<Vec<u8>, B
         INPUT_NAME,
         &left,
         &[WIDTH as u16, WIDTH as u16],
-        "left.bin",
+        "input.bin",
     )?;
     append_storage_section(
         &mut codelets,
         WEIGHTS_NAME,
         &right_transposed,
         &[WIDTH as u16, WIDTH as u16],
-        "right.bin",
+        // Longer than 14 UTF-16 units on purpose: a wide locator seals its
+        // indexed codelet and continues in raw codelets, and shortening this
+        // name silently drops that path from the test.
+        "weight-transposed.bin",
     )?;
     Ok(encode_pack(&codelets)?)
 }
@@ -1131,14 +1138,17 @@ fn rowwise_matrix_product_batch_pack(
         INPUT_NAME,
         &left,
         &[WIDTH as u16, WIDTH as u16],
-        "left.bin",
+        "input.bin",
     )?;
     append_storage_section(
         &mut codelets,
         WEIGHTS_NAME,
         &right_transposed,
         &[WIDTH as u16, WIDTH as u16],
-        "right.bin",
+        // Longer than 14 UTF-16 units on purpose: a wide locator seals its
+        // indexed codelet and continues in raw codelets, and shortening this
+        // name silently drops that path from the test.
+        "weight-transposed.bin",
     )?;
     Ok(encode_pack(&codelets)?)
 }
@@ -1353,6 +1363,13 @@ fn append_sentence(codelets: &mut Vec<[u16; CODELET_WORDS]>, tokens: &[u32], bou
     }
 }
 
+/// Append one immutable storage section.
+///
+/// `locator` is the compile-time source filename carried in the `source` field
+/// as a text quote. A text quote of more than 14 units must seal its indexed
+/// codelet and continue in raw codelets — that is the layout `text_encode`
+/// writes and `collect_sentence` requires — so this cannot be a plain 15-token
+/// chunk once the locator is long.
 fn append_storage_section(
     codelets: &mut Vec<[u16; CODELET_WORDS]>,
     name: u16,
@@ -1361,51 +1378,76 @@ fn append_storage_section(
     locator: &str,
 ) -> Result<(), Box<dyn Error>> {
     let byte_length = u32::try_from(values.len() * 4)?;
-    let mut tokens = vec![NAME_TYPE, u32::from(name), NOMINATIVE, TEXT_QUOTE];
-    let locator: Vec<u16> = locator.encode_utf16().collect();
-    tokens.push(locator.len() as u32);
-    tokens.extend(locator.iter().map(|unit| u32::from(*unit)));
-    tokens.push(SOURCE);
-    push_u16_vector(
-        &mut tokens,
-        &[byte_length as u16, (byte_length >> 16) as u16],
-    );
-    tokens.push(INSTRUMENTAL);
-    tokens.extend([FLOAT_CLASS, FLOAT32_WIDTH, ESSIVE]);
-    push_u16_vector(&mut tokens, dimensions);
-    tokens.extend([
+    let units: Vec<u16> = locator.encode_utf16().collect();
+    let count = units.len();
+
+    let head = [
+        NAME_TYPE,
+        u32::from(name),
+        NOMINATIVE,
+        TEXT_QUOTE,
+        count as u32,
+    ];
+    let mut tail: Vec<u32> = vec![SOURCE];
+    push_u16_vector(&mut tail, &[byte_length as u16, (byte_length >> 16) as u16]);
+    tail.push(INSTRUMENTAL);
+    tail.extend([FLOAT_CLASS, FLOAT32_WIDTH]);
+    tail.push(ESSIVE);
+    push_u16_vector(&mut tail, dimensions);
+    tail.extend([
         COMITATIVE,
         u32::from(STORAGE_PART),
         u32::from(STORAGE_MODULE),
         DEFINITION,
     ]);
 
-    let mut boundaries = Vec::new();
-    for (index, token) in tokens.iter().enumerate() {
-        if matches!(
-            *token,
-            NOMINATIVE | SOURCE | INSTRUMENTAL | ESSIVE | COMITATIVE | DEFINITION
-        ) {
-            boundaries.push(index);
-        }
-    }
-    let codelet_count = tokens.len().div_ceil(PAYLOAD_WORDS);
-    for chunk_index in 0..codelet_count {
-        let start = chunk_index * PAYLOAD_WORDS;
-        let chunk = &tokens[start..(start + PAYLOAD_WORDS).min(tokens.len())];
-        let final_chunk = chunk_index + 1 == codelet_count;
-        let mut codelet = [0u16; CODELET_WORDS];
-        codelet[0] = u16::from(final_chunk);
-        for (offset, token) in chunk.iter().enumerate() {
-            let index = start + offset;
-            let slot = offset + 1;
-            codelet[slot] = *token as u16;
-            let is_boundary = boundaries.contains(&index);
-            if is_boundary == final_chunk {
-                codelet[0] |= 1 << slot;
+    if count <= 14 {
+        // Short locator: one logical stream, chunked 15 tokens per codelet.
+        let mut tokens = head.to_vec();
+        tokens.extend(units.iter().map(|unit| u32::from(*unit)));
+        tokens.extend(tail.iter().copied());
+        let mut boundaries = Vec::new();
+        for (index, token) in tokens.iter().enumerate() {
+            if matches!(
+                *token,
+                NOMINATIVE | SOURCE | INSTRUMENTAL | ESSIVE | COMITATIVE | DEFINITION
+            ) {
+                boundaries.push(index);
             }
         }
-        codelets.push(codelet);
+        push_indexed_tokens(codelets, &tokens, &boundaries);
+    } else {
+        // Wide locator: seal the indexed codelet after the unit count, write the
+        // units as raw codelets, then continue the sentence in a new codelet.
+        let mut sealed = [0u16; CODELET_WORDS];
+        sealed[0] = 0; // not the final codelet
+        for (offset, token) in head.iter().enumerate() {
+            sealed[offset + 1] = *token as u16;
+            // A boundary is a cleared bit in a non-final codelet.
+            if *token != NOMINATIVE {
+                sealed[0] |= 1 << (offset + 1);
+            }
+        }
+        codelets.push(sealed);
+
+        for chunk in units.chunks(CODELET_WORDS) {
+            let mut codelet = [0u16; CODELET_WORDS];
+            for (slot, unit) in chunk.iter().enumerate() {
+                codelet[slot] = *unit;
+            }
+            codelets.push(codelet);
+        }
+
+        let mut boundaries = Vec::new();
+        for (index, token) in tail.iter().enumerate() {
+            if matches!(
+                *token,
+                NOMINATIVE | SOURCE | INSTRUMENTAL | ESSIVE | COMITATIVE | DEFINITION
+            ) {
+                boundaries.push(index);
+            }
+        }
+        push_indexed_tokens(codelets, &tail, &boundaries);
     }
 
     let mut bytes = Vec::with_capacity(values.len() * 4);
@@ -1420,6 +1462,29 @@ fn append_storage_section(
         codelets.push(codelet);
     }
     Ok(())
+}
+
+/// Pack logical tokens 15 per codelet, marking each listed boundary.
+fn push_indexed_tokens(
+    codelets: &mut Vec<[u16; CODELET_WORDS]>,
+    tokens: &[u32],
+    boundaries: &[usize],
+) {
+    let codelet_count = tokens.len().div_ceil(PAYLOAD_WORDS);
+    for chunk_index in 0..codelet_count {
+        let start = chunk_index * PAYLOAD_WORDS;
+        let chunk = &tokens[start..(start + PAYLOAD_WORDS).min(tokens.len())];
+        let final_chunk = chunk_index + 1 == codelet_count;
+        let mut codelet = [0u16; CODELET_WORDS];
+        codelet[0] = u16::from(final_chunk);
+        for (offset, token) in chunk.iter().enumerate() {
+            codelet[offset + 1] = *token as u16;
+            if boundaries.contains(&(start + offset)) == final_chunk {
+                codelet[0] |= 1 << (offset + 1);
+            }
+        }
+        codelets.push(codelet);
+    }
 }
 
 fn push_u16_vector(tokens: &mut Vec<u32>, values: &[u16]) {
