@@ -43,38 +43,33 @@ pub(super) fn render_english(
     }))
 }
 
-/// Decode a single entry into su...ob format.
+/// Decode a single entry into su...predicate format.
 fn render_entry(entry: &pyac::dictionary::DictionaryVolumeEntry, out: &mut String) -> Result<(), Box<dyn std::error::Error>> {
     // Decode the key.
     let key_words = spell_key(&entry.key)?;
     
-    // Entry declaration: su name <key> ob immune be text ya
-    writeln!(out, "su name {key_words} ob immune be text ya")?;
-    
-    // English lexical forms: su name <key> as en ob <surface> be text ya
+    // English lexical forms: su name <key> ryan <surface> be text ya
     for form in &entry.lexical_forms {
         if form.language == "en" {
-            writeln!(out, "su name {key_words} as en ob {} be text ya", form.surface)?;
+            writeln!(out, "su name {key_words} ryan {} be text ya", form.surface)?;
         }
     }
     
-    // Unique forms: su name <key> as en ob <surface> be text ya
+    // Unique forms: su name <key> nwuk ryan <surface> be text ya
     for form in &entry.unique_forms {
         if form.language == "en" {
-            writeln!(out, "su name {key_words} as en ob {} be text ya", form.surface)?;
+            writeln!(out, "su name {key_words} nwuk ryan {} be text ya", form.surface)?;
         }
     }
     
-    // Source links: su name <key> as <dataset> ob <identifier> by <relation> be text ya
+    // Source links: su name <key> rwoc hl6n <dataset> <release> <identifier> <relation> be text ya
     for link in &entry.source_links {
-        writeln!(out, "su name {key_words} as {} ob {} by {} be text ya", link.dataset, link.identifier, link.relation)?;
+        writeln!(out, "su name {key_words} rwoc hl6n {} {} {} {} be text ya", link.dataset, link.release, link.identifier, link.relation)?;
     }
     
-    // Source glosses: su name <key> as <language> ob <text> be text ya
+    // Source glosses: su name <key> do zron pwoh pcat nyif <language> <dataset> <release> <identifier> <text> be text ya
     for gloss in &entry.source_glosses {
-        if gloss.language == "en" {
-            writeln!(out, "su name {key_words} as {} ob {} be text ya", gloss.dataset, gloss.text)?;
-        }
+        writeln!(out, "su name {key_words} do zron pwoh pcat nyif {} {} {} {} {} be text ya", gloss.language, gloss.dataset, gloss.release, gloss.identifier, gloss.text)?;
     }
     
     Ok(())
