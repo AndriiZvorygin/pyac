@@ -50,6 +50,13 @@ Each relationship line uses these markers:
 - English uses prepositions (prepositions come BEFORE the word)
 - The decoder must translate this difference, not just copy the Pyac structure
 
+**Grammar words:**
+- Grammar words translate to grammar words, NOT nouns
+- `ka` becomes `ob` (object marker), not "accusative" (noun)
+- `ksuh` becomes `def` (declarative marker), not "declarative" (noun)
+- Case markers become their grammatical function equivalents, not noun forms
+- This preserves the grammatical function in the translation
+
 ## Example
 
 For the entry `myim`:

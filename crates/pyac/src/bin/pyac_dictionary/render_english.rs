@@ -45,33 +45,33 @@ pub(super) fn render_english(
 
 /// Decode a single entry into 1:1 English.
 ///
-/// Translates Pyac markers to English. No punctuation except quotation marks.
-/// No whitespace reliance. Speakable language.
+/// Translates Pyac grammar markers to English grammar words (not nouns).
+/// No punctuation except quotation marks. No whitespace reliance. Speakable language.
 fn render_entry(entry: &pyac::dictionary::DictionaryVolumeEntry, out: &mut String) -> Result<(), Box<dyn std::error::Error>> {
     // Decode the key.
     let key_words = spell_key(&entry.key)?;
     
-    // Entry header: <key> nominative word dictionary declarative
-    writeln!(out, "{key_words} nominative word dictionary declarative")?;
+    // Entry header: <key> nom word dict def
+    writeln!(out, "{key_words} nom word dict def")?;
     
-    // Lexical forms: <language> essive "<translation>" accusative translation realis
+    // Lexical forms: <language> ess "<translation>" ob trans real
     for form in &entry.lexical_forms {
-        writeln!(out, "{} essive \"{}\" accusative translation realis", form.language, form.surface)?;
+        writeln!(out, "{} ess \"{}\" ob trans real", form.language, form.surface)?;
     }
     
-    // Unique forms: <language> essive "<translation>" accusative unique translation realis
+    // Unique forms: <language> ess "<translation>" ob uniq trans real
     for form in &entry.unique_forms {
-        writeln!(out, "{} essive \"{}\" accusative unique translation realis", form.language, form.surface)?;
+        writeln!(out, "{} ess \"{}\" ob uniq trans real", form.language, form.surface)?;
     }
     
-    // Source links: <dataset> essive "<release>" source "<identifier>" destination "<relation>" instrumental sequential contact realis
+    // Source links: <dataset> ess "<release>" src "<identifier>" dst "<relation>" inst seq contact real
     for link in &entry.source_links {
-        writeln!(out, "{} essive \"{}\" source \"{}\" destination \"{}\" instrumental sequential contact realis", link.dataset, link.release, link.identifier, link.relation)?;
+        writeln!(out, "{} ess \"{}\" src \"{}\" dst \"{}\" inst seq contact real", link.dataset, link.release, link.identifier, link.relation)?;
     }
     
-    // Source glosses: <language> essive "<text>" accusative number zero sequence-way understand connotation realis
+    // Source glosses: <language> ess "<text>" ob num zero seq-way understand connotation real
     for gloss in &entry.source_glosses {
-        writeln!(out, "{} essive \"{}\" accusative number zero sequence-way understand connotation realis", gloss.language, gloss.text)?;
+        writeln!(out, "{} ess \"{}\" ob num zero seq-way understand connotation real", gloss.language, gloss.text)?;
     }
     
     Ok(())
