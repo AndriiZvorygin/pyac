@@ -90,27 +90,33 @@ fn render_entry(
     let pcat = lookup.get("pcat").map(|s| s.as_str()).unwrap_or("pcat");
     let nyif = lookup.get("nyif").map(|s| s.as_str()).unwrap_or("nyif");
     
-    // Entry header: <key> <na> <tlat> <kwon> <ksuh>
-    writeln!(out, "{key_words} {na} {tlat} {kwon} {ksuh}")?;
+    // Entry header: <key> is a <na> <tlat> in the <kwon>, <ksuh>
+    writeln!(out, "{key_words} is a {na} {tlat} in the {kwon}, {ksuh}")?;
     
-    // Lexical forms: <language> <swih> "<translation>" <ka> <ryan> <li>
+    // Lexical forms: in <language>, it is "<translation>"
     for form in &entry.lexical_forms {
-        writeln!(out, "{} {swih} \"{}\" {ka} {ryan} {li}", form.language, form.surface)?;
+        writeln!(out, "in {}, it is \"{}\"", form.language, form.surface)?;
     }
     
-    // Unique forms: <language> <swih> "<translation>" <ka> <nwuk> <ryan> <li>
+    // Unique forms: in <language>, it is uniquely "<translation>"
     for form in &entry.unique_forms {
-        writeln!(out, "{} {swih} \"{}\" {ka} {nwuk} {ryan} {li}", form.language, form.surface)?;
+        writeln!(out, "in {}, it is uniquely \"{}\"", form.language, form.surface)?;
     }
     
-    // Source links: <so> <dataset> <swih> "<release>" <ma> "<identifier>" "<relation>" <yu> <rwoc> <hl6n> <li>
+    // Source links: the source is from <dataset>, release "<release>", identifier "<identifier>", relation "<relation>", by <rwoc> <hl6n>
     for link in &entry.source_links {
-        writeln!(out, "{so} {} {swih} \"{}\" {ma} \"{}\" \"{}\" {yu} {rwoc} {hl6n} {li}", link.dataset, link.release, link.identifier, link.relation)?;
+        writeln!(out, "the source is from {dataset}, release \"{release}\", identifier \"{identifier}\", relation \"{relation}\", by {rwoc} {hl6n}",
+            dataset = link.dataset,
+            release = link.release,
+            identifier = link.identifier,
+            relation = link.relation,
+            rwoc = rwoc,
+            hl6n = hl6n)?;
     }
     
-    // Source glosses: <language> <swih> "<text>" <ka> <do_word> <zron> <pwoh> <pcat> <nyif> <li>
+    // Source glosses: in <language>, it is defined as "<text>" by <do_word> <zron> <pwoh> <pcat> <nyif>
     for gloss in &entry.source_glosses {
-        writeln!(out, "{} {swih} \"{}\" {ka} {do_word} {zron} {pwoh} {pcat} {nyif} {li}", gloss.language, gloss.text)?;
+        writeln!(out, "in {}, it is defined as \"{}\" by {do_word} {zron} {pwoh} {pcat} {nyif}", gloss.language, gloss.text)?;
     }
     
     Ok(())
