@@ -112,6 +112,8 @@ fn interpret(codelets: &[[u32; CODELET_WORDS]]) -> CoreResult {
 mod basic;
 #[path = "tests/case_roundtrip.rs"]
 mod case_roundtrip;
+#[path = "tests/error_identity.rs"]
+mod error_identity;
 #[path = "tests/dependency_normalizer.rs"]
 mod dependency_normalizer;
 #[path = "tests/dependency_scheduler.rs"]

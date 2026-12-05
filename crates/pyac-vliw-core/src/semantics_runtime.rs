@@ -16,6 +16,8 @@
 #![allow(clippy::too_many_arguments)]
 #[path = "semantics_runtime/vocabulary.rs"]
 mod vocabulary;
+#[path = "semantics_runtime/error_identity.rs"]
+pub mod error_identity;
 #[path = "semantics_runtime/word_input.rs"]
 mod word_input;
 pub use vocabulary::*;
