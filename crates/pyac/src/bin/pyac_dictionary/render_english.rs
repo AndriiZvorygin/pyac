@@ -103,9 +103,9 @@ fn render_entry(
         writeln!(out, "{} {swih} \"{}\" {ka} {nwuk} {ryan} {li}", form.language, form.surface)?;
     }
     
-    // Source links: <dataset> <swih> "<release>" <so> "<identifier>" <ma> "<relation>" <yu> <rwoc> <hl6n> <li>
+    // Source links: <so> <dataset> <swih> "<release>" <ma> "<identifier>" "<relation>" <yu> <rwoc> <hl6n> <li>
     for link in &entry.source_links {
-        writeln!(out, "{} {swih} \"{}\" {so} \"{}\" {ma} \"{}\" {yu} {rwoc} {hl6n} {li}", link.dataset, link.release, link.identifier, link.relation)?;
+        writeln!(out, "{so} {} {swih} \"{}\" {ma} \"{}\" \"{}\" {yu} {rwoc} {hl6n} {li}", link.dataset, link.release, link.identifier, link.relation)?;
     }
     
     // Source glosses: <language> <swih> "<text>" <ka> <do_word> <zron> <pwoh> <pcat> <nyif> <li>
