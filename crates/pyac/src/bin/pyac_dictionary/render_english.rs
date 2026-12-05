@@ -87,8 +87,9 @@ fn render_entry(
     let key_words = spell_key(&entry.key)?;
     
     // Look up marker translations from the dictionary
-    let su = lookup.get("su").map(|s| s.as_str()).unwrap_or("su");
-    let be = lookup.get("be").map(|s| s.as_str()).unwrap_or("be");
+    // su and be are grammar structure markers, rendered as-is
+    let su = "su";
+    let be = "be";
     let tlat = lookup.get("tlat").map(|s| s.as_str()).unwrap_or("tlat");
     let kwon = lookup.get("kwon").map(|s| s.as_str()).unwrap_or("kwon");
     let ksuh = lookup.get("ksuh").map(|s| s.as_str()).unwrap_or("ksuh");
