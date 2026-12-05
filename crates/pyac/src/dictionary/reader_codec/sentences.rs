@@ -17,7 +17,7 @@ pub(crate) struct QuoteScan {
 /// so a decoder never has to look for a delimiter that could also appear inside
 /// a value — which is what broke keys such as `na`, whose word is itself the
 /// nominative marker `0x24DE`.
-pub(crate) struct Sentence {
+pub struct Sentence {
     pub words: Vec<u16>,
     pub boundaries: Vec<bool>,
     pub consumed: u32,

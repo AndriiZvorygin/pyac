@@ -147,7 +147,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     }
 
     /// Decode every sentence in an explicit codelet range.
-    pub(crate) fn sentences_at(
+    pub fn sentences_at(
         &mut self,
         range: Range<u32>,
     ) -> Result<Vec<super::reader_codec::Sentence>, DictionaryReadError> {
