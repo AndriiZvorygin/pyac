@@ -20,9 +20,11 @@ mod query;
 mod source;
 #[path = "pyac_dictionary/unique_forms.rs"]
 mod unique_forms;
+#[path = "pyac_dictionary/mark_unique_glosses.rs"]
+mod mark_unique_glosses;
 
 fn usage() -> &'static str {
-    "usage:\n  pyac-dictionary compile <source.pya|parts-directory> <volume.pyac>  # source in, volume out.\n  pyac-dictionary apportion <volume.pyac> <directory>  # volume out to glyph source files.\n  pyac-dictionary examine <volume.pyac>\n  pyac-dictionary surface <volume.pyac> <language> <surface>\n  pyac-dictionary surface-entries <volume.pyac> <language> <surface>\n  pyac-dictionary source <volume.pyac> <dataset> <release> <identifier>\n  pyac-dictionary source-entries <volume.pyac> <dataset> <release> <identifier>\n  pyac-dictionary relation <volume.pyac> <dataset> <release> <identifier> <relation>\n  pyac-dictionary definition-search <volume.pyac> <language> <query>\n  pyac-dictionary key <volume.pyac> <hnuc[,hnuc...]>\n  pyac-dictionary entry <volume.pyac> <hnuc[,hnuc...]>\n  pyac-dictionary decode <volume.pyac> [out.pya] [--glyph]  # the inverse of compile: the volume as source text.\n  pyac-dictionary verify <volume.pyac>  # every canonical key must read back.\n  pyac-dictionary export <volume.pyac>  # every key with its English forms.\n  pyac-dictionary parity-probe  # emit CPU references for scalar, dependency, section, and vector/storage CUDA fixtures.\n  pyac-dictionary criterion <volume.pyac> <iterations> surface <language> <surface>\n  pyac-dictionary attach-unique-forms <catalog.pya> <dictionary-directory>  # migrate the English unique-forms catalog into the dictionary as `nwuk ryan` rows."
+    "usage:\n  pyac-dictionary compile <source.pya|parts-directory> <volume.pyac>  # source in, volume out.\n  pyac-dictionary apportion <volume.pyac> <directory>  # volume out to glyph source files.\n  pyac-dictionary examine <volume.pyac>\n  pyac-dictionary surface <volume.pyac> <language> <surface>\n  pyac-dictionary surface-entries <volume.pyac> <language> <surface>\n  pyac-dictionary source <volume.pyac> <dataset> <release> <identifier>\n  pyac-dictionary source-entries <volume.pyac> <dataset> <release> <identifier>\n  pyac-dictionary relation <volume.pyac> <dataset> <release> <identifier> <relation>\n  pyac-dictionary definition-search <volume.pyac> <language> <query>\n  pyac-dictionary key <volume.pyac> <hnuc[,hnuc...]>\n  pyac-dictionary entry <volume.pyac> <hnuc[,hnuc...]>\n  pyac-dictionary decode <volume.pyac> [out.pya] [--glyph]  # the inverse of compile: the volume as source text.\n  pyac-dictionary verify <volume.pyac>  # every canonical key must read back.\n  pyac-dictionary export <volume.pyac>  # every key with its English forms.\n  pyac-dictionary parity-probe  # emit CPU references for scalar, dependency, section, and vector/storage CUDA fixtures.\n  pyac-dictionary criterion <volume.pyac> <iterations> surface <language> <surface>\n  pyac-dictionary attach-unique-forms <catalog.pya> <dictionary-directory>  # migrate the English unique-forms catalog into the dictionary as `nwuk ryan` rows.\n  pyac-dictionary mark-unique-glosses <dictionary-directory>  # add `nwuk ryan` rows for entries with unique English glosses."
 }
 
 fn binary_bytes() -> io::Result<u64> {
@@ -126,6 +128,7 @@ fn execute(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
         "verify" => checks::verify(args)?,
         "criterion" => checks::criterion(args)?,
         "attach-unique-forms" => unique_forms::attach_unique_forms(args)?,
+        "mark-unique-glosses" => mark_unique_glosses::mark_unique_glosses(args)?,
         _ => return Err(usage().into()),
     };
     let mut result = output;
