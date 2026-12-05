@@ -45,28 +45,29 @@ pub(super) fn render_english(
 
 /// Decode a single entry into 1:1 English.
 ///
-/// Translates Pyac grammar markers to English grammar words (not nouns).
+/// Translates Pyac grammar markers to English grammar words (from case table).
+/// Non-grammar words use their proper English meanings.
 /// No punctuation except quotation marks. No whitespace reliance. Speakable language.
 fn render_entry(entry: &pyac::dictionary::DictionaryVolumeEntry, out: &mut String) -> Result<(), Box<dyn std::error::Error>> {
     // Decode the key.
     let key_words = spell_key(&entry.key)?;
     
-    // Entry header: <key> nom word dict def
-    writeln!(out, "{key_words} nom word dict def")?;
+    // Entry header: <key> nom word dictionary def
+    writeln!(out, "{key_words} nom word dictionary def")?;
     
-    // Lexical forms: <language> ess "<translation>" ob trans real
+    // Lexical forms: <language> ess "<translation>" ob translation real
     for form in &entry.lexical_forms {
-        writeln!(out, "{} ess \"{}\" ob trans real", form.language, form.surface)?;
+        writeln!(out, "{} ess \"{}\" ob translation real", form.language, form.surface)?;
     }
     
-    // Unique forms: <language> ess "<translation>" ob uniq trans real
+    // Unique forms: <language> ess "<translation>" ob unique translation real
     for form in &entry.unique_forms {
-        writeln!(out, "{} ess \"{}\" ob uniq trans real", form.language, form.surface)?;
+        writeln!(out, "{} ess \"{}\" ob unique translation real", form.language, form.surface)?;
     }
     
-    // Source links: <dataset> ess "<release>" src "<identifier>" dst "<relation>" inst seq contact real
+    // Source links: <dataset> ess "<release>" from "<identifier>" to "<relation>" inst seq contact real
     for link in &entry.source_links {
-        writeln!(out, "{} ess \"{}\" src \"{}\" dst \"{}\" inst seq contact real", link.dataset, link.release, link.identifier, link.relation)?;
+        writeln!(out, "{} ess \"{}\" from \"{}\" to \"{}\" inst seq contact real", link.dataset, link.release, link.identifier, link.relation)?;
     }
     
     // Source glosses: <language> ess "<text>" ob num zero seq-way understand connotation real

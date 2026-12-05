@@ -54,7 +54,15 @@ Each relationship line uses these markers:
 - Grammar words translate to grammar words, NOT nouns
 - `ka` becomes `ob` (object marker), not "accusative" (noun)
 - `ksuh` becomes `def` (declarative marker), not "declarative" (noun)
-- Case markers become their grammatical function equivalents, not noun forms
+- Case markers use the proper English words from the case table:
+  - `so` → "from" (source case)
+  - `ma` → "to" (destination case)
+  - `ga` → "at" (location case)
+  - `ti` → "of" (genitive case)
+- Non-grammar words use their proper English meanings:
+  - `nwuk` → "unique" (not a grammar word)
+  - `ryan` → "translation" (not a grammar word)
+  - `kwon` → "dictionary" (not a grammar word)
 - This preserves the grammatical function in the translation
 
 ## Example
