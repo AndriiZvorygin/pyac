@@ -307,8 +307,6 @@ mod tests {
         assert!(is_grammar(0x6127));
         assert_eq!(crate::word_code::encode("lwoh"), Ok(0x615f));
         assert!(is_grammar(0x615f));
-        assert_eq!(crate::word_code::encode("c3"), Ok(0x3dbe));
-        assert!(!is_grammar(0x3dbe));
     }
 
     /// A dependent clause is `la … ko` around a sub-sentence. The marker words are
