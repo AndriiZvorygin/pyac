@@ -94,10 +94,11 @@ fn render_entry(
     let kwon = lookup.get("kwon").map(|s| s.as_str()).unwrap_or("kwon");
     let ksuh = lookup.get("ksuh").map(|s| s.as_str()).unwrap_or("ksuh");
     let swih = lookup.get("swih").map(|s| s.as_str()).unwrap_or("swih");
-    let ka = lookup.get("ka").map(|s| s.as_str()).unwrap_or("ka");
-    let ryan = lookup.get("ryan").map(|s| s.as_str()).unwrap_or("ryan");
-    let nwuk = lookup.get("nwuk").map(|s| s.as_str()).unwrap_or("nwuk");
-    let li = lookup.get("li").map(|s| s.as_str()).unwrap_or("li");
+    let swih = lookup.get("swih").map(|s| s.as_str()).unwrap_or("as");
+    let ka = lookup.get("ka").map(|s| s.as_str()).unwrap_or("to");
+    let ryan = lookup.get("ryan").map(|s| s.as_str()).unwrap_or("translation");
+    let nwuk = lookup.get("nwuk").map(|s| s.as_str()).unwrap_or("unique");
+    let li = lookup.get("li").map(|s| s.as_str()).unwrap_or("real");
     let so = lookup.get("so").map(|s| s.as_str()).unwrap_or("so");
     let ma = lookup.get("ma").map(|s| s.as_str()).unwrap_or("ma");
     let yu = lookup.get("yu").map(|s| s.as_str()).unwrap_or("yu");
@@ -112,14 +113,14 @@ fn render_entry(
     // Entry header: su <key> be <type> <predicate> <mood>
     writeln!(out, "{su} {key_words} {be} {tlat} {kwon} {ksuh}")?;
     
-    // Lexical forms: (case marker) (type) (value) (case marker) (predicate) (mood)
+    // Lexical forms: <language> <case> <translation> <case> <predicate> <mood>
     for form in &entry.lexical_forms {
-        writeln!(out, "{} {} {} {} {} {}", form.language, ka, form.surface, ka, ryan, li)?;
+        writeln!(out, "{} {} {} {} {} {}", form.language, swih, form.surface, ka, ryan, li)?;
     }
     
-    // Unique forms: (case marker) (type) (value) (case marker) (predicate) (modifier) (mood)
+    // Unique forms: <language> <case> <translation> <case> <predicate> <modifier> <mood>
     for form in &entry.unique_forms {
-        writeln!(out, "{} {} {} {} {} {} {}", form.language, ka, form.surface, ka, ryan, nwuk, li)?;
+        writeln!(out, "{} {} {} {} {} {} {}", form.language, swih, form.surface, ka, ryan, nwuk, li)?;
     }
     
     // Source links: from <dataset> as <release> to <identifier> to <relation> by <rwoc> <hl6n>
