@@ -55,24 +55,24 @@ fn render_entry(entry: &pyac::dictionary::DictionaryVolumeEntry, out: &mut Strin
     // Entry header: <key> nom word dictionary def
     writeln!(out, "{key_words} nom word dictionary def")?;
     
-    // Lexical forms: <language> ess "<translation>" ob translation real
+    // Lexical forms: <language> as "<translation>" ob translation real
     for form in &entry.lexical_forms {
-        writeln!(out, "{} ess \"{}\" ob translation real", form.language, form.surface)?;
+        writeln!(out, "{} as \"{}\" ob translation real", form.language, form.surface)?;
     }
     
-    // Unique forms: <language> ess "<translation>" ob unique translation real
+    // Unique forms: <language> as "<translation>" ob unique translation real
     for form in &entry.unique_forms {
-        writeln!(out, "{} ess \"{}\" ob unique translation real", form.language, form.surface)?;
+        writeln!(out, "{} as \"{}\" ob unique translation real", form.language, form.surface)?;
     }
     
-    // Source links: <dataset> ess "<release>" from "<identifier>" to "<relation>" inst seq contact real
+    // Source links: <dataset> as "<release>" from "<identifier>" to "<relation>" inst seq contact real
     for link in &entry.source_links {
-        writeln!(out, "{} ess \"{}\" from \"{}\" to \"{}\" inst seq contact real", link.dataset, link.release, link.identifier, link.relation)?;
+        writeln!(out, "{} as \"{}\" from \"{}\" to \"{}\" inst seq contact real", link.dataset, link.release, link.identifier, link.relation)?;
     }
     
-    // Source glosses: <language> ess "<text>" ob num zero seq-way understand connotation real
+    // Source glosses: <language> as "<text>" ob num zero seq-way understand connotation real
     for gloss in &entry.source_glosses {
-        writeln!(out, "{} ess \"{}\" ob num zero seq-way understand connotation real", gloss.language, gloss.text)?;
+        writeln!(out, "{} as \"{}\" ob num zero seq-way understand connotation real", gloss.language, gloss.text)?;
     }
     
     Ok(())
