@@ -122,16 +122,16 @@ fn render_entry(
         writeln!(out, "{} text \"{}\" {} text \"{}\" {} {} {} {}", swih, form.language, ka, form.surface, be, ryan, nwuk, li)?;
     }
     
-    // Source links: <swih> text "<dataset>" <so> text "<release>" <ma> text "<identifier>" <ma> text "<relation>" <yu> <rwoc> <hl6n> <li>
+    // Source links: <swih> text "<dataset>" <so> text "<release>" <ma> text "<identifier>" <ma> text "<relation>" <yu> <be> <rwoc> <hl6n> <li>
     for link in &entry.source_links {
-        writeln!(out, "{} text \"{}\" {} text \"{}\" {} text \"{}\" {} text \"{}\" {} {} {} {}",
-            swih, link.dataset, so, link.release, ma, link.identifier, ma, link.relation, yu, rwoc, hl6n, li)?;
+        writeln!(out, "{} text \"{}\" {} text \"{}\" {} text \"{}\" {} text \"{}\" {} {} {} {} {}",
+            swih, link.dataset, so, link.release, ma, link.identifier, ma, link.relation, yu, be, rwoc, hl6n, li)?;
     }
     
-    // Source glosses: <swih> text "<language>" <ka> text "<gloss>" <ka> <do> <zron> <pwoh> <pcat> <nyif> <li>
+    // Source glosses: <swih> text "<language>" <ka> text "<gloss>" <ka> <be> <do> <zron> <pwoh> <pcat> <nyif> <li>
     for gloss in &entry.source_glosses {
-        writeln!(out, "{} text \"{}\" {} text \"{}\" {} {} {} {} {} {} {}",
-            swih, gloss.language, ka, gloss.text, ka, do_word, zron, pwoh, pcat, nyif, li)?;
+        writeln!(out, "{} text \"{}\" {} text \"{}\" {} {} {} {} {} {} {} {}",
+            swih, gloss.language, ka, gloss.text, ka, be, do_word, zron, pwoh, pcat, nyif, li)?;
     }
     
     Ok(())
