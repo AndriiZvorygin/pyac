@@ -43,35 +43,52 @@ pub(super) fn render_english(
     }))
 }
 
-/// Decode a single entry into su...predicate format.
+/// Decode a single entry into readable English.
 fn render_entry(entry: &pyac::dictionary::DictionaryVolumeEntry, out: &mut String) -> Result<(), Box<dyn std::error::Error>> {
     // Decode the key.
     let key_words = spell_key(&entry.key)?;
     
-    // English lexical forms: su name <key> ryan <surface> be text ya
-    for form in &entry.lexical_forms {
-        if form.language == "en" {
-            writeln!(out, "su name {key_words} ryan {} be text ya", form.surface)?;
-        }
+    // Start with the key as a header.
+    writeln!(out, "=== {key_words} ===")?;
+    
+    // English lexical forms (regular translations).
+    let english_forms: Vec<_> = entry.lexical_forms.iter()
+        .filter(|form| form.language == "en")
+        .collect();
+    
+    if !english_forms.is_empty() {
+        let translations: Vec<_> = english_forms.iter().map(|f| f.surface.as_str()).collect();
+        writeln!(out, "Translations: {}", translations.join(", "))?;
     }
     
-    // Unique forms: su name <key> nwuk ryan <surface> be text ya
+    // Unique forms (disambiguated translations).
     for form in &entry.unique_forms {
         if form.language == "en" {
-            writeln!(out, "su name {key_words} nwuk ryan {} be text ya", form.surface)?;
+            writeln!(out, "Unique: {}", form.surface)?;
         }
     }
     
-    // Source links: su name <key> rwoc hl6n <dataset> <release> <identifier> <relation> be text ya
-    for link in &entry.source_links {
-        writeln!(out, "su name {key_words} rwoc hl6n {} {} {} {} be text ya", link.dataset, link.release, link.identifier, link.relation)?;
+    // Source glosses (definitions).
+    let english_glosses: Vec<_> = entry.source_glosses.iter()
+        .filter(|gloss| gloss.language == "en")
+        .collect();
+    
+    if !english_glosses.is_empty() {
+        writeln!(out, "Definition:")?;
+        for gloss in english_glosses {
+            writeln!(out, "  {}", gloss.text)?;
+        }
     }
     
-    // Source glosses: su name <key> do zron pwoh pcat nyif <language> <dataset> <release> <identifier> <text> be text ya
-    for gloss in &entry.source_glosses {
-        writeln!(out, "su name {key_words} do zron pwoh pcat nyif {} {} {} {} {} be text ya", gloss.language, gloss.dataset, gloss.release, gloss.identifier, gloss.text)?;
+    // Source links (citations).
+    if !entry.source_links.is_empty() {
+        writeln!(out, "Sources:")?;
+        for link in &entry.source_links {
+            writeln!(out, "  {} {} {} ({})", link.dataset, link.release, link.identifier, link.relation)?;
+        }
     }
     
+    writeln!(out)?; // Empty line between entries.
     Ok(())
 }
 
