@@ -113,14 +113,14 @@ fn render_entry(
     // Entry header: su <key> be <type> <predicate> <mood>
     writeln!(out, "{su} {key_words} {be} {tlat} {kwon} {ksuh}")?;
     
-    // Lexical forms: <language> <case> <translation> <case> <predicate> <mood>
+    // Lexical forms: as text "<language>" ob text "<translation>" be <predicate> <mood>
     for form in &entry.lexical_forms {
-        writeln!(out, "{} {} {} {} {} {}", form.language, swih, form.surface, ka, ryan, li)?;
+        writeln!(out, "as text \"{}\" ob text \"{}\" be {} {}", form.language, form.surface, ryan, li)?;
     }
     
-    // Unique forms: <language> <case> <translation> <case> <predicate> <modifier> <mood>
+    // Unique forms: as text "<language>" ob text "<translation>" be <predicate> <modifier> <mood>
     for form in &entry.unique_forms {
-        writeln!(out, "{} {} {} {} {} {} {}", form.language, swih, form.surface, ka, ryan, nwuk, li)?;
+        writeln!(out, "as text \"{}\" ob text \"{}\" be {} {} {}", form.language, form.surface, ryan, nwuk, li)?;
     }
     
     // Source links: from <dataset> as <release> to <identifier> to <relation> by <rwoc> <hl6n>
