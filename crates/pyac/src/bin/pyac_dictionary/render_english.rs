@@ -45,26 +45,32 @@ pub(super) fn render_english(
 
 /// Decode a single entry into 1:1 English.
 ///
-/// Shows the full sentence structure with markers, preserving the round-trip property.
+/// Shows the entry key and full sentence structure with markers, preserving the round-trip property.
 fn render_entry(entry: &pyac::dictionary::DictionaryVolumeEntry, out: &mut String) -> Result<(), Box<dyn std::error::Error>> {
+    // Decode the key.
+    let key_words = spell_key(&entry.key)?;
+    
+    // Entry header: <key> na tlat kwon ksuh
+    writeln!(out, "{key_words} na tlat kwon ksuh")?;
+    
     // Lexical forms: <language> swih "<translation>" ka ryan li
     for form in &entry.lexical_forms {
-        writeln!(out, "{} swih \"{}\" ka ryan li", form.language, form.surface)?;
+        writeln!(out, "  {} swih \"{}\" ka ryan li", form.language, form.surface)?;
     }
     
     // Unique forms: <language> swih "<translation>" ka nwuk ryan li
     for form in &entry.unique_forms {
-        writeln!(out, "{} swih \"{}\" ka nwuk ryan li", form.language, form.surface)?;
+        writeln!(out, "  {} swih \"{}\" ka nwuk ryan li", form.language, form.surface)?;
     }
     
     // Source links: <dataset> swih "<release>" so "<identifier>" ma "<relation>" yu rwoc hl6n li
     for link in &entry.source_links {
-        writeln!(out, "{} swih \"{}\" so \"{}\" ma \"{}\" yu rwoc hl6n li", link.dataset, link.release, link.identifier, link.relation)?;
+        writeln!(out, "  {} swih \"{}\" so \"{}\" ma \"{}\" yu rwoc hl6n li", link.dataset, link.release, link.identifier, link.relation)?;
     }
     
     // Source glosses: <language> swih "<text>" ka do zron pwoh pcat nyif li
     for gloss in &entry.source_glosses {
-        writeln!(out, "{} swih \"{}\" ka do zron pwoh pcat nyif li", gloss.language, gloss.text)?;
+        writeln!(out, "  {} swih \"{}\" ka do zron pwoh pcat nyif li", gloss.language, gloss.text)?;
     }
     
     Ok(())
