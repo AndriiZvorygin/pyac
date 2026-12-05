@@ -32,17 +32,23 @@ The English decoder (`render-english`) converts the binary Pyac dictionary volum
 
 ## Format
 
-The decoder output follows the glyph source structure, showing each relationship as a line:
+The decoder output follows the glyph source structure, showing each relationship as a line.
 
-```
-<key> <relationship> <value>
-```
+**Critical rules:**
+- **No punctuation** except quotation marks around text values
+- **No whitespace reliance** - structure must be speakable using only the Pyac markers
+- **Speakable language** - Pyac is meant to be spoken, so structure must use explicit markers (swih, ka, so, ma, yu, li), not indentation or formatting
 
-Where relationship can be:
-- `ryan` - lexical form (translation)
-- `nwuk ryan` - unique form (disambiguated translation)
-- `rwoc hl6n` - source link (citation)
-- `do zron pwoh pcat nyif` - source gloss (definition)
+Each relationship line uses these markers:
+- `<language> swih "<value>" ka ryan li` - lexical form (translation)
+- `<language> swih "<value>" ka nwuk ryan li` - unique form (disambiguated translation)
+- `<dataset> swih "<release>" so "<identifier>" ma "<relation>" yu rwoc hl6n li` - source link (citation)
+- `<language> swih "<text>" ka do zron pwoh pcat nyif li` - source gloss (definition)
+
+**Word order:**
+- Pyac uses postpositions (cases come AFTER the word)
+- English uses prepositions (prepositions come BEFORE the word)
+- The decoder must translate this difference, not just copy the Pyac structure
 
 ## Example
 
