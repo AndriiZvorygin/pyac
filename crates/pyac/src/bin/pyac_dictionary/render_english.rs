@@ -1,13 +1,13 @@
-//! Render dictionary entries in readable English.
+//! Decode Pyac words into English words, in order.
 //!
-//! This is a human-readable rendering of dictionary entries, designed to be
-//! lossless (every record present) and machine-reconstructable while using
-//! English word order and unique English forms where available.
+//! This is a word-level decoder: each Pyac atom is looked up in the dictionary
+//! and replaced with its English equivalent. The result is English text that
+//! can be read and authored by agents who don't know Pyac syntax.
 //!
-//! Unlike the `.en.pya` format, this renderer produces text that agents can
-//! read and author directly, without the verbose frame notation.
+//! No record-kind labels, no frames, no structure — just the English words.
 
 use super::*;
+use std::fmt::Write;
 use pyac::dictionary::DictionaryVolume;
 
 /// Render a dictionary entry in readable English.
@@ -43,69 +43,38 @@ pub(super) fn render_english(
     }))
 }
 
-/// Render a single entry in readable English.
+/// Decode a single entry into su...ob format.
 fn render_entry(entry: &pyac::dictionary::DictionaryVolumeEntry, out: &mut String) -> Result<(), Box<dyn std::error::Error>> {
-    // Start with the key spelling.
-    let key_spelling = spell_key(&entry.key)?;
-    out.push_str(&key_spelling);
-    out.push('\n');
-
-    // English lexical forms.
-    let english_forms: Vec<String> = entry
-        .lexical_forms
-        .iter()
-        .filter(|form| form.language == "en")
-        .map(|form| form.surface.clone())
-        .collect();
-
-    if !english_forms.is_empty() {
-        out.push_str("  english: ");
-        out.push_str(&english_forms.join(", "));
-        out.push('\n');
+    // Decode the key.
+    let key_words = spell_key(&entry.key)?;
+    
+    // Entry declaration: su name <key> ob immune be text ya
+    writeln!(out, "su name {key_words} ob immune be text ya")?;
+    
+    // English lexical forms: su name <key> as en from <surface> to <normalized> be text ya
+    for form in &entry.lexical_forms {
+        if form.language == "en" {
+            writeln!(out, "su name {key_words} as en from {} to {} be text ya", form.surface, form.normalized)?;
+        }
     }
-
-    // Unique English forms (nwuk ryan).
-    let unique_forms: Vec<String> = entry
-        .unique_forms
-        .iter()
-        .filter(|form| form.language == "en")
-        .map(|form| form.surface.clone())
-        .collect();
-
-    if !unique_forms.is_empty() {
-        out.push_str("  unique: ");
-        out.push_str(&unique_forms.join(", "));
-        out.push('\n');
+    
+    // Unique forms: su name <key> as en from <surface> to <normalized> be text ya
+    for form in &entry.unique_forms {
+        if form.language == "en" {
+            writeln!(out, "su name {key_words} as en from {} to {} be text ya", form.surface, form.normalized)?;
+        }
     }
-
-    // Other lexical forms.
-    let other_forms: Vec<&pyac::dictionary::LexicalForm> = entry
-        .lexical_forms
-        .iter()
-        .filter(|form| form.language != "en")
-        .collect();
-
-    for form in other_forms {
-        out.push_str(&format!("  {}: {}\n", form.language, form.surface));
-    }
-
-    // Source links.
+    
+    // Source links: su name <key> as <dataset> from <release> to <identifier> by <relation> be text ya
     for link in &entry.source_links {
-        out.push_str(&format!(
-            "  source: {} {} {} ({})\n",
-            link.dataset, link.release, link.identifier, link.relation
-        ));
+        writeln!(out, "su name {key_words} as {} from {} to {} by {} be text ya", link.dataset, link.release, link.identifier, link.relation)?;
     }
-
-    // Source glosses.
+    
+    // Source glosses: su name <key> as <language> from <dataset> to <identifier> with <text> be text ya
     for gloss in &entry.source_glosses {
-        out.push_str(&format!(
-            "  gloss [{} {} {}]: {}\n",
-            gloss.language, gloss.dataset, gloss.identifier, gloss.text
-        ));
+        writeln!(out, "su name {key_words} as {} from {} to {} with {} be text ya", gloss.language, gloss.dataset, gloss.identifier, gloss.text)?;
     }
-
-    out.push('\n');
+    
     Ok(())
 }
 
