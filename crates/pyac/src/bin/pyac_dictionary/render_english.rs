@@ -123,15 +123,19 @@ fn render_entry(
     }
     
     // Source links: <swih> text "<dataset>" <so> text "<release>" <ma> text "<identifier>" <yu> text "<relation>" <be> <link> <li>
+    // Look up "rwoc hl6n" (link) from the dictionary
+    let link_word = lookup.get("rwoc hl6n").map(|s| s.as_str()).unwrap_or("link");
     for link in &entry.source_links {
         writeln!(out, "{} text \"{}\" {} text \"{}\" {} text \"{}\" {} text \"{}\" {} {} {}",
-            swih, link.dataset, so, link.release, ma, link.identifier, yu, link.relation, be, "link", li)?;
+            swih, link.dataset, so, link.release, ma, link.identifier, yu, link.relation, be, link_word, li)?;
     }
     
     // Source glosses: <swih> text "<language>" <ka> text "<gloss>" <do> <zron> <pwoh> <be> <definition> <li>
+    // Look up "pcat nyif" (definition) from the dictionary
+    let definition_word = lookup.get("pcat nyif").map(|s| s.as_str()).unwrap_or("definition");
     for gloss in &entry.source_glosses {
         writeln!(out, "{} text \"{}\" {} text \"{}\" {} {} {} {} {} {}",
-            swih, gloss.language, ka, gloss.text, do_word, zron, pwoh, be, "definition", li)?;
+            swih, gloss.language, ka, gloss.text, do_word, zron, pwoh, be, definition_word, li)?;
     }
     
     Ok(())
