@@ -95,7 +95,38 @@ pub const ERROR_UNSUPPORTED: u32 = pack_error_word_pair(0xaa20, 0x2ac2);
 pub const ERROR_DIVISION_BY_ZERO: u32 = pack_error_word_pair(0x8893, 0x6cd4);
 
 /// Pyac `hwot hfam` (*distorted form*): the runtime value shape is malformed.
+///
+/// This is the general case. A failure that can name what was distorted should
+/// use one of the specific identities below, so a caller learns which part of
+/// the machine rejected its program instead of only that something did.
 pub const ERROR_MALFORMED: u32 = pack_error_word_pair(0xac28, 0x0960);
+
+/// Pyac `dlek hwot` (*vector, distorted*): a vector operand has a bad shape.
+pub const ERROR_MALFORMED_VECTOR: u32 = pack_error_word_pair(0x2b73, 0xac28);
+
+/// Pyac `myoc hwot` (*program, distorted*): a programlet body is malformed.
+pub const ERROR_MALFORMED_PROGRAM: u32 = pack_error_word_pair(0xec01, 0xac28);
+
+/// Pyac `hnap hwot` (*answer, distorted*): a result value is malformed.
+pub const ERROR_MALFORMED_RESULT: u32 = pack_error_word_pair(0x4930, 0xac28);
+
+/// Pyac `gvak hwot` (*case, distorted*): a sentence case field is malformed.
+pub const ERROR_MALFORMED_CASE: u32 = pack_error_word_pair(0x2992, 0xac28);
+
+/// Pyac `kyut hwot` (*address, distorted*): a name or storage binding is malformed.
+pub const ERROR_MALFORMED_ADDRESS: u32 = pack_error_word_pair(0xaa02, 0xac28);
+
+/// Pyac `hnuc hwot` (*number, distorted*): a numeric value is malformed.
+pub const ERROR_MALFORMED_NUMBER: u32 = pack_error_word_pair(0xea30, 0xac28);
+
+/// Pyac `hwus hwot` (*text, distorted*): a text quote is malformed.
+pub const ERROR_MALFORMED_TEXT: u32 = pack_error_word_pair(0x8a28, 0xac28);
+
+/// Pyac `kcot hwot` (*assembly, distorted*): a codelet stream is malformed.
+pub const ERROR_MALFORMED_CODELET: u32 = pack_error_word_pair(0xaca2, 0xac28);
+
+/// Pyac `pfun hwot` (*section, distorted*): a storage section is malformed.
+pub const ERROR_MALFORMED_SECTION: u32 = pack_error_word_pair(0x6a84, 0xac28);
 
 /// Pyac `dlek gjat` (*vector magnitude*): vector lane extents are incompatible.
 pub const ERROR_VECTOR_WIDTH: u32 = pack_error_word_pair(0x2b73, 0xa9b2);
