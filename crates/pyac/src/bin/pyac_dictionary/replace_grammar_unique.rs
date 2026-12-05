@@ -15,26 +15,25 @@ pub(super) fn replace_grammar_unique(
     
     let dictionary_dir = Path::new(&args[1]);
     
-    // Define the short grammatical terms for grammar case markers
+    // Define English preposition equivalents for grammar case markers
     let grammar_mappings: HashMap<&str, &str> = [
         // Space context
-        ("so", "source"),
-        ("ga", "way"),
-        ("ma", "destination"),
-        ("lwah", "path"),
+        ("so", "from"),
+        ("ga", "at"),
+        ("ma", "to"),
+        ("lwah", "along"),
         
         // Interior context
-        ("twah", "out-of"),
-        ("nweh", "inside"),
+        ("twah", "out of"),
+        ("nweh", "in"),
         ("twih", "into"),
         
         // Surface context
-        ("lwih", "off-of"),
+        ("lwih", "off"),
         ("psuh", "on"),
         ("sweh", "onto"),
         
         // Under context
-        ("pwih", "under-from"),
         ("bveh", "under"),
         ("gvah", "beneath"),
         
@@ -44,7 +43,6 @@ pub(super) fn replace_grammar_unique(
         ("tweh", "until"),
         
         // State context
-        ("txih", "from-state"),
         ("swih", "as"),
         ("kxeh", "become"),
         
@@ -54,44 +52,25 @@ pub(super) fn replace_grammar_unique(
         
         // Social context
         ("sa7", "among"),
-        ("pwah", "into-group"),
         
         // Discourse context
-        ("nwah", "according-to"),
-        ("twoh", "to-text"),
+        ("nwah", "according to"),
         
         // Quantity context
         ("dwoh", "by"),
         ("bweh", "per"),
         
         // Limit context
-        ("kwuh", "at-least"),
+        ("kwuh", "at least"),
         ("pwuh", "exactly"),
-        ("fyuh", "at-most"),
+        ("fyuh", "at most"),
         
-        // Sequence context
-        ("jlah", "from-index"),
-        ("pwoh", "at-index"),
-        ("fwuh", "to-index"),
-        
-        // Clause roles
-        ("na", "nominative"),
-        ("ka", "accusative"),
-        ("xwih", "patient"),
-        ("rweh", "oblique"),
-        ("je", "agentive"),
-        ("gveh", "ergative"),
-        ("bu", "absolutive"),
+        // Clause roles - agentive
+        ("je", "by"),
         
         // Other markers
-        ("ti", "genitive"),
-        ("ye", "possessive"),
-        ("ta", "topic"),
-        ("wu", "vocative"),
-        ("yu", "instrumental"),
-        ("ksih", "causal"),
-        ("da", "adpositional"),
-        ("tsi2h", "postpositional"),
+        ("ti", "of"),
+        ("ksih", "because"),
     ].iter().cloned().collect();
     
     // 1. Assemble and parse the current dictionary source.
