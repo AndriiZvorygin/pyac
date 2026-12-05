@@ -11,6 +11,7 @@ pub mod semantic;
 pub mod sentence_lowering;
 pub mod ssa_name_compaction;
 mod storage;
+pub mod word_category;
 
 pub use storage::{PyacStorageSections, StorageSectionError, prepare_storage_sections};
 
