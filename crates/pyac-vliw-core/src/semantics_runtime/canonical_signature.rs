@@ -197,7 +197,7 @@ fn noun_class(
     value_start: usize,
     value_length: usize,
 ) -> Result<u32, u32> {
-    let first = token_at(words, start, group_len, value_start).ok_or(ERROR_MALFORMED_CASE)?;
+    let first = token_at(words, start, group_len, value_start).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
     // `<class words…> [gi] <name>`: the class words say what the field holds and
     // `gi` marks the name. `gi` alone is an untyped name.
     let mut index = value_start;

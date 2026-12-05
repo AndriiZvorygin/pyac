@@ -27,7 +27,7 @@ fn skip_named_number_target(cursor: &mut Cursor, words: &[impl VliwWord]) -> Res
     }
     let mut name_words = 0;
     while cursor.peek(words, false).is_some() {
-        cursor.read(words, false).ok_or(ERROR_MALFORMED_VECTOR)?;
+        cursor.read(words, false).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
         name_words += 1;
     }
     if name_words == 0 || cursor.read(words, true) != Some(DESTINATION) {

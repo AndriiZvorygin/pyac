@@ -102,11 +102,11 @@ fn read_destination(
         return Ok(ScalarProductDestination::NONE);
     }
     let saved = *cursor;
-    cursor.read(words, false).ok_or(ERROR_MALFORMED_VECTOR)?;
+    cursor.read(words, false).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
     let name_start = cursor.offset();
     let mut name_length = 0;
     while cursor.peek(words, false).is_some() {
-        cursor.read(words, false).ok_or(ERROR_MALFORMED_VECTOR)?;
+        cursor.read(words, false).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
         name_length += 1;
     }
     if name_length == 0 {
@@ -116,11 +116,11 @@ fn read_destination(
         *cursor = saved;
         return Ok(ScalarProductDestination::NONE);
     }
-    cursor.read(words, true).ok_or(ERROR_MALFORMED_VECTOR)?;
+    cursor.read(words, true).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
     if cursor.read(words, false) != Some(NUMBER_QUOTE) {
         return Err(ERROR_MALFORMED_VECTOR);
     }
-    let index = cursor.read(words, false).ok_or(ERROR_MALFORMED_VECTOR)? as usize;
+    let index = cursor.read(words, false).ok_or(ERROR_MALFORMED_UNAVAILABLE)? as usize;
     if index > MAX_U16 as usize || cursor.read(words, true) != Some(LOCATIVE) {
         return Err(ERROR_MALFORMED_VECTOR);
     }
@@ -166,11 +166,11 @@ fn vector_length(
         return Err(ERROR_MALFORMED_VECTOR);
     }
     let length = if header.explicit != 0 {
-        cursor.read(words, false).ok_or(ERROR_MALFORMED_VECTOR)? as usize
+        cursor.read(words, false).ok_or(ERROR_MALFORMED_UNAVAILABLE)? as usize
     } else {
         (header.fixed_length as usize)
             .checked_div(scalar_words)
-            .ok_or(ERROR_MALFORMED_VECTOR)?
+            .ok_or(ERROR_MALFORMED_UNAVAILABLE)?
     };
     if length == 0 || length > MAX_U16 as usize {
         return Err(ERROR_VECTOR_WIDTH);
@@ -179,7 +179,7 @@ fn vector_length(
 }
 
 fn read_vector(cursor: &mut Cursor, words: &[impl VliwWord]) -> Result<VectorOperand, u32> {
-    let header_word = cursor.read(words, false).ok_or(ERROR_MALFORMED_VECTOR)?;
+    let header_word = cursor.read(words, false).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
     let header = quote_header(header_word);
     if header.valid == 0 || header.sort != 6 || !matches!(header.scalar_bytes, 4 | 8) {
         return Err(ERROR_UNSUPPORTED_VECTOR);
@@ -199,8 +199,8 @@ fn read_vector(cursor: &mut Cursor, words: &[impl VliwWord]) -> Result<VectorOpe
     let mut lane = 0;
     while lane < length {
         if kind == VALUE_VECTOR_FLOAT32 {
-            let low = cursor.read(words, false).ok_or(ERROR_MALFORMED_VECTOR)? & 0xffff;
-            let high = cursor.read(words, false).ok_or(ERROR_MALFORMED_VECTOR)? & 0xffff;
+            let low = cursor.read(words, false).ok_or(ERROR_MALFORMED_UNAVAILABLE)? & 0xffff;
+            let high = cursor.read(words, false).ok_or(ERROR_MALFORMED_UNAVAILABLE)? & 0xffff;
             let bits = low | (high << 16);
             if bits & 0x7f80_0000 == 0x7f80_0000 {
                 return Err(ERROR_FLOAT_DOMAIN);
@@ -209,10 +209,10 @@ fn read_vector(cursor: &mut Cursor, words: &[impl VliwWord]) -> Result<VectorOpe
                 array_put!(&mut values, lane, bits);
             }
         } else {
-            let low0 = cursor.read(words, false).ok_or(ERROR_MALFORMED_VECTOR)? & 0xffff;
-            let low1 = cursor.read(words, false).ok_or(ERROR_MALFORMED_VECTOR)? & 0xffff;
-            let high0 = cursor.read(words, false).ok_or(ERROR_MALFORMED_VECTOR)? & 0xffff;
-            let high1 = cursor.read(words, false).ok_or(ERROR_MALFORMED_VECTOR)? & 0xffff;
+            let low0 = cursor.read(words, false).ok_or(ERROR_MALFORMED_UNAVAILABLE)? & 0xffff;
+            let low1 = cursor.read(words, false).ok_or(ERROR_MALFORMED_UNAVAILABLE)? & 0xffff;
+            let high0 = cursor.read(words, false).ok_or(ERROR_MALFORMED_UNAVAILABLE)? & 0xffff;
+            let high1 = cursor.read(words, false).ok_or(ERROR_MALFORMED_UNAVAILABLE)? & 0xffff;
             let low = low0 | (low1 << 16);
             let high = high0 | (high1 << 16);
             if high & 0x7ff0_0000 == 0x7ff0_0000 {
@@ -238,11 +238,11 @@ fn read_vector(cursor: &mut Cursor, words: &[impl VliwWord]) -> Result<VectorOpe
 }
 
 fn read_name_span(cursor: &mut Cursor, words: &[impl VliwWord]) -> Result<NameSpan, u32> {
-    cursor.read(words, false).ok_or(ERROR_MALFORMED_VECTOR)?;
+    cursor.read(words, false).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
     let start = cursor.offset();
     let mut length = 0;
     while cursor.peek(words, false).is_some() {
-        cursor.read(words, false).ok_or(ERROR_MALFORMED_VECTOR)?;
+        cursor.read(words, false).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
         length += 1;
     }
     if length == 0 {

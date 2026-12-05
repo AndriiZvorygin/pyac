@@ -152,7 +152,7 @@ fn parse_operation(
     start: usize,
     group_len: usize,
 ) -> Result<(ParsedOperation, u32), u32> {
-    let token_count = group_token_count(words, start, group_len).ok_or(ERROR_MALFORMED_VECTOR)?;
+    let token_count = group_token_count(words, start, group_len).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
     let mut parsed = ParsedOperation {
         fields: [SentenceField::EMPTY; 9],
         field_count: 0,
@@ -162,7 +162,7 @@ fn parse_operation(
     let mut mood = 0;
     let mut index = 0usize;
     while index < token_count {
-        let token = token_at(words, start, group_len, index).ok_or(ERROR_MALFORMED_VECTOR)?;
+        let token = token_at(words, start, group_len, index).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
         if boundary_at_token(words, start, index) {
             if is_case(token) {
                 if index == field_start || parsed.field_count == parsed.fields.len() {
@@ -304,7 +304,7 @@ fn resolve_vector(
     let mut cursor = 0usize;
     let mut found = VectorResolution::EMPTY;
     while cursor < before {
-        let length = group_length(words, cursor, codelet_count).ok_or(ERROR_MALFORMED_VECTOR)?;
+        let length = group_length(words, cursor, codelet_count).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
         if cursor + length > before {
             return Err(ERROR_MALFORMED_VECTOR);
         }
@@ -326,7 +326,7 @@ fn resolve_vector(
                 } else {
                     interpret_vector_group(words, cursor, length)
                 }
-                .ok_or(ERROR_UNSUPPORTED_VECTOR)?;
+                .ok_or(ERROR_UNSUPPORTED_UNAVAILABLE)?;
                 if decoded.error != 0 {
                     return Err(decoded.error);
                 }
@@ -390,7 +390,7 @@ fn resolve_vector(
                     return Err(ERROR_VECTOR_WIDTH);
                 }
                 let result = scalar_product_group(words, cursor, length, codelet_count)
-                    .ok_or(ERROR_UNSUPPORTED_VECTOR)?;
+                    .ok_or(ERROR_UNSUPPORTED_UNAVAILABLE)?;
                 if result.error != 0 {
                     return Err(result.error);
                 }

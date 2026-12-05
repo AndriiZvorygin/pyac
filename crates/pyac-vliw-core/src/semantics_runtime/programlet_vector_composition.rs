@@ -38,7 +38,7 @@ pub(super) fn declare_programlet_vector_local(
     if sentence.field_count != 2 || length == 0 || length > MAX_U16 as usize {
         return Err(ERROR_MALFORMED_VECTOR);
     }
-    let name_field = sentence.field(NOMINATIVE).ok_or(ERROR_MALFORMED_VECTOR)?;
+    let name_field = sentence.field(NOMINATIVE).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
     let mut name = NameSpan::EMPTY;
     let mut declared_kind = 0;
     let error = typed_output_name(tokens, name_field, &mut name, &mut declared_kind);
@@ -50,11 +50,11 @@ pub(super) fn declare_programlet_vector_local(
     }
     let storage_binding = if length > MAX_VECTOR_LANES {
         let binding =
-            find_working_storage_binding(tokens, name, working_storage).ok_or(ERROR_MALFORMED_VECTOR)?;
+            find_working_storage_binding(tokens, name, working_storage).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
         let descriptor = *working_storage
             .bindings()
             .get(binding)
-            .ok_or(ERROR_MALFORMED_VECTOR)?;
+            .ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
         if descriptor.value_kind != VALUE_VECTOR_FLOAT32 || descriptor.length as usize != length {
             return Err(ERROR_MALFORMED_VECTOR);
         }
@@ -130,8 +130,8 @@ pub(super) fn apply_programlet_dot_product_store(
     if sentence.field_count != expected_field_count {
         return Err(ERROR_MALFORMED_VECTOR);
     }
-    let left_field = sentence.field(ACCUSATIVE).ok_or(ERROR_MALFORMED_VECTOR)?;
-    let right_field = sentence.field(INSTRUMENTAL).ok_or(ERROR_MALFORMED_VECTOR)?;
+    let left_field = sentence.field(ACCUSATIVE).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
+    let right_field = sentence.field(INSTRUMENTAL).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
     let left_reference = programlet_vector_argument_reference(
         tokens,
         left_field,
@@ -193,7 +193,7 @@ pub(super) fn apply_programlet_dot_product_store(
         // `atindex` (`pwoh`, Sequence-way HNUC `0x6127`) selects the first
         // dimension position in the left matrix (`zric hwet`, mathematical
         // matrix; OEWN 2025 `n:08284561-n`).
-        let field = sentence.field(SEQUENCE_WAY).ok_or(ERROR_MALFORMED_VECTOR)?;
+        let field = sentence.field(SEQUENCE_WAY).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
         let mut index = ProgramletNumber::EMPTY;
         let error = resolve_programlet_value(tokens, field, symbols, arguments, slots, &mut index);
         if error != 0 {
@@ -214,7 +214,7 @@ pub(super) fn apply_programlet_dot_product_store(
         None
     };
     let row_index = if right_rank == 2 {
-        let index = output_index.ok_or(ERROR_MALFORMED_VECTOR)?;
+        let index = output_index.ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
         if index >= right_reference.vector_source_length as usize {
             return Err(ERROR_VECTOR_WIDTH);
         }
@@ -340,7 +340,7 @@ pub(super) fn apply_programlet_dot_product_store(
             }
         }
     };
-    let destination = sentence.field(DESTINATION).ok_or(ERROR_MALFORMED_VECTOR)?;
+    let destination = sentence.field(DESTINATION).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
     if let Some(index) = output_index {
         write_programlet_vector_lane(
             tokens,
@@ -446,7 +446,7 @@ pub(super) fn apply_programlet_vector_select(
     let mut index = ProgramletNumber::EMPTY;
     let error = resolve_programlet_value(
         tokens,
-        sentence.field(LOCATIVE).ok_or(ERROR_MALFORMED_VECTOR)?,
+        sentence.field(LOCATIVE).ok_or(ERROR_MALFORMED_UNAVAILABLE)?,
         symbols,
         arguments,
         slots,
@@ -461,7 +461,7 @@ pub(super) fn apply_programlet_vector_select(
     let lane = index.bits as usize;
     let value = select_programlet_vector_element(
         tokens,
-        sentence.field(PERLATIVE).ok_or(ERROR_MALFORMED_VECTOR)?,
+        sentence.field(PERLATIVE).ok_or(ERROR_MALFORMED_UNAVAILABLE)?,
         symbols,
         arguments,
         frame_index,
@@ -478,7 +478,7 @@ pub(super) fn apply_programlet_vector_select(
     };
     write_programlet_scalar(
         tokens,
-        sentence.field(DESTINATION).ok_or(ERROR_MALFORMED_VECTOR)?,
+        sentence.field(DESTINATION).ok_or(ERROR_MALFORMED_UNAVAILABLE)?,
         symbols,
         symbol_used,
         expected_kind,

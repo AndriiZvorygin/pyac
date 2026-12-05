@@ -47,6 +47,10 @@ pub enum SemanticError {
     MalformedProgramletAt {
         identity: u32,
     },
+    /// A required field, operand, or option was absent. The core reports this
+    /// under the `pxon` (*unavailable*) identity, distinct from a value that is
+    /// present and distorted.
+    MalformedProgramletUnavailable,
     UnsupportedProgramlet,
     ExcessReturn,
     InadequateReturn,
@@ -77,6 +81,7 @@ impl SemanticError {
             Self::MalformedStorageSection => "malformed-storage-section",
             Self::MalformedProgramlet => "malformed-programlet",
             Self::MalformedProgramletAt { .. } => "malformed-programlet",
+            Self::MalformedProgramletUnavailable => "malformed-programlet-unavailable",
             Self::UnsupportedProgramlet => "unsupported-programlet",
             Self::ExcessReturn => "excess-return",
             Self::InadequateReturn => "inadequate-return",
@@ -161,6 +166,9 @@ impl std::fmt::Display for SemanticError {
             Self::MalformedProgramletAt { identity } => write!(
                 formatter,
                 "the canonical Pyash programlet is malformed (identity `{identity:08x}`)"
+            ),
+            Self::MalformedProgramletUnavailable => formatter.write_str(
+                "the canonical Pyash programlet is missing a required field (`pxon hwot`)",
             ),
             Self::UnsupportedProgramlet => {
                 formatter.write_str("the canonical Pyash programlet form is not supported (`hput kruk`)")

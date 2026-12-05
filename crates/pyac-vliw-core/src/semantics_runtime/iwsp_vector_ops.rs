@@ -19,7 +19,7 @@ fn read_scalar(
     words: &[impl VliwWord],
     vector_kind: u32,
 ) -> Result<VectorOperand, u32> {
-    let header_word = cursor.read(words, false).ok_or(ERROR_MALFORMED_VECTOR)?;
+    let header_word = cursor.read(words, false).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
     let header = quote_header(header_word);
     if header.valid == 0
         || !matches!(header.sort, 4 | 6)
@@ -53,7 +53,7 @@ fn read_scalar(
         array_put!(
             &mut payload,
             index,
-            cursor.read(words, false).ok_or(ERROR_MALFORMED_VECTOR)? & 0xffff
+            cursor.read(words, false).ok_or(ERROR_MALFORMED_UNAVAILABLE)? & 0xffff
         );
         index += 1;
     }

@@ -18,8 +18,8 @@ pub fn read_programlet_routine_directory_header(
     if read_word(words, offset) != Some(DIRECTORY_MAGIC) {
         return Err(ERROR_MALFORMED_ADDRESS);
     }
-    let entry_count = read_word(words, offset + 1).ok_or(ERROR_MALFORMED_ADDRESS)? as usize;
-    let signature_used = read_word(words, offset + 2).ok_or(ERROR_MALFORMED_ADDRESS)? as usize;
+    let entry_count = read_word(words, offset + 1).ok_or(ERROR_MALFORMED_UNAVAILABLE)? as usize;
+    let signature_used = read_word(words, offset + 2).ok_or(ERROR_MALFORMED_UNAVAILABLE)? as usize;
     if entry_count > MAX_PROGRAMLET_ROUTINES || signature_used > MAX_PROGRAMLET_SYMBOL_WORDS {
         return Err(ERROR_MALFORMED_ADDRESS);
     }

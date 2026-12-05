@@ -65,7 +65,7 @@ pub(super) fn vector_from_quote(
         header
             .fixed_length
             .checked_div(words_per_lane as u32)
-            .ok_or(ERROR_MALFORMED_VECTOR)? as usize
+            .ok_or(ERROR_MALFORMED_UNAVAILABLE)? as usize
     };
     let kind = match (header.sort, header.scalar_bytes) {
         (4, 2) => VALUE_VECTOR_U16,
@@ -174,11 +174,11 @@ pub(super) fn select_quote_element(
             header
                 .fixed_length
                 .checked_div(words_per_lane as u32)
-                .ok_or(ERROR_MALFORMED_VECTOR)? as usize,
+                .ok_or(ERROR_MALFORMED_UNAVAILABLE)? as usize,
             1usize,
         )
     };
-    let payload_words = length.checked_mul(words_per_lane).ok_or(ERROR_MALFORMED_VECTOR)?;
+    let payload_words = length.checked_mul(words_per_lane).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
     if length == 0
         || length > MAX_U16 as usize
         || payload_offset.checked_add(payload_words) != Some(token_count)

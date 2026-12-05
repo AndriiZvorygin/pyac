@@ -62,7 +62,7 @@ pub(super) fn resolve_prior_vector(
     let mut resolved = CoreResult::empty();
     let mut found = false;
     while cursor < before {
-        let length = group_length(words, cursor, codelet_count).ok_or(ERROR_MALFORMED_VECTOR)?;
+        let length = group_length(words, cursor, codelet_count).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
         if cursor + length > before {
             return Err(ERROR_MALFORMED_VECTOR);
         }
@@ -84,7 +84,7 @@ pub(super) fn resolve_prior_vector(
                 } else {
                     interpret_vector_group(words, cursor, length)
                 }
-                .ok_or(ERROR_UNSUPPORTED_VECTOR)?;
+                .ok_or(ERROR_UNSUPPORTED_UNAVAILABLE)?;
                 if resolved.error != 0 {
                     return Err(resolved.error);
                 }

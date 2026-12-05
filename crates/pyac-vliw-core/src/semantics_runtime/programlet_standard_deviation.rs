@@ -73,7 +73,7 @@ pub(super) fn apply_programlet_standard_deviation(
     }
     let mut input = read_programlet_float(
         tokens,
-        sentence.field(SOURCE).ok_or(ERROR_MALFORMED_VECTOR)?,
+        sentence.field(SOURCE).ok_or(ERROR_MALFORMED_UNAVAILABLE)?,
         symbols,
         arguments,
         slots,
@@ -169,7 +169,7 @@ pub(super) fn apply_programlet_standard_deviation(
     };
     write_programlet_scalar(
         tokens,
-        sentence.field(DESTINATION).ok_or(ERROR_MALFORMED_VECTOR)?,
+        sentence.field(DESTINATION).ok_or(ERROR_MALFORMED_UNAVAILABLE)?,
         symbols,
         symbol_used,
         VALUE_FLOAT,

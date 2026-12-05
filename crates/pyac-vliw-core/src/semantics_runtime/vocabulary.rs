@@ -95,6 +95,9 @@ pub const fn preserve_first_runtime_error(current: u32, candidate: u32) -> u32 {
 /// `<thing> hwot` malformed family.
 pub const ERROR_UNSUPPORTED: u32 = pack_error_word_pair(0xaa20, 0x2ac2);
 
+/// Pyac `pxon hput` (*unavailable, unsupported*): a required input was not supplied.
+pub const ERROR_UNSUPPORTED_UNAVAILABLE: u32 = pack_error_word_pair(0x6ce4, 0xaa20);
+
 /// Pyac `dlek hput` (*vector, unsupported*): a lane width or vector form is unimplemented.
 pub const ERROR_UNSUPPORTED_VECTOR: u32 = pack_error_word_pair(0x2b73, 0xaa20);
 
@@ -131,6 +134,15 @@ pub const ERROR_DIVISION_BY_ZERO: u32 = pack_error_word_pair(0x8893, 0x6cd4);
 /// use one of the specific identities below, so a caller learns which part of
 /// the machine rejected its program instead of only that something did.
 pub const ERROR_MALFORMED: u32 = pack_error_word_pair(0xac28, 0x0960);
+
+/// Pyac `pxon hwot` (*unavailable, distorted*): a required field was absent.
+///
+/// **unavailable**, Pyac key `pxon`, HNUC `0x6ce4`; Open English WordNet 2025
+/// `s:01806450-s`, "not available or accessible or at hand". Distinct from a
+/// field that is present and wrong: `hwot` says the thing arrived damaged,
+/// `pxon` says it never arrived. A site that looked up a required descriptor,
+/// operand, or option and found nothing reports this, not a shape failure.
+pub const ERROR_MALFORMED_UNAVAILABLE: u32 = pack_error_word_pair(0x6ce4, 0xac28);
 
 /// Pyac `dlek hwot` (*vector, distorted*): a vector operand has a bad shape.
 pub const ERROR_MALFORMED_VECTOR: u32 = pack_error_word_pair(0x2b73, 0xac28);

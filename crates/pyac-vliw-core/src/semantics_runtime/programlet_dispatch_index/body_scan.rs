@@ -63,7 +63,7 @@ fn close_matches_verb(
     if sentence.field_count == 0 && sentence.verb_length == 0 {
         return Ok(true);
     }
-    let field = sentence.field(NOMINATIVE).ok_or(ERROR_MALFORMED_ADDRESS)?;
+    let field = sentence.field(NOMINATIVE).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
     let mut closing_verb = NameSpan::EMPTY;
     let status = name_span(tokens, field, false, &mut closing_verb);
     if status != 0 {

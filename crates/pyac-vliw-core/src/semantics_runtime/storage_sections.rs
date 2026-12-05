@@ -70,13 +70,13 @@ fn storage_metadata(
     ) else {
         return Err(ERROR_MALFORMED_SECTION);
     };
-    let byte_start = field_offset(&tokens, source).ok_or(ERROR_MALFORMED_SECTION)?;
-    let byte_end = field_offset(&tokens, destination).ok_or(ERROR_MALFORMED_SECTION)?;
+    let byte_start = field_offset(&tokens, source).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
+    let byte_end = field_offset(&tokens, destination).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
     if byte_end <= byte_start {
         return Err(ERROR_MALFORMED_SECTION);
     }
     let byte_length = byte_end - byte_start;
-    let (element_type, element_width) = element_type_of(&tokens, essence).ok_or(ERROR_MALFORMED_SECTION)?;
+    let (element_type, element_width) = element_type_of(&tokens, essence).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
     if element_width == 0 || byte_length % element_width as u64 != 0 {
         return Err(ERROR_MALFORMED_SECTION);
     }
@@ -115,8 +115,8 @@ fn named_storage_metadata(
     if name.length < 2 || tokens.token(name.start) != Some(NAME_TYPE) {
         return Err(ERROR_MALFORMED_SECTION);
     }
-    let source_header = numeric::quote_header(tokens.token(source.start).ok_or(ERROR_MALFORMED_SECTION)?);
-    let source_length = tokens.token(source.start + 1).ok_or(ERROR_MALFORMED_SECTION)? as usize;
+    let source_header = numeric::quote_header(tokens.token(source.start).ok_or(ERROR_MALFORMED_UNAVAILABLE)?);
+    let source_length = tokens.token(source.start + 1).ok_or(ERROR_MALFORMED_UNAVAILABLE)? as usize;
     if source_header.valid == 0
         || source_header.sort != 0
         || source_header.scalar_bytes != 2
@@ -142,7 +142,7 @@ fn named_storage_metadata(
         }
         element_count = element_count
             .checked_mul(u32::from(*dimension))
-            .ok_or(ERROR_MALFORMED_SECTION)?;
+            .ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
         extents[index] = u32::from(*dimension);
     }
     let (declared_bytes, byte_count) = u16_vector(tokens, byte_length)?;
@@ -187,7 +187,7 @@ fn storage_element_type(
         // Named float width is resolved after byte length and shape are known.
         return Ok((0, FLOAT_CLASS));
     }
-    let (element_type, width) = element_type_of(tokens, essence).ok_or(ERROR_MALFORMED_SECTION)?;
+    let (element_type, width) = element_type_of(tokens, essence).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
     Ok((width, element_type))
 }
 
@@ -195,14 +195,14 @@ fn u16_vector(
     tokens: &SentenceView<'_, impl VliwWord>,
     field: SentenceField,
 ) -> Result<([u16; 8], usize), u32> {
-    let header = tokens.token(field.start).ok_or(ERROR_MALFORMED_SECTION)?;
+    let header = tokens.token(field.start).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
     let info = numeric::quote_header(header);
     if info.valid == 0 || info.sort != 4 || info.scalar_bytes != 2 {
         return Err(ERROR_UNSUPPORTED_SECTION);
     }
     let explicit = info.explicit != 0;
     let count = if explicit {
-        tokens.token(field.start + 1).ok_or(ERROR_MALFORMED_SECTION)? as usize
+        tokens.token(field.start + 1).ok_or(ERROR_MALFORMED_UNAVAILABLE)? as usize
     } else {
         info.fixed_length as usize
     };
@@ -212,7 +212,7 @@ fn u16_vector(
     }
     let mut values = [0u16; 8];
     for index in 0..count {
-        let value = tokens.token(values_start + index).ok_or(ERROR_MALFORMED_SECTION)?;
+        let value = tokens.token(values_start + index).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
         values[index] = u16::try_from(value).map_err(|_| ERROR_MALFORMED_SECTION)?;
     }
     Ok((values, count))
@@ -317,7 +317,7 @@ pub fn scan_storage_sections(
         let payload_codelets = (byte_length as usize).div_ceil((CODELET_WORDS - 1) * 2);
         let payload_end = payload_start
             .checked_add(payload_codelets)
-            .ok_or(ERROR_MALFORMED_SECTION)?;
+            .ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
         if payload_end > codelet_count || found >= output.len() || found >= STORAGE_MAX_SECTIONS {
             return Err(ERROR_FRAME_CAPACITY);
         }

@@ -414,19 +414,19 @@ fn apply_wide_f32(
                 scalar.map(f32::from_bits)
             };
             let value = match operation {
-                ProgramletF32Operation::Add => left + right.ok_or(ERROR_MALFORMED_VECTOR)?,
+                ProgramletF32Operation::Add => left + right.ok_or(ERROR_MALFORMED_UNAVAILABLE)?,
                 ProgramletF32Operation::Maximum => {
-                    let right = right.ok_or(ERROR_MALFORMED_VECTOR)?;
+                    let right = right.ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
                     if right > left { right } else { left }
                 }
                 ProgramletF32Operation::Minimum => {
-                    let right = right.ok_or(ERROR_MALFORMED_VECTOR)?;
+                    let right = right.ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
                     if right < left { right } else { left }
                 }
-                ProgramletF32Operation::Multiply => left * right.ok_or(ERROR_MALFORMED_VECTOR)?,
-                ProgramletF32Operation::Subtract => left - right.ok_or(ERROR_MALFORMED_VECTOR)?,
+                ProgramletF32Operation::Multiply => left * right.ok_or(ERROR_MALFORMED_UNAVAILABLE)?,
+                ProgramletF32Operation::Subtract => left - right.ok_or(ERROR_MALFORMED_UNAVAILABLE)?,
                 ProgramletF32Operation::Divide => {
-                    let divisor = right.ok_or(ERROR_MALFORMED_VECTOR)?;
+                    let divisor = right.ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
                     if divisor == 0.0 {
                         return Err(ERROR_DIVISION_BY_ZERO);
                     }
@@ -483,17 +483,17 @@ fn apply_f64_lanes(
             None
         };
         let value = match verb {
-            PLUS => left + right.ok_or(ERROR_MALFORMED_VECTOR)?,
+            PLUS => left + right.ok_or(ERROR_MALFORMED_UNAVAILABLE)?,
             MAXIMUM_FIRST => right
                 .map(|right| if right > left { right } else { left })
-                .ok_or(ERROR_MALFORMED_VECTOR)?,
+                .ok_or(ERROR_MALFORMED_UNAVAILABLE)?,
             MINIMUM_FIRST => right
                 .map(|right| if right < left { right } else { left })
-                .ok_or(ERROR_MALFORMED_VECTOR)?,
-            MULTIPLY => left * right.ok_or(ERROR_MALFORMED_VECTOR)?,
-            SUBTRACT_VERB => left - right.ok_or(ERROR_MALFORMED_VECTOR)?,
+                .ok_or(ERROR_MALFORMED_UNAVAILABLE)?,
+            MULTIPLY => left * right.ok_or(ERROR_MALFORMED_UNAVAILABLE)?,
+            SUBTRACT_VERB => left - right.ok_or(ERROR_MALFORMED_UNAVAILABLE)?,
             DIVIDE_VERB => {
-                let divisor = right.ok_or(ERROR_MALFORMED_VECTOR)?;
+                let divisor = right.ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
                 if divisor == 0.0 {
                     return Err(ERROR_DIVISION_BY_ZERO);
                 }

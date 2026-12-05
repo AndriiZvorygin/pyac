@@ -189,8 +189,8 @@ fn arithmetic_route(signature: &SignatureView) -> Result<u32, u32> {
     if signature.case_count != 2 {
         return Err(ERROR_UNSUPPORTED_CASE);
     }
-    let left = case_type(signature, ACCUSATIVE).ok_or(ERROR_UNSUPPORTED_CASE)?;
-    let right = other_operand_type(signature, ACCUSATIVE).ok_or(ERROR_UNSUPPORTED_CASE)?;
+    let left = case_type(signature, ACCUSATIVE).ok_or(ERROR_UNSUPPORTED_UNAVAILABLE)?;
+    let right = other_operand_type(signature, ACCUSATIVE).ok_or(ERROR_UNSUPPORTED_UNAVAILABLE)?;
     if left == right {
         match left {
             TYPE_FIXED16 => return Ok(ROUTE_FIXED16),

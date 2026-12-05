@@ -37,7 +37,7 @@ fn case_value(
     let capacity = group_len * (CODELET_WORDS - 1);
     while offset < capacity {
         if token_boundary(words, start, offset) {
-            let token = token_at(words, start, group_len, offset).ok_or(ERROR_MALFORMED_ADDRESS)?;
+            let token = token_at(words, start, group_len, offset).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
             if token == target_case {
                 return Ok(NameSpan {
                     start: field_start,
@@ -101,7 +101,7 @@ pub(super) fn parse_embedding_row_binding(
             return Err(ERROR_MALFORMED_ADDRESS);
         }
         RowSelector::Literal(
-            token_at(words, start, group_len, location.start + 1).ok_or(ERROR_MALFORMED_ADDRESS)? as usize,
+            token_at(words, start, group_len, location.start + 1).ok_or(ERROR_MALFORMED_UNAVAILABLE)? as usize,
         )
     } else {
         let name = named_value(location, words, start, group_len)?;
@@ -115,7 +115,7 @@ pub(super) fn parse_embedding_row_binding(
             RowSelector::StorageSequenceElement {
                 name,
                 position: token_at(words, start, group_len, position.start + 1)
-                    .ok_or(ERROR_MALFORMED_ADDRESS)? as usize,
+                    .ok_or(ERROR_MALFORMED_UNAVAILABLE)? as usize,
             }
         } else {
             RowSelector::StorageScalar(name)
@@ -198,7 +198,7 @@ pub(super) fn resolve_embedding_row_operand(
     let row = resolve_row_index(words, start, group_len, binding, storage)?;
     let vector =
         resolve_storage_section_vector(words, start, group_len, binding.table, Some(row), storage)?
-            .ok_or(ERROR_UNSUPPORTED_ADDRESS)?;
+            .ok_or(ERROR_UNSUPPORTED_UNAVAILABLE)?;
     Ok((binding, vector))
 }
 

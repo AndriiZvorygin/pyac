@@ -102,16 +102,16 @@ impl<'a> WorkingStorageView<'a> {
     }
 
     pub fn write_float32(&mut self, binding: usize, lane: usize, bits: u32) -> Result<(), u32> {
-        let descriptor = *self.bindings.get(binding).ok_or(ERROR_MALFORMED_VECTOR)?;
+        let descriptor = *self.bindings.get(binding).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
         if descriptor.value_kind != VALUE_VECTOR_FLOAT32 || lane >= descriptor.length as usize {
             return Err(ERROR_VECTOR_WIDTH);
         }
         let offset = (descriptor.payload_offset as usize)
             .checked_add(lane)
-            .ok_or(ERROR_MALFORMED_VECTOR)?;
+            .ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
         match &mut self.payload {
             WorkingPayload::Exclusive(payload) => {
-                let target = payload.get_mut(offset).ok_or(ERROR_MALFORMED_VECTOR)?;
+                let target = payload.get_mut(offset).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
                 *target = bits;
             }
             WorkingPayload::Parallel { pointer, length } => {

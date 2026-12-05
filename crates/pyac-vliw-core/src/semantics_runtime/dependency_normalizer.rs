@@ -243,7 +243,7 @@ pub fn normalize_programlet_dependency_nodes(
         let binding = bindings[binding_index];
         let name_end = (binding.name_offset as usize)
             .checked_add(binding.name_length as usize)
-            .ok_or(ERROR_MALFORMED_PROGRAM)?;
+            .ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
         if binding.name_length == 0 || name_end > names.len() {
             return Ok(None);
         }

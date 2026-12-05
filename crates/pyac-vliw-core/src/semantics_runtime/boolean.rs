@@ -41,14 +41,14 @@ pub(super) fn evaluate_boolean_leaf_with_env(
         if matches!(comparator, EQUALLY | TINY | GIANT) {
             let left_field = match sentence.field(NOMINATIVE) {
                 Some(field) => field,
-                None => sentence.field(ACCUSATIVE).ok_or(ERROR_MALFORMED_NUMBER)?,
+                None => sentence.field(ACCUSATIVE).ok_or(ERROR_MALFORMED_UNAVAILABLE)?,
             };
-            let right_field = sentence.field(SOURCE).ok_or(ERROR_MALFORMED_NUMBER)?;
+            let right_field = sentence.field(SOURCE).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
             let mut left = ProgramletNumber::EMPTY;
             let left_end = left_field
                 .start
                 .checked_add(left_field.length)
-                .ok_or(ERROR_MALFORMED_NUMBER)?;
+                .ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
             let left_error = comparison_operand(
                 tokens,
                 left_field.start,
@@ -65,7 +65,7 @@ pub(super) fn evaluate_boolean_leaf_with_env(
             let right_end = right_field
                 .start
                 .checked_add(right_field.length)
-                .ok_or(ERROR_MALFORMED_NUMBER)?;
+                .ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
             let right_error = comparison_operand(
                 tokens,
                 right_field.start,

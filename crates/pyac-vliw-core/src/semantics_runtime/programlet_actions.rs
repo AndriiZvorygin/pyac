@@ -187,7 +187,7 @@ fn text_action_value(
     sentence: &ParsedSentence,
     tokens: &SentenceView<'_, impl VliwWord>,
 ) -> Result<u32, u32> {
-    let source = sentence.field(SOURCE).ok_or(ERROR_MALFORMED_PROGRAM)?;
+    let source = sentence.field(SOURCE).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
     if source.length < 2 || sentence_at!(*tokens, source.start) != TEXT_QUOTE {
         return Err(ERROR_MALFORMED_PROGRAM);
     }
@@ -196,7 +196,7 @@ fn text_action_value(
         return Err(ERROR_MALFORMED_PROGRAM);
     }
     let selected = if sentence.verb_length == 1 {
-        let index = sentence.field(SEQUENCE_WAY).ok_or(ERROR_MALFORMED_PROGRAM)?;
+        let index = sentence.field(SEQUENCE_WAY).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
         Some(super::programlet_values::number_value(tokens, index)? as usize)
     } else {
         None
@@ -542,7 +542,7 @@ fn prepare_programlet_vector_dependency_action(
 
     let vector_slots = programlet_vector_slots(frames, frame_index);
     let target_slot = find_programlet_vector_slot(tokens, target_name, symbols, &vector_slots)
-        .ok_or(ERROR_MALFORMED_PROGRAM)?;
+        .ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
     let target = array_at!(vector_slots, target_slot);
     if target.storage_binding != 0
         || target.length == 0
@@ -555,7 +555,7 @@ fn prepare_programlet_vector_dependency_action(
         return Err(ERROR_UNSUPPORTED_PROGRAM);
     }
 
-    let source = sentence.field(SOURCE).ok_or(ERROR_MALFORMED_PROGRAM)?;
+    let source = sentence.field(SOURCE).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
     let arguments = array_at!(frames.arguments, frame_index);
     let mut empty_payload = [0u32; 0];
     let working_storage = WorkingStorageView::new(&[], &[], &mut empty_payload);
@@ -586,7 +586,7 @@ fn prepare_programlet_vector_dependency_action(
     };
     let mut right = ProgramletNumber::EMPTY;
     if vector_operand {
-        let field = sentence.field(COMITATIVE).ok_or(ERROR_MALFORMED_PROGRAM)?;
+        let field = sentence.field(COMITATIVE).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
         right_vector = read_programlet_vector(
             tokens,
             field,
@@ -606,7 +606,7 @@ fn prepare_programlet_vector_dependency_action(
             });
         }
     } else if operator != EXPONENTIAL_VERB {
-        let field = sentence.field(COMITATIVE).ok_or(ERROR_MALFORMED_PROGRAM)?;
+        let field = sentence.field(COMITATIVE).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
         right = read_programlet_float(
             tokens,
             field,
@@ -795,7 +795,7 @@ pub(super) fn apply_programlet_number_action(
         {
             return Err(ERROR_MALFORMED_PROGRAM);
         }
-        let destination = sentence.field(DESTINATION).ok_or(ERROR_MALFORMED_PROGRAM)?;
+        let destination = sentence.field(DESTINATION).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
         let mut target_name = NameSpan::EMPTY;
         let mut target_kind = 0;
         let status = typed_output_name(tokens, destination, &mut target_name, &mut target_kind);

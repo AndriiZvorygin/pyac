@@ -51,7 +51,7 @@ pub(super) fn mutable_vector_declaration(
     start: usize,
     group_len: usize,
 ) -> Result<(NameSpan, usize), u32> {
-    let length = token_count(words, start, group_len).ok_or(ERROR_MALFORMED_VECTOR)?;
+    let length = token_count(words, start, group_len).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
     if length < 11
         || token(words, start, group_len, 0) != Some(FLOAT_CLASS)
         || token(words, start, group_len, 1) != Some(PLURAL_WIDTH)
@@ -85,7 +85,7 @@ pub(super) fn mutable_vector_declaration(
     if !expect(words, start, group_len, &mut offset, NUMBER_QUOTE, false) {
         return Err(ERROR_UNSUPPORTED_VECTOR);
     }
-    let vector_length = token(words, start, group_len, offset).ok_or(ERROR_MALFORMED_VECTOR)? as usize;
+    let vector_length = token(words, start, group_len, offset).ok_or(ERROR_MALFORMED_UNAVAILABLE)? as usize;
     if vector_length == 0 || vector_length > MAX_U16 as usize {
         return Err(ERROR_VECTOR_WIDTH);
     }

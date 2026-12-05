@@ -105,7 +105,7 @@ fn append_name(
         array_put!(
             destination,
             start + index,
-            source.word_at(name.start + index).ok_or(ERROR_MALFORMED_ADDRESS)?
+            source.word_at(name.start + index).ok_or(ERROR_MALFORMED_UNAVAILABLE)?
         );
         index += 1;
     }
@@ -316,7 +316,7 @@ pub(super) fn resolve_programlet_routine(
                 entry.signature_start as usize + index,
                 signature_used,
             );
-            let right = key.word_at(index, tokens).ok_or(ERROR_MALFORMED_ADDRESS)?;
+            let right = key.word_at(index, tokens).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
             if left != right {
                 ordering = if left < right { -1 } else { 1 };
                 break;

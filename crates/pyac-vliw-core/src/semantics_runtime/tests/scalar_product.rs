@@ -508,5 +508,6 @@ fn rejects_mismatched_lengths_types_and_non_finite_results() {
 fn rejects_scalar_product_with_missing_case_boundary() {
     let mut codelets = scalar_product_codelets(&[1.0, 2.0], &[3.0, 4.0], 4, 4);
     codelets[0][0] ^= 1 << 8;
-    assert_eq!(interpret(&codelets).error, ERROR_MALFORMED_VECTOR);
+    // The case boundary is absent, not distorted: `pxon hwot`.
+    assert_eq!(interpret(&codelets).error, ERROR_MALFORMED_UNAVAILABLE);
 }

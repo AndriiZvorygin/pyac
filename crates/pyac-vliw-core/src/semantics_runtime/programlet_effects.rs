@@ -565,7 +565,7 @@ pub(super) fn parallel_dot_product_output_width(
             {
                 return Ok(None);
             }
-            let destination = sentence.field(DESTINATION).ok_or(ERROR_MALFORMED_PROGRAM)?;
+            let destination = sentence.field(DESTINATION).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
             let mut destination_name = NameSpan::EMPTY;
             if name_span(&sentence_view, destination, false, &mut destination_name) != 0
                 || !names_equal(
@@ -623,7 +623,7 @@ pub(super) fn parallel_dot_product_output_width(
             {
                 return Ok(None);
             }
-            let returned = sentence.field(NOMINATIVE).ok_or(ERROR_MALFORMED_PROGRAM)?;
+            let returned = sentence.field(NOMINATIVE).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
             let mut returned_name = NameSpan::EMPTY;
             if name_span(&sentence_view, returned, false, &mut returned_name) != 0
                 || !names_equal(

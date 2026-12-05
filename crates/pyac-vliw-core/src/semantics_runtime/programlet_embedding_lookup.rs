@@ -24,7 +24,7 @@ pub(super) fn apply_programlet_embedding_lookup(
 ) -> Result<(), u32> {
     let (binding, vector) = resolve_embedding_row_operand(words, start, group_len, storage)?;
     let slot_index = find_programlet_vector_slot(tokens, binding.result, symbols, vector_slots)
-        .ok_or(ERROR_MALFORMED_ADDRESS)?;
+        .ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
     let slot = array_at!(*vector_slots, slot_index);
     if slot.value_kind != vector.kind {
         return Err(ERROR_UNSUPPORTED_ADDRESS);
@@ -44,10 +44,10 @@ pub(super) fn apply_programlet_embedding_lookup(
                 let byte_offset = vector
                     .storage_byte_offset
                     .checked_add(lane * 4)
-                    .ok_or(ERROR_MALFORMED_ADDRESS)?;
+                    .ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
                 values[lane] = storage
                     .read_payload_u32(byte_offset)
-                    .ok_or(ERROR_MALFORMED_ADDRESS)?;
+                    .ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
                 lane += 1;
             }
         }
@@ -61,10 +61,10 @@ pub(super) fn apply_programlet_embedding_lookup(
                     let byte_offset = vector
                         .storage_byte_offset
                         .checked_add(lane * 8)
-                        .ok_or(ERROR_MALFORMED_ADDRESS)?;
+                        .ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
                     let value = storage
                         .read_payload_u64(byte_offset)
-                        .ok_or(ERROR_MALFORMED_ADDRESS)?;
+                        .ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
                     values[lane * 2] = value as u32;
                     values[lane * 2 + 1] = (value >> 32) as u32;
                     lane += 1;

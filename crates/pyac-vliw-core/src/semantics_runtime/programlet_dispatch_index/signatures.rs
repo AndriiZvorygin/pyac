@@ -15,8 +15,8 @@ pub(super) fn definition_signature(
     tokens: &SentenceView<'_, impl VliwWord>,
     directory: &mut ProgramletRoutineDirectory,
 ) -> Result<(usize, usize, NameSpan, usize, usize, usize, u32), u32> {
-    let name_field = sentence.field(NOMINATIVE).ok_or(ERROR_MALFORMED_ADDRESS)?;
-    let output_field = sentence.field(DESTINATION).ok_or(ERROR_MALFORMED_ADDRESS)?;
+    let name_field = sentence.field(NOMINATIVE).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
+    let output_field = sentence.field(DESTINATION).ok_or(ERROR_MALFORMED_UNAVAILABLE)?;
     let mut verb = NameSpan::EMPTY;
     check_status(name_span(tokens, name_field, false, &mut verb))?;
     let mut output_name = NameSpan::EMPTY;
