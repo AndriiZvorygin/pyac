@@ -29,6 +29,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 surface: "dictionary".into(),
                 normalized: "dictionary".into(),
             }],
+            unique_forms: vec![],
             word_forms: vec![],
             source_links: vec![SourceLink {
                 dataset: "wordnet".into(),

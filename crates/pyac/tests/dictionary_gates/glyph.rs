@@ -57,6 +57,62 @@ fn compact_semantic_rows_round_trip_verbatim() {
     );
 }
 
+/// **unique-translation**, the `nwuk ryan` predicate: the disambiguating English handle.
+///
+/// A plain `ryan` surface can be shared by many keys, so the dictionary needs a row
+/// whose predicate is the compound `nwuk ryan` and whose surface resolves back to this
+/// key alone. This gate pins the whole loop for that row: it must parse into
+/// `unique_forms`, render back to the same text, and survive compile/read unchanged.
+#[test]
+fn the_unique_translation_row_round_trips_verbatim() {
+    let source = concat!(
+        "lyin kwon na zi.kyit.reference.kyit.zi ka hwus li\n",
+        "lyin kwon na zi.kyit.fixture.kyit.zi ka ve 2 1 0 swih zi.kyit.en.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/9.kyit.zi mwah hwus li\n",
+        "ca na tlat kwon ksuh\n",
+        "zi.kyit.en.kyit.zi swih zi.kyit.immune.kyit.zi ka ryan li\n",
+        "zi.kyit.en.kyit.zi swih zi.kyit.immune to a particular infection.kyit.zi ka nwuk ryan li\n",
+        "prah\n",
+    );
+
+    let volume = pyac::dictionary::parse_glyph_source(source).expect("parse unique-translation");
+    assert_eq!(
+        volume.entries.len(),
+        1,
+        "the source declares exactly one entry"
+    );
+    let entry = &volume.entries[0];
+    assert_eq!(
+        entry.lexical_forms.len(),
+        1,
+        "the plain `ryan` row is a lexical form"
+    );
+    assert_eq!(
+        entry.unique_forms.len(),
+        1,
+        "the `nwuk ryan` row is a unique form"
+    );
+    assert_eq!(entry.unique_forms[0].language, "en");
+    assert_eq!(
+        entry.unique_forms[0].surface,
+        "immune to a particular infection"
+    );
+
+    let rendered = pyac::dictionary::decode_pyac_source(&volume).expect("render unique-translation");
+    assert_eq!(
+        rendered, source,
+        "the renderer must preserve the `nwuk ryan` row verbatim"
+    );
+
+    let rebuilt = pyac::dictionary::encode_dictionary(&volume).expect("compile unique-translation");
+    let decoded = pyac::dictionary::read_volume(std::io::Cursor::new(rebuilt))
+        .expect("read the compiled v9 volume");
+    assert_eq!(
+        pyac::dictionary::decode_pyac_source(&decoded).expect("render decoded volume"),
+        source,
+        "the compiled volume must retain the `nwuk ryan` predicate and row"
+    );
+}
+
 #[test]
 fn word_and_grammatical_forms_are_reciprocal_pyac_links() {
     use pyac::dictionary::{DictionaryEntry, DictionaryIndex};
@@ -426,6 +482,7 @@ fn a_definition_body_renders_as_a_clause_and_re_encodes() {
     volume.entries = vec![DictionaryVolumeEntry {
         key: vec![0x6909],
         lexical_forms: Vec::new(),
+        unique_forms: Vec::new(),
         word_forms: Vec::new(),
         source_links: Vec::new(),
         source_glosses: Vec::new(),

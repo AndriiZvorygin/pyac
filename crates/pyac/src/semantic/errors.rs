@@ -40,6 +40,13 @@ pub enum SemanticError {
     Fixed16Domain,
     MalformedStorageSection,
     MalformedProgramlet,
+    /// A malformed programlet that named the part which failed, as an error
+    /// identity word pair. Retaining the pair is why the core assigns distinct
+    /// identities per failure site: collapsing them to
+    /// `MalformedProgramlet` discards the only fact that says where to look.
+    MalformedProgramletAt {
+        identity: u32,
+    },
     UnsupportedProgramlet,
     ExcessReturn,
     InadequateReturn,
@@ -69,6 +76,7 @@ impl SemanticError {
             Self::Fixed16Domain => "fixed16-domain",
             Self::MalformedStorageSection => "malformed-storage-section",
             Self::MalformedProgramlet => "malformed-programlet",
+            Self::MalformedProgramletAt { .. } => "malformed-programlet",
             Self::UnsupportedProgramlet => "unsupported-programlet",
             Self::ExcessReturn => "excess-return",
             Self::InadequateReturn => "inadequate-return",
@@ -150,6 +158,10 @@ impl std::fmt::Display for SemanticError {
             Self::MalformedProgramlet => {
                 formatter.write_str("the canonical Pyash programlet is malformed (`hwot hfam`)")
             }
+            Self::MalformedProgramletAt { identity } => write!(
+                formatter,
+                "the canonical Pyash programlet is malformed (identity `{identity:08x}`)"
+            ),
             Self::UnsupportedProgramlet => {
                 formatter.write_str("the canonical Pyash programlet form is not supported (`hput kruk`)")
             }

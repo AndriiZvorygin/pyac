@@ -26,6 +26,7 @@ fn entry(key: Vec<u16>, surface: &str) -> DictionaryVolumeEntry {
             surface: surface.to_owned(),
             normalized: surface.to_owned(),
         }],
+        unique_forms: Vec::new(),
         word_forms: Vec::new(),
         source_links: Vec::new(),
         source_glosses: Vec::new(),

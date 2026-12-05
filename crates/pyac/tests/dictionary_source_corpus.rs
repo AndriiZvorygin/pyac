@@ -20,6 +20,7 @@ fn empty_entry() -> DictionaryVolumeEntry {
     DictionaryVolumeEntry {
         key: KEY.to_vec(),
         lexical_forms: vec![],
+        unique_forms: vec![],
         word_forms: vec![],
         source_links: vec![],
         source_glosses: vec![],

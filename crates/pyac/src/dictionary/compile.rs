@@ -64,6 +64,9 @@ pub fn source_to_volume(
                         normalized: form.normalized,
                     })
                     .collect(),
+                // The authored source model carries no unique-translation rows; the
+                // glyph path (`parse_glyph_source`) is the only producer of `nwuk ryan`.
+                unique_forms: Vec::new(),
                 word_forms: Vec::new(),
                 source_links: entry
                     .source_links

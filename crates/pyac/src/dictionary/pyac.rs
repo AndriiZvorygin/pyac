@@ -36,9 +36,9 @@ use super::volume::{DictionaryVolume, DictionaryVolumeEntry};
 use super::volume_records::PROFILE_VERSION_V9;
 use super::words::{
     ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, DECLARATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION,
-    DICTIONARY_ENTRY, ESSIVE, GRAMMATICAL_FORM, INSTRUMENTAL, NOMINATIVE, OPERATION_RESULT,
-    OPERATION_SIGNATURE, PARAGRAPH, REALIS, SEQUENCE_WAY_CASE, SOURCE, SOURCE_LINK, TASK,
-    TEXT_VERB, TRANSLATION, WORD_FORM, WORD_NOUN_CLASS,
+    DICTIONARY_ENTRY, ESSIVE, GRAMMATICAL_FORM, INSTRUMENTAL, NOMINATIVE, NWUK_TRANSLATION,
+    OPERATION_RESULT, OPERATION_SIGNATURE, PARAGRAPH, REALIS, SEQUENCE_WAY_CASE, SOURCE,
+    SOURCE_LINK, TASK, TEXT_VERB, TRANSLATION, WORD_FORM, WORD_NOUN_CLASS,
 };
 
 /// The vector grammar word, `ve`.
@@ -213,6 +213,23 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
     let tail = spell(REALIS);
     for form in &entry.lexical_forms {
         let predicate = TRANSLATION
+            .iter()
+            .map(|word| spell(*word))
+            .collect::<Vec<_>>()
+            .join(" ");
+        let _ = writeln!(
+            out,
+            "{} {} {} {} {} {}",
+            frame(&form.language),
+            spell(ESSIVE),
+            frame(&form.surface),
+            spell(ACCUSATIVE),
+            predicate,
+            tail
+        );
+    }
+    for form in &entry.unique_forms {
+        let predicate = NWUK_TRANSLATION
             .iter()
             .map(|word| spell(*word))
             .collect::<Vec<_>>()

@@ -30,6 +30,7 @@ fn entry(key: &str, surface: &str, part_of_speech: char) -> DictionaryVolumeEntr
             surface: surface.to_owned(),
             normalized: surface.to_lowercase(),
         }],
+        unique_forms: Vec::new(),
         word_forms: Vec::new(),
         source_links: vec![SourceLink {
             dataset: "wordnet".to_owned(),

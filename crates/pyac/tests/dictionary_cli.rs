@@ -59,6 +59,7 @@ fn fixture() -> DictionaryVolume {
                     normalized: "lexique".to_owned(),
                 },
             ],
+            unique_forms: Vec::new(),
             word_forms: Vec::new(),
             source_links: vec![SourceLink {
                 dataset: "wordnet".to_owned(),
@@ -461,6 +462,7 @@ fn sidecar_postings_frame_multiple_multiword_keys_across_codelets() {
                     surface: "forme partagée".to_owned(),
                     normalized: "forme partagée".to_owned(),
                 }],
+                unique_forms: Vec::new(),
                 word_forms: Vec::new(),
                 source_links: Vec::new(),
                 source_glosses: Vec::new(),

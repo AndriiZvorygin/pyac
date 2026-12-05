@@ -21,6 +21,12 @@ pub struct DictionaryVolumeEntry {
     pub key: Vec<u16>,
     /// Language-tagged **translation** surfaces, encoded with `ryan` rows.
     pub lexical_forms: Vec<LexicalForm>,
+    /// **unique-translation** surfaces, carried by the `nwuk ryan` predicate: the
+    /// disambiguating English handle for this entry. A plain `ryan` surface can be
+    /// shared by many keys (one English word resolving to several entries); the
+    /// `nwuk ryan` row carries the unique compound that resolves back to this key
+    /// alone. Same shape as a `ryan` row.
+    pub unique_forms: Vec<LexicalForm>,
     /// Alternate Pyac **word forms**, Pyac key `tlat hfam` (Open English
     /// WordNet 2025 `n:06301417-n`): *"the phonological or orthographic sound
     /// or appearance of a word"*.

@@ -9,6 +9,7 @@ fn entry(key: u16) -> DictionaryVolumeEntry {
             surface: "shared".to_owned(),
             normalized: "shared".to_owned(),
         }],
+        unique_forms: Vec::new(),
         word_forms: Vec::new(),
         source_links: Vec::new(),
         source_glosses: Vec::new(),

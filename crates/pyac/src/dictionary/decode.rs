@@ -25,8 +25,9 @@ use super::volume::{
 };
 use super::words::{
     ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION, ESSIVE,
-    GRAMMATICAL_FORM, INSTRUMENTAL, MOODS, NAME_TYPE, OPERATION_RESULT, OPERATION_SIGNATURE,
-    REALIS, SEQUENCE_WAY_CASE, SOURCE, SOURCE_LINK, TASK, TRANSLATION, WORD_FORM,
+    GRAMMATICAL_FORM, INSTRUMENTAL, MOODS, NAME_TYPE, NWUK_TRANSLATION, OPERATION_RESULT,
+    OPERATION_SIGNATURE, REALIS, SEQUENCE_WAY_CASE, SOURCE, SOURCE_LINK, TASK, TRANSLATION,
+    WORD_FORM,
 };
 use crate::WORDS_PER_CODELET;
 use unicode_normalization::UnicodeNormalization;
@@ -128,6 +129,7 @@ pub(super) fn decode_entry(
     let mut entry = DictionaryVolumeEntry {
         key: key.to_vec(),
         lexical_forms: Vec::new(),
+        unique_forms: Vec::new(),
         word_forms: Vec::new(),
         source_links: Vec::new(),
         source_glosses: Vec::new(),
@@ -174,6 +176,16 @@ pub(super) fn decode_entry(
             {
                 let normalized = surface.nfc().collect();
                 entry.lexical_forms.push(super::model::LexicalForm {
+                    language: language.clone(),
+                    surface: surface.clone(),
+                    normalized,
+                });
+            }
+            ([ESSIVE, ACCUSATIVE], [Field::Text(_, language), Field::Text(_, surface)])
+                if predicate == NWUK_TRANSLATION && language != "pyac" =>
+            {
+                let normalized = surface.nfc().collect();
+                entry.unique_forms.push(super::model::LexicalForm {
                     language: language.clone(),
                     surface: surface.clone(),
                     normalized,

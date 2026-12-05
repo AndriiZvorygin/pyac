@@ -372,7 +372,10 @@ pub fn programlet_error(error: u32) -> SemanticError {
         pyac_vliw_core::ERROR_PROGRAM_CAPACITY => SemanticError::ProgramletProgramCapacity,
         pyac_vliw_core::ERROR_CALL_DEPTH => SemanticError::ProgramletCallDepth,
         pyac_vliw_core::ERROR_UNSUPPORTED => SemanticError::UnsupportedProgramlet,
-        _ => SemanticError::MalformedProgramlet,
+        // Any other pair names the part that failed. Keep it rather than
+        // collapsing to the general label: the pair is the only fact that says
+        // where to look, and the core assigns one per failure site.
+        other => SemanticError::MalformedProgramletAt { identity: other },
     }
 }
 
