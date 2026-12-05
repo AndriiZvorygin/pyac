@@ -135,6 +135,16 @@ pub const ERROR_DIVISION_BY_ZERO: u32 = pack_error_word_pair(0x8893, 0x6cd4);
 /// the machine rejected its program instead of only that something did.
 pub const ERROR_MALFORMED: u32 = pack_error_word_pair(0xac28, 0x0960);
 
+/// Pyac `hyis tsos` (*mismatch*): two operands or types do not correspond.
+///
+/// **mismatch**, Pyac key `hyis tsos`, HNUCs `0x8818 0x8c4a`; Open English
+/// WordNet 2025 `n:05704164-n`, "a bad or unsuitable match". Distinct from both
+/// families: nothing is distorted and nothing is unimplemented, the two things
+/// simply do not go together. A lane width disagreement and an operand of the
+/// wrong kind are mismatches, and they read differently to a caller than a form
+/// this runtime cannot execute.
+pub const ERROR_MISMATCH: u32 = pack_error_word_pair(0x8818, 0x8c4a);
+
 /// Pyac `pxon hwot` (*unavailable, distorted*): a required field was absent.
 ///
 /// **unavailable**, Pyac key `pxon`, HNUC `0x6ce4`; Open English WordNet 2025

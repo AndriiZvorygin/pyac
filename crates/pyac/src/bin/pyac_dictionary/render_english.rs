@@ -45,17 +45,33 @@ pub(super) fn render_english(
 
 /// Decode a single entry into 1:1 English.
 ///
-/// Shows the key and its English translation, preferring the unique form.
+/// Shows the full structure with types and quotes, preserving the round-trip property.
 fn render_entry(entry: &pyac::dictionary::DictionaryVolumeEntry, out: &mut String) -> Result<(), Box<dyn std::error::Error>> {
     // Decode the key.
     let key_words = spell_key(&entry.key)?;
     
-    // Prefer unique form (the disambiguated translation).
-    if let Some(form) = entry.unique_forms.iter().find(|f| f.language == "en") {
-        writeln!(out, "{key_words} {}", form.surface)?;
-    } else if let Some(form) = entry.lexical_forms.iter().find(|f| f.language == "en") {
-        // Fall back to lexical form if no unique form.
-        writeln!(out, "{key_words} {}", form.surface)?;
+    // Lexical forms: <key> ryan "<translation>"
+    for form in &entry.lexical_forms {
+        if form.language == "en" {
+            writeln!(out, "{key_words} ryan \"{}\"", form.surface)?;
+        }
+    }
+    
+    // Unique forms: <key> nwuk ryan "<translation>"
+    for form in &entry.unique_forms {
+        if form.language == "en" {
+            writeln!(out, "{key_words} nwuk ryan \"{}\"", form.surface)?;
+        }
+    }
+    
+    // Source links: <key> rwoc hl6n "<dataset>" "<release>" "<identifier>" "<relation>"
+    for link in &entry.source_links {
+        writeln!(out, "{key_words} rwoc hl6n \"{}\" \"{}\" \"{}\" \"{}\"", link.dataset, link.release, link.identifier, link.relation)?;
+    }
+    
+    // Source glosses: <key> do zron pwoh pcat nyif "<language>" "<dataset>" "<release>" "<identifier>" "<text>"
+    for gloss in &entry.source_glosses {
+        writeln!(out, "{key_words} do zron pwoh pcat nyif \"{}\" \"{}\" \"{}\" \"{}\" \"{}\"", gloss.language, gloss.dataset, gloss.release, gloss.identifier, gloss.text)?;
     }
     
     Ok(())

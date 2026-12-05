@@ -46,7 +46,7 @@ pub(super) fn declare_programlet_vector_local(
         return Err(error);
     }
     if declared_kind != VALUE_VECTOR_FLOAT {
-        return Err(ERROR_UNSUPPORTED_VECTOR);
+        return Err(ERROR_MISMATCH);
     }
     let storage_binding = if length > MAX_VECTOR_LANES {
         let binding =
@@ -153,7 +153,7 @@ pub(super) fn apply_programlet_dot_product_store(
         storage,
     )?;
     if left_reference.value_kind != right_reference.value_kind {
-        return Err(ERROR_UNSUPPORTED_VECTOR);
+        return Err(ERROR_MISMATCH);
     }
     let left_rank = if left_reference.vector_source_kind == VECTOR_SOURCE_STORAGE {
         left_reference.vector_source_frame
@@ -183,7 +183,7 @@ pub(super) fn apply_programlet_dot_product_store(
             return Err(error);
         }
         if index.kind != VALUE_UNSIGNED {
-            return Err(ERROR_UNSUPPORTED_VECTOR);
+            return Err(ERROR_MISMATCH);
         }
         Some(index.bits as usize)
     } else {
@@ -200,7 +200,7 @@ pub(super) fn apply_programlet_dot_product_store(
             return Err(error);
         }
         if index.kind != VALUE_UNSIGNED {
-            return Err(ERROR_UNSUPPORTED_VECTOR);
+            return Err(ERROR_MISMATCH);
         }
         let index = index.bits as usize;
         if index >= left_reference.vector_source_length as usize {
@@ -242,7 +242,7 @@ pub(super) fn apply_programlet_dot_product_store(
             right_reference.vector_source_kind,
             VECTOR_SOURCE_QUOTE | VECTOR_SOURCE_STORAGE | VECTOR_SOURCE_WORKING_STORAGE
         ) {
-            return Err(ERROR_UNSUPPORTED_VECTOR);
+            return Err(ERROR_MISMATCH);
         }
         None
     };
@@ -456,7 +456,7 @@ pub(super) fn apply_programlet_vector_select(
         return Err(error);
     }
     if index.kind != VALUE_UNSIGNED {
-        return Err(ERROR_UNSUPPORTED_VECTOR);
+        return Err(ERROR_MISMATCH);
     }
     let lane = index.bits as usize;
     let value = select_programlet_vector_element(

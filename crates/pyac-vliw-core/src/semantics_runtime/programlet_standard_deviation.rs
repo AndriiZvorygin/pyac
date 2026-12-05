@@ -81,7 +81,7 @@ pub(super) fn apply_programlet_standard_deviation(
     if let Some(epsilon_field) = epsilon_field {
         let epsilon = read_programlet_float(tokens, epsilon_field, symbols, arguments, slots)?;
         if epsilon.kind != input.kind {
-            return Err(ERROR_UNSUPPORTED_VECTOR);
+            return Err(ERROR_MISMATCH);
         }
         match input.kind {
             VALUE_FLOAT32 => {

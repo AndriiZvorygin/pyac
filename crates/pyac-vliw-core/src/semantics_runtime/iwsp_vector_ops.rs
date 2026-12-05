@@ -215,7 +215,7 @@ pub(super) fn vector_float_arithmetic_group(
                 VALUE_FLOAT32
             }
         {
-            return CoreResult::failure(ERROR_UNSUPPORTED_VECTOR, group_len as u32);
+            return CoreResult::failure(ERROR_MISMATCH, group_len as u32);
         }
     } else if right.kind
         != if right_is_vector {
@@ -224,7 +224,7 @@ pub(super) fn vector_float_arithmetic_group(
             VALUE_FLOAT64
         }
     {
-        return CoreResult::failure(ERROR_UNSUPPORTED_VECTOR, group_len as u32);
+        return CoreResult::failure(ERROR_MISMATCH, group_len as u32);
     }
     if (operator == PLUS && !right_is_vector) || (operator == MULTIPLY && right_is_vector) {
         return CoreResult::failure(ERROR_UNSUPPORTED_VECTOR, group_len as u32);

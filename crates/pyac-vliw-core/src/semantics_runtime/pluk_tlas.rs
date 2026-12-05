@@ -331,7 +331,7 @@ fn resolve_vector(
                     return Err(decoded.error);
                 }
                 if decoded.value_kind != VALUE_VECTOR_FLOAT32 {
-                    return Err(ERROR_UNSUPPORTED_VECTOR);
+                    return Err(ERROR_MISMATCH);
                 }
                 found = VectorResolution {
                     present: 1,
@@ -395,7 +395,7 @@ fn resolve_vector(
                     return Err(result.error);
                 }
                 if result.value_kind != VALUE_FLOAT32 {
-                    return Err(ERROR_UNSUPPORTED_VECTOR);
+                    return Err(ERROR_MISMATCH);
                 }
                 let mut vector = found.vector;
                 let mut vector_values = vector.values;

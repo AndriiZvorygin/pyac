@@ -38,7 +38,7 @@ pub(crate) fn read_programlet_float(
     if let Some(index) = find_argument(tokens, name, symbols, arguments) {
         let argument = array_at!(*arguments, index);
         if !matches!(argument.value_kind, VALUE_FLOAT32 | VALUE_FLOAT64) {
-            return Err(ERROR_UNSUPPORTED_VECTOR);
+            return Err(ERROR_MISMATCH);
         }
         return Ok(ProgramletNumber {
             bits: argument.value,
@@ -51,7 +51,7 @@ pub(crate) fn read_programlet_float(
     };
     let slot = array_at!(*slots, index);
     if !matches!(slot.value_kind, VALUE_FLOAT32 | VALUE_FLOAT64) {
-        return Err(ERROR_UNSUPPORTED_VECTOR);
+        return Err(ERROR_MISMATCH);
     }
     Ok(ProgramletNumber {
         bits: slot.value,
@@ -76,7 +76,7 @@ pub(crate) fn write_programlet_scalar(
         return Err(error);
     }
     if output_kind != expected_kind || !programlet_type_matches(expected_kind, result.kind) {
-        return Err(ERROR_UNSUPPORTED_VECTOR);
+        return Err(ERROR_MISMATCH);
     }
     let mut stored = NameSpan::EMPTY;
     let error = store_name(tokens, name, symbols, symbol_used, &mut stored);

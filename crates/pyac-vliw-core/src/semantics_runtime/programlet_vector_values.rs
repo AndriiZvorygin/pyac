@@ -223,7 +223,7 @@ pub(super) fn programlet_vector_argument_reference(
             VALUE_VECTOR_U16 | VALUE_VECTOR_FLOAT32 | VALUE_VECTOR_FLOAT64
         ) || argument.vector_source_kind == 0
         {
-            return Err(ERROR_UNSUPPORTED_VECTOR);
+            return Err(ERROR_MISMATCH);
         }
         argument.role = field.role;
         argument.name_offset = 0;
@@ -449,7 +449,7 @@ pub(super) fn read_programlet_vector(
                 if argument.value_kind != VALUE_VECTOR_FLOAT32
                     || argument.vector_length as usize > MAX_VECTOR_LANES
                 {
-                    return Err(ERROR_UNSUPPORTED_VECTOR);
+                    return Err(ERROR_MISMATCH);
                 }
                 let mut values = [0; RESULT_WORDS];
                 let mut lane = 0;
@@ -505,7 +505,7 @@ pub(super) fn read_programlet_vector(
     let slot = array_at!(*slots, index);
     if slot.storage_binding != 0 {
         if slot.value_kind != VALUE_VECTOR_FLOAT32 || slot.length as usize > MAX_VECTOR_LANES {
-            return Err(ERROR_UNSUPPORTED_VECTOR);
+            return Err(ERROR_MISMATCH);
         }
         let mut values = [0; RESULT_WORDS];
         let mut lane = 0;
@@ -613,10 +613,10 @@ pub(super) fn select_programlet_vector_element(
         });
     }
     if vector.kind != VALUE_VECTOR_FLOAT64 {
-        return Err(ERROR_UNSUPPORTED_VECTOR);
+        return Err(ERROR_MISMATCH);
     }
     #[cfg(not(feature = "shader-f64"))]
-    return Err(ERROR_UNSUPPORTED_VECTOR);
+    return Err(ERROR_MISMATCH);
     #[cfg(feature = "shader-f64")]
     Ok(ProgramletNumber {
         bits: array_at!(vector.values, lane * 2),
@@ -822,11 +822,11 @@ pub(super) fn write_programlet_vector_lane(
         return Err(ERROR_UNSUPPORTED_VECTOR);
     };
     if value.kind != expected_kind {
-        return Err(ERROR_UNSUPPORTED_VECTOR);
+        return Err(ERROR_MISMATCH);
     }
     if slot.storage_binding != 0 {
         if expected_kind != VALUE_FLOAT32 {
-            return Err(ERROR_UNSUPPORTED_VECTOR);
+            return Err(ERROR_MISMATCH);
         }
         return working_storage.write_float32(slot.storage_binding as usize - 1, lane, value.bits);
     }

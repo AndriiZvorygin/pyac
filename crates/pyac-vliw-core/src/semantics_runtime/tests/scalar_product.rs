@@ -497,7 +497,8 @@ fn reduces_sixteen_float_lanes_across_codelet_boundaries() {
 fn rejects_mismatched_lengths_types_and_non_finite_results() {
     assert_eq!(execute(&[1.0, 2.0], &[1.0], 4).error, ERROR_VECTOR_WIDTH);
     let mixed = scalar_product_codelets(&[1.0, 2.0], &[1.0, 2.0], 4, 8);
-    assert_eq!(interpret(&mixed).error, ERROR_UNSUPPORTED_VECTOR);
+    // f32 against f64: a mismatch, not a form this runtime cannot execute.
+    assert_eq!(interpret(&mixed).error, ERROR_MISMATCH);
     assert_eq!(
         execute(&[f32::MAX as f64, f32::MAX as f64], &[2.0, 2.0], 4).error,
         ERROR_FLOAT_DOMAIN

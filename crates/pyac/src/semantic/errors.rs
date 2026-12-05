@@ -51,6 +51,8 @@ pub enum SemanticError {
     /// under the `pxon` (*unavailable*) identity, distinct from a value that is
     /// present and distorted.
     MalformedProgramletUnavailable,
+    /// Two operands or types do not correspond (`hyis tsos`, *mismatch*).
+    ProgramletMismatch,
     UnsupportedProgramlet,
     ExcessReturn,
     InadequateReturn,
@@ -82,6 +84,7 @@ impl SemanticError {
             Self::MalformedProgramlet => "malformed-programlet",
             Self::MalformedProgramletAt { .. } => "malformed-programlet",
             Self::MalformedProgramletUnavailable => "malformed-programlet-unavailable",
+            Self::ProgramletMismatch => "programlet-mismatch",
             Self::UnsupportedProgramlet => "unsupported-programlet",
             Self::ExcessReturn => "excess-return",
             Self::InadequateReturn => "inadequate-return",
@@ -169,6 +172,9 @@ impl std::fmt::Display for SemanticError {
             ),
             Self::MalformedProgramletUnavailable => formatter.write_str(
                 "the canonical Pyash programlet is missing a required field (`pxon hwot`)",
+            ),
+            Self::ProgramletMismatch => formatter.write_str(
+                "programlet operands or types do not correspond (`hyis tsos`)",
             ),
             Self::UnsupportedProgramlet => {
                 formatter.write_str("the canonical Pyash programlet form is not supported (`hput kruk`)")

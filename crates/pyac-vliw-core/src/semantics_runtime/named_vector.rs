@@ -92,7 +92,7 @@ pub(super) fn resolve_prior_vector(
                     resolved.value_kind,
                     VALUE_VECTOR_FLOAT32 | VALUE_VECTOR_FLOAT64
                 ) {
-                    return Err(ERROR_UNSUPPORTED_VECTOR);
+                    return Err(ERROR_MISMATCH);
                 }
                 found = true;
             }

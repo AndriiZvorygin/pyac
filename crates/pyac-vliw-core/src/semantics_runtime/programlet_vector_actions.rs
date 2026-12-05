@@ -45,7 +45,7 @@ impl<W: VliwWord> ProgramletF32Input for ProgramletF32ArgumentInput<'_, '_, '_, 
             lane,
         )?;
         if value.kind != VALUE_FLOAT32 {
-            return Err(ERROR_UNSUPPORTED_VECTOR);
+            return Err(ERROR_MISMATCH);
         }
         if value.bits & 0x7f80_0000 == 0x7f80_0000 {
             return Err(ERROR_FLOAT_DOMAIN);
@@ -80,7 +80,7 @@ impl<W: VliwWord> ProgramletF64ArgumentInput<'_, '_, '_, '_, W> {
             lane,
         )?;
         if value.kind != VALUE_FLOAT64 {
-            return Err(ERROR_UNSUPPORTED_VECTOR);
+            return Err(ERROR_MISMATCH);
         }
         let bits = u64::from(value.bits) | (u64::from(value.high) << 32);
         if !f64::from_bits(bits).is_finite() {
@@ -133,7 +133,7 @@ impl<W: VliwWord> ProgramletF32Map for ProgramletF32ArgumentMap<'_, '_, '_, '_, 
             lane,
         )?;
         if value.kind != VALUE_FLOAT32 {
-            return Err(ERROR_UNSUPPORTED_VECTOR);
+            return Err(ERROR_MISMATCH);
         }
         if value.bits & 0x7f80_0000 == 0x7f80_0000 {
             return Err(ERROR_FLOAT_DOMAIN);
@@ -792,7 +792,7 @@ pub(super) fn apply_programlet_vector_action(
             ) || (wide_argument.vector_source_kind == VECTOR_SOURCE_STORAGE
                 && wide_argument.vector_source_frame != 1)
             {
-                return Err(ERROR_UNSUPPORTED_VECTOR);
+                return Err(ERROR_MISMATCH);
             }
 
             let vector_operand = matches!(verb, PLUS | MAXIMUM_FIRST | MINIMUM_FIRST);
@@ -812,7 +812,7 @@ pub(super) fn apply_programlet_vector_action(
                     || argument.vector_length as usize != length
                 {
                     return Err(if argument.value_kind != VALUE_VECTOR_FLOAT32 {
-                        ERROR_UNSUPPORTED_VECTOR
+                        ERROR_MISMATCH
                     } else {
                         ERROR_VECTOR_WIDTH
                     });
@@ -823,7 +823,7 @@ pub(super) fn apply_programlet_vector_action(
                 ) || (argument.vector_source_kind == VECTOR_SOURCE_STORAGE
                     && argument.vector_source_frame != 1)
                 {
-                    return Err(ERROR_UNSUPPORTED_VECTOR);
+                    return Err(ERROR_MISMATCH);
                 }
                 Some(argument)
             } else {
@@ -866,7 +866,7 @@ pub(super) fn apply_programlet_vector_action(
                 || output_slot.length as usize != length
                 || output_slot.storage_binding == 0
             {
-                return Err(ERROR_UNSUPPORTED_VECTOR);
+                return Err(ERROR_MISMATCH);
             }
             let binding = output_slot.storage_binding as usize - 1;
             let descriptor = *working_storage
@@ -1007,7 +1007,7 @@ pub(super) fn apply_programlet_vector_action(
         && (other.kind != vector.kind || other.length != vector.length)
     {
         return Err(if other.kind != vector.kind {
-            ERROR_UNSUPPORTED_VECTOR
+            ERROR_MISMATCH
         } else {
             ERROR_VECTOR_WIDTH
         });

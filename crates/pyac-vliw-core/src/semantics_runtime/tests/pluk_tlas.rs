@@ -309,7 +309,7 @@ fn rejects_missing_duplicate_mistyped_and_width_mismatched_inputs() {
     let start = append_evaluation(&mut float64, PREDICTION, ANSWER);
     assert_eq!(
         interpret_group(&float64, start, float64.len() / CODELET_WORDS).error,
-        ERROR_UNSUPPORTED_VECTOR
+        ERROR_MISMATCH
     );
 }
 

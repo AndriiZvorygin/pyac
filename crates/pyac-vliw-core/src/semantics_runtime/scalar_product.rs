@@ -398,7 +398,7 @@ pub(super) fn scalar_product_group_with_storage(
         Err(error) => return Some(CoreResult::failure(error, group_len as u32)),
     };
     if left.kind != right.kind {
-        return Some(CoreResult::failure(ERROR_UNSUPPORTED_VECTOR, group_len as u32));
+        return Some(CoreResult::failure(ERROR_MISMATCH, group_len as u32));
     }
     if left.length != right.length {
         return Some(CoreResult::failure(ERROR_VECTOR_WIDTH, group_len as u32));
