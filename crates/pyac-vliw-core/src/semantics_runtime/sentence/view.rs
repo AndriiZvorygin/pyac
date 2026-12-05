@@ -378,7 +378,7 @@ pub(crate) fn collect_sentence_at(
         || window_codelet_count > total_codelet_count - base_codelet
         || total_codelet_count > words.len() / CODELET_WORDS
     {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_CODELET);
     }
     let mut token_count = 0;
     let mut codelet = start;
@@ -390,7 +390,7 @@ pub(crate) fn collect_sentence_at(
     let mut value_start = true;
     loop {
         if codelet >= window_codelet_count {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_CODELET);
         }
         let absolute_codelet = base_codelet + codelet;
         if raw_remaining != 0 {
@@ -398,7 +398,7 @@ pub(crate) fn collect_sentence_at(
             let mut raw_slot = 0;
             while raw_slot < units {
                 if word(words, absolute_codelet, raw_slot) > MAX_U16 {
-                    return Err(ERROR_MALFORMED);
+                    return Err(ERROR_MALFORMED_CODELET);
                 }
                 token_count += 1;
                 raw_slot += 1;
@@ -418,7 +418,7 @@ pub(crate) fn collect_sentence_at(
             slot += 1;
         }
         if complete && last_boundary == 0 {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_CODELET);
         }
         let last_slot = if complete {
             last_boundary
@@ -430,7 +430,7 @@ pub(crate) fn collect_sentence_at(
             let value = word(words, absolute_codelet, slot);
             let boundary = (header & (1 << slot) != 0) == complete;
             if value > MAX_U16 {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_CODELET);
             }
             token_count += 1;
             let mut wide_text_started = false;
@@ -445,12 +445,12 @@ pub(crate) fn collect_sentence_at(
                     // continue in raw codelets, even if earlier fields only
                     // used part of that indexed codelet.
                     if complete {
-                        return Err(ERROR_MALFORMED);
+                        return Err(ERROR_MALFORMED_CODELET);
                     }
                     let mut trailing = slot + 1;
                     while trailing < CODELET_WORDS {
                         if word(words, absolute_codelet, trailing) != 0 {
-                            return Err(ERROR_MALFORMED);
+                            return Err(ERROR_MALFORMED_CODELET);
                         }
                         trailing += 1;
                     }
@@ -497,7 +497,7 @@ pub(crate) fn collect_sentence_at(
                 || other_quote_count_pending != 0
                 || other_quote_units_remaining != 0
             {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_CODELET);
             }
             return Ok((token_count, codelet));
         }
@@ -516,7 +516,7 @@ pub(crate) fn parse_sentence_range(
     parsed: &mut ParsedSentence,
 ) -> u32 {
     if start >= end || end > tokens.len() {
-        return ERROR_MALFORMED;
+        return ERROR_MALFORMED_CODELET;
     }
     // Clause markers are not phrase boundaries, so a sentence without them can
     // be decoded from the head bitmap alone. This pass cannot fail; it only
@@ -574,19 +574,19 @@ pub(crate) fn embedded_clause_range(
     field: SentenceField,
 ) -> Result<(usize, usize), u32> {
     let Some(end) = field.start.checked_add(field.length) else {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_CODELET);
     };
     if field.length < 3 || end > tokens.len() {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_CODELET);
     }
     if tokens.token_unchecked(field.start) != DEPENDENT_CLAUSE {
         return Err(ERROR_UNSUPPORTED);
     }
     let Some(tail) = clause_tail(tokens, field.start, end) else {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_CODELET);
     };
     if tail + 1 != end {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_CODELET);
     }
     Ok((field.start + 1, tail))
 }

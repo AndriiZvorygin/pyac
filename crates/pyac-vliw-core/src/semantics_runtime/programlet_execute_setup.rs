@@ -21,7 +21,7 @@ pub(super) fn last_programlet_sentence_start(
             slot += 1;
         }
         if complete && last_boundary == 0 {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_CODELET);
         }
         let last_slot = if complete {
             last_boundary
@@ -31,7 +31,7 @@ pub(super) fn last_programlet_sentence_start(
         slot = 1;
         while slot <= last_slot {
             if word(words, absolute_codelet, slot) > MAX_U16 {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_CODELET);
             }
             slot += 1;
         }
@@ -42,7 +42,7 @@ pub(super) fn last_programlet_sentence_start(
         }
     }
     if current_sentence_start != codelet_count {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_CODELET);
     }
     Ok(last_sentence_start)
 }
@@ -66,7 +66,7 @@ pub(super) fn initialize_numeric_programlet(
         || base_codelet > words.len() / CODELET_WORDS
         || codelet_count > words.len() / CODELET_WORDS - base_codelet
     {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_CODELET);
     }
     if step_budget == 0 {
         return Err(ERROR_STEP_BUDGET);
@@ -101,7 +101,7 @@ pub(super) fn initialize_numeric_programlet(
         return Err(ERROR_UNSUPPORTED);
     }
     let Some(output) = invocation.field(DESTINATION) else {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_CODELET);
     };
     let mut _output_name = NameSpan::EMPTY;
     let mut output_kind = 0;
@@ -217,7 +217,7 @@ pub(super) fn initialize_numeric_programlet(
     initial_frame.loop_has_end = u32::from(loop_end.is_some());
     if output_kind != VALUE_VECTOR_FLOAT {
         if !frame_row_is_valid::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&frames.slots, 0) {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_CODELET);
         }
         let slots = frame_row_mut::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&mut frames.slots, 0);
         array_put!(

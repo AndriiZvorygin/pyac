@@ -57,7 +57,7 @@ pub(super) fn advance_sentence_parse(
     }
     if token == CLAUSE_TAIL {
         if state.clause_depth == 0 {
-            transition.error = ERROR_MALFORMED;
+            transition.error = ERROR_MALFORMED_CASE;
         } else {
             state.clause_depth -= 1;
             transition.state = state;
@@ -74,7 +74,7 @@ pub(super) fn advance_sentence_parse(
             || state.field_count >= MAX_SENTENCE_FIELDS
             || state.seen_roles & role_bit != 0
         {
-            transition.error = ERROR_MALFORMED;
+            transition.error = ERROR_MALFORMED_CASE;
             return transition;
         }
         transition.field = SentenceField {
@@ -99,7 +99,7 @@ pub(super) fn advance_sentence_parse(
         // spec, so both must allow it.
         let verb_length = index - state.value_start;
         if state.mood != 0 || index + 1 != end {
-            transition.error = ERROR_MALFORMED;
+            transition.error = ERROR_MALFORMED_CASE;
             return transition;
         }
         state.verb_start = state.value_start;
@@ -123,7 +123,7 @@ pub(super) fn parse_sentence_range_legacy(
     parsed: &mut ParsedSentence,
 ) -> u32 {
     if start >= end || end > tokens.len() {
-        return ERROR_MALFORMED;
+        return ERROR_MALFORMED_CODELET;
     }
     let mut result = ParsedSentence::empty();
     let mut state = SentenceParseState::new(start);
@@ -148,10 +148,12 @@ pub(super) fn parse_sentence_range_legacy(
             // Production enforces the tag rules in `accept_boundary`; the oracle
             // must agree, so the same check runs here.
             let end = transition.field.start + transition.field.length;
-            if crate::sentence::fields::validate_field_tags(tokens, transition.field.start, end)
-                != 0
-            {
-                return ERROR_MALFORMED;
+            // Propagate the tag check's identity: collapsing it would make the
+            // oracle disagree with the production parser on the same input.
+            let tag_error =
+                crate::sentence::fields::validate_field_tags(tokens, transition.field.start, end);
+            if tag_error != 0 {
+                return tag_error;
             }
             array_put!(&mut result.fields, state.field_count - 1, transition.field);
         }
@@ -176,5 +178,7 @@ pub(super) fn parse_sentence_range_legacy(
             }
         }
     }
-    ERROR_MALFORMED
+    // Ended without a mood. Production's `accept_boundary` reports the same
+    // condition under the case identity, so the oracle must too.
+    ERROR_MALFORMED_CASE
 }

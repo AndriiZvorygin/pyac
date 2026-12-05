@@ -11,10 +11,10 @@ pub(crate) fn name_span(
     name: &mut NameSpan,
 ) -> u32 {
     let Some(end) = field.start.checked_add(field.length) else {
-        return ERROR_MALFORMED;
+        return ERROR_MALFORMED_ADDRESS;
     };
     if field.length < 2 || end > tokens.len() {
-        return ERROR_MALFORMED;
+        return ERROR_MALFORMED_ADDRESS;
     }
     let name_start = if typed_number {
         // A typed local is `<class words…> [gi] <name>`: the class word says what
@@ -24,7 +24,7 @@ pub(crate) fn name_span(
             index += 1;
         }
         if index == field.start {
-            return ERROR_MALFORMED;
+            return ERROR_MALFORMED_ADDRESS;
         }
         if index < end && sentence_at!(*tokens, index) == NAME_TYPE {
             index += 1;
@@ -32,22 +32,22 @@ pub(crate) fn name_span(
         index
     } else {
         if sentence_at!(*tokens, field.start) != NAME_TYPE {
-            return ERROR_MALFORMED;
+            return ERROR_MALFORMED_ADDRESS;
         }
         if sentence_at!(*tokens, field.start + 1) == NAME_TYPE {
-            return ERROR_MALFORMED;
+            return ERROR_MALFORMED_ADDRESS;
         }
         let mut marker = field.start + 2;
         while marker < end {
             if sentence_at!(*tokens, marker) == NAME_TYPE {
-                return ERROR_MALFORMED;
+                return ERROR_MALFORMED_ADDRESS;
             }
             marker += 1;
         }
         field.start + 1
     };
     if name_start >= end || !is_root_name(tokens, name_start, end) {
-        return ERROR_MALFORMED;
+        return ERROR_MALFORMED_ADDRESS;
     }
     *name = NameSpan {
         start: name_start,
@@ -80,10 +80,10 @@ pub(crate) fn typed_name_span(
     kind: &mut u32,
 ) -> u32 {
     let Some(end) = field.start.checked_add(field.length) else {
-        return ERROR_MALFORMED;
+        return ERROR_MALFORMED_ADDRESS;
     };
     if field.length < 2 || end > tokens.len() {
-        return ERROR_MALFORMED;
+        return ERROR_MALFORMED_ADDRESS;
     }
 
     // Leading class words say what kind of value follows, then `gi` optionally
@@ -111,7 +111,7 @@ pub(crate) fn typed_name_span(
         index += 1;
     }
     if index >= end || !is_root_name(tokens, index, end) {
-        return ERROR_MALFORMED;
+        return ERROR_MALFORMED_ADDRESS;
     }
     *kind = if has_vector && has_float {
         VALUE_VECTOR_FLOAT
@@ -143,7 +143,7 @@ pub(crate) fn typed_output_name(
         return error;
     }
     if *kind == 0 {
-        return ERROR_MALFORMED;
+        return ERROR_MALFORMED_ADDRESS;
     }
     0
 }

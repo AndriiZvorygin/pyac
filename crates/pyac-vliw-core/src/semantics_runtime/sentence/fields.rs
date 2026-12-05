@@ -41,7 +41,7 @@ impl FieldBuilder {
                 || self.seen_roles & role_bit != 0
                 || validate_field_tags(tokens, self.value_start, offset) != 0
             {
-                return ERROR_MALFORMED;
+                return ERROR_MALFORMED_CASE;
             }
             array_put!(
                 &mut self.fields,
@@ -72,7 +72,7 @@ impl FieldBuilder {
             // but does not own the general zero-verb rule.
             let verb_length = offset - self.value_start;
             if self.mood != 0 || offset + 1 != end {
-                return ERROR_MALFORMED;
+                return ERROR_MALFORMED_CASE;
             }
             self.verb_start = self.value_start;
             self.verb_length = verb_length;
@@ -128,7 +128,7 @@ impl FieldBuilder {
             }
             if token == CLAUSE_TAIL {
                 if depth == 0 {
-                    return ERROR_MALFORMED;
+                    return ERROR_MALFORMED_CASE;
                 }
                 depth -= 1;
                 index += 1;
@@ -147,7 +147,7 @@ impl FieldBuilder {
 
     pub(crate) fn finish(&self, parsed: &mut ParsedSentence) -> u32 {
         if self.mood == 0 {
-            return ERROR_MALFORMED;
+            return ERROR_MALFORMED_CASE;
         }
         let mut result = ParsedSentence::empty();
         let mut index = 0;
@@ -184,7 +184,7 @@ pub(crate) fn validate_field_tags(
     end: usize,
 ) -> u32 {
     if start >= end {
-        return ERROR_MALFORMED;
+        return ERROR_MALFORMED_CASE;
     }
     // A field holding a nested clause is a sentence in its own right, and is
     // validated when that clause is parsed.
@@ -204,7 +204,7 @@ pub(crate) fn validate_field_tags(
         if sentence_at!(*tokens, index) == NAME_TYPE {
             if name_tag.is_some() {
                 // A name has one payload, so one tag.
-                return ERROR_MALFORMED;
+                return ERROR_MALFORMED_CASE;
             }
             name_tag = Some(index);
         }
@@ -219,11 +219,11 @@ pub(crate) fn validate_field_tags(
         index += 1;
     }
     if index != name_index {
-        return ERROR_MALFORMED;
+        return ERROR_MALFORMED_CASE;
     }
     // The payload is one or more roots, never a grammar word.
     if !is_root_name(tokens, name_index + 1, end) {
-        return ERROR_MALFORMED;
+        return ERROR_MALFORMED_CASE;
     }
     0
 }

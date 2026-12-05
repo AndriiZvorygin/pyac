@@ -117,7 +117,7 @@ fn name_span_handles_compact_and_typed_fields_and_rejects_marker_collisions() {
             false,
             &mut name,
         ),
-        ERROR_MALFORMED
+        ERROR_MALFORMED_ADDRESS
     );
 }
 
@@ -188,7 +188,7 @@ fn typed_name_span_decodes_scalar_vector_and_untyped_field_layouts() {
             &mut name,
             &mut kind,
         ),
-        ERROR_MALFORMED
+        ERROR_MALFORMED_ADDRESS
     );
 
     let mut plain_words = std::vec::Vec::new();
@@ -337,7 +337,7 @@ fn sentence_parser_rejects_duplicate_top_level_case_roles() {
 
     let view = SentenceView::new(&words, 0, tokens.len());
     let mut parsed = ParsedSentence::empty();
-    assert_eq!(parse_sentence(&view, &mut parsed), ERROR_MALFORMED);
+    assert_eq!(parse_sentence(&view, &mut parsed), ERROR_MALFORMED_CASE);
 }
 
 #[test]
@@ -345,13 +345,13 @@ fn rejects_incomplete_or_malformed_programlet_sentence_headers() {
     let incomplete = [0u32; CODELET_WORDS];
     assert_eq!(
         last_programlet_sentence_start(&incomplete, 0, 1),
-        Err(ERROR_MALFORMED)
+        Err(ERROR_MALFORMED_CODELET)
     );
 
     let malformed = [1u32, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
     assert_eq!(
         last_programlet_sentence_start(&malformed, 0, 1),
-        Err(ERROR_MALFORMED)
+        Err(ERROR_MALFORMED_CODELET)
     );
 
     let out_of_range = [
@@ -374,7 +374,7 @@ fn rejects_incomplete_or_malformed_programlet_sentence_headers() {
     ];
     assert_eq!(
         last_programlet_sentence_start(&out_of_range, 0, 1),
-        Err(ERROR_MALFORMED)
+        Err(ERROR_MALFORMED_CODELET)
     );
 }
 
