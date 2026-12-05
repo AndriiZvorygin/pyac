@@ -25,11 +25,16 @@ pub(super) fn render_english(
     let file = fs::File::open(volume_path)?;
     let volume = read_volume(&file)?;
 
-    // Build lookup table: Pyac word -> English translation
+    // Build lookup table: Pyac word -> English unique translation
+    // Prefer unique translations over lexical forms for grammar terms
     let mut lookup: std::collections::HashMap<String, String> = std::collections::HashMap::new();
     for entry in &volume.entries {
         let key_words = spell_key(&entry.key)?;
-        if let Some(form) = entry.lexical_forms.iter().find(|f| f.language == "en") {
+        // Prefer unique form (the disambiguated translation)
+        if let Some(form) = entry.unique_forms.iter().find(|f| f.language == "en") {
+            lookup.insert(key_words, form.surface.clone());
+        } else if let Some(form) = entry.lexical_forms.iter().find(|f| f.language == "en") {
+            // Fall back to lexical form if no unique form
             lookup.insert(key_words, form.surface.clone());
         }
     }
