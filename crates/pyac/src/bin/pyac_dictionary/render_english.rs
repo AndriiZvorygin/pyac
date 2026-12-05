@@ -8,7 +8,8 @@
 
 use super::*;
 use std::fmt::Write;
-use pyac::dictionary::DictionaryVolume;
+use pyac::dictionary::{DictionaryVolume, DictionaryFileReader};
+use pyac::word_category::WordCategory;
 
 /// Render a dictionary entry in readable English.
 ///
@@ -24,6 +25,9 @@ pub(super) fn render_english(
     let volume_path = Path::new(&args[1]);
     let file = fs::File::open(volume_path)?;
     let volume = read_volume(&file)?;
+    
+    // Open the binary dictionary for reading raw sentences
+    let mut reader = DictionaryFileReader::open_with_index(volume_path)?;
 
     // Build lookup table: Pyac word -> English unique translation
     // Prefer unique translations over lexical forms for grammar terms
@@ -41,7 +45,7 @@ pub(super) fn render_english(
 
     let mut output = String::new();
     for entry in &volume.entries {
-        render_entry(entry, &lookup, &mut output)?;
+        render_entry_raw(&mut reader, entry, &lookup, &mut output)?;
     }
 
     // Write the rendered English to a file.
@@ -55,6 +59,67 @@ pub(super) fn render_english(
         "outputPath": output_path.to_string_lossy(),
         "outputBytes": output.len(),
     }))
+}
+
+/// Render a single entry by reading raw binary sentences.
+///
+/// Reads the binary .pyac structure directly and parses (case marker, type, value) tuples.
+fn render_entry_raw(
+    reader: &mut DictionaryFileReader<fs::File>,
+    entry: &pyac::dictionary::DictionaryVolumeEntry,
+    lookup: &std::collections::HashMap<String, String>,
+    out: &mut String,
+) -> Result<(), Box<dyn std::error::Error>> {
+    // Read the raw codelets for this entry
+    let codelets = reader.read_entry(&entry.key)?;
+    
+    // Convert codelets to words
+    let words: Vec<u16> = codelets.iter().flat_map(|c| c.iter().copied()).collect();
+    
+    // Decode words to Pyac text
+    let mut pyac_text = String::new();
+    for word in &words {
+        let mut buffer = [0u8; 8];
+        if let Ok(len) = pyac_vliw_core::word_code::decode(*word, &mut buffer) {
+            if let Ok(text) = std::str::from_utf8(&buffer[..len]) {
+                pyac_text.push_str(text);
+                pyac_text.push(' ');
+            }
+        }
+    }
+    
+    // Parse the sentence: su name tlat kwon ob text "myim" as text "en" ...
+    let parts: Vec<&str> = pyac_text.split_whitespace().collect();
+    
+    // Skip first two words (su name)
+    if parts.len() >= 3 {
+        // Parse (case marker, type, value) tuples
+        let mut i = 2; // Skip "su" and "name"
+        let mut rendered_parts = Vec::new();
+        
+        while i < parts.len() {
+            // Look for pattern: case_marker type "value"
+            if i + 2 < parts.len() {
+                let case_marker = parts[i];
+                let type_word = parts[i + 1];
+                let value = parts[i + 2];
+                
+                // Look up the case marker and type
+                let case_en = lookup.get(case_marker).map(|s| s.as_str()).unwrap_or(case_marker);
+                let type_en = lookup.get(type_word).map(|s| s.as_str()).unwrap_or(type_word);
+                
+                // Render: (case marker) (type) (value)
+                rendered_parts.push(format!("{} {} {}", case_en, type_en, value));
+                i += 3;
+            } else {
+                i += 1;
+            }
+        }
+        
+        writeln!(out, "{}", rendered_parts.join(" "))?;
+    }
+    
+    Ok(())
 }
 
 /// Decode a single entry into 1:1 English.
@@ -90,33 +155,28 @@ fn render_entry(
     let pcat = lookup.get("pcat").map(|s| s.as_str()).unwrap_or("pcat");
     let nyif = lookup.get("nyif").map(|s| s.as_str()).unwrap_or("nyif");
     
-    // Entry header: <key> is a <na> <tlat> in the <kwon>, <ksuh>
-    writeln!(out, "{key_words} is a {na} {tlat} in the {kwon}, {ksuh}")?;
+    // Entry header: (case marker) (type) (value) (case marker) (predicate) (mood)
+    writeln!(out, "{na} {key_words} {tlat} {kwon} {ksuh}")?;
     
-    // Lexical forms: in <language>, it is "<translation>"
+    // Lexical forms: (case marker) (type) (value) (case marker) (predicate) (mood)
     for form in &entry.lexical_forms {
-        writeln!(out, "in {}, it is \"{}\"", form.language, form.surface)?;
+        writeln!(out, "{} {} {} {} {} {}", form.language, ka, form.surface, ka, ryan, li)?;
     }
     
-    // Unique forms: in <language>, it is uniquely "<translation>"
+    // Unique forms: (case marker) (type) (value) (case marker) (predicate) (modifier) (mood)
     for form in &entry.unique_forms {
-        writeln!(out, "in {}, it is uniquely \"{}\"", form.language, form.surface)?;
+        writeln!(out, "{} {} {} {} {} {} {}", form.language, ka, form.surface, ka, ryan, nwuk, li)?;
     }
     
-    // Source links: the source is from <dataset>, release "<release>", identifier "<identifier>", relation "<relation>", by <rwoc> <hl6n>
+    // Source links: from <dataset> as <release> to <identifier> to <relation> by <rwoc> <hl6n>
     for link in &entry.source_links {
-        writeln!(out, "the source is from {dataset}, release \"{release}\", identifier \"{identifier}\", relation \"{relation}\", by {rwoc} {hl6n}",
-            dataset = link.dataset,
-            release = link.release,
-            identifier = link.identifier,
-            relation = link.relation,
-            rwoc = rwoc,
-            hl6n = hl6n)?;
+        writeln!(out, "{} {} as \"{}\" {} \"{}\" {} \"{}\" {} {}",
+            so, link.dataset, link.release, ma, link.identifier, ma, link.relation, rwoc, hl6n)?;
     }
     
-    // Source glosses: in <language>, it is defined as "<text>" by <do_word> <zron> <pwoh> <pcat> <nyif>
+    // Source glosses: <language> as "<text>" by <do_word> <zron> <pwoh> <pcat> <nyif>
     for gloss in &entry.source_glosses {
-        writeln!(out, "in {}, it is defined as \"{}\" by {do_word} {zron} {pwoh} {pcat} {nyif}", gloss.language, gloss.text)?;
+        writeln!(out, "{} as \"{}\" {} {} {} {} {}", gloss.language, gloss.text, do_word, zron, pwoh, pcat, nyif)?;
     }
     
     Ok(())
