@@ -15,40 +15,38 @@ pub(super) fn fix_grammar_unique(args: &[String]) -> Result<Value, Box<dyn std::
     
     let dictionary_dir = Path::new(&args[1]);
     
-    // Define the short grammar word translations
+    // Define short grammar word translations for GRAMMAR WORDS only
+    // Root words (content words) should use their proper English translations from the dictionary
     let grammar_words: HashMap<&str, &str> = [
-        // Case markers - short grammar words
-        ("ka", "ob"),           // object marker
-        ("na", "nom"),          // nominative marker
-        ("ti", "gen"),          // genitive marker
-        ("ma", "dst"),          // destination marker
-        ("so", "src"),          // source marker
-        ("ga", "way"),          // way/location marker
-        ("swih", "as"),         // essive marker
-        ("li", "real"),         // realis mood marker
-        ("ksuh", "def"),        // declarative marker
-        ("yu", "inst"),         // instrumental marker
+        // Case markers (grammar words)
+        ("ka", "ob"),           // object/accusative case marker
+        ("na", "nom"),          // nominative case marker
+        ("ti", "gen"),          // genitive case marker
+        ("ma", "dst"),          // destination case marker
+        ("so", "src"),          // source case marker
+        ("ga", "way"),          // way/location case marker
+        ("swih", "as"),         // essive case marker
+        ("yu", "inst"),         // instrumental case marker
         ("ye", "poss"),         // possessive marker
+        
+        // Mood markers (grammar words)
+        ("li", "real"),         // realis mood marker
+        ("ksuh", "def"),        // declarative mood marker
+        
+        // Clause role markers (grammar words)
         ("ta", "top"),          // topic marker
         ("wu", "voc"),          // vocative marker
-        ("je", "agent"),        // agentive marker
-        ("xwih", "pat"),        // patient marker
-        ("rweh", "obl"),        // oblique marker
-        ("gveh", "erg"),        // ergative marker
-        ("bu", "abs"),          // absolutive marker
+        ("je", "agent"),        // agentive case marker
+        ("xwih", "pat"),        // patient case marker
+        ("rweh", "obl"),        // oblique case marker
+        ("gveh", "erg"),        // ergative case marker
+        ("bu", "abs"),          // absolutive case marker
         
-        // Other grammar markers
-        ("rwoc", "seq"),        // sequential marker
-        ("hl6n", "contact"),    // contact marker
-        ("do", "num"),          // number marker
-        ("zron", "zero"),       // zero marker
-        ("pwoh", "idx"),        // index marker
-        ("pcat", "understand"), // understand marker
-        ("nyif", "ref"),        // reference marker
-        ("nwuk", "uniq"),       // unique marker
-        ("ryan", "trans"),      // translation marker
-        ("tlat", "word"),       // word marker
-        ("kwon", "dict"),       // dictionary marker
+        // NOTE: Root words are NOT included here:
+        // - tlat (word), kwon (dictionary), ryan (translation), nwuk (unique),
+        // - do (number), zron (zero), pwoh (index), pcat (understand),
+        // - nyif (connotation), rwoc (sequential), hl6n (contact)
+        // These should use their proper English translations from the dictionary.
     ].iter().cloned().collect();
     
     // 1. Assemble and parse the current dictionary source.
