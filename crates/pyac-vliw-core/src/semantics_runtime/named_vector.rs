@@ -62,9 +62,9 @@ pub(super) fn resolve_prior_vector(
     let mut resolved = CoreResult::empty();
     let mut found = false;
     while cursor < before {
-        let length = group_length(words, cursor, codelet_count).ok_or(ERROR_MALFORMED)?;
+        let length = group_length(words, cursor, codelet_count).ok_or(ERROR_MALFORMED_VECTOR)?;
         if cursor + length > before {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_VECTOR);
         }
         if let Some(binding) = vector_name_span(words, cursor, length) {
             if names_equal(
@@ -77,7 +77,7 @@ pub(super) fn resolve_prior_vector(
                 binding,
             ) {
                 if found {
-                    return Err(ERROR_MALFORMED);
+                    return Err(ERROR_MALFORMED_VECTOR);
                 }
                 resolved = if length == 1 {
                     super::single_codelet(words, cursor)

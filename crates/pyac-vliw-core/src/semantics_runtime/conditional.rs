@@ -102,7 +102,7 @@ pub(super) fn conditional(words: &[impl VliwWord], start: usize, group_len: usiz
         return CoreResult::scalar(VALUE_BOOLEAN, u32::from(picked == TRUTH), 0, 2);
     }
     if picked > MAX_U16 {
-        return CoreResult::failure(ERROR_MALFORMED, 2);
+        return CoreResult::failure(ERROR_MALFORMED_PROGRAM, 2);
     }
     CoreResult::scalar(VALUE_UNSIGNED, picked, 0, 2)
 }

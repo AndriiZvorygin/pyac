@@ -152,7 +152,7 @@ fn parse_operation(
     start: usize,
     group_len: usize,
 ) -> Result<(ParsedOperation, u32), u32> {
-    let token_count = group_token_count(words, start, group_len).ok_or(ERROR_MALFORMED)?;
+    let token_count = group_token_count(words, start, group_len).ok_or(ERROR_MALFORMED_VECTOR)?;
     let mut parsed = ParsedOperation {
         fields: [SentenceField::EMPTY; 9],
         field_count: 0,
@@ -162,16 +162,16 @@ fn parse_operation(
     let mut mood = 0;
     let mut index = 0usize;
     while index < token_count {
-        let token = token_at(words, start, group_len, index).ok_or(ERROR_MALFORMED)?;
+        let token = token_at(words, start, group_len, index).ok_or(ERROR_MALFORMED_VECTOR)?;
         if boundary_at_token(words, start, index) {
             if is_case(token) {
                 if index == field_start || parsed.field_count == parsed.fields.len() {
-                    return Err(ERROR_MALFORMED);
+                    return Err(ERROR_MALFORMED_VECTOR);
                 }
                 let mut prior = 0;
                 while prior < parsed.field_count {
                     if array_at!(parsed.fields, prior).role == token {
-                        return Err(ERROR_MALFORMED);
+                        return Err(ERROR_MALFORMED_VECTOR);
                     }
                     prior += 1;
                 }
@@ -190,7 +190,7 @@ fn parse_operation(
                 field_start = index + 1;
             } else if is_mood(token) {
                 if mood != 0 || index + 1 != token_count {
-                    return Err(ERROR_MALFORMED);
+                    return Err(ERROR_MALFORMED_VECTOR);
                 }
                 parsed.verb = TokenSpan {
                     start: field_start,
@@ -204,7 +204,7 @@ fn parse_operation(
         index += 1;
     }
     if mood == 0 || parsed.verb.length == 0 {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_VECTOR);
     }
     Ok((parsed, mood))
 }
@@ -228,7 +228,7 @@ fn field_name(
     field: TokenSpan,
 ) -> Result<TokenSpan, u32> {
     if field.length < 2 || token_at(words, start, group_len, field.start) != Some(NAME_TYPE) {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_VECTOR);
     }
     Ok(TokenSpan {
         start: field.start + 1,
@@ -261,7 +261,7 @@ fn output_name(
         index += 1;
     }
     if index >= field.start + field.length {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_VECTOR);
     }
     Ok(TokenSpan {
         start: index,
@@ -304,9 +304,9 @@ fn resolve_vector(
     let mut cursor = 0usize;
     let mut found = VectorResolution::EMPTY;
     while cursor < before {
-        let length = group_length(words, cursor, codelet_count).ok_or(ERROR_MALFORMED)?;
+        let length = group_length(words, cursor, codelet_count).ok_or(ERROR_MALFORMED_VECTOR)?;
         if cursor + length > before {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_VECTOR);
         }
         if let Some(name) = vector_name_span(words, cursor, length) {
             if names_equal(
@@ -319,7 +319,7 @@ fn resolve_vector(
                 name,
             ) {
                 if found.present != 0 {
-                    return Err(ERROR_MALFORMED);
+                    return Err(ERROR_MALFORMED_VECTOR);
                 }
                 let decoded = if length == 1 {
                     super::single_codelet(words, cursor)
@@ -352,7 +352,7 @@ fn resolve_vector(
                 name,
             ) {
                 if found.present != 0 {
-                    return Err(ERROR_MALFORMED);
+                    return Err(ERROR_MALFORMED_VECTOR);
                 }
                 let mut vector = CoreResult::empty();
                 vector.value_kind = VALUE_VECTOR_FLOAT32;
@@ -458,7 +458,7 @@ pub(super) fn pluk_tlas_group(
         || token_at(words, start, group_len, parsed.verb.start + 1) != Some(WORTH)
         || parsed.field_count != 3
     {
-        return Some(CoreResult::failure(ERROR_MALFORMED, group_len as u32));
+        return Some(CoreResult::failure(ERROR_MALFORMED_VECTOR, group_len as u32));
     }
     let (prediction_field, answer_field, output_field) = match (
         field(&parsed, ACCUSATIVE),
@@ -466,7 +466,7 @@ pub(super) fn pluk_tlas_group(
         field(&parsed, DESTINATION),
     ) {
         (Some(prediction), Some(answer), Some(output)) => (prediction, answer, output),
-        _ => return Some(CoreResult::failure(ERROR_MALFORMED, group_len as u32)),
+        _ => return Some(CoreResult::failure(ERROR_MALFORMED_VECTOR, group_len as u32)),
     };
     let prediction_name = match field_name(words, start, group_len, prediction_field) {
         Ok(name) => name,

@@ -228,7 +228,7 @@ fn individual_completion_releases_successors_while_siblings_remain_in_flight() {
     assert!(completed.into_iter().all(|done| done));
     assert_eq!(
         complete_dependency_node(3, &edges, &mut pending, &scheduled, &mut completed, 0,),
-        Err(ERROR_MALFORMED),
+        Err(ERROR_MALFORMED_PROGRAM),
         "duplicate completion must not release successors twice"
     );
 }
@@ -275,7 +275,7 @@ fn shared_effect_channels_order_nodes_while_unrelated_work_remains_ready() {
             &mut pending,
             &mut scheduled,
         ),
-        Err(ERROR_MALFORMED),
+        Err(ERROR_MALFORMED_PROGRAM),
         "unregistered effect channels must not silently become distinct"
     );
 }
@@ -330,7 +330,7 @@ fn duplicate_writers_unfulfilled_reads_and_cycles_are_rejected() {
             &mut pending,
             &mut scheduled,
         ),
-        Err(ERROR_MALFORMED)
+        Err(ERROR_MALFORMED_PROGRAM)
     );
 
     let unfulfilled = [node(&[8], &[1])];
@@ -347,7 +347,7 @@ fn duplicate_writers_unfulfilled_reads_and_cycles_are_rejected() {
             &mut pending[..1],
             &mut scheduled[..1],
         ),
-        Err(ERROR_MALFORMED)
+        Err(ERROR_MALFORMED_PROGRAM)
     );
 
     let cycle = [node(&[2], &[1]), node(&[1], &[2])];
@@ -364,7 +364,7 @@ fn duplicate_writers_unfulfilled_reads_and_cycles_are_rejected() {
             &mut pending,
             &mut scheduled,
         ),
-        Err(ERROR_MALFORMED)
+        Err(ERROR_MALFORMED_PROGRAM)
     );
 }
 

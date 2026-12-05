@@ -89,7 +89,7 @@ pub(super) fn validate_programlet_arguments(
     let definition_view =
         SentenceView::new(words, base_codelet + definition_start, definition_length);
     if next != routine_start {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_PROGRAM);
     }
     let mut definition = ParsedSentence::empty();
     let parse_error = parse_sentence(&definition_view, &mut definition);
@@ -97,7 +97,7 @@ pub(super) fn validate_programlet_arguments(
         return Err(parse_error);
     }
     if !is_ceremony_definition(&definition, &definition_view) {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_PROGRAM);
     }
 
     let mut formal_count = 0usize;
@@ -141,7 +141,7 @@ pub(super) fn validate_programlet_arguments(
                 argument_index += 1;
             }
             if argument_index == argument_count as usize {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_PROGRAM);
             }
             let mut argument = array_at!(*arguments, argument_index);
             if !programlet_type_matches(expected_kind, argument.value_kind) {
@@ -168,7 +168,7 @@ pub(super) fn validate_programlet_arguments(
         field_index += 1;
     }
     if formal_count != argument_count as usize {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_PROGRAM);
     }
     Ok(())
 }

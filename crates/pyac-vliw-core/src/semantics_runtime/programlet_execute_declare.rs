@@ -11,14 +11,14 @@ pub(super) fn declare_programlet_local(
     slots: &mut [NumericLocalSlot; MAX_PROGRAMLET_LOCAL_SLOTS],
 ) -> Result<(), u32> {
     if frame.action_started != 0 || sentence.field_count != 3 {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_PROGRAM);
     }
     let (Some(su), Some(ob), Some(as_field)) = (
         sentence.field(NOMINATIVE),
         sentence.field(ACCUSATIVE),
         sentence.field(ESSIVE),
     ) else {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_PROGRAM);
     };
     let mut name = NameSpan::EMPTY;
     let name_error = name_span(sentence_view, su, false, &mut name);

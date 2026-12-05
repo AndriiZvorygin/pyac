@@ -2,7 +2,7 @@
 
 use glam::UVec3;
 use pyac_vliw_core::{
-    CODELET_WORDS, CoreResult, DEFAULT_PROGRAMLET_STEP_BUDGET, ERROR_MALFORMED,
+    CODELET_WORDS, CoreResult, DEFAULT_PROGRAMLET_STEP_BUDGET, ERROR_MALFORMED_PROGRAM,
     ERROR_PROGRAM_CAPACITY, ERROR_UNSUPPORTED, MAX_PROGRAMLET_SYMBOL_WORDS,
     PROGRAMLET_ROUTINE_DIRECTORY_WORDS, ProgramletStack,
     RESULT_WORDS, StorageView, execute_numeric_programlet_at_with_directory_words_and_storage,
@@ -81,13 +81,13 @@ pub fn execute_pyac_programlet(
     }
 
     let result = if input.len() % CODELET_WORDS != 0 {
-        CoreResult::failure(ERROR_MALFORMED, 0)
+        CoreResult::failure(ERROR_MALFORMED_PROGRAM, 0)
     } else {
         let codelet_count = input.len() / CODELET_WORDS;
         if !is_numeric_programlet(input, codelet_count) {
             CoreResult::failure(ERROR_UNSUPPORTED, 0)
         } else if routine_directory.len() < PROGRAMLET_ROUTINE_DIRECTORY_WORDS {
-            CoreResult::failure(ERROR_MALFORMED, 0)
+            CoreResult::failure(ERROR_MALFORMED_PROGRAM, 0)
         } else {
             let storage = StorageView::new(storage_descriptors, storage_names, storage_payload);
             let mut symbol_words = [0u32; MAX_PROGRAMLET_SYMBOL_WORDS];
@@ -167,7 +167,7 @@ pub fn execute_pyac_sections(
         )
     };
     if result.consumed_codelets == 0 && result.error == 0 {
-        result = CoreResult::failure(ERROR_MALFORMED, 0);
+        result = CoreResult::failure(ERROR_MALFORMED_PROGRAM, 0);
     }
 
     let completion_order = unsafe {

@@ -151,6 +151,6 @@ fn rejects_unknown_and_malformed_signatures_without_handler_fallthrough() {
     );
     assert_eq!(
         select_signature_route(&missing_mood_boundary, 0, 1),
-        Err(ERROR_MALFORMED)
+        Err(ERROR_MALFORMED_CASE)
     );
 }

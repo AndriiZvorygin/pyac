@@ -48,7 +48,7 @@ impl<'a> ReferenceIdentityTable<'a> {
     /// reserved as the invalid id used by empty scheduler fields.
     pub fn intern(&mut self, identity: VersionedBinding) -> Result<u32, u32> {
         if !valid_binding(identity.binding) {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_PROGRAM);
         }
         let mut index = 0;
         while index < self.len {
@@ -161,18 +161,18 @@ pub fn build_dependency_waves(
             || node.write_count as usize > MAX_DEPENDENCY_NODE_REFERENCES
             || node.channel_count as usize > MAX_DEPENDENCY_NODE_REFERENCES
     }) {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_PROGRAM);
     }
     let mut identity_index = 0;
     while identity_index < identities.len() {
         let identity = identities[identity_index];
         if !valid_binding(identity.binding) {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_PROGRAM);
         }
         let mut prior = 0;
         while prior < identity_index {
             if identities[prior] == identity {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_PROGRAM);
             }
             prior += 1;
         }
@@ -180,7 +180,7 @@ pub fn build_dependency_waves(
     }
     for reference in initially_fulfilled {
         if identity_for(identities, *reference).is_none() {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_PROGRAM);
         }
     }
     if node_count == 0 {
@@ -194,10 +194,10 @@ pub fn build_dependency_waves(
         while write_index < node.write_count as usize {
             let reference = node.writes[write_index];
             let Some(identity) = identity_for(identities, reference) else {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_PROGRAM);
             };
             if contains_reference(initially_fulfilled, reference) {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_PROGRAM);
             }
             if identity.version > 0 {
                 let predecessor = identities.iter().position(|candidate| {
@@ -205,14 +205,14 @@ pub fn build_dependency_waves(
                         && candidate.version == identity.version - 1
                 });
                 let Some(predecessor_id) = predecessor.map(|index| index as u32 + 1) else {
-                    return Err(ERROR_MALFORMED);
+                    return Err(ERROR_MALFORMED_PROGRAM);
                 };
                 let predecessor_fulfilled = contains_reference(initially_fulfilled, predecessor_id);
                 let predecessor_written = nodes.iter().any(|candidate| {
                     candidate.writes[..candidate.write_count as usize].contains(&predecessor_id)
                 });
                 if !predecessor_fulfilled && !predecessor_written {
-                    return Err(ERROR_MALFORMED);
+                    return Err(ERROR_MALFORMED_PROGRAM);
                 }
             }
             let mut earlier_node = 0;
@@ -226,15 +226,15 @@ pub fn build_dependency_waves(
                 let mut earlier_write = 0;
                 while earlier_write < earlier_write_count {
                     if earlier.writes[earlier_write] == reference {
-                        return Err(ERROR_MALFORMED);
+                        return Err(ERROR_MALFORMED_PROGRAM);
                     }
                     let earlier_reference = earlier.writes[earlier_write];
                     let Some(earlier_identity) = identity_for(identities, earlier_reference) else {
-                        return Err(ERROR_MALFORMED);
+                        return Err(ERROR_MALFORMED_PROGRAM);
                     };
                     if earlier_identity.binding == identity.binding {
                         if earlier_identity.version == identity.version {
-                            return Err(ERROR_MALFORMED);
+                            return Err(ERROR_MALFORMED_PROGRAM);
                         }
                         let (producer, consumer) = if earlier_identity.version < identity.version {
                             (earlier_node, node_index)
@@ -254,7 +254,7 @@ pub fn build_dependency_waves(
         while read_index < node.read_count as usize {
             let reference = node.reads[read_index];
             let Some(identity) = identity_for(identities, reference) else {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_PROGRAM);
             };
             if !contains_reference(initially_fulfilled, reference)
                 && !read_has_prior_duplicate(node, read_index, reference)
@@ -277,10 +277,10 @@ pub fn build_dependency_waves(
                     candidate += 1;
                 }
                 let Some(producer) = producer else {
-                    return Err(ERROR_MALFORMED);
+                    return Err(ERROR_MALFORMED_PROGRAM);
                 };
                 if producer == node_index {
-                    return Err(ERROR_MALFORMED);
+                    return Err(ERROR_MALFORMED_PROGRAM);
                 }
                 add_edge(edge_matrix, node_count, producer, node_index, pending)?;
             }
@@ -315,7 +315,7 @@ pub fn build_dependency_waves(
         while channel_index < node.channel_count as usize {
             let channel = node.channels[channel_index];
             if channel == 0 || !known_channels.contains(&channel) {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_PROGRAM);
             }
             if !has_prior_duplicate_channel(node, channel_index, channel) {
                 let mut previous = node_index;
@@ -357,7 +357,7 @@ pub fn build_dependency_waves(
             &mut order[completed..node_count],
         )?;
         if ready_count == 0 {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_PROGRAM);
         }
         completed += ready_count;
         wave_count += 1;
@@ -398,7 +398,7 @@ pub fn initialize_dependency_ready_queue(
         while target < node_count {
             let edge = edge_matrix[source * node_count + target];
             if edge > 1 || (edge != 0 && source == target) {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_PROGRAM);
             }
             if edge != 0 {
                 pending[target] = pending[target].checked_add(1).ok_or(ERROR_FRAME_CAPACITY)?;
@@ -488,13 +488,13 @@ pub fn complete_dependency_ready_wave(
     for source in completed {
         let source = *source as usize;
         if source >= node_count || !scheduled[source] {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_PROGRAM);
         }
         let mut target = 0usize;
         while target < node_count {
             if edge_matrix[source * node_count + target] != 0 && !scheduled[target] {
                 if pending[target] == 0 {
-                    return Err(ERROR_MALFORMED);
+                    return Err(ERROR_MALFORMED_PROGRAM);
                 }
                 pending[target] -= 1;
             }
@@ -529,7 +529,7 @@ pub fn complete_dependency_node(
     }
     let source = source as usize;
     if source >= node_count || !scheduled[source] || completed[source] {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_PROGRAM);
     }
 
     // Check the full row before mutating queue state so a malformed edge or
@@ -538,10 +538,10 @@ pub fn complete_dependency_node(
     while target < node_count {
         let edge = edge_matrix[source * node_count + target];
         if edge > 1 || (edge != 0 && (source == target || scheduled[target])) {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_PROGRAM);
         }
         if edge != 0 && pending[target] == 0 {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_PROGRAM);
         }
         target += 1;
     }

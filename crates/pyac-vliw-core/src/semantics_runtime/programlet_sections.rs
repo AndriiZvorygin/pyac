@@ -133,7 +133,7 @@ pub fn scan_numeric_programlet_sections(
     section_name_slots: &mut [u32],
 ) -> Result<usize, u32> {
     if codelet_count == 0 || codelet_count > words.len() / CODELET_WORDS {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_PROGRAM);
     }
     if codelet_count > u32::MAX as usize
         || sections.len() >= u32::MAX as usize
@@ -158,10 +158,10 @@ pub fn scan_numeric_programlet_sections(
             return Err(error);
         }
         if header.mood != MOOD_DEFINITION || !is_programlet_section_verb(&header, &header_view) {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_PROGRAM);
         }
         let Some(section_subject) = header.field(NOMINATIVE) else {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_PROGRAM);
         };
         let mut section_name = NameSpan::EMPTY;
         let error = name_span(&header_view, section_subject, false, &mut section_name);
@@ -176,7 +176,7 @@ pub fn scan_numeric_programlet_sections(
         while name_index < section_name.length {
             let value = sentence_at!(header_view, section_name.start + name_index);
             if value == 0 || value > MAX_U16 {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_PROGRAM);
             }
             array_put!(&mut name_words, name_index, value);
             name_index += 1;
@@ -197,7 +197,7 @@ pub fn scan_numeric_programlet_sections(
                 &name_words,
                 section_name.length,
             ) {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_PROGRAM);
             }
             hash_slot += 1;
             if hash_slot == section_name_slots.len() {
@@ -209,7 +209,7 @@ pub fn scan_numeric_programlet_sections(
         let body_start_codelet = cursor;
         loop {
             if cursor >= codelet_count {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_PROGRAM);
             }
             let (sentence_length, next_codelet) = collect_sentence(words, codelet_count, cursor)?;
             let sentence_view = SentenceView::new(words, cursor, sentence_length);
@@ -223,10 +223,10 @@ pub fn scan_numeric_programlet_sections(
             }
             if is_programlet_section_verb(&sentence, &sentence_view) {
                 if sentence.mood != MOOD_PARAGRAPH {
-                    return Err(ERROR_MALFORMED);
+                    return Err(ERROR_MALFORMED_PROGRAM);
                 }
                 let Some(closing_subject) = sentence.field(NOMINATIVE) else {
-                    return Err(ERROR_MALFORMED);
+                    return Err(ERROR_MALFORMED_PROGRAM);
                 };
                 let mut closing_name = NameSpan::EMPTY;
                 let error = name_span(&sentence_view, closing_subject, false, &mut closing_name);
@@ -241,7 +241,7 @@ pub fn scan_numeric_programlet_sections(
                     closing_index += 1;
                 }
                 if !names_match {
-                    return Err(ERROR_MALFORMED);
+                    return Err(ERROR_MALFORMED_PROGRAM);
                 }
                 let body_count = cursor.saturating_sub(body_start_codelet);
                 if body_count == 0 {
@@ -267,7 +267,7 @@ pub fn scan_numeric_programlet_sections(
             cursor = next_codelet;
         }
         if cursor <= section_start {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_PROGRAM);
         }
     }
     Ok(section_count)

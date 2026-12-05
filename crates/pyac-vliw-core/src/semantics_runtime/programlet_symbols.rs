@@ -66,7 +66,7 @@ pub(super) fn store_name(
     stored: &mut NameSpan,
 ) -> u32 {
     let Some(end) = span.start.checked_add(span.length) else {
-        return ERROR_MALFORMED;
+        return ERROR_MALFORMED_ADDRESS;
     };
     if end > source.len() {
         return ERROR_FRAME_CAPACITY;
@@ -81,7 +81,7 @@ pub(super) fn store_name(
             cursor += 1;
         }
         if cursor == *used {
-            return ERROR_MALFORMED;
+            return ERROR_MALFORMED_ADDRESS;
         }
         let entry_length = cursor - entry_start;
         if entry_length == span.length
@@ -140,10 +140,10 @@ pub(super) fn store_name_from_slice(
     stored: &mut NameSpan,
 ) -> u32 {
     let Some(end) = span.start.checked_add(span.length) else {
-        return ERROR_MALFORMED;
+        return ERROR_MALFORMED_ADDRESS;
     };
     let Some(source_end) = source_base.checked_add(end) else {
-        return ERROR_MALFORMED;
+        return ERROR_MALFORMED_ADDRESS;
     };
     if source_end > source.len() {
         return ERROR_FRAME_CAPACITY;
@@ -158,7 +158,7 @@ pub(super) fn store_name_from_slice(
             cursor += 1;
         }
         if cursor == *used {
-            return ERROR_MALFORMED;
+            return ERROR_MALFORMED_ADDRESS;
         }
         let entry_length = cursor - entry_start;
         let mut equal = entry_length == span.length;

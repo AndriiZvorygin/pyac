@@ -51,8 +51,8 @@ pub(super) fn storage_has_name(
 ) -> Result<bool, u32> {
     let mut section = 0;
     while section < storage.section_count() {
-        let name_offset = storage.descriptor(section, 0).ok_or(ERROR_MALFORMED)? as usize;
-        let name_length = storage.descriptor(section, 1).ok_or(ERROR_MALFORMED)? as usize;
+        let name_offset = storage.descriptor(section, 0).ok_or(ERROR_MALFORMED_SECTION)? as usize;
+        let name_length = storage.descriptor(section, 1).ok_or(ERROR_MALFORMED_SECTION)? as usize;
         if name_matches(
             words,
             start,
@@ -102,8 +102,8 @@ fn resolve_storage_u16_element(
     let mut found = None;
     let mut section = 0;
     while section < storage.section_count() {
-        let name_offset = storage.descriptor(section, 0).ok_or(ERROR_MALFORMED)? as usize;
-        let name_length = storage.descriptor(section, 1).ok_or(ERROR_MALFORMED)? as usize;
+        let name_offset = storage.descriptor(section, 0).ok_or(ERROR_MALFORMED_SECTION)? as usize;
+        let name_length = storage.descriptor(section, 1).ok_or(ERROR_MALFORMED_SECTION)? as usize;
         if name_matches(
             words,
             start,
@@ -116,14 +116,14 @@ fn resolve_storage_u16_element(
             if found.is_some() {
                 return Err(ERROR_DUPLICATE_SIGNATURE);
             }
-            let payload_offset = storage.descriptor(section, 2).ok_or(ERROR_MALFORMED)? as usize;
-            let byte_length = storage.descriptor(section, 3).ok_or(ERROR_MALFORMED)? as usize;
-            let element_width = storage.descriptor(section, 4).ok_or(ERROR_MALFORMED)? as usize;
-            let element_count = storage.descriptor(section, 5).ok_or(ERROR_MALFORMED)? as usize;
-            let element_type = storage.descriptor(section, 6).ok_or(ERROR_MALFORMED)?;
-            let rank = storage.descriptor(section, 7).ok_or(ERROR_MALFORMED)?;
+            let payload_offset = storage.descriptor(section, 2).ok_or(ERROR_MALFORMED_SECTION)? as usize;
+            let byte_length = storage.descriptor(section, 3).ok_or(ERROR_MALFORMED_SECTION)? as usize;
+            let element_width = storage.descriptor(section, 4).ok_or(ERROR_MALFORMED_SECTION)? as usize;
+            let element_count = storage.descriptor(section, 5).ok_or(ERROR_MALFORMED_SECTION)? as usize;
+            let element_type = storage.descriptor(section, 6).ok_or(ERROR_MALFORMED_SECTION)?;
+            let rank = storage.descriptor(section, 7).ok_or(ERROR_MALFORMED_SECTION)?;
             if element_count.checked_mul(element_width) != Some(byte_length) {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_SECTION);
             }
             if element_type != NUMBER_TYPE || element_width != 2 {
                 return Err(ERROR_UNSUPPORTED);
@@ -141,16 +141,16 @@ fn resolve_storage_u16_element(
                 return Err(ERROR_VECTOR_WIDTH);
             }
             if payload_offset.checked_add(byte_length).is_none() {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_SECTION);
             }
             let byte_offset = index
                 .checked_mul(element_width)
                 .and_then(|offset| payload_offset.checked_add(offset))
-                .ok_or(ERROR_MALFORMED)?;
+                .ok_or(ERROR_MALFORMED_SECTION)?;
             found = Some(
                 storage
                     .read_payload_u16(byte_offset)
-                    .ok_or(ERROR_MALFORMED)?,
+                    .ok_or(ERROR_MALFORMED_SECTION)?,
             );
         }
         section += 1;
@@ -169,8 +169,8 @@ pub(super) fn resolve_storage_section_vector(
     let mut found = None;
     let mut section = 0;
     while section < storage.section_count() {
-        let name_offset = storage.descriptor(section, 0).ok_or(ERROR_MALFORMED)? as usize;
-        let name_length = storage.descriptor(section, 1).ok_or(ERROR_MALFORMED)? as usize;
+        let name_offset = storage.descriptor(section, 0).ok_or(ERROR_MALFORMED_SECTION)? as usize;
+        let name_length = storage.descriptor(section, 1).ok_or(ERROR_MALFORMED_SECTION)? as usize;
         let matches = name_matches(
             words,
             reference_start,
@@ -184,12 +184,12 @@ pub(super) fn resolve_storage_section_vector(
             if found.is_some() {
                 return Err(ERROR_DUPLICATE_SIGNATURE);
             }
-            let payload_offset = storage.descriptor(section, 2).ok_or(ERROR_MALFORMED)? as usize;
-            let byte_length = storage.descriptor(section, 3).ok_or(ERROR_MALFORMED)? as usize;
-            let element_width = storage.descriptor(section, 4).ok_or(ERROR_MALFORMED)? as usize;
-            let element_count = storage.descriptor(section, 5).ok_or(ERROR_MALFORMED)? as usize;
-            let element_type = storage.descriptor(section, 6).ok_or(ERROR_MALFORMED)?;
-            let rank = storage.descriptor(section, 7).ok_or(ERROR_MALFORMED)?;
+            let payload_offset = storage.descriptor(section, 2).ok_or(ERROR_MALFORMED_SECTION)? as usize;
+            let byte_length = storage.descriptor(section, 3).ok_or(ERROR_MALFORMED_SECTION)? as usize;
+            let element_width = storage.descriptor(section, 4).ok_or(ERROR_MALFORMED_SECTION)? as usize;
+            let element_count = storage.descriptor(section, 5).ok_or(ERROR_MALFORMED_SECTION)? as usize;
+            let element_type = storage.descriptor(section, 6).ok_or(ERROR_MALFORMED_SECTION)?;
+            let rank = storage.descriptor(section, 7).ok_or(ERROR_MALFORMED_SECTION)?;
             if !matches!(element_type, FLOAT_CLASS) || !matches!(element_width, 4 | 8) {
                 return Err(ERROR_UNSUPPORTED);
             }
@@ -197,16 +197,16 @@ pub(super) fn resolve_storage_section_vector(
                 || element_count.checked_mul(element_width) != Some(byte_length)
                 || payload_offset.checked_add(byte_length).is_none()
             {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_SECTION);
             }
             let (length, row_offset) = match rank {
                 1 if row_index.is_none() => (element_count, 0),
                 2 => {
                     let row = row_index.ok_or(ERROR_UNSUPPORTED)?;
-                    let rows = storage.shape(section, 0).ok_or(ERROR_MALFORMED)? as usize;
-                    let columns = storage.shape(section, 1).ok_or(ERROR_MALFORMED)? as usize;
+                    let rows = storage.shape(section, 0).ok_or(ERROR_MALFORMED_SECTION)? as usize;
+                    let columns = storage.shape(section, 1).ok_or(ERROR_MALFORMED_SECTION)? as usize;
                     if rows.checked_mul(columns) != Some(element_count) {
-                        return Err(ERROR_MALFORMED);
+                        return Err(ERROR_MALFORMED_SECTION);
                     }
                     if row >= rows {
                         return Err(ERROR_VECTOR_WIDTH);
@@ -214,7 +214,7 @@ pub(super) fn resolve_storage_section_vector(
                     let row_offset = row
                         .checked_mul(columns)
                         .and_then(|index| index.checked_mul(element_width))
-                        .ok_or(ERROR_MALFORMED)?;
+                        .ok_or(ERROR_MALFORMED_SECTION)?;
                     (columns, row_offset)
                 }
                 _ => return Err(ERROR_UNSUPPORTED),
@@ -230,7 +230,7 @@ pub(super) fn resolve_storage_section_vector(
                 storage_backed: true,
                 storage_byte_offset: payload_offset
                     .checked_add(row_offset)
-                    .ok_or(ERROR_MALFORMED)?,
+                    .ok_or(ERROR_MALFORMED_SECTION)?,
                 inline_quote: false,
                 inline_start: 0,
                 inline_payload_offset: 0,

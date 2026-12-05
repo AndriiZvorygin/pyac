@@ -187,16 +187,16 @@ fn text_action_value(
     sentence: &ParsedSentence,
     tokens: &SentenceView<'_, impl VliwWord>,
 ) -> Result<u32, u32> {
-    let source = sentence.field(SOURCE).ok_or(ERROR_MALFORMED)?;
+    let source = sentence.field(SOURCE).ok_or(ERROR_MALFORMED_PROGRAM)?;
     if source.length < 2 || sentence_at!(*tokens, source.start) != TEXT_QUOTE {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_PROGRAM);
     }
     let units = sentence_at!(*tokens, source.start + 1) as usize;
     if source.length != units + 2 {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_PROGRAM);
     }
     let selected = if sentence.verb_length == 1 {
-        let index = sentence.field(SEQUENCE_WAY).ok_or(ERROR_MALFORMED)?;
+        let index = sentence.field(SEQUENCE_WAY).ok_or(ERROR_MALFORMED_PROGRAM)?;
         Some(super::programlet_values::number_value(tokens, index)? as usize)
     } else {
         None
@@ -208,16 +208,16 @@ fn text_action_value(
         let first = sentence_at!(*tokens, source.start + 2 + unit_index) as u16;
         let scalar = if (0xd800..=0xdbff).contains(&first) {
             if unit_index + 1 >= units {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_PROGRAM);
             }
             let second = sentence_at!(*tokens, source.start + 3 + unit_index) as u16;
             if !(0xdc00..=0xdfff).contains(&second) {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_PROGRAM);
             }
             unit_index += 2;
             0x10000 + ((u32::from(first - 0xd800) << 10) | u32::from(second - 0xdc00))
         } else if (0xdc00..=0xdfff).contains(&first) {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_PROGRAM);
         } else {
             unit_index += 1;
             u32::from(first)
@@ -228,7 +228,7 @@ fn text_action_value(
         codepoint_index += 1;
     }
     if selected.is_some() {
-        selected_value.ok_or(ERROR_MALFORMED)
+        selected_value.ok_or(ERROR_MALFORMED_PROGRAM)
     } else {
         Ok(codepoint_index as u32)
     }
@@ -302,7 +302,7 @@ pub(super) fn prepare_programlet_dependency_action(
     if frame_index >= MAX_PROGRAMLET_CALL_DEPTH
         || !frame_row_is_valid::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&frames.slots, frame_index)
     {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_PROGRAM);
     }
     let selected_action;
     let sentence = if contains_marked_token(tokens, CONDITIONAL) {
@@ -330,10 +330,10 @@ pub(super) fn prepare_programlet_dependency_action(
         sentence
     };
     if sentence.verb_length == 0 {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_PROGRAM);
     }
     let Some(destination) = sentence.field(DESTINATION) else {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_PROGRAM);
     };
     let slots = frame_row::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&frames.slots, frame_index);
     let mut target_name = NameSpan::EMPTY;
@@ -345,7 +345,7 @@ pub(super) fn prepare_programlet_dependency_action(
     let operator = sentence_at!(*tokens, sentence.verb_start);
     if is_supported_text_action(sentence, tokens) {
         let Some(target_slot) = find_local_slot(tokens, target_name, symbols, slots) else {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_PROGRAM);
         };
         let target = array_at!(*slots, target_slot);
         if target.kind != 1 {
@@ -379,7 +379,7 @@ pub(super) fn prepare_programlet_dependency_action(
         return Err(ERROR_UNSUPPORTED);
     }
     let Some(target_slot) = find_local_slot(tokens, target_name, symbols, slots) else {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_PROGRAM);
     };
     let target = array_at!(*slots, target_slot);
     if operator == BOOLEAN_VERB {
@@ -391,7 +391,7 @@ pub(super) fn prepare_programlet_dependency_action(
             });
         }
         let Some(source) = sentence.field(ACCUSATIVE) else {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_PROGRAM);
         };
         let arguments = array_at!(frames.arguments, frame_index);
         let mut value = ProgramletNumber::EMPTY;
@@ -452,7 +452,7 @@ pub(super) fn prepare_programlet_dependency_action(
             return Err(if present[0] {
                 ERROR_UNSUPPORTED
             } else {
-                ERROR_MALFORMED
+                ERROR_MALFORMED_PROGRAM
             });
         }
         return Ok(ProgramletDependencyAction {
@@ -475,12 +475,12 @@ pub(super) fn prepare_programlet_dependency_action(
     let (left_bits, right_bits) = match operator {
         PLUS if !present[1] => {
             if !present[0] {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_PROGRAM);
             }
             (target.value, operands[0])
         }
         PLUS if present[0] => (operands[0], operands[1]),
-        PLUS => return Err(ERROR_MALFORMED),
+        PLUS => return Err(ERROR_MALFORMED_PROGRAM),
         SUBTRACT if present[1] && present[0] => (operands[1], operands[0]),
         SUBTRACT if present[0] => (target.value, operands[0]),
         MULTIPLY | DIVIDE => (
@@ -491,7 +491,7 @@ pub(super) fn prepare_programlet_dependency_action(
             operands[0],
             first_present_operand(present[1], operands[1], present[2], operands[2])?,
         ),
-        EXPONENTIAL => return Err(ERROR_MALFORMED),
+        EXPONENTIAL => return Err(ERROR_MALFORMED_PROGRAM),
         XOR if present[0] => (
             operands[0],
             if present[3] {
@@ -500,12 +500,12 @@ pub(super) fn prepare_programlet_dependency_action(
                 first_present_operand(present[1], operands[1], present[2], operands[2])?
             },
         ),
-        XOR => return Err(ERROR_MALFORMED),
+        XOR => return Err(ERROR_MALFORMED_PROGRAM),
         REMAINS if present[0] => (
             operands[0],
             first_present_operand(present[1], operands[1], present[2], operands[2])?,
         ),
-        REMAINS => return Err(ERROR_MALFORMED),
+        REMAINS => return Err(ERROR_MALFORMED_PROGRAM),
         _ => return Err(ERROR_UNSUPPORTED),
     };
     Ok(ProgramletDependencyAction {
@@ -542,7 +542,7 @@ fn prepare_programlet_vector_dependency_action(
 
     let vector_slots = programlet_vector_slots(frames, frame_index);
     let target_slot = find_programlet_vector_slot(tokens, target_name, symbols, &vector_slots)
-        .ok_or(ERROR_MALFORMED)?;
+        .ok_or(ERROR_MALFORMED_PROGRAM)?;
     let target = array_at!(vector_slots, target_slot);
     if target.storage_binding != 0
         || target.length == 0
@@ -555,7 +555,7 @@ fn prepare_programlet_vector_dependency_action(
         return Err(ERROR_UNSUPPORTED);
     }
 
-    let source = sentence.field(SOURCE).ok_or(ERROR_MALFORMED)?;
+    let source = sentence.field(SOURCE).ok_or(ERROR_MALFORMED_PROGRAM)?;
     let arguments = array_at!(frames.arguments, frame_index);
     let mut empty_payload = [0u32; 0];
     let working_storage = WorkingStorageView::new(&[], &[], &mut empty_payload);
@@ -586,7 +586,7 @@ fn prepare_programlet_vector_dependency_action(
     };
     let mut right = ProgramletNumber::EMPTY;
     if vector_operand {
-        let field = sentence.field(COMITATIVE).ok_or(ERROR_MALFORMED)?;
+        let field = sentence.field(COMITATIVE).ok_or(ERROR_MALFORMED_PROGRAM)?;
         right_vector = read_programlet_vector(
             tokens,
             field,
@@ -606,7 +606,7 @@ fn prepare_programlet_vector_dependency_action(
             });
         }
     } else if operator != EXPONENTIAL_VERB {
-        let field = sentence.field(COMITATIVE).ok_or(ERROR_MALFORMED)?;
+        let field = sentence.field(COMITATIVE).ok_or(ERROR_MALFORMED_PROGRAM)?;
         right = read_programlet_float(
             tokens,
             field,
@@ -793,9 +793,9 @@ pub(super) fn apply_programlet_number_action(
         if frame_index >= MAX_PROGRAMLET_CALL_DEPTH
             || !frame_row_is_valid::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&frames.slots, frame_index)
         {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_PROGRAM);
         }
-        let destination = sentence.field(DESTINATION).ok_or(ERROR_MALFORMED)?;
+        let destination = sentence.field(DESTINATION).ok_or(ERROR_MALFORMED_PROGRAM)?;
         let mut target_name = NameSpan::EMPTY;
         let mut target_kind = 0;
         let status = typed_output_name(tokens, destination, &mut target_name, &mut target_kind);
@@ -809,7 +809,7 @@ pub(super) fn apply_programlet_number_action(
         let slots =
             frame_row_mut::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&mut frames.slots, frame_index);
         let Some(target_index) = find_local_slot(tokens, target_name, symbols, slots) else {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_PROGRAM);
         };
         let mut target = array_at!(*slots, target_index);
         if target.kind != 1 {
@@ -826,14 +826,14 @@ pub(super) fn apply_programlet_number_action(
     }
     let arguments = array_at!(frames.arguments, frame_index);
     if !frame_row_is_valid::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&frames.slots, frame_index) {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_PROGRAM);
     }
     let slots = frame_row_mut::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&mut frames.slots, frame_index);
     if sentence.verb_length != 1 {
         return Err(ERROR_UNSUPPORTED);
     }
     let Some(to) = sentence.field(DESTINATION) else {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_PROGRAM);
     };
     let mut target_name = NameSpan::EMPTY;
     let name_error = name_span(tokens, to, true, &mut target_name);
@@ -841,7 +841,7 @@ pub(super) fn apply_programlet_number_action(
         return Err(name_error);
     }
     let Some(target_index) = find_local_slot(tokens, target_name, symbols, slots) else {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_PROGRAM);
     };
     let mut target = array_at!(*slots, target_index);
     match target.kind {
@@ -894,7 +894,7 @@ pub(super) fn apply_programlet_number_action(
             return Err(ERROR_UNSUPPORTED);
         }
         if !ob_present {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_PROGRAM);
         }
         let operand = ob_value;
         let signed = if operand.kind == VALUE_SIGNED {
@@ -921,12 +921,12 @@ pub(super) fn apply_programlet_number_action(
     let (left, right) = match operator {
         PLUS if !from_present => {
             if !ob_present {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_PROGRAM);
             }
             (target.value, ob_bits)
         }
         PLUS if ob_present => (ob_bits, from_bits),
-        PLUS => return Err(ERROR_MALFORMED),
+        PLUS => return Err(ERROR_MALFORMED_PROGRAM),
         SUBTRACT if from_present && ob_present => (from_bits, ob_bits),
         SUBTRACT if ob_present => (target.value, ob_bits),
         MULTIPLY | DIVIDE => (
@@ -935,7 +935,7 @@ pub(super) fn apply_programlet_number_action(
         ),
         EXPONENTIAL => {
             if !ob_present {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_PROGRAM);
             }
             (
                 ob_bits,
@@ -944,7 +944,7 @@ pub(super) fn apply_programlet_number_action(
         }
         XOR => {
             if !ob_present {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_PROGRAM);
             }
             (
                 ob_bits,
@@ -957,7 +957,7 @@ pub(super) fn apply_programlet_number_action(
         }
         REMAINS => {
             if !ob_present {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_PROGRAM);
             }
             (
                 ob_bits,
@@ -981,7 +981,7 @@ pub(super) fn apply_programlet_boolean_action(
     slots: &mut [NumericLocalSlot; MAX_PROGRAMLET_LOCAL_SLOTS],
 ) -> Result<(), u32> {
     let Some(to) = sentence.field(DESTINATION) else {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_PROGRAM);
     };
     let mut target_name = NameSpan::EMPTY;
     let mut target_kind = 0;
@@ -993,7 +993,7 @@ pub(super) fn apply_programlet_boolean_action(
         return Err(ERROR_UNSUPPORTED);
     }
     let Some(target_index) = find_local_slot(tokens, target_name, symbols, slots) else {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_PROGRAM);
     };
     let mut target = array_at!(*slots, target_index);
     match target.kind {
@@ -1002,7 +1002,7 @@ pub(super) fn apply_programlet_boolean_action(
         _ => return Err(ERROR_UNSUPPORTED),
     }
     let Some(ob) = sentence.field(ACCUSATIVE) else {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_PROGRAM);
     };
     let mut value = ProgramletNumber::EMPTY;
     let error = resolve_programlet_value(tokens, ob, symbols, arguments, slots, &mut value);

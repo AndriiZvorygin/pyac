@@ -132,7 +132,7 @@ fn rejects_duplicate_or_mismatched_programlet_section_names() {
     let mut sections = std::vec![ProgramletSection::EMPTY; 2];
     assert_eq!(
         scan_programlet_sections(&duplicate, duplicate.len() / CODELET_WORDS, &mut sections,),
-        Err(ERROR_MALFORMED)
+        Err(ERROR_MALFORMED_PROGRAM)
     );
 
     let mut mismatched = std::vec::Vec::new();
@@ -141,7 +141,7 @@ fn rejects_duplicate_or_mismatched_programlet_section_names() {
     mismatched[close + 2] = 0x2222;
     assert_eq!(
         scan_programlet_sections(&mismatched, mismatched.len() / CODELET_WORDS, &mut sections,),
-        Err(ERROR_MALFORMED)
+        Err(ERROR_MALFORMED_PROGRAM)
     );
 }
 

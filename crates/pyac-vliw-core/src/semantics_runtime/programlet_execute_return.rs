@@ -18,14 +18,14 @@ pub(super) fn execute_programlet_return(
     let mut active = array_at!(frames.controls, frame_index);
     let mut arguments = array_at!(frames.arguments, frame_index);
     if !frame_row_is_valid::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&frames.slots, frame_index) {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_RESULT);
     }
     let slots = frame_row::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&frames.slots, frame_index);
     let vector_slots = array_at!(frames.vector_slots, frame_index);
     let mut result_values = array_at!(frames.result_values, frame_index);
     let from_index_return = sentence.field(FROM_INDEX);
     if sentence.field_count != 1 || sentence.verb_length != 0 {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_RESULT);
     }
     if let Some(return_field) = sentence.field(NOMINATIVE) {
         let mut returned_storage_reference = false;
@@ -82,7 +82,7 @@ pub(super) fn execute_programlet_return(
             }
             let Some(index) = find_local_slot(sentence_view, return_name, symbol_words, slots)
             else {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_RESULT);
             };
             active.result_value = array_at!(slots, index).value;
             result_values[0] = active.result_value;
@@ -121,7 +121,7 @@ pub(super) fn execute_programlet_return(
             }
             let Some(index) = find_local_slot(sentence_view, return_name, symbol_words, slots)
             else {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_RESULT);
             };
             active.result_value = array_at!(slots, index).value;
             result_values[0] = active.result_value;
@@ -142,7 +142,7 @@ pub(super) fn execute_programlet_return(
         active.result_length = 1;
         active.result_kind = output.value_kind;
     } else {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_RESULT);
     }
     if let Some(return_field) = from_index_return {
         let mut returned_index = ProgramletNumber::EMPTY;

@@ -5,11 +5,11 @@ pub(super) fn number_value(
     field: SentenceField,
 ) -> Result<u32, u32> {
     if field.length != 2 || sentence_at!(*tokens, field.start) != NUMBER_QUOTE {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_NUMBER);
     }
     let value = sentence_at!(*tokens, field.start + 1);
     if value > MAX_U16 {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_NUMBER);
     }
     Ok(value)
 }
@@ -24,15 +24,15 @@ pub(super) fn width_tagged_value(
     field: SentenceField,
 ) -> Result<u32, u32> {
     if field.length != 2 {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_NUMBER);
     }
     let width_word = sentence_at!(*tokens, field.start);
     if !is_width_word(width_word) {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_NUMBER);
     }
     let value = sentence_at!(*tokens, field.start + 1);
     if value > MAX_U16 || !width_fits(width_word, value) {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_NUMBER);
     }
     Ok(value)
 }
@@ -223,7 +223,7 @@ pub(super) fn resolve_programlet_value(
     {
         let argument = argument_value(*arguments, sentence_at!(*tokens, field.start + 2));
         if argument.kind == 0 {
-            return ERROR_MALFORMED;
+            return ERROR_MALFORMED_NUMBER;
         }
         let expected_kind = match sentence_at!(*tokens, field.start + 4) {
             NUMBER_TYPE => VALUE_NUMBER,
@@ -303,7 +303,7 @@ pub(super) fn resolve_programlet_value(
         length: field.start + field.length - name_start,
     };
     let Some(index) = find_local_slot(tokens, name, symbols, slots) else {
-        return ERROR_MALFORMED;
+        return ERROR_MALFORMED_NUMBER;
     };
     let slot = array_at!(*slots, index);
     if typed_number && !number_kind_matches(VALUE_NUMBER, slot.value_kind) {
@@ -333,7 +333,7 @@ pub(super) fn loop_iterations(
     let start = optional_number_field(sentence, FROM_INDEX, tokens)?;
     let end = optional_number_field(sentence, TO_INDEX, tokens)?;
     if end.is_some() && start.is_none() {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_NUMBER);
     }
     Ok(match (start, end) {
         (Some(start), Some(end)) => start.abs_diff(end),
@@ -366,7 +366,7 @@ pub(super) fn comparison_operand(
     value: &mut ProgramletNumber,
 ) -> u32 {
     let Some(length) = end.checked_sub(start) else {
-        return ERROR_MALFORMED;
+        return ERROR_MALFORMED_NUMBER;
     };
     let field = SentenceField {
         role: 0,

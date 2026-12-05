@@ -13,15 +13,15 @@ pub fn read_programlet_routine_directory_header(
     offset: usize,
 ) -> Result<(usize, usize), u32> {
     if offset > words.len() || PROGRAMLET_ROUTINE_DIRECTORY_WORDS > words.len() - offset {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_ADDRESS);
     }
     if read_word(words, offset) != Some(DIRECTORY_MAGIC) {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_ADDRESS);
     }
-    let entry_count = read_word(words, offset + 1).ok_or(ERROR_MALFORMED)? as usize;
-    let signature_used = read_word(words, offset + 2).ok_or(ERROR_MALFORMED)? as usize;
+    let entry_count = read_word(words, offset + 1).ok_or(ERROR_MALFORMED_ADDRESS)? as usize;
+    let signature_used = read_word(words, offset + 2).ok_or(ERROR_MALFORMED_ADDRESS)? as usize;
     if entry_count > MAX_PROGRAMLET_ROUTINES || signature_used > MAX_PROGRAMLET_SYMBOL_WORDS {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_ADDRESS);
     }
     Ok((entry_count, signature_used))
 }
@@ -45,7 +45,7 @@ pub fn validate_programlet_routine_directory_words(
                 signature_used,
             )
         {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_ADDRESS);
         }
         index += 1;
     }
@@ -189,18 +189,18 @@ mod tests {
         words[1] = MAX_PROGRAMLET_ROUTINES as u32 + 1;
         assert_eq!(
             read_programlet_routine_directory_header(&words, 0),
-            Err(ERROR_MALFORMED)
+            Err(ERROR_MALFORMED_ADDRESS)
         );
 
         words[1] = 0;
         words[2] = MAX_PROGRAMLET_SYMBOL_WORDS as u32 + 1;
         assert_eq!(
             read_programlet_routine_directory_header(&words, 0),
-            Err(ERROR_MALFORMED)
+            Err(ERROR_MALFORMED_ADDRESS)
         );
         assert_eq!(
             read_programlet_routine_directory_header(&words, 1),
-            Err(ERROR_MALFORMED)
+            Err(ERROR_MALFORMED_ADDRESS)
         );
     }
 }

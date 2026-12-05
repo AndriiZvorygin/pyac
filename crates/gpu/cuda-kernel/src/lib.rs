@@ -6,7 +6,7 @@ use core::slice::{from_raw_parts, from_raw_parts_mut};
 use core::sync::atomic::{AtomicU32, Ordering};
 use pyac_vliw_core::{
     CODELET_WORDS, CoreResult, DEFAULT_PROGRAMLET_STEP_BUDGET, ERROR_DIVISION_BY_ZERO,
-    ERROR_FLOAT_DOMAIN, ERROR_MALFORMED, preserve_first_runtime_error, programlet_exponential_f32,
+    ERROR_FLOAT_DOMAIN, ERROR_MALFORMED_PROGRAM, preserve_first_runtime_error, programlet_exponential_f32,
     programlet_exponential_f64,
     MAX_PROGRAMLET_SECTION_NAME_WORDS, MAX_PROGRAMLET_SECTION_WORKERS, MAX_PROGRAMLET_SYMBOL_WORDS,
     PROGRAMLET_ROUTINE_DIRECTORY_WORDS, DependencyExecutionScratch, ProgramletDependencyAction,
@@ -276,7 +276,7 @@ pub unsafe extern "ptx-kernel" fn execute_pyac_float64_lanes(
         _ => {
             output_words[offset] = 0;
             output_words[offset + 1] = 0;
-            error_words[index] = ERROR_MALFORMED;
+            error_words[index] = ERROR_MALFORMED_PROGRAM;
             return;
         }
     };
@@ -780,10 +780,10 @@ pub unsafe extern "ptx-kernel" fn execute_pyac_sections(
                 )
             }
         } else {
-            CoreResult::failure(ERROR_MALFORMED, 0)
+            CoreResult::failure(ERROR_MALFORMED_PROGRAM, 0)
         };
         if result.consumed_codelets == 0 && result.error == 0 {
-            result = CoreResult::failure(ERROR_MALFORMED, 0);
+            result = CoreResult::failure(ERROR_MALFORMED_PROGRAM, 0);
         }
         let ticket = unsafe { &*completion }.fetch_add(1, Ordering::Relaxed) as usize;
         let record = unsafe {
@@ -936,10 +936,10 @@ pub unsafe extern "ptx-kernel" fn execute_pyac_section_parallel_loop(
             loop_index,
         )
     } else {
-        CoreResult::failure(ERROR_MALFORMED, 0)
+        CoreResult::failure(ERROR_MALFORMED_PROGRAM, 0)
     };
     if result.consumed_codelets == 0 && result.error == 0 {
-        result = CoreResult::failure(ERROR_MALFORMED, 0);
+        result = CoreResult::failure(ERROR_MALFORMED_PROGRAM, 0);
     }
     if result.error != 0 {
         let error = unsafe { &*section_errors.add(section) };

@@ -1877,7 +1877,7 @@ fn minimum_reduction_rejects_a_comitative_operand() {
         Some(1.0),
     );
 
-    assert_eq!(run(&words).error, ERROR_MALFORMED);
+    assert_eq!(run(&words).error, ERROR_MALFORMED_VECTOR);
 }
 
 #[test]

@@ -66,7 +66,7 @@ pub(super) fn validate_v1_terminal_fe_layout(
     routine_end: usize,
 ) -> Result<(), u32> {
     if routine_start >= routine_end || routine_end > codelet_count {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_PROGRAM);
     }
     let mut cursor = routine_start;
     let mut previous_mood = 0;
@@ -81,10 +81,10 @@ pub(super) fn validate_v1_terminal_fe_layout(
             cursor,
         )?;
         if next_codelet <= cursor || next_codelet > routine_end {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_PROGRAM);
         }
         if token_count == 0 {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_PROGRAM);
         }
         let tokens = SentenceView::new(words, base_codelet + cursor, token_count);
         let final_token = sentence_at!(tokens, token_count - 1);
@@ -115,7 +115,7 @@ pub(super) fn validate_v1_terminal_fe_layout(
                 || sentence.field_count != 0
                 || sentence.verb_length != 0
             {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_PROGRAM);
             }
             if return_count == 0
                 || !return_shape_valid
@@ -565,7 +565,7 @@ pub(super) fn parallel_dot_product_output_width(
             {
                 return Ok(None);
             }
-            let destination = sentence.field(DESTINATION).ok_or(ERROR_MALFORMED)?;
+            let destination = sentence.field(DESTINATION).ok_or(ERROR_MALFORMED_PROGRAM)?;
             let mut destination_name = NameSpan::EMPTY;
             if name_span(&sentence_view, destination, false, &mut destination_name) != 0
                 || !names_equal(
@@ -623,7 +623,7 @@ pub(super) fn parallel_dot_product_output_width(
             {
                 return Ok(None);
             }
-            let returned = sentence.field(NOMINATIVE).ok_or(ERROR_MALFORMED)?;
+            let returned = sentence.field(NOMINATIVE).ok_or(ERROR_MALFORMED_PROGRAM)?;
             let mut returned_name = NameSpan::EMPTY;
             if name_span(&sentence_view, returned, false, &mut returned_name) != 0
                 || !names_equal(

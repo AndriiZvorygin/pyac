@@ -21,14 +21,14 @@ pub fn interpret_group_with_storage(
     storage: &StorageView<'_>,
 ) -> CoreResult {
     if start >= codelet_count || words.len() < codelet_count * CODELET_WORDS {
-        return CoreResult::failure(ERROR_MALFORMED, 0);
+        return CoreResult::failure(ERROR_MALFORMED_CODELET, 0);
     }
     let mut end = start;
     while end < codelet_count && word(words, end, 0) & 1 == 0 {
         end += 1;
     }
     if end == codelet_count {
-        return CoreResult::failure(ERROR_MALFORMED, (codelet_count - start) as u32);
+        return CoreResult::failure(ERROR_MALFORMED_CODELET, (codelet_count - start) as u32);
     }
     let group_len = end - start + 1;
     let route = match select_signature_route(words, start, group_len) {
@@ -72,6 +72,6 @@ pub fn interpret_group_with_storage(
     };
     match result {
         Some(result) => result,
-        None => CoreResult::failure(ERROR_MALFORMED, group_len as u32),
+        None => CoreResult::failure(ERROR_MALFORMED_CODELET, group_len as u32),
     }
 }

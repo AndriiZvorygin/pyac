@@ -37,7 +37,7 @@ fn case_value(
     let capacity = group_len * (CODELET_WORDS - 1);
     while offset < capacity {
         if token_boundary(words, start, offset) {
-            let token = token_at(words, start, group_len, offset).ok_or(ERROR_MALFORMED)?;
+            let token = token_at(words, start, group_len, offset).ok_or(ERROR_MALFORMED_ADDRESS)?;
             if token == target_case {
                 return Ok(NameSpan {
                     start: field_start,
@@ -48,7 +48,7 @@ fn case_value(
         }
         offset += 1;
     }
-    Err(ERROR_MALFORMED)
+    Err(ERROR_MALFORMED_ADDRESS)
 }
 
 fn named_value(
@@ -58,7 +58,7 @@ fn named_value(
     group_len: usize,
 ) -> Result<NameSpan, u32> {
     if value.length < 2 || token_at(words, start, group_len, value.start) != Some(NAME_TYPE) {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_ADDRESS);
     }
     Ok(NameSpan {
         start: value.start + 1,
@@ -98,10 +98,10 @@ pub(super) fn parse_embedding_row_binding(
     let result = named_value(destination, words, start, group_len)?;
     let row = if token_at(words, start, group_len, location.start) == Some(0x881d) {
         if location.length != 2 {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_ADDRESS);
         }
         RowSelector::Literal(
-            token_at(words, start, group_len, location.start + 1).ok_or(ERROR_MALFORMED)? as usize,
+            token_at(words, start, group_len, location.start + 1).ok_or(ERROR_MALFORMED_ADDRESS)? as usize,
         )
     } else {
         let name = named_value(location, words, start, group_len)?;
@@ -110,12 +110,12 @@ pub(super) fn parse_embedding_row_binding(
             if position.length != 2
                 || token_at(words, start, group_len, position.start) != Some(0x881d)
             {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_ADDRESS);
             }
             RowSelector::StorageSequenceElement {
                 name,
                 position: token_at(words, start, group_len, position.start + 1)
-                    .ok_or(ERROR_MALFORMED)? as usize,
+                    .ok_or(ERROR_MALFORMED_ADDRESS)? as usize,
             }
         } else {
             RowSelector::StorageScalar(name)

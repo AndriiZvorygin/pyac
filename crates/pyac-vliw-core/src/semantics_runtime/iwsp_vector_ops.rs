@@ -19,7 +19,7 @@ fn read_scalar(
     words: &[impl VliwWord],
     vector_kind: u32,
 ) -> Result<VectorOperand, u32> {
-    let header_word = cursor.read(words, false).ok_or(ERROR_MALFORMED)?;
+    let header_word = cursor.read(words, false).ok_or(ERROR_MALFORMED_VECTOR)?;
     let header = quote_header(header_word);
     if header.valid == 0
         || !matches!(header.sort, 4 | 6)
@@ -53,7 +53,7 @@ fn read_scalar(
         array_put!(
             &mut payload,
             index,
-            cursor.read(words, false).ok_or(ERROR_MALFORMED)? & 0xffff
+            cursor.read(words, false).ok_or(ERROR_MALFORMED_VECTOR)? & 0xffff
         );
         index += 1;
     }
@@ -173,7 +173,7 @@ pub(super) fn vector_float_arithmetic_group(
     if !matches!(left.kind, VALUE_VECTOR_FLOAT32 | VALUE_VECTOR_FLOAT64)
         || cursor.read(words, true) != Some(ACCUSATIVE)
     {
-        return CoreResult::failure(ERROR_MALFORMED, group_len as u32);
+        return CoreResult::failure(ERROR_MALFORMED_VECTOR, group_len as u32);
     }
     let mut right = VectorOperand {
         kind: 0,
@@ -198,14 +198,14 @@ pub(super) fn vector_float_arithmetic_group(
         Err(error) => return CoreResult::failure(error, group_len as u32),
     };
     if cursor.read(words, true) != Some(DESTINATION) {
-        return CoreResult::failure(ERROR_MALFORMED, group_len as u32);
+        return CoreResult::failure(ERROR_MALFORMED_VECTOR, group_len as u32);
     }
     let operator = match cursor.read(words, false) {
         Some(value) => value,
-        None => return CoreResult::failure(ERROR_MALFORMED, group_len as u32),
+        None => return CoreResult::failure(ERROR_MALFORMED_VECTOR, group_len as u32),
     };
     if cursor.read(words, true) != Some(DEONTIC) || !cursor.zero_tail(words) {
-        return CoreResult::failure(ERROR_MALFORMED, group_len as u32);
+        return CoreResult::failure(ERROR_MALFORMED_VECTOR, group_len as u32);
     }
     if left.kind == VALUE_VECTOR_FLOAT32 {
         if right.kind
@@ -317,7 +317,7 @@ pub(super) fn vector_sum_group(
         || cursor.read(words, true) != Some(DEONTIC)
         || !cursor.zero_tail(words)
     {
-        return CoreResult::failure(ERROR_MALFORMED, group_len as u32);
+        return CoreResult::failure(ERROR_MALFORMED_VECTOR, group_len as u32);
     }
     if vector.kind == VALUE_VECTOR_FLOAT32 {
         let mut sum = 0.0f32;
@@ -387,7 +387,7 @@ pub(super) fn vector_maximum_group(
         || cursor.read(words, true) != Some(DEONTIC)
         || !cursor.zero_tail(words)
     {
-        return CoreResult::failure(ERROR_MALFORMED, group_len as u32);
+        return CoreResult::failure(ERROR_MALFORMED_VECTOR, group_len as u32);
     }
     if vector.length == 0 {
         return CoreResult::failure(ERROR_VECTOR_WIDTH, group_len as u32);

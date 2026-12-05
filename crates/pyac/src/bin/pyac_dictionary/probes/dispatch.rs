@@ -466,7 +466,7 @@ pub(crate) fn execute_vector_dependency_probe_scheduled(
             results: &mut [pyac_vliw_core::ProgramletDependencyActionResult],
         ) -> Result<(), u32> {
             if actions.len() != results.len() {
-                return Err(pyac_vliw_core::ERROR_MALFORMED);
+                return Err(pyac_vliw_core::ERROR_MALFORMED_PROGRAM);
             }
             for (action, result) in actions.iter().zip(results.iter_mut()) {
                 if action.kind != pyac_vliw_core::PROGRAMLET_DEPENDENCY_ACTION_VECTOR {

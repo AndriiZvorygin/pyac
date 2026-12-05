@@ -224,7 +224,7 @@ impl pyac_vliw_core::DependencyActionExecutor for CpuDependencyWaveExecutor {
         results: &mut [pyac_vliw_core::ProgramletDependencyActionResult],
     ) -> Result<(), u32> {
         if actions.len() != results.len() {
-            return Err(pyac_vliw_core::ERROR_MALFORMED);
+            return Err(pyac_vliw_core::ERROR_MALFORMED_PROGRAM);
         }
         let evaluated =
             crate::map_independent_sections(actions.len(), self.worker_count, |index| {

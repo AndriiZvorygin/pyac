@@ -25,7 +25,7 @@ pub(super) fn execute_programlet_call(
         return Err(ERROR_UNSUPPORTED);
     }
     let Some(output) = sentence.field(DESTINATION) else {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_PROGRAM);
     };
     let mut return_name = NameSpan::EMPTY;
     let mut return_kind = 0;
@@ -52,7 +52,7 @@ pub(super) fn execute_programlet_call(
     let mut call_argument_count = 0;
     let caller_arguments = array_at!(frames.arguments, frame_index);
     if !frame_row_is_valid::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&frames.slots, frame_index) {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_PROGRAM);
     }
     let caller_slots =
         frame_row_mut::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&mut frames.slots, frame_index);
@@ -161,7 +161,7 @@ pub(super) fn execute_programlet_call(
         child.loop_has_end = u32::from(call_loop_end.is_some());
         if return_kind != VALUE_VECTOR_FLOAT {
             if !frame_row_is_valid::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&frames.slots, child_index) {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_PROGRAM);
             }
             let child_slots =
                 frame_row_mut::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&mut frames.slots, child_index);

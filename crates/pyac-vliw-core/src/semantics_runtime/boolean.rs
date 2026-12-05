@@ -25,7 +25,7 @@ pub(super) fn evaluate_boolean_leaf_with_env(
             return Err(ERROR_UNSUPPORTED);
         }
         let Some(value) = sentence.field(ACCUSATIVE) else {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_NUMBER);
         };
         if value.length != 1 {
             return Err(ERROR_UNSUPPORTED);
@@ -41,14 +41,14 @@ pub(super) fn evaluate_boolean_leaf_with_env(
         if matches!(comparator, EQUALLY | TINY | GIANT) {
             let left_field = match sentence.field(NOMINATIVE) {
                 Some(field) => field,
-                None => sentence.field(ACCUSATIVE).ok_or(ERROR_MALFORMED)?,
+                None => sentence.field(ACCUSATIVE).ok_or(ERROR_MALFORMED_NUMBER)?,
             };
-            let right_field = sentence.field(SOURCE).ok_or(ERROR_MALFORMED)?;
+            let right_field = sentence.field(SOURCE).ok_or(ERROR_MALFORMED_NUMBER)?;
             let mut left = ProgramletNumber::EMPTY;
             let left_end = left_field
                 .start
                 .checked_add(left_field.length)
-                .ok_or(ERROR_MALFORMED)?;
+                .ok_or(ERROR_MALFORMED_NUMBER)?;
             let left_error = comparison_operand(
                 tokens,
                 left_field.start,
@@ -65,7 +65,7 @@ pub(super) fn evaluate_boolean_leaf_with_env(
             let right_end = right_field
                 .start
                 .checked_add(right_field.length)
-                .ok_or(ERROR_MALFORMED)?;
+                .ok_or(ERROR_MALFORMED_NUMBER)?;
             let right_error = comparison_operand(
                 tokens,
                 right_field.start,
@@ -160,7 +160,7 @@ pub(super) fn evaluate_boolean_expression_with_env(
             } else if parent.state == 2 {
                 depth -= 1;
             } else {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_NUMBER);
             }
             continue;
         }
@@ -199,13 +199,13 @@ pub(super) fn evaluate_boolean_expression_with_env(
             return Err(ERROR_UNSUPPORTED);
         }
         let Some(left) = sentence.field(ACCUSATIVE) else {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_NUMBER);
         };
         let (left_start, left_end) = embedded_clause_range(tokens, left)?;
         let mut right_range = (0usize, 0usize);
         if operator != NEGATORY_QUANTIFIER {
             let Some(right) = sentence.field(COMITATIVE) else {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_NUMBER);
             };
             right_range = embedded_clause_range(tokens, right)?;
         } else if sentence.field(COMITATIVE).is_some() {
@@ -232,7 +232,7 @@ pub(super) fn evaluate_boolean_expression_with_env(
         depth += 1;
     }
 
-    Err(ERROR_MALFORMED)
+    Err(ERROR_MALFORMED_NUMBER)
 }
 
 pub(super) fn boolean_composition(

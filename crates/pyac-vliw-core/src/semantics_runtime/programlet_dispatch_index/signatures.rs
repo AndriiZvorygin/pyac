@@ -15,8 +15,8 @@ pub(super) fn definition_signature(
     tokens: &SentenceView<'_, impl VliwWord>,
     directory: &mut ProgramletRoutineDirectory,
 ) -> Result<(usize, usize, NameSpan, usize, usize, usize, u32), u32> {
-    let name_field = sentence.field(NOMINATIVE).ok_or(ERROR_MALFORMED)?;
-    let output_field = sentence.field(DESTINATION).ok_or(ERROR_MALFORMED)?;
+    let name_field = sentence.field(NOMINATIVE).ok_or(ERROR_MALFORMED_ADDRESS)?;
+    let output_field = sentence.field(DESTINATION).ok_or(ERROR_MALFORMED_ADDRESS)?;
     let mut verb = NameSpan::EMPTY;
     check_status(name_span(tokens, name_field, false, &mut verb))?;
     let mut output_name = NameSpan::EMPTY;
@@ -137,15 +137,15 @@ pub(super) fn make_call_signature(
     }
     if sentence.verb_length == 0 || case_words + sentence.verb_length > MAX_PROGRAMLET_SYMBOL_WORDS
     {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_ADDRESS);
     }
     index = 0;
     while index < sentence.verb_length {
         let Some(token) = tokens.token(sentence.verb_start + index) else {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_ADDRESS);
         };
         if token > MAX_U16 {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_ADDRESS);
         }
         index += 1;
     }

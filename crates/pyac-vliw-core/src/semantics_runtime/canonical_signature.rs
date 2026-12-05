@@ -161,12 +161,12 @@ fn token_count(words: &[impl VliwWord], start: usize, group_len: usize) -> Resul
         || start > words.len() / CODELET_WORDS
         || group_len > words.len() / CODELET_WORDS - start
     {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_CASE);
     }
     let last = start + group_len - 1;
     let header = word(words, last, 0);
     if header & 1 == 0 {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_CASE);
     }
     let mut last_boundary = 0;
     let mut slot = 1;
@@ -177,7 +177,7 @@ fn token_count(words: &[impl VliwWord], start: usize, group_len: usize) -> Resul
         slot += 1;
     }
     if last_boundary == 0 {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_CASE);
     }
     Ok((group_len - 1) * (CODELET_WORDS - 1) + last_boundary)
 }
@@ -197,7 +197,7 @@ fn noun_class(
     value_start: usize,
     value_length: usize,
 ) -> Result<u32, u32> {
-    let first = token_at(words, start, group_len, value_start).ok_or(ERROR_MALFORMED)?;
+    let first = token_at(words, start, group_len, value_start).ok_or(ERROR_MALFORMED_CASE)?;
     // `<class words…> [gi] <name>`: the class words say what the field holds and
     // `gi` marks the name. `gi` alone is an untyped name.
     let mut index = value_start;
@@ -220,7 +220,7 @@ fn noun_class(
             index += 1;
         }
         if index >= value_start + value_length {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_CASE);
         }
         return Ok(class_type);
     }
@@ -268,7 +268,7 @@ pub(super) fn signature(words: &[impl VliwWord], start: usize, group_len: usize)
     let mut index = 0;
     while index < length {
         let Some(token) = token_at(words, start, group_len, index) else {
-            return SignatureView::failure(ERROR_MALFORMED);
+            return SignatureView::failure(ERROR_MALFORMED_CASE);
         };
         if token == DEPENDENT_CLAUSE {
             nested_clause_depth += 1;
@@ -277,7 +277,7 @@ pub(super) fn signature(words: &[impl VliwWord], start: usize, group_len: usize)
         }
         if token == CLAUSE_TAIL {
             if nested_clause_depth == 0 {
-                return SignatureView::failure(ERROR_MALFORMED);
+                return SignatureView::failure(ERROR_MALFORMED_CASE);
             }
             nested_clause_depth -= 1;
             index += 1;
@@ -289,7 +289,7 @@ pub(super) fn signature(words: &[impl VliwWord], start: usize, group_len: usize)
         }
         if is_mood(token) {
             if index + 1 != length || view.mood != 0 || field_start > index {
-                return SignatureView::failure(ERROR_MALFORMED);
+                return SignatureView::failure(ERROR_MALFORMED_CASE);
             }
             view.verb_start = field_start;
             view.verb_length = index - field_start;
@@ -298,7 +298,7 @@ pub(super) fn signature(words: &[impl VliwWord], start: usize, group_len: usize)
             continue;
         }
         if field_start >= index || view.case_count == MAX_SIGNATURE_CASES {
-            return SignatureView::failure(ERROR_MALFORMED);
+            return SignatureView::failure(ERROR_MALFORMED_CASE);
         }
         let noun_class = match noun_class(
             words,
@@ -324,7 +324,7 @@ pub(super) fn signature(words: &[impl VliwWord], start: usize, group_len: usize)
         if (insert > 0 && array_at!(view.cases, insert - 1).case == entry.case)
             || (insert < view.case_count && array_at!(view.cases, insert).case == entry.case)
         {
-            return SignatureView::failure(ERROR_MALFORMED);
+            return SignatureView::failure(ERROR_MALFORMED_CASE);
         }
         array_put!(&mut view.cases, insert, entry);
         view.case_count += 1;
@@ -332,7 +332,7 @@ pub(super) fn signature(words: &[impl VliwWord], start: usize, group_len: usize)
         index += 1;
     }
     if nested_clause_depth != 0 || view.mood == 0 {
-        return SignatureView::failure(ERROR_MALFORMED);
+        return SignatureView::failure(ERROR_MALFORMED_CASE);
     }
     view
 }

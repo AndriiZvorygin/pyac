@@ -56,7 +56,7 @@ do gi hwas ma hnap tu
 ";
     assert_eq!(
         run_glyph_program(source).error,
-        pyac_vliw_core::ERROR_MALFORMED
+        pyac_vliw_core::ERROR_MALFORMED_PROGRAM
     );
 }
 

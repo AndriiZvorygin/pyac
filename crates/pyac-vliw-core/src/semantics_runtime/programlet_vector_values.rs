@@ -125,7 +125,7 @@ fn vector_quote_shape(
     field: SentenceField,
 ) -> Result<(u32, usize), u32> {
     if field.length == 0 {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_VECTOR);
     }
     let header_word = sentence_at!(*tokens, field.start);
     let header = quote_header(header_word);
@@ -141,7 +141,7 @@ fn vector_quote_shape(
     let end = field.start + field.length;
     let length = if header.explicit != 0 {
         if cursor >= end {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_VECTOR);
         }
         let length = sentence_at!(*tokens, cursor) as usize;
         cursor += 1;
@@ -150,9 +150,9 @@ fn vector_quote_shape(
         header
             .fixed_length
             .checked_div(words_per_lane as u32)
-            .ok_or(ERROR_MALFORMED)? as usize
+            .ok_or(ERROR_MALFORMED_VECTOR)? as usize
     };
-    let payload_words = length.checked_mul(words_per_lane).ok_or(ERROR_MALFORMED)?;
+    let payload_words = length.checked_mul(words_per_lane).ok_or(ERROR_MALFORMED_VECTOR)?;
     let kind = match (header.sort, header.scalar_bytes) {
         (4, 2) => VALUE_VECTOR_U16,
         (6, 4) => VALUE_VECTOR_FLOAT32,
@@ -233,7 +233,7 @@ pub(super) fn programlet_vector_argument_reference(
 
     let Some(index) = find_programlet_vector_slot(tokens, name, symbols, slots) else {
         return storage_vector_argument_reference(tokens, name, field.role, storage)?
-            .ok_or(ERROR_MALFORMED);
+            .ok_or(ERROR_MALFORMED_VECTOR);
     };
     let slot = array_at!(*slots, index);
     if slot.storage_binding != 0 {
@@ -266,8 +266,8 @@ fn storage_vector_argument_reference(
     let mut found = None;
     let mut section = 0;
     while section < storage.section_count() {
-        let name_offset = storage.descriptor(section, 0).ok_or(ERROR_MALFORMED)? as usize;
-        let name_length = storage.descriptor(section, 1).ok_or(ERROR_MALFORMED)? as usize;
+        let name_offset = storage.descriptor(section, 0).ok_or(ERROR_MALFORMED_VECTOR)? as usize;
+        let name_length = storage.descriptor(section, 1).ok_or(ERROR_MALFORMED_VECTOR)? as usize;
         if name.length == name_length {
             let mut same = true;
             let mut index = 0;
@@ -275,19 +275,19 @@ fn storage_vector_argument_reference(
                 same &= sentence_at!(*tokens, name.start + index)
                     == storage
                         .name_word(name_offset + index)
-                        .ok_or(ERROR_MALFORMED)?;
+                        .ok_or(ERROR_MALFORMED_VECTOR)?;
                 index += 1;
             }
             if same {
                 if found.is_some() {
                     return Err(ERROR_DUPLICATE_SIGNATURE);
                 }
-                let payload_offset = storage.descriptor(section, 2).ok_or(ERROR_MALFORMED)?;
-                let byte_length = storage.descriptor(section, 3).ok_or(ERROR_MALFORMED)? as usize;
-                let element_width = storage.descriptor(section, 4).ok_or(ERROR_MALFORMED)?;
-                let element_count = storage.descriptor(section, 5).ok_or(ERROR_MALFORMED)? as usize;
-                let element_type = storage.descriptor(section, 6).ok_or(ERROR_MALFORMED)?;
-                let rank = storage.descriptor(section, 7).ok_or(ERROR_MALFORMED)?;
+                let payload_offset = storage.descriptor(section, 2).ok_or(ERROR_MALFORMED_VECTOR)?;
+                let byte_length = storage.descriptor(section, 3).ok_or(ERROR_MALFORMED_VECTOR)? as usize;
+                let element_width = storage.descriptor(section, 4).ok_or(ERROR_MALFORMED_VECTOR)?;
+                let element_count = storage.descriptor(section, 5).ok_or(ERROR_MALFORMED_VECTOR)? as usize;
+                let element_type = storage.descriptor(section, 6).ok_or(ERROR_MALFORMED_VECTOR)?;
+                let rank = storage.descriptor(section, 7).ok_or(ERROR_MALFORMED_VECTOR)?;
                 if !matches!(element_type, FLOAT_CLASS) || !matches!(element_width, 4 | 8) {
                     return Err(ERROR_UNSUPPORTED);
                 }
@@ -295,21 +295,21 @@ fn storage_vector_argument_reference(
                     || element_count.checked_mul(element_width as usize) != Some(byte_length)
                     || (payload_offset as usize).checked_add(byte_length).is_none()
                 {
-                    return Err(ERROR_MALFORMED);
+                    return Err(ERROR_MALFORMED_VECTOR);
                 }
                 let (length, rows) = match rank {
                     1 => {
-                        let elements = storage.shape(section, 0).ok_or(ERROR_MALFORMED)? as usize;
+                        let elements = storage.shape(section, 0).ok_or(ERROR_MALFORMED_VECTOR)? as usize;
                         if elements != element_count {
-                            return Err(ERROR_MALFORMED);
+                            return Err(ERROR_MALFORMED_VECTOR);
                         }
                         (elements, 0)
                     }
                     2 => {
-                        let rows = storage.shape(section, 0).ok_or(ERROR_MALFORMED)? as usize;
-                        let columns = storage.shape(section, 1).ok_or(ERROR_MALFORMED)? as usize;
+                        let rows = storage.shape(section, 0).ok_or(ERROR_MALFORMED_VECTOR)? as usize;
+                        let columns = storage.shape(section, 1).ok_or(ERROR_MALFORMED_VECTOR)? as usize;
                         if rows.checked_mul(columns) != Some(element_count) {
-                            return Err(ERROR_MALFORMED);
+                            return Err(ERROR_MALFORMED_VECTOR);
                         }
                         (columns, rows)
                     }
@@ -432,7 +432,7 @@ pub(super) fn read_programlet_vector(
                 let source_start = argument.vector_source_index as usize;
                 let source_length = argument.vector_source_length as usize;
                 if !tokens.word_span_is_valid(source_start, source_length) {
-                    return Err(ERROR_MALFORMED);
+                    return Err(ERROR_MALFORMED_VECTOR);
                 }
                 vector_from_quote(tokens, source_start, source_length)
             }
@@ -459,7 +459,7 @@ pub(super) fn read_programlet_vector(
                         lane,
                         working_storage
                             .read_float32(argument.vector_source_index as usize, lane)
-                            .ok_or(ERROR_MALFORMED)?
+                            .ok_or(ERROR_MALFORMED_VECTOR)?
                     );
                     lane += 1;
                 }
@@ -500,7 +500,7 @@ pub(super) fn read_programlet_vector(
         };
     }
     let Some(index) = find_programlet_vector_slot(tokens, name, symbols, slots) else {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_VECTOR);
     };
     let slot = array_at!(*slots, index);
     if slot.storage_binding != 0 {
@@ -515,7 +515,7 @@ pub(super) fn read_programlet_vector(
                 lane,
                 working_storage
                     .read_float32(slot.storage_binding as usize - 1, lane)
-                    .ok_or(ERROR_MALFORMED)?
+                    .ok_or(ERROR_MALFORMED_VECTOR)?
             );
             lane += 1;
         }
@@ -577,7 +577,7 @@ pub(super) fn select_programlet_vector_element(
                 let source_start = argument.vector_source_index as usize;
                 let source_length = argument.vector_source_length as usize;
                 if !tokens.word_span_is_valid(source_start, source_length) {
-                    return Err(ERROR_MALFORMED);
+                    return Err(ERROR_MALFORMED_VECTOR);
                 }
                 return select_quote_element(tokens, source_start, source_length, lane);
             }
@@ -642,7 +642,7 @@ pub(super) fn select_programlet_vector_argument_element(
             let source_start = argument.vector_source_index as usize;
             let source_length = argument.vector_source_length as usize;
             if !tokens.word_span_is_valid(source_start, source_length) {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_VECTOR);
             }
             select_quote_element(tokens, source_start, source_length, lane)
         }
@@ -680,7 +680,7 @@ pub(super) fn select_programlet_vector_argument_element(
             Ok(ProgramletNumber {
                 bits: working_storage
                     .read_float32(argument.vector_source_index as usize, lane)
-                    .ok_or(ERROR_MALFORMED)?,
+                    .ok_or(ERROR_MALFORMED_VECTOR)?,
                 high: 0,
                 kind: VALUE_FLOAT32,
             })
@@ -688,9 +688,9 @@ pub(super) fn select_programlet_vector_argument_element(
         VECTOR_SOURCE_STORAGE => {
             let section = argument.vector_source_index as usize;
             let descriptor_payload_offset =
-                storage.descriptor(section, 2).ok_or(ERROR_MALFORMED)? as usize;
-            let element_width = storage.descriptor(section, 4).ok_or(ERROR_MALFORMED)? as usize;
-            let rank = storage.descriptor(section, 7).ok_or(ERROR_MALFORMED)?;
+                storage.descriptor(section, 2).ok_or(ERROR_MALFORMED_VECTOR)? as usize;
+            let element_width = storage.descriptor(section, 4).ok_or(ERROR_MALFORMED_VECTOR)? as usize;
+            let rank = storage.descriptor(section, 7).ok_or(ERROR_MALFORMED_VECTOR)?;
             let row_offset = match rank {
                 1 if row_index.is_none() => 0,
                 2 => {
@@ -700,19 +700,19 @@ pub(super) fn select_programlet_vector_argument_element(
                     }
                     row.checked_mul(argument.vector_length as usize)
                         .and_then(|index| index.checked_mul(element_width))
-                        .ok_or(ERROR_MALFORMED)?
+                        .ok_or(ERROR_MALFORMED_VECTOR)?
                 }
                 _ => return Err(ERROR_UNSUPPORTED),
             };
             let byte_offset = descriptor_payload_offset
                 .checked_add(row_offset)
                 .and_then(|offset| offset.checked_add(lane.checked_mul(element_width)?))
-                .ok_or(ERROR_MALFORMED)?;
+                .ok_or(ERROR_MALFORMED_VECTOR)?;
             match argument.value_kind {
                 VALUE_VECTOR_FLOAT32 if element_width == 4 => Ok(ProgramletNumber {
                     bits: storage
                         .read_payload_u32(byte_offset)
-                        .ok_or(ERROR_MALFORMED)?,
+                        .ok_or(ERROR_MALFORMED_VECTOR)?,
                     high: 0,
                     kind: VALUE_FLOAT32,
                 }),
@@ -723,7 +723,7 @@ pub(super) fn select_programlet_vector_argument_element(
                     {
                         let bits = storage
                             .read_payload_u64(byte_offset)
-                            .ok_or(ERROR_MALFORMED)?;
+                            .ok_or(ERROR_MALFORMED_VECTOR)?;
                         Ok(ProgramletNumber {
                             bits: bits as u32,
                             high: (bits >> 32) as u32,
@@ -809,7 +809,7 @@ pub(super) fn write_programlet_vector_lane(
     working_storage: &mut WorkingStorageView<'_>,
 ) -> Result<(), u32> {
     let name = name_from_field(tokens, output)?;
-    let index = find_programlet_vector_slot(tokens, name, symbols, slots).ok_or(ERROR_MALFORMED)?;
+    let index = find_programlet_vector_slot(tokens, name, symbols, slots).ok_or(ERROR_MALFORMED_VECTOR)?;
     let slot = array_at!(*slots, index);
     if lane >= slot.length as usize {
         return Err(ERROR_VECTOR_WIDTH);
@@ -860,9 +860,9 @@ pub(super) fn write_programlet_vector_result(
         let binding = *working_storage
             .bindings()
             .get(binding_index)
-            .ok_or(ERROR_MALFORMED)?;
+            .ok_or(ERROR_MALFORMED_VECTOR)?;
         if binding.value_kind != VALUE_VECTOR_FLOAT32 || binding.length != result_values[1] {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_VECTOR);
         }
         let target = if let Some(index) =
             find_programlet_vector_slot(symbols, return_name, symbols, slots)

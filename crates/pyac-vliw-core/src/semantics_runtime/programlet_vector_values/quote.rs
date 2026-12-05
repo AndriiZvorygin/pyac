@@ -37,7 +37,7 @@ pub(super) fn vector_from_quote(
     token_count: usize,
 ) -> Result<ProgramletVectorValue, u32> {
     if !tokens.word_span_is_valid(start_word_index, token_count) {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_VECTOR);
     }
     let header_word = tokens.word_at_word_index(start_word_index, 0);
     let header = quote_header(header_word);
@@ -52,11 +52,11 @@ pub(super) fn vector_from_quote(
     let end = token_count;
     let words_per_lane = header.scalar_bytes as usize / 2;
     if words_per_lane == 0 {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_VECTOR);
     }
     let length = if header.explicit != 0 {
         if cursor >= end {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_VECTOR);
         }
         let length = tokens.word_at_word_index(start_word_index, cursor) as usize;
         cursor += 1;
@@ -65,7 +65,7 @@ pub(super) fn vector_from_quote(
         header
             .fixed_length
             .checked_div(words_per_lane as u32)
-            .ok_or(ERROR_MALFORMED)? as usize
+            .ok_or(ERROR_MALFORMED_VECTOR)? as usize
     };
     let kind = match (header.sort, header.scalar_bytes) {
         (4, 2) => VALUE_VECTOR_U16,
@@ -149,7 +149,7 @@ pub(super) fn select_quote_element(
     lane: usize,
 ) -> Result<ProgramletNumber, u32> {
     if !tokens.word_span_is_valid(start_word_index, token_count) {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_VECTOR);
     }
     let header_word = tokens.word_at_word_index(start_word_index, 0);
     let header = quote_header(header_word);
@@ -163,7 +163,7 @@ pub(super) fn select_quote_element(
     let words_per_lane = header.scalar_bytes as usize / 2;
     let (length, payload_offset) = if header.explicit != 0 {
         if token_count < 2 {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_VECTOR);
         }
         (
             tokens.word_at_word_index(start_word_index, 1) as usize,
@@ -174,11 +174,11 @@ pub(super) fn select_quote_element(
             header
                 .fixed_length
                 .checked_div(words_per_lane as u32)
-                .ok_or(ERROR_MALFORMED)? as usize,
+                .ok_or(ERROR_MALFORMED_VECTOR)? as usize,
             1usize,
         )
     };
-    let payload_words = length.checked_mul(words_per_lane).ok_or(ERROR_MALFORMED)?;
+    let payload_words = length.checked_mul(words_per_lane).ok_or(ERROR_MALFORMED_VECTOR)?;
     if length == 0
         || length > MAX_U16 as usize
         || payload_offset.checked_add(payload_words) != Some(token_count)

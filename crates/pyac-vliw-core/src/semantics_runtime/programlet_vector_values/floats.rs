@@ -47,7 +47,7 @@ pub(crate) fn read_programlet_float(
         });
     }
     let Some(index) = find_local_slot(tokens, name, symbols, slots) else {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_VECTOR);
     };
     let slot = array_at!(*slots, index);
     if !matches!(slot.value_kind, VALUE_FLOAT32 | VALUE_FLOAT64) {

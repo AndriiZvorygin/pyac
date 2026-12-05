@@ -9,7 +9,7 @@
 //! the declaration's initialising literal.
 
 use pyac_vliw_core::{
-    CODELET_WORDS, DEFAULT_PROGRAMLET_STEP_BUDGET, ERROR_MALFORMED, MAX_PROGRAMLET_SYMBOL_WORDS,
+    CODELET_WORDS, DEFAULT_PROGRAMLET_STEP_BUDGET, ERROR_MALFORMED_NUMBER, MAX_PROGRAMLET_SYMBOL_WORDS,
     ProgramletStack, execute_numeric_programlet,
 };
 
@@ -85,7 +85,7 @@ fn a_u8_width_accepts_255() {
 #[test]
 fn a_u8_width_rejects_256() {
     let result = run(&flow(0x309e, 256));
-    assert_eq!(result.error, ERROR_MALFORMED, "{result:?}");
+    assert_eq!(result.error, ERROR_MALFORMED_NUMBER, "{result:?}");
 }
 
 #[test]
@@ -93,7 +93,7 @@ fn a_u8_width_rejects_3940() {
     // The defect this guards: 3940 is not a uint8, so it must not be accepted
     // and silently read as 0x64.
     let result = run(&flow(0x309e, 3940));
-    assert_eq!(result.error, ERROR_MALFORMED, "{result:?}");
+    assert_eq!(result.error, ERROR_MALFORMED_NUMBER, "{result:?}");
 }
 
 #[test]

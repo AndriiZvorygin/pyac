@@ -43,7 +43,7 @@ pub(super) fn close_programlet_paragraph(
     };
     let result_values = array_at!(frames.result_values, frame_index);
     if has_returned == 0 || sentence.field_count != 0 || sentence.verb_length != 0 {
-        return ERROR_MALFORMED;
+        return ERROR_MALFORMED_PROGRAM;
     }
     if loop_active != 0 && loop_remaining > 1 {
         let mut current = array_at!(frames.controls, frame_index);
@@ -132,7 +132,7 @@ pub(super) fn close_programlet_paragraph(
         array_put!(&mut frames.vector_slots, caller_index, vector_slots);
     } else {
         if !frame_row_is_valid::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&frames.slots, caller_index) {
-            return ERROR_MALFORMED;
+            return ERROR_MALFORMED_PROGRAM;
         }
         let slots =
             frame_row_mut::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&mut frames.slots, caller_index);

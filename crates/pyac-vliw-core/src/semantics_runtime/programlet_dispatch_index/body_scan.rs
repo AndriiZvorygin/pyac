@@ -12,7 +12,7 @@ pub(super) fn find_routine_body_end(
     let mut body_cursor = body_start;
     loop {
         if body_cursor >= codelet_count {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_ADDRESS);
         }
         let (body_length, body_next) = collect_sentence_at(
             words,
@@ -35,7 +35,7 @@ pub(super) fn find_routine_body_end(
             && final_token == MOOD_DEFINITION
             && is_ceremony_definition(&body_sentence, &body_view)
         {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_ADDRESS);
         }
         if !is_branch && final_token == MOOD_PARAGRAPH {
             if !close_matches_verb(
@@ -45,7 +45,7 @@ pub(super) fn find_routine_body_end(
                 verb_start,
                 verb_length,
             )? {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_ADDRESS);
             }
             return Ok(body_next);
         }
@@ -63,7 +63,7 @@ fn close_matches_verb(
     if sentence.field_count == 0 && sentence.verb_length == 0 {
         return Ok(true);
     }
-    let field = sentence.field(NOMINATIVE).ok_or(ERROR_MALFORMED)?;
+    let field = sentence.field(NOMINATIVE).ok_or(ERROR_MALFORMED_ADDRESS)?;
     let mut closing_verb = NameSpan::EMPTY;
     let status = name_span(tokens, field, false, &mut closing_verb);
     if status != 0 {

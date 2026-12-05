@@ -36,7 +36,7 @@ pub(super) fn select_conditional_sentence<W: VliwWord>(
     let mut has_selected_action = false;
     let arguments = array_at!(frames.arguments, frame_index);
     if !frame_row_is_valid::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&frames.slots, frame_index) {
-        return ConditionalSelection::Failed(ERROR_MALFORMED);
+        return ConditionalSelection::Failed(ERROR_MALFORMED_PROGRAM);
     }
     let slots = frame_row::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&frames.slots, frame_index);
     let branch_error = programlet_branch(

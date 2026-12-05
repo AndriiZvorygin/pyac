@@ -43,7 +43,7 @@ pub(super) fn single_codelet(words: &[impl VliwWord], codelet: usize) -> Option<
 
 fn quote_bits(words: &[impl VliwWord], codelet: usize, offset: usize) -> Result<u32, u32> {
     if offset + 2 >= CODELET_WORDS {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_NUMBER);
     }
     let header_word = word(words, codelet, offset);
     let header = quote_header(header_word);
@@ -54,7 +54,7 @@ fn quote_bits(words: &[impl VliwWord], codelet: usize, offset: usize) -> Result<
         || header.explicit != 0
         || ((header_word & 0x0700) >> 8) != 0
     {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_NUMBER);
     }
     let bits = (word(words, codelet, offset + 1) & 0xffff)
         | ((word(words, codelet, offset + 2) & 0xffff) << 16);
@@ -91,7 +91,7 @@ pub(super) fn arithmetic(words: &[impl VliwWord], codelet: usize) -> CoreResult 
         || word(words, codelet, 0) != (expected_index(None, accusative, role_case) | (1 << mood))
         || !zero_tail(words, codelet, mood + 1)
     {
-        return CoreResult::failure(ERROR_MALFORMED, 1);
+        return CoreResult::failure(ERROR_MALFORMED_NUMBER, 1);
     }
 
     let left = f32::from_bits(left_bits);
@@ -134,7 +134,7 @@ pub(super) fn literal(
         );
     }
     if scalar_bytes != 4 || fixed_length != 2 || explicit || offset + 4 >= CODELET_WORDS {
-        return CoreResult::failure(ERROR_MALFORMED, 1);
+        return CoreResult::failure(ERROR_MALFORMED_NUMBER, 1);
     }
     let payload = offset + 1;
     let accusative = payload + 2;
@@ -147,7 +147,7 @@ pub(super) fn literal(
         || word(words, codelet, 0) != expected_head
         || !zero_tail(words, codelet, realis + 1)
     {
-        return CoreResult::failure(ERROR_MALFORMED, 1);
+        return CoreResult::failure(ERROR_MALFORMED_NUMBER, 1);
     }
     if bits & 0x7f80_0000 == 0x7f80_0000 {
         return CoreResult::failure(ERROR_FLOAT_DOMAIN, 1);
@@ -165,21 +165,21 @@ fn vector_literal(
     explicit: bool,
 ) -> CoreResult {
     if !matches!(scalar_bytes, 4 | 8) {
-        return CoreResult::failure(ERROR_MALFORMED, 1);
+        return CoreResult::failure(ERROR_MALFORMED_NUMBER, 1);
     }
     let words_per_value = (scalar_bytes / 2) as usize;
     if words_per_value == 0 {
-        return CoreResult::failure(ERROR_MALFORMED, 1);
+        return CoreResult::failure(ERROR_MALFORMED_NUMBER, 1);
     }
     if explicit && offset + 1 >= CODELET_WORDS {
-        return CoreResult::failure(ERROR_MALFORMED, 1);
+        return CoreResult::failure(ERROR_MALFORMED_NUMBER, 1);
     }
     let length = if explicit {
         word(words, codelet, offset + 1) as usize
     } else {
         match fixed_words.checked_div(words_per_value) {
             Some(length) => length,
-            None => return CoreResult::failure(ERROR_MALFORMED, 1),
+            None => return CoreResult::failure(ERROR_MALFORMED_NUMBER, 1),
         }
     };
     let payload_words = length * words_per_value;
@@ -189,7 +189,7 @@ fn vector_literal(
         || result_words > RESULT_WORDS
         || (!explicit && payload_words != fixed_words)
     {
-        return CoreResult::failure(ERROR_MALFORMED, 1);
+        return CoreResult::failure(ERROR_MALFORMED_NUMBER, 1);
     }
     let payload = offset + if explicit { 2 } else { 1 };
     let accusative = payload + payload_words;
@@ -201,7 +201,7 @@ fn vector_literal(
             != expected_index(nominative.then_some(offset - 1), accusative, realis)
         || !zero_tail(words, codelet, realis + 1)
     {
-        return CoreResult::failure(ERROR_MALFORMED, 1);
+        return CoreResult::failure(ERROR_MALFORMED_NUMBER, 1);
     }
 
     let mut result = CoreResult::empty();

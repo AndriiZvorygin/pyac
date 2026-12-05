@@ -6,7 +6,8 @@ use super::*;
 use pyac::{PyacPackView, decode_pack_view};
 use pyac_vliw_core::{
     DEFAULT_PROGRAMLET_STEP_BUDGET, DependencyActionCompletion, DependencyActionExecutor,
-    DependencyExecutionScratch, ERROR_DIVISION_BY_ZERO, ERROR_FLOAT_DOMAIN, ERROR_MALFORMED,
+    DependencyExecutionScratch, ERROR_DIVISION_BY_ZERO, ERROR_FLOAT_DOMAIN, ERROR_MALFORMED_PROGRAM,
+    ERROR_MALFORMED_VECTOR,
     ERROR_UNSUPPORTED, ERROR_VECTOR_WIDTH, ProgramletDependencyAction,
     ProgramletDependencyActionResult, ProgramletF32Input, ProgramletF32Map, ProgramletF32Operation,
     ProgramletF64Input, ProgramletLaneExecutor, ProgramletStack, StorageView, WorkingStorageView,
@@ -1215,7 +1216,7 @@ impl CudaDevice {
             operation == F64_LANE_EXPONENTIAL && right.len() == left.len()
         };
         if left.is_empty() || left.len() % 2 != 0 || output.len() != left.len() || !valid_right {
-            return Err(CudaLaneFailure::Semantic(ERROR_MALFORMED));
+            return Err(CudaLaneFailure::Semantic(ERROR_MALFORMED_VECTOR));
         }
         let lane_count = left.len() / 2;
         let started = Instant::now();
@@ -1308,11 +1309,11 @@ impl CudaDevice {
         if errors.contains(&ERROR_DIVISION_BY_ZERO) {
             return Err(CudaLaneFailure::Semantic(ERROR_DIVISION_BY_ZERO));
         }
-        if errors.contains(&ERROR_MALFORMED) {
-            return Err(CudaLaneFailure::Semantic(ERROR_MALFORMED));
-        }
-        if errors.iter().any(|error| *error != 0) {
-            return Err(CudaLaneFailure::Semantic(ERROR_UNSUPPORTED));
+        // Any other nonzero word names the failure. Surface it as-is: the
+        // kernel and the CPU core assign the same identity per site, and
+        // collapsing it to a bucket discards where to look.
+        if let Some(&error) = errors.iter().find(|error| **error != 0) {
+            return Err(CudaLaneFailure::Semantic(error));
         }
         Ok((f64::from(kernel_gpu_ms), elapsed(started)))
     }
@@ -1448,12 +1449,12 @@ impl DependencyActionExecutor for CudaDependencyWaveExecutor<'_> {
                 }
             } else {
                 self.error = Some("CUDA dependency action slots are full".to_owned());
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_PROGRAM);
             };
         let slot = &mut self.slots[slot_index];
         if slot.node_index.is_some() {
             self.error = Some("CUDA dependency action slot was already occupied".to_owned());
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_PROGRAM);
         }
         if let Err(error) = slot.host_action.write(action) {
             self.error = Some(error);
@@ -1687,22 +1688,22 @@ impl ProgramletLaneExecutor for CudaProgramletLaneExecutor<'_> {
         let mut result = vec![0u32; lane_count];
         match operation {
             ProgramletF32Operation::Add => {
-                self.add_f32(&left, right.as_deref().ok_or(ERROR_MALFORMED)?, &mut result)?
+                self.add_f32(&left, right.as_deref().ok_or(ERROR_MALFORMED_VECTOR)?, &mut result)?
             }
             ProgramletF32Operation::Maximum => {
-                self.maximum_f32(&left, right.as_deref().ok_or(ERROR_MALFORMED)?, &mut result)?
+                self.maximum_f32(&left, right.as_deref().ok_or(ERROR_MALFORMED_VECTOR)?, &mut result)?
             }
             ProgramletF32Operation::Minimum => {
-                self.minimum_f32(&left, right.as_deref().ok_or(ERROR_MALFORMED)?, &mut result)?
+                self.minimum_f32(&left, right.as_deref().ok_or(ERROR_MALFORMED_VECTOR)?, &mut result)?
             }
             ProgramletF32Operation::Multiply => {
-                self.multiply_scalar_f32(&left, scalar.ok_or(ERROR_MALFORMED)?, &mut result)?
+                self.multiply_scalar_f32(&left, scalar.ok_or(ERROR_MALFORMED_VECTOR)?, &mut result)?
             }
             ProgramletF32Operation::Subtract => {
-                self.subtract_scalar_f32(&left, scalar.ok_or(ERROR_MALFORMED)?, &mut result)?
+                self.subtract_scalar_f32(&left, scalar.ok_or(ERROR_MALFORMED_VECTOR)?, &mut result)?
             }
             ProgramletF32Operation::Divide => {
-                self.divide_scalar_f32(&left, scalar.ok_or(ERROR_MALFORMED)?, &mut result)?
+                self.divide_scalar_f32(&left, scalar.ok_or(ERROR_MALFORMED_VECTOR)?, &mut result)?
             }
             ProgramletF32Operation::Exponential => self.exponential_f32(&left, &mut result)?,
         }

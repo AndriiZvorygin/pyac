@@ -61,11 +61,11 @@ pub fn collect_programlet_dependency_bindings(
 ) -> Result<usize, u32> {
     if frame_index >= MAX_PROGRAMLET_CALL_DEPTH || frame_depth as usize >= MAX_PROGRAMLET_CALL_DEPTH
     {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_PROGRAM);
     }
     let frame = array_at!(frames.controls, frame_index);
     if frame.argument_count as usize > MAX_PROGRAMLET_ARGUMENTS {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_PROGRAM);
     }
     let mut used = 0usize;
     let arguments = array_at!(frames.arguments, frame_index);
@@ -243,7 +243,7 @@ pub fn normalize_programlet_dependency_nodes(
         let binding = bindings[binding_index];
         let name_end = (binding.name_offset as usize)
             .checked_add(binding.name_length as usize)
-            .ok_or(ERROR_MALFORMED)?;
+            .ok_or(ERROR_MALFORMED_PROGRAM)?;
         if binding.name_length == 0 || name_end > names.len() {
             return Ok(None);
         }

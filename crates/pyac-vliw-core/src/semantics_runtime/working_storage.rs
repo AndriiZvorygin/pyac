@@ -102,21 +102,21 @@ impl<'a> WorkingStorageView<'a> {
     }
 
     pub fn write_float32(&mut self, binding: usize, lane: usize, bits: u32) -> Result<(), u32> {
-        let descriptor = *self.bindings.get(binding).ok_or(ERROR_MALFORMED)?;
+        let descriptor = *self.bindings.get(binding).ok_or(ERROR_MALFORMED_VECTOR)?;
         if descriptor.value_kind != VALUE_VECTOR_FLOAT32 || lane >= descriptor.length as usize {
             return Err(ERROR_VECTOR_WIDTH);
         }
         let offset = (descriptor.payload_offset as usize)
             .checked_add(lane)
-            .ok_or(ERROR_MALFORMED)?;
+            .ok_or(ERROR_MALFORMED_VECTOR)?;
         match &mut self.payload {
             WorkingPayload::Exclusive(payload) => {
-                let target = payload.get_mut(offset).ok_or(ERROR_MALFORMED)?;
+                let target = payload.get_mut(offset).ok_or(ERROR_MALFORMED_VECTOR)?;
                 *target = bits;
             }
             WorkingPayload::Parallel { pointer, length } => {
                 if offset >= *length || pointer.is_null() {
-                    return Err(ERROR_MALFORMED);
+                    return Err(ERROR_MALFORMED_VECTOR);
                 }
                 // SAFETY: the constructor's caller proves every concurrent
                 // writer targets a distinct lane and retains the allocation.
@@ -202,7 +202,7 @@ pub fn discover_programlet_working_storage(
                     let token_slot = token_offset % (CODELET_WORDS - 1) + 1;
                     let value = word(words, token_codelet, token_slot);
                     if value > MAX_U16 {
-                        return Err(ERROR_MALFORMED);
+                        return Err(ERROR_MALFORMED_VECTOR);
                     }
                     names[name_count + offset] = value;
                     offset += 1;

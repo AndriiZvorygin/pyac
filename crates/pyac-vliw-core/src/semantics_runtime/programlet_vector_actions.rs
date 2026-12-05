@@ -120,7 +120,7 @@ impl<W: VliwWord> ProgramletF32Map for ProgramletF32ArgumentMap<'_, '_, '_, '_, 
     fn input_lane_bits(&mut self, input: usize, lane: usize) -> Result<u32, u32> {
         let argument = match input {
             0 => self.input,
-            1 => self.other.ok_or(ERROR_MALFORMED)?,
+            1 => self.other.ok_or(ERROR_MALFORMED_VECTOR)?,
             _ => return Err(ERROR_UNSUPPORTED),
         };
         let value = select_programlet_vector_argument_element(
@@ -194,17 +194,17 @@ pub(super) fn apply_f32(
         let input = f32::from_bits(array_at!(values, lane));
         let other_value = other.map(|value| f32::from_bits(array_at!(value.values, lane)));
         let output = match verb {
-            PLUS => input + other_value.ok_or(ERROR_MALFORMED)?,
+            PLUS => input + other_value.ok_or(ERROR_MALFORMED_VECTOR)?,
             MAXIMUM_FIRST => other_value
                 .map(|other| if other > input { other } else { input })
-                .ok_or(ERROR_MALFORMED)?,
+                .ok_or(ERROR_MALFORMED_VECTOR)?,
             MINIMUM_FIRST => other_value
                 .map(|other| if other < input { other } else { input })
-                .ok_or(ERROR_MALFORMED)?,
-            MULTIPLY => input * scalar_value.ok_or(ERROR_MALFORMED)?,
-            SUBTRACT_VERB => input - scalar_value.ok_or(ERROR_MALFORMED)?,
+                .ok_or(ERROR_MALFORMED_VECTOR)?,
+            MULTIPLY => input * scalar_value.ok_or(ERROR_MALFORMED_VECTOR)?,
+            SUBTRACT_VERB => input - scalar_value.ok_or(ERROR_MALFORMED_VECTOR)?,
             DIVIDE_VERB => {
-                let divisor = scalar_value.ok_or(ERROR_MALFORMED)?;
+                let divisor = scalar_value.ok_or(ERROR_MALFORMED_VECTOR)?;
                 if divisor == 0.0 {
                     return Err(ERROR_DIVISION_BY_ZERO);
                 }
@@ -252,17 +252,17 @@ pub(super) fn apply_f64(
             )
         });
         let output = match verb {
-            PLUS => input + other_value.ok_or(ERROR_MALFORMED)?,
+            PLUS => input + other_value.ok_or(ERROR_MALFORMED_VECTOR)?,
             MAXIMUM_FIRST => other_value
                 .map(|other| if other > input { other } else { input })
-                .ok_or(ERROR_MALFORMED)?,
+                .ok_or(ERROR_MALFORMED_VECTOR)?,
             MINIMUM_FIRST => other_value
                 .map(|other| if other < input { other } else { input })
-                .ok_or(ERROR_MALFORMED)?,
-            MULTIPLY => input * scalar_value.ok_or(ERROR_MALFORMED)?,
-            SUBTRACT_VERB => input - scalar_value.ok_or(ERROR_MALFORMED)?,
+                .ok_or(ERROR_MALFORMED_VECTOR)?,
+            MULTIPLY => input * scalar_value.ok_or(ERROR_MALFORMED_VECTOR)?,
+            SUBTRACT_VERB => input - scalar_value.ok_or(ERROR_MALFORMED_VECTOR)?,
             DIVIDE_VERB => {
-                let divisor = scalar_value.ok_or(ERROR_MALFORMED)?;
+                let divisor = scalar_value.ok_or(ERROR_MALFORMED_VECTOR)?;
                 if divisor == 0.0 {
                     return Err(ERROR_DIVISION_BY_ZERO);
                 }
@@ -472,8 +472,8 @@ pub(super) fn apply_programlet_vector_action(
     if sentence.mood != DEONTIC || !is_programlet_vector_verb(sentence, tokens) {
         return Err(ERROR_UNSUPPORTED);
     }
-    let source = sentence.field(SOURCE).ok_or(ERROR_MALFORMED)?;
-    let output = sentence.field(DESTINATION).ok_or(ERROR_MALFORMED)?;
+    let source = sentence.field(SOURCE).ok_or(ERROR_MALFORMED_VECTOR)?;
+    let output = sentence.field(DESTINATION).ok_or(ERROR_MALFORMED_VECTOR)?;
     if sentence.field_count
         != if sentence.field(COMITATIVE).is_some() {
             3
@@ -481,12 +481,12 @@ pub(super) fn apply_programlet_vector_action(
             2
         }
     {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_VECTOR);
     }
     let verb = if sentence.verb_length == 2 {
         let second = sentence_at!(*tokens, sentence.verb_start + 1);
         if second != MAXIMUM_SECOND && second != MINIMUM_SECOND {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_VECTOR);
         }
         sentence_at!(*tokens, sentence.verb_start)
     } else {
@@ -497,13 +497,13 @@ pub(super) fn apply_programlet_vector_action(
     if elementwise_minimum
         && !programlet_field_is_vector(
             tokens,
-            sentence.field(COMITATIVE).ok_or(ERROR_MALFORMED)?,
+            sentence.field(COMITATIVE).ok_or(ERROR_MALFORMED_VECTOR)?,
             symbols,
             arguments,
             vector_slots,
         )
     {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_VECTOR);
     }
     if (verb == MAXIMUM_FIRST && !elementwise_maximum)
         || (verb == MINIMUM_FIRST && !elementwise_minimum)
@@ -654,7 +654,7 @@ pub(super) fn apply_programlet_vector_action(
             && argument.vector_length as usize > MAX_VECTOR_LANES
         {
             if sentence.field(COMITATIVE).is_some() {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_VECTOR);
             }
             let mut output_name = NameSpan::EMPTY;
             let mut output_kind = 0;
@@ -709,7 +709,7 @@ pub(super) fn apply_programlet_vector_action(
             && argument.vector_length as usize > MAX_VECTOR_LANES
         {
             if sentence.field(COMITATIVE).is_some() {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_VECTOR);
             }
             let mut output_name = NameSpan::EMPTY;
             let mut output_kind = 0;
@@ -797,7 +797,7 @@ pub(super) fn apply_programlet_vector_action(
 
             let vector_operand = matches!(verb, PLUS | MAXIMUM_FIRST | MINIMUM_FIRST);
             let other_argument = if vector_operand {
-                let field = sentence.field(COMITATIVE).ok_or(ERROR_MALFORMED)?;
+                let field = sentence.field(COMITATIVE).ok_or(ERROR_MALFORMED_VECTOR)?;
                 let argument = programlet_vector_argument_reference(
                     tokens,
                     field,
@@ -834,7 +834,7 @@ pub(super) fn apply_programlet_vector_action(
             } else {
                 Some(read_programlet_float(
                     tokens,
-                    sentence.field(COMITATIVE).ok_or(ERROR_MALFORMED)?,
+                    sentence.field(COMITATIVE).ok_or(ERROR_MALFORMED_VECTOR)?,
                     symbols,
                     arguments,
                     slots,
@@ -846,7 +846,7 @@ pub(super) fn apply_programlet_vector_action(
                 return Err(ERROR_UNSUPPORTED);
             }
             if verb == EXPONENTIAL_VERB && sentence.field(COMITATIVE).is_some() {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_VECTOR);
             }
             let mut output_name = NameSpan::EMPTY;
             let mut output_kind = 0;
@@ -860,7 +860,7 @@ pub(super) fn apply_programlet_vector_action(
             }
             let output_slot =
                 find_programlet_vector_slot(tokens, output_name, symbols, vector_slots)
-                    .ok_or(ERROR_MALFORMED)?;
+                    .ok_or(ERROR_MALFORMED_VECTOR)?;
             let output_slot = array_at!(*vector_slots, output_slot);
             if output_slot.value_kind != VALUE_VECTOR_FLOAT32
                 || output_slot.length as usize != length
@@ -872,15 +872,15 @@ pub(super) fn apply_programlet_vector_action(
             let descriptor = *working_storage
                 .bindings()
                 .get(binding)
-                .ok_or(ERROR_MALFORMED)?;
+                .ok_or(ERROR_MALFORMED_VECTOR)?;
             if descriptor.value_kind != VALUE_VECTOR_FLOAT32 || descriptor.length as usize != length
             {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_VECTOR);
             }
             if working_storage.read_float32(binding, 0).is_none()
                 || working_storage.read_float32(binding, length - 1).is_none()
             {
-                return Err(ERROR_MALFORMED);
+                return Err(ERROR_MALFORMED_VECTOR);
             }
 
             let mut lanes = ProgramletF32ArgumentMap {
@@ -917,7 +917,7 @@ pub(super) fn apply_programlet_vector_action(
         || (verb == MINIMUM_FIRST && !elementwise_minimum);
     if verb == SUM_VERB || extremum_reduction {
         if sentence.field(COMITATIVE).is_some() {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_VECTOR);
         }
         let mut output_name = NameSpan::EMPTY;
         let mut output_kind = 0;
@@ -988,7 +988,7 @@ pub(super) fn apply_programlet_vector_action(
         return Ok(());
     }
     let other = if matches!(verb, PLUS | MAXIMUM_FIRST | MINIMUM_FIRST) {
-        let field = sentence.field(COMITATIVE).ok_or(ERROR_MALFORMED)?;
+        let field = sentence.field(COMITATIVE).ok_or(ERROR_MALFORMED_VECTOR)?;
         Some(read_programlet_vector(
             tokens,
             field,
@@ -1027,7 +1027,7 @@ pub(super) fn apply_programlet_vector_action(
         EXPONENTIAL_VERB | PLUS | MAXIMUM_FIRST | MINIMUM_FIRST
     ) && scalar.is_none()
     {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_VECTOR);
     }
     if let Some(value) = scalar
         && !vector_precision_matches(vector.kind, value.kind)

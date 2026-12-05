@@ -28,7 +28,7 @@ pub(super) fn zero_tail(words: &[impl VliwWord], codelet: usize, from: usize) ->
 
 pub(super) fn number_operator(operator: u32, left: u32, right: u32) -> Result<u32, u32> {
     if left > MAX_U16 || right > MAX_U16 {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_NUMBER);
     }
     match operator {
         PLUS => Ok((left + right).min(MAX_U16)),
@@ -78,12 +78,12 @@ pub(super) fn arithmetic(words: &[impl VliwWord], codelet: usize) -> Option<Core
         return Some(CoreResult::failure(ERROR_UNSUPPORTED, 1));
     }
     if word(words, codelet, 0) != 0x0149 || !zero_tail(words, codelet, 9) {
-        return Some(CoreResult::failure(ERROR_MALFORMED, 1));
+        return Some(CoreResult::failure(ERROR_MALFORMED_NUMBER, 1));
     }
     let left = word(words, codelet, 2);
     let right = word(words, codelet, 5);
     if left > MAX_U16 || right > MAX_U16 {
-        return Some(CoreResult::failure(ERROR_MALFORMED, 1));
+        return Some(CoreResult::failure(ERROR_MALFORMED_NUMBER, 1));
     }
     match number_operator(op, left, right) {
         Ok(value) => Some(CoreResult::scalar(VALUE_UNSIGNED, value, 0, 1)),
@@ -106,7 +106,7 @@ pub(super) fn invert(words: &[impl VliwWord], codelet: usize) -> Option<CoreResu
         || word(words, codelet, 5) != 0
         || !zero_tail(words, codelet, 9)
     {
-        return Some(CoreResult::failure(ERROR_MALFORMED, 1));
+        return Some(CoreResult::failure(ERROR_MALFORMED_NUMBER, 1));
     }
     let signed = (-(value as i32)) as u32;
     Some(CoreResult::scalar(
@@ -131,7 +131,7 @@ pub(super) fn boolean_literal(words: &[impl VliwWord], codelet: usize) -> Option
         return None;
     }
     if word(words, codelet, 0) != 0x15 || !zero_tail(words, codelet, 5) {
-        return Some(CoreResult::failure(ERROR_MALFORMED, 1));
+        return Some(CoreResult::failure(ERROR_MALFORMED_NUMBER, 1));
     }
     Some(CoreResult::scalar(
         VALUE_BOOLEAN,
@@ -228,7 +228,7 @@ pub(super) fn literal(words: &[impl VliwWord], codelet: usize) -> Option<CoreRes
     if header == DATE_QUOTE {
         let payload = offset + 1;
         if scalar_bytes != 8 || explicit || payload + 4 >= CODELET_WORDS {
-            return Some(CoreResult::failure(ERROR_MALFORMED, 1));
+            return Some(CoreResult::failure(ERROR_MALFORMED_NUMBER, 1));
         }
         // Four little-endian 16-bit quote words are retained as two 32-bit
         // halves so the shader core does not require SPIR-V Int64.
@@ -240,7 +240,7 @@ pub(super) fn literal(words: &[impl VliwWord], codelet: usize) -> Option<CoreRes
             || word(words, codelet, 0) != expected_head
             || !zero_tail(words, codelet, realis + 1)
         {
-            return Some(CoreResult::failure(ERROR_MALFORMED, 1));
+            return Some(CoreResult::failure(ERROR_MALFORMED_NUMBER, 1));
         }
         let low = word(words, codelet, payload) | (word(words, codelet, payload + 1) << 16);
         let high = word(words, codelet, payload + 2) | (word(words, codelet, payload + 3) << 16);
@@ -257,7 +257,7 @@ pub(super) fn literal(words: &[impl VliwWord], codelet: usize) -> Option<CoreRes
         _fixed_length
     };
     if length == 0 || length > MAX_VECTOR_LANES || payload + length + 1 >= CODELET_WORDS {
-        return Some(CoreResult::failure(ERROR_MALFORMED, 1));
+        return Some(CoreResult::failure(ERROR_MALFORMED_NUMBER, 1));
     }
     let accusative = payload + length;
     let realis = accusative + 1;
@@ -267,7 +267,7 @@ pub(super) fn literal(words: &[impl VliwWord], codelet: usize) -> Option<CoreRes
         || word(words, codelet, 0) != expected_head
         || !zero_tail(words, codelet, realis + 1)
     {
-        return Some(CoreResult::failure(ERROR_MALFORMED, 1));
+        return Some(CoreResult::failure(ERROR_MALFORMED_NUMBER, 1));
     }
     let mut result = CoreResult::empty();
     result.value_kind = if sort == 4 {
@@ -328,7 +328,7 @@ pub(super) fn vector_arithmetic(words: &[impl VliwWord], codelet: usize) -> Opti
     let accusative = left_end;
     let right_offset = accusative + 1;
     if right_offset >= CODELET_WORDS || word(words, codelet, accusative) != ACCUSATIVE {
-        return Some(CoreResult::failure(ERROR_MALFORMED, 1));
+        return Some(CoreResult::failure(ERROR_MALFORMED_NUMBER, 1));
     }
 
     let right_header = word(words, codelet, right_offset);
@@ -370,7 +370,7 @@ pub(super) fn vector_arithmetic(words: &[impl VliwWord], codelet: usize) -> Opti
             != (expected_index(None, accusative, case_offset) | (1 << mood_offset))
         || !zero_tail(words, codelet, mood_offset + 1)
     {
-        return Some(CoreResult::failure(ERROR_MALFORMED, 1));
+        return Some(CoreResult::failure(ERROR_MALFORMED_NUMBER, 1));
     }
     let operator = word(words, codelet, op_offset);
     let mut result = CoreResult::empty();
@@ -390,7 +390,7 @@ pub(super) fn vector_arithmetic(words: &[impl VliwWord], codelet: usize) -> Opti
             word(words, codelet, right_start)
         };
         if left > MAX_U16 || right > MAX_U16 {
-            return Some(CoreResult::failure(ERROR_MALFORMED, 1));
+            return Some(CoreResult::failure(ERROR_MALFORMED_NUMBER, 1));
         }
         match number_operator(operator, left, right) {
             Ok(value) => array_put!(&mut result.values, i, value),

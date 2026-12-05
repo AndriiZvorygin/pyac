@@ -133,7 +133,7 @@ fn vector_literal(words: &[impl VliwWord], start: usize, group_len: usize) -> Op
         while word_index < words_per_value {
             let value = match next_indexed_word(words, &mut payload_codelet, &mut payload_slot) {
                 Some(value) => value & 0xffff,
-                None => return Some(CoreResult::failure(ERROR_MALFORMED, group_len as u32)),
+                None => return Some(CoreResult::failure(ERROR_MALFORMED_VECTOR, group_len as u32)),
             };
             array_put!(&mut value_words, word_index, value);
             word_index += 1;
@@ -173,7 +173,7 @@ fn vector_literal(words: &[impl VliwWord], start: usize, group_len: usize) -> Op
                 && next_indexed_word(words, &mut payload_codelet, &mut payload_slot)
                     == Some(REALIS)));
     if !valid_tail {
-        return Some(CoreResult::failure(ERROR_MALFORMED, group_len as u32));
+        return Some(CoreResult::failure(ERROR_MALFORMED_VECTOR, group_len as u32));
     }
     let last_codelet = start + group_len - 1;
     let padding_is_zero = if payload_codelet == start + group_len && payload_slot == 1 {
@@ -190,7 +190,7 @@ fn vector_literal(words: &[impl VliwWord], start: usize, group_len: usize) -> Op
         false
     };
     if !padding_is_zero {
-        return Some(CoreResult::failure(ERROR_MALFORMED, group_len as u32));
+        return Some(CoreResult::failure(ERROR_MALFORMED_VECTOR, group_len as u32));
     }
 
     Some(result)

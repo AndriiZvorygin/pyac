@@ -57,7 +57,7 @@ fn rejects_matrix_shape_that_does_not_match_its_payload_length() {
     let mut words = std::vec::Vec::new();
     let start = append_matrix_row_dot(&mut words, 0);
     let result = interpret_group_with_storage(&words, start, 1, &storage);
-    assert_eq!(result.error, ERROR_MALFORMED);
+    assert_eq!(result.error, ERROR_MALFORMED_SECTION);
 }
 
 #[test]

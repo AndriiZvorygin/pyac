@@ -69,11 +69,11 @@ pub(super) fn apply_programlet_standard_deviation(
         || (epsilon_field.is_some() && sentence.field_count != 3)
         || (epsilon_field.is_none() && sentence.field_count != 2)
     {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_VECTOR);
     }
     let mut input = read_programlet_float(
         tokens,
-        sentence.field(SOURCE).ok_or(ERROR_MALFORMED)?,
+        sentence.field(SOURCE).ok_or(ERROR_MALFORMED_VECTOR)?,
         symbols,
         arguments,
         slots,
@@ -169,7 +169,7 @@ pub(super) fn apply_programlet_standard_deviation(
     };
     write_programlet_scalar(
         tokens,
-        sentence.field(DESTINATION).ok_or(ERROR_MALFORMED)?,
+        sentence.field(DESTINATION).ok_or(ERROR_MALFORMED_VECTOR)?,
         symbols,
         symbol_used,
         VALUE_FLOAT,

@@ -86,7 +86,7 @@ fn execute_numeric_programlet_at_with_directory_view(
         let mut frame = array_at!(frames.controls, frame_index);
         let pc = frame.program_counter as usize;
         if pc >= frame.routine_end as usize {
-            return CoreResult::failure(ERROR_MALFORMED, steps);
+            return CoreResult::failure(ERROR_MALFORMED_PROGRAM, steps);
         }
         let routine_has_v1_return = if frame.state == 1 && dependency_scratch.is_some() {
             let routine_start = frame.routine_start;
@@ -252,7 +252,7 @@ fn execute_numeric_programlet_at_with_directory_view(
                         &frames.slots,
                         frame_index,
                     ) {
-                        return CoreResult::failure(ERROR_MALFORMED, steps);
+                        return CoreResult::failure(ERROR_MALFORMED_PROGRAM, steps);
                     }
                     let slots = frame_row_mut::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(
                         &mut frames.slots,
@@ -280,7 +280,7 @@ fn execute_numeric_programlet_at_with_directory_view(
                         &frames.slots,
                         frame_index,
                     ) {
-                        return CoreResult::failure(ERROR_MALFORMED, steps);
+                        return CoreResult::failure(ERROR_MALFORMED_PROGRAM, steps);
                     }
                     let arguments = array_at!(frames.arguments, frame_index);
                     let slots = frame_row_mut::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(
@@ -315,7 +315,7 @@ fn execute_numeric_programlet_at_with_directory_view(
                         &frames.slots,
                         frame_index,
                     ) {
-                        return CoreResult::failure(ERROR_MALFORMED, steps);
+                        return CoreResult::failure(ERROR_MALFORMED_PROGRAM, steps);
                     }
                     let arguments = array_at!(frames.arguments, frame_index);
                     let vector_slots = array_at!(frames.vector_slots, frame_index);
@@ -371,7 +371,7 @@ fn execute_numeric_programlet_at_with_directory_view(
                         &frames.slots,
                         frame_index,
                     ) {
-                        return CoreResult::failure(ERROR_MALFORMED, steps);
+                        return CoreResult::failure(ERROR_MALFORMED_PROGRAM, steps);
                     }
                     let slots = frame_row_mut::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(
                         &mut frames.slots,
@@ -422,7 +422,7 @@ fn execute_numeric_programlet_at_with_directory_view(
                         &frames.slots,
                         frame_index,
                     ) {
-                        return CoreResult::failure(ERROR_MALFORMED, steps);
+                        return CoreResult::failure(ERROR_MALFORMED_PROGRAM, steps);
                     }
                     let slots = frame_row_mut::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(
                         &mut frames.slots,
@@ -506,5 +506,5 @@ fn execute_numeric_programlet_at_with_directory_view(
         }
         array_put!(&mut frames.controls, frame_index, frame);
     }
-    CoreResult::failure(ERROR_MALFORMED, steps)
+    CoreResult::failure(ERROR_MALFORMED_PROGRAM, steps)
 }

@@ -36,9 +36,9 @@ pub(super) fn declare_programlet_vector_local(
     working_storage: &WorkingStorageView<'_>,
 ) -> Result<(), u32> {
     if sentence.field_count != 2 || length == 0 || length > MAX_U16 as usize {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_VECTOR);
     }
-    let name_field = sentence.field(NOMINATIVE).ok_or(ERROR_MALFORMED)?;
+    let name_field = sentence.field(NOMINATIVE).ok_or(ERROR_MALFORMED_VECTOR)?;
     let mut name = NameSpan::EMPTY;
     let mut declared_kind = 0;
     let error = typed_output_name(tokens, name_field, &mut name, &mut declared_kind);
@@ -50,13 +50,13 @@ pub(super) fn declare_programlet_vector_local(
     }
     let storage_binding = if length > MAX_VECTOR_LANES {
         let binding =
-            find_working_storage_binding(tokens, name, working_storage).ok_or(ERROR_MALFORMED)?;
+            find_working_storage_binding(tokens, name, working_storage).ok_or(ERROR_MALFORMED_VECTOR)?;
         let descriptor = *working_storage
             .bindings()
             .get(binding)
-            .ok_or(ERROR_MALFORMED)?;
+            .ok_or(ERROR_MALFORMED_VECTOR)?;
         if descriptor.value_kind != VALUE_VECTOR_FLOAT32 || descriptor.length as usize != length {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_VECTOR);
         }
         binding as u32 + 1
     } else {
@@ -70,7 +70,7 @@ pub(super) fn declare_programlet_vector_local(
         {
             return Ok(());
         }
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_VECTOR);
     }
     let mut target = 0;
     while target < vector_slots.len() && array_at!(*vector_slots, target).value_kind != 0 {
@@ -128,10 +128,10 @@ pub(super) fn apply_programlet_dot_product_store(
     let has_input_position = sentence.field(SEQUENCE_WAY).is_some();
     let expected_field_count = 3 + usize::from(has_output_lane) + usize::from(has_input_position);
     if sentence.field_count != expected_field_count {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_VECTOR);
     }
-    let left_field = sentence.field(ACCUSATIVE).ok_or(ERROR_MALFORMED)?;
-    let right_field = sentence.field(INSTRUMENTAL).ok_or(ERROR_MALFORMED)?;
+    let left_field = sentence.field(ACCUSATIVE).ok_or(ERROR_MALFORMED_VECTOR)?;
+    let right_field = sentence.field(INSTRUMENTAL).ok_or(ERROR_MALFORMED_VECTOR)?;
     let left_reference = programlet_vector_argument_reference(
         tokens,
         left_field,
@@ -193,7 +193,7 @@ pub(super) fn apply_programlet_dot_product_store(
         // `atindex` (`pwoh`, Sequence-way HNUC `0x6127`) selects the first
         // dimension position in the left matrix (`zric hwet`, mathematical
         // matrix; OEWN 2025 `n:08284561-n`).
-        let field = sentence.field(SEQUENCE_WAY).ok_or(ERROR_MALFORMED)?;
+        let field = sentence.field(SEQUENCE_WAY).ok_or(ERROR_MALFORMED_VECTOR)?;
         let mut index = ProgramletNumber::EMPTY;
         let error = resolve_programlet_value(tokens, field, symbols, arguments, slots, &mut index);
         if error != 0 {
@@ -214,7 +214,7 @@ pub(super) fn apply_programlet_dot_product_store(
         None
     };
     let row_index = if right_rank == 2 {
-        let index = output_index.ok_or(ERROR_MALFORMED)?;
+        let index = output_index.ok_or(ERROR_MALFORMED_VECTOR)?;
         if index >= right_reference.vector_source_length as usize {
             return Err(ERROR_VECTOR_WIDTH);
         }
@@ -340,7 +340,7 @@ pub(super) fn apply_programlet_dot_product_store(
             }
         }
     };
-    let destination = sentence.field(DESTINATION).ok_or(ERROR_MALFORMED)?;
+    let destination = sentence.field(DESTINATION).ok_or(ERROR_MALFORMED_VECTOR)?;
     if let Some(index) = output_index {
         write_programlet_vector_lane(
             tokens,
@@ -441,12 +441,12 @@ pub(super) fn apply_programlet_vector_select(
     storage: &StorageView<'_>,
 ) -> Result<(), u32> {
     if sentence.field_count != 3 {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_VECTOR);
     }
     let mut index = ProgramletNumber::EMPTY;
     let error = resolve_programlet_value(
         tokens,
-        sentence.field(LOCATIVE).ok_or(ERROR_MALFORMED)?,
+        sentence.field(LOCATIVE).ok_or(ERROR_MALFORMED_VECTOR)?,
         symbols,
         arguments,
         slots,
@@ -461,7 +461,7 @@ pub(super) fn apply_programlet_vector_select(
     let lane = index.bits as usize;
     let value = select_programlet_vector_element(
         tokens,
-        sentence.field(PERLATIVE).ok_or(ERROR_MALFORMED)?,
+        sentence.field(PERLATIVE).ok_or(ERROR_MALFORMED_VECTOR)?,
         symbols,
         arguments,
         frame_index,
@@ -478,7 +478,7 @@ pub(super) fn apply_programlet_vector_select(
     };
     write_programlet_scalar(
         tokens,
-        sentence.field(DESTINATION).ok_or(ERROR_MALFORMED)?,
+        sentence.field(DESTINATION).ok_or(ERROR_MALFORMED_VECTOR)?,
         symbols,
         symbol_used,
         expected_kind,

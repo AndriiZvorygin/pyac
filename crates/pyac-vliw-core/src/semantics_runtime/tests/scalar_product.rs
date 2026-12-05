@@ -440,7 +440,7 @@ fn rejects_unbound_duplicate_and_width_mismatched_named_dot_operands() {
     let start = append_named_dot(&mut duplicate, 0x4123, 0x4567);
     assert_eq!(
         interpret_group(&duplicate, start, duplicate.len() / CODELET_WORDS).error,
-        ERROR_MALFORMED
+        ERROR_MALFORMED_VECTOR
     );
 
     let mut mismatched = std::vec::Vec::new();
@@ -508,5 +508,5 @@ fn rejects_mismatched_lengths_types_and_non_finite_results() {
 fn rejects_scalar_product_with_missing_case_boundary() {
     let mut codelets = scalar_product_codelets(&[1.0, 2.0], &[3.0, 4.0], 4, 4);
     codelets[0][0] ^= 1 << 8;
-    assert_eq!(interpret(&codelets).error, ERROR_MALFORMED);
+    assert_eq!(interpret(&codelets).error, ERROR_MALFORMED_VECTOR);
 }

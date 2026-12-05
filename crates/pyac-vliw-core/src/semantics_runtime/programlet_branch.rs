@@ -39,7 +39,7 @@ pub(super) fn parse_programlet_conditional_action_arms(
         return ERROR_UNSUPPORTED;
     };
     if conditional_at == 0 {
-        return ERROR_MALFORMED;
+        return ERROR_MALFORMED_PROGRAM;
     }
     let mut first_mood = conditional_at + 1;
     while first_mood < tokens.len()
@@ -154,7 +154,7 @@ pub(super) fn programlet_branch(
         return ERROR_UNSUPPORTED;
     };
     if conditional_at == 0 {
-        return ERROR_MALFORMED;
+        return ERROR_MALFORMED_PROGRAM;
     }
     let predicate = if matches!(
         sentence_at!(*tokens, conditional_at - 1),
@@ -186,10 +186,10 @@ pub(super) fn programlet_branch(
             index += 1;
         }
         let Some(accusative_at) = accusative_at else {
-            return ERROR_MALFORMED;
+            return ERROR_MALFORMED_PROGRAM;
         };
         let Some(source_at) = source_at else {
-            return ERROR_MALFORMED;
+            return ERROR_MALFORMED_PROGRAM;
         };
         if source_at <= accusative_at || source_at + 2 != conditional_at {
             return ERROR_UNSUPPORTED;
@@ -288,7 +288,7 @@ pub(super) fn unsigned_programlet_operand(
         return Err(ERROR_UNSUPPORTED);
     }
     if value.bits > MAX_U16 {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_PROGRAM);
     }
     Ok(value.bits)
 }
@@ -304,6 +304,6 @@ pub(super) fn first_present_operand(
     } else if second_present {
         Ok(second)
     } else {
-        Err(ERROR_MALFORMED)
+        Err(ERROR_MALFORMED_PROGRAM)
     }
 }

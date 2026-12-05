@@ -75,7 +75,7 @@ impl DependencyActionExecutor for SequentialDependencyActionExecutor {
         results: &mut [ProgramletDependencyActionResult],
     ) -> Result<(), u32> {
         if actions.len() != results.len() {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_PROGRAM);
         }
         for (action, result) in actions.iter().zip(results.iter_mut()) {
             *result = evaluate_programlet_dependency_action(*action);
@@ -199,7 +199,7 @@ pub(super) fn supported_local_action_prefix_end(
             cursor,
         )?;
         if next_codelet > end {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_PROGRAM);
         }
         let tokens = SentenceView::new(words, base_codelet + cursor, token_count);
         let mut sentence = ParsedSentence::empty();
@@ -273,7 +273,7 @@ pub fn execute_scheduled_local_actions_with_executor(
         return Err(if step_budget == 0 {
             ERROR_STEP_BUDGET
         } else {
-            ERROR_MALFORMED
+            ERROR_MALFORMED_PROGRAM
         });
     }
     let binding_count = collect_programlet_dependency_bindings(
@@ -365,7 +365,7 @@ pub fn execute_scheduled_local_actions_with_executor(
         &mut scratch.scheduled,
     ) {
         Ok(waves) => waves,
-        Err(ERROR_MALFORMED | ERROR_FRAME_CAPACITY) => return Ok(None),
+        Err(ERROR_MALFORMED_PROGRAM | ERROR_FRAME_CAPACITY) => return Ok(None),
         Err(error) => return Err(error),
     };
     if wave_count == 0 {
@@ -416,7 +416,7 @@ pub fn execute_scheduled_local_actions_with_executor(
             &mut scratch.ready,
         )?;
         if ready_count == 0 {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_PROGRAM);
         }
         let mut position = 0usize;
         while position < ready_count {
@@ -459,7 +459,7 @@ pub fn execute_scheduled_local_actions_with_executor(
             return Err(error.error);
         }
         if !frame_row_is_valid::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&frames.slots, frame_index) {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_PROGRAM);
         }
         for (action, result) in wave_actions.iter().zip(wave_results.iter()) {
             validate_dependency_action_result(action, result, frames, frame_index)?;
@@ -547,7 +547,7 @@ fn execute_pipelined_local_actions(
         }
 
         if in_flight == 0 {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_PROGRAM);
         }
         let mut completion = DependencyActionCompletion::EMPTY;
         executor.wait_completion(&mut completion)?;
@@ -556,7 +556,7 @@ fn execute_pipelined_local_actions(
             || !scratch.scheduled[node_index]
             || scratch.completed[node_index]
         {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_PROGRAM);
         }
         if completion.result.error != 0 {
             return Err(completion.result.error);
@@ -586,11 +586,11 @@ fn validate_dependency_action_result(
 ) -> Result<(), u32> {
     if action.kind == PROGRAMLET_DEPENDENCY_ACTION_VECTOR {
         if frame_index >= MAX_PROGRAMLET_CALL_DEPTH {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_PROGRAM);
         }
         let slot_index = action.target_slot as usize;
         if slot_index >= MAX_PROGRAMLET_VECTOR_LOCAL_SLOTS {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_PROGRAM);
         }
         let vector_slot_offset = frame_index * MAX_PROGRAMLET_VECTOR_LOCAL_SLOTS + slot_index;
         let slot = programlet_vector_slot_at(frames, vector_slot_offset);
@@ -609,7 +609,7 @@ fn validate_dependency_action_result(
     if !frame_row_is_valid::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&frames.slots, frame_index)
         || action.target_slot as usize >= MAX_PROGRAMLET_LOCAL_SLOTS
     {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_PROGRAM);
     }
     Ok(())
 }
@@ -661,5 +661,5 @@ fn sentence_start_for_ordinal(
         cursor = next_codelet;
         index += 1;
     }
-    Err(ERROR_MALFORMED)
+    Err(ERROR_MALFORMED_PROGRAM)
 }

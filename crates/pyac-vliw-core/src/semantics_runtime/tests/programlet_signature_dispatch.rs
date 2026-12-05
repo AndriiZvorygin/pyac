@@ -174,7 +174,7 @@ fn prepared_signature_directory_matches_in_interpreter_directory_build() {
         &mut symbols,
         &mut frames,
     );
-    assert_eq!(malformed.error, ERROR_MALFORMED);
+    assert_eq!(malformed.error, ERROR_MALFORMED_ADDRESS);
 }
 
 #[test]

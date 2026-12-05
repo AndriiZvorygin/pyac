@@ -20,18 +20,18 @@ fn skip_named_number_target(cursor: &mut Cursor, words: &[impl VliwWord]) -> Res
         typed = true;
     }
     if !typed {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_VECTOR);
     }
     if cursor.peek(words, false) == Some(NAME_TYPE) {
         cursor.read(words, false);
     }
     let mut name_words = 0;
     while cursor.peek(words, false).is_some() {
-        cursor.read(words, false).ok_or(ERROR_MALFORMED)?;
+        cursor.read(words, false).ok_or(ERROR_MALFORMED_VECTOR)?;
         name_words += 1;
     }
     if name_words == 0 || cursor.read(words, true) != Some(DESTINATION) {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_VECTOR);
     }
     Ok(())
 }
@@ -110,7 +110,7 @@ pub(super) fn vector_argmax_group(
             name_length += 1;
         }
         if name_length == 0 || cursor.read(words, true) != Some(ACCUSATIVE) {
-            return CoreResult::failure(ERROR_MALFORMED, group_len as u32);
+            return CoreResult::failure(ERROR_MALFORMED_VECTOR, group_len as u32);
         }
         match resolve_named_vector_for_read(
             words,
@@ -139,7 +139,7 @@ pub(super) fn vector_argmax_group(
             Err(error) => return CoreResult::failure(error, group_len as u32),
         };
         if cursor.read(words, true) != Some(ACCUSATIVE) {
-            return CoreResult::failure(ERROR_MALFORMED, group_len as u32);
+            return CoreResult::failure(ERROR_MALFORMED_VECTOR, group_len as u32);
         }
         let mut result = CoreResult::empty();
         result.value_kind = vector.kind;
@@ -155,7 +155,7 @@ pub(super) fn vector_argmax_group(
         || cursor.read(words, true) != Some(DEONTIC)
         || !cursor.zero_tail(words)
     {
-        return CoreResult::failure(ERROR_MALFORMED, group_len as u32);
+        return CoreResult::failure(ERROR_MALFORMED_VECTOR, group_len as u32);
     }
     if select_signature_route(words, start, group_len) != Ok(ROUTE_VECTOR_ARGMAX) {
         return CoreResult::failure(ERROR_UNSUPPORTED, group_len as u32);

@@ -298,7 +298,7 @@ fn rejects_missing_duplicate_mistyped_and_width_mismatched_inputs() {
     let start = append_evaluation(&mut duplicate, PREDICTION, ANSWER);
     assert_eq!(
         interpret_group(&duplicate, start, duplicate.len() / CODELET_WORDS).error,
-        ERROR_MALFORMED
+        ERROR_MALFORMED_VECTOR
     );
 
     assert_eq!(evaluate(&[1.0, 2.0], &[1.0]).error, ERROR_VECTOR_WIDTH);

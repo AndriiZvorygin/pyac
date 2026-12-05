@@ -253,7 +253,7 @@ pub trait ProgramletLaneExecutor {
 
     fn maximum_f32(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32> {
         if left.len() != right.len() || left.len() != output.len() {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_VECTOR);
         }
         for ((left, right), output) in left.iter().zip(right).zip(output) {
             let left = f32::from_bits(*left);
@@ -270,7 +270,7 @@ pub trait ProgramletLaneExecutor {
     /// Apply pairwise **minimum**, Pyac compound `psec bwit` (*"the smallest possible quantity"*).
     fn minimum_f32(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32> {
         if left.len() != right.len() || left.len() != output.len() {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_VECTOR);
         }
         for ((left, right), output) in left.iter().zip(right).zip(output) {
             let left = f32::from_bits(*left);
@@ -291,7 +291,7 @@ pub trait ProgramletLaneExecutor {
         output: &mut [u32],
     ) -> Result<(), u32> {
         if input.len() != output.len() {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_VECTOR);
         }
         let scalar = f32::from_bits(scalar);
         for (input, output) in input.iter().zip(output) {
@@ -311,7 +311,7 @@ pub trait ProgramletLaneExecutor {
         output: &mut [u32],
     ) -> Result<(), u32> {
         if input.len() != output.len() {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_VECTOR);
         }
         let scalar = f32::from_bits(scalar);
         for (input, output) in input.iter().zip(output) {
@@ -331,7 +331,7 @@ pub trait ProgramletLaneExecutor {
         output: &mut [u32],
     ) -> Result<(), u32> {
         if input.len() != output.len() {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_VECTOR);
         }
         let scalar = f32::from_bits(scalar);
         for (input, output) in input.iter().zip(output) {
@@ -349,7 +349,7 @@ pub trait ProgramletLaneExecutor {
 
     fn exponential_f32(&mut self, input: &[u32], output: &mut [u32]) -> Result<(), u32> {
         if input.len() != output.len() {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_VECTOR);
         }
         for (input, output) in input.iter().zip(output) {
             *output = super::programlet_exponential_f32(f32::from_bits(*input))?.to_bits();
@@ -375,7 +375,7 @@ fn apply_wide_f32(
     );
     if vector_operand {
         if scalar.is_some() {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_VECTOR);
         }
     } else if matches!(
         operation,
@@ -384,11 +384,11 @@ fn apply_wide_f32(
             | ProgramletF32Operation::Divide
     ) {
         if scalar.is_none() {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_VECTOR);
         }
     } else if operation == ProgramletF32Operation::Exponential {
         if scalar.is_some() {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_VECTOR);
         }
     } else {
         return Err(ERROR_UNSUPPORTED);
@@ -414,19 +414,19 @@ fn apply_wide_f32(
                 scalar.map(f32::from_bits)
             };
             let value = match operation {
-                ProgramletF32Operation::Add => left + right.ok_or(ERROR_MALFORMED)?,
+                ProgramletF32Operation::Add => left + right.ok_or(ERROR_MALFORMED_VECTOR)?,
                 ProgramletF32Operation::Maximum => {
-                    let right = right.ok_or(ERROR_MALFORMED)?;
+                    let right = right.ok_or(ERROR_MALFORMED_VECTOR)?;
                     if right > left { right } else { left }
                 }
                 ProgramletF32Operation::Minimum => {
-                    let right = right.ok_or(ERROR_MALFORMED)?;
+                    let right = right.ok_or(ERROR_MALFORMED_VECTOR)?;
                     if right < left { right } else { left }
                 }
-                ProgramletF32Operation::Multiply => left * right.ok_or(ERROR_MALFORMED)?,
-                ProgramletF32Operation::Subtract => left - right.ok_or(ERROR_MALFORMED)?,
+                ProgramletF32Operation::Multiply => left * right.ok_or(ERROR_MALFORMED_VECTOR)?,
+                ProgramletF32Operation::Subtract => left - right.ok_or(ERROR_MALFORMED_VECTOR)?,
                 ProgramletF32Operation::Divide => {
-                    let divisor = right.ok_or(ERROR_MALFORMED)?;
+                    let divisor = right.ok_or(ERROR_MALFORMED_VECTOR)?;
                     if divisor == 0.0 {
                         return Err(ERROR_DIVISION_BY_ZERO);
                     }
@@ -456,7 +456,7 @@ fn apply_f64_lanes(
     verb: u32,
 ) -> Result<(), u32> {
     if left_words.len() % 2 != 0 || output_words.len() != left_words.len() {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_VECTOR);
     }
     let vector_operand = matches!(verb, PLUS | MAXIMUM_FIRST | MINIMUM_FIRST);
     if (vector_operand && right_words.len() != left_words.len())
@@ -464,7 +464,7 @@ fn apply_f64_lanes(
             && matches!(verb, MULTIPLY | SUBTRACT_VERB | DIVIDE_VERB)
             && right_words.len() != 2)
     {
-        return Err(ERROR_MALFORMED);
+        return Err(ERROR_MALFORMED_VECTOR);
     }
     let lane_count = left_words.len() / 2;
     for lane in 0..lane_count {
@@ -483,17 +483,17 @@ fn apply_f64_lanes(
             None
         };
         let value = match verb {
-            PLUS => left + right.ok_or(ERROR_MALFORMED)?,
+            PLUS => left + right.ok_or(ERROR_MALFORMED_VECTOR)?,
             MAXIMUM_FIRST => right
                 .map(|right| if right > left { right } else { left })
-                .ok_or(ERROR_MALFORMED)?,
+                .ok_or(ERROR_MALFORMED_VECTOR)?,
             MINIMUM_FIRST => right
                 .map(|right| if right < left { right } else { left })
-                .ok_or(ERROR_MALFORMED)?,
-            MULTIPLY => left * right.ok_or(ERROR_MALFORMED)?,
-            SUBTRACT_VERB => left - right.ok_or(ERROR_MALFORMED)?,
+                .ok_or(ERROR_MALFORMED_VECTOR)?,
+            MULTIPLY => left * right.ok_or(ERROR_MALFORMED_VECTOR)?,
+            SUBTRACT_VERB => left - right.ok_or(ERROR_MALFORMED_VECTOR)?,
             DIVIDE_VERB => {
-                let divisor = right.ok_or(ERROR_MALFORMED)?;
+                let divisor = right.ok_or(ERROR_MALFORMED_VECTOR)?;
                 if divisor == 0.0 {
                     return Err(ERROR_DIVISION_BY_ZERO);
                 }
@@ -520,7 +520,7 @@ pub struct SequentialProgramletLaneExecutor;
 impl ProgramletLaneExecutor for SequentialProgramletLaneExecutor {
     fn add_f32(&mut self, left: &[u32], right: &[u32], output: &mut [u32]) -> Result<(), u32> {
         if left.len() != right.len() || left.len() != output.len() {
-            return Err(ERROR_MALFORMED);
+            return Err(ERROR_MALFORMED_VECTOR);
         }
         for ((left, right), output) in left.iter().zip(right).zip(output) {
             let value = f32::from_bits(*left) + f32::from_bits(*right);

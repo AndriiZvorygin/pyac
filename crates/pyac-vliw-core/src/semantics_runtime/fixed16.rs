@@ -24,7 +24,7 @@ pub(super) fn single_codelet(words: &[impl VliwWord], codelet: usize) -> Option<
     if word(words, codelet, 3) == ACCUSATIVE && word(words, codelet, 4) == REALIS {
         let expected_head = expected_index(None, 3, 4);
         if word(words, codelet, 0) != expected_head || !zero_tail(words, codelet, 5) {
-            return Some(CoreResult::failure(ERROR_MALFORMED, 1));
+            return Some(CoreResult::failure(ERROR_MALFORMED_NUMBER, 1));
         }
         return Some(CoreResult::scalar(
             VALUE_FIXED16,
@@ -51,7 +51,7 @@ fn arithmetic(words: &[impl VliwWord], codelet: usize) -> CoreResult {
         || word(words, codelet, 8) != DEONTIC
         || !zero_tail(words, codelet, 9)
     {
-        return CoreResult::failure(ERROR_MALFORMED, 1);
+        return CoreResult::failure(ERROR_MALFORMED_NUMBER, 1);
     }
 
     let left = word(words, codelet, 2) & 0xffff;
