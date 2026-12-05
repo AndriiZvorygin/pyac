@@ -43,52 +43,21 @@ pub(super) fn render_english(
     }))
 }
 
-/// Decode a single entry into readable English.
+/// Decode a single entry into 1:1 English.
+///
+/// Shows the key and its English translation, preferring the unique form.
 fn render_entry(entry: &pyac::dictionary::DictionaryVolumeEntry, out: &mut String) -> Result<(), Box<dyn std::error::Error>> {
     // Decode the key.
     let key_words = spell_key(&entry.key)?;
     
-    // Start with the key as a header.
-    writeln!(out, "=== {key_words} ===")?;
-    
-    // English lexical forms (regular translations).
-    let english_forms: Vec<_> = entry.lexical_forms.iter()
-        .filter(|form| form.language == "en")
-        .collect();
-    
-    if !english_forms.is_empty() {
-        let translations: Vec<_> = english_forms.iter().map(|f| f.surface.as_str()).collect();
-        writeln!(out, "Translations: {}", translations.join(", "))?;
+    // Prefer unique form (the disambiguated translation).
+    if let Some(form) = entry.unique_forms.iter().find(|f| f.language == "en") {
+        writeln!(out, "{key_words} {}", form.surface)?;
+    } else if let Some(form) = entry.lexical_forms.iter().find(|f| f.language == "en") {
+        // Fall back to lexical form if no unique form.
+        writeln!(out, "{key_words} {}", form.surface)?;
     }
     
-    // Unique forms (disambiguated translations).
-    for form in &entry.unique_forms {
-        if form.language == "en" {
-            writeln!(out, "Unique: {}", form.surface)?;
-        }
-    }
-    
-    // Source glosses (definitions).
-    let english_glosses: Vec<_> = entry.source_glosses.iter()
-        .filter(|gloss| gloss.language == "en")
-        .collect();
-    
-    if !english_glosses.is_empty() {
-        writeln!(out, "Definition:")?;
-        for gloss in english_glosses {
-            writeln!(out, "  {}", gloss.text)?;
-        }
-    }
-    
-    // Source links (citations).
-    if !entry.source_links.is_empty() {
-        writeln!(out, "Sources:")?;
-        for link in &entry.source_links {
-            writeln!(out, "  {} {} {} ({})", link.dataset, link.release, link.identifier, link.relation)?;
-        }
-    }
-    
-    writeln!(out)?; // Empty line between entries.
     Ok(())
 }
 
