@@ -93,12 +93,11 @@ fn render_entry(
     let tlat = lookup.get("tlat").map(|s| s.as_str()).unwrap_or("tlat");
     let kwon = lookup.get("kwon").map(|s| s.as_str()).unwrap_or("kwon");
     let ksuh = lookup.get("ksuh").map(|s| s.as_str()).unwrap_or("ksuh");
-    let swih = lookup.get("swih").map(|s| s.as_str()).unwrap_or("swih");
     let swih = lookup.get("swih").map(|s| s.as_str()).unwrap_or("as");
-    let ka = lookup.get("ka").map(|s| s.as_str()).unwrap_or("to");
+    let ka = lookup.get("ka").map(|s| s.as_str()).unwrap_or("ob");
     let ryan = lookup.get("ryan").map(|s| s.as_str()).unwrap_or("translation");
     let nwuk = lookup.get("nwuk").map(|s| s.as_str()).unwrap_or("unique");
-    let li = lookup.get("li").map(|s| s.as_str()).unwrap_or("real");
+    let li = lookup.get("li").map(|s| s.as_str()).unwrap_or("ya");
     let so = lookup.get("so").map(|s| s.as_str()).unwrap_or("so");
     let ma = lookup.get("ma").map(|s| s.as_str()).unwrap_or("ma");
     let yu = lookup.get("yu").map(|s| s.as_str()).unwrap_or("yu");
@@ -113,14 +112,14 @@ fn render_entry(
     // Entry header: su <key> be <type> <predicate> <mood>
     writeln!(out, "{su} {key_words} {be} {tlat} {kwon} {ksuh}")?;
     
-    // Lexical forms: as text "<language>" ob text "<translation>" be <predicate> <mood>
+    // Lexical forms: <swih> text "<language>" <ka> text "<translation>" <be> <predicate> <mood>
     for form in &entry.lexical_forms {
-        writeln!(out, "as text \"{}\" ob text \"{}\" be {} {}", form.language, form.surface, ryan, li)?;
+        writeln!(out, "{} text \"{}\" {} text \"{}\" {} {} {}", swih, form.language, ka, form.surface, be, ryan, li)?;
     }
     
-    // Unique forms: as text "<language>" ob text "<translation>" be <predicate> <modifier> <mood>
+    // Unique forms: <swih> text "<language>" <ka> text "<translation>" <be> <predicate> <modifier> <mood>
     for form in &entry.unique_forms {
-        writeln!(out, "as text \"{}\" ob text \"{}\" be {} {} {}", form.language, form.surface, ryan, nwuk, li)?;
+        writeln!(out, "{} text \"{}\" {} text \"{}\" {} {} {} {}", swih, form.language, ka, form.surface, be, ryan, nwuk, li)?;
     }
     
     // Source links: from <dataset> as <release> to <identifier> to <relation> by <rwoc> <hl6n>
