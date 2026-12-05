@@ -129,12 +129,12 @@ pub(super) fn execute_programlet_return(
             active.result_length = 1;
             active.result_kind = array_at!(slots, index).value_kind;
         } else {
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_RESULT);
         }
     } else if from_index_return.is_some() {
         let output = array_at!(slots, 0);
         if !programlet_type_matches(active.expected_kind, output.value_kind) {
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_RESULT);
         }
         active.result_value = output.value;
         result_values[0] = output.value;
@@ -158,7 +158,7 @@ pub(super) fn execute_programlet_return(
             return Err(error);
         }
         if returned_index.kind != VALUE_UNSIGNED {
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_RESULT);
         }
         if let Err(error) = set_loop_index_argument(
             &mut arguments,
@@ -176,7 +176,7 @@ pub(super) fn execute_programlet_return(
         }
     }
     if !programlet_type_matches(active.expected_kind, active.result_kind) {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_RESULT);
     }
     let next_is_paragraph = match next_sentence_is_paragraph_end(
         words,

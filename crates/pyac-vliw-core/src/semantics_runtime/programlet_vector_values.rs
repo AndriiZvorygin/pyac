@@ -131,10 +131,10 @@ fn vector_quote_shape(
     let header = quote_header(header_word);
     if header.valid == 0 || !matches!((header.sort, header.scalar_bytes), (4, 2) | (6, 4) | (6, 8))
     {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_VECTOR);
     }
     if header_word & 0x0700 == 0 {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_VECTOR);
     }
     let words_per_lane = header.scalar_bytes as usize / 2;
     let mut cursor = field.start + 1;
@@ -157,14 +157,14 @@ fn vector_quote_shape(
         (4, 2) => VALUE_VECTOR_U16,
         (6, 4) => VALUE_VECTOR_FLOAT32,
         (6, 8) => VALUE_VECTOR_FLOAT64,
-        _ => return Err(ERROR_UNSUPPORTED),
+        _ => return Err(ERROR_UNSUPPORTED_VECTOR),
     };
     if length == 0 || length > MAX_U16 as usize || cursor.checked_add(payload_words) != Some(end) {
         return Err(ERROR_VECTOR_WIDTH);
     }
     #[cfg(not(feature = "shader-f64"))]
     if header.scalar_bytes == 8 {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_VECTOR);
     }
     // Validate the whole counted quote once when the invocation captures it.
     // Later lane selections can then access one element without rescanning the array.
@@ -223,7 +223,7 @@ pub(super) fn programlet_vector_argument_reference(
             VALUE_VECTOR_U16 | VALUE_VECTOR_FLOAT32 | VALUE_VECTOR_FLOAT64
         ) || argument.vector_source_kind == 0
         {
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_VECTOR);
         }
         argument.role = field.role;
         argument.name_offset = 0;
@@ -289,7 +289,7 @@ fn storage_vector_argument_reference(
                 let element_type = storage.descriptor(section, 6).ok_or(ERROR_MALFORMED_VECTOR)?;
                 let rank = storage.descriptor(section, 7).ok_or(ERROR_MALFORMED_VECTOR)?;
                 if !matches!(element_type, FLOAT_CLASS) || !matches!(element_width, 4 | 8) {
-                    return Err(ERROR_UNSUPPORTED);
+                    return Err(ERROR_UNSUPPORTED_VECTOR);
                 }
                 if element_count == 0
                     || element_count.checked_mul(element_width as usize) != Some(byte_length)
@@ -313,7 +313,7 @@ fn storage_vector_argument_reference(
                         }
                         (columns, rows)
                     }
-                    _ => return Err(ERROR_UNSUPPORTED),
+                    _ => return Err(ERROR_UNSUPPORTED_VECTOR),
                 };
                 let length = u32::try_from(length).map_err(|_| ERROR_VECTOR_WIDTH)?;
                 let rows = u32::try_from(rows).map_err(|_| ERROR_VECTOR_WIDTH)?;
@@ -425,7 +425,7 @@ pub(super) fn read_programlet_vector(
                     MAX_VECTOR_LANES
                 }
         {
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_VECTOR);
         }
         return match argument.vector_source_kind {
             VECTOR_SOURCE_QUOTE => {
@@ -449,7 +449,7 @@ pub(super) fn read_programlet_vector(
                 if argument.value_kind != VALUE_VECTOR_FLOAT32
                     || argument.vector_length as usize > MAX_VECTOR_LANES
                 {
-                    return Err(ERROR_UNSUPPORTED);
+                    return Err(ERROR_UNSUPPORTED_VECTOR);
                 }
                 let mut values = [0; RESULT_WORDS];
                 let mut lane = 0;
@@ -473,7 +473,7 @@ pub(super) fn read_programlet_vector(
                 if argument.vector_source_frame != 1
                     || argument.vector_length as usize > MAX_VECTOR_LANES
                 {
-                    return Err(ERROR_UNSUPPORTED);
+                    return Err(ERROR_UNSUPPORTED_VECTOR);
                 }
                 let mut values = [0; RESULT_WORDS];
                 let mut lane = 0;
@@ -496,7 +496,7 @@ pub(super) fn read_programlet_vector(
                     values,
                 })
             }
-            _ => Err(ERROR_UNSUPPORTED),
+            _ => Err(ERROR_UNSUPPORTED_VECTOR),
         };
     }
     let Some(index) = find_programlet_vector_slot(tokens, name, symbols, slots) else {
@@ -505,7 +505,7 @@ pub(super) fn read_programlet_vector(
     let slot = array_at!(*slots, index);
     if slot.storage_binding != 0 {
         if slot.value_kind != VALUE_VECTOR_FLOAT32 || slot.length as usize > MAX_VECTOR_LANES {
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_VECTOR);
         }
         let mut values = [0; RESULT_WORDS];
         let mut lane = 0;
@@ -613,10 +613,10 @@ pub(super) fn select_programlet_vector_element(
         });
     }
     if vector.kind != VALUE_VECTOR_FLOAT64 {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_VECTOR);
     }
     #[cfg(not(feature = "shader-f64"))]
-    return Err(ERROR_UNSUPPORTED);
+    return Err(ERROR_UNSUPPORTED_VECTOR);
     #[cfg(feature = "shader-f64")]
     Ok(ProgramletNumber {
         bits: array_at!(vector.values, lane * 2),
@@ -665,7 +665,7 @@ pub(super) fn select_programlet_vector_argument_element(
                 }),
                 VALUE_VECTOR_FLOAT64 => {
                     #[cfg(not(feature = "shader-f64"))]
-                    return Err(ERROR_UNSUPPORTED);
+                    return Err(ERROR_UNSUPPORTED_VECTOR);
                     #[cfg(feature = "shader-f64")]
                     Ok(ProgramletNumber {
                         bits: array_at!(values, lane * 2),
@@ -673,7 +673,7 @@ pub(super) fn select_programlet_vector_argument_element(
                         kind: VALUE_FLOAT64,
                     })
                 }
-                _ => Err(ERROR_UNSUPPORTED),
+                _ => Err(ERROR_UNSUPPORTED_VECTOR),
             }
         }
         VECTOR_SOURCE_WORKING_STORAGE if argument.value_kind == VALUE_VECTOR_FLOAT32 => {
@@ -694,7 +694,7 @@ pub(super) fn select_programlet_vector_argument_element(
             let row_offset = match rank {
                 1 if row_index.is_none() => 0,
                 2 => {
-                    let row = row_index.ok_or(ERROR_UNSUPPORTED)?;
+                    let row = row_index.ok_or(ERROR_UNSUPPORTED_VECTOR)?;
                     if row >= argument.vector_source_length as usize {
                         return Err(ERROR_VECTOR_WIDTH);
                     }
@@ -702,7 +702,7 @@ pub(super) fn select_programlet_vector_argument_element(
                         .and_then(|index| index.checked_mul(element_width))
                         .ok_or(ERROR_MALFORMED_VECTOR)?
                 }
-                _ => return Err(ERROR_UNSUPPORTED),
+                _ => return Err(ERROR_UNSUPPORTED_VECTOR),
             };
             let byte_offset = descriptor_payload_offset
                 .checked_add(row_offset)
@@ -718,7 +718,7 @@ pub(super) fn select_programlet_vector_argument_element(
                 }),
                 VALUE_VECTOR_FLOAT64 if element_width == 8 => {
                     #[cfg(not(feature = "shader-f64"))]
-                    return Err(ERROR_UNSUPPORTED);
+                    return Err(ERROR_UNSUPPORTED_VECTOR);
                     #[cfg(feature = "shader-f64")]
                     {
                         let bits = storage
@@ -731,10 +731,10 @@ pub(super) fn select_programlet_vector_argument_element(
                         })
                     }
                 }
-                _ => Err(ERROR_UNSUPPORTED),
+                _ => Err(ERROR_UNSUPPORTED_VECTOR),
             }
         }
-        _ => Err(ERROR_UNSUPPORTED),
+        _ => Err(ERROR_UNSUPPORTED_VECTOR),
     }
 }
 
@@ -763,7 +763,7 @@ pub(super) fn write_programlet_vector(
         || result.length == 0
         || result.length > max_length
     {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_VECTOR);
     }
     let mut stored = NameSpan::EMPTY;
     let error = store_name(tokens, name, symbols, symbol_used, &mut stored);
@@ -819,14 +819,14 @@ pub(super) fn write_programlet_vector_lane(
     } else if slot.value_kind == VALUE_VECTOR_FLOAT64 {
         VALUE_FLOAT64
     } else {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_VECTOR);
     };
     if value.kind != expected_kind {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_VECTOR);
     }
     if slot.storage_binding != 0 {
         if expected_kind != VALUE_FLOAT32 {
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_VECTOR);
         }
         return working_storage.write_float32(slot.storage_binding as usize - 1, lane, value.bits);
     }
@@ -854,7 +854,7 @@ pub(super) fn write_programlet_vector_result(
 ) -> Result<(), u32> {
     if result_kind == VALUE_STORAGE_REFERENCE {
         if !programlet_type_matches(expected_kind, result_kind) || result_length != 1 {
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_VECTOR);
         }
         let binding_index = result_values[0] as usize;
         let binding = *working_storage
@@ -900,7 +900,7 @@ pub(super) fn write_programlet_vector_result(
         || result_length == 0
         || result_length as usize > max_length
     {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_VECTOR);
     }
     let target =
         if let Some(index) = find_programlet_vector_slot(symbols, return_name, symbols, slots) {

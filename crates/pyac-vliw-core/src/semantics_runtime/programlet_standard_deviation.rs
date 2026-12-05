@@ -81,7 +81,7 @@ pub(super) fn apply_programlet_standard_deviation(
     if let Some(epsilon_field) = epsilon_field {
         let epsilon = read_programlet_float(tokens, epsilon_field, symbols, arguments, slots)?;
         if epsilon.kind != input.kind {
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_VECTOR);
         }
         match input.kind {
             VALUE_FLOAT32 => {
@@ -102,7 +102,7 @@ pub(super) fn apply_programlet_standard_deviation(
             }
             VALUE_FLOAT64 => {
                 #[cfg(not(feature = "shader-f64"))]
-                return Err(ERROR_UNSUPPORTED);
+                return Err(ERROR_UNSUPPORTED_VECTOR);
                 #[cfg(feature = "shader-f64")]
                 {
                     let variance =
@@ -125,7 +125,7 @@ pub(super) fn apply_programlet_standard_deviation(
                     input.high = (bits >> 32) as u32;
                 }
             }
-            _ => return Err(ERROR_UNSUPPORTED),
+            _ => return Err(ERROR_UNSUPPORTED_VECTOR),
         }
     }
     let output = match input.kind {
@@ -146,7 +146,7 @@ pub(super) fn apply_programlet_standard_deviation(
         }
         VALUE_FLOAT64 => {
             #[cfg(not(feature = "shader-f64"))]
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_VECTOR);
             #[cfg(feature = "shader-f64")]
             {
                 let value = f64::from_bits(u64::from(input.bits) | (u64::from(input.high) << 32));
@@ -165,7 +165,7 @@ pub(super) fn apply_programlet_standard_deviation(
                 }
             }
         }
-        _ => return Err(ERROR_UNSUPPORTED),
+        _ => return Err(ERROR_UNSUPPORTED_VECTOR),
     };
     write_programlet_scalar(
         tokens,

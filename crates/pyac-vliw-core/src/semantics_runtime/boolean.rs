@@ -22,18 +22,18 @@ pub(super) fn evaluate_boolean_leaf_with_env(
         && sentence_at!(*tokens, sentence.verb_start) == BOOLEAN_VERB
     {
         if sentence.field_count != 1 {
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_NUMBER);
         }
         let Some(value) = sentence.field(ACCUSATIVE) else {
             return Err(ERROR_MALFORMED_NUMBER);
         };
         if value.length != 1 {
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_NUMBER);
         }
         return match sentence_at!(*tokens, value.start) {
             TRUTH => Ok(true),
             LIE => Ok(false),
-            _ => Err(ERROR_UNSUPPORTED),
+            _ => Err(ERROR_UNSUPPORTED_NUMBER),
         };
     }
     if matches!(sentence.mood, DEONTIC | CONDITIONAL) && sentence.verb_length == 1 {
@@ -81,18 +81,18 @@ pub(super) fn evaluate_boolean_leaf_with_env(
             if !comparison_operands_compatible(left, right)
                 || (comparator != EQUALLY && left.kind == VALUE_BOOLEAN)
             {
-                return Err(ERROR_UNSUPPORTED);
+                return Err(ERROR_UNSUPPORTED_NUMBER);
             }
             let ordering = compare_programlet_numbers(left, right);
             return Ok(match comparator {
                 EQUALLY => ordering == 1,
                 TINY => ordering == 0,
                 GIANT => ordering == 2,
-                _ => return Err(ERROR_UNSUPPORTED),
+                _ => return Err(ERROR_UNSUPPORTED_NUMBER),
             });
         }
     }
-    Err(ERROR_UNSUPPORTED)
+    Err(ERROR_UNSUPPORTED_NUMBER)
 }
 
 pub(super) fn evaluate_boolean_expression(
@@ -196,7 +196,7 @@ pub(super) fn evaluate_boolean_expression_with_env(
         if !matches!(sentence.mood, DEONTIC | CONDITIONAL)
             || sentence.field_count != expected_fields
         {
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_NUMBER);
         }
         let Some(left) = sentence.field(ACCUSATIVE) else {
             return Err(ERROR_MALFORMED_NUMBER);
@@ -209,7 +209,7 @@ pub(super) fn evaluate_boolean_expression_with_env(
             };
             right_range = embedded_clause_range(tokens, right)?;
         } else if sentence.field(COMITATIVE).is_some() {
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_NUMBER);
         }
 
         frame.state = 1;

@@ -86,7 +86,7 @@ fn maximum_index(vector: &super::scalar_product::VectorOperand) -> Result<u32, u
         }
         return Ok(winner as u32);
     }
-    Err(ERROR_UNSUPPORTED)
+    Err(ERROR_UNSUPPORTED_VECTOR)
 }
 
 pub(super) fn vector_argmax_group(
@@ -158,7 +158,7 @@ pub(super) fn vector_argmax_group(
         return CoreResult::failure(ERROR_MALFORMED_VECTOR, group_len as u32);
     }
     if select_signature_route(words, start, group_len) != Ok(ROUTE_VECTOR_ARGMAX) {
-        return CoreResult::failure(ERROR_UNSUPPORTED, group_len as u32);
+        return CoreResult::failure(ERROR_UNSUPPORTED_VECTOR, group_len as u32);
     }
     let vector = super::scalar_product::VectorOperand {
         kind: vector.value_kind,

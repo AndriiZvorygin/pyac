@@ -36,7 +36,7 @@ pub(super) fn parse_programlet_conditional_action_arms(
         index += 1;
     }
     let Some(conditional_at) = conditional_at else {
-        return ERROR_UNSUPPORTED;
+        return ERROR_UNSUPPORTED_PROGRAM;
     };
     if conditional_at == 0 {
         return ERROR_MALFORMED_PROGRAM;
@@ -54,7 +54,7 @@ pub(super) fn parse_programlet_conditional_action_arms(
     if first_mood == tokens.len()
         || !matches!(sentence_at!(*tokens, first_mood), DEONTIC | MOOD_RETURN)
     {
-        return ERROR_UNSUPPORTED;
+        return ERROR_UNSUPPORTED_PROGRAM;
     }
     let mut first_action = ParsedSentence::empty();
     let first_action_error = parse_sentence_range(
@@ -67,7 +67,7 @@ pub(super) fn parse_programlet_conditional_action_arms(
         return first_action_error;
     }
     if !matches!(first_action.mood, DEONTIC | MOOD_RETURN) {
-        return ERROR_UNSUPPORTED;
+        return ERROR_UNSUPPORTED_PROGRAM;
     }
     let has_alternative = first_mood + 1 < tokens.len();
     let mut alternative = ParsedSentence::empty();
@@ -77,7 +77,7 @@ pub(super) fn parse_programlet_conditional_action_arms(
             return error;
         }
         if !matches!(alternative.mood, DEONTIC | MOOD_RETURN) {
-            return ERROR_UNSUPPORTED;
+            return ERROR_UNSUPPORTED_PROGRAM;
         }
     }
     *arms = ProgramletConditionalActionArms {
@@ -151,7 +151,7 @@ pub(super) fn programlet_branch(
         index += 1;
     }
     let Some(conditional_at) = conditional_at else {
-        return ERROR_UNSUPPORTED;
+        return ERROR_UNSUPPORTED_PROGRAM;
     };
     if conditional_at == 0 {
         return ERROR_MALFORMED_PROGRAM;
@@ -192,7 +192,7 @@ pub(super) fn programlet_branch(
             return ERROR_MALFORMED_PROGRAM;
         };
         if source_at <= accusative_at || source_at + 2 != conditional_at {
-            return ERROR_UNSUPPORTED;
+            return ERROR_UNSUPPORTED_PROGRAM;
         }
         let mut left = ProgramletNumber::EMPTY;
         let left_error = comparison_operand(
@@ -221,14 +221,14 @@ pub(super) fn programlet_branch(
             return right_error;
         }
         if !comparison_operands_compatible(left, right) {
-            return ERROR_UNSUPPORTED;
+            return ERROR_UNSUPPORTED_PROGRAM;
         }
         let ordering = compare_programlet_numbers(left, right);
         match sentence_at!(*tokens, source_at + 1) {
             EQUALLY => ordering == 1,
             TINY => ordering == 0,
             GIANT => ordering == 2,
-            _ => return ERROR_UNSUPPORTED,
+            _ => return ERROR_UNSUPPORTED_PROGRAM,
         }
     };
 
@@ -272,7 +272,7 @@ pub(super) fn read_optional_programlet_number(
         return error;
     }
     if !matches!(value.kind, VALUE_UNSIGNED | VALUE_SIGNED) {
-        return ERROR_UNSUPPORTED;
+        return ERROR_UNSUPPORTED_PROGRAM;
     }
     0
 }
@@ -285,7 +285,7 @@ pub(super) fn unsigned_programlet_operand(
         return Ok(0);
     }
     if value.kind == VALUE_SIGNED && (value.bits as i32) < 0 {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_PROGRAM);
     }
     if value.bits > MAX_U16 {
         return Err(ERROR_MALFORMED_PROGRAM);

@@ -248,7 +248,7 @@ pub fn scan_numeric_programlet_sections(
                     return Err(ERROR_PROGRAM_CAPACITY);
                 }
                 if !is_numeric_programlet_at(words, body_start_codelet, body_count) {
-                    return Err(ERROR_UNSUPPORTED);
+                    return Err(ERROR_UNSUPPORTED_PROGRAM);
                 }
                 let Some(section) = sections.get_mut(section_count) else {
                     return Err(ERROR_PROGRAM_CAPACITY);

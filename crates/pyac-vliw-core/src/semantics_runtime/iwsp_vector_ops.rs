@@ -26,7 +26,7 @@ fn read_scalar(
         || header.explicit != 0
         || header_word & 0x0700 != 0
     {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_VECTOR);
     }
     let result_kind = if vector_kind == VALUE_VECTOR_FLOAT64 {
         VALUE_FLOAT64
@@ -45,7 +45,7 @@ fn read_scalar(
     };
     let words_per_value = header.scalar_bytes as usize / 2;
     if !matches!(words_per_value, 1 | 2 | 4) {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_VECTOR);
     }
     let mut payload = [0u32; 4];
     let mut index = 0;
@@ -61,7 +61,7 @@ fn read_scalar(
         let value = match (header.sort, header.scalar_bytes) {
             (4, 2) => payload[0] as f32,
             (6, 4) => f32::from_bits(payload[0] | (payload[1] << 16)),
-            _ => return Err(ERROR_UNSUPPORTED),
+            _ => return Err(ERROR_UNSUPPORTED_VECTOR),
         };
         if !is_finite_f32(value) {
             return Err(ERROR_FLOAT_DOMAIN);
@@ -69,7 +69,7 @@ fn read_scalar(
         result.values[0] = value.to_bits();
     } else {
         #[cfg(not(feature = "shader-f64"))]
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_VECTOR);
         #[cfg(feature = "shader-f64")]
         {
             let value = match (header.sort, header.scalar_bytes) {
@@ -80,7 +80,7 @@ fn read_scalar(
                     let high = payload[2] | (payload[3] << 16);
                     f64::from_bits(u64::from(low) | (u64::from(high) << 32))
                 }
-                _ => return Err(ERROR_UNSUPPORTED),
+                _ => return Err(ERROR_UNSUPPORTED_VECTOR),
             };
             if !is_finite_f64(value) {
                 return Err(ERROR_FLOAT_DOMAIN);
@@ -215,7 +215,7 @@ pub(super) fn vector_float_arithmetic_group(
                 VALUE_FLOAT32
             }
         {
-            return CoreResult::failure(ERROR_UNSUPPORTED, group_len as u32);
+            return CoreResult::failure(ERROR_UNSUPPORTED_VECTOR, group_len as u32);
         }
     } else if right.kind
         != if right_is_vector {
@@ -224,13 +224,13 @@ pub(super) fn vector_float_arithmetic_group(
             VALUE_FLOAT64
         }
     {
-        return CoreResult::failure(ERROR_UNSUPPORTED, group_len as u32);
+        return CoreResult::failure(ERROR_UNSUPPORTED_VECTOR, group_len as u32);
     }
     if (operator == PLUS && !right_is_vector) || (operator == MULTIPLY && right_is_vector) {
-        return CoreResult::failure(ERROR_UNSUPPORTED, group_len as u32);
+        return CoreResult::failure(ERROR_UNSUPPORTED_VECTOR, group_len as u32);
     }
     if !matches!(operator, PLUS | MULTIPLY) {
-        return CoreResult::failure(ERROR_UNSUPPORTED, group_len as u32);
+        return CoreResult::failure(ERROR_UNSUPPORTED_VECTOR, group_len as u32);
     }
     if right_is_vector && left.length != right.length {
         return CoreResult::failure(ERROR_VECTOR_WIDTH, group_len as u32);
@@ -261,7 +261,7 @@ pub(super) fn vector_float_arithmetic_group(
             array_put!(&mut result.values, lane, bits);
         } else {
             #[cfg(not(feature = "shader-f64"))]
-            return CoreResult::failure(ERROR_UNSUPPORTED, group_len as u32);
+            return CoreResult::failure(ERROR_UNSUPPORTED_VECTOR, group_len as u32);
             #[cfg(feature = "shader-f64")]
             {
                 let left_value = f64::from_bits(vector_bits(&left, lane));
@@ -334,7 +334,7 @@ pub(super) fn vector_sum_group(
     }
     #[cfg(not(feature = "shader-f64"))]
     {
-        CoreResult::failure(ERROR_UNSUPPORTED, group_len as u32)
+        CoreResult::failure(ERROR_UNSUPPORTED_VECTOR, group_len as u32)
     }
     #[cfg(feature = "shader-f64")]
     {
@@ -406,7 +406,7 @@ pub(super) fn vector_maximum_group(
     }
     #[cfg(not(feature = "shader-f64"))]
     {
-        CoreResult::failure(ERROR_UNSUPPORTED, group_len as u32)
+        CoreResult::failure(ERROR_UNSUPPORTED_VECTOR, group_len as u32)
     }
     #[cfg(feature = "shader-f64")]
     {

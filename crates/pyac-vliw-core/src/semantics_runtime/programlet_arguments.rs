@@ -131,7 +131,7 @@ pub(super) fn validate_programlet_arguments(
                 {
                     VALUE_BOOLEAN
                 } else {
-                    return Err(ERROR_UNSUPPORTED);
+                    return Err(ERROR_UNSUPPORTED_PROGRAM);
                 };
             }
             let mut argument_index = 0;
@@ -145,7 +145,7 @@ pub(super) fn validate_programlet_arguments(
             }
             let mut argument = array_at!(*arguments, argument_index);
             if !programlet_type_matches(expected_kind, argument.value_kind) {
-                return Err(ERROR_UNSUPPORTED);
+                return Err(ERROR_UNSUPPORTED_PROGRAM);
             }
             if named_formal {
                 let mut stored_name = NameSpan::EMPTY;

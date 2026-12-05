@@ -431,7 +431,7 @@ fn rejects_non_finite_and_mixed_float_comparisons() {
         0,
         0,
     ];
-    assert_eq!(interpret(&[mixed_precision]).error, ERROR_UNSUPPORTED);
+    assert_eq!(interpret(&[mixed_precision]).error, ERROR_UNSUPPORTED_NUMBER);
 }
 
 #[test]

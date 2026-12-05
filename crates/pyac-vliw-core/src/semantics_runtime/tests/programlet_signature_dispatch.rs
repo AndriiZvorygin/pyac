@@ -202,7 +202,7 @@ fn selects_overloads_by_typed_case_signature() {
         &[NUMBER_QUOTE, 41],
     );
     append_number_call(&mut wrong_output_words, 7, BOOLEAN_TYPE);
-    assert_eq!(run(&wrong_output_words).error, ERROR_UNSUPPORTED);
+    assert_eq!(run(&wrong_output_words).error, ERROR_UNSUPPORTED_ADDRESS);
 
     let mut boolean_words = std::vec::Vec::new();
     append_overload(&mut boolean_words, BOOLEAN_TYPE, BOOLEAN_TYPE, &[LIE]);
@@ -287,7 +287,7 @@ fn rejects_missing_signatures_and_applies_latest_definition() {
     let mut missing = std::vec::Vec::new();
     append_overload(&mut missing, NUMBER_TYPE, NUMBER_TYPE, &[NUMBER_QUOTE, 41]);
     append_boolean_call(&mut missing, TRUTH);
-    assert_eq!(run(&missing).error, ERROR_UNSUPPORTED);
+    assert_eq!(run(&missing).error, ERROR_UNSUPPORTED_ADDRESS);
 
     // Revision is latest-wins: the second definition of the same signature
     // replaces the first, so the call returns the newer body.

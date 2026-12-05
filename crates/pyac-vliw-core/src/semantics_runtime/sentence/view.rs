@@ -580,7 +580,7 @@ pub(crate) fn embedded_clause_range(
         return Err(ERROR_MALFORMED_CODELET);
     }
     if tokens.token_unchecked(field.start) != DEPENDENT_CLAUSE {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_CASE);
     }
     let Some(tail) = clause_tail(tokens, field.start, end) else {
         return Err(ERROR_MALFORMED_CODELET);

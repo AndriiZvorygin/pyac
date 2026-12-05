@@ -110,7 +110,7 @@ pub(super) fn advance_sentence_parse(
         return transition;
     }
 
-    transition.error = ERROR_UNSUPPORTED;
+    transition.error = ERROR_UNSUPPORTED_CASE;
     transition
 }
 

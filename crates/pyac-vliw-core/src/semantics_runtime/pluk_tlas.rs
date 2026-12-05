@@ -198,7 +198,7 @@ fn parse_operation(
                 };
                 mood = token;
             } else {
-                return Err(ERROR_UNSUPPORTED);
+                return Err(ERROR_UNSUPPORTED_VECTOR);
             }
         }
         index += 1;
@@ -255,7 +255,7 @@ fn output_name(
         }
     }
     if !typed {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_VECTOR);
     }
     if token_at(words, start, group_len, index) == Some(NAME_TYPE) {
         index += 1;
@@ -326,12 +326,12 @@ fn resolve_vector(
                 } else {
                     interpret_vector_group(words, cursor, length)
                 }
-                .ok_or(ERROR_UNSUPPORTED)?;
+                .ok_or(ERROR_UNSUPPORTED_VECTOR)?;
                 if decoded.error != 0 {
                     return Err(decoded.error);
                 }
                 if decoded.value_kind != VALUE_VECTOR_FLOAT32 {
-                    return Err(ERROR_UNSUPPORTED);
+                    return Err(ERROR_UNSUPPORTED_VECTOR);
                 }
                 found = VectorResolution {
                     present: 1,
@@ -379,7 +379,7 @@ fn resolve_vector(
                 )
             {
                 if found.present == 0 {
-                    return Err(ERROR_UNSUPPORTED);
+                    return Err(ERROR_UNSUPPORTED_VECTOR);
                 }
                 if found.mutable == 0 {
                     return Err(ERROR_CONSTANT_WRITE);
@@ -390,12 +390,12 @@ fn resolve_vector(
                     return Err(ERROR_VECTOR_WIDTH);
                 }
                 let result = scalar_product_group(words, cursor, length, codelet_count)
-                    .ok_or(ERROR_UNSUPPORTED)?;
+                    .ok_or(ERROR_UNSUPPORTED_VECTOR)?;
                 if result.error != 0 {
                     return Err(result.error);
                 }
                 if result.value_kind != VALUE_FLOAT32 {
-                    return Err(ERROR_UNSUPPORTED);
+                    return Err(ERROR_UNSUPPORTED_VECTOR);
                 }
                 let mut vector = found.vector;
                 let mut vector_values = vector.values;
@@ -412,7 +412,7 @@ fn resolve_vector(
         cursor += length;
     }
     if found.present == 0 {
-        Err(ERROR_UNSUPPORTED)
+        Err(ERROR_UNSUPPORTED_VECTOR)
     } else {
         Ok(found.vector)
     }
@@ -450,7 +450,7 @@ pub(super) fn pluk_tlas_group(
     }
     let parsed = match parse_operation(words, start, group_len) {
         Ok((parsed, mood)) if mood == DEONTIC => parsed,
-        Ok(_) => return Some(CoreResult::failure(ERROR_UNSUPPORTED, group_len as u32)),
+        Ok(_) => return Some(CoreResult::failure(ERROR_UNSUPPORTED_VECTOR, group_len as u32)),
         Err(error) => return Some(CoreResult::failure(error, group_len as u32)),
     };
     if parsed.verb.length != 2

@@ -182,7 +182,7 @@ fn storage_element_type(
 ) -> Result<(u32, u32), u32> {
     if essence.length == 2 && tokens.token(essence.start) == Some(NAME_TYPE) {
         if tokens.token(essence.start + 1) != Some(FLOAT_CLASS) {
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_SECTION);
         }
         // Named float width is resolved after byte length and shape are known.
         return Ok((0, FLOAT_CLASS));
@@ -198,7 +198,7 @@ fn u16_vector(
     let header = tokens.token(field.start).ok_or(ERROR_MALFORMED_SECTION)?;
     let info = numeric::quote_header(header);
     if info.valid == 0 || info.sort != 4 || info.scalar_bytes != 2 {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_SECTION);
     }
     let explicit = info.explicit != 0;
     let count = if explicit {

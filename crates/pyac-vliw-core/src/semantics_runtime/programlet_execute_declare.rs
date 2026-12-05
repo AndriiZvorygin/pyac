@@ -48,7 +48,7 @@ pub(super) fn declare_programlet_local(
         return Err(value_error);
     }
     if !number_kind_matches(value_kind, value.kind) {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_PROGRAM);
     }
     let kind = if as_field.length == 2
         && sentence_at!(*sentence_view, as_field.start) == NAME_TYPE
@@ -62,7 +62,7 @@ pub(super) fn declare_programlet_local(
     {
         if value_kind == VALUE_BOOLEAN { 4 } else { 2 }
     } else {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_PROGRAM);
     };
     let slot_index = if let Some(existing) =
         find_local_slot(sentence_view, name, symbol_words, slots)

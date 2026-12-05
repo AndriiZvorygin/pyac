@@ -84,7 +84,7 @@ pub(super) fn resolve_prior_vector(
                 } else {
                     interpret_vector_group(words, cursor, length)
                 }
-                .ok_or(ERROR_UNSUPPORTED)?;
+                .ok_or(ERROR_UNSUPPORTED_VECTOR)?;
                 if resolved.error != 0 {
                     return Err(resolved.error);
                 }
@@ -92,7 +92,7 @@ pub(super) fn resolve_prior_vector(
                     resolved.value_kind,
                     VALUE_VECTOR_FLOAT32 | VALUE_VECTOR_FLOAT64
                 ) {
-                    return Err(ERROR_UNSUPPORTED);
+                    return Err(ERROR_UNSUPPORTED_VECTOR);
                 }
                 found = true;
             }
@@ -102,6 +102,6 @@ pub(super) fn resolve_prior_vector(
     if found {
         Ok(resolved)
     } else {
-        Err(ERROR_UNSUPPORTED)
+        Err(ERROR_UNSUPPORTED_VECTOR)
     }
 }

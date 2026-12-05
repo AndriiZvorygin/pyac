@@ -46,7 +46,7 @@ pub(super) fn declare_programlet_vector_local(
         return Err(error);
     }
     if declared_kind != VALUE_VECTOR_FLOAT {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_VECTOR);
     }
     let storage_binding = if length > MAX_VECTOR_LANES {
         let binding =
@@ -153,7 +153,7 @@ pub(super) fn apply_programlet_dot_product_store(
         storage,
     )?;
     if left_reference.value_kind != right_reference.value_kind {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_VECTOR);
     }
     let left_rank = if left_reference.vector_source_kind == VECTOR_SOURCE_STORAGE {
         left_reference.vector_source_frame
@@ -169,7 +169,7 @@ pub(super) fn apply_programlet_dot_product_store(
         || !matches!(right_rank, 1 | 2)
         || (left_rank == 2 && right_rank != 2)
     {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_VECTOR);
     }
     if left_reference.vector_length != right_reference.vector_length {
         return Err(ERROR_VECTOR_WIDTH);
@@ -183,7 +183,7 @@ pub(super) fn apply_programlet_dot_product_store(
             return Err(error);
         }
         if index.kind != VALUE_UNSIGNED {
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_VECTOR);
         }
         Some(index.bits as usize)
     } else {
@@ -200,7 +200,7 @@ pub(super) fn apply_programlet_dot_product_store(
             return Err(error);
         }
         if index.kind != VALUE_UNSIGNED {
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_VECTOR);
         }
         let index = index.bits as usize;
         if index >= left_reference.vector_source_length as usize {
@@ -209,7 +209,7 @@ pub(super) fn apply_programlet_dot_product_store(
         Some(index)
     } else {
         if sentence.field(SEQUENCE_WAY).is_some() {
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_VECTOR);
         }
         None
     };
@@ -242,7 +242,7 @@ pub(super) fn apply_programlet_dot_product_store(
             right_reference.vector_source_kind,
             VECTOR_SOURCE_QUOTE | VECTOR_SOURCE_STORAGE | VECTOR_SOURCE_WORKING_STORAGE
         ) {
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_VECTOR);
         }
         None
     };
@@ -298,7 +298,7 @@ pub(super) fn apply_programlet_dot_product_store(
         }
     } else {
         #[cfg(not(feature = "shader-f64"))]
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_VECTOR);
         #[cfg(feature = "shader-f64")]
         {
             let mut sum = 0.0f64;
@@ -385,7 +385,7 @@ fn select_dot_operand_element(
             }),
             VALUE_VECTOR_FLOAT64 => {
                 #[cfg(not(feature = "shader-f64"))]
-                return Err(ERROR_UNSUPPORTED);
+                return Err(ERROR_UNSUPPORTED_VECTOR);
                 #[cfg(feature = "shader-f64")]
                 Ok(ProgramletNumber {
                     bits: array_at!(vector.values, lane * 2),
@@ -393,7 +393,7 @@ fn select_dot_operand_element(
                     kind: VALUE_FLOAT64,
                 })
             }
-            _ => Err(ERROR_UNSUPPORTED),
+            _ => Err(ERROR_UNSUPPORTED_VECTOR),
         };
     }
     select_programlet_vector_argument_element(
@@ -456,7 +456,7 @@ pub(super) fn apply_programlet_vector_select(
         return Err(error);
     }
     if index.kind != VALUE_UNSIGNED {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_VECTOR);
     }
     let lane = index.bits as usize;
     let value = select_programlet_vector_element(

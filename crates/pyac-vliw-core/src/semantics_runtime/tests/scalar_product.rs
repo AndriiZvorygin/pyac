@@ -430,7 +430,7 @@ fn rejects_unbound_duplicate_and_width_mismatched_named_dot_operands() {
     let start = append_named_dot(&mut unbound, 0x4123, 0x4567);
     assert_eq!(
         interpret_group(&unbound, start, unbound.len() / CODELET_WORDS).error,
-        ERROR_UNSUPPORTED
+        ERROR_UNSUPPORTED_VECTOR
     );
 
     let mut duplicate = std::vec::Vec::new();
@@ -472,7 +472,7 @@ fn computes_float64_dot_product_and_preserves_full_scalar_result() {
 fn rejects_float64_dot_product_without_shader_f64_capability() {
     assert_eq!(
         execute(&[1.0, 2.0], &[3.0, 4.0], 8).error,
-        ERROR_UNSUPPORTED
+        ERROR_UNSUPPORTED_VECTOR
     );
 }
 
@@ -497,7 +497,7 @@ fn reduces_sixteen_float_lanes_across_codelet_boundaries() {
 fn rejects_mismatched_lengths_types_and_non_finite_results() {
     assert_eq!(execute(&[1.0, 2.0], &[1.0], 4).error, ERROR_VECTOR_WIDTH);
     let mixed = scalar_product_codelets(&[1.0, 2.0], &[1.0, 2.0], 4, 8);
-    assert_eq!(interpret(&mixed).error, ERROR_UNSUPPORTED);
+    assert_eq!(interpret(&mixed).error, ERROR_UNSUPPORTED_VECTOR);
     assert_eq!(
         execute(&[f32::MAX as f64, f32::MAX as f64], &[2.0, 2.0], 4).error,
         ERROR_FLOAT_DOMAIN

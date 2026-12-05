@@ -61,7 +61,7 @@ fn execute_numeric_programlet_at_with_directory_view(
         let output = argument_value(initial_arguments, ACCUSATIVE);
         let (value, kind) = if output.kind != 0 {
             if !number_kind_matches(initial_frame.expected_kind, output.kind) {
-                return CoreResult::failure(ERROR_UNSUPPORTED, 0);
+                return CoreResult::failure(ERROR_UNSUPPORTED_PROGRAM, 0);
             }
             (output.bits, output.kind)
         } else if initial_frame.expected_kind == VALUE_BOOLEAN {
@@ -270,7 +270,7 @@ fn execute_numeric_programlet_at_with_directory_view(
                         return CoreResult::failure(error, steps);
                     }
                 } else {
-                    return CoreResult::failure(ERROR_UNSUPPORTED, steps);
+                    return CoreResult::failure(ERROR_UNSUPPORTED_PROGRAM, steps);
                 }
             }
             (1, MoodClass::Execute) => {
@@ -502,7 +502,7 @@ fn execute_numeric_programlet_at_with_directory_view(
                 }
                 continue;
             }
-            _ => return CoreResult::failure(ERROR_UNSUPPORTED, steps),
+            _ => return CoreResult::failure(ERROR_UNSUPPORTED_PROGRAM, steps),
         }
         array_put!(&mut frames.controls, frame_index, frame);
     }

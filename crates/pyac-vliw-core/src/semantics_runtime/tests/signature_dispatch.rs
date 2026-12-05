@@ -133,7 +133,7 @@ fn rejects_unknown_and_malformed_signatures_without_handler_fallthrough() {
     );
     assert_eq!(
         select_signature_route(&unknown, 0, 1),
-        Err(ERROR_UNSUPPORTED)
+        Err(ERROR_UNSUPPORTED_CASE)
     );
 
     let missing_mood_boundary = codelet(

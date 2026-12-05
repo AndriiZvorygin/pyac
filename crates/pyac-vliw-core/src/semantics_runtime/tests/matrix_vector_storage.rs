@@ -200,14 +200,14 @@ fn embedding_lookup_checks_dynamic_index_bounds_and_dtype() {
     let wrong_type = wrong_type.view();
     assert_eq!(
         interpret_group_with_storage(&words, lookup, 1, &wrong_type).error,
-        ERROR_UNSUPPORTED
+        ERROR_UNSUPPORTED_SECTION
     );
 
     let missing_index_data = storage_for_f32(&input, &matrix, 3, 4);
     let missing_index = missing_index_data.view();
     assert_eq!(
         interpret_group_with_storage(&words, lookup, 1, &missing_index).error,
-        ERROR_UNSUPPORTED
+        ERROR_UNSUPPORTED_ADDRESS
     );
 }
 

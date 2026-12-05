@@ -187,10 +187,10 @@ fn other_operand_type(signature: &SignatureView, primary_case: u32) -> Option<u3
 
 fn arithmetic_route(signature: &SignatureView) -> Result<u32, u32> {
     if signature.case_count != 2 {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_CASE);
     }
-    let left = case_type(signature, ACCUSATIVE).ok_or(ERROR_UNSUPPORTED)?;
-    let right = other_operand_type(signature, ACCUSATIVE).ok_or(ERROR_UNSUPPORTED)?;
+    let left = case_type(signature, ACCUSATIVE).ok_or(ERROR_UNSUPPORTED_CASE)?;
+    let right = other_operand_type(signature, ACCUSATIVE).ok_or(ERROR_UNSUPPORTED_CASE)?;
     if left == right {
         match left {
             TYPE_FIXED16 => return Ok(ROUTE_FIXED16),
@@ -224,15 +224,15 @@ fn arithmetic_route(signature: &SignatureView) -> Result<u32, u32> {
         }
         index += 1;
     }
-    Err(ERROR_UNSUPPORTED)
+    Err(ERROR_UNSUPPORTED_CASE)
 }
 
 fn literal_route(signature: &SignatureView, group_len: usize) -> Result<u32, u32> {
     let Some(value_type) = case_type(signature, ACCUSATIVE) else {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_CASE);
     };
     if value_type & TYPE_QUOTE_TAG == 0 {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_CASE);
     }
     if value_type & 1 != 0 && group_len > 1 {
         return Ok(ROUTE_VECTOR_LITERAL);
@@ -358,7 +358,7 @@ pub(super) fn select_signature_route(
             Ok(ROUTE_VECTOR_MAXIMUM)
         }
         VERB_LITERAL => literal_route(&signature, group_len),
-        _ => Err(ERROR_UNSUPPORTED),
+        _ => Err(ERROR_UNSUPPORTED_CASE),
     }
 }
 

@@ -54,7 +54,7 @@ pub(super) fn number_operator(operator: u32, left: u32, right: u32) -> Result<u3
         }
         REMAINS if right == 0 => Err(ERROR_DIVISION_BY_ZERO),
         REMAINS => left.checked_rem(right).ok_or(ERROR_DIVISION_BY_ZERO),
-        _ => Err(ERROR_UNSUPPORTED),
+        _ => Err(ERROR_UNSUPPORTED_NUMBER),
     }
 }
 
@@ -75,7 +75,7 @@ pub(super) fn arithmetic(words: &[impl VliwWord], codelet: usize) -> Option<Core
         op,
         PLUS | SUBTRACT | MULTIPLY | DIVIDE | XOR | EXPONENTIAL | REMAINS
     ) {
-        return Some(CoreResult::failure(ERROR_UNSUPPORTED, 1));
+        return Some(CoreResult::failure(ERROR_UNSUPPORTED_NUMBER, 1));
     }
     if word(words, codelet, 0) != 0x0149 || !zero_tail(words, codelet, 9) {
         return Some(CoreResult::failure(ERROR_MALFORMED_NUMBER, 1));
@@ -222,7 +222,7 @@ pub(super) fn literal(words: &[impl VliwWord], codelet: usize) -> Option<CoreRes
     } else if word(words, codelet, offset - 1) == NOMINATIVE {
         true
     } else {
-        return Some(CoreResult::failure(ERROR_UNSUPPORTED, 1));
+        return Some(CoreResult::failure(ERROR_UNSUPPORTED_NUMBER, 1));
     };
 
     if header == DATE_QUOTE {

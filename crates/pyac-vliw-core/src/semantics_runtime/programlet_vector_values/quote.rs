@@ -43,10 +43,10 @@ pub(super) fn vector_from_quote(
     let header = quote_header(header_word);
     if header.valid == 0 || !matches!((header.sort, header.scalar_bytes), (4, 2) | (6, 4) | (6, 8))
     {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_VECTOR);
     }
     if header_word & 0x0700 == 0 {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_VECTOR);
     }
     let mut cursor = 1;
     let end = token_count;
@@ -71,7 +71,7 @@ pub(super) fn vector_from_quote(
         (4, 2) => VALUE_VECTOR_U16,
         (6, 4) => VALUE_VECTOR_FLOAT32,
         (6, 8) => VALUE_VECTOR_FLOAT64,
-        _ => return Err(ERROR_UNSUPPORTED),
+        _ => return Err(ERROR_UNSUPPORTED_VECTOR),
     };
     let max_length = if kind == VALUE_VECTOR_U16 {
         RESULT_WORDS
@@ -116,7 +116,7 @@ pub(super) fn vector_from_quote(
         write_float32_lane!(tokens, start_word_index, cursor, length, value, 15);
     } else {
         #[cfg(not(feature = "shader-f64"))]
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_VECTOR);
         #[cfg(feature = "shader-f64")]
         {
             write_float64_lane!(tokens, start_word_index, cursor, length, value, 0, 0, 1);
@@ -155,10 +155,10 @@ pub(super) fn select_quote_element(
     let header = quote_header(header_word);
     if header.valid == 0 || !matches!((header.sort, header.scalar_bytes), (4, 2) | (6, 4) | (6, 8))
     {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_VECTOR);
     }
     if header_word & 0x0700 == 0 {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_VECTOR);
     }
     let words_per_lane = header.scalar_bytes as usize / 2;
     let (length, payload_offset) = if header.explicit != 0 {
@@ -197,7 +197,7 @@ pub(super) fn select_quote_element(
     }
     #[cfg(not(feature = "shader-f64"))]
     if header.scalar_bytes == 8 {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_VECTOR);
     }
 
     let lane_offset = payload_offset + lane * words_per_lane;

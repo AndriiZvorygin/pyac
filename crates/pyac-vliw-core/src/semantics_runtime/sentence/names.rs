@@ -124,7 +124,7 @@ pub(crate) fn typed_name_span(
     } else if has_number {
         VALUE_NUMBER
     } else {
-        return ERROR_UNSUPPORTED;
+        return ERROR_UNSUPPORTED_CASE;
     };
     *name = NameSpan {
         start: index,

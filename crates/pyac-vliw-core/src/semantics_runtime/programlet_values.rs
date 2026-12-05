@@ -117,7 +117,7 @@ pub(super) fn write_programlet_call_result(
     slots: &mut [NumericLocalSlot; MAX_PROGRAMLET_LOCAL_SLOTS],
 ) -> Result<(), u32> {
     if !programlet_type_matches(expected_kind, result.kind) {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_NUMBER);
     }
     let mut target_slot = find_local_slot_in_storage(symbols, return_name, slots);
     if target_slot.is_none() {
@@ -141,7 +141,7 @@ pub(super) fn write_programlet_call_result(
         return Err(ERROR_CONSTANT_WRITE);
     }
     if (slot.kind == 3) != (expected_kind == VALUE_BOOLEAN) {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_NUMBER);
     }
     slot.value = result.bits;
     slot.value_high = result.high;
@@ -228,10 +228,10 @@ pub(super) fn resolve_programlet_value(
         let expected_kind = match sentence_at!(*tokens, field.start + 4) {
             NUMBER_TYPE => VALUE_NUMBER,
             BOOLEAN_TYPE => VALUE_BOOLEAN,
-            _ => return ERROR_UNSUPPORTED,
+            _ => return ERROR_UNSUPPORTED_NUMBER,
         };
         if !number_kind_matches(expected_kind, argument.kind) {
-            return ERROR_UNSUPPORTED;
+            return ERROR_UNSUPPORTED_NUMBER;
         }
         *value = argument;
         return 0;
@@ -259,11 +259,11 @@ pub(super) fn resolve_programlet_value(
             length: if typed_name_genitive { 2 } else { 1 },
         };
         let Some(index) = find_local_slot(tokens, name, symbols, slots) else {
-            return ERROR_UNSUPPORTED;
+            return ERROR_UNSUPPORTED_NUMBER;
         };
         let slot = array_at!(*slots, index);
         if !number_kind_matches(expected_kind, slot.value_kind) {
-            return ERROR_UNSUPPORTED;
+            return ERROR_UNSUPPORTED_NUMBER;
         }
         *value = ProgramletNumber {
             bits: slot.value,
@@ -290,7 +290,7 @@ pub(super) fn resolve_programlet_value(
         }
     }
     if index == field.start && sentence_at!(*tokens, field.start) != NAME_TYPE {
-        return ERROR_UNSUPPORTED;
+        return ERROR_UNSUPPORTED_NUMBER;
     }
     if sentence_at!(*tokens, index) == NAME_TYPE {
         index += 1;
@@ -307,16 +307,16 @@ pub(super) fn resolve_programlet_value(
     };
     let slot = array_at!(*slots, index);
     if typed_number && !number_kind_matches(VALUE_NUMBER, slot.value_kind) {
-        return ERROR_UNSUPPORTED;
+        return ERROR_UNSUPPORTED_NUMBER;
     }
     if typed_boolean && slot.value_kind != VALUE_BOOLEAN {
-        return ERROR_UNSUPPORTED;
+        return ERROR_UNSUPPORTED_NUMBER;
     }
     if !matches!(
         slot.value_kind,
         VALUE_UNSIGNED | VALUE_SIGNED | VALUE_BOOLEAN
     ) {
-        return ERROR_UNSUPPORTED;
+        return ERROR_UNSUPPORTED_NUMBER;
     }
     *value = ProgramletNumber {
         bits: slot.value,
@@ -393,6 +393,6 @@ pub(super) fn comparison_operand(
         }
         #[cfg(feature = "shader-f64")]
         VALUE_FLOAT64 => ERROR_FLOAT_DOMAIN,
-        _ => ERROR_UNSUPPORTED,
+        _ => ERROR_UNSUPPORTED_NUMBER,
     }
 }

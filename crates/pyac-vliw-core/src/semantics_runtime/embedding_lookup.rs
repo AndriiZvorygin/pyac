@@ -89,7 +89,7 @@ pub(super) fn parse_embedding_row_binding(
         || token_at(words, start, group_len, signature.verb_start) != Some(LOOKUP_FIRST)
         || token_at(words, start, group_len, signature.verb_start + 1) != Some(LOOKUP_SECOND)
     {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_ADDRESS);
     }
     let source = case_value(words, start, group_len, SOURCE)?;
     let destination = case_value(words, start, group_len, DESTINATION)?;
@@ -136,12 +136,12 @@ fn resolve_row_index(
         RowSelector::StorageScalar(name) => {
             resolve_storage_u16_scalar(words, start, group_len, name, storage)?
                 .map(usize::from)
-                .ok_or(ERROR_UNSUPPORTED)
+                .ok_or(ERROR_UNSUPPORTED_ADDRESS)
         }
         RowSelector::StorageSequenceElement { name, position } => {
             resolve_storage_u16_vector_element(words, start, group_len, name, position, storage)?
                 .map(usize::from)
-                .ok_or(ERROR_UNSUPPORTED)
+                .ok_or(ERROR_UNSUPPORTED_ADDRESS)
         }
     }
 }
@@ -198,7 +198,7 @@ pub(super) fn resolve_embedding_row_operand(
     let row = resolve_row_index(words, start, group_len, binding, storage)?;
     let vector =
         resolve_storage_section_vector(words, start, group_len, binding.table, Some(row), storage)?
-            .ok_or(ERROR_UNSUPPORTED)?;
+            .ok_or(ERROR_UNSUPPORTED_ADDRESS)?;
     Ok((binding, vector))
 }
 
@@ -244,7 +244,7 @@ pub(super) fn resolve_prior_embedding_vector(
                     storage,
                 )?;
                 if found.is_none() {
-                    return Err(ERROR_UNSUPPORTED);
+                    return Err(ERROR_UNSUPPORTED_ADDRESS);
                 }
             }
         }

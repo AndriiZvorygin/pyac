@@ -89,7 +89,38 @@ pub const fn preserve_first_runtime_error(current: u32, candidate: u32) -> u32 {
 }
 
 /// Pyac `hput kruk` (*unsupported*): a form lacks support in this runtime.
+///
+/// The general case. A site that can say *what* is unimplemented should use one
+/// of the specific identities below, which read `<thing> hput` and mirror the
+/// `<thing> hwot` malformed family.
 pub const ERROR_UNSUPPORTED: u32 = pack_error_word_pair(0xaa20, 0x2ac2);
+
+/// Pyac `dlek hput` (*vector, unsupported*): a lane width or vector form is unimplemented.
+pub const ERROR_UNSUPPORTED_VECTOR: u32 = pack_error_word_pair(0x2b73, 0xaa20);
+
+/// Pyac `myoc hput` (*program, unsupported*): a programlet form is unimplemented.
+pub const ERROR_UNSUPPORTED_PROGRAM: u32 = pack_error_word_pair(0xec01, 0xaa20);
+
+/// Pyac `hnap hput` (*answer, unsupported*): the result form is unimplemented.
+pub const ERROR_UNSUPPORTED_RESULT: u32 = pack_error_word_pair(0x4930, 0xaa20);
+
+/// Pyac `gvak hput` (*case, unsupported*): a case or role is unimplemented.
+pub const ERROR_UNSUPPORTED_CASE: u32 = pack_error_word_pair(0x2992, 0xaa20);
+
+/// Pyac `kyut hput` (*address, unsupported*): a name or storage binding is unimplemented.
+pub const ERROR_UNSUPPORTED_ADDRESS: u32 = pack_error_word_pair(0xaa02, 0xaa20);
+
+/// Pyac `hnuc hput` (*number, unsupported*): a numeric width or form is unimplemented.
+pub const ERROR_UNSUPPORTED_NUMBER: u32 = pack_error_word_pair(0xea30, 0xaa20);
+
+/// Pyac `hwus hput` (*text, unsupported*): a text form is unimplemented.
+pub const ERROR_UNSUPPORTED_TEXT: u32 = pack_error_word_pair(0x8a28, 0xaa20);
+
+/// Pyac `kcot hput` (*assembly, unsupported*): a codelet form is unimplemented.
+pub const ERROR_UNSUPPORTED_CODELET: u32 = pack_error_word_pair(0xaca2, 0xaa20);
+
+/// Pyac `pfun hput` (*section, unsupported*): a storage section form is unimplemented.
+pub const ERROR_UNSUPPORTED_SECTION: u32 = pack_error_word_pair(0x6a84, 0xaa20);
 
 /// Pyac `dvis zron` (*division, zero*): division has a zero divisor.
 pub const ERROR_DIVISION_BY_ZERO: u32 = pack_error_word_pair(0x8893, 0x6cd4);

@@ -34,12 +34,12 @@ pub trait DependencyActionExecutor {
         _node_index: u32,
         _action: ProgramletDependencyAction,
     ) -> Result<(), u32> {
-        Err(ERROR_UNSUPPORTED)
+        Err(ERROR_UNSUPPORTED_PROGRAM)
     }
 
     /// Wait for any one submitted action and return its node id and result.
     fn wait_completion(&mut self, _completion: &mut DependencyActionCompletion) -> Result<(), u32> {
-        Err(ERROR_UNSUPPORTED)
+        Err(ERROR_UNSUPPORTED_PROGRAM)
     }
 
     /// Stop or drain submitted actions after a scheduling or semantic error.
@@ -602,7 +602,7 @@ fn validate_dependency_action_result(
             || result.vector_length == 0
             || result.vector_length as usize > MAX_VECTOR_LANES
         {
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_PROGRAM);
         }
         return Ok(());
     }

@@ -27,7 +27,7 @@ pub(super) fn single_codelet(words: &[impl VliwWord], codelet: usize) -> Option<
     } else if word(words, codelet, offset - 1) == NOMINATIVE {
         true
     } else {
-        return Some(CoreResult::failure(ERROR_UNSUPPORTED, 1));
+        return Some(CoreResult::failure(ERROR_UNSUPPORTED_NUMBER, 1));
     };
     Some(literal(
         words,
@@ -80,7 +80,7 @@ pub(super) fn arithmetic(words: &[impl VliwWord], codelet: usize) -> CoreResult 
     };
     let operator = word(words, codelet, operator_offset);
     if !matches!(operator, PLUS | SUBTRACT | MULTIPLY | DIVIDE) {
-        return CoreResult::failure(ERROR_UNSUPPORTED, 1);
+        return CoreResult::failure(ERROR_UNSUPPORTED_NUMBER, 1);
     }
     if word(words, codelet, accusative) != ACCUSATIVE
         || !matches!(
@@ -104,7 +104,7 @@ pub(super) fn arithmetic(words: &[impl VliwWord], codelet: usize) -> CoreResult 
         SUBTRACT => left - right,
         MULTIPLY => left * right,
         DIVIDE => left / right,
-        _ => return CoreResult::failure(ERROR_UNSUPPORTED, 1),
+        _ => return CoreResult::failure(ERROR_UNSUPPORTED_NUMBER, 1),
     };
     if value.to_bits() & 0x7f80_0000 == 0x7f80_0000 {
         return CoreResult::failure(ERROR_FLOAT_DOMAIN, 1);

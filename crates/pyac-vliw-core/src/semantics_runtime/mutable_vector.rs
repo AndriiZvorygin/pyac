@@ -59,12 +59,12 @@ pub(super) fn mutable_vector_declaration(
         || token(words, start, group_len, length - 2) != Some(VARIABLE)
         || token(words, start, group_len, length - 1) != Some(REALIS)
     {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_VECTOR);
     }
 
     let mut offset = 3;
     if !expect(words, start, group_len, &mut offset, NAME_TYPE, false) {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_VECTOR);
     }
     let name_start = offset;
     while offset < length
@@ -83,7 +83,7 @@ pub(super) fn mutable_vector_declaration(
     offset += 1;
 
     if !expect(words, start, group_len, &mut offset, NUMBER_QUOTE, false) {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_VECTOR);
     }
     let vector_length = token(words, start, group_len, offset).ok_or(ERROR_MALFORMED_VECTOR)? as usize;
     if vector_length == 0 || vector_length > MAX_U16 as usize {

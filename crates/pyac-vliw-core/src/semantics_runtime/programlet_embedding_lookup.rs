@@ -27,13 +27,13 @@ pub(super) fn apply_programlet_embedding_lookup(
         .ok_or(ERROR_MALFORMED_ADDRESS)?;
     let slot = array_at!(*vector_slots, slot_index);
     if slot.value_kind != vector.kind {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_ADDRESS);
     }
     if slot.length as usize != vector.length || vector.length > MAX_VECTOR_LANES {
         return Err(ERROR_VECTOR_WIDTH);
     }
     if !vector.storage_backed {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_ADDRESS);
     }
 
     let mut values = [0; RESULT_WORDS];
@@ -53,7 +53,7 @@ pub(super) fn apply_programlet_embedding_lookup(
         }
         VALUE_VECTOR_FLOAT64 => {
             #[cfg(not(feature = "shader-f64"))]
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_ADDRESS);
             #[cfg(feature = "shader-f64")]
             {
                 let mut lane = 0;
@@ -71,7 +71,7 @@ pub(super) fn apply_programlet_embedding_lookup(
                 }
             }
         }
-        _ => return Err(ERROR_UNSUPPORTED),
+        _ => return Err(ERROR_UNSUPPORTED_ADDRESS),
     }
     write_local_vector_values(vector_values, frame_index, slot_index, &values);
     Ok(())

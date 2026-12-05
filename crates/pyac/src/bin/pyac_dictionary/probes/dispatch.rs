@@ -470,7 +470,7 @@ pub(crate) fn execute_vector_dependency_probe_scheduled(
             }
             for (action, result) in actions.iter().zip(results.iter_mut()) {
                 if action.kind != pyac_vliw_core::PROGRAMLET_DEPENDENCY_ACTION_VECTOR {
-                    return Err(pyac_vliw_core::ERROR_UNSUPPORTED);
+                    return Err(pyac_vliw_core::ERROR_UNSUPPORTED_VECTOR);
                 }
                 *result = pyac_vliw_core::evaluate_programlet_dependency_action(*action);
                 if result.error != 0 {

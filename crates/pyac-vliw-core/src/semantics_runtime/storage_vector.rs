@@ -126,16 +126,16 @@ fn resolve_storage_u16_element(
                 return Err(ERROR_MALFORMED_SECTION);
             }
             if element_type != NUMBER_TYPE || element_width != 2 {
-                return Err(ERROR_UNSUPPORTED);
+                return Err(ERROR_UNSUPPORTED_SECTION);
             }
             if rank != 1
                 || element_count == 0
                 || storage.shape(section, 0) != Some(element_count as u32)
             {
-                return Err(ERROR_UNSUPPORTED);
+                return Err(ERROR_UNSUPPORTED_SECTION);
             }
             if require_scalar && element_count != 1 {
-                return Err(ERROR_UNSUPPORTED);
+                return Err(ERROR_UNSUPPORTED_SECTION);
             }
             if index >= element_count {
                 return Err(ERROR_VECTOR_WIDTH);
@@ -191,7 +191,7 @@ pub(super) fn resolve_storage_section_vector(
             let element_type = storage.descriptor(section, 6).ok_or(ERROR_MALFORMED_SECTION)?;
             let rank = storage.descriptor(section, 7).ok_or(ERROR_MALFORMED_SECTION)?;
             if !matches!(element_type, FLOAT_CLASS) || !matches!(element_width, 4 | 8) {
-                return Err(ERROR_UNSUPPORTED);
+                return Err(ERROR_UNSUPPORTED_SECTION);
             }
             if element_count == 0
                 || element_count.checked_mul(element_width) != Some(byte_length)
@@ -202,7 +202,7 @@ pub(super) fn resolve_storage_section_vector(
             let (length, row_offset) = match rank {
                 1 if row_index.is_none() => (element_count, 0),
                 2 => {
-                    let row = row_index.ok_or(ERROR_UNSUPPORTED)?;
+                    let row = row_index.ok_or(ERROR_UNSUPPORTED_SECTION)?;
                     let rows = storage.shape(section, 0).ok_or(ERROR_MALFORMED_SECTION)? as usize;
                     let columns = storage.shape(section, 1).ok_or(ERROR_MALFORMED_SECTION)? as usize;
                     if rows.checked_mul(columns) != Some(element_count) {
@@ -217,7 +217,7 @@ pub(super) fn resolve_storage_section_vector(
                         .ok_or(ERROR_MALFORMED_SECTION)?;
                     (columns, row_offset)
                 }
-                _ => return Err(ERROR_UNSUPPORTED),
+                _ => return Err(ERROR_UNSUPPORTED_SECTION),
             };
             found = Some(VectorOperand {
                 kind: if element_width == 4 {

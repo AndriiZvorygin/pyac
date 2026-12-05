@@ -182,11 +182,11 @@ fn read_vector(cursor: &mut Cursor, words: &[impl VliwWord]) -> Result<VectorOpe
     let header_word = cursor.read(words, false).ok_or(ERROR_MALFORMED_VECTOR)?;
     let header = quote_header(header_word);
     if header.valid == 0 || header.sort != 6 || !matches!(header.scalar_bytes, 4 | 8) {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_VECTOR);
     }
     let is_vector = (header_word & 0x0700) != 0;
     if !is_vector {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_VECTOR);
     }
     let length = vector_length(header, cursor, words)?;
     let kind = if header.scalar_bytes == 4 {
@@ -300,7 +300,7 @@ pub(super) fn read_operand_with_row_index(
             inline_start: 0,
             inline_payload_offset: 0,
         }),
-        (Err(error), Some(value)) if error == ERROR_UNSUPPORTED => Ok(value),
+        (Err(error), Some(value)) if error == ERROR_UNSUPPORTED_VECTOR => Ok(value),
         (Err(error), Some(_)) => Err(error),
         (Err(error), None) => Err(error),
     }
@@ -398,7 +398,7 @@ pub(super) fn scalar_product_group_with_storage(
         Err(error) => return Some(CoreResult::failure(error, group_len as u32)),
     };
     if left.kind != right.kind {
-        return Some(CoreResult::failure(ERROR_UNSUPPORTED, group_len as u32));
+        return Some(CoreResult::failure(ERROR_UNSUPPORTED_VECTOR, group_len as u32));
     }
     if left.length != right.length {
         return Some(CoreResult::failure(ERROR_VECTOR_WIDTH, group_len as u32));
@@ -459,7 +459,7 @@ pub(super) fn scalar_product_group_with_storage(
     }
     #[cfg(not(feature = "shader-f64"))]
     {
-        Some(CoreResult::failure(ERROR_UNSUPPORTED, group_len as u32))
+        Some(CoreResult::failure(ERROR_UNSUPPORTED_VECTOR, group_len as u32))
     }
 }
 

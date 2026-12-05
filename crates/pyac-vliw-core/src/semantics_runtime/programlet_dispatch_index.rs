@@ -379,5 +379,5 @@ pub(super) fn resolve_programlet_routine(
             routine_end: entry.routine_end as usize,
         });
     }
-    Err(ERROR_UNSUPPORTED)
+    Err(ERROR_UNSUPPORTED_ADDRESS)
 }

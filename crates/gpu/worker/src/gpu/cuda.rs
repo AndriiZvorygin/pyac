@@ -8,7 +8,7 @@ use pyac_vliw_core::{
     DEFAULT_PROGRAMLET_STEP_BUDGET, DependencyActionCompletion, DependencyActionExecutor,
     DependencyExecutionScratch, ERROR_DIVISION_BY_ZERO, ERROR_FLOAT_DOMAIN, ERROR_MALFORMED_PROGRAM,
     ERROR_MALFORMED_VECTOR,
-    ERROR_UNSUPPORTED, ERROR_VECTOR_WIDTH, ProgramletDependencyAction,
+    ERROR_UNSUPPORTED_VECTOR, ERROR_VECTOR_WIDTH, ProgramletDependencyAction,
     ProgramletDependencyActionResult, ProgramletF32Input, ProgramletF32Map, ProgramletF32Operation,
     ProgramletF64Input, ProgramletLaneExecutor, ProgramletStack, StorageView, WorkingStorageView,
     execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_worker_executors,
@@ -752,7 +752,7 @@ impl CudaDevice {
         output: &mut [u32],
     ) -> Result<(f64, f64), CudaLaneFailure> {
         if left.len() != right.len() {
-            return Err(CudaLaneFailure::Semantic(ERROR_UNSUPPORTED));
+            return Err(CudaLaneFailure::Semantic(ERROR_UNSUPPORTED_VECTOR));
         }
         self.execute_float32_lanes(left, right, output, 5)
     }
@@ -764,7 +764,7 @@ impl CudaDevice {
         output: &mut [u32],
     ) -> Result<(f64, f64), CudaLaneFailure> {
         if left.len() != right.len() {
-            return Err(CudaLaneFailure::Semantic(ERROR_UNSUPPORTED));
+            return Err(CudaLaneFailure::Semantic(ERROR_UNSUPPORTED_VECTOR));
         }
         self.execute_float32_lanes(left, right, output, 10)
     }
@@ -905,7 +905,7 @@ impl CudaDevice {
             return Err(CudaLaneFailure::Semantic(ERROR_FLOAT_DOMAIN));
         }
         if result_error != 0 || result_index == u32::MAX {
-            return Err(CudaLaneFailure::Semantic(ERROR_UNSUPPORTED));
+            return Err(CudaLaneFailure::Semantic(ERROR_UNSUPPORTED_VECTOR));
         }
         Ok((
             (result_bits, result_index),
@@ -1050,7 +1050,7 @@ impl CudaDevice {
             return Err(CudaLaneFailure::Semantic(ERROR_FLOAT_DOMAIN));
         }
         if result_error != 0 || result_index == u32::MAX {
-            return Err(CudaLaneFailure::Semantic(ERROR_UNSUPPORTED));
+            return Err(CudaLaneFailure::Semantic(ERROR_UNSUPPORTED_VECTOR));
         }
         Ok((
             (result_bits, result_index),
@@ -1102,7 +1102,7 @@ impl CudaDevice {
         kernel_index: usize,
     ) -> Result<(f64, f64), CudaLaneFailure> {
         if left.is_empty() || right.is_empty() || left.len() != output.len() {
-            return Err(CudaLaneFailure::Semantic(ERROR_UNSUPPORTED));
+            return Err(CudaLaneFailure::Semantic(ERROR_UNSUPPORTED_VECTOR));
         }
         let started = Instant::now();
         let left_buffer = Buffer::upload(&self.driver, left).map_err(CudaLaneFailure::Device)?;
@@ -1193,7 +1193,7 @@ impl CudaDevice {
             return Err(CudaLaneFailure::Semantic(ERROR_DIVISION_BY_ZERO));
         }
         if errors.iter().any(|error| *error != 0) {
-            return Err(CudaLaneFailure::Semantic(ERROR_UNSUPPORTED));
+            return Err(CudaLaneFailure::Semantic(ERROR_UNSUPPORTED_VECTOR));
         }
         Ok((f64::from(kernel_gpu_ms), elapsed(started)))
     }
@@ -1407,11 +1407,11 @@ impl DependencyActionExecutor for CudaDependencyWaveExecutor<'_> {
                 }
                 Err(error) => {
                     self.error = Some(error);
-                    Err(ERROR_UNSUPPORTED)
+                    Err(ERROR_UNSUPPORTED_PROGRAM)
                 }
             }
         } else {
-            Err(ERROR_UNSUPPORTED)
+            Err(ERROR_UNSUPPORTED_PROGRAM)
         }
     }
 
@@ -1444,7 +1444,7 @@ impl DependencyActionExecutor for CudaDependencyWaveExecutor<'_> {
                     }
                     Err(error) => {
                         self.error = Some(error);
-                        return Err(ERROR_UNSUPPORTED);
+                        return Err(ERROR_UNSUPPORTED_PROGRAM);
                     }
                 }
             } else {
@@ -1458,7 +1458,7 @@ impl DependencyActionExecutor for CudaDependencyWaveExecutor<'_> {
         }
         if let Err(error) = slot.host_action.write(action) {
             self.error = Some(error);
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_PROGRAM);
         }
         let mut action_address = slot.action.address;
         let mut action_count = 1u32;
@@ -1479,14 +1479,14 @@ impl DependencyActionExecutor for CudaDependencyWaveExecutor<'_> {
                 "upload dependency action asynchronously",
             ) {
                 self.error = Some(error);
-                return Err(ERROR_UNSUPPORTED);
+                return Err(ERROR_UNSUPPORTED_PROGRAM);
             }
             if let Err(error) = check(
                 (self.device.driver.event_record)(slot.started.handle, slot.stream.handle),
                 "record dependency action start",
             ) {
                 self.error = Some(error);
-                return Err(ERROR_UNSUPPORTED);
+                return Err(ERROR_UNSUPPORTED_PROGRAM);
             }
             if let Err(error) = check(
                 (self.device.driver.launch)(
@@ -1505,14 +1505,14 @@ impl DependencyActionExecutor for CudaDependencyWaveExecutor<'_> {
                 "launch dependency action",
             ) {
                 self.error = Some(error);
-                return Err(ERROR_UNSUPPORTED);
+                return Err(ERROR_UNSUPPORTED_PROGRAM);
             }
             if let Err(error) = check(
                 (self.device.driver.event_record)(slot.kernel_done.handle, slot.stream.handle),
                 "record dependency kernel completion",
             ) {
                 self.error = Some(error);
-                return Err(ERROR_UNSUPPORTED);
+                return Err(ERROR_UNSUPPORTED_PROGRAM);
             }
             if let Err(error) = check(
                 (self.device.driver.download_async)(
@@ -1524,14 +1524,14 @@ impl DependencyActionExecutor for CudaDependencyWaveExecutor<'_> {
                 "download dependency action asynchronously",
             ) {
                 self.error = Some(error);
-                return Err(ERROR_UNSUPPORTED);
+                return Err(ERROR_UNSUPPORTED_PROGRAM);
             }
             if let Err(error) = check(
                 (self.device.driver.event_record)(slot.completed.handle, slot.stream.handle),
                 "record dependency action completion",
             ) {
                 self.error = Some(error);
-                return Err(ERROR_UNSUPPORTED);
+                return Err(ERROR_UNSUPPORTED_PROGRAM);
             }
         }
         slot.node_index = Some(node_index);
@@ -1554,7 +1554,7 @@ impl DependencyActionExecutor for CudaDependencyWaveExecutor<'_> {
                 }
                 if let Err(error) = check(status, "query dependency action completion") {
                     self.error = Some(error);
-                    return Err(ERROR_UNSUPPORTED);
+                    return Err(ERROR_UNSUPPORTED_PROGRAM);
                 }
                 let mut kernel_gpu_ms = 0.0f32;
                 unsafe {
@@ -1567,14 +1567,14 @@ impl DependencyActionExecutor for CudaDependencyWaveExecutor<'_> {
                         "read dependency action time",
                     ) {
                         self.error = Some(error);
-                        return Err(ERROR_UNSUPPORTED);
+                        return Err(ERROR_UNSUPPORTED_PROGRAM);
                     }
                 }
                 let result = match slot.host_result.read::<ProgramletDependencyActionResult>() {
                     Ok(result) => result,
                     Err(error) => {
                         self.error = Some(error);
-                        return Err(ERROR_UNSUPPORTED);
+                        return Err(ERROR_UNSUPPORTED_PROGRAM);
                     }
                 };
                 completion.node_index = node_index;
@@ -1649,7 +1649,7 @@ impl<'a> CudaProgramletLaneExecutor<'a> {
             Err(CudaLaneFailure::Semantic(error)) => Err(error),
             Err(CudaLaneFailure::Device(error)) => {
                 self.error = Some(error);
-                Err(ERROR_UNSUPPORTED)
+                Err(ERROR_UNSUPPORTED_VECTOR)
             }
         }
     }
@@ -1782,7 +1782,7 @@ impl ProgramletLaneExecutor for CudaProgramletLaneExecutor<'_> {
             Err(CudaLaneFailure::Semantic(error)) => Err(error),
             Err(CudaLaneFailure::Device(error)) => {
                 self.error = Some(error);
-                Err(ERROR_UNSUPPORTED)
+                Err(ERROR_UNSUPPORTED_VECTOR)
             }
         }
     }
@@ -1798,7 +1798,7 @@ impl ProgramletLaneExecutor for CudaProgramletLaneExecutor<'_> {
             Err(CudaLaneFailure::Semantic(error)) => Err(error),
             Err(CudaLaneFailure::Device(error)) => {
                 self.error = Some(error);
-                Err(ERROR_UNSUPPORTED)
+                Err(ERROR_UNSUPPORTED_VECTOR)
             }
         }
     }
@@ -1836,7 +1836,7 @@ impl ProgramletLaneExecutor for CudaProgramletLaneExecutor<'_> {
             Err(CudaLaneFailure::Semantic(error)) => Err(error),
             Err(CudaLaneFailure::Device(error)) => {
                 self.error = Some(error);
-                Err(ERROR_UNSUPPORTED)
+                Err(ERROR_UNSUPPORTED_VECTOR)
             }
         }
     }
@@ -1862,7 +1862,7 @@ impl ProgramletLaneExecutor for CudaProgramletLaneExecutor<'_> {
             Err(CudaLaneFailure::Semantic(error)) => Err(error),
             Err(CudaLaneFailure::Device(error)) => {
                 self.error = Some(error);
-                Err(ERROR_UNSUPPORTED)
+                Err(ERROR_UNSUPPORTED_VECTOR)
             }
         }
     }
@@ -1885,7 +1885,7 @@ impl ProgramletLaneExecutor for CudaProgramletLaneExecutor<'_> {
             Err(CudaLaneFailure::Semantic(error)) => Err(error),
             Err(CudaLaneFailure::Device(error)) => {
                 self.error = Some(error);
-                Err(ERROR_UNSUPPORTED)
+                Err(ERROR_UNSUPPORTED_VECTOR)
             }
         }
     }
@@ -1911,7 +1911,7 @@ impl ProgramletLaneExecutor for CudaProgramletLaneExecutor<'_> {
             Err(CudaLaneFailure::Semantic(error)) => Err(error),
             Err(CudaLaneFailure::Device(error)) => {
                 self.error = Some(error);
-                Err(ERROR_UNSUPPORTED)
+                Err(ERROR_UNSUPPORTED_VECTOR)
             }
         }
     }
@@ -1935,7 +1935,7 @@ impl ProgramletLaneExecutor for CudaProgramletLaneExecutor<'_> {
             Err(CudaLaneFailure::Semantic(error)) => Err(error),
             Err(CudaLaneFailure::Device(error)) => {
                 self.error = Some(error);
-                Err(ERROR_UNSUPPORTED)
+                Err(ERROR_UNSUPPORTED_VECTOR)
             }
         }
     }
@@ -1959,7 +1959,7 @@ impl ProgramletLaneExecutor for CudaProgramletLaneExecutor<'_> {
             Err(CudaLaneFailure::Semantic(error)) => Err(error),
             Err(CudaLaneFailure::Device(error)) => {
                 self.error = Some(error);
-                Err(ERROR_UNSUPPORTED)
+                Err(ERROR_UNSUPPORTED_VECTOR)
             }
         }
     }
@@ -1983,7 +1983,7 @@ impl ProgramletLaneExecutor for CudaProgramletLaneExecutor<'_> {
             Err(CudaLaneFailure::Semantic(error)) => Err(error),
             Err(CudaLaneFailure::Device(error)) => {
                 self.error = Some(error);
-                Err(ERROR_UNSUPPORTED)
+                Err(ERROR_UNSUPPORTED_VECTOR)
             }
         }
     }
@@ -1999,7 +1999,7 @@ impl ProgramletLaneExecutor for CudaProgramletLaneExecutor<'_> {
             Err(CudaLaneFailure::Semantic(error)) => Err(error),
             Err(CudaLaneFailure::Device(error)) => {
                 self.error = Some(error);
-                Err(ERROR_UNSUPPORTED)
+                Err(ERROR_UNSUPPORTED_VECTOR)
             }
         }
     }

@@ -33,13 +33,13 @@ pub(super) fn single_codelet(words: &[impl VliwWord], codelet: usize) -> Option<
             1,
         ));
     }
-    Some(CoreResult::failure(ERROR_UNSUPPORTED, 1))
+    Some(CoreResult::failure(ERROR_UNSUPPORTED_NUMBER, 1))
 }
 
 fn arithmetic(words: &[impl VliwWord], codelet: usize) -> CoreResult {
     let operator = word(words, codelet, 7);
     if !matches!(operator, PLUS | SUBTRACT | MULTIPLY | DIVIDE) {
-        return CoreResult::failure(ERROR_UNSUPPORTED, 1);
+        return CoreResult::failure(ERROR_UNSUPPORTED_NUMBER, 1);
     }
     if word(words, codelet, 0) != (expected_index(None, 3, 6) | (1 << 8))
         || word(words, codelet, 3) != ACCUSATIVE
@@ -63,7 +63,7 @@ fn arithmetic(words: &[impl VliwWord], codelet: usize) -> CoreResult {
         MULTIPLY => rounded_fixed16(left * right, FIXED16_SCALE),
         DIVIDE if right == 0 => return CoreResult::failure(ERROR_DIVISION_BY_ZERO, 1),
         DIVIDE => rounded_fixed16(left * FIXED16_SCALE, right),
-        _ => Err(ERROR_UNSUPPORTED),
+        _ => Err(ERROR_UNSUPPORTED_NUMBER),
     };
     match value {
         Ok(value) => CoreResult::scalar(VALUE_FIXED16, value, 0, 1),

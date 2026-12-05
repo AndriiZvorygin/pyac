@@ -22,7 +22,7 @@ pub(super) fn execute_programlet_call(
     let mut caller = array_at!(frames.controls, frame_index);
     caller.action_started = 1;
     if sentence.field_count == 0 {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_PROGRAM);
     }
     let Some(output) = sentence.field(DESTINATION) else {
         return Err(ERROR_MALFORMED_PROGRAM);
@@ -117,7 +117,7 @@ pub(super) fn execute_programlet_call(
         return Err(error);
     }
     if !programlet_type_matches(return_kind, selected.output_kind) {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_PROGRAM);
     }
     if sentence.field(FROM_INDEX).is_some() && call_loop_remaining == 0 {
         let mut result = argument_value(call_arguments, ACCUSATIVE);

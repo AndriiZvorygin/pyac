@@ -288,7 +288,7 @@ fn rejects_missing_duplicate_mistyped_and_width_mismatched_inputs() {
     let start = append_evaluation(&mut missing, PREDICTION, ANSWER);
     assert_eq!(
         interpret_group(&missing, start, missing.len() / CODELET_WORDS).error,
-        ERROR_UNSUPPORTED
+        ERROR_UNSUPPORTED_VECTOR
     );
 
     let mut duplicate = std::vec::Vec::new();
@@ -309,7 +309,7 @@ fn rejects_missing_duplicate_mistyped_and_width_mismatched_inputs() {
     let start = append_evaluation(&mut float64, PREDICTION, ANSWER);
     assert_eq!(
         interpret_group(&float64, start, float64.len() / CODELET_WORDS).error,
-        ERROR_UNSUPPORTED
+        ERROR_UNSUPPORTED_VECTOR
     );
 }
 
@@ -324,6 +324,6 @@ fn rejects_an_evaluation_signature_with_a_non_vector_binding() {
     let start = append_evaluation(&mut words, PREDICTION, ANSWER);
     assert_eq!(
         interpret_group(&words, start, words.len() / CODELET_WORDS).error,
-        ERROR_UNSUPPORTED
+        ERROR_UNSUPPORTED_VECTOR
     );
 }

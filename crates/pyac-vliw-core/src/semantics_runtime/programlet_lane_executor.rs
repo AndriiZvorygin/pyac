@@ -391,7 +391,7 @@ fn apply_wide_f32(
             return Err(ERROR_MALFORMED_VECTOR);
         }
     } else {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_VECTOR);
     }
 
     // Validate the full operation before changing the destination, matching
@@ -500,7 +500,7 @@ fn apply_f64_lanes(
                 left / divisor
             }
             EXPONENTIAL_VERB => super::programlet_exponential_f64(left)?,
-            _ => return Err(ERROR_UNSUPPORTED),
+            _ => return Err(ERROR_UNSUPPORTED_VECTOR),
         };
         if !value.is_finite()
             && !(verb == SUBTRACT_VERB && value.to_bits() == f64::NEG_INFINITY.to_bits())

@@ -105,20 +105,20 @@ pub fn evaluate_programlet_dependency_action(
                 action.left_bits as i32
             } else {
                 return ProgramletDependencyActionResult {
-                    error: ERROR_UNSUPPORTED,
+                    error: ERROR_UNSUPPORTED_PROGRAM,
                     ..ProgramletDependencyActionResult::EMPTY
                 };
             };
             signed
                 .checked_neg()
                 .map(|value| (value as u32, VALUE_SIGNED))
-                .ok_or(ERROR_UNSUPPORTED)
+                .ok_or(ERROR_UNSUPPORTED_PROGRAM)
         }
         PROGRAMLET_DEPENDENCY_ACTION_NUMBER => {
             number_operator(action.operator, action.left_bits, action.right_bits)
                 .map(|value| (value, VALUE_UNSIGNED))
         }
-        _ => Err(ERROR_UNSUPPORTED),
+        _ => Err(ERROR_UNSUPPORTED_PROGRAM),
     };
     match result {
         Ok((value, value_kind)) => ProgramletDependencyActionResult {
@@ -270,10 +270,10 @@ fn evaluate_programlet_vector_dependency_action(
         if action.vector_kind == VALUE_VECTOR_FLOAT64 {
             apply_f64(&left, scalar, other.as_ref(), action.operator)
         } else {
-            Err(ERROR_UNSUPPORTED)
+            Err(ERROR_UNSUPPORTED_PROGRAM)
         }
         #[cfg(not(feature = "shader-f64"))]
-        Err(ERROR_UNSUPPORTED)
+        Err(ERROR_UNSUPPORTED_PROGRAM)
     };
     match result {
         Ok(vector) => ProgramletDependencyActionResult {
@@ -322,7 +322,7 @@ pub(super) fn prepare_programlet_dependency_action(
             return Err(branch_error);
         }
         if !has_selected_action {
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_PROGRAM);
         }
         selected_action = action;
         &selected_action
@@ -352,7 +352,7 @@ pub(super) fn prepare_programlet_dependency_action(
             return Err(if matches!(target.kind, 2 | 4) {
                 ERROR_CONSTANT_WRITE
             } else {
-                ERROR_UNSUPPORTED
+                ERROR_UNSUPPORTED_PROGRAM
             });
         }
         return Ok(ProgramletDependencyAction {
@@ -376,7 +376,7 @@ pub(super) fn prepare_programlet_dependency_action(
         );
     }
     if sentence.verb_length != 1 {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_PROGRAM);
     }
     let Some(target_slot) = find_local_slot(tokens, target_name, symbols, slots) else {
         return Err(ERROR_MALFORMED_PROGRAM);
@@ -387,7 +387,7 @@ pub(super) fn prepare_programlet_dependency_action(
             return Err(if target.kind == 4 {
                 ERROR_CONSTANT_WRITE
             } else {
-                ERROR_UNSUPPORTED
+                ERROR_UNSUPPORTED_PROGRAM
             });
         }
         let Some(source) = sentence.field(ACCUSATIVE) else {
@@ -401,7 +401,7 @@ pub(super) fn prepare_programlet_dependency_action(
             return Err(error);
         }
         if value.kind != VALUE_BOOLEAN {
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_PROGRAM);
         }
         return Ok(ProgramletDependencyAction {
             kind: PROGRAMLET_DEPENDENCY_ACTION_BOOLEAN_COPY,
@@ -417,7 +417,7 @@ pub(super) fn prepare_programlet_dependency_action(
         return Err(if matches!(target.kind, 2 | 4) {
             ERROR_CONSTANT_WRITE
         } else {
-            ERROR_UNSUPPORTED
+            ERROR_UNSUPPORTED_PROGRAM
         });
     }
 
@@ -450,7 +450,7 @@ pub(super) fn prepare_programlet_dependency_action(
     if operator == INVERT {
         if present[1..].iter().any(|present| *present) || !present[0] {
             return Err(if present[0] {
-                ERROR_UNSUPPORTED
+                ERROR_UNSUPPORTED_PROGRAM
             } else {
                 ERROR_MALFORMED_PROGRAM
             });
@@ -506,7 +506,7 @@ pub(super) fn prepare_programlet_dependency_action(
             first_present_operand(present[1], operands[1], present[2], operands[2])?,
         ),
         REMAINS => return Err(ERROR_MALFORMED_PROGRAM),
-        _ => return Err(ERROR_UNSUPPORTED),
+        _ => return Err(ERROR_UNSUPPORTED_PROGRAM),
     };
     Ok(ProgramletDependencyAction {
         kind: PROGRAMLET_DEPENDENCY_ACTION_NUMBER,
@@ -537,7 +537,7 @@ fn prepare_programlet_vector_dependency_action(
         || (expected_verb_length == 2
             && sentence_at!(*tokens, sentence.verb_start + 1) != expected_second)
     {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_PROGRAM);
     }
 
     let vector_slots = programlet_vector_slots(frames, frame_index);
@@ -552,7 +552,7 @@ fn prepare_programlet_vector_dependency_action(
             VALUE_VECTOR_FLOAT32 | VALUE_VECTOR_FLOAT64
         )
     {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_PROGRAM);
     }
 
     let source = sentence.field(SOURCE).ok_or(ERROR_MALFORMED_PROGRAM)?;
@@ -572,7 +572,7 @@ fn prepare_programlet_vector_dependency_action(
     )?;
     if source_vector.kind != target.value_kind || source_vector.length != target.length as usize {
         return Err(if source_vector.kind != target.value_kind {
-            ERROR_UNSUPPORTED
+            ERROR_UNSUPPORTED_PROGRAM
         } else {
             ERROR_VECTOR_WIDTH
         });
@@ -600,7 +600,7 @@ fn prepare_programlet_vector_dependency_action(
         )?;
         if right_vector.kind != source_vector.kind || right_vector.length != source_vector.length {
             return Err(if right_vector.kind != source_vector.kind {
-                ERROR_UNSUPPORTED
+                ERROR_UNSUPPORTED_PROGRAM
             } else {
                 ERROR_VECTOR_WIDTH
             });
@@ -620,7 +620,7 @@ fn prepare_programlet_vector_dependency_action(
             VALUE_FLOAT64
         };
         if right.kind != expected_scalar_kind {
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_PROGRAM);
         }
     }
 
@@ -803,7 +803,7 @@ pub(super) fn apply_programlet_number_action(
             return Err(status);
         }
         if target_kind != VALUE_NUMBER {
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_PROGRAM);
         }
         let value = text_action_value(sentence, tokens)?;
         let slots =
@@ -816,7 +816,7 @@ pub(super) fn apply_programlet_number_action(
             return Err(if matches!(target.kind, 2 | 4) {
                 ERROR_CONSTANT_WRITE
             } else {
-                ERROR_UNSUPPORTED
+                ERROR_UNSUPPORTED_PROGRAM
             });
         }
         target.value = value;
@@ -830,7 +830,7 @@ pub(super) fn apply_programlet_number_action(
     }
     let slots = frame_row_mut::<_, _, MAX_PROGRAMLET_LOCAL_SLOTS>(&mut frames.slots, frame_index);
     if sentence.verb_length != 1 {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_PROGRAM);
     }
     let Some(to) = sentence.field(DESTINATION) else {
         return Err(ERROR_MALFORMED_PROGRAM);
@@ -847,7 +847,7 @@ pub(super) fn apply_programlet_number_action(
     match target.kind {
         1 => {}
         2 | 4 => return Err(ERROR_CONSTANT_WRITE),
-        _ => return Err(ERROR_UNSUPPORTED),
+        _ => return Err(ERROR_UNSUPPORTED_PROGRAM),
     }
 
     let ob = sentence.field(ACCUSATIVE);
@@ -891,7 +891,7 @@ pub(super) fn apply_programlet_number_action(
 
     if operator == INVERT {
         if from_present || by_present || with_present {
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_PROGRAM);
         }
         if !ob_present {
             return Err(ERROR_MALFORMED_PROGRAM);
@@ -902,10 +902,10 @@ pub(super) fn apply_programlet_number_action(
         } else if operand.bits <= MAX_U16 {
             operand.bits as i32
         } else {
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_PROGRAM);
         };
         let Some(result) = signed.checked_neg() else {
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_PROGRAM);
         };
         target.value = result as u32;
         target.value_kind = VALUE_SIGNED;
@@ -964,7 +964,7 @@ pub(super) fn apply_programlet_number_action(
                 first_present_operand(from_present, from_bits, by_present, by_bits)?,
             )
         }
-        _ => return Err(ERROR_UNSUPPORTED),
+        _ => return Err(ERROR_UNSUPPORTED_PROGRAM),
     };
     target.value = number_operator(operator, left, right)?;
     target.value_kind = VALUE_UNSIGNED;
@@ -990,7 +990,7 @@ pub(super) fn apply_programlet_boolean_action(
         return Err(output_error);
     }
     if target_kind != VALUE_BOOLEAN {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_PROGRAM);
     }
     let Some(target_index) = find_local_slot(tokens, target_name, symbols, slots) else {
         return Err(ERROR_MALFORMED_PROGRAM);
@@ -999,7 +999,7 @@ pub(super) fn apply_programlet_boolean_action(
     match target.kind {
         3 => {}
         4 => return Err(ERROR_CONSTANT_WRITE),
-        _ => return Err(ERROR_UNSUPPORTED),
+        _ => return Err(ERROR_UNSUPPORTED_PROGRAM),
     }
     let Some(ob) = sentence.field(ACCUSATIVE) else {
         return Err(ERROR_MALFORMED_PROGRAM);
@@ -1010,7 +1010,7 @@ pub(super) fn apply_programlet_boolean_action(
         return Err(error);
     }
     if value.kind != VALUE_BOOLEAN {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_PROGRAM);
     }
     target.value = value.bits;
     target.value_kind = VALUE_BOOLEAN;

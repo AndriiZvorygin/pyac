@@ -98,7 +98,7 @@ do hfak so bluh gi hnap ma pfen tu
 ";
     assert_eq!(
         run_glyph_program(source).error,
-        pyac_vliw_core::ERROR_UNSUPPORTED
+        pyac_vliw_core::ERROR_UNSUPPORTED_ADDRESS
     );
 }
 
@@ -112,7 +112,7 @@ syan so bluh gi hnap ma pfen tu
 ";
     assert_eq!(
         run_glyph_program(source).error,
-        pyac_vliw_core::ERROR_UNSUPPORTED
+        pyac_vliw_core::ERROR_UNSUPPORTED_ADDRESS
     );
 }
 

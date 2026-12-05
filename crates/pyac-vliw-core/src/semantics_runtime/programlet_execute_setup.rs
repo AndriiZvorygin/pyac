@@ -98,7 +98,7 @@ pub(super) fn initialize_numeric_programlet(
         return Err(parse_error);
     }
     if invocation.mood != DEONTIC || invocation.field_count == 0 {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_CODELET);
     }
     let Some(output) = invocation.field(DESTINATION) else {
         return Err(ERROR_MALFORMED_CODELET);
@@ -139,7 +139,7 @@ pub(super) fn initialize_numeric_programlet(
     let loop_end = optional_number_field(&invocation, TO_INDEX, &invocation_view)?;
     if let Some(index) = loop_iteration {
         let (Some(start), Some(end)) = (loop_cursor, loop_end) else {
-            return Err(ERROR_UNSUPPORTED);
+            return Err(ERROR_UNSUPPORTED_CODELET);
         };
         let inside_range = if start <= end {
             index >= start && index < end
@@ -199,7 +199,7 @@ pub(super) fn initialize_numeric_programlet(
         return Err(error);
     }
     if !programlet_type_matches(output_kind, selected.output_kind) {
-        return Err(ERROR_UNSUPPORTED);
+        return Err(ERROR_UNSUPPORTED_CODELET);
     }
     let mut initial_frame = array_at!(frames.controls, 0);
     initial_frame.routine_start = selected.routine_start as u32;

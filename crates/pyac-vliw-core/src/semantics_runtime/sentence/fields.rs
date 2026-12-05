@@ -79,7 +79,7 @@ impl FieldBuilder {
             self.mood = token;
             return 0;
         }
-        ERROR_UNSUPPORTED
+        ERROR_UNSUPPORTED_CASE
     }
 
     /// Clause-free decode: the head bitmap is the field map, so only boundary

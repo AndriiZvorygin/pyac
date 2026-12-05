@@ -119,7 +119,7 @@ fn vector_literal(words: &[impl VliwWord], start: usize, group_len: usize) -> Op
         (5, 2) => VALUE_VECTOR_BOOL,
         (6, 4) => VALUE_VECTOR_FLOAT32,
         (6, 8) => VALUE_VECTOR_FLOAT64,
-        _ => return Some(CoreResult::failure(ERROR_UNSUPPORTED, group_len as u32)),
+        _ => return Some(CoreResult::failure(ERROR_UNSUPPORTED_VECTOR, group_len as u32)),
     };
     result.length = length as u32;
     result.consumed_codelets = group_len as u32;
@@ -160,7 +160,7 @@ fn vector_literal(words: &[impl VliwWord], start: usize, group_len: usize) -> Op
                 array_put!(&mut result.values, lane * 2, low);
                 array_put!(&mut result.values, lane * 2 + 1, high);
             }
-            _ => return Some(CoreResult::failure(ERROR_UNSUPPORTED, group_len as u32)),
+            _ => return Some(CoreResult::failure(ERROR_UNSUPPORTED_VECTOR, group_len as u32)),
         }
         lane += 1;
     }

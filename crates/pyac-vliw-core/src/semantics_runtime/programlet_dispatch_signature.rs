@@ -42,7 +42,7 @@ pub(super) fn canonical_type(value_type: u32) -> Result<SignatureType, u32> {
         VALUE_VECTOR_FLOAT32 | VALUE_VECTOR_FLOAT64 | VALUE_VECTOR_FLOAT => {
             Ok(SignatureType::new(FLOAT_CLASS, VECTOR_GRAMMAR, 2))
         }
-        _ => Err(ERROR_UNSUPPORTED),
+        _ => Err(ERROR_UNSUPPORTED_CASE),
     }
 }
 
@@ -131,7 +131,7 @@ pub(super) fn formal_type(
     {
         return canonical_type(VALUE_BOOLEAN);
     }
-    Err(ERROR_UNSUPPORTED)
+    Err(ERROR_UNSUPPORTED_CASE)
 }
 
 pub(super) fn append_case(
