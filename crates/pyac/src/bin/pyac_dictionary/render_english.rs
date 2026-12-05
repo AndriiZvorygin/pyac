@@ -87,7 +87,8 @@ fn render_entry(
     let key_words = spell_key(&entry.key)?;
     
     // Look up marker translations from the dictionary
-    let na = lookup.get("na").map(|s| s.as_str()).unwrap_or("na");
+    let su = lookup.get("su").map(|s| s.as_str()).unwrap_or("su");
+    let be = lookup.get("be").map(|s| s.as_str()).unwrap_or("be");
     let tlat = lookup.get("tlat").map(|s| s.as_str()).unwrap_or("tlat");
     let kwon = lookup.get("kwon").map(|s| s.as_str()).unwrap_or("kwon");
     let ksuh = lookup.get("ksuh").map(|s| s.as_str()).unwrap_or("ksuh");
@@ -107,8 +108,8 @@ fn render_entry(
     let pcat = lookup.get("pcat").map(|s| s.as_str()).unwrap_or("pcat");
     let nyif = lookup.get("nyif").map(|s| s.as_str()).unwrap_or("nyif");
     
-    // Entry header: (case marker) (type) (value) (case marker) (predicate) (mood)
-    writeln!(out, "{na} {key_words} {tlat} {kwon} {ksuh}")?;
+    // Entry header: su <key> be <type> <predicate> <mood>
+    writeln!(out, "{su} {key_words} {be} {tlat} {kwon} {ksuh}")?;
     
     // Lexical forms: (case marker) (type) (value) (case marker) (predicate) (mood)
     for form in &entry.lexical_forms {
