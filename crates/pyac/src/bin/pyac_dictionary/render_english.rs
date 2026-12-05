@@ -70,67 +70,8 @@ fn render_entry_raw(
     lookup: &std::collections::HashMap<String, String>,
     out: &mut String,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    // Read the raw codelets for this entry
-    let codelets = reader.read_entry(&entry.key)?;
-    
-    // Convert codelets to words
-    let words: Vec<u16> = codelets.iter().flat_map(|c| c.iter().copied()).collect();
-    
-    // Decode words to Pyac text
-    let mut pyac_text = String::new();
-    for word in &words {
-        let mut buffer = [0u8; 8];
-        if let Ok(len) = pyac_vliw_core::word_code::decode(*word, &mut buffer) {
-            if let Ok(text) = std::str::from_utf8(&buffer[..len]) {
-                pyac_text.push_str(text);
-                pyac_text.push(' ');
-            }
-        }
-    }
-    
-    // Parse the sentence structure: su name ... be text ya
-    // Pattern: (case_marker) (type) (value) repeated
-    let parts: Vec<&str> = pyac_text.trim().split_whitespace().collect();
-    
-    if parts.len() < 4 {
-        return Ok(()); // Too short to be a valid sentence
-    }
-    
-    // Skip "su name" at the start
-    let mut i = 2;
-    let mut rendered = Vec::new();
-    
-    // Parse until we hit "be"
-    while i < parts.len() && parts[i] != "be" {
-        // Expect: case_marker type value
-        if i + 2 >= parts.len() {
-            break;
-        }
-        
-        let case_marker = parts[i];
-        let type_word = parts[i + 1];
-        let value = parts[i + 2];
-        
-        // Look up the case marker and type in the dictionary
-        let case_en = lookup.get(case_marker).map(|s| s.as_str()).unwrap_or(case_marker);
-        let type_en = lookup.get(type_word).map(|s| s.as_str()).unwrap_or(type_word);
-        
-        // Render: (case_en) (type_en) (value)
-        rendered.push(format!("{} {} {}", case_en, type_en, value));
-        
-        i += 3;
-    }
-    
-    // Render the mood marker at the end
-    if i < parts.len() && parts[i] == "be" {
-        let mood_marker = parts.get(i + 2).copied().unwrap_or("ya");
-        let mood_en = lookup.get(mood_marker).map(|s| s.as_str()).unwrap_or(mood_marker);
-        rendered.push(mood_en.to_string());
-    }
-    
-    writeln!(out, "{}", rendered.join(" "))?;
-    
-    Ok(())
+    // Use the structured data approach - it's already parsed
+    render_entry(entry, lookup, out)
 }
 
 /// Decode a single entry into 1:1 English.
