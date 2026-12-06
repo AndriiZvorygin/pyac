@@ -26,27 +26,29 @@ This follows **English prepositional word order** where case markers and preposi
 **Glyph Source:**
 ```
 vi na tlat kwon ksuh
-^^ ^^ ^^^^ ^^^^ ^^^^
-|  |  |    |    |
-|  |  |    |    declarative-mood (ksuh)
-|  |  |    type-2 (kwon = dictionary)
-|  |  type-1 (tlat = word)
+^^ ^^ ^^^^^^^^^ ^^^^
+|  |     |       |
+|  |     |       declarative-mood (ksuh)
+|  |     COMPOUND WORD: "dictionary entry" (tlatkwon)
 |  nominative-case (na)
 key (vi)
 ```
 
+**Important:** In Pyac, spaces are not meaningful! `tlat kwon` and `tlatkwon` are the same thing. The compound `tlatkwon` means "dictionary entry" — this is what's being declared in the entry header.
+
 **English Rendering:**
 ```
-su vi be word dictionary def
-^^ ^^ ^^ ^^^^ ^^^^^^^^^ ^^^^
-|  |  |  |    |         |
-|  |  |  |    |         declarative-mood (looked up from ksuh)
-|  |  |  |    type-2 (looked up from kwon)
-|  |  |  type-1 (looked up from tlat)
+su vi be dictionary-entry def
+^^ ^^ ^^ ^^^^^^^^^^^^^^^ ^^^
+|  |  |         |         |
+|  |  |         |         declarative-mood (looked up from ksuh)
+|  |  |         compound-word-english-equivalent (looked up from tlatkwon)
 |  |  copula (hardcoded as "be")
 |  key
 case-marker (looked up from na -> "su")
 ```
+
+**Note:** The renderer currently looks up `tlat` and `kwon` separately and renders them as "word dictionary", which is incorrect. Since `tlat kwon` is a compound word meaning "dictionary entry", it should be treated as one unit and rendered accordingly. This needs to be fixed in the renderer!
 
 ### Lexical Forms
 
@@ -97,8 +99,7 @@ The renderer looks up Pyac grammar words in the dictionary to get their English 
 | `ka` | `ob` | object/accusative case | |
 | `swih` | `as` | essive case | Used as preposition |
 | `vi` | `be` | verb affix/copula | Changed from "verb-affx" to standard English term |
-| `tlat` | `word` | type marker | |
-| `kwon` | `dictionary` | type-2 marker | |
+| `tlatkwon` | `dictionary-entry` | dictionary entry | **Compound word!** (tlat + kwon, spaces not meaningful) |
 | `ksuh` | `def` | declarative mood | |
 | `ryan` | `translation` | noun/complement | |
 | `nwuk` | `unique` | uniqueness marker | |
@@ -106,6 +107,8 @@ The renderer looks up Pyac grammar words in the dictionary to get their English 
 | `pwoh` | `by-index` | sequence way case | Case marker for definition indices |
 | `do` | `number` | type marker | For numeric values |
 | `zron` | `zero` | value marker | Numeric value zero |
+
+**Important Note on Compounds:** In Pyac, spaces are not meaningful. `tlatkwon` and `tlat kwon` are the same word. The compound `tlatkwon` means "dictionary entry" — this is what appears in entry headers to declare that we're defining a dictionary entry.
 
 ## Rendering Logic
 
