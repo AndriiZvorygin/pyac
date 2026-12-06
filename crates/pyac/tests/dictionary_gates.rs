@@ -19,6 +19,7 @@
 //! - `tablet`   — pinned codelets for one text record and one vector record
 //! - `parts`    — apportion/assemble over the committed glyph files
 //! - `dispatch` — signatures separate from vocabulary, one verb one file
+//! - `lookup`   — Pyac key parsing for dictionary lookups (prevents string-matching regressions)
 //!
 //! A gate that needs an artifact the checkout does not have skips rather than
 //! fails: a clean clone must be green. See `common::reference_volume`.
@@ -44,3 +45,5 @@ mod source;
 mod tablet;
 #[path = "dictionary_gates/volume.rs"]
 mod volume;
+#[path = "dictionary_gates/lookup.rs"]
+mod lookup;

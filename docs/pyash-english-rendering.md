@@ -162,3 +162,49 @@ This outputs sharded files (`dictionary/en/en_01.pya` through `en_05.pya`) conta
 - `docs/pyac-vliw-dictionary.md` - Volume format specification
 - `docs/27-pyash-vliw-isa.md` - Instruction set architecture
 - `AGENTS.md` - Repository orientation and rules
+
+## Pyac Key Parsing for Lookups
+
+The `lookup-entry` command uses proper Pyac parsing (not string matching) to convert text keys into word codes:
+
+### Implementation
+
+Located in `crates/pyac/src/bin/pyac_dictionary/lookup_entry.rs`:
+
+1. **Word Boundary Detection**: Uses `first_word_length()` from the glyph parser (based on lwonprom) to detect where words begin and end based on glyph shape (vowel/consonant patterns)
+2. **Word Encoding**: Encodes each detected word using `word_code::encode()`
+3. **Dictionary Lookup**: Looks up the resulting word codes directly in the dictionary index
+
+### Why This Matters
+
+- **Spaces are not meaningful in Pyac**: Both `"tlatkwon"` and `"tlat kwon"` parse to the same word codes
+- **No string matching**: The implementation doesn't do naive text comparison or normalization
+- **Proper Pyac semantics**: Uses the phonotactic rules encoded in the glyph parser
+
+### Testing
+
+Tests in `crates/pyac/tests/dictionary_gates/lookup.rs` prevent regressions:
+
+- `glyph_parser_detects_compound_word_boundaries` - Verifies word boundary detection works
+- `word_code_encodes_individual_words` - Verifies individual word encoding
+- `spaces_not_meaningful_in_pyac_keys` - Verifies spaces don't affect parsing
+- `lookup_entry_uses_proper_parsing` - Smoke test for required components
+
+Run with: `cargo test --release --test dictionary_gates lookup`
+
+### Example
+
+```rust
+// Parse "tlatkwon" into word codes
+let text = b"tlatkwon";
+let first_len = first_word_length(text)?;  // Returns 4 for "tlat"
+let second_len = first_word_length(&text[first_len..])?;  // Returns 4 for "kwon"
+
+// Encode each word
+let tlat_code = word_code::encode("tlat")?;
+let kwon_code = word_code::encode("kwon")?;
+
+// Look up [tlat_code, kwon_code] in the dictionary
+```
+
+This ensures that compound words like `tlatkwon` (meaning "dictionary entry") are parsed correctly regardless of how they're written with or without spaces.
