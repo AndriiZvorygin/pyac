@@ -219,6 +219,38 @@ pub(super) fn fix_grammar_unique(args: &[String]) -> Result<Value, Box<dyn std::
         ("no", "neg-quant"),    // negatory quantifier (conflict: negatory_quantifier taken)
         ("fo", "final-part"),   // final particle (conflict: final_particle taken)
         
+        // Remaining grammar words - batch 2 (30 entries)
+        ("p6", "splice"),       // rope splice
+        ("ki7", "verb-noun"),   // verbal noun
+        ("lyih", "interest"),   // interest
+        ("dyih", "hate"),       // hate
+        ("xyih", "contrition"), // contrition
+        ("fwih", "majestic"),   // majestic
+        ("cwih", "hope"),       // hope
+        ("di7", "short-term"),  // short term memory
+        ("xo", "pre-hodiernal"),// prehodiernal (conflict: prehodiernal taken)
+        ("m6", "si-metre"),     // SI metre (conflict: metre taken)
+        ("k6", "addressee-rank"),// allocutive agreement (conflict: allocutive_agreement taken)
+        ("l6", "agent-trig"),   // agent trigger (conflict: agent_trigger taken)
+        ("f6", "epenth-morph"), // epenthetic morpheme (conflict: epenthetic_morpheme taken)
+        ("r6", "partialcple"),  // participle (conflict: participle taken)
+        ("d6", "ideo-phone"),   // ideophone (conflict: ideophone taken)
+        ("myih", "beautifl"),   // beautiful person (conflict: beautiful taken)
+        ("kyih", "bcuse"),      // because of (conflict: because taken)
+        ("nyih", "inalien-poss"),// inalienable possession (conflict: inalienable_possession taken)
+        ("ryih", "evident"),    // evidential (conflict: evidential taken)
+        ("jyih", "non-human"),  // non-human (conflict: non_human taken)
+        ("vyih", "indir-speech"),// indirect speech (conflict: indirect_speech taken)
+        ("ni7", "connect-part"),// connective particle (conflict: connective_particle taken)
+        ("kwih", "factive-ev"), // factive evidential (conflict: factive_evidential taken)
+        ("nwih", "fresh"),      // neo (conflict: neo taken)
+        ("ti7", "past-perf"),   // past perfective (conflict: past_perfective taken)
+        ("li7", "-ly-"),        // _ly_ adverbializer (conflict: _ly taken)
+        ("gwih", "ignornt"),    // ignorant (conflict: ignorant taken)
+        ("ci7", "lumin-intens"),// luminous intensity (conflict: luminous_intensity taken)
+        ("bzih", "arbitr"),     // arbitrary decision (conflict: arbitrary taken)
+        ("gzih", "tran-verb"),  // transitive verb (conflict: transitive_verb taken)
+        
         // Clause role markers (grammar words)
         ("ta", "top"),          // topic marker
         ("wu", "voc"),          // vocative marker
