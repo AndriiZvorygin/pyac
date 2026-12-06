@@ -2,6 +2,58 @@ use super::*;
 use pyac::dictionary::{read_volume, DictionaryVolumeEntry};
 use serde_json::{json, Value};
 use std::fs;
+use pyac_vliw_core::{text_encode::first_word_length, word_code};
+
+/// Parse a Pyac text key into word codes using the glyph parser.
+/// 
+/// Since spaces are not meaningful in Pyac, this function uses the glyph parser's
+/// word boundary detection to split the text into words, then encodes each word.
+fn parse_pyac_key(text: &str) -> Result<Vec<u16>, Box<dyn std::error::Error>> {
+    let bytes = text.as_bytes();
+    let mut words = Vec::new();
+    let mut pos = 0;
+    
+    while pos < bytes.len() {
+        // Skip spaces (they're not meaningful in Pyac)
+        if bytes[pos] == b' ' {
+            pos += 1;
+            continue;
+        }
+        
+        // Use glyph parser to detect word boundary
+        let remaining = &bytes[pos..];
+        match first_word_length(remaining) {
+            Some(len) => {
+                let word_bytes = &remaining[..len];
+                let word_str = std::str::from_utf8(word_bytes)?;
+                
+                // Encode the word using word_code::encode
+                match word_code::encode(word_str) {
+                    Ok(code) => words.push(code),
+                    Err(e) => return Err(format!("failed to encode word '{}': {:?}", word_str, e).into()),
+                }
+                
+                pos += len;
+            }
+            None => {
+                // If we can't detect a word boundary, try encoding the rest as one word
+                let rest = &remaining[..];
+                let rest_str = std::str::from_utf8(rest)?;
+                match word_code::encode(rest_str) {
+                    Ok(code) => words.push(code),
+                    Err(_) => return Err(format!("failed to parse Pyac key at position {}: '{}'", pos, rest_str).into()),
+                }
+                break;
+            }
+        }
+    }
+    
+    if words.is_empty() {
+        return Err("empty or invalid Pyac key".into());
+    }
+    
+    Ok(words)
+}
 
 pub(super) fn lookup_entry(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     if args.len() != 3 {
@@ -15,17 +67,12 @@ pub(super) fn lookup_entry(args: &[String]) -> Result<Value, Box<dyn std::error:
     let file = fs::File::open(volume_path)?;
     let volume = read_volume(&file)?;
     
-    // Normalize target key by removing spaces (spaces are not meaningful in Pyac)
-    let normalized_target = target_key.replace(' ', "");
+    // Parse the target key into word codes using proper Pyac parsing
+    let target_words = parse_pyac_key(target_key)?;
     
-    // Find the entry by matching the spelled-out key (also normalized)
+    // Find the entry by matching the parsed word codes
     let entry = volume.entries.iter().find(|e| {
-        if let Ok(spelled) = spell_key(&e.key) {
-            let normalized_spelled = spelled.replace(' ', "");
-            normalized_spelled == normalized_target
-        } else {
-            false
-        }
+        e.key == target_words
     });
     
     match entry {
