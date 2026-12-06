@@ -151,6 +151,19 @@ pub(super) fn fix_grammar_unique(args: &[String]) -> Result<Value, Box<dyn std::
         ("tau", "continu"),     // continutive aspect (continuing action; tone variant: ta2)
         ("rau", "frequent"),    // frequentative aspect (frequent/repeated; tone variant: ra2)
         
+        // Tense markers (grammar words) - shortened from verbose forms
+        ("ki", "past"),         // past tense
+        ("bi", "future"),       // future tense
+        ("ra", "present"),      // present tense
+        ("s6", "crastinal"),    // crastinal tense (day after)
+        ("vrih", "annalistic"), // historic tense (narrating past events; conflict: historic taken)
+        ("dxah", "remote"),     // remote past tense
+        ("gweh", "soon"),       // soon future tense (immediate future)
+        ("tleh", "hesternal"),  // hesternal tense (day before)
+        ("cleh", "immediate-past"), // recent past tense (conflict: recent taken)
+        ("dleh", "hodiernal"),  // hodiernal tense (today)
+        ("tliih", "future-remote"), // remote future tense (tone variant: tli7h)
+        
         // Clause role markers (grammar words)
         ("ta", "top"),          // topic marker
         ("wu", "voc"),          // vocative marker
