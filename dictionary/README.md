@@ -100,14 +100,22 @@ if it is absent or stale.
 
 ## Other source output
 
-The CLI can still render the English form for inspection, but it is not the
-authored dictionary source:
+`decode` renders the volume back to its glyph source text, the inverse of
+`compile`:
 
 ```sh
 cargo run --release --bin pyac-dictionary -- \
-  decode dictionary/reference.pyac /tmp/reference.en.pya
+  decode dictionary/reference.pyac /tmp/reference.pya
+```
+
+The historical English-form source writer (`.en.pya`) was retired: it could not
+represent every codelet and dropped records on a round trip. The word-level
+English rendering is `render-english`, which shards entries by alphabet layer
+into `en_NN.pya` portion files, mirroring the glyph portions:
+
+```sh
 cargo run --release --bin pyac-dictionary -- \
-  decode dictionary/reference.pyac /tmp/reference.pya --glyph
+  render-english dictionary/reference.pyac /tmp/en_shards
 ```
 
 The glyph file tree is what `compile dictionary/` reads. There is no JSON form of

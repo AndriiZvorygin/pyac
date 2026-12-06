@@ -131,7 +131,7 @@ cargo test --release                       # green with no volume present
 # the dictionary cycle
 cargo run --release --bin pyac-dictionary -- compile dictionary /tmp/v.pyac
 cargo run --release --bin pyac-dictionary -- verify  /tmp/v.pyac
-cargo run --release --bin pyac-dictionary -- decode  /tmp/v.pyac /tmp/v.en.pya
+cargo run --release --bin pyac-dictionary -- decode  /tmp/v.pyac /tmp/v.pya
 cargo run --release --bin pyac-dictionary -- surface-entries /tmp/v.pyac en "signature"
 
 # regenerate glyph files from a live volume edit
@@ -203,7 +203,7 @@ Gate the expensive ones only when they can fail: the dictionary gates need
 running them at all. Say which gates you ran rather than implying the full suite.
 
 `decode` produces a large source file. Pass an output path (`decode <volume>
-out.en.pya`); with no path it writes to stdout, so `decode … > file` is correct
+out.pya`); with no path it writes to stdout, so `decode … > file` is correct
 but `decode … | head` is not — it fills the transcript with half a vocabulary.
 
 ## Traps that have already cost time
