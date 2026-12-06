@@ -284,6 +284,42 @@ Two consequences that are easy to get wrong:
 `scripts/agent-audit.sh` reports every file over the limit. Run it before
 committing a large change.
 
+## Minimize parallel flows, maximize code reuse
+
+When a task requires the same logic in multiple places, extract it into a shared
+function or module rather than duplicating the code. The recent dictionary
+violations work demonstrated this: fixing entries with multiple unique translations
+required the same search-and-replace logic across multiple source files, and the
+violations report needed to share the same parsing logic as the fix tool.
+
+**Rules:**
+
+1. **One implementation, multiple call sites.** If you find yourself writing the
+   same loop, pattern match, or data transformation twice, stop and extract it.
+   The second copy is a defect waiting to diverge from the first.
+
+2. **Use the existing library.** The `pyac` crate already has parsers, volume
+   readers, and constraint checkers. Before writing new logic, check if the
+   library already provides it. The dictionary tools should reuse
+   `dictionary_constraints::check_*` functions rather than reimplementing them.
+
+3. **Rust binaries are not throwaway scripts.** Even one-off tools should use the
+   project's standard libraries, error handling, and testing patterns. A tool that
+   is written in Python or uses ad-hoc parsing is a maintenance liability and a
+   violation of rule 1 (Rust is normative).
+
+4. **Report and fix share logic.** A violations report and a fix tool for the same
+   constraint must use the same underlying detection logic. If the report says
+   "entry X has two unique translations" and the fix tool keeps the first one, they
+   must agree on what "first" means and how to identify the entry.
+
+5. **Test the tool, not just the data.** A tool that fixes dictionary entries must
+   have tests that verify it produces the correct output. The test should use the
+   same constraint-checking functions the tool uses to fix, so they cannot drift.
+
+The goal is a codebase where a constraint is checked in one place, fixed in one
+place, and reported in one place — and all three use the same logic.
+
 ## Scope discipline
 
 Do the work that was asked, in this repository. If a prerequisite turns out to be

@@ -25,6 +25,10 @@ path = "src/bin/pyac-projection-bench.rs"
 name = "pyac-mantissa-base"
 path = "src/bin/pyac-mantissa-base.rs"
 
+[[bin]]
+name = "pyac-fix-multiple-unique"
+path = "src/bin/pyac-fix-multiple-unique.rs"
+
 [[bench]]
 name = "dictionary_index"
 harness = false
