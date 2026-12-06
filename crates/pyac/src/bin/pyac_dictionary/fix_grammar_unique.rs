@@ -178,6 +178,15 @@ pub(super) fn fix_grammar_unique(args: &[String]) -> Result<Value, Box<dyn std::
         ("pweh", "amount"),     // quantity context
         ("dzeh", "bound"),      // limit context
         
+        // Number markers (grammar words) - shortened from verbose forms
+        ("pu", "many"),         // plural number (conflict: plural taken)
+        ("po", "paucal"),       // paucal number (few)
+        ("fyih", "point"),      // floating point number (significand-exponent)
+        ("gluh", "single"),     // singulative number
+        ("dluh", "pair"),       // dual number
+        ("tl6h", "manifold"),   // multal number (conflict: multiple taken)
+        ("pc6h", "triple"),     // trial number (trinary)
+        
         // Clause role markers (grammar words)
         ("ta", "top"),          // topic marker
         ("wu", "voc"),          // vocative marker
