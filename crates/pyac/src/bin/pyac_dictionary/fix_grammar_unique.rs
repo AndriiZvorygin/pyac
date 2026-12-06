@@ -347,6 +347,38 @@ pub(super) fn fix_grammar_unique(args: &[String]) -> Result<Value, Box<dyn std::
         ("txah", "pron-mark"),  // pronoun marker (conflict: pronoun_marker taken)
         ("bxah", "jaded"),      // blase form (conflict: blase taken)
         
+        // Remaining grammar words - batch 6 (30 entries)
+        ("cyuh", "doubt"),      // doubt
+        ("lwuh", "lazy"),       // lazy
+        ("cwuh", "shock"),      // shock
+        ("kluh", "confusion"),  // confusion
+        ("pluh", "superl-degree"),// superlative degree (conflict: superlative_degree taken)
+        ("tluh", "singular"),   // singular
+        ("fluh", "example"),    // example
+        ("cluh", "ugly"),       // ugly
+        ("pfuh", "farewell"),   // farewell
+        ("tfuh", "cite-form"),  // citation form (conflict: citation_form taken)
+        ("pcuh", "uncertain"),  // uncertainty (conflict: uncertainty taken)
+        ("tcuh", "eager"),      // enthusiasm (conflict: enthusiast taken by pyan flas)
+        ("mruh", "fool"),       // fool
+        ("kruh", "bitter"),     // bitter
+        ("nruh", "innocent"),   // innocent
+        ("truh", "temp-degree"),// temperature (conflict: temp taken by tric)
+        ("cruh", "shame"),      // shame
+        ("gruh", "cower"),      // cower
+        ("myeh", "ampere"),     // ampere
+        ("syeh", "hencefrwrd"), // henceforward (conflict: henceforward taken)
+        ("cyeh", "wonder"),     // wonder
+        ("nyuh", "trans-num"),  // trans numeral (conflict: trans_numeral taken)
+        ("mwuh", "cow-call"),   // moo (conflict: moo taken)
+        ("tsuh", "distal-dem"), // distal demonstrative (conflict: distal_demonstrative taken)
+        ("sluh", "self-satisf"),// self satisfied (conflict: self_satisfied taken)
+        ("bluh", "bool"),       // boolean marker (conflict: boolean taken)
+        ("xruh", "hilarios"),   // hilarious (conflict: hilarious taken)
+        ("kyeh", "regret"),     // regretted (conflict: regretted taken)
+        ("pyeh", "predic"),     // predicative (conflict: predicative taken)
+        ("ryeh", "retrosp"),    // retrospective (conflict: retrospective taken)
+        
         // Clause role markers (grammar words)
         ("ta", "top"),          // topic marker
         ("wu", "voc"),          // vocative marker
