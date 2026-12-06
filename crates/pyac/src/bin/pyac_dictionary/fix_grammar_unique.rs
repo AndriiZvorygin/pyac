@@ -251,6 +251,38 @@ pub(super) fn fix_grammar_unique(args: &[String]) -> Result<Value, Box<dyn std::
         ("bzih", "arbitr"),     // arbitrary decision (conflict: arbitrary taken)
         ("gzih", "tran-verb"),  // transitive verb (conflict: transitive_verb taken)
         
+        // Remaining grammar words - batch 3 (30 entries)
+        ("plih", "private"),    // private
+        ("clih", "cold"),       // cold state
+        ("glih", "crowded"),    // crowded
+        ("dlih", "def-art"),    // definite article (conflict: definite_article taken)
+        ("xlih", "wretched"),   // wretchedness
+        ("kfih", "self-conf"),  // self confidence (conflict: self_confidence taken)
+        ("tfih", "intensif"),   // intensifier
+        ("kcih", "please"),     // please
+        ("djih", "sympathy"),   // sympathy
+        ("prih", "letter"),     // letter
+        ("grih", "gray"),       // gray
+        ("drih", "degree"),     // degree
+        ("ji7", "-ize-"),       // _ize_ verb former (conflict: _ize taken)
+        ("klih", "culpable"),   // guilty (conflict: guilty taken)
+        ("tlih", "assert-quant"),// assertive quantifier (conflict: assertive_quantifier taken)
+        ("flih", "infer-ev"),   // inferential evidential (conflict: inferential_evidential taken)
+        ("blih", "limited"),    // bounded set (conflict: bounded taken)
+        ("jlih", "anticlim"),   // anticlimax (conflict: anticlimax taken)
+        ("ma7", "amt-subst"),   // amount of substance (conflict: amount_of_substance taken)
+        ("bvih", "bin-val"),    // binary value (conflict: binary_value taken)
+        ("dvih", "fin-verb"),   // finite verb (conflict: finite_verb taken)
+        ("la7", "succ-clause"), // successive clause (conflict: successive_clause taken)
+        ("bjih", "former-dec"), // former deceased (conflict: former_deceased taken)
+        ("mrih", "polite-reg"), // polite register (conflict: polite_register taken)
+        ("krih", "inquisitive"),// curious (conflict: curious taken)
+        ("ga7", "-graphy-"),    // _graphy_ noun former (conflict: _graphy taken)
+        ("frih", "familar-reg"),// familiar register (conflict: familiar_register taken)
+        ("crih", "vis-ev"),     // visible evidential (conflict: visible_evidential taken)
+        ("brih", "foundational"),// base (conflict: base taken)
+        ("zrih", "formal-reg"), // formal register (conflict: formal_register taken)
+        
         // Clause role markers (grammar words)
         ("ta", "top"),          // topic marker
         ("wu", "voc"),          // vocative marker
