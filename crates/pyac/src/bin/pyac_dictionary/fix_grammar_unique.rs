@@ -379,6 +379,38 @@ pub(super) fn fix_grammar_unique(args: &[String]) -> Result<Value, Box<dyn std::
         ("pyeh", "predic"),     // predicative (conflict: predicative taken)
         ("ryeh", "retrosp"),    // retrospective (conflict: retrospective taken)
         
+        // Remaining grammar words - batch 7 (30 entries)
+        ("dyeh", "dir-obj"),    // direct object (conflict: direct_object taken)
+        ("fweh", "filename"),   // filename type
+        ("cweh", "humble"),     // humble
+        ("vweh", "overwork"),   // overworked (conflict: overworked taken)
+        ("kseh", "obsessio"),   // obsession (conflict: obsession taken)
+        ("kleh", "dog-tire"),   // dog tired
+        ("fleh", "inflectional"),// inflected (conflict: inflect taken by pric flet)
+        ("bleh", "benevol"),    // benevolent disposition (conflict: benevolent taken)
+        ("kceh", "better"),     // better
+        ("nreh", "energy"),     // energy
+        ("txeh", "augment"),    // augmentative (conflict: augmentative taken)
+        ("myoh", "mid-voice"),  // middle voice (conflict: middle_voice taken)
+        ("pyoh", "pass-voice"), // passive voice (conflict: passive_voice taken)
+        ("fyoh", "refl-voice"), // reflexive voice (conflict: reflexive_voice taken)
+        ("byeh", "byt"),        // byte (conflict: byte taken)
+        ("qyeh", "sing-act-vb"),// single action verb (conflict: single_action_verb taken)
+        ("kweh", "excl-pers"),  // exclusive person (conflict: exclusive_person taken)
+        ("pleh", "privileg"),   // privileged (conflict: privileged taken)
+        ("kfeh", "core-benef"), // core benefactive (conflict: core_benefactive taken)
+        ("pfeh", "empath-joy"), // empathetic joy (conflict: empathetic_joy taken)
+        ("tceh", "same-subj-mark"),// same subject marker (conflict: same_subject_marker taken)
+        ("kreh", "savage"),     // cruel (conflict: cruel taken by krac)
+        ("preh", "predestined"),// preordained (conflict: preordain taken by hden dzic)
+        ("freh", "referent"),   // referential (conflict: referential taken)
+        ("creh", "henry-unit"), // henry inductance unit (conflict: henry taken by clin)
+        ("breh", "change-event"),// change of event (conflict: change_of_event taken)
+        ("dreh", "2nd-lang"),   // second language (conflict: second_language taken)
+        ("nyoh", "animat"),     // animated (conflict: animated taken)
+        ("ki2", "excess-dur"),  // excessive duration (conflict: excessive_duration taken)
+        ("dxeh", "diff-event"), // different event (conflict: different_event taken)
+        
         // Clause role markers (grammar words)
         ("ta", "top"),          // topic marker
         ("wu", "voc"),          // vocative marker
