@@ -315,6 +315,38 @@ pub(super) fn fix_grammar_unique(args: &[String]) -> Result<Value, Box<dyn std::
         ("tlah", "elect-quant"),// elective quantifier (conflict: elective_quantifier taken)
         ("flah", "counterf-cond"),// counterfactual conditional (conflict: counterfactual_conditional taken)
         
+        // Remaining grammar words - batch 5 (30 entries)
+        ("blah", "weight"),     // gravitational weight
+        ("dlah", "enjoy"),      // enjoy
+        ("kfah", "sacrifice"),  // sacrifice
+        ("tfah", "proper-noun"),// proper noun (conflict: proper_noun taken)
+        ("gjah", "flattering"), // flattering
+        ("krah", "pride"),      // pride
+        ("prah", "paragraph"),  // paragraph
+        ("nrah", "warm"),       // warm
+        ("trah", "comp-degree"),// comparative degree (conflict: comparative_degree taken)
+        ("frah", "wounded"),    // wounded
+        ("crah", "believe"),    // tentative belief
+        ("brah", "trap"),       // trap capture
+        ("grah", "admirat"),    // admiration (conflict: admiration taken)
+        ("zrah", "expiring"),   // expiring
+        ("jrah", "pres-particple"),// present participle (conflict: present_participle taken)
+        ("vrah", "dissatisf"),  // dissatisfaction (conflict: dissatisfaction taken)
+        ("kxah", "ecstatic"),   // ecstatic
+        ("gxah", "grand"),      // grand
+        ("myuh", "humour"),     // humour
+        ("kyuh", "social"),     // social
+        ("glah", "healthy"),    // health (conflict: health taken)
+        ("pfah", "benefic"),    // beneficial (conflict: beneficial taken)
+        ("kcah", "hunger"),     // hungry (conflict: hungry taken)
+        ("pcah", "too"),        // also (conflict: also taken by hyac)
+        ("le7", "delayed-imp"), // delayed imperative (conflict: delayed_imperative taken)
+        ("mrah", "underst"),    // understand (conflict: understand taken)
+        ("drah", "satisfi"),    // satisfied (conflict: satisfied taken)
+        ("qrah", "curr-rel-mark"),// current relevance marker (conflict: current_relevance_marker taken)
+        ("txah", "pron-mark"),  // pronoun marker (conflict: pronoun_marker taken)
+        ("bxah", "jaded"),      // blase form (conflict: blase taken)
+        
         // Clause role markers (grammar words)
         ("ta", "top"),          // topic marker
         ("wu", "voc"),          // vocative marker
