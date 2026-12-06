@@ -18,16 +18,56 @@ pub(super) fn fix_grammar_unique(args: &[String]) -> Result<Value, Box<dyn std::
     // Define short grammar word translations for GRAMMAR WORDS only
     // Root words (content words) should use their proper English translations from the dictionary
     let grammar_words: HashMap<&str, &str> = [
-        // Case markers (grammar words)
+        // Case markers (grammar words) - core cases already have short uniques
         ("ka", "ob"),           // object/accusative case marker
         ("na", "nom"),          // nominative case marker
         ("ti", "gen"),          // genitive case marker
-        ("ma", "dst"),          // destination case marker
-        ("so", "src"),          // source case marker
-        ("ga", "way"),          // way/location case marker
-        ("swih", "as"),         // essive case marker
-        ("yu", "inst"),         // instrumental case marker
+        ("ma", "to"),           // destination case marker (preposition)
+        ("so", "from"),         // source case marker (preposition)
+        ("ga", "at"),           // way/location case marker (preposition)
+        ("swih", "as"),         // essive case marker (preposition)
+        ("yu", "by"),           // instrumental case marker (preposition)
         ("ye", "poss"),         // possessive marker
+        
+        // Secondary case markers - shortened from verbose forms
+        ("yi", "unto"),         // dative case (direction towards indirect object)
+        ("da", "adp"),          // adpositional case
+        ("we", "via"),          // vialis case (route along which motion proceeds)
+        ("te", "where"),        // location case (place where action occurs)
+        ("de", "each"),         // distributive case (per or each)
+        ("pwih", "from-under"), // ablative case (movement away from under)
+        ("sii", "than"),        // superlative case (thing compared against; tone variant: si7)
+        ("vwih", "evit"),       // evitative case
+        ("dzih", "owned"),      // possessed case (thing possessed)
+        ("gvih", "recip"),      // pegative case (recipient)
+        ("sai", "assoc"),       // associative case (tone variant: sa7)
+        ("tai", "toward"),      // locative-directional case (motion w.r.t. place; tone variant: ta7)
+        ("txih", "from-state"), // exessive case (change away from state)
+        ("vyah", "adv"),        // adverbial case
+        ("pwah", "for"),        // benefactive case (for whose benefit)
+        ("nwah", "accord"),     // evidential case (source of information)
+        ("twah", "out"),        // elative case (movement out of)
+        ("jlah", "from-index"), // sequence source case (origin in sequence)
+        ("bvah", "without"),    // abessive case (lack or absence)
+        ("dvah", "near"),       // adessive case (adjacent location)
+        ("fyuh", "max"),        // limit destination case (upper bound)
+        ("kwuh", "min"),        // limit source case (lower bound)
+        ("fwuh", "to-index"),   // sequence destination case (endpoint in sequence)
+        ("nyeh", "init"),       // initiative case (participant who initiates)
+        ("lweh", "whither"),    // allative case (movement onto/to adjacency)
+        ("greh", "around"),     // centric case (thing around which arranged)
+        ("zreh", "exo"),        // exocentric case
+        ("pxeh", "part"),       // partitive case (object affected partially)
+        ("ryoh", "prosec"),     // prosecutive case (movement along)
+        ("pwoh", "by-index"),   // sequence way case (manner/path through sequence)
+        ("twoh", "quote"),      // quotative case (material being quoted)
+        ("lwoh", "at-place"),   // locative case (place where action occurs)
+        ("dwoh", "how-much"),   // quantity way case (manner of quantity measurement)
+        ("tloh", "mult"),       // multiplicative case (multiplicative aspect/frequency)
+        ("pxoh", "prol"),       // prolative case
+        ("dxoh", "modal"),      // modal case (ability/intention/necessity)
+        ("tsiih", "ante"),      // antessive case (spatial relation preceding; tone variant: tsi7h)
+        ("tsiuh", "post"),      // postpositional case (expressed by postposition; tone variant: tsi2h)
         
         // Mood markers (grammar words)
         ("li", "real"),         // realis mood marker
