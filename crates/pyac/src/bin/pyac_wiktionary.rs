@@ -436,7 +436,6 @@ pub fn apply(
                 dataset: DATASET.to_owned(),
                 release: candidate.release.clone(),
                 identifier: candidate.identifier.clone(),
-                index: 0,
             });
             applied.glosses += 1;
         }

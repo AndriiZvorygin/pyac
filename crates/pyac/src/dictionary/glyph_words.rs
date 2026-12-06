@@ -80,11 +80,25 @@ pub(super) fn spell_words(words: &[u16]) -> String {
 
 /// Spell a uint16 as the core's typed decimal literal: `do` followed by digit
 /// words, never ASCII digits.
-pub(super) fn spell_number(value: u16) -> String {
+pub fn spell_number(value: u16) -> String {
     let digits = value.to_string();
     let mut out = spell(NUMBER_WORD);
     for digit in digits.bytes() {
         out.push(' ');
+        out.push_str(&spell(NUMBER_DIGIT_WORDS[usize::from(digit - b'0')]));
+    }
+    out
+}
+
+/// Spell just the digit words for a uint16, without the `do` prefix.
+/// For example: 0 -> "zron", 1 -> "hyik", 42 -> "hfak zron".
+pub fn spell_digits(value: u16) -> String {
+    let digits = value.to_string();
+    let mut out = String::new();
+    for (i, digit) in digits.bytes().enumerate() {
+        if i > 0 {
+            out.push(' ');
+        }
         out.push_str(&spell(NUMBER_DIGIT_WORDS[usize::from(digit - b'0')]));
     }
     out

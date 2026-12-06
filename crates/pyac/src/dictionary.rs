@@ -24,6 +24,7 @@ mod words;
 
 pub use compile::source_to_volume;
 pub use decode::read_volume;
+pub use glyph_words::{spell_digits, spell_number};
 pub use index::DictionaryIndex;
 pub use index_pack::{canonical_pyac_spelling, companion_index_path};
 pub use model::{DictionaryEntry, DictionaryIndexError, LexicalForm, SourceGloss, SourceLink};

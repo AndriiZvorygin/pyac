@@ -168,20 +168,13 @@ fn apply_record(
             identifier: text("to", "source identifier")?,
             relation: text("by", "source relation")?,
         }),
-        "source-gloss" => {
-            let index = match clauses.get("number") {
-                Some(ClauseValue::Number(n)) => *n,
-                _ => 0,
-            };
-            entry.source_glosses.push(SourceGlossRecord {
-                language: text("as", "source gloss language")?,
-                dataset: text("from", "source gloss dataset")?,
-                release: text("to", "source gloss release")?,
-                identifier: text("by", "source gloss identifier")?,
-                text: text("with", "source gloss text")?,
-                index,
-            })
-        }
+        "source-gloss" => entry.source_glosses.push(SourceGlossRecord {
+            language: text("as", "source gloss language")?,
+            dataset: text("from", "source gloss dataset")?,
+            release: text("to", "source gloss release")?,
+            identifier: text("by", "source gloss identifier")?,
+            text: text("with", "source gloss text")?,
+        }),
         "component" => {
             let name = text("from", "component key")?;
             entry.component_keys.push(key_for_name(&name, line)?);

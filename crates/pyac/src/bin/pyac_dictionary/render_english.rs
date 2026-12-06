@@ -123,7 +123,6 @@ fn render_entry(
     let ma = lookup.get("ma").map(|s| s.as_str()).unwrap_or("ma");
     let yu = lookup.get("yu").map(|s| s.as_str()).unwrap_or("yu");
     let do_word = lookup.get("do").map(|s| s.as_str()).unwrap_or("do");
-    let zron = lookup.get("zron").map(|s| s.as_str()).unwrap_or("zron");
     let pwoh = lookup.get("pwoh").map(|s| s.as_str()).unwrap_or("pwoh");
 
     // Entry header.
@@ -158,27 +157,34 @@ fn render_entry(
     }
 
     // Source glosses.
-    // English word order: <case> <type> <value>, so pwoh (case) before do_word (type) and index value.
+    // English word order: <case> <type> <value>, so pwoh (case) before do_word (type) and the index value.
+    // The index is derived by citation matching against source_links, exactly as
+    // pyac.rs does when rendering glyph source. This is algorithmic, not hardcoded.
     let definition_word = lookup.get("pcat nyif").map(|s| s.as_str()).unwrap_or("pcat nyif");
-    
-    // Build reverse lookup: numeric index -> Pyac word spelling.
-    // We need this to convert the stored index back to a Pyac word for rendering.
-    let mut number_to_word: HashMap<u32, &str> = HashMap::new();
-    number_to_word.insert(0, "zron");
-    number_to_word.insert(1, "hyik");
-    number_to_word.insert(5, "hfak");
-    number_to_word.insert(6, "hlis");
-    number_to_word.insert(7, "hsip");
-    
     for gloss in &entry.source_glosses {
-        // Convert numeric index to Pyac word, then look up its English translation.
-        let pyac_number_word = number_to_word.get(&gloss.index).copied().unwrap_or("zron");
-        let english_number = lookup.get(pyac_number_word).map(|s| s.as_str()).unwrap_or(pyac_number_word);
+        // Derive the index by finding which source_link this gloss cites.
+        let index = entry.source_links.iter().position(|link| {
+            link.dataset == gloss.dataset
+                && link.release == gloss.release
+                && link.identifier == gloss.identifier
+        });
+        
+        let index_value = match index {
+            Some(idx) => {
+                // Spell just the digit words (without "do" prefix), then look up English translation.
+                let pyac_digits = pyac::dictionary::spell_digits(idx as u16);
+                lookup.get(&pyac_digits).map(|s| s.as_str()).unwrap_or("number")
+            }
+            None => {
+                // If no matching source link found, fall back to "number"
+                "number"
+            }
+        };
         
         writeln!(
             out,
             "{} text \"{}\" {} text \"{}\" {} {} {} {} {} {}",
-            swih, gloss.language, ka, gloss.text, pwoh, do_word, english_number, be, definition_word, li
+            swih, gloss.language, ka, gloss.text, pwoh, do_word, index_value, be, definition_word, li
         )?;
     }
 

@@ -224,7 +224,6 @@ pub(super) fn decode_entry(
                     dataset: source_link.dataset.clone(),
                     release: source_link.release.clone(),
                     identifier: source_link.identifier.clone(),
-                    index: u32::from(*index),
                 });
             }
             ([COMITATIVE], [Field::Vector(_, task)]) if predicate == TASK => {
