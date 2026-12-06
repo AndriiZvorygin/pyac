@@ -187,6 +187,38 @@ pub(super) fn fix_grammar_unique(args: &[String]) -> Result<Value, Box<dyn std::
         ("tl6h", "manifold"),   // multal number (conflict: multiple taken)
         ("pc6h", "triple"),     // trial number (trinary)
         
+        // Remaining grammar words - batch 1 (30 entries)
+        ("wi", "universal-quantifier"), // universal quantifier
+        ("fi", "return"),       // return trip
+        ("ci", "adjective"),    // adjective-former
+        ("gi", "name"),         // name-giver
+        ("qi", "transitive"),   // transitive
+        ("la", "dependent-clause"), // dependent clause
+        ("fu", "focus"),        // optical focus point
+        ("du", "second"),       // second rank
+        ("ke", "question"),     // question marker
+        ("pe", "aside"),        // sideward remark
+        ("xe", "frequency"),    // frequency
+        ("bo", "probable"),     // probable state
+        ("jo", "heat"),         // heat up
+        ("qo", "radioactivity"),// radioactivity
+        ("mi", "1st-obj-pron"), // first-person object pronoun (conflict: me taken)
+        ("ni", "infinit-form"), // infinitive form (conflict: infinitive taken)
+        ("vi", "verb-affx"),    // verb affix (conflict: verb_affix taken)
+        ("ba", "and-or"),       // and/or disjunction (conflict: and_or taken)
+        ("ja", "sent-copula"),  // sentence copula (conflict: copula taken)
+        ("ku", "excl-or"),      // exclusive-or (conflict: exclusive_or taken)
+        ("gu", "singular-num"), // singular number/_um_ (conflict: _um taken)
+        ("xu", "prim-obj"),     // primary object (conflict: primary_object taken)
+        ("ye", "poss-mark"),    // possessive marker (conflict: possessive_marker taken)
+        ("re", "diff-subj"),    // different subject (conflict: different_subject taken)
+        ("be", "verb-form"),    // verb form (conflict: verbal taken)
+        ("ge", "power-agt"),    // power agent (conflict: agent taken)
+        ("mo", "incl-1pl-pron"),// inclusive first-person plural pronoun (conflict: inclusive_person taken)
+        ("ko", "clause-tail"),  // clause tail (conflict: clause_tail taken)
+        ("no", "neg-quant"),    // negatory quantifier (conflict: negatory_quantifier taken)
+        ("fo", "final-part"),   // final particle (conflict: final_particle taken)
+        
         // Clause role markers (grammar words)
         ("ta", "top"),          // topic marker
         ("wu", "voc"),          // vocative marker
