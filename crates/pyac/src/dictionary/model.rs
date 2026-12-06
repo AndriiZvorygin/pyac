@@ -134,6 +134,9 @@ pub struct SourceGloss {
     pub dataset: String,
     pub release: String,
     pub identifier: String,
+    /// Definition index from `do <number> pwoh` in glyph source.
+    /// Preserves 1:1 fidelity for English rendering and other outputs.
+    pub index: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

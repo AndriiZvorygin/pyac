@@ -45,6 +45,8 @@ pub struct SourceGlossRecord {
     pub release: String,
     pub identifier: String,
     pub text: String,
+    /// Definition index from `do <number> pwoh` in glyph source.
+    pub index: u32,
 }
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SignatureRecord {

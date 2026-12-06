@@ -300,6 +300,7 @@ impl AddCompound {
                     release: args[cursor + 3].clone(),
                     identifier: args[cursor + 4].clone(),
                     text: args[cursor + 5].clone(),
+                    index: 0,
                 }),
                 _ => unreachable!(),
             }
@@ -934,6 +935,7 @@ pub(super) fn cite(args: &[String]) -> Result<bool, String> {
         dataset,
         release: "Open English WordNet 2025".to_owned(),
         identifier: citation,
+        index: 0,
     });
 
     if !apply_changes {

@@ -87,6 +87,7 @@ pub fn source_to_volume(
                         dataset: gloss.dataset,
                         release: gloss.release,
                         identifier: gloss.identifier,
+                        index: gloss.index,
                     })
                     .collect(),
                 grammatical_forms: Vec::new(),

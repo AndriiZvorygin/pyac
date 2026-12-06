@@ -523,6 +523,7 @@ pub fn apply(
                         .unwrap_or_else(|| "wordnet".to_owned()),
                     release: RELEASE.to_owned(),
                     identifier,
+                    index: 0,
                 });
                 applied.glosses += 1;
             }
@@ -568,6 +569,7 @@ pub fn apply(
                 dataset,
                 release: RELEASE.to_owned(),
                 identifier,
+                index: 0,
             });
             applied.glosses += 1;
         }

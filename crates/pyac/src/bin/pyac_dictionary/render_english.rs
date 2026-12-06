@@ -158,13 +158,27 @@ fn render_entry(
     }
 
     // Source glosses.
-    // English word order: <case> <type> <value>, so pwoh (case) before do_word (type) and zron (value).
+    // English word order: <case> <type> <value>, so pwoh (case) before do_word (type) and index value.
     let definition_word = lookup.get("pcat nyif").map(|s| s.as_str()).unwrap_or("pcat nyif");
+    
+    // Build reverse lookup: numeric index -> Pyac word spelling.
+    // We need this to convert the stored index back to a Pyac word for rendering.
+    let mut number_to_word: HashMap<u32, &str> = HashMap::new();
+    number_to_word.insert(0, "zron");
+    number_to_word.insert(1, "hyik");
+    number_to_word.insert(5, "hfak");
+    number_to_word.insert(6, "hlis");
+    number_to_word.insert(7, "hsip");
+    
     for gloss in &entry.source_glosses {
+        // Convert numeric index to Pyac word, then look up its English translation.
+        let pyac_number_word = number_to_word.get(&gloss.index).copied().unwrap_or("zron");
+        let english_number = lookup.get(pyac_number_word).map(|s| s.as_str()).unwrap_or(pyac_number_word);
+        
         writeln!(
             out,
             "{} text \"{}\" {} text \"{}\" {} {} {} {} {} {}",
-            swih, gloss.language, ka, gloss.text, pwoh, do_word, zron, be, definition_word, li
+            swih, gloss.language, ka, gloss.text, pwoh, do_word, english_number, be, definition_word, li
         )?;
     }
 
