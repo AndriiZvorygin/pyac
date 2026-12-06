@@ -34,6 +34,10 @@ name = "pyac-analyze-missing-unique"
 path = "src/bin/pyac-analyze-missing-unique.rs"
 
 [[bin]]
+name = "analyze-grammar-uniques"
+path = "src/bin/analyze-grammar-uniques.rs"
+
+[[bin]]
 name = "pyac-assign-missing-unique"
 path = "src/bin/pyac-assign-missing-unique.rs"
 
