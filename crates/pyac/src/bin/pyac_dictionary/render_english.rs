@@ -171,13 +171,12 @@ fn render_entry(
         
         let index_value = match index {
             Some(idx) => {
-                // Spell just the digit words (without "do" prefix), then look up English translation.
-                let pyac_digits = pyac::dictionary::spell_digits(idx as u16);
-                lookup.get(&pyac_digits).map(|s| s.as_str()).unwrap_or("number")
+                // Use Arabic numerals for English rendering (cleaner and more readable)
+                idx.to_string()
             }
             None => {
-                // If no matching source link found, fall back to "number"
-                "number"
+                // If no matching source link found, fall back to "0"
+                "0".to_string()
             }
         };
         
