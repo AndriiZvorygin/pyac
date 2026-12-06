@@ -69,9 +69,43 @@ pub(super) fn fix_grammar_unique(args: &[String]) -> Result<Value, Box<dyn std::
         ("tsiih", "ante"),      // antessive case (spatial relation preceding; tone variant: tsi7h)
         ("tsiuh", "post"),      // postpositional case (expressed by postposition; tone variant: tsi2h)
         
-        // Mood markers (grammar words)
+        // Mood markers (grammar words) - core moods already have short uniques
         ("li", "real"),         // realis mood marker
         ("ksuh", "def"),        // declarative mood marker
+        
+        // Secondary mood markers - shortened from verbose forms
+        ("si", "epi"),          // epistemic mood (speaker's degree of confidence)
+        ("ri", "interrog"),     // interrogative mood (clause as question)
+        ("di", "dir"),          // directive mood (directing hearer to act)
+        ("mu", "commiss"),      // commissive mood (promises/threats)
+        ("tu", "deon"),         // deontic mood (obligation/permission)
+        ("lu", "guess"),        // speculative mood (guess about what may be)
+        ("cu", "cond"),         // conditional mood (signifies something conditional)
+        ("ru", "prohib"),       // prohibitive mood (forbidding the event)
+        ("lo", "vol"),          // volitive mood (speaker's will that event occur)
+        ("n6", "sensory"),      // sensory evidential mood (based on speaker's senses)
+        ("t6", "affir"),        // affirmative mood (proposition holds)
+        ("cyih", "delib"),      // deliberative mood (reasoning through question)
+        ("byih", "benev"),      // benedictive mood (blessing/good wish)
+        ("gyih", "gnomic"),     // gnomic mood (general truth)
+        ("pii", "prop"),        // propositive mood (proposing course of action; tone variant: pi7)
+        ("mwih", "permis"),     // permissive mood (granting permission)
+        ("rwih", "prec"),       // precative mood (request/entreaty)
+        ("dwih", "desir"),      // desiderative mood (desire for event)
+        ("jwih", "juss"),       // jussive mood (third-person command)
+        ("psih", "optat"),      // optative mood (wish for event)
+        ("zlih", "irreal"),     // irrealis mood (indicates irrealis)
+        ("pcih", "imper"),      // imperative mood (command)
+        ("tcih", "hort"),       // hortative mood (encouraging hearer, weaker than command)
+        ("dyah", "admon"),      // admonitive mood (warning against something)
+        ("swuh", "assum"),      // assumptive mood (assumption speaker makes)
+        ("twuh", "dubit"),      // dubitative mood (uncertain/doubted)
+        ("pruh", "imprec"),     // imprecative mood (curse/malediction)
+        ("tseh", "potential"),  // potential mood (possibility/potentiality)
+        ("pceh", "apprehens"),  // apprehensive mood (fear event may occur)
+        ("nwoh", "actual"),     // eventive mood (event actually occurring)
+        ("siu", "necess"),      // necessitative mood (event must occur; tone variant: si2)
+        ("kcuih", "inferred"),  // inductive mood (conclusion from observations; tone variant: kcu7h)
         
         // Clause role markers (grammar words)
         ("ta", "top"),          // topic marker
