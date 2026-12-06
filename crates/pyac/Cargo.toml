@@ -53,6 +53,10 @@ path = "src/bin/review-unique-translations.rs"
 name = "analyze-definition-coverage"
 path = "src/bin/analyze-definition-coverage.rs"
 
+[[bin]]
+name = "list-missing-definitions"
+path = "src/bin/list-missing-definitions.rs"
+
 [[bench]]
 name = "dictionary_index"
 harness = false
