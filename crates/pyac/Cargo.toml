@@ -49,6 +49,10 @@ path = "src/bin/pyac-insert-unique.rs"
 name = "review-unique-translations"
 path = "src/bin/review-unique-translations.rs"
 
+[[bin]]
+name = "analyze-definition-coverage"
+path = "src/bin/analyze-definition-coverage.rs"
+
 [[bench]]
 name = "dictionary_index"
 harness = false
