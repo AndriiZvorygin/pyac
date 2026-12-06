@@ -164,6 +164,20 @@ pub(super) fn fix_grammar_unique(args: &[String]) -> Result<Value, Box<dyn std::
         ("dleh", "hodiernal"),  // hodiernal tense (today)
         ("tliih", "future-remote"), // remote future tense (tone variant: tli7h)
         
+        // Context markers (grammar words) - shortened from verbose forms
+        ("pi", "super"),        // surface context
+        ("pa", "persona"),      // person context
+        ("xa", "talk"),         // discourse context
+        ("nu", "inner"),        // interior context
+        ("se", "temporal"),     // time context
+        ("ce", "below"),        // under context
+        ("to", "local"),        // space context
+        ("co", "group"),        // social context
+        ("ro", "condition"),    // state context
+        ("kfuh", "order"),      // sequence context
+        ("pweh", "amount"),     // quantity context
+        ("dzeh", "bound"),      // limit context
+        
         // Clause role markers (grammar words)
         ("ta", "top"),          // topic marker
         ("wu", "voc"),          // vocative marker
