@@ -107,6 +107,30 @@ pub(super) fn fix_grammar_unique(args: &[String]) -> Result<Value, Box<dyn std::
         ("siu", "necess"),      // necessitative mood (event must occur; tone variant: si2)
         ("kcuih", "inferred"),  // inductive mood (conclusion from observations; tone variant: kcu7h)
         
+        // Gender markers (grammar words) - shortened from verbose forms
+        ("ji", "fem"),          // feminine gender/noun class
+        ("ne", "masc"),         // masculine gender/noun class
+        ("qe", "star"),         // star gender (stars)
+        ("zo", "zoic"),         // zoic gender (animals)
+        ("y6", "artistic"),     // artistic gender (works of art)
+        ("qyih", "anim"),       // animate gender (living beings)
+        ("bwih", "wise"),       // wise gender (wisdom/sound judgment)
+        ("vlih", "stone"),      // mineral gender (minerals/stones)
+        ("gjih", "galaxy"),     // galaxy gender (galaxies)
+        ("nrih", "human"),      // anthropic gender (human beings)
+        ("bxih", "universe"),   // universe gender (universes)
+        ("gxih", "common"),     // common gender (mixed masculine/feminine)
+        ("pyah", "love"),       // love gender (affections/bonds)
+        ("nwuh", "research"),   // research gender (inquiries/studies)
+        ("kcuh", "choice"),     // choice gender (selection among alternatives)
+        ("sleh", "vegetal"),    // vegetal gender (plants)
+        ("xleh", "vehicle"),    // vehicle gender (vehicles)
+        ("bjeh", "locality"),   // locality gender (places/locations)
+        ("piu", "planet"),      // planetary gender (planets; tone variant: pi2)
+        ("cloh", "rational"),   // rational gender (beings capable of reason)
+        ("sr6h", "abstract"),   // abstract gender (abstract concepts)
+        ("nriih", "inanim"),    // inanimate gender (non-living things; tone variant: nri7h)
+        
         // Clause role markers (grammar words)
         ("ta", "top"),          // topic marker
         ("wu", "voc"),          // vocative marker
