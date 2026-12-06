@@ -57,6 +57,10 @@ path = "src/bin/analyze-definition-coverage.rs"
 name = "list-missing-definitions"
 path = "src/bin/list-missing-definitions.rs"
 
+[[bin]]
+name = "identify-grammar-markers"
+path = "src/bin/identify-grammar-markers.rs"
+
 [[bench]]
 name = "dictionary_index"
 harness = false
