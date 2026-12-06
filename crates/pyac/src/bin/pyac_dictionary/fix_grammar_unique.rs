@@ -443,6 +443,28 @@ pub(super) fn fix_grammar_unique(args: &[String]) -> Result<Value, Box<dyn std::
         ("droh", "audit-ev"),   // auditory evidential (conflict: auditory_evidential taken)
         ("ks6h", "causativ"),   // causative (conflict: causative taken)
         
+        // Remaining grammar words - batch 9 (final, 20 entries)
+        ("txi7h", "collective-noun"),// collective noun (conflict: collective_noun taken)
+        ("mya7h", "miaow"),     // miaow
+        ("dwa2h", "indiffer"),  // indifference (conflict: indifference taken)
+        ("cyo2h", "suspicios"), // suspicious (conflict: suspicious taken)
+        ("ts6h", "intransit"),  // intransitive (conflict: intransitive taken)
+        ("ke2", "-er-"),        // _er_ agent noun former (conflict: _er taken)
+        ("ne2", "nth-power"),   // nth power (conflict: nth_power taken)
+        ("nr6h", "pat-trig"),   // patient trigger (conflict: patient_trigger taken)
+        ("tr6h", "motion-upriv"),// motion upriver (conflict: motion_upriver taken)
+        ("fr6h", "-ferous-"),   // _ferous_ adjective former (conflict: _ferous taken)
+        ("pyi7h", "applic-voice"),// applicative voice (conflict: applicative_voice taken)
+        ("syi7h", "exist-clause"),// existential clause (conflict: existential_clause taken)
+        ("ksi7h", "-ist-"),     // _ist_ noun former (conflict: _ist taken)
+        ("bvi7h", "distrib-pron"),// distributive pronoun (conflict: distributive_pronoun taken)
+        ("pri7h", "pass-particple"),// passive participle (conflict: passive_participle taken)
+        ("sri7h", "recip-voice"),// reciprocal voice (conflict: reciprocal_voice taken)
+        ("tri7h", "past-pass-part"),// past passive participle (conflict: past_passive_participle taken)
+        ("psa7h", "wear-out"),  // wear out (conflict: wear_out taken)
+        ("tsa7h", "antipass-voice"),// antipassive voice (conflict: antipassive_voice taken)
+        ("psi2h", "-plasty-"),  // _plasty_ noun former (conflict: _plasty taken)
+        
         // Clause role markers (grammar words)
         ("ta", "top"),          // topic marker
         ("wu", "voc"),          // vocative marker
