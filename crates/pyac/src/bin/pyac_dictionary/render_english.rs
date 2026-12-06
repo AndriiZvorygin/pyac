@@ -1,93 +1,115 @@
-//! Decode Pyac words into English words, in order.
+//! Decode Pyac words into English words, in order, sharded by alphabet layer.
 //!
 //! This is a word-level decoder: each Pyac atom is looked up in the dictionary
 //! and replaced with its English equivalent. The result is English text that
 //! can be read and authored by agents who don't know Pyac syntax.
 //!
-//! No record-kind labels, no frames, no structure — just the English words.
+//! The output is sharded the same way the glyph source is: entries are grouped
+//! by the alphabet layer of their key and written into numbered portion files,
+//! so a reader can open just the slice they need. No record-kind labels, no
+//! frames, no structure — just the English words.
 
 use super::*;
+use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write;
-use pyac::dictionary::{DictionaryVolume, DictionaryFileReader};
-use pyac::word_category::WordCategory;
+use pyac::dictionary::{layer_of, portion_ordinal_for_layer};
 
-/// Render a dictionary entry in readable English.
+/// Render a dictionary volume into readable English source, sharded by layer.
 ///
 /// **render english**, Pyac key `hkom tyac` (`pyash dict from pyac "hkom tyac"`):
 /// *"convert code into ordinary language"*. The volume is the code; this is the
-/// ordinary language.
+/// ordinary language. Entries are distributed into `en_<layer>` portion files
+/// under the output directory, mirroring the glyph `tlut_tyas_NN` portions.
 pub(super) fn render_english(
     args: &[String],
 ) -> Result<Value, Box<dyn std::error::Error>> {
-    if !(args.len() == 2) {
+    if !(args.len() == 2 || args.len() == 3) {
         return Err(usage().into());
     }
     let volume_path = Path::new(&args[1]);
     let file = fs::File::open(volume_path)?;
     let volume = read_volume(&file)?;
-    
-    // Open the binary dictionary for reading raw sentences
-    let mut reader = DictionaryFileReader::open_with_index(volume_path)?;
 
-    // Build lookup table: Pyac word -> English unique translation
-    // Prefer unique translations over lexical forms for grammar terms
-    let mut lookup: std::collections::HashMap<String, String> = std::collections::HashMap::new();
+    // Build lookup table: Pyac word -> English unique translation.
+    // Prefer unique translations over lexical forms for grammar terms.
+    let mut lookup: HashMap<String, String> = HashMap::new();
     for entry in &volume.entries {
         let key_words = spell_key(&entry.key)?;
-        // Prefer unique form (the disambiguated translation)
         if let Some(form) = entry.unique_forms.iter().find(|f| f.language == "en") {
             lookup.insert(key_words, form.surface.clone());
         } else if let Some(form) = entry.lexical_forms.iter().find(|f| f.language == "en") {
-            // Fall back to lexical form if no unique form
             lookup.insert(key_words, form.surface.clone());
         }
     }
 
-    let mut output = String::new();
+    // Render every entry, grouped by the alphabet layer of its key.
+    let mut portions: BTreeMap<u16, Vec<(String, String)>> = BTreeMap::new();
     for entry in &volume.entries {
-        render_entry_raw(&mut reader, entry, &lookup, &mut output)?;
+        let key_words = spell_key(&entry.key)?;
+        let mut rendered = String::new();
+        render_entry(entry, &lookup, &mut rendered)?;
+        portions
+            .entry(layer_of(&key_words))
+            .or_default()
+            .push((key_words, rendered));
     }
 
-    // Write the rendered English to a file.
-    let output_path = volume_path.with_extension("en.rendered");
-    fs::write(&output_path, &output)?;
+    // Write one portion file per layer, into the output directory.
+    let output_dir = match args.get(2) {
+        Some(dir) => Path::new(dir).to_path_buf(),
+        None => volume_path
+            .parent()
+            .unwrap_or(Path::new("."))
+            .join("en"),
+    };
+    fs::create_dir_all(&output_dir)?;
+
+    let mut total_bytes = 0usize;
+    let mut files_written = 0usize;
+    for (layer, mut entries) in portions {
+        entries.sort_by(|left, right| left.0.cmp(&right.0));
+        let mut body = String::new();
+        for (_, text) in entries {
+            body.push_str(&text);
+        }
+        let file_name = english_portion_file_name(layer);
+        fs::write(output_dir.join(&file_name), body.as_bytes())?;
+        total_bytes += body.len();
+        files_written += 1;
+    }
 
     Ok(json!({
         "command": "render-english",
         "volume": args[1],
         "entries": volume.entries.len(),
-        "outputPath": output_path.to_string_lossy(),
-        "outputBytes": output.len(),
+        "outputDirectory": output_dir.to_string_lossy(),
+        "files": files_written,
+        "outputBytes": total_bytes,
     }))
 }
 
-/// Render a single entry by reading raw binary sentences.
-///
-/// Reads the binary .pyac structure directly and parses (case marker, type, value) tuples.
-fn render_entry_raw(
-    reader: &mut DictionaryFileReader<fs::File>,
-    entry: &pyac::dictionary::DictionaryVolumeEntry,
-    lookup: &std::collections::HashMap<String, String>,
-    out: &mut String,
-) -> Result<(), Box<dyn std::error::Error>> {
-    // Use the structured data approach - it's already parsed
-    render_entry(entry, lookup, out)
+/// **portion**, Pyac key `drec pfun`: the English-rendered counterpart of a
+/// glyph `tlut_tyas_NN` portion. The layer ordinal matches `portion_file_name`
+/// so the two shard schemes line up one-to-one.
+fn english_portion_file_name(layer: u16) -> String {
+    let ordinal = pyac::dictionary::portion_ordinal_for_layer(layer);
+    format!("en_{ordinal:02}.pya")
 }
 
 /// Decode a single entry into 1:1 English.
 ///
-/// Translates Pyac grammar markers to English by looking them up in the dictionary.
-/// No punctuation except quotation marks. No whitespace reliance. Speakable language.
+/// Translates Pyac grammar markers to English by looking them up in the
+/// dictionary. No punctuation except quotation marks. No whitespace reliance.
+/// Speakable language.
 fn render_entry(
     entry: &pyac::dictionary::DictionaryVolumeEntry,
-    lookup: &std::collections::HashMap<String, String>,
+    lookup: &HashMap<String, String>,
     out: &mut String,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    // Decode the key.
     let key_words = spell_key(&entry.key)?;
-    
-    // Look up marker translations from the dictionary
-    // su and be are grammar structure markers, rendered as-is
+
+    // Grammar markers are looked up in the dictionary; `su` and `be` are
+    // structure markers rendered as-is.
     let su = "su";
     let be = "be";
     let tlat = lookup.get("tlat").map(|s| s.as_str()).unwrap_or("tlat");
@@ -101,43 +123,51 @@ fn render_entry(
     let so = lookup.get("so").map(|s| s.as_str()).unwrap_or("so");
     let ma = lookup.get("ma").map(|s| s.as_str()).unwrap_or("ma");
     let yu = lookup.get("yu").map(|s| s.as_str()).unwrap_or("yu");
-    let rwoc = lookup.get("rwoc").map(|s| s.as_str()).unwrap_or("rwoc");
-    let hl6n = lookup.get("hl6n").map(|s| s.as_str()).unwrap_or("hl6n");
     let do_word = lookup.get("do").map(|s| s.as_str()).unwrap_or("do");
     let zron = lookup.get("zron").map(|s| s.as_str()).unwrap_or("zron");
     let pwoh = lookup.get("pwoh").map(|s| s.as_str()).unwrap_or("pwoh");
-    let pcat = lookup.get("pcat").map(|s| s.as_str()).unwrap_or("pcat");
-    let nyif = lookup.get("nyif").map(|s| s.as_str()).unwrap_or("nyif");
-    
-    // Entry header: su <key> be <type> <predicate> <mood>
+
+    // Entry header.
     writeln!(out, "{su} {key_words} {be} {tlat} {kwon} {ksuh}")?;
-    
-    // Lexical forms: <swih> text "<language>" <ka> text "<translation>" <be> <predicate> <mood>
+
+    // Lexical forms.
     for form in &entry.lexical_forms {
-        writeln!(out, "{} text \"{}\" {} text \"{}\" {} {} {}", swih, form.language, ka, form.surface, be, ryan, li)?;
+        writeln!(
+            out,
+            "{} text \"{}\" {} text \"{}\" {} {} {}",
+            swih, form.language, ka, form.surface, be, ryan, li
+        )?;
     }
-    
-    // Unique forms: <swih> text "<language>" <ka> text "<translation>" <be> <predicate> <modifier> <mood>
+
+    // Unique forms.
     for form in &entry.unique_forms {
-        writeln!(out, "{} text \"{}\" {} text \"{}\" {} {} {} {}", swih, form.language, ka, form.surface, be, ryan, nwuk, li)?;
+        writeln!(
+            out,
+            "{} text \"{}\" {} text \"{}\" {} {} {} {}",
+            swih, form.language, ka, form.surface, be, ryan, nwuk, li
+        )?;
     }
-    
-    // Source links: <swih> text "<dataset>" <so> text "<release>" <ma> text "<identifier>" <yu> text "<relation>" <be> <link> <li>
-    // Look up "rwoc hl6n" unique translation from the dictionary, fall back to Pyac key
+
+    // Source links.
     let link_word = lookup.get("rwoc hl6n").map(|s| s.as_str()).unwrap_or("rwoc hl6n");
     for link in &entry.source_links {
-        writeln!(out, "{} text \"{}\" {} text \"{}\" {} text \"{}\" {} text \"{}\" {} {} {}",
-            swih, link.dataset, so, link.release, ma, link.identifier, yu, link.relation, be, link_word, li)?;
+        writeln!(
+            out,
+            "{} text \"{}\" {} text \"{}\" {} text \"{}\" {} text \"{}\" {} {} {}",
+            swih, link.dataset, so, link.release, ma, link.identifier, yu, link.relation, be, link_word, li
+        )?;
     }
-    
-    // Source glosses: <swih> text "<language>" <ka> text "<gloss>" <do> <zron> <pwoh> <be> <definition> <li>
-    // Look up "pcat nyif" unique translation from the dictionary, fall back to Pyac key
+
+    // Source glosses.
     let definition_word = lookup.get("pcat nyif").map(|s| s.as_str()).unwrap_or("pcat nyif");
     for gloss in &entry.source_glosses {
-        writeln!(out, "{} text \"{}\" {} text \"{}\" {} {} {} {} {} {}",
-            swih, gloss.language, ka, gloss.text, do_word, zron, pwoh, be, definition_word, li)?;
+        writeln!(
+            out,
+            "{} text \"{}\" {} text \"{}\" {} {} {} {} {} {}",
+            swih, gloss.language, ka, gloss.text, do_word, zron, pwoh, be, definition_word, li
+        )?;
     }
-    
+
     Ok(())
 }
 

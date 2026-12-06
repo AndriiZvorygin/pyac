@@ -8,3 +8,7 @@ Cargo.lock.bak
 # the first path-based lookup; the glyph source files and published volume are
 # the source and reproducible artifact.
 dictionary/reference.idx.pyac
+
+# The English rendering is a word-level view of the volume, not a source
+# artifact; `render-english` regenerates the shards on demand.
+dictionary/en/

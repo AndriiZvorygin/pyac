@@ -77,11 +77,17 @@ pub fn layer_of(key: &str) -> u16 {
 /// **portion**, Pyac key `drec pfun` (`n:03938441-n`): the filename for one
 /// numbered source file. `layer` is 16, 19, 24, 28, 32, or the fallback 33.
 pub fn portion_file_name(layer: u16) -> String {
-    let ordinal = ALPHABETS
+    let ordinal = portion_ordinal_for_layer(layer);
+    format!("{PORTION_STEM}_{ordinal:02}.pya")
+}
+
+/// The 1-based ordinal of a portion file for an alphabet layer, shared by the
+/// glyph apportioner and the English renderer so their shard schemes line up.
+pub fn portion_ordinal_for_layer(layer: u16) -> usize {
+    ALPHABETS
         .iter()
         .position(|(limit, _)| *limit == layer)
-        .map_or(ALPHABETS.len() + 1, |index| index + 1);
-    format!("{PORTION_STEM}_{ordinal:02}.pya")
+        .map_or(ALPHABETS.len() + 1, |index| index + 1)
 }
 
 /// **apportion**, Pyac key `syap plon` (`v:02299140-v`): split a decoded volume

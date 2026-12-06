@@ -32,11 +32,11 @@ pub use operation::{
 };
 pub use parts::{
     DictionaryParts, PROFILE_SOURCE_FILE, PartsError, apportion_volume, assemble_parts, layer_of,
-    portion_file_name,
+    portion_file_name, portion_ordinal_for_layer,
 };
 pub use pyac::decode_pyac_source;
 pub use reader::{DictionaryFileReader, DictionaryReadError, DictionarySection};
-pub use render::{DecodeError, decode_source};
+pub use render::DecodeError;
 pub use source::{
     ArgumentRecord, DictionarySource, EntryRecord, GlyphError, LexicalFormRecord, ResultRecord,
     SignatureRecord, SourceError, SourceGlossRecord, SourceLinkRecord, VolumeMetadataRecord,

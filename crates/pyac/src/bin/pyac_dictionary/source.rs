@@ -95,27 +95,19 @@ pub(super) fn apportion(args: &[String]) -> Result<Value, Box<dyn std::error::Er
 }
 
 pub(super) fn decode(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
-    // The inverse of `compile`: a volume back to source text. With one
+    // The inverse of `compile`: a volume back to glyph source text. With one
     // operand the source goes to stdout and the report to stderr; with an
     // output path the source is written there, so a large decode never
-    // lands in a transcript. `--glyph` selects the Pyac form; the default
-    // is the optional English-form rendering.
-    let operands: Vec<&String> = args
-        .iter()
-        .filter(|argument| argument.as_str() != "--glyph")
-        .collect();
-    if operands.len() < 2 || operands.len() > 3 {
+    // lands in a transcript. Glyph is the only form: the lossy `.en.pya`
+    // English-form writer was removed; the word-level English rendering is
+    // `render-english`.
+    if args.len() < 2 || args.len() > 3 {
         return Err(io::Error::other(usage()).into());
     }
-    let glyph = args.iter().any(|argument| argument == "--glyph");
-    let path = Path::new(operands[1]);
+    let path = Path::new(&args[1]);
     let volume = read_volume(File::open(path)?)?;
-    let source = if glyph {
-        pyac::dictionary::decode_pyac_source(&volume)?
-    } else {
-        pyac::dictionary::decode_source(&volume)?
-    };
-    match operands.get(2) {
+    let source = pyac::dictionary::decode_pyac_source(&volume)?;
+    match args.get(2) {
         Some(output) => {
             atomic_write(Path::new(output), source.as_bytes())?;
         }
@@ -125,9 +117,9 @@ pub(super) fn decode(args: &[String]) -> Result<Value, Box<dyn std::error::Error
         }
     }
     Ok(json!({
-        "command": "decode", "path": operands[1],
-        "form": if glyph { "pya" } else { "en.pya" },
-        "output": operands.get(2).copied(),
+        "command": "decode", "path": args[1],
+        "form": "pya",
+        "output": args.get(2).cloned(),
         "entries": volume.entries.len(),
         "bytes": source.len(),
     }))
