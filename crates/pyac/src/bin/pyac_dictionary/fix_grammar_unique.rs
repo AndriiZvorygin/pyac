@@ -29,163 +29,163 @@ pub(super) fn fix_grammar_unique(args: &[String]) -> Result<Value, Box<dyn std::
         ("yu", "by"),           // instrumental case marker (preposition)
         ("ye", "poss"),         // possessive marker
         
-        // Secondary case markers - proper abbreviation style (like lang for language)
-        ("yi", "dat-cas"),      // dative case
-        ("da", "adv-cas"),      // adpositional case
-        ("we", "vial-cas"),     // vialis case
-        ("te", "loc-cas"),      // location case
-        ("de", "dist-cas"),     // distributive case
-        ("pwih", "abl-cas"),    // ablative case
-        ("sii", "sup-cas"),     // superlative case (tone variant: si7)
-        ("vwih", "evit-cas"),   // evitative case
-        ("dzih", "poss-cas"),   // possessed case
-        ("gvih", "pen-cas"),    // pegative case
-        ("sai", "assoc-cas"),   // associative case (tone variant: sa7)
-        ("tai", "loc-dir-cas"), // locative-directional case (tone variant: ta7)
-        ("txih", "exes-cas"),   // exessive case
-        ("vyah", "advb-cas"),   // adverbial case
-        ("pwah", "benef-cas"),  // benefactive case
-        ("nwah", "evid-cas"),   // evidential case
-        ("twah", "elat-cas"),   // elative case
-        ("jlah", "seq-src-cas"),// sequence source case
-        ("bvah", "abes-cas"),   // abessive case
-        ("dvah", "ades-cas"),   // adessive case
-        ("fyuh", "lim-dest-cas"),// limit destination case
-        ("kwuh", "lim-src-cas"),// limit source case
-        ("fwuh", "seq-dest-cas"),// sequence destination case
-        ("nyeh", "init-cas"),   // initiative case
-        ("lweh", "all-cas"),    // allative case
-        ("greh", "cent-cas"),   // centric case
-        ("zreh", "exo-cas"),    // exocentric case
-        ("pxeh", "part-cas"),   // partitive case
-        ("ryoh", "prosec-cas"), // prosecutive case
-        ("pwoh", "seq-way-cas"),// sequence way case
-        ("twoh", "quot-cas"),   // quotative case
-        ("lwoh", "loc-pl-cas"), // locative-place case
-        ("dwoh", "quant-way-cas"),// quantity way case
-        ("tloh", "mult-cas"),   // multiplicative case
-        ("pxoh", " prol-cas"),  // prolative case
-        ("dxoh", "mod-cas"),    // modal case
-        ("tsiih", "ante-cas"),  // antessive case (tone variant: tsi7h)
-        ("tsiuh", "post-cas"),  // postpositional case (tone variant: tsi2h)
+        // Secondary case markers - English grammar equivalents
+        ("yi", "unto"),         // dative case (direction towards)
+        ("da", "adverbial"),    // adpositional case (conflict: adv taken by vyah)
+        ("we", "via"),          // vialis case (route along which motion proceeds)
+        ("te", "where"),        // location case (place where action occurs)
+        ("de", "each"),         // distributive case (per or each)
+        ("pwih", "from-under"), // ablative case (movement away from under)
+        ("sii", "than"),        // superlative case (thing compared against; tone variant: si7)
+        ("vwih", "lacking"),    // evitative case
+        ("dzih", "owned"),      // possessed case (thing possessed)
+        ("gvih", "to-recipient"),// pegative case (recipient)
+        ("sai", "with-accompaniment"),// associative case (tone variant: sa7)
+        ("tai", "toward"),      // locative-directional case (motion w.r.t. place; tone variant: ta7)
+        ("txih", "from-state"), // exessive case (change away from state)
+        ("vyah", "adv"),        // adverbial case
+        ("pwah", "for"),        // benefactive case (for whose benefit)
+        ("nwah", "evidence"),   // evidential case (source of information)
+        ("twah", "out"),        // elative case (movement out of)
+        ("jlah", "from-index"), // sequence source case (origin in sequence)
+        ("bvah", "without"),    // abessive case (lack or absence)
+        ("dvah", "near"),       // adessive case (adjacent location)
+        ("fyuh", "max"),        // limit destination case (upper bound)
+        ("kwuh", "min"),        // limit source case (lower bound)
+        ("fwuh", "to-index"),   // sequence destination case (endpoint in sequence)
+        ("nyeh", "init"),       // initiative case (participant who initiates)
+        ("lweh", "whither"),    // allative case (movement onto/to adjacency)
+        ("greh", "around"),     // centric case (thing around which arranged)
+        ("zreh", "exo"),        // exocentric case
+        ("pxeh", "part"),       // partitive case (object affected partially)
+        ("ryoh", "along-with"), // prosecutive case (movement along)
+        ("pwoh", "by-index"),   // sequence way case (manner/path through sequence)
+        ("twoh", "quote"),      // quotative case (material being quoted)
+        ("lwoh", "at-place"),   // locative case (place where action occurs)
+        ("dwoh", "how-much"),   // quantity way case (manner of quantity measurement)
+        ("tloh", "mult"),       // multiplicative case (multiplicative aspect/frequency)
+        ("pxoh", "prol"),       // prolative case
+        ("dxoh", "modal"),      // modal case (ability/intention/necessity)
+        ("tsiih", "ante"),      // antessive case (spatial relation preceding; tone variant: tsi7h)
+        ("tsiuh", "post"),      // postpositional case (expressed by postposition; tone variant: tsi2h)
         
         // Mood markers (grammar words) - core moods already have short uniques
         ("li", "real"),         // realis mood marker
         ("ksuh", "def"),        // declarative mood marker
         
-        // Secondary mood markers - proper abbreviation style
-        ("si", "epi-moo"),      // epistemic mood
-        ("ri", "int-moo"),      // interrogative mood
-        ("di", "dir-moo"),      // directive mood
-        ("mu", "com-moo"),      // commissive mood
-        ("tu", "deon-moo"),     // deontic mood
-        ("lu", "spec-moo"),     // speculative mood
-        ("cu", "cond-moo"),     // conditional mood
-        ("ru", "proh-moo"),     // prohibitive mood
-        ("lo", "vol-moo"),      // volitive mood
-        ("n6", "sens-moo"),     // sensory evidential mood
-        ("t6", "aff-moo"),      // affirmative mood
-        ("cyih", "delib-moo"),  // deliberative mood
-        ("byih", "benev-moo"),  // benedictive mood
-        ("gyih", "gnom-moo"),   // gnomic mood
-        ("pii", "prop-moo"),    // propositive mood (tone variant: pi7)
-        ("mwih", "perm-moo"),   // permissive mood
-        ("rwih", "prec-moo"),   // precative mood
-        ("dwih", "desir-moo"),  // desiderative mood
-        ("jwih", "juss-moo"),   // jussive mood
-        ("psih", "optat-moo"),  // optative mood
-        ("zlih", "irreal-moo"), // irrealis mood
-        ("pcih", "imper-moo"),  // imperative mood
-        ("tcih", "hort-moo"),   // hortative mood
-        ("dyah", "admon-moo"),  // admonitive mood
-        ("swuh", "assum-moo"),  // assumptive mood
-        ("twuh", "dubit-moo"),  // dubitative mood
-        ("pruh", "imprec-moo"), // imprecative mood
-        ("tseh", "pot-moo"),    // potential mood
-        ("pceh", "appreh-moo"), // apprehensive mood
-        ("nwoh", "event-moo"),  // eventive mood
-        ("siu", "necess-moo"),  // necessitative mood (tone variant: si2)
-        ("kcuih", "induct-moo"),// inductive mood (tone variant: kcu7h)
+        // Secondary mood markers - English grammar equivalents
+        ("si", "may"),          // epistemic mood (speaker's degree of confidence)
+        ("ri", "ask"),          // interrogative mood (clause as question)
+        ("di", "tell"),         // directive mood (directing hearer to act)
+        ("mu", "promise"),      // commissive mood (promises/threats)
+        ("tu", "must"),         // deontic mood (obligation/permission)
+        ("lu", "guess"),        // speculative mood (guess about what may be)
+        ("cu", "if"),           // conditional mood (signifies something conditional)
+        ("ru", "forbid"),       // prohibitive mood (forbidding the event)
+        ("lo", "will"),         // volitive mood (speaker's will that event occur)
+        ("n6", "see"),          // sensory evidential mood (based on speaker's senses)
+        ("t6", "assert"),       // affirmative mood (proposition holds)
+        ("cyih", "deliberate"), // deliberative mood (reasoning through question)
+        ("byih", "bless"),      // benedictive mood (blessing/good wish)
+        ("gyih", "general"),    // gnomic mood (general truth)
+        ("pii", "propose"),     // propositive mood (proposing course of action; tone variant: pi7)
+        ("mwih", "allow"),      // permissive mood (granting permission)
+        ("rwih", "beg"),        // precative mood (request/entreaty)
+        ("dwih", "want"),       // desiderative mood (desire for event)
+        ("jwih", "command"),    // jussive mood (third-person command)
+        ("psih", "wish"),       // optative mood (wish for event)
+        ("zlih", "unreal"),     // irrealis mood (indicates irrealis)
+        ("pcih", "order"),      // imperative mood (command)
+        ("tcih", "let's"),      // hortative mood (encouraging hearer, weaker than command)
+        ("dyah", "warn"),       // admonitive mood (warning against something)
+        ("swuh", "assume"),     // assumptive mood (assumption speaker makes)
+        ("twuh", "dubious"),    // dubitative mood (uncertain/doubted)
+        ("pruh", "curse"),      // imprecative mood (curse/malediction)
+        ("tseh", "possible"),   // potential mood (possibility/potentiality)
+        ("pceh", "fear-anxious"),// apprehensive mood (fear event may occur)
+        ("nwoh", "actual"),     // eventive mood (event actually occurring)
+        ("siu", "need"),        // necessitative mood (event must occur; tone variant: si2)
+        ("kcuih", "infer"),     // inductive mood (conclusion from observations; tone variant: kcu7h)
         
-        // Gender markers - proper abbreviation style
-        ("ji", "fem-gen"),      // feminine gender
-        ("ne", "masc-gen"),     // masculine gender
-        ("qe", "star-gen"),     // star gender
-        ("zo", "zoic-gen"),     // zoic gender
-        ("y6", "art-gen"),      // artistic gender
-        ("qyih", "anim-gen"),   // animate gender
-        ("bwih", "wise-gen"),   // wise gender
-        ("vlih", "stone-gen"),  // mineral gender
-        ("gjih", "galaxy-gen"), // galaxy gender
-        ("nrih", "human-gen"),  // anthropic gender
-        ("bxih", "univ-gen"),   // universe gender
-        ("gxih", "common-gen"), // common gender
-        ("pyah", "love-gen"),   // love gender
-        ("nwuh", "research-gen"),// research gender
-        ("kcuh", "choice-gen"), // choice gender
-        ("sleh", "veg-gen"),    // vegetal gender
-        ("xleh", "vehicle-gen"),// vehicle gender
-        ("bjeh", "local-gen"),  // locality gender
-        ("piu", "planet-gen"),  // planetary gender (tone variant: pi2)
-        ("cloh", "rational-gen"),// rational gender
-        ("sr6h", "abstract-gen"),// abstract gender
-        ("nriih", "inanim-gen"),// inanimate gender (tone variant: nri7h)
+        // Gender markers - English grammar equivalents
+        ("ji", "fem"),          // feminine gender/noun class
+        ("ne", "masc"),         // masculine gender/noun class
+        ("qe", "star"),         // star gender (stars)
+        ("zo", "beast"),        // zoic gender (animals; conflict: animal taken)
+        ("y6", "art"),          // artistic gender (works of art)
+        ("qyih", "living"),     // animate gender (living beings)
+        ("bwih", "wise"),       // wise gender (wisdom/sound judgment)
+        ("vlih", "stone"),      // mineral gender (minerals/stones)
+        ("gjih", "galaxy"),     // galaxy gender (galaxies)
+        ("nrih", "human"),      // anthropic gender (human beings)
+        ("bxih", "universe"),   // universe gender (universes)
+        ("gxih", "common"),     // common gender (mixed masculine/feminine)
+        ("pyah", "love"),       // love gender (affections/bonds)
+        ("nwuh", "study"),      // research gender (inquiries/studies)
+        ("kcuh", "choice"),     // choice gender (selection among alternatives)
+        ("sleh", "plant"),      // vegetal gender (plants)
+        ("xleh", "vehicle"),    // vehicle gender (vehicles)
+        ("bjeh", "place"),      // locality gender (places/locations)
+        ("piu", "planet"),      // planetary gender (planets; tone variant: pi2)
+        ("cloh", "rational"),   // rational gender (beings capable of reason)
+        ("sr6h", "abstract"),   // abstract gender (abstract concepts)
+        ("nriih", "inanim"),    // inanimate gender (non-living things; tone variant: nri7h)
         
-        // Aspect markers - proper abbreviation style
-        ("xi", "habit-asp"),    // habitual aspect
-        ("fa", "perf-asp"),     // perfective aspect
-        ("za", "inch-asp"),     // inchoative aspect
-        ("qa", "cess-asp"),     // cessative aspect
-        ("me", "imp-asp"),      // imperfective aspect
-        ("go", "gnom-asp"),     // gnomic aspect (conflict: general taken)
-        ("tyih", "retrosp-asp"),// retrospective aspect
-        ("pfih", "prog-asp"),   // progressive aspect
-        ("swah", "semelf-asp"), // semelfactive aspect
-        ("rwah", "prospect-asp"),// prospective aspect
-        ("lyeh", "atelic-asp"), // atelic aspect
-        ("mweh", "complet-asp"),// completive aspect
-        ("dweh", "delimit-asp"),// delimitative aspect
-        ("pseh", "planet-asp"), // planetary aspect
-        ("tfeh", "telic-asp"),  // telic aspect
-        ("mreh", "moment-asp"), // momentane aspect
-        ("tau", "continu-asp"), // continutive aspect (tone variant: ta2)
-        ("rau", "frequ-asp"),  // frequentative aspect (tone variant: ra2)
+        // Aspect markers - English grammar equivalents
+        ("xi", "habitual"),     // habitual aspect
+        ("fa", "done"),         // perfective aspect (completed whole)
+        ("za", "begin"),        // inchoative aspect (beginning of action)
+        ("qa", "stop"),         // cessative aspect (cessation of action)
+        ("me", "ongoing"),      // imperfective aspect
+        ("go", "universal"),    // gnomic aspect (generally true; conflict: general taken by gyih)
+        ("tyih", "backward"),   // retrospective aspect (viewing from standpoint)
+        ("pfih", "ing"),        // progressive aspect
+        ("swah", "brief"),      // semelfactive aspect (single brief action)
+        ("rwah", "about-to"),   // prospective aspect (about to happen)
+        ("lyeh", "endless"),    // atelic aspect (no inherent endpoint)
+        ("mweh", "finish"),     // completive aspect (carried through)
+        ("dweh", "momentarily"),// delimitative aspect (lasting briefly; conflict: briefly taken)
+        ("pseh", "celestial"),  // planetary aspect (astrology; conflict: astral taken)
+        ("tfeh", "goal-directed"),// telic aspect (directed toward endpoint)
+        ("mreh", "instant"),    // momentane aspect (instantaneous)
+        ("tau", "keep-on"),     // continutive aspect (continuing action; tone variant: ta2; conflict: continuing taken)
+        ("rau", "repeated"),    // frequentative aspect (frequent/repeated; tone variant: ra2)
         
-        // Tense markers - proper abbreviation style
-        ("ki", "pas-ten"),      // past tense
-        ("bi", "fut-ten"),      // future tense
-        ("ra", "pres-ten"),     // present tense
-        ("s6", "crastin-ten"),  // crastinal tense (day after)
-        ("vrih", "annal-ten"),  // historic tense (conflict: annalistic taken)
-        ("dxah", "remote-ten"), // remote past tense
-        ("gweh", "soon-ten"),   // soon future tense (immediate future)
-        ("tleh", "hestern-ten"),// hesternal tense (day before)
-        ("cleh", "imm-past-ten"),// recent past tense (conflict: immediate-past taken)
-        ("dleh", "hodiern-ten"),// hodiernal tense (today)
-        ("tliih", "fut-remote-ten"),// remote future tense (tone variant: tli7h)
+        // Tense markers - English grammar equivalents
+        ("ki", "past"),         // past tense
+        ("bi", "intend"),       // future tense (conflict: will taken by lo)
+        ("ra", "is"),           // present tense
+        ("s6", "tomorrow"),     // crastinal tense (day after)
+        ("vrih", "chronicle-narrative"),// historic tense (narrating past events; conflict: narrative taken)
+        ("dxah", "long-ago"),   // remote past tense
+        ("gweh", "soon"),       // soon future tense (immediate future)
+        ("tleh", "previous-day"),// hesternal tense (day before; conflict: yesterday taken)
+        ("cleh", "recently"),   // recent past tense (conflict: immediate-past taken)
+        ("dleh", "today"),      // hodiernal tense (today)
+        ("tliih", "distant-future"),// remote future tense (tone variant: tli7h; conflict: later taken)
         
-        // Context markers - proper abbreviation style
-        ("pi", "surf-con"),     // surface context
-        ("pa", "pers-con"),     // person context
-        ("xa", "disc-con"),     // discourse context
-        ("nu", "inter-con"),    // interior context
-        ("se", "temp-con"),     // time context
-        ("ce", "under-con"),    // under context
-        ("to", "space-con"),    // space context
-        ("co", "social-con"),   // social context
-        ("ro", "state-con"),    // state context
-        ("kfuh", "seq-con"),    // sequence context
-        ("pweh", "quant-con"),  // quantity context
-        ("dzeh", "limit-con"),  // limit context
+        // Context markers - English grammar equivalents
+        ("pi", "on-surface"),   // surface context
+        ("pa", "personal"),     // person context
+        ("xa", "in-discourse"), // discourse context
+        ("nu", "inside"),       // interior context
+        ("se", "temporal"),     // time context
+        ("ce", "below"),        // under context
+        ("to", "local"),        // space context
+        ("co", "group"),        // social context
+        ("ro", "status"),       // state context
+        ("kfuh", "sequence-order"),// sequence context (conflict: order taken by pcih)
+        ("pweh", "amount"),     // quantity context
+        ("dzeh", "bound"),      // limit context
         
-        // Number markers - proper abbreviation style
-        ("pu", "plu-num"),      // plural number (conflict: many taken)
-        ("po", "paucal-num"),   // paucal number
-        ("fyih", "float-num"),  // floating point number
-        ("gluh", "singul-num"), // singulative number
-        ("dluh", "dual-num"),   // dual number
-        ("tl6h", "multal-num"), // multal number (conflict: manifold taken)
-        ("pc6h", "trial-num"),  // trial number (trinary)
+        // Number markers - English grammar equivalents
+        ("pu", "many"),         // plural number (conflict: plural taken)
+        ("po", "several"),      // paucal number (few; conflict: few taken)
+        ("fyih", "point"),      // floating point number (significand-exponent)
+        ("gluh", "single"),     // singulative number
+        ("dluh", "pair"),       // dual number
+        ("tl6h", "manifold"),   // multal number (conflict: multiple taken)
+        ("pc6h", "triple"),     // trial number (trinary)
         
         // Remaining grammar words - batch 1 (30 entries)
         ("wi", "universal-quantifier"), // universal quantifier
