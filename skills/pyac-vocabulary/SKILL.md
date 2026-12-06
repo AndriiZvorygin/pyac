@@ -127,6 +127,16 @@ source round-trip before copying the shards into `dictionary/`. The script
 preserves existing explicit links and reports any grammar atom without a
 resolved root rather than writing a partial source set.
 
+Grammar versus root is decided **algorithmically by glyph shape**, not by an
+enumeration: 2-3 glyphs are short grammar, 4-5 glyphs ending in `h` are long
+grammar, 4-5 glyphs starting with `h` are short root, anything else is a long
+root. This is the legacy C `code_ACC_type` rule, reproduced in Rust as
+`pyac_vliw_core::word_code::classify`; the `pyac::word_category` module
+delegates to it. The trailing-underscore marker is a separate convention that
+marks an *English gloss* as a grammatical lexeme for linking; the shape rule
+classifies the *Pyac spelling* at the codec level. See
+`docs/27-pyash-vliw-isa.md` section 4.1.2.
+
 ## Values
 
 **Text** is a quote headed by `0x0e1d` and followed by a UTF-16 unit count and

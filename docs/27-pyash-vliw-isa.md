@@ -98,6 +98,35 @@ Unsigned-16-only arithmetic keeps its existing integer behavior. Typed vector
 quotes and their distinction from variable-length arrays are specified in
 `28-pyash-vliw-targets.md`.
 
+#### 4.1.2 Grammar versus root by glyph shape
+
+Whether a spelling is a grammar word or a root word is decided algorithmically
+by its glyph shape, not by an enumeration of words. The rule is the legacy C
+`code_ACC_type` in `lwonprom/program/encoding.c`, reproduced in Rust as
+`pyac_vliw_core::word_code::classify`:
+
+| Glyph count | Shape | Class |
+|---|---|---|
+| 2-3 | any | short grammar |
+| 4 | ends in `h` | long grammar |
+| 4 | starts with `h` | short root |
+| 4 | other | long root |
+| 5 | starts with `h` | short root |
+| 5 | ends in `h` | long grammar |
+| 5 | other | long root |
+
+The Rust `pyac::word_category` module delegates to this rule, so
+`is_grammar_word` and `is_root_word` follow the structure of the Pyac spelling
+rather than a hand-maintained list. A hand-picked list drifted from reality and
+missed words such as `ca` (greeting particle) and `ci` (adjective former); the
+shape rule classifies them correctly because they are two-glyph words.
+
+This is distinct from the trailing-underscore convention in the dictionary,
+where an English translation ending in `_` marks a grammatical lexeme for
+linking purposes (see `docs/pyac-vliw-dictionary.md`). The underscore marks the
+*English gloss* as grammatical; the glyph-shape rule classifies the *Pyac
+spelling* at the codec level. Both are used, for different questions.
+
 ### 4.1.1 Numeric literal glyphs
 
 Numbers are **not** carried in a `zi` frame; `zi` is for strings and binary. A
