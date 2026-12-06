@@ -70,7 +70,7 @@ pub(super) fn fix_grammar_unique(args: &[String]) -> Result<Value, Box<dyn std::
         ("tsiuh", "post"),      // postpositional case (expressed by postposition; tone variant: tsi2h)
         
         // Mood markers (grammar words) - core moods already have short uniques
-        ("li", "real"),         // realis mood marker
+        ("li", "ya"),           // realis mood marker (changed from 'real' per agreement)
         ("ksuh", "def"),        // declarative mood marker
         
         // Secondary mood markers - English grammar equivalents
