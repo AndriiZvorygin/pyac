@@ -108,9 +108,8 @@ fn render_entry(
 ) -> Result<(), Box<dyn std::error::Error>> {
     let key_words = spell_key(&entry.key)?;
 
-    // Grammar markers are looked up in the dictionary; `su` and `be` are
-    // structure markers rendered as-is.
-    let su = "su";
+    // Grammar markers are looked up in the dictionary.
+    let na = lookup.get("na").map(|s| s.as_str()).unwrap_or("su");  // nominative case -> subject
     let be = "be";
     let tlat = lookup.get("tlat").map(|s| s.as_str()).unwrap_or("tlat");
     let kwon = lookup.get("kwon").map(|s| s.as_str()).unwrap_or("kwon");
@@ -128,7 +127,7 @@ fn render_entry(
     let pwoh = lookup.get("pwoh").map(|s| s.as_str()).unwrap_or("pwoh");
 
     // Entry header.
-    writeln!(out, "{su} {key_words} {be} {tlat} {kwon} {ksuh}")?;
+    writeln!(out, "{na} {key_words} {be} {tlat} {kwon} {ksuh}")?;
 
     // Lexical forms.
     for form in &entry.lexical_forms {
