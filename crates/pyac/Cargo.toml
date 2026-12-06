@@ -45,6 +45,10 @@ path = "src/bin/pyac-analyze-safe.rs"
 name = "pyac-insert-unique"
 path = "src/bin/pyac-insert-unique.rs"
 
+[[bin]]
+name = "review-unique-translations"
+path = "src/bin/review-unique-translations.rs"
+
 [[bench]]
 name = "dictionary_index"
 harness = false
