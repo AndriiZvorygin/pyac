@@ -411,6 +411,38 @@ pub(super) fn fix_grammar_unique(args: &[String]) -> Result<Value, Box<dyn std::
         ("ki2", "excess-dur"),  // excessive duration (conflict: excessive_duration taken)
         ("dxeh", "diff-event"), // different event (conflict: different_event taken)
         
+        // Remaining grammar words - batch 8 (30 entries)
+        ("cyoh", "diminut"),    // diminutive (conflict: diminutive taken)
+        ("dyoh", "adaptation"), // adaptation (conflict: adapt taken by htef slan)
+        ("mwoh", "melanchol"),  // melancholy (conflict: melancholy taken)
+        ("ti2", "elec-current"),// electric current (conflict: electric_current taken)
+        ("kloh", "lonely"),     // lonely
+        ("dloh", "dollar"),     // dollar
+        ("kroh", "charm"),      // charm
+        ("nroh", "anger"),      // anger
+        ("croh", "fear"),       // fear
+        ("xroh", "coworker"),   // coworker
+        ("kxoh", "kg-weight"),  // kilogram (conflict: kilogram taken by kwom)
+        ("ni2", "impers-vb"),   // impersonal verb (conflict: impersonal_verb taken)
+        ("swoh", "sequential-order"),// sequential (conflict: sequential taken by rwoc)
+        ("cwoh", "same-event-mark"),// same event marker (conflict: same_event_marker taken)
+        ("rwoh", "motion-up"),  // motion uphill (conflict: motion_uphill taken)
+        ("ksoh", "carnal"),     // sexual (conflict: sexual taken by hjon)
+        ("psoh", "invincibl"),  // invincible (conflict: invincible taken)
+        ("bzoh", "-ose-"),      // _ose_ adjective former (conflict: _ose taken)
+        ("dzoh", "-oid-"),      // _oid_ adjective former (conflict: _oid taken)
+        ("ploh", "pro-sent"),   // pro sentence (conflict: pro_sentence taken)
+        ("na2", "-naphthol-"),  // _naphthol_ noun former (conflict: _naphthol taken)
+        ("kcoh", "tire"),       // tired (conflict: tired taken)
+        ("pcoh", "pointd"),     // pointed (conflict: pointed taken)
+        ("mroh", "virtue"),     // moral (conflict: moral taken by myut)
+        ("proh", "report-ev"),  // reported evidential (conflict: reported_evidential taken)
+        ("troh", "direct-ev"),  // direct evidential (conflict: direct_evidential taken)
+        ("broh", "actor-role"), // actor role (conflict: actor_role taken)
+        ("groh", "goal-trig"),  // goal trigger (conflict: goal_trigger taken)
+        ("droh", "audit-ev"),   // auditory evidential (conflict: auditory_evidential taken)
+        ("ks6h", "causativ"),   // causative (conflict: causative taken)
+        
         // Clause role markers (grammar words)
         ("ta", "top"),          // topic marker
         ("wu", "voc"),          // vocative marker
