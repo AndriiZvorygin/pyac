@@ -247,6 +247,11 @@ but `decode … | head` is not — it fills the transcript with half a vocabular
   sibling, not a dependency. If something is missing here, add it here.
 - **Do not add JavaScript.** Not a helper script, not a test harness. The point of
   the extraction is that the core is Rust and stays Rust.
+- **Do not write Python or bash scripts for dictionary operations.** Use the Rust
+  tooling in `crates/pyac/src/bin/pyac_dictionary/`. Tools like `fix-root-words`,
+  `fix-grammar-unique`, `compile`, `verify`, etc. are the normative way to work
+  with the dictionary. Writing ad-hoc scripts violates rule 1 (Rust is normative)
+  and creates maintenance liabilities.
 - **Do not vendor a corpus.** References are citations; `dictionary/SOURCES.md`
   explains resolution. A dataset that requires downloading bytes to build does not
   belong.
