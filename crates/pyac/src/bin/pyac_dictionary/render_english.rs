@@ -158,14 +158,14 @@ fn render_entry(
         )?;
     }
 
-    // Source glosses (definitions).
-    // In English (prepositional language), index comes before as a label.
-    let definition_word = lookup.get("pcat nyif").map(|s| s.as_str()).unwrap_or("definition");
-    for (idx, gloss) in entry.source_glosses.iter().enumerate() {
+    // Source glosses.
+    // English word order: <case> <type> <value>, so pwoh (case) before do_word (type) and zron (value).
+    let definition_word = lookup.get("pcat nyif").map(|s| s.as_str()).unwrap_or("pcat nyif");
+    for gloss in &entry.source_glosses {
         writeln!(
             out,
-            "{} #{}: {} text \"{}\" {} text \"{}\" {}",
-            definition_word, idx, swih, gloss.language, ka, gloss.text, li
+            "{} text \"{}\" {} text \"{}\" {} {} {} {} {} {}",
+            swih, gloss.language, ka, gloss.text, pwoh, do_word, zron, be, definition_word, li
         )?;
     }
 
