@@ -3,56 +3,49 @@
 //! Grammar words (function words) structure sentences and have grammatical functions.
 //! Root words (content words) convey lexical meaning.
 //!
-//! This module provides functions to identify which category a word belongs to.
+//! Classification is algorithmic, based on the glyph shape of the Pyac spelling,
+//! not a hand-maintained list. The rule lives in the word codec
+//! (`pyac_vliw_core::semantics_runtime::word_code::classify`):
+//!
+//! - 2-3 glyphs → short grammar
+//! - 4-5 glyphs ending in `h` → long grammar
+//! - 4-5 glyphs starting with `h` → short root
+//! - any other 4-5 glyph word → long root
+//!
+//! This mirrors the C `code_ACC_type` classification and is pinned against the
+//! reference codec over the whole vocabulary.
+
+use pyac_vliw_core::word_code::{self, WordClass};
 
 /// Returns true if the word is a grammar word (function word).
 ///
-/// Grammar words include:
-/// - Case markers (na, ka, ti, ma, so, ga, swih, yu, ye, etc.)
-/// - Mood markers (li, ksuh, etc.)
-/// - Clause role markers (ta, wu, je, xwih, rweh, gveh, bu, etc.)
-/// - Other grammatical particles
+/// A word is grammar when its glyph shape classifies as `ShortGrammar` or
+/// `LongGrammar`: two or three glyphs, or four or five glyphs ending in `h`.
 pub fn is_grammar_word(word: &str) -> bool {
-    matches!(word,
-        // Case markers
-        "na" | "ka" | "ti" | "ma" | "so" | "ga" | "swih" | "yu" | "ye" |
-        "ta" | "wu" | "je" | "xwih" | "rweh" | "gveh" | "bu" |
-        "twah" | "nweh" | "twih" | "lwih" | "psuh" | "sweh" |
-        "pwih" | "bveh" | "gvah" | "tsi7h" | "myah" | "tweh" |
-        "txih" | "kxeh" | "mwah" | "yi" | "sa7" | "pwah" |
-        "nwah" | "twoh" | "dwoh" | "bweh" | "kwuh" | "pwuh" | "fyuh" |
-        "jlah" | "pwoh" | "fwuh" | "lwah" |
-        
-        // Mood markers
-        "li" | "ksuh" | "hpim" | "nwim" | "twim" | "ksim" |
-        "htim" | "hdim" | "hjim" | "tcim" | "fyam" | "ryam" |
-        "htam" | "hkum" | "hnum" | "hsum" | "htum" | "tlem" | "pxom" |
-        "si" | "ri" | "ni" | "mi" | "pi" | "ki" | "ti" | "ci" |
-        
-        // Other grammar particles
-        "ve" | "ka" | "na" | "ta" | "ra" | "la" | "sa" |
-        "ya" | "wa" | "ha" | "ma" | "ba" | "da" | "ga"
-    )
+    matches!(classify(word), Some(WordClass::ShortGrammar | WordClass::LongGrammar))
 }
 
 /// Returns true if the word is a root word (content word).
 ///
-/// Root words convey lexical meaning and include:
-/// - Nouns, verbs, adjectives, adverbs
-/// - Content words with specific meanings
+/// A word is a root when its glyph shape classifies as `ShortRoot` or
+/// `LongRoot`: four or five glyphs, not ending in `h` and not starting with
+/// `h` for the short form.
 pub fn is_root_word(word: &str) -> bool {
-    !is_grammar_word(word) && word.len() > 0
+    matches!(classify(word), Some(WordClass::ShortRoot | WordClass::LongRoot))
 }
 
 /// Returns the word category for a given word.
 pub fn word_category(word: &str) -> WordCategory {
-    if is_grammar_word(word) {
-        WordCategory::Grammar
-    } else if is_root_word(word) {
-        WordCategory::Root
-    } else {
-        WordCategory::Unknown
+    match classify(word) {
+        Some(WordClass::ShortGrammar | WordClass::LongGrammar) => WordCategory::Grammar,
+        Some(WordClass::ShortRoot | WordClass::LongRoot) => WordCategory::Root,
+        _ => WordCategory::Unknown,
     }
+}
+
+/// Classify a spelling using the word codec's shape rule.
+fn classify(word: &str) -> Option<WordClass> {
+    word_code::classify(word.as_bytes()).ok()
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -70,29 +63,37 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_case_markers_are_grammar_words() {
+    fn test_short_words_are_grammar() {
+        // 2-3 glyphs are short grammar by shape.
         assert!(is_grammar_word("na"));  // nominative
         assert!(is_grammar_word("ka"));  // accusative
         assert!(is_grammar_word("ti"));  // genitive
         assert!(is_grammar_word("ma"));  // destination
         assert!(is_grammar_word("so"));  // source
         assert!(is_grammar_word("ga"));  // way/location
+        assert!(is_grammar_word("ca"));  // greeting particle
+        assert!(is_grammar_word("ci"));  // adjective former
+    }
+
+    #[test]
+    fn test_trailing_h_is_long_grammar() {
+        // 4-5 glyphs ending in h are long grammar.
         assert!(is_grammar_word("swih")); // essive
-        assert!(is_grammar_word("yu"));  // instrumental
+        assert!(is_grammar_word("ksuh")); // declarative
+        assert!(is_grammar_word("psuh")); // locative-ish
+        assert!(is_grammar_word("sweh")); // onto
     }
 
     #[test]
-    fn test_mood_markers_are_grammar_words() {
-        assert!(is_grammar_word("li"));    // realis
-        assert!(is_grammar_word("ksuh"));  // declarative
-        assert!(is_grammar_word("si"));    // potential
-        assert!(is_grammar_word("ri"));    // optative
+    fn test_leading_h_is_short_root() {
+        // 4-5 glyphs starting with h are short root.
+        assert!(!is_grammar_word("hcan")); // hello (multi-word)
+        assert!(!is_root_word("hcan") == false); // sanity: it is a root
     }
 
     #[test]
-    fn test_root_words_are_not_grammar_words() {
+    fn test_plain_4_5_glyphs_are_long_root() {
         assert!(!is_grammar_word("myim"));   // immune
-        assert!(!is_grammar_word("swoh"));   // sequential
         assert!(!is_grammar_word("tlat"));   // word
         assert!(!is_grammar_word("kwon"));   // dictionary
         assert!(!is_grammar_word("ryan"));   // translation
@@ -102,8 +103,16 @@ mod tests {
     fn test_word_category() {
         assert_eq!(word_category("na"), WordCategory::Grammar);
         assert_eq!(word_category("ka"), WordCategory::Grammar);
+        assert_eq!(word_category("ca"), WordCategory::Grammar);
         assert_eq!(word_category("myim"), WordCategory::Root);
-        assert_eq!(word_category("swoh"), WordCategory::Root);
         assert_eq!(word_category("tlat"), WordCategory::Root);
+    }
+
+    #[test]
+    fn test_root_words_are_not_grammar_words() {
+        assert!(!is_grammar_word("myim"));
+        assert!(!is_grammar_word("tlat"));
+        assert!(!is_grammar_word("kwon"));
+        assert!(!is_grammar_word("ryan"));
     }
 }
