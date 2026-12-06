@@ -283,6 +283,38 @@ pub(super) fn fix_grammar_unique(args: &[String]) -> Result<Value, Box<dyn std::
         ("brih", "foundational"),// base (conflict: base taken)
         ("zrih", "formal-reg"), // formal register (conflict: formal_register taken)
         
+        // Remaining grammar words - batch 4 (30 entries)
+        ("jrih", "patience"),   // patience
+        ("kxih", "equanimity"), // equanimity
+        ("dxih", "inductance"), // inductance
+        ("kyah", "thank"),      // thank
+        ("tyah", "indep-clause"),// independent clause (conflict: independent_clause taken)
+        ("byah", "language"),   // language admonishment
+        ("gyah", "angle"),      // angle
+        ("qyah", "preoccup"),   // preoccupation
+        ("xyah", "worldwide"),  // worldwide
+        ("kwah", "desire"),     // desire
+        ("bwah", "spite"),      // malicious treatment
+        ("gwah", "nervous"),    // nervous
+        ("dwah", "yeah"),       // yeah
+        ("zwah", "ambition"),   // ambition
+        ("qwah", "unambitious"),// unambitious
+        ("ksah", "proximity"),  // proximity
+        ("psah", "despair"),    // despair
+        ("bzah", "jest"),       // joke-telling
+        ("klah", "there"),      // there
+        ("pxih", "vindicat"),   // vindication (conflict: vindication taken)
+        ("nyah", "we-us"),      // us pronoun (conflict: us taken)
+        ("lyah", "alien-poss"), // alienable possession (conflict: alienable_possession taken)
+        ("fyah", "phrase-mark"),// phrase marker (conflict: phrase_marker taken)
+        ("cyah", "persn"),      // person (conflict: person taken)
+        ("cwah", "afterw"),     // after (conflict: after taken)
+        ("vwah", "motion-down"),// motion downhill (conflict: motion_downhill taken)
+        ("tsah", "demonstr"),   // demonstrative (conflict: demonstrative taken)
+        ("plah", "luv"),        // love (conflict: love taken)
+        ("tlah", "elect-quant"),// elective quantifier (conflict: elective_quantifier taken)
+        ("flah", "counterf-cond"),// counterfactual conditional (conflict: counterfactual_conditional taken)
+        
         // Clause role markers (grammar words)
         ("ta", "top"),          // topic marker
         ("wu", "voc"),          // vocative marker
