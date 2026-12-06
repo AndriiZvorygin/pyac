@@ -22,7 +22,7 @@ pub(super) fn fix_root_words(args: &[String]) -> Result<Value, Box<dyn std::erro
         ("nyif", "reference"),     // not "ref"
         ("rwoc", "sequential"),    // not "seq"
         ("kwon", "dictionary"),    // not "dict"
-        ("do", "number"),          // not "num"
+        ("do", "num"),             // number type marker (shortened)
         ("pwoh", "index"),         // not "idx"
     ].iter().cloned().collect();
     
