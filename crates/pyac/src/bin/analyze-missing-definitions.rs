@@ -1,0 +1,152 @@
+//! Comprehensive analysis of entries missing definitions, with categorization and recommendations.
+
+use pyac::dictionary::read_volume;
+use serde::Serialize;
+use std::collections::HashMap;
+use std::fs;
+
+#[derive(Serialize, Clone)]
+struct EntryAnalysis {
+    key: String,
+    word_count: usize,
+    lexical_forms: Vec<String>,
+    has_unique: bool,
+    category: String,
+    recommendation: String,
+    suggested_citation: Option<String>,
+}
+
+#[derive(Serialize)]
+struct AnalysisReport {
+    total_without_definitions: usize,
+    by_category: HashMap<String, usize>,
+    entries: Vec<EntryAnalysis>,
+}
+
+fn spell_key(key: &[u16]) -> String {
+    let mut result = String::new();
+    for (i, &word) in key.iter().enumerate() {
+        if i > 0 {
+            result.push(' ');
+        }
+        let mut buffer = [0u8; 8];
+        match pyac_vliw_core::word_code::decode(word, &mut buffer) {
+            Ok(len) => {
+                if let Ok(text) = std::str::from_utf8(&buffer[..len]) {
+                    result.push_str(text);
+                } else {
+                    result.push_str(&format!("<{}>", word));
+                }
+            }
+            Err(_) => {
+                result.push_str(&format!("<{}>", word));
+            }
+        }
+    }
+    result
+}
+
+fn categorize_entry(entry: &pyac::dictionary::DictionaryVolumeEntry, spelled_key: &str) -> (String, String, Option<String>) {
+    let word_count = entry.key.len();
+    
+    // Check lexical forms for categorization
+    let mut categories = Vec::new();
+    let mut recommendation = String::new();
+    let mut suggested_citation = None;
+    
+    for form in &entry.lexical_forms {
+        if form.language == "en" {
+            let surface = &form.surface;
+            
+            // Grammar markers
+            if surface.contains("mood") {
+                categories.push("mood");
+                recommendation = "Add usage explanation citing ISA documentation".to_string();
+                suggested_citation = Some("docs/27-pyash-vliw-isa.md".to_string());
+            } else if surface.contains("case") {
+                categories.push("case");
+                recommendation = "Add usage explanation citing ISA documentation".to_string();
+                suggested_citation = Some("docs/27-pyash-vliw-isa.md".to_string());
+            } else if surface.contains("marker") || surface.contains("particle") {
+                categories.push("marker");
+                recommendation = "Add usage explanation citing grammar documentation".to_string();
+                suggested_citation = Some("docs/pyac-sentence-lowering.md".to_string());
+            } else if surface.contains("context") {
+                categories.push("context");
+                recommendation = "Add usage explanation citing semantic slices documentation".to_string();
+                suggested_citation = Some("docs/pyac-vliw-semantic-slices.md".to_string());
+            } else if surface.contains("affix") {
+                categories.push("affix");
+                recommendation = "Add usage explanation citing morphology documentation".to_string();
+                suggested_citation = Some("docs/27-pyash-vliw-isa.md".to_string());
+            } else {
+                categories.push("lexical");
+                recommendation = "Needs external citation (Wiktionary, WordNet, etc.)".to_string();
+            }
+        }
+    }
+    
+    if entry.lexical_forms.is_empty() {
+        categories.push("no_lexical_forms");
+        recommendation = "Consider purging or investigate if entry is needed".to_string();
+    }
+    
+    let category = categories.join("_");
+    (category, recommendation, suggested_citation)
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let args: Vec<String> = std::env::args().collect();
+    
+    if args.len() != 2 {
+        eprintln!("Usage: analyze-missing-definitions <volume.pyac>");
+        std::process::exit(1);
+    }
+    
+    let file = fs::File::open(&args[1])?;
+    let volume = read_volume(&file)?;
+    
+    let mut entries_without_definitions = Vec::new();
+    let mut by_category: HashMap<String, usize> = HashMap::new();
+    
+    for entry in &volume.entries {
+        // Check if entry has a definition
+        let has_definition = entry.source_glosses.iter().any(|g| {
+            g.language == "en" && !g.text.is_empty()
+        });
+        
+        if !has_definition {
+            let spelled_key = spell_key(&entry.key);
+            let (category, recommendation, suggested_citation) = categorize_entry(entry, &spelled_key);
+            
+            let lexical_forms: Vec<String> = entry.lexical_forms.iter()
+                .filter(|f| f.language == "en")
+                .map(|f| f.surface.clone())
+                .collect();
+            
+            let has_unique = !entry.unique_forms.is_empty();
+            
+            entries_without_definitions.push(EntryAnalysis {
+                key: spelled_key,
+                word_count: entry.key.len(),
+                lexical_forms,
+                has_unique,
+                category: category.clone(),
+                recommendation,
+                suggested_citation,
+            });
+            
+            *by_category.entry(category).or_insert(0) += 1;
+        }
+    }
+    
+    let report = AnalysisReport {
+        total_without_definitions: entries_without_definitions.len(),
+        by_category,
+        entries: entries_without_definitions,
+    };
+    
+    println!("{}", serde_json::to_string_pretty(&report)?);
+    
+    Ok(())
+}
