@@ -15,9 +15,17 @@ pub(super) fn lookup_entry(args: &[String]) -> Result<Value, Box<dyn std::error:
     let file = fs::File::open(volume_path)?;
     let volume = read_volume(&file)?;
     
-    // Find the entry by matching the spelled-out key
+    // Normalize target key by removing spaces (spaces are not meaningful in Pyac)
+    let normalized_target = target_key.replace(' ', "");
+    
+    // Find the entry by matching the spelled-out key (also normalized)
     let entry = volume.entries.iter().find(|e| {
-        spell_key(&e.key).ok().as_deref() == Some(target_key.as_str())
+        if let Ok(spelled) = spell_key(&e.key) {
+            let normalized_spelled = spelled.replace(' ', "");
+            normalized_spelled == normalized_target
+        } else {
+            false
+        }
     });
     
     match entry {
