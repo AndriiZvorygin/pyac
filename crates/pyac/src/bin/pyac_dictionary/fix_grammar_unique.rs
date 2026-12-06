@@ -131,6 +131,26 @@ pub(super) fn fix_grammar_unique(args: &[String]) -> Result<Value, Box<dyn std::
         ("sr6h", "abstract"),   // abstract gender (abstract concepts)
         ("nriih", "inanim"),    // inanimate gender (non-living things; tone variant: nri7h)
         
+        // Aspect markers (grammar words) - shortened from verbose forms
+        ("xi", "habitual"),     // habitual aspect
+        ("fa", "perfective"),   // perfective aspect (completed whole)
+        ("za", "inchoative"),   // inchoative aspect (beginning of action)
+        ("qa", "cessative"),    // cessative aspect (cessation of action)
+        ("me", "imperfect"),    // imperfective aspect
+        ("go", "general"),      // gnomic aspect (generally true; conflict: gnomic taken)
+        ("tyih", "retrospect"), // retrospective aspect (viewing from standpoint)
+        ("pfih", "progressive"),// progressive aspect
+        ("swah", "semelfact"),  // semelfactive aspect (single brief action)
+        ("rwah", "prospect"),   // prospective aspect (about to happen)
+        ("lyeh", "atelic"),     // atelic aspect (no inherent endpoint)
+        ("mweh", "completive"), // completive aspect (carried through)
+        ("dweh", "delimitative"),// delimitative aspect (lasting briefly)
+        ("pseh", "planetary"),  // planetary aspect (astrology)
+        ("tfeh", "telic"),      // telic aspect (directed toward endpoint)
+        ("mreh", "momentane"),  // momentane aspect (instantaneous)
+        ("tau", "continu"),     // continutive aspect (continuing action; tone variant: ta2)
+        ("rau", "frequent"),    // frequentative aspect (frequent/repeated; tone variant: ra2)
+        
         // Clause role markers (grammar words)
         ("ta", "top"),          // topic marker
         ("wu", "voc"),          // vocative marker
