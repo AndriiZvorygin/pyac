@@ -6,7 +6,7 @@
 
 mod computer_memory;
 #[cfg(test)]
-mod examines;
+mod quiz;
 mod serialise;
 
 pub use serialise::{SequentialParseError, parse_sequential, render_sequential};

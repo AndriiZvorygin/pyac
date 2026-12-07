@@ -1,6 +1,6 @@
 [package]
 name = "pyac-vliw-gpu-kernel"
-version = "0.1.0"
+version = "0.4.1+9.8.8"
 edition = "2024"
 publish = false
 

@@ -8,7 +8,7 @@ members = ["crates/pyac", "crates/pyac-vliw-core", "crates/gpu/worker"]
 exclude = ["crates/gpu/shader", "crates/gpu/cuda-kernel"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.4.1+9.8.8"
 edition = "2024"
 rust-version = "1.85"
 publish = false
