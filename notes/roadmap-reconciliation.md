@@ -139,3 +139,30 @@ specific revision, image digest and hardware run. Absence claims ("absent",
 "not attempted") were checked with a targeted search and should be re-checked if
 this note is relied on much later — the tree moves quickly, and the writer of
 this note has previously reported stale facts about it.
+
+## Test state at the time of writing
+
+`cargo test --release` is **not fully green** at this baseline. 51 test binaries
+pass; 8 tests fail, and the same 8 fail at `HEAD` without this note's changes
+(verified by stashing and re-running):
+
+```
+a_gloss_indexes_the_canonical_source_link_order
+a_source_gloss_round_trips
+citations::a_concept_sense_is_cited_by_one_entry
+glyph::a_source_gloss_atindex_must_resolve_inside_its_entry
+glyph::compact_semantic_rows_round_trip_verbatim
+glyph::the_unique_translation_row_round_trips_verbatim
+pyac_cli_uses_case_labeled_queries_and_system_locale
+pyac_lookup_follows_mirrored_grammar_forms_to_canonical_citations
+```
+
+The first failure to surface is `InvalidEntry("v8 row verb and field cases do
+not describe a supported record")` from `crates/pyac/src/dictionary/decode.rs:288`,
+where a v8 row is matched against `DESIGN_SPECIFICATIONS` and finds no spec whose
+cases and fields agree. That points at the specification table rather than the
+sentence codec, but it was not investigated further here. The core suite
+(`cargo test -p pyac-vliw-core`) is green: 225 tests.
+
+This is recorded rather than fixed because the reconciliation note is a survey,
+and a fix belongs in its own change with its own reasoning.
