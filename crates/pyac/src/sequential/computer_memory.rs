@@ -1,4 +1,7 @@
 //! In-memory sequential operations: create, append, read, iterate, remove.
+//!
+//! Named after `kcot kyut` ("computer memory", unique translation).
+//! Pyac key: `kcot kyut`. Dictionary lookup: *an electronic memory device*.
 
 use super::{SequentialElement, SequentialPayload};
 

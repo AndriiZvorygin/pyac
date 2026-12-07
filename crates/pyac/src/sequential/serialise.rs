@@ -1,5 +1,9 @@
 //! Glyph source file I/O for sequential collections.
 //!
+//! Named after `rwoc slis` ("serialise", unique translation).
+//! Pyac key: `rwoc slis`. Dictionary lookup: *the act of putting things in a
+//! sequential arrangement*.
+//!
 //! Parses and renders `.pya` files in the format:
 //! ```text
 //! su <name> be rwoc def

@@ -4,13 +4,13 @@
 //! The base identifier is `rwoc` (sequential-order). Each element carries an
 //! ordinal index (`kfuh`, sequence-context) and a typed payload.
 
-mod file;
-mod memory;
+mod computer_memory;
 #[cfg(test)]
-mod tests;
+mod examines;
+mod serialise;
 
-pub use file::{SequentialParseError, parse_sequential, render_sequential};
-pub use memory::Sequential;
+pub use serialise::{SequentialParseError, parse_sequential, render_sequential};
+pub use computer_memory::Sequential;
 
 /// One entry in a sequential collection.
 #[derive(Debug, Clone, PartialEq)]

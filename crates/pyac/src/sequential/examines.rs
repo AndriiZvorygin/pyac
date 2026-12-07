@@ -1,4 +1,8 @@
 //! Tests for sequential data structure.
+//!
+//! Named after `hziin` ("examines", unique translation).
+//! Pyac key: `hziin`. Dictionary lookup: *consider in detail and subject to an
+//! analysis in order to discover essential features or meaning*.
 
 use super::*;
 
