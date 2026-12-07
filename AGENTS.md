@@ -183,6 +183,7 @@ never at service startup, and keep startup under 60 seconds.
 | how to work the vocabulary (for agents) | `skills/pyac-vocabulary/SKILL.md` |
 | how to build, deploy, measure, and roll back the CUDA worker | `skills/vliw-gpu-deployment/SKILL.md` |
 | what the GUARD self-improvement paper means here | `docs/guard-integration.md` |
+| Pyac grammar: cases, type markers, compositional case grid | `docs/pyac-grammar-reference.md` |
 
 `skills/` is plain Markdown in the repository, not a plugin format. Read
 `skills/README.md` for the index; it works under any harness, or by hand.

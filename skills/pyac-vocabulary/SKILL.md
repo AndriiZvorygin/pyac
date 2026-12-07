@@ -217,3 +217,4 @@ artifacts byte-for-byte before writing them.
 | the record encoder | `crates/pyac/src/dictionary/wire.rs` |
 | the record decoder | `crates/pyac/src/dictionary/decode.rs` |
 | the tablet parser (glyph text → codelets) | `crates/pyac-vliw-core/src/semantics_runtime/text_encode.rs` |
+| Pyac grammar: cases, type markers, compositional case grid | `docs/pyac-grammar-reference.md` |

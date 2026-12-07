@@ -236,3 +236,7 @@ let kwon_code = word_code::encode("kwon")?;
 ```
 
 This ensures that compound words like `tlatkwon` (meaning "dictionary entry") are parsed correctly regardless of how they're written with or without spaces.
+
+## Related Documentation
+
+- [`docs/pyac-grammar-reference.md`](pyac-grammar-reference.md) — Compositional case grid, type markers, mood words, and the full 12-context × 3-axis table
