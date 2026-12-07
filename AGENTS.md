@@ -437,3 +437,18 @@ one, which is the model writing now.
 `scripts/model-id.sh` is committed with this rule. A commit procedure that depends
 on a script is only reproducible if the script is in the repository, so a change
 that adds or depends on a helper script must add the script in the same commit.
+
+### The tokens-used trailer is hook-enforced
+
+A `prepare-commit-msg` hook (committed as `scripts/prepare-commit-msg`, installed
+by `scripts/install-hooks.sh`) appends the `tokens-used:` trailer automatically to
+any commit whose message carries a `harness:` trailer — i.e. every agent commit in
+a clone where the hook is installed. Human commits without a harness trailer are
+left untouched. Install it once per clone:
+
+```sh
+scripts/install-hooks.sh
+```
+
+The hook reads the same session log as `scripts/token-usage.sh` and skips silently
+if the script is missing or fails, so a broken install never blocks a commit.
