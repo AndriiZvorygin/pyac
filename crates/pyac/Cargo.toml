@@ -69,6 +69,10 @@ path = "src/bin/identify-grammar-markers.rs"
 name = "analyze-missing-definitions"
 path = "src/bin/analyze-missing-definitions.rs"
 
+[[bin]]
+name = "pyac-agent"
+path = "src/bin/pyac_agent.rs"
+
 [[bench]]
 name = "dictionary_index"
 harness = false

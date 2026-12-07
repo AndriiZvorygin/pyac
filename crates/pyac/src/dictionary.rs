@@ -15,6 +15,7 @@ mod reader_legacy;
 mod reader_lookup;
 mod reader_open;
 mod render;
+mod reverse_index;
 mod source;
 mod volume;
 mod volume_records;
@@ -38,6 +39,7 @@ pub use parts::{
 pub use pyac::decode_pyac_source;
 pub use reader::{DictionaryFileReader, DictionaryReadError, DictionarySection};
 pub use render::DecodeError;
+pub use reverse_index::{ReverseUniqueIndex, UniqueResolution};
 pub use source::{
     ArgumentRecord, DictionarySource, EntryRecord, GlyphError, LexicalFormRecord, ResultRecord,
     SignatureRecord, SourceError, SourceGlossRecord, SourceLinkRecord, VolumeMetadataRecord,
