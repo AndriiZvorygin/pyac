@@ -68,15 +68,6 @@ Non-compositional cases for grammatical roles:
 | `da` | adpositional | adpositional_case_ — prepositional construction |
 | `tsi2h` | postpositional | postpositional_case_ — postpositional construction |
 
-### Unresolved / Superlative
-
-| Pyac | English | Status |
-|------|---------|--------|
-| `gvih` | pegative | unresolved definition |
-| `greh` | centric | unresolved definition |
-| `zreh` | exocentric | unresolved definition |
-| `si7` | superlative | unresolved definition |
-
 ## Grammatical Cases (Common)
 
 | Pyac | English (unique translation) | Role | Example Use |
