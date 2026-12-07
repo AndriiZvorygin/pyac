@@ -171,24 +171,43 @@ pub(super) fn boolean_composition(
 
 | Aspect | Rust Detail | Case | Type Noun Class | Context | Axis | JSON Key | Notes |
 |--------|-------------|------|-----------------|---------|------|----------|-------|
-| **Function name (verb)** | boolean_composition | `"be": "boolean-composition"` | N/A | N/A | N/A | `be` | Verb from Rust identifier |
+| **Visibility** | pub(super) | `hyatzrih` (parent-register) | N/A | N/A | N/A | — | See visibility register mapping below |
+| **Function keyword (fn)** | fn | `"be": "ceremony"` | N/A | N/A | N/A | `be` | The 'fn' keyword maps to ceremony as the verb |
+| **Function name** | boolean_composition | `na` → nominative | N/A | N/A | N/A | `nom` | Subject/topic of the declaration; in na (nominative) case |
 | **Parameter 1** | words: &[impl VliwWord] | `ka` → ob/accusative | la (dependent-clause) | space | destination? | `ob` | Input sentence/expression; simple accusative case |
 | **Parameter 2** | start: usize | `fromindex` → jlah | do (number) | sequence | source | `fromindex` | Starting position in instruction stream |
 | **Parameter 3** | codelet_count: usize | `howmuch` → dwoh | do (number) | quantity | way | `howmuch` | Number of codelets to read; stride/count |
 | **Return value** | Option<CoreResult> with VALUE_BOOLEAN | `ma` → to/destination | bluh (boolean_) | space | destination | `to` | Scalar boolean output |
+| **Mood** | (declaration) | `ksuh` → def/declarative | N/A | N/A | N/A | `mood` | Function declaration is a factual statement (def mood) |
 
 Complete signature JSON:
 ```json
 {
-  "be": "boolean-composition",
+  "be": "ceremony",
+  "nom": { "text": "boolean-composition" },
   "ob": { "text": "dependent-clause" },
   "fromindex": { "number": "start-position" },
   "howmuch": { "number": "codelet-count" },
-  "to": { "boolean": "result-value" }
+  "to": { "boolean": "result-value" },
+  "mood": "def"
 }
 ```
 
 Parameters 2 and 3 are runtime dispatch mechanics, not semantic arguments. They tell the handler where and how much to read, not what the operation does. The return value uses `ma` (destination/to) because it is the output produced by the operation.
+
+### Visibility Register Mapping
+
+Rust visibility maps to Pyac register compounds built from base register words:
+
+| Rust Visibility | Pyac Compound | Components | Meaning |
+|----------------|---------------|------------|---------|
+| private (default) | `plih` | private_ | Most restricted; current module only |
+| `pub(super)` | `hyatzrih` | hyat (parental) + zrih (formal_register_) | Parent-module scope |
+| `pub(crate)` | `hcaszrih` | hcas (house) + zrih (formal_register_) | Crate/package scope |
+| `pub(in path)` | TBD | file type + path, or genitive branching | Specific named location |
+| `pub` (bare) | `zrih` | formal_register_ | Fully public; unrestricted |
+
+Register base words: `plih` (private_), `frih` (familiar_register_), `mrih` (polite_register_), `zrih` (formal_register_). Scope qualifiers combine with register bases to encode containment level.
 
 ## Related Documentation
 
