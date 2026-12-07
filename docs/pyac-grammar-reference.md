@@ -23,15 +23,22 @@ Cases are built from **context × axis**. The surface syntax is `<keyword> <cont
 | limit | `dzeh` | 0x5A9F |
 | sequence | `kfuh` | 0x5417 |
 
-### Axis × Context Grid (key cells)
+### Axis × Context Grid (all 12 contexts)
 
-| Context | Source keyword → Case (Pyac) | Way keyword → Case (Pyac) | Dest keyword → Case (Pyac) |
-|---------|------------------------------|---------------------------|----------------------------|
-| space | `from` → source_case_ (`so`) | `at` → way_case_ (`ga`) | `to` → destination_case_ (`ma`) |
-| quantity | `times` → multiplicative_case_ (`tloh`) | `by` → quantity_way_case_ (`dwoh`) | `per` → quantity_destination_case_ (`bweh`) |
-| sequence | `fromindex` → sequence_source_case_ (`jlah`) | `atindex` → sequence_way_case_ (`pwoh`) | `toindex` → sequence_destination_case_ (`fwuh`) |
-| time | `since` → abessive_case_ (`pyah`) | `during` → temporal_case_ (`gwoh`) | `until` → inceptive_case_ (`kruh`) |
-| limit | `atleast` → limit_source_case_ (`kwuh`) | `exactly` → limit_way_case_ (`pwuh`) | `atmost` → limit_destination_case_ (`fyuh`) |
+| Context | Source keyword → Case (Pyac, HNUC) | Way keyword → Case (Pyac, HNUC) | Dest keyword → Case (Pyac, HNUC) |
+|---------|-------------------------------------|----------------------------------|-----------------------------------|
+| space (`to`) | `from` → source_case_ (`so`, 0x313E) | `at` → way_case_ (`ga`, 0x265E) | `to` → destination_case_ (`ma`, 0x243E) |
+| interior (`nu`) | `outof` → elative_case_ (`twah`, 0x4957) | `in` → inessive_case_ (`nweh`, 0x5937) | `into` → illative_case_ (`twih`, 0x4157) |
+| surface (`pi`) | `offof` → delative_case_ (`lwih`, 0x415F) | `on` → superessive_case_ (`psuh`, 0x5227) | `onto` → sublative_case_ (`sweh`, 0x594F) |
+| under (`ce`) | `fromunder` → ablative_case_ (`pwih`, 0x4127) | `under` → subessive_case_ (`bveh`, 0x5C8F) | `beneath` → lative_case_ (`gvah`, 0x4C97) |
+| time (`se`) | `since` → antessive_case_ (`tsi7h`, 0x8257) | `during` → temporal_case_ (`myah`, 0x480F) | `until` → terminative_case_ (`tweh`, 0x5957) |
+| state (`ro`) | `fromstate` → exessive_case_ (`txih`, 0x4757) | `as` → essive_case_ (`swih`, 0x414F) | `become` → to_case_ (`kxeh`, 0x5F17) |
+| person (`pa`) | `fromperson` → person_source_case_ (`froh`, 0x6667) | `with` → comitative_case_ (`mwah`, 0x490F) | `for` → dative_case_ (`yi`, 0x207E) |
+| social (`co`) | `fromgroup` → social_source_case_ (`floh`, 0x6367) | `among` → associative_case_ (`sa7`, 0x453E) | `intogroup` → benefactive_case_ (`pwah`, 0x4927) |
+| discourse (`xa`) | `fromtext` → discourse_source_case_ (`fyeh`, 0x5867) | `accordingto` → evidential_case_ (`nwah`, 0x4937) | `totext` → quotative_case_ (`twoh`, 0x6157) |
+| quantity (`pweh`) | `times` → multiplicative_case_ (`tloh`, 0x6357) | `by` → quantity_way_case_ (`dwoh`, 0x619F) | `per` → quantity_destination_case_ (`bweh`, 0x598F) |
+| limit (`dzeh`) | `atleast` → limit_source_case_ (`kwuh`, 0x5117) | `exactly` → limit_way_case_ (`pwuh`, 0x5127) | `atmost` → limit_destination_case_ (`fyuh`, 0x5067) |
+| sequence (`kfuh`) | `fromindex` → sequence_source_case_ (`jlah`, 0x4BAF) | `atindex` → sequence_way_case_ (`pwoh`, 0x6127) | `toindex` → sequence_destination_case_ (`fwuh`, 0x5167) |
 
 **Note:** Quantity source uses `tloh` (mult), NOT `fromindex`. The keyword `fromindex` belongs exclusively to sequence.source. See `crates/pyac/src/dictionary/source/keys.rs` for the structural key mapping.
 
