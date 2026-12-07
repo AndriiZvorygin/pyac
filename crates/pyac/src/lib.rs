@@ -8,6 +8,7 @@ pub mod literal;
 pub mod pack_header;
 mod pack_view;
 pub mod semantic;
+pub mod sequential;
 pub mod sentence_lowering;
 pub mod ssa_name_compaction;
 mod storage;
