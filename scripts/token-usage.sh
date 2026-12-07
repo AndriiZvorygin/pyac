@@ -129,6 +129,7 @@ if not turns:
 ti = sum(t["in"] for t in turns)
 to = sum(t["out"] for t in turns)
 tc = sum(t["cache"] for t in turns)
+total = ti + to + tc
 
 def human(n):
     if n >= 1_000_000:
@@ -137,7 +138,7 @@ def human(n):
         return f"{n / 1_000:.1f}k"
     return str(n)
 
-line = (f"{human(ti)} in / {human(to)} out / "
-        f"{human(tc)} cache-read ({ti:,} + {to:,} + {tc:,})")
+line = (f"{human(total)} total = {human(ti)} in / {human(to)} out / "
+        f"{human(tc)} cache-read ({total:,} = {ti:,} + {to:,} + {tc:,})")
 print(f"tokens-used: {line}")
 ' "${SINCE}"
