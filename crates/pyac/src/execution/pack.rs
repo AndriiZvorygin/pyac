@@ -3,7 +3,7 @@
 //! A pack is either flat or split into programlet sections. Both shapes go through
 //! the same per-codelet dispatch; only the framing differs.
 
-use super::programlet::execute_shared_programlet_with_parallelism;
+use super::formal_event::execute_shared_programlet_with_parallelism;
 use crate::semantic::SemanticError;
 use crate::{
     PackExecutionError, PyacPack, PyacValue, VectorElements, execute_date_codelet,

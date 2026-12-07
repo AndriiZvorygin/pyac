@@ -1,4 +1,7 @@
 //! Programlet execution: one ceremony's body, run over its own frame.
+//!
+//! Named after `sric` ("formal event", unique translation).
+//! Pyac key: `sric`. Dictionary lookup: *a formal event performed on a special occasion*.
 
 use crate::semantic::SemanticError;
 use crate::{PackExecutionError, PyacValue, VectorElements};

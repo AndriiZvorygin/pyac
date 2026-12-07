@@ -27,8 +27,8 @@ pub use crate::visual_aspect::{PyacPackView, decode_pack_view};
 mod execution;
 
 pub use execution::pack::{execute_pack, execute_pack_sequential, execute_pack_with_parallelism};
-pub use execution::programlet::execute_shared_programlet;
-pub use execution::programlet::programlet_error;
+pub use execution::formal_event::execute_shared_programlet;
+pub use execution::formal_event::programlet_error;
 pub use semantic::{
     ConditionalNumberInstruction, GOLDEN_NUMERIC_PLUS_CODELET, NumericArithmeticInstruction,
     NumericInvertInstruction, NumericOperandCase, NumericOperator, NumericPlusInstruction,
@@ -372,7 +372,7 @@ pub(crate) fn execute_pack_sections_with_storage(
     map_independent_sections(section_count, section_worker_count, |section_index| {
         let section = sections[section_index];
         let start = section.codelet_start as usize;
-        let value = execution::programlet::execute_shared_programlet_with_parallelism(
+        let value = execution::formal_event::execute_shared_programlet_with_parallelism(
             words,
             start,
             section.codelet_count as usize,
