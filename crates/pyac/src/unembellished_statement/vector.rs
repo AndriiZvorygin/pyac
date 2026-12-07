@@ -1,3 +1,6 @@
+//! Named after `dlek` ("variable quantity vector", unique translation).
+//! Pyac key: `dlek`. Dictionary lookup: *a variable quantity vector*.
+
 use super::{
     INT_SORT_DENOTE, LETTER_SORT_DENOTE, LiteralRegion, QuoteHeader, UINT_SORT_DENOTE,
     WORDS_PER_CODELET, decode_quote_header, read_regions,
