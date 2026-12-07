@@ -2,26 +2,36 @@
 # Append the tokens-used trailer to agent commits that lack one.
 #
 # The trailer reports input, output, and cache-read tokens since the last
-# commit, read from the DeepSeek harness session log by scripts/token-usage.sh.
+# commit, read from the harness session log by scripts/token-usage.sh.
 # This hook makes the trailer automatic: any commit made in this clone gets it,
 # whether the committer is an agent following AGENTS.md or a human.
 #
 # The hook is installed by scripts/install-hooks.sh (committed with this rule,
 # so a fresh checkout can install it); .git/hooks itself is not versioned.
 #
-# Only commits whose message carries a harness: trailer are amended — those are
-# the agent commits the convention targets. Human commits without a harness
-# trailer are left untouched.
+# Detection: the hook fires when EITHER condition holds:
+#   1. The commit message carries a harness: trailer (explicit agent marker), OR
+#   2. An agent environment variable is present (DSH_SESSION_ID, PI_SESSION_FILE,
+#      COMMANDCODE_SESSION, etc.) — covers agents that don't use harness: trailers.
+# Human commits with neither are left untouched.
 
 set -eu
 
 MSG_FILE="$1"
 
-# Only act when the message declares a harness (agent commit).
-grep -q '^harness: ' "$MSG_FILE" 2>/dev/null || exit 0
-
 # Skip if the trailer is already present.
 grep -q '^tokens-used: ' "$MSG_FILE" 2>/dev/null && exit 0
+
+# Detect agent context: explicit harness trailer OR agent env var.
+IS_AGENT=0
+grep -q '^harness: ' "$MSG_FILE" 2>/dev/null && IS_AGENT=1
+[ -n "${DSH_SESSION_ID:-}" ] && IS_AGENT=1
+[ -n "${PI_SESSION_FILE:-}" ] && IS_AGENT=1
+[ -n "${COMMANDCODE_SESSION:-}" ] && IS_AGENT=1
+
+if [ "$IS_AGENT" -eq 0 ]; then
+    exit 0
+fi
 
 # Locate this repository's scripts directory (the hook runs from the repo root).
 SCRIPT="scripts/token-usage.sh"
