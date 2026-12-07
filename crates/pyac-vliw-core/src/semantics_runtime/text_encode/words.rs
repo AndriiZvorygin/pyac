@@ -228,40 +228,12 @@ fn classify_root(honuc: u32) -> WordClass {
 /// Whether a word at the head of a sentence would be read as grammar or as the start
 /// of a typed literal, rather than as a key.
 ///
-/// This delegates to `classify` for shape-based grammar detection, then adds the
-/// directive constants and digit words that the encoder treats specially even though
-/// they may be root-shaped. A key spelling one of these must be word-quoted to stay
-/// data; omitting the quote silently truncates the record at the wrong word.
+/// Shape-based: only words whose HNUC carries grammar shape bits are grammar. Root-
+/// shaped words (including digit words like `hyik`) are lexical and can compose into
+/// compounds just like any other root. The encoder's `in_number` state machine handles
+/// digit collection contextually after `do`; classify doesn't need to know about digits.
 pub fn is_grammar(word: u16) -> bool {
-    let honuc = u32::from(word);
-    // Shape-based grammar: cases, moods, clause markers, number opener, quote, etc.
-    if !matches!(classify(honuc), WordClass::Lexical | WordClass::VariableThing) {
-        return true;
-    }
-    // Digit words are root-shaped but need quoting: the encoder's in_number state
-    // machine consumes them after `do`, and a bare digit at the head could be misread.
-    if number_digit(honuc).is_some() {
-        return true;
-    }
-    // Number quantity markers (po, pu, tl6h) type a literal even though classify
-    // may call them lexical when they are root-shaped.
-    if NUMBER_QUANTITY_WORDS.contains(&honuc) {
-        return true;
-    }
-    // The vector opener and name opener open something; the quote is the quote.
-    if honuc == VECTOR_WORD || honuc == NAME_WORD || honuc == WORD_QUOTE {
-        return true;
-    }
-    // Typed-literal sign and float openers.
-    if honuc == SIGN_WORD_HNUC || honuc == FLOAT_CLASS_HNUC {
-        return true;
-    }
-    // Any quote header: a key whose first word is `881d 0000` would otherwise be
-    // read as a number literal rather than as words.
-    if (honuc & 0x1f) == crate::QUOTE_DENOTE {
-        return true;
-    }
-    false
+    !matches!(classify(u32::from(word)), WordClass::Lexical | WordClass::VariableThing)
 }
 
 /// Check whether a Pyac **grammatical case**, key `gvak`, closes a field.
