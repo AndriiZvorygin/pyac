@@ -377,7 +377,7 @@ Signed-off-by: <exact model id, e.g. gpt-6-luna>
 ```
 Co-authored-by: <exact model id, e.g. qwen4-35b-a3b-ud-iq4-xs>
 harness: deepseek <version, e.g. 0.2.2-rc.5>
-tokens-used: <total> total = <in> in / <out> out / <cache-read> cache-read (<exact sums>)
+tokens-used: <total> total = <in> in / <out> out / <cache-read> cache-read
 ```
 
 No `Signed-off-by:` on DeepSeek harness commits; the `Co-authored-by:` and

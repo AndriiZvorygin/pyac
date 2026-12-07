@@ -139,6 +139,6 @@ def human(n):
     return str(n)
 
 line = (f"{human(total)} total = {human(ti)} in / {human(to)} out / "
-        f"{human(tc)} cache-read ({total:,} = {ti:,} + {to:,} + {tc:,})")
+        f"{human(tc)} cache-read")
 print(f"tokens-used: {line}")
 ' "${SINCE}"
