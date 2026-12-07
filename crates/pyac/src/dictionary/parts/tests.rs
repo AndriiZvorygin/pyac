@@ -1,6 +1,7 @@
 //! Tests for the glyph source shard apportioner and assembler.
 
-use super::{LineShape, encode_line, is_shard_file_name, line_shape, shard_file_name, shard_prefix};
+use super::{LineShape, is_shard_file_name, line_shape, shard_file_name, shard_prefix};
+use crate::dictionary::source::encode_line;
 
 #[test]
 fn shard_names_use_two_letter_prefixes() {

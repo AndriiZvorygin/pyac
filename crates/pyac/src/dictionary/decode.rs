@@ -25,8 +25,8 @@ use super::volume::{
 };
 use super::words::{
     ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION, ESSIVE,
-    GRAMMATICAL_FORM, INSTRUMENTAL, LANGUAGE, MOODS, NAME_TYPE, UNIQUE_TRANSLATION, OPERATION_RESULT,
-    OPERATION_SIGNATURE, REALIS, SEQUENCE_WAY_CASE, SOURCE, SOURCE_LINK, TASK, TRANSLATION,
+    GRAMMATICAL_FORM, INSTRUMENTAL, LANGUAGE, MOODS, NAME_TYPE, UNIQUE_TRANSLATION, FINAL_RESULT,
+    OPERATION_SIGNATURE, REALIS, SEQUENCE_WAY_CASE, SOURCE, SERIES_LINK, UNDERTAKEN_WORK, TRANSLATION,
     WORD_FORM,
 };
 use crate::WORDS_PER_CODELET;
@@ -80,7 +80,7 @@ static DESIGN_SPECIFICATIONS: &[DesignSpecification] = &[
         fields: &[ExpectedField::Text, ExpectedField::Text],
     },
     DesignSpecification {
-        verb: &SOURCE_LINK,
+        verb: &SERIES_LINK,
         cases: &[LANGUAGE, SOURCE, DESTINATION, INSTRUMENTAL],
         fields: &[ExpectedField::Text; 4],
     },
@@ -90,12 +90,12 @@ static DESIGN_SPECIFICATIONS: &[DesignSpecification] = &[
         fields: &[ExpectedField::Text, ExpectedField::Text, ExpectedField::Number],
     },
     DesignSpecification {
-        verb: &TASK,
+        verb: &UNDERTAKEN_WORK,
         cases: &[COMITATIVE],
         fields: &[ExpectedField::Vector],
     },
     DesignSpecification {
-        verb: &SOURCE_LINK,
+        verb: &SERIES_LINK,
         cases: &[DESTINATION],
         fields: &[ExpectedField::Vector],
     },
@@ -275,7 +275,7 @@ pub(super) fn decode_entry(
         };
 
         // Validate that this row matches at least one spec for this verb.
-        // Multiple specs can share a verb (e.g., SOURCE_LINK has two forms).
+        // Multiple specs can share a verb (e.g., SERIES_LINK has two forms).
         let matching_specs: Vec<&DesignSpecification> = DESIGN_SPECIFICATIONS
             .iter()
             .filter(|s| s.verb == verb)
@@ -321,7 +321,7 @@ pub(super) fn decode_entry(
                     });
                 }
             }
-        } else if verb == SOURCE_LINK && cases.len() == 4 {
+        } else if verb == SERIES_LINK && cases.len() == 4 {
             if let (
                 Field::Text(_, dataset),
                 Field::Text(_, release),
@@ -353,11 +353,11 @@ pub(super) fn decode_entry(
                     identifier: source_link.identifier.clone(),
                 });
             }
-        } else if verb == TASK {
+        } else if verb == UNDERTAKEN_WORK {
             if let Field::Vector(_, task) = &fields[0] {
                 entry.task_keys.push(task.clone());
             }
-        } else if verb == SOURCE_LINK && cases.len() == 1 {
+        } else if verb == SERIES_LINK && cases.len() == 1 {
             if let Field::Vector(_, reference) = &fields[0] {
                 entry.reference.push(reference.clone());
             }
@@ -435,13 +435,13 @@ pub(super) fn decode_signature_sentence(
         }
         let result_marker_start = end + 1;
         let is_result = words
-            .get(result_marker_start..result_marker_start + OPERATION_RESULT.len())
-            == Some(&OPERATION_RESULT[..]);
+            .get(result_marker_start..result_marker_start + FINAL_RESULT.len())
+            == Some(&FINAL_RESULT[..]);
         if is_result {
             results.push(super::operation::OperationResult {
                 noun_class: noun_class.to_vec(),
             });
-            start = result_marker_start + OPERATION_RESULT.len();
+            start = result_marker_start + FINAL_RESULT.len();
         } else {
             arguments.push(super::operation::OperationParameter {
                 case_type: super::operation::ArgumentSlot {
@@ -541,8 +541,8 @@ mod operation_signature_tests {
         let words = [
             word("bluh"),
             ESSIVE,
-            OPERATION_RESULT[0],
-            OPERATION_RESULT[1],
+            FINAL_RESULT[0],
+            FINAL_RESULT[1],
             word("tyac"),
             word("tu"),
         ];

@@ -100,13 +100,13 @@ pub(super) const TRANSLATION: [u16; 1] = [26894]; // ryan
 /// *translation*. Marks the row whose surface is the entry's disambiguating English
 /// handle. Same row shape as `ryan`; the verb is what separates them.
 pub(super) const UNIQUE_TRANSLATION: [u16; 2] = [0x2a26, 0x690e]; // nwuk ryan
-pub(super) const SOURCE_LINK: [u16; 2] = [60462, 27992]; // rwoc hl6n
+pub(super) const SERIES_LINK: [u16; 2] = [60462, 27992]; // rwoc hl6n
 pub(super) const DEFINITION: [u16; 2] = [43428, 51206]; // pcat nyif
 /// Retired v6 record marker, kept only so the source classifier rejects stale rows.
 pub(super) const LEGACY_COMPONENT: [u16; 2] = [10448, 27268]; // hxik pfun
-pub(super) const TASK: [u16; 2] = [35117, 44074]; // cwas twot
+pub(super) const UNDERTAKEN_WORK: [u16; 2] = [35117, 44074]; // cwas twot
 pub(super) const OPERATION_SIGNATURE: [u16; 2] = [10502, 2249]; // nyak srim
-pub(super) const OPERATION_RESULT: [u16; 2] = [59498, 10306]; // tlic ksik
+pub(super) const FINAL_RESULT: [u16; 2] = [59498, 10306]; // tlic ksik
 
 // Quote headers. These open a typed literal in the codelet stream; they are not
 // vocabulary words and must not be looked up as such.

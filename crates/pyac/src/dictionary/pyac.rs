@@ -37,8 +37,8 @@ use super::volume_records::PROFILE_VERSION_V9;
 use super::words::{
     ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, DECLARATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION,
     DICTIONARY_ENTRY, ESSIVE, GRAMMATICAL_FORM, INSTRUMENTAL, LANGUAGE, NOMINATIVE, UNIQUE_TRANSLATION,
-    OPERATION_RESULT, OPERATION_SIGNATURE, PARAGRAPH, REALIS, SEQUENCE_WAY_CASE, SOURCE,
-    SOURCE_LINK, TASK, TEXT_VERB, TRANSLATION, WORD_FORM, WORD_NOUN_CLASS,
+    FINAL_RESULT, OPERATION_SIGNATURE, PARAGRAPH, REALIS, SEQUENCE_WAY_CASE, SOURCE,
+    SERIES_LINK, UNDERTAKEN_WORK, TEXT_VERB, TRANSLATION, WORD_FORM, WORD_NOUN_CLASS,
 };
 
 /// The vector grammar word, `ve`.
@@ -271,8 +271,8 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
             spell(DESTINATION),
             frame(&link.relation),
             spell(INSTRUMENTAL),
-            spell(SOURCE_LINK[0]),
-            spell(SOURCE_LINK[1]),
+            spell(SERIES_LINK[0]),
+            spell(SERIES_LINK[1]),
             tail
         );
     }
@@ -317,8 +317,8 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
             "{} {} {} {} {}",
             vector(task),
             spell(COMITATIVE),
-            spell(TASK[0]),
-            spell(TASK[1]),
+            spell(UNDERTAKEN_WORK[0]),
+            spell(UNDERTAKEN_WORK[1]),
             tail
         );
     }
@@ -328,8 +328,8 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
             "{} {} {} {} {}",
             vector(reference),
             spell(DESTINATION),
-            spell(SOURCE_LINK[0]),
-            spell(SOURCE_LINK[1]),
+            spell(SERIES_LINK[0]),
+            spell(SERIES_LINK[1]),
             tail
         );
     }
@@ -410,7 +410,7 @@ fn signature_sentence_words(signature: &super::operation::OperationSignature) ->
     for result in &signature.results {
         words.extend(result.noun_class.iter().copied());
         words.push(ESSIVE);
-        words.extend(OPERATION_RESULT);
+        words.extend(FINAL_RESULT);
     }
     words.extend(signature.verb.iter().copied());
     words.extend(signature.mood.iter().copied());

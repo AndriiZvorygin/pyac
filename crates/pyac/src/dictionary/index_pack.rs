@@ -36,7 +36,7 @@ pub(super) fn normalize_surface(language: &str, surface: &str) -> String {
 
     let mut normalized = String::new();
     for character in surface.nfc() {
-        if character.is_whitespace() || is_hyphen_separator(character) {
+        if character.is_whitespace() || is_separator(character) {
             if !normalized.is_empty() && !normalized.ends_with(' ') {
                 normalized.push(' ');
             }
@@ -167,10 +167,10 @@ pub(super) fn pyac_word_form_surface(key: &[u16]) -> Option<String> {
     (!surface.is_empty()).then_some(surface)
 }
 
-fn is_hyphen_separator(character: char) -> bool {
+fn is_separator(character: char) -> bool {
     matches!(
         character,
-        '-' | '\u{2010}'..='\u{2014}' | '\u{2212}' | '\u{fe63}' | '\u{ff0d}'
+        '-' | '_' | '.' | '\u{2010}'..='\u{2014}' | '\u{2212}' | '\u{fe63}' | '\u{ff0d}'
     )
 }
 

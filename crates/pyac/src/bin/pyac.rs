@@ -253,10 +253,10 @@ fn run(args: &[String]) -> Result<bool, String> {
             );
         }
 
-        // Unique translations: as text "<lang>" ob text "<surface>" be translation unique ya
+        // Unique translations: as text "<lang>" ob text "<surface>" be unique translation ya
         for form in &entry.unique_translation {
             println!(
-                "as text \"{}\" ob text \"{}\" be translation unique ya",
+                "as text \"{}\" ob text \"{}\" be unique translation ya",
                 form.language, form.surface
             );
         }
