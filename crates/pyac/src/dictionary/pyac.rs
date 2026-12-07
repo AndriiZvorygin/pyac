@@ -1,13 +1,13 @@
 //! Render a decoded volume as Pyac `.pya`: the codelet sentences themselves.
 //!
 //! Entries are declared once as `key na tlat kwon ksuh`; their following data
-//! rows omit the owner key and end in a predicate that names the row type:
+//! rows omit the owner key and end in a verb that names the row type:
 //!
 //! ```text
-//! <value> <case> … <predicate> li
+//! <value> <case> … <verb> li
 //! ```
 //!
-//! The row predicate and field cases identify each record, so data rows have no
+//! The row verb and field cases identify each record, so data rows have no
 //! generic record marker. Text is a
 //! `zi.kyit. <text> .kyit.zi` frame; vectors are `ve <n> <lanes…>`; numbers stay
 //! typed literals. Every value is algorithmic — no lookup table, no ISO-code table.
@@ -212,7 +212,7 @@ fn write_declaration(key: &[u16], out: &mut String) -> Result<(), DecodeError> {
 fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), DecodeError> {
     let tail = spell(REALIS);
     for form in &entry.translation {
-        let predicate = TRANSLATION
+        let verb = TRANSLATION
             .iter()
             .map(|word| spell(*word))
             .collect::<Vec<_>>()
@@ -224,12 +224,12 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
             spell(ESSIVE),
             frame(&form.surface),
             spell(ACCUSATIVE),
-            predicate,
+            verb,
             tail
         );
     }
     for form in &entry.unique_translation {
-        let predicate = NWUK_TRANSLATION
+        let verb = NWUK_TRANSLATION
             .iter()
             .map(|word| spell(*word))
             .collect::<Vec<_>>()
@@ -241,7 +241,7 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
             spell(ESSIVE),
             frame(&form.surface),
             spell(ACCUSATIVE),
-            predicate,
+            verb,
             tail
         );
     }

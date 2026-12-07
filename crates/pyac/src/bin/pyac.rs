@@ -201,13 +201,8 @@ fn run(args: &[String]) -> Result<bool, String> {
     }
 
     let locale = locale_language(&reader.metadata().languages);
+
     let (display_language, offsets) = match explicit_language.as_deref() {
-        Some("pyac") => (
-            locale,
-            reader
-                .lookup_surface("pyac", &query)
-                .map_err(|error| error.to_string())?,
-        ),
         Some(language) => (
             language.to_owned(),
             reader
@@ -233,58 +228,58 @@ fn run(args: &[String]) -> Result<bool, String> {
         println!("{query}: no dictionary entry found");
         return Ok(false);
     }
+
+    // Render all results in pyash english format.
     for offset in offsets {
         let key = reader
             .canonical_key_at_offset(offset)
             .map_err(|error| error.to_string())?
             .ok_or_else(|| "lookup result has no canonical computer address".to_owned())?;
+
         let spelling = spell_key(&key)?;
         let entry = reader
             .entry_data_for_key(&key)
-            .map_err(|error| error.to_string())?;
-        let entry = entry.ok_or_else(|| "lookup result has no entry data".to_owned())?;
-        let mut seen_forms = std::collections::HashSet::new();
-        let forms = entry
-            .translation
-            .iter()
-            .filter(|form| form.language == display_language)
-            .filter_map(|form| {
-                seen_forms
-                    .insert(form.surface.as_str())
-                    .then_some(form.surface.as_str())
-            })
-            .collect::<Vec<_>>();
-        if forms.is_empty() {
-            println!("{spelling}");
-        } else {
-            println!("{spelling}: {}", forms.join(", "));
+            .map_err(|error| error.to_string())?
+            .ok_or_else(|| "lookup result has no entry data".to_owned())?;
+
+        // Entry header: su <spelling> be word dictionary def
+        println!("su {spelling} be word dictionary def");
+
+        // Lexical forms: as text "<lang>" ob text "<surface>" be translation ya
+        for form in &entry.translation {
+            println!(
+                "as text \"{}\" ob text \"{}\" be translation ya",
+                form.language, form.surface
+            );
         }
-        for word_form in &entry.word_form {
-            println!("  word form: {}", spell_key(word_form)?);
+
+        // Unique translations: as text "<lang>" ob text "<surface>" be translation unique ya
+        for form in &entry.unique_translation {
+            println!(
+                "as text \"{}\" ob text \"{}\" be translation unique ya",
+                form.language, form.surface
+            );
         }
-        for grammatical_form in &entry.grammatical_form {
-            println!("  grammatical form: {}", spell_key(&[*grammatical_form])?);
+
+        // Source links: as text "<dataset>" from text "<release>" to text "<identifier>" by text "<relation>" be series-link ya
+        for link in &entry.source_links {
+            println!(
+                "as text \"{}\" from text \"{}\" to text \"{}\" by text \"{}\" be series-link ya",
+                link.dataset, link.release, link.identifier, link.relation
+            );
         }
-        let mut seen_glosses = std::collections::HashSet::new();
-        for gloss in entry
-            .source_glosses
-            .iter()
-            .filter(|gloss| gloss.language == "en")
-        {
-            if seen_glosses.insert((
-                gloss.release.as_str(),
-                gloss.identifier.as_str(),
-                gloss.text.as_str(),
-            )) {
-                let source = match gloss.dataset.to_ascii_lowercase().as_str() {
-                    "wordnet" => "WordNet",
-                    "wiktionary" => "Wiktionary",
-                    _ => &gloss.dataset,
-                };
-                println!("  {source} {}: {}", gloss.identifier, gloss.text);
-            }
+
+        // Definitions: as text "<lang>" ob text "<gloss>" index num <n> be definition ya
+        for (i, gloss) in entry.source_glosses.iter().enumerate() {
+            println!(
+                "as text \"{}\" ob text \"{}\" index num {} be definition ya",
+                gloss.language,
+                gloss.text,
+                i + 1
+            );
         }
     }
+
     Ok(true)
 }
 

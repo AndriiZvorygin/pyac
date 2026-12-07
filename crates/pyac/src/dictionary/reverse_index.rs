@@ -2,7 +2,7 @@
 //!
 //! The dictionary stores **unique translations** entry-first: each entry carries
 //! its disambiguating English handle in its `unique_forms` rows (the `nwuk ryan`
-//! predicate). This index inverts that view — it maps each English unique
+//! verb). This index inverts that view — it maps each English unique
 //! surface back to the key that claims it — so a candidate label can be checked
 //! against the binding rule before a front door accepts it: *a label is legal
 //! only if exactly one entry carries it as its unique translation.*

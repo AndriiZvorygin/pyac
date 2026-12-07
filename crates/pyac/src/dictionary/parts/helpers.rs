@@ -28,7 +28,7 @@ pub(super) fn line_shape(line: &str) -> Option<LineShape> {
         return Some(LineShape::Other);
     }
 
-    if ends_with_predicate(words, &OPERATION_SIGNATURE) {
+    if ends_with_verb(words, &OPERATION_SIGNATURE) {
         if words.first() == Some(&DEPENDENT_CLAUSE) {
             let close = words.iter().rposition(|word| *word == CLAUSE_TAIL)?;
             let signature = crate::dictionary::decode::decode_signature_sentence(
@@ -42,16 +42,16 @@ pub(super) fn line_shape(line: &str) -> Option<LineShape> {
         }
         return Some(LineShape::Other);
     }
-    if ends_with_predicate(words, &LEGACY_COMPONENT) {
+    if ends_with_verb(words, &LEGACY_COMPONENT) {
         return Some(LineShape::Other);
     }
     Some(LineShape::Record)
 }
 
-fn ends_with_predicate(words: &[u16], predicate: &[u16]) -> bool {
-    words.len() > predicate.len()
+fn ends_with_verb(words: &[u16], verb: &[u16]) -> bool {
+    words.len() > verb.len()
         && words.last() == Some(&REALIS)
-        && words[words.len() - predicate.len() - 1..words.len() - 1] == *predicate
+        && words[words.len() - verb.len() - 1..words.len() - 1] == *verb
 }
 
 pub(super) fn operation_file_name(verb: &str) -> String {

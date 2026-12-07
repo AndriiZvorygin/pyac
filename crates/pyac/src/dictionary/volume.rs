@@ -22,7 +22,7 @@ pub struct DictionaryVolumeEntry {
     pub identifier: Vec<u16>,
     /// **translation** surfaces, encoded with `ryan` rows. Pyac key `ryan`.
     pub translation: Vec<LexicalForm>,
-    /// **unique_translation** surfaces, carried by the `nwuk ryan` predicate: the
+    /// **unique_translation** surfaces, carried by the `nwuk ryan` verb: the
     /// disambiguating English handle for this entry. A plain `ryan` surface can be
     /// shared by many keys (one English word resolving to several entries); the
     /// `nwuk ryan` row carries the unique compound that resolves back to this key

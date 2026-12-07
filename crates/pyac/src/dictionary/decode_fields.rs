@@ -70,7 +70,7 @@ pub(super) fn is_record_sentence(sentence: &Sentence) -> bool {
 /// than guessing from the words.
 pub(super) struct ParsedRecord {
     pub(super) fields: Vec<Field>,
-    pub(super) predicate: Vec<u16>,
+    pub(super) verb: Vec<u16>,
 }
 
 pub(super) fn read_fields(sentence: &Sentence) -> Result<ParsedRecord, DictionaryVolumeError> {
@@ -103,16 +103,16 @@ pub(super) fn read_fields(sentence: &Sentence) -> Result<ParsedRecord, Dictionar
             Value::Clause(words, boundaries) => Field::Clause(case, words, boundaries),
         });
     }
-    let predicate_end = words.len().saturating_sub(1);
-    let predicate = words
-        .get(field_end..predicate_end)
-        .ok_or_else(|| fail("record predicate is malformed".to_owned()))?
+    let verb_end = words.len().saturating_sub(1);
+    let verb = words
+        .get(field_end..verb_end)
+        .ok_or_else(|| fail("record verb is malformed".to_owned()))?
         .to_vec();
     expect_mood_end(words).map_err(|error| fail(format!("{error}; record was {words:04x?}")))?;
-    if predicate.is_empty() {
-        return Err(fail("record predicate is missing".to_owned()));
+    if verb.is_empty() {
+        return Err(fail("record verb is missing".to_owned()));
     }
-    Ok(ParsedRecord { fields, predicate })
+    Ok(ParsedRecord { fields, verb })
 }
 
 /// Whether `word` closes a sentence.

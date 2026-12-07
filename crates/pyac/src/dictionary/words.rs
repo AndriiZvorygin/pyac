@@ -84,7 +84,7 @@ pub(super) const PARAGRAPH: u16 = 0x4e27;
 /// from the text quote header below.
 pub(super) const TEXT_VERB: u16 = 0x8a28;
 
-/// Semantic predicates used by the glyph dictionary rows. These are ordinary
+/// Semantic verbs used by the glyph dictionary rows. These are ordinary
 /// vocabulary HNUCs, kept here so the source parser and volume writer share one
 /// spelling-to-identity mapping.
 pub(super) const DICTIONARY_ENTRY: [u16; 2] = [43370, 27682]; // tlat kwon
@@ -94,9 +94,9 @@ pub(super) const WORD_FORM: [u16; 2] = [43370, 2400]; // tlat hfam
 /// grammatically marked form of a word.
 pub(super) const GRAMMATICAL_FORM: [u16; 2] = [0xc990, 0x0960]; // hgaf hfam
 pub(super) const TRANSLATION: [u16; 1] = [26894]; // ryan
-/// **unique-translation** predicate `nwuk ryan`: `nwuk` *unique* + `ryan`
+/// **unique-translation** verb `nwuk ryan`: `nwuk` *unique* + `ryan`
 /// *translation*. Marks the row whose surface is the entry's disambiguating English
-/// handle. Same row shape as `ryan`; the predicate is what separates them.
+/// handle. Same row shape as `ryan`; the verb is what separates them.
 pub(super) const NWUK_TRANSLATION: [u16; 2] = [0x2a26, 0x690e]; // nwuk ryan
 pub(super) const SOURCE_LINK: [u16; 2] = [60462, 27992]; // rwoc hl6n
 pub(super) const DEFINITION: [u16; 2] = [43428, 51206]; // pcat nyif

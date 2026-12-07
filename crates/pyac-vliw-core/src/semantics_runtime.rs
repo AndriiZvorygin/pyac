@@ -431,8 +431,8 @@ pub use sentence_encode::{
     Codelets, EncodeError, EncodeField, EncodeSentence, EncodedWord, SentenceWords, is_field_case,
     is_sentence_mood, validate as validate_encode,
 };
-pub(crate) use text_encode::GRAMMATICAL_CASE_WORDS;
-pub use text_encode::{ParseError, encode_sentence, first_word_length};
+pub use text_encode::GRAMMATICAL_CASE_WORDS;
+pub use text_encode::{ParseError, encode_sentence, first_word_length, MOOD_WORDS, DEPENDENT_CLAUSE_WORDS, NUMBER_QUANTITY_WORDS};
 
 /// The uniqueness bit assigned to one grammatical case, or zero when it is not
 /// a case recognized as a sentence field boundary.

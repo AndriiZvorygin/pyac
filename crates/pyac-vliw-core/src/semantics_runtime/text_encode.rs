@@ -41,8 +41,8 @@ pub use errors::{CODELET_PAYLOAD, CODELET_WIDTH, ParseError};
 pub use glyph::{first_word_length, is_letter};
 pub use numbers::NumberFormat;
 use numbers::number_digit;
-pub(super) use words::CASE_WORDS as GRAMMATICAL_CASE_WORDS;
-pub use words::{is_case, is_grammar};
+pub use words::CASE_WORDS as GRAMMATICAL_CASE_WORDS;
+pub use words::{is_case, is_grammar, MOOD_WORDS, DEPENDENT_CLAUSE_WORDS, NUMBER_QUANTITY_WORDS};
 
 use builder::Builder;
 use literals::{
@@ -50,7 +50,7 @@ use literals::{
     peek_word, read_decimal, vector_header, vector_width,
 };
 use words::{
-    CASE_WORDS, NAME_WORD, NOMINATIVE_WORD, NUMBER_QUOTE, NUMBER_WORD, VECTOR_WORD, WIDTH_WORDS,
+    CASE_WORDS, NAME_WORD, NOMINATIVE_WORD, NUMBER_QUOTE, NUMBER_WORD, VECTOR_WORD,
     WORD_QUOTE, WordClass, classify,
 };
 
@@ -263,7 +263,7 @@ pub fn encode_sentence_with(
             let Some((next, after)) = peek_word(letters, index) else {
                 return Err(ParseError::BadGlyph);
             };
-            let boundary = matches!(classify(next), WordClass::Case | WordClass::Perspective);
+            let boundary = matches!(classify(next), WordClass::Case | WordClass::Mood);
             builder.push(next, boundary)?;
             index = after;
             continue;
@@ -404,8 +404,8 @@ pub fn encode_sentence_with(
             at_value = false;
             continue;
         }
-        let width_word = honuc == NUMBER_WORD || WIDTH_WORDS.contains(&honuc);
-        if width_word {
+        let quantity_word = honuc == NUMBER_WORD || NUMBER_QUANTITY_WORDS.contains(&honuc);
+        if quantity_word {
             // A width word that is not `do` also names the type on the codelet.
             if honuc != NUMBER_WORD {
                 builder.push(honuc, false)?;
@@ -470,12 +470,12 @@ pub fn encode_sentence_with(
         }
 
         match classify(honuc) {
-            WordClass::Case | WordClass::Perspective => {
+            WordClass::Case | WordClass::Mood => {
                 builder.push(honuc, true)?;
                 // A case word closes a field, so a value follows it.
                 at_value = true;
             }
-            WordClass::Clause => {
+            WordClass::DependentClause => {
                 // A clause marker sets no boundary: a clause is a sub-sentence, not
                 // a field. Its body starts a value, so `la` opens a value position
                 // just as a case word does — otherwise a name at the start of a body

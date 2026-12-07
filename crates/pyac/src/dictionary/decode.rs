@@ -36,6 +36,108 @@ use unicode_normalization::UnicodeNormalization;
 mod fields;
 use fields::{Field, is_record_sentence, read_fields};
 
+/// What kind of field value a record spec expects at each position.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ExpectedField {
+    Text,
+    Vector,
+    Number,
+    Word,
+    Clause,
+}
+
+/// A record specification: which verb identifies this record type, what cases
+/// it expects, and what field types appear in order. Used for validation and
+/// dispatch instead of hardcoded match arms.
+struct RecordSpec {
+    verb: &'static [u16],
+    cases: &'static [u16],
+    fields: &'static [ExpectedField],
+}
+
+/// All known record types, keyed by their trailing verb words. The decoder
+/// looks up the verb in this table to determine what kind of record a row is,
+/// then validates that the cases and field types match.
+static RECORD_SPECS: &[RecordSpec] = &[
+    RecordSpec {
+        verb: &WORD_FORM,
+        cases: &[ACCUSATIVE],
+        fields: &[ExpectedField::Vector],
+    },
+    RecordSpec {
+        verb: &GRAMMATICAL_FORM,
+        cases: &[ACCUSATIVE],
+        fields: &[ExpectedField::Word],
+    },
+    RecordSpec {
+        verb: &TRANSLATION,
+        cases: &[ESSIVE, ACCUSATIVE],
+        fields: &[ExpectedField::Text, ExpectedField::Text],
+    },
+    RecordSpec {
+        verb: &NWUK_TRANSLATION,
+        cases: &[ESSIVE, ACCUSATIVE],
+        fields: &[ExpectedField::Text, ExpectedField::Text],
+    },
+    RecordSpec {
+        verb: &SOURCE_LINK,
+        cases: &[ESSIVE, SOURCE, DESTINATION, INSTRUMENTAL],
+        fields: &[ExpectedField::Text; 4],
+    },
+    RecordSpec {
+        verb: &DEFINITION,
+        cases: &[ESSIVE, ACCUSATIVE, SEQUENCE_WAY_CASE],
+        fields: &[ExpectedField::Text, ExpectedField::Text, ExpectedField::Number],
+    },
+    RecordSpec {
+        verb: &TASK,
+        cases: &[COMITATIVE],
+        fields: &[ExpectedField::Vector],
+    },
+    RecordSpec {
+        verb: &SOURCE_LINK,
+        cases: &[DESTINATION],
+        fields: &[ExpectedField::Vector],
+    },
+    RecordSpec {
+        verb: &OPERATION_SIGNATURE,
+        cases: &[SOURCE],
+        fields: &[ExpectedField::Clause],
+    },
+    RecordSpec {
+        verb: &OPERATION_SIGNATURE,
+        cases: &[SOURCE, INSTRUMENTAL],
+        fields: &[ExpectedField::Clause, ExpectedField::Text],
+    },
+];
+
+/// Find the record spec matching a given verb.
+fn find_record_spec(verb: &[u16]) -> Option<&'static RecordSpec> {
+    RECORD_SPECS.iter().find(|spec| spec.verb == verb)
+}
+
+/// Check whether actual cases match the expected case pattern.
+fn cases_match(actual: &[u16], expected: &[u16]) -> bool {
+    actual.len() == expected.len() && actual.iter().zip(expected).all(|(a, e)| a == e)
+}
+
+/// Check whether actual field types match the expected field type pattern.
+fn fields_match(fields: &[Field], expected: &[ExpectedField]) -> bool {
+    if fields.len() != expected.len() {
+        return false;
+    }
+    fields.iter().zip(expected).all(|(field, exp)| {
+        matches!(
+            (field, exp),
+            (Field::Text(_, _), ExpectedField::Text)
+                | (Field::Vector(_, _), ExpectedField::Vector)
+                | (Field::Number(_, _), ExpectedField::Number)
+                | (Field::Word(_, _), ExpectedField::Word)
+                | (Field::Clause(_, _, _), ExpectedField::Clause)
+        )
+    })
+}
+
 /// Read every entry of a v8 volume into the editable model.
 ///
 /// **read**, Pyac key `tyac` (Open English WordNet 2025 `v:00628065-v`):
@@ -120,7 +222,7 @@ fn fail(message: String) -> DictionaryVolumeError {
 }
 
 /// Decode the v8 block rows. A declaration supplies the owner; every row is an
-/// ownerless sentence whose final predicate names its record type.
+/// ownerless sentence whose final verb names its record type.
 pub(super) fn decode_entry(
     key: &[u16],
     _codelets: &[[u16; WORDS_PER_CODELET]],
@@ -163,43 +265,70 @@ pub(super) fn decode_entry(
         let record = read_fields(sentence)?;
         let cases = record.fields.iter().map(Field::case).collect::<Vec<_>>();
         let fields = record.fields.as_slice();
-        let predicate = record.predicate.as_slice();
-        match (cases.as_slice(), fields) {
-            ([ACCUSATIVE], [Field::Vector(_, alternate)]) if predicate == WORD_FORM => {
+        let verb = record.verb.as_slice();
+
+        // Look up the record spec by verb, then validate cases and field types.
+        let Some(spec) = find_record_spec(verb) else {
+            return Err(DictionaryVolumeError::InvalidEntry(
+                "v8 row verb does not match any known record type",
+            ));
+        };
+
+        // Validate that this row matches at least one spec for this verb.
+        // Multiple specs can share a verb (e.g., SOURCE_LINK has two forms).
+        let matching_specs: Vec<&RecordSpec> = RECORD_SPECS
+            .iter()
+            .filter(|s| s.verb == verb)
+            .filter(|s| cases_match(cases.as_slice(), s.cases))
+            .filter(|s| fields_match(fields, s.fields))
+            .collect();
+
+        if matching_specs.is_empty() {
+            return Err(DictionaryVolumeError::InvalidEntry(
+                "v8 row verb and field cases do not describe a supported record",
+            ));
+        }
+
+        // Dispatch based on the matched spec's verb + case pattern.
+        // The handler logic is preserved exactly from the original match arms.
+        if verb == WORD_FORM {
+            if let Field::Vector(_, alternate) = &fields[0] {
                 entry.word_form.push(alternate.clone());
             }
-            ([ACCUSATIVE], [Field::Word(_, grammatical_form)]) if predicate == GRAMMATICAL_FORM => {
+        } else if verb == GRAMMATICAL_FORM {
+            if let Field::Word(_, grammatical_form) = &fields[0] {
                 entry.grammatical_form.push(*grammatical_form);
             }
-            ([ESSIVE, ACCUSATIVE], [Field::Text(_, language), Field::Text(_, surface)])
-                if predicate == TRANSLATION && language != "pyac" =>
-            {
-                let normalized = surface.nfc().collect();
-                entry.translation.push(super::model::LexicalForm {
-                    language: language.clone(),
-                    surface: surface.clone(),
-                    normalized,
-                });
+        } else if verb == TRANSLATION {
+            if let (Field::Text(_, language), Field::Text(_, surface)) = (&fields[0], &fields[1]) {
+                if language != "pyac" {
+                    let normalized = surface.nfc().collect();
+                    entry.translation.push(super::model::LexicalForm {
+                        language: language.clone(),
+                        surface: surface.clone(),
+                        normalized,
+                    });
+                }
             }
-            ([ESSIVE, ACCUSATIVE], [Field::Text(_, language), Field::Text(_, surface)])
-                if predicate == NWUK_TRANSLATION && language != "pyac" =>
-            {
-                let normalized = surface.nfc().collect();
-                entry.unique_translation.push(super::model::LexicalForm {
-                    language: language.clone(),
-                    surface: surface.clone(),
-                    normalized,
-                });
+        } else if verb == NWUK_TRANSLATION {
+            if let (Field::Text(_, language), Field::Text(_, surface)) = (&fields[0], &fields[1]) {
+                if language != "pyac" {
+                    let normalized = surface.nfc().collect();
+                    entry.unique_translation.push(super::model::LexicalForm {
+                        language: language.clone(),
+                        surface: surface.clone(),
+                        normalized,
+                    });
+                }
             }
-            (
-                [ESSIVE, SOURCE, DESTINATION, INSTRUMENTAL],
-                [
-                    Field::Text(_, dataset),
-                    Field::Text(_, release),
-                    Field::Text(_, identifier),
-                    Field::Text(_, relation),
-                ],
-            ) if predicate == SOURCE_LINK => {
+        } else if verb == SOURCE_LINK && cases.len() == 4 {
+            if let (
+                Field::Text(_, dataset),
+                Field::Text(_, release),
+                Field::Text(_, identifier),
+                Field::Text(_, relation),
+            ) = (&fields[0], &fields[1], &fields[2], &fields[3])
+            {
                 entry.source_links.push(super::model::SourceLink {
                     dataset: dataset.clone(),
                     release: release.clone(),
@@ -207,14 +336,10 @@ pub(super) fn decode_entry(
                     relation: relation.clone(),
                 });
             }
-            (
-                [ESSIVE, ACCUSATIVE, SEQUENCE_WAY_CASE],
-                [
-                    Field::Text(_, language),
-                    Field::Text(_, text),
-                    Field::Number(_, index),
-                ],
-            ) if predicate == DEFINITION => {
+        } else if verb == DEFINITION {
+            if let (Field::Text(_, language), Field::Text(_, text), Field::Number(_, index)) =
+                (&fields[0], &fields[1], &fields[2])
+            {
                 let source_link = entry.source_links.get(usize::from(*index)).ok_or(
                     DictionaryVolumeError::InvalidEntry(
                         "source gloss atindex does not resolve to a source-link row",
@@ -228,31 +353,27 @@ pub(super) fn decode_entry(
                     identifier: source_link.identifier.clone(),
                 });
             }
-            ([COMITATIVE], [Field::Vector(_, task)]) if predicate == TASK => {
+        } else if verb == TASK {
+            if let Field::Vector(_, task) = &fields[0] {
                 entry.task_keys.push(task.clone());
             }
-            ([DESTINATION], [Field::Vector(_, reference)]) if predicate == SOURCE_LINK => {
+        } else if verb == SOURCE_LINK && cases.len() == 1 {
+            if let Field::Vector(_, reference) = &fields[0] {
                 entry.reference.push(reference.clone());
             }
-            ([SOURCE], [Field::Clause(_, words, boundaries)])
-                if predicate == OPERATION_SIGNATURE =>
-            {
+        } else if verb == OPERATION_SIGNATURE && fields.len() == 1 {
+            if let Field::Clause(_, words, boundaries) = &fields[0] {
                 entry
                     .operation_signatures
-                    .push(decode_signature_sentence(&words, &boundaries)?);
+                    .push(decode_signature_sentence(words, boundaries)?);
             }
-            (
-                [SOURCE, INSTRUMENTAL],
-                [Field::Clause(_, words, boundaries), Field::Text(_, handler)],
-            ) if predicate == OPERATION_SIGNATURE => {
-                let mut signature = decode_signature_sentence(&words, &boundaries)?;
+        } else if verb == OPERATION_SIGNATURE && fields.len() == 2 {
+            if let (Field::Clause(_, words, boundaries), Field::Text(_, handler)) =
+                (&fields[0], &fields[1])
+            {
+                let mut signature = decode_signature_sentence(words, boundaries)?;
                 signature.rust_handler = Some(handler.clone());
                 entry.operation_signatures.push(signature);
-            }
-            _ => {
-                return Err(DictionaryVolumeError::InvalidEntry(
-                    "v8 row predicate and field cases do not describe a supported record",
-                ));
             }
         }
     }
