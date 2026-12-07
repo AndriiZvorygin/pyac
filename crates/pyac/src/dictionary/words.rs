@@ -32,6 +32,8 @@ pub(super) const NOMINATIVE: u16 = 0x24de;
 pub(super) const ACCUSATIVE: u16 = 0x245e;
 /// Essive case (`swih`), the "as" role.
 pub(super) const ESSIVE: u16 = 0x414f;
+/// Language case (`byah`), marks the language tag in translation records.
+pub(super) const LANGUAGE: u16 = 0x488f;
 /// Source case (`so`), the "from" role.
 pub(super) const SOURCE: u16 = 0x313e;
 /// Destination case (`ma`), the "to" role.

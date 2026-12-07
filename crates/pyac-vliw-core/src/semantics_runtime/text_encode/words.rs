@@ -112,6 +112,7 @@ pub const CASE_WORDS: &[u32] = &[
     0x5167, // fwuh: sequence destination (`toindex`)
     0x619f, // dwoh: quantity way (`by`, step/stride)
     0x598f, // bweh: quantity destination (`per`, per-unit target)
+    0x488f, // byah: language case (marks the language tag in translation records)
 ];
 /// Mood words, by HNUC.
 pub const MOOD_WORDS: &[u32] = &[

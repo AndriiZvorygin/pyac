@@ -25,7 +25,7 @@ use super::volume::{
 };
 use super::words::{
     ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION, ESSIVE,
-    GRAMMATICAL_FORM, INSTRUMENTAL, MOODS, NAME_TYPE, NWUK_TRANSLATION, OPERATION_RESULT,
+    GRAMMATICAL_FORM, INSTRUMENTAL, LANGUAGE, MOODS, NAME_TYPE, NWUK_TRANSLATION, OPERATION_RESULT,
     OPERATION_SIGNATURE, REALIS, SEQUENCE_WAY_CASE, SOURCE, SOURCE_LINK, TASK, TRANSLATION,
     WORD_FORM,
 };
@@ -71,22 +71,22 @@ static RECORD_SPECS: &[RecordSpec] = &[
     },
     RecordSpec {
         verb: &TRANSLATION,
-        cases: &[ESSIVE, ACCUSATIVE],
+        cases: &[LANGUAGE, ACCUSATIVE],
         fields: &[ExpectedField::Text, ExpectedField::Text],
     },
     RecordSpec {
         verb: &NWUK_TRANSLATION,
-        cases: &[ESSIVE, ACCUSATIVE],
+        cases: &[LANGUAGE, ACCUSATIVE],
         fields: &[ExpectedField::Text, ExpectedField::Text],
     },
     RecordSpec {
         verb: &SOURCE_LINK,
-        cases: &[ESSIVE, SOURCE, DESTINATION, INSTRUMENTAL],
+        cases: &[LANGUAGE, SOURCE, DESTINATION, INSTRUMENTAL],
         fields: &[ExpectedField::Text; 4],
     },
     RecordSpec {
         verb: &DEFINITION,
-        cases: &[ESSIVE, ACCUSATIVE, SEQUENCE_WAY_CASE],
+        cases: &[LANGUAGE, ACCUSATIVE, SEQUENCE_WAY_CASE],
         fields: &[ExpectedField::Text, ExpectedField::Text, ExpectedField::Number],
     },
     RecordSpec {
