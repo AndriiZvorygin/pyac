@@ -1,6 +1,6 @@
 use super::super::OperationSignatureKey;
 use super::super::lector::{DictionaryReadError, DictionarySection};
-use super::super::reader_codec::{
+use super::super::understandable_hearing::{
     RecordSubject, Sentence, expect_end, expect_word, read_codelet, read_sentence_v4,
     take_record_subject, take_text, take_uint32, take_uint32_vector,
 };

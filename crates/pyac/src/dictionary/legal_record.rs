@@ -1,6 +1,9 @@
+//! Named after `crun dwut` ("legal record", unique translation).
+//! Pyac key: `crun dwut`. Dictionary lookup: *an official document recording legal proceedings*.
+
 use super::operation_signature::{ArgumentSlot, OperationSignature};
-use super::volume::{DictionaryMetadata, DictionaryVolumeError};
-use super::wire::{Field, Value, encode_text_sentence};
+use super::rule_book::{DictionaryMetadata, DictionaryVolumeError};
+use super::data_arrangement_format::{Field, Value, encode_text_sentence};
 use super::spelling::{ACCUSATIVE, COMITATIVE, DESTINATION, ESSIVE, SOURCE};
 use super::{DictionaryEntry, DictionaryVolumeEntry};
 use crate::WORDS_PER_CODELET;
@@ -121,7 +124,7 @@ pub(super) fn encode_entry_v9(
     })?;
     let mut output = Vec::new();
     for (line, text) in source.lines().enumerate() {
-        let (codelets, _) = super::source::encode_line(text, line + 1).map_err(|error| {
+        let (codelets, _) = super::inspirational_source::encode_line(text, line + 1).map_err(|error| {
             DictionaryVolumeError::InvalidEntry(Box::leak(error.to_string().into_boxed_str()))
         })?;
         output.extend(codelets);

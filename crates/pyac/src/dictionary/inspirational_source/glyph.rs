@@ -38,12 +38,12 @@
 use std::io::Cursor;
 
 use super::super::decode::decode_entry;
-use super::super::reader_codec::{
+use super::super::understandable_hearing::{
     RecordSubject, Sentence, expect_word, parse_marker, read_sentence, subject_end,
     take_record_subject, take_text, take_vector,
 };
-use super::super::volume::{DictionaryMetadata, DictionaryVolume, DictionaryVolumeError};
-use super::super::volume_records::{PROFILE_SUBJECT, PROFILE_VERSION_V8, PROFILE_VERSION_V9};
+use super::super::rule_book::{DictionaryMetadata, DictionaryVolume, DictionaryVolumeError};
+use super::super::legal_record::{PROFILE_SUBJECT, PROFILE_VERSION_V8, PROFILE_VERSION_V9};
 use super::super::spelling::{
     ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, DECLARATIVE, DEPENDENT_CLAUSE, DICTIONARY_ENTRY, ESSIVE,
     INSTRUMENTAL, MOODS, OPERATION_SIGNATURE, REALIS, SOURCE, TEXT_QUOTE,
@@ -212,7 +212,7 @@ pub(crate) fn encode_line(
             .filter_map(|(index, boundary)| boundary.then_some(index + 1))
             .collect::<Vec<_>>();
         let codelets =
-            super::super::wire::pack_sentence_words(&sentence.words, &boundaries, &raw_text)
+            super::super::data_arrangement_format::pack_sentence_words(&sentence.words, &boundaries, &raw_text)
                 .map_err(|error| GlyphError::Encode {
                     line: line_number,
                     reason: error.to_string(),

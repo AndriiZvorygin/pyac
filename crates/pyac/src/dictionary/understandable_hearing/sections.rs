@@ -1,7 +1,7 @@
 //! Section validation for both volume generations.
 
 use super::super::lector::{DictionaryReadError, DictionarySection};
-use super::super::volume_records::{TOC_ROLES, TOC_ROLES_V4};
+use super::super::legal_record::{TOC_ROLES, TOC_ROLES_V4};
 
 pub(crate) fn validate_sections(
     sections: &[DictionarySection],

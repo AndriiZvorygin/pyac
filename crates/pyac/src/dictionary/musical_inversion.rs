@@ -16,7 +16,7 @@
 use std::collections::{BTreeMap, HashSet};
 
 use super::lookup_index::normalize_surface;
-use super::volume::DictionaryVolume;
+use super::rule_book::DictionaryVolume;
 
 /// How one surface resolved against the unique-translation index.
 #[derive(Debug, Clone, PartialEq, Eq)]

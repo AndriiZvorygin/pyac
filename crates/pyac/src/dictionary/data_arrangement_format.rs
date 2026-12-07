@@ -1,3 +1,6 @@
+//! Named after `hfam hsuf` ("data arrangement format", unique translation).
+//! Pyac key: `hfam hsuf`. Dictionary lookup: *the structured arrangement of data*.
+
 use crate::WORDS_PER_CODELET;
 
 use super::spelling::{
@@ -416,7 +419,7 @@ mod tests {
         let bytes = crate::encode_pack(&sentence).expect("pack index row");
         let mut source = std::io::Cursor::new(bytes);
         let parsed =
-            super::super::reader_codec::read_sentence_v4(&mut source, 0, sentence.len() as u32)
+            super::super::understandable_hearing::read_sentence_v4(&mut source, 0, sentence.len() as u32)
                 .expect("read index row");
         assert_eq!(parsed.words.last(), Some(&REALIS));
         assert!(!parsed.words.contains(&TEXT_VERB));

@@ -2,6 +2,9 @@
 //!
 //! V5 lookup rows live in a digest-bound companion and are handled by the reader.
 
+//! Named after `htef nyein` ("index adjustment", unique translation).
+//! Pyac key: `htef nyein`. Dictionary lookup: *the act of adjusting an index*.
+
 mod legacy;
 mod types;
 mod v4;

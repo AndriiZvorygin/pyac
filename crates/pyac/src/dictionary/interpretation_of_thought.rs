@@ -7,6 +7,9 @@
 //! `render-english` in the `pyac-dictionary` binary; the lossless source
 //! round-trip is `decode_pyac_source` here in the library.
 
+//! Named after `drut tyif` ("interpretation of thought", unique translation).
+//! Pyac key: `drut tyif`. Dictionary lookup: *the explanation or understanding of ideas*.
+
 /// Why a volume could not be rendered.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DecodeError {

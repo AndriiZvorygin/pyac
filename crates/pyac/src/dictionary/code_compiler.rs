@@ -15,8 +15,8 @@
 
 use super::visual_representation::{LexicalForm, SourceGloss, SourceLink};
 use super::operation_signature::{ArgumentSlot, OperationParameter, OperationResult, OperationSignature};
-use super::source::DictionarySource;
-use super::volume::{
+use super::inspirational_source::DictionarySource;
+use super::rule_book::{
     DictionaryMetadata, DictionaryVolume, DictionaryVolumeEntry, DictionaryVolumeError,
 };
 

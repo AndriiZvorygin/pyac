@@ -33,6 +33,9 @@
 //! recently opened one, until the next `entry`. A record before any entry block
 //! is an error, not a defaulted empty entry.
 
+//! Named after `srik nren` ("inspirational source", unique translation).
+//! Pyac key: `srik nren`. Dictionary lookup: *the origin of inspiration*.
+
 mod document;
 mod errors;
 mod glyph;

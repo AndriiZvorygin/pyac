@@ -1,10 +1,13 @@
 //! Entry reads, index lookups, and the legacy (v2/v3) index paths.
 
+//! Named after `hkun syak` ("accounting entry", unique translation).
+//! Pyac key: `hkun syak`. Dictionary lookup: *an item recorded in an account book*.
+
 use super::lector::{DictionaryFileReader, DictionaryReadError};
-use super::reader_codec::{
+use super::understandable_hearing::{
     RecordSubject, read_sentence, read_sentence_v4, take_record_subject, take_text,
 };
-use super::volume::DictionaryVolumeEntry;
+use super::rule_book::DictionaryVolumeEntry;
 use super::spelling::{
     COMITATIVE, DECLARATIVE, DESTINATION, DICTIONARY_ENTRY, ESSIVE, INSTRUMENTAL, REALIS, SOURCE,
     TEXT_QUOTE,
@@ -73,7 +76,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             let mut cursor = 0;
             let subject = take_record_subject(&sentence, &mut cursor)?;
             if let RecordSubject::Name(name) = subject {
-                let offset = super::reader_codec::take_uint32(&sentence.words, &mut cursor)?;
+                let offset = super::understandable_hearing::take_uint32(&sentence.words, &mut cursor)?;
                 if offset < entries.codelet_start || offset >= entries_end {
                     return Err(DictionaryReadError::InvalidRecord(
                         "canonical index points outside the entries section",
@@ -263,7 +266,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 .collect());
         }
 
-        use super::reader_codec::{take_record_subject, take_text};
+        use super::understandable_hearing::{take_record_subject, take_text};
         let Some(range) = self.location(key)? else {
             return Ok(Vec::new());
         };
@@ -319,7 +322,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
 }
 
 fn entry_marker_key(
-    sentence: &super::reader_codec::Sentence,
+    sentence: &super::understandable_hearing::Sentence,
 ) -> Result<Option<Vec<u16>>, DictionaryReadError> {
     let mut cursor = 0;
     let Ok(RecordSubject::Name(key)) = take_record_subject(sentence, &mut cursor) else {
@@ -342,7 +345,7 @@ fn entry_marker_key(
 }
 
 pub(super) fn v8_declaration_key(
-    sentence: &super::reader_codec::Sentence,
+    sentence: &super::understandable_hearing::Sentence,
 ) -> Result<Option<Vec<u16>>, DictionaryReadError> {
     if sentence.words.last() != Some(&DECLARATIVE) {
         return Ok(None);

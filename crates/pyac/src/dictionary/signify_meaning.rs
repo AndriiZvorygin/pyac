@@ -17,6 +17,9 @@
 //! them back through `read_sentence`, the same path the volume reader uses. What is
 //! added here is spelling only: words to text, never structure to words.
 
+//! Named after `dlut cyot` ("signify meaning", unique translation).
+//! Pyac key: `dlut cyot`. Dictionary lookup: *convey or indicate the meaning of something*.
+
 use std::fmt::Write;
 use std::io::Cursor;
 
@@ -48,7 +51,7 @@ fn sentence_words(codelets: &[[u16; WORDS_PER_CODELET]]) -> Vec<u16> {
     };
     let mut cursor = Cursor::new(bytes);
     let limit = codelets.len() as u32;
-    match super::reader_codec::read_sentence(&mut cursor, 0, limit) {
+    match super::understandable_hearing::read_sentence(&mut cursor, 0, limit) {
         Ok(sentence) => sentence.words,
         Err(_) => Vec::new(),
     }

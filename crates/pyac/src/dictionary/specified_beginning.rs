@@ -3,16 +3,19 @@
 //! V4 reads its table of contents; v5 derives the entries range from the profile
 //! boundary and pack length. Entry bodies are pulled on demand through `Window`.
 
+//! Named after `grak cwas` ("specified beginning", unique translation).
+//! Pyac key: `grak cwas`. Dictionary lookup: *a clearly defined starting point*.
+
 use super::lookup_index::load_or_rebuild;
 use super::lector::{DictionaryFileReader, DictionaryReadError, DictionarySection, ProfileRecords};
-use super::reader_codec::{
+use super::understandable_hearing::{
     Sentence, parse_marker, parse_metadata, parse_toc, parse_toc_v4, read_sentence,
     validate_header, validate_sections, validate_sections_v4, validate_sections_v5,
 };
-use super::volume_records::{
+use super::legal_record::{
     PROFILE_VERSION, PROFILE_VERSION_V5, PROFILE_VERSION_V8, TOC_ROLES, TOC_ROLES_V4,
 };
-use super::window::Window;
+use super::vehicle_window::Window;
 use crate::HEADER_BYTES;
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
@@ -177,7 +180,7 @@ impl DictionaryFileReader<std::fs::File> {
     pub fn open_with_index(path: &Path) -> Result<Self, DictionaryReadError> {
         let mut reader = Self::open(File::open(path)?)?;
         if reader.profile_version == PROFILE_VERSION_V8
-            || reader.profile_version == super::volume_records::PROFILE_VERSION_V9
+            || reader.profile_version == super::legal_record::PROFILE_VERSION_V9
         {
             let volume_bytes = std::fs::read(path)?;
             reader.sidecar_index = Some(load_or_rebuild(path, &volume_bytes, &mut reader)?);
@@ -209,7 +212,7 @@ fn read_profile_records<R: Read + Seek>(
     let version_four = profile_version == PROFILE_VERSION;
     let version_five = profile_version == PROFILE_VERSION_V5;
     let version_eight = profile_version == PROFILE_VERSION_V8
-        || profile_version == super::volume_records::PROFILE_VERSION_V9;
+        || profile_version == super::legal_record::PROFILE_VERSION_V9;
     Ok(ProfileRecords {
         kind,
         marker_count,

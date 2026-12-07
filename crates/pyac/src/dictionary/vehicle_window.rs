@@ -17,6 +17,9 @@
 //! Implemented as `Read + Seek` so the reader's existing seek-and-read code is
 //! unchanged; only what it is layered over differs.
 
+//! Named after `tlon twac` ("vehicle window", unique translation).
+//! Pyac key: `tlon twac`. Dictionary lookup: *a glass pane in a vehicle*.
+
 use std::io::{self, Read, Seek, SeekFrom};
 
 /// How much a refill reads ahead. Large enough that a sentence's codelets and the

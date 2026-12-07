@@ -1,7 +1,10 @@
+//! Named after `hkeik hpuk` ("rule book", unique translation).
+//! Pyac key: `hkeik hpuk`. Dictionary lookup: *a book containing rules or regulations*.
+
 use std::fmt::{Display, Formatter};
 
 use super::operation_signature::OperationSignature;
-use super::volume_records::{encode_entry_v9, profile_records_v9};
+use super::legal_record::{encode_entry_v9, profile_records_v9};
 use super::{DictionaryIndex, DictionaryIndexError, LexicalForm, SourceGloss, SourceLink};
 use crate::{PyacError, WORDS_PER_CODELET, encode_pack};
 use unicode_normalization::UnicodeNormalization;
@@ -69,7 +72,7 @@ pub enum DictionaryVolumeError {
         release: String,
         identifiers: Vec<String>,
     },
-    Wire(super::wire::DictionaryWireError),
+    Wire(super::data_arrangement_format::DictionaryWireError),
     Pack(PyacError),
     Index(DictionaryIndexError),
 }
@@ -103,8 +106,8 @@ impl Display for DictionaryVolumeError {
 
 impl std::error::Error for DictionaryVolumeError {}
 
-impl From<super::wire::DictionaryWireError> for DictionaryVolumeError {
-    fn from(error: super::wire::DictionaryWireError) -> Self {
+impl From<super::data_arrangement_format::DictionaryWireError> for DictionaryVolumeError {
+    fn from(error: super::data_arrangement_format::DictionaryWireError) -> Self {
         Self::Wire(error)
     }
 }

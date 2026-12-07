@@ -1,8 +1,8 @@
 //! Helper functions for glyph source shard classification and line parsing.
 
 use super::LineShape;
-use crate::dictionary::reader_codec::{RecordSubject, take_record_subject};
-use crate::dictionary::source::encode_line;
+use crate::dictionary::understandable_hearing::{RecordSubject, take_record_subject};
+use crate::dictionary::inspirational_source::encode_line;
 use crate::dictionary::spelling::{
     CLAUSE_TAIL, DECLARATIVE, DEPENDENT_CLAUSE, DICTIONARY_ENTRY, LEGACY_COMPONENT,
     OPERATION_SIGNATURE, REALIS,

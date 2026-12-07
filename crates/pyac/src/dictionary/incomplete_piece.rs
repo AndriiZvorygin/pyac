@@ -6,7 +6,7 @@
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::{Display, Formatter};
 
-use super::volume::DictionaryVolume;
+use super::rule_book::DictionaryVolume;
 
 #[path = "incomplete_piece/helpers.rs"]
 mod helpers;

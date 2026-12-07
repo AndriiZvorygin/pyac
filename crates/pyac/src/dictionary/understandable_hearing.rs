@@ -4,6 +4,9 @@
 //! is a sentence whose words follow one of the volume's record shapes. This layer
 //! turns words into values and knows nothing about entries.
 
+//! Named after `dxap tyac` ("understandable hearing", unique translation).
+//! Pyac key: `dxap tyac`. Dictionary lookup: *the ability to understand what is heard*.
+
 mod header;
 mod records;
 mod sections;

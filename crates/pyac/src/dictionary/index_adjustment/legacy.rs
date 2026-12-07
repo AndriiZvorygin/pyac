@@ -1,8 +1,8 @@
 use super::super::lector::{DictionaryReadError, DictionarySection};
-use super::super::reader_codec::{
+use super::super::understandable_hearing::{
     expect_end, expect_word, read_sentence, subject_end, take_text, take_vector,
 };
-use super::super::volume_records::INDEX_SUBJECT;
+use super::super::legal_record::INDEX_SUBJECT;
 use super::super::spelling::{ACCUSATIVE, COMITATIVE, DESTINATION, ESSIVE, INSTRUMENTAL, SOURCE};
 use super::super::{ArgumentSlot, OperationSignatureKey};
 use std::io::{Read, Seek};

@@ -1,32 +1,32 @@
 mod code_compiler;
 mod decode;
-mod glyph_words;
-mod index;
+mod signify_meaning;
+mod index_provider;
 mod lookup_index;
 mod visual_representation;
 mod operation_signature;
 mod incomplete_piece;
 mod interpret;
 mod lector;
-mod reader_codec;
-mod reader_entries;
-mod reader_index;
-mod reader_legacy;
-mod reader_lookup;
-mod reader_open;
-mod render;
+mod understandable_hearing;
+mod accounting_entry;
+mod index_adjustment;
+mod bequest;
+mod investigation_seeking_answers;
+mod specified_beginning;
+mod interpretation_of_thought;
 mod musical_inversion;
-mod source;
-mod volume;
-mod volume_records;
-mod window;
-mod wire;
+mod inspirational_source;
+mod rule_book;
+mod legal_record;
+mod vehicle_window;
+mod data_arrangement_format;
 mod spelling;
 
 pub use code_compiler::source_to_volume;
 pub use decode::read_volume;
-pub use glyph_words::{spell_digits, spell_number};
-pub use index::DictionaryIndex;
+pub use signify_meaning::{spell_digits, spell_number};
+pub use index_provider::DictionaryIndex;
 pub use lookup_index::{canonical_pyac_spelling, companion_index_path};
 pub use visual_representation::{DictionaryEntry, DictionaryIndexError, LexicalForm, SourceGloss, SourceLink};
 pub use operation_signature::{
@@ -38,17 +38,17 @@ pub use incomplete_piece::{
 };
 pub use interpret::{decode_pyac_source, signature_to_pyash_english, validate_function_name_against_signature};
 pub use lector::{DictionaryFileReader, DictionaryReadError, DictionarySection};
-pub use render::DecodeError;
+pub use interpretation_of_thought::DecodeError;
 pub use musical_inversion::{ReverseUniqueIndex, UniqueResolution};
-pub use source::{
+pub use inspirational_source::{
     ArgumentRecord, DictionarySource, EntryRecord, GlyphError, LexicalFormRecord, ResultRecord,
     SignatureRecord, SourceError, SourceGlossRecord, SourceLinkRecord, VolumeMetadataRecord,
     is_glyph_source, parse_glyph_source, parse_source,
 };
-pub use volume::{
+pub use rule_book::{
     DictionaryMetadata, DictionaryVolume, DictionaryVolumeEntry, DictionaryVolumeError,
     encode_dictionary, encode_dictionary_with_index,
 };
-pub use wire::{
+pub use data_arrangement_format::{
     DictionaryWireError, Field as DictionaryField, Value as DictionaryValue, encode_text_sentence,
 };

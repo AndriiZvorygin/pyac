@@ -2,10 +2,10 @@
 //! Pyac key: `hrak drac`. Dictionary lookup: *a person who reads*.
 
 use super::lookup_index::SidecarIndex;
-use super::reader_codec::{Sentence, read_codelet, read_sentence, read_sentence_v4};
-use super::reader_index::next_canonical_offset_after;
-use super::volume::{DictionaryMetadata, DictionaryVolumeError};
-use super::window::Window;
+use super::understandable_hearing::{Sentence, read_codelet, read_sentence, read_sentence_v4};
+use super::index_adjustment::next_canonical_offset_after;
+use super::rule_book::{DictionaryMetadata, DictionaryVolumeError};
+use super::vehicle_window::Window;
 use super::spelling::{
     CLAUSE_TAIL, COMITATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION, ESSIVE, INSTRUMENTAL,
     REALIS, SOURCE,
@@ -153,7 +153,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     pub fn sentences_at(
         &mut self,
         range: Range<u32>,
-    ) -> Result<Vec<super::reader_codec::Sentence>, DictionaryReadError> {
+    ) -> Result<Vec<super::understandable_hearing::Sentence>, DictionaryReadError> {
         self.sentences_in(range, false)
     }
 
@@ -256,8 +256,8 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 return Ok(Vec::new());
             };
             let words = super::decode::native_definition_words(sentence)?;
-            let text = super::glyph_words::spell_words(words);
-            let (codelets, _) = super::source::encode_line(&text, 1).map_err(|_| {
+            let text = super::signify_meaning::spell_words(words);
+            let (codelets, _) = super::inspirational_source::encode_line(&text, 1).map_err(|_| {
                 DictionaryReadError::InvalidRecord("v8 definition cannot be re-encoded")
             })?;
             return Ok(codelets);
@@ -274,7 +274,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         &mut self,
         range: Range<u32>,
         indexed: bool,
-    ) -> Result<Vec<super::reader_codec::Sentence>, DictionaryReadError> {
+    ) -> Result<Vec<super::understandable_hearing::Sentence>, DictionaryReadError> {
         if range.start > range.end || range.end > self.codelet_count {
             return Err(DictionaryReadError::InvalidRecord(
                 "requested codelet range is outside the pack",
@@ -334,7 +334,7 @@ fn is_native_definition_row(sentence: &Sentence) -> bool {
 }
 
 fn is_v4_entry_metadata(sentence: &Sentence, key: &[u16]) -> Result<bool, DictionaryReadError> {
-    use super::reader_codec::{
+    use super::understandable_hearing::{
         RecordSubject, expect_end, expect_word, take_record_subject, take_text, take_vector,
     };
 

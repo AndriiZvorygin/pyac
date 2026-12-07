@@ -1,10 +1,13 @@
 //! Entry reads, index lookups, and the legacy (v2/v3) index paths.
 
+//! Named after `hlen dlip` ("bequest", unique translation).
+//! Pyac key: `hlen dlip`. Dictionary lookup: *something bequeathed or handed down*.
+
 use std::ops::Range;
 
 use super::lector::{DictionaryFileReader, DictionaryReadError};
-use super::reader_codec::{Sentence, parse_location, read_sentence};
-use super::volume_records::{PROFILE_VERSION_V2, PROFILE_VERSION_V3};
+use super::understandable_hearing::{Sentence, parse_location, read_sentence};
+use super::legal_record::{PROFILE_VERSION_V2, PROFILE_VERSION_V3};
 use std::io::{Read, Seek};
 
 impl<R: Read + Seek> DictionaryFileReader<R> {

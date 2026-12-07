@@ -6,7 +6,7 @@ use sha2::{Digest, Sha256};
 
 use super::super::decode::read_volume_with_offsets;
 use super::super::lector::{DictionaryFileReader, DictionaryReadError};
-use super::super::volume_records::{PROFILE_VERSION_V8, PROFILE_VERSION_V9};
+use super::super::legal_record::{PROFILE_VERSION_V8, PROFILE_VERSION_V9};
 use super::{INDEX_SCHEMA, SidecarIndex, decode_index_pack, encode_index_pack};
 
 pub fn load_or_rebuild<R: std::io::Read + std::io::Seek>(

@@ -1,3 +1,6 @@
+//! Named after `lwat nyein` ("index provider", unique translation).
+//! Pyac key: `lwat nyein`. Dictionary lookup: *something that provides an index*.
+
 use super::operation_signature::{self, OperationPosting};
 use super::{
     DictionaryEntry, DictionaryIndexError, OperationSignature, OperationSignatureKey, SourceLink,

@@ -18,7 +18,7 @@ use std::ops::Range;
 use unicode_normalization::UnicodeNormalization;
 
 use super::lector::DictionaryReadError;
-use super::reader_codec::read_sentence;
+use super::understandable_hearing::read_sentence;
 use pyac_vliw_core::text_encode::CODELET_WIDTH;
 
 pub(super) use encode::encode_index_pack;

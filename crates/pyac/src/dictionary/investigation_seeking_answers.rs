@@ -1,10 +1,13 @@
 //! Entry reads, index lookups, and the legacy (v2/v3) index paths.
 
+//! Named after `hziin tsoc` ("investigation seeking answers", unique translation).
+//! Pyac key: `hziin tsoc`. Dictionary lookup: *the act of investigating to find answers*.
+
 use std::ops::Range;
 
 use super::operation_signature::{OperationParameter, OperationSignature, OperationSignatureKey};
 use super::lector::{DictionaryFileReader, DictionaryReadError};
-use super::reader_index::{
+use super::index_adjustment::{
     DirectIndexLookup, lookup_legacy_operation, lookup_legacy_source, lookup_legacy_surface,
     lookup_v4,
 };
@@ -35,7 +38,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         // row's offset; searching the whole index for it again is what made a full
         // read-back cost 10 s.
         let Some((offset, next)) =
-            super::reader_index::canonical_row(&mut self.source, &section, key, entries_end)?
+            super::index_adjustment::canonical_row(&mut self.source, &section, key, entries_end)?
         else {
             return Ok(None);
         };
@@ -206,7 +209,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 results: Vec::new(),
                 rust_handler: None,
             };
-            let signature = super::volume_records::signature_words(&signature)
+            let signature = super::legal_record::signature_words(&signature)
                 .map_err(DictionaryReadError::Volume)?;
             return index
                 .operation_keys(&signature)

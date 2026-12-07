@@ -19,8 +19,8 @@
 use std::io::{Read, Seek};
 
 use super::lector::DictionaryFileReader;
-use super::reader_codec::Sentence;
-use super::volume::{
+use super::understandable_hearing::Sentence;
+use super::rule_book::{
     DictionaryMetadata, DictionaryVolume, DictionaryVolumeEntry, DictionaryVolumeError,
 };
 use super::spelling::{
@@ -32,7 +32,7 @@ use super::spelling::{
 use crate::WORDS_PER_CODELET;
 use unicode_normalization::UnicodeNormalization;
 
-#[path = "decode_fields.rs"]
+#[path = "field_of_force.rs"]
 mod fields;
 use fields::{Field, is_record_sentence, read_fields};
 
@@ -153,8 +153,8 @@ pub(super) fn read_volume_with_offsets<R: Read + Seek>(
     source: R,
 ) -> Result<(DictionaryVolume, Vec<(Vec<u16>, u32)>), DictionaryVolumeError> {
     let mut reader = DictionaryFileReader::open(source).map_err(|error| fail(error.to_string()))?;
-    if reader.profile_version() != super::volume_records::PROFILE_VERSION_V8
-        && reader.profile_version() != super::volume_records::PROFILE_VERSION_V9
+    if reader.profile_version() != super::legal_record::PROFILE_VERSION_V8
+        && reader.profile_version() != super::legal_record::PROFILE_VERSION_V9
     {
         return Err(DictionaryVolumeError::InvalidEntry(
             "decode requires a pyac-vliw-dictionary/8 or /9 volume",
@@ -195,7 +195,7 @@ pub(super) fn read_volume_with_offsets<R: Read + Seek>(
             .ok_or(DictionaryVolumeError::InvalidEntry(
                 "v8 entry block has no declaration",
             ))?;
-        if super::reader_entries::v8_declaration_key(declaration)
+        if super::accounting_entry::v8_declaration_key(declaration)
             .map_err(|error| fail(error.to_string()))?
             .as_deref()
             != Some(key.as_slice())
@@ -255,8 +255,8 @@ pub(super) fn decode_entry(
                 ));
             }
             let body_words = native_definition_words(sentence)?;
-            let body_text = super::glyph_words::spell_words(body_words);
-            let (body, _) = super::source::encode_line(&body_text, 0)
+            let body_text = super::signify_meaning::spell_words(body_words);
+            let (body, _) = super::inspirational_source::encode_line(&body_text, 0)
                 .map_err(|error| fail(error.to_string()))?;
             entry.definition = Some(body);
             continue;
@@ -558,7 +558,7 @@ mod operation_signature_tests {
     #[test]
     fn glyph_signature_row_round_trips_its_result_type() {
         let word = |spelling| pyac_vliw_core::word_code::encode(spelling).unwrap();
-        let (_, signature) = super::super::source::encode_line(
+        let (_, signature) = super::super::inspirational_source::encode_line(
             "la bluh swih tlic ksik tyac tu ko so nyak srim li",
             1,
         )
@@ -577,10 +577,10 @@ mod operation_signature_tests {
     fn separate_operation_result_rows_are_rejected() {
         let word = |spelling| pyac_vliw_core::word_code::encode(spelling).unwrap();
         let (_, signature) =
-            super::super::source::encode_line("la tyeh gi ma tyac tu ko so nyak srim li", 1)
+            super::super::inspirational_source::encode_line("la tyeh gi ma tyac tu ko so nyak srim li", 1)
                 .unwrap();
         let (_, result) =
-            super::super::source::encode_line("zi.kyit.tyeh.kyit.zi swih tlic ksik li", 2).unwrap();
+            super::super::inspirational_source::encode_line("zi.kyit.tyeh.kyit.zi swih tlic ksik li", 2).unwrap();
 
         assert!(decode_entry(&[word("tyac")], &[], &[signature, result]).is_err());
     }
@@ -628,7 +628,7 @@ mod operation_signature_tests {
     fn separate_operation_argument_rows_are_rejected() {
         let word = |spelling| pyac_vliw_core::word_code::encode(spelling).unwrap();
         let (_, signature) =
-            super::super::source::encode_line("la tyeh gi ma tyac tu ko so nyak srim li", 1)
+            super::super::inspirational_source::encode_line("la tyeh gi ma tyac tu ko so nyak srim li", 1)
                 .unwrap();
 
         let slot = [1, word("ma"), 2, word("tyeh"), word("gi")];

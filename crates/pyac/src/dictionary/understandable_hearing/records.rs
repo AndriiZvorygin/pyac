@@ -1,8 +1,8 @@
 //! The volume records: marker, metadata, table of contents, locations.
 
 use super::super::lector::{DictionaryReadError, DictionarySection};
-use super::super::volume::DictionaryMetadata;
-use super::super::volume_records::{
+use super::super::rule_book::DictionaryMetadata;
+use super::super::legal_record::{
     CONTENTS_SUBJECT, INDEX_SUBJECT, PROFILE_SUBJECT, PROFILE_VERSION, PROFILE_VERSION_V5,
     PROFILE_VERSION_V8, PROFILE_VERSION_V9,
 };

@@ -14,7 +14,7 @@
 //!
 //! A definition body is the one record that is not a value: it is ordinary Pyac
 //! carried as codelets, so it renders as a dependent clause `la … ko` with a case
-//! word naming its role (see `glyph_words`).
+//! word naming its role (see `signify_meaning`).
 //!
 //! # Keys that spell a grammar word
 //!
@@ -33,10 +33,10 @@
 
 use std::fmt::Write;
 
-use super::glyph_words;
-use super::render::DecodeError;
-use super::volume::{DictionaryVolume, DictionaryVolumeEntry};
-use super::volume_records::PROFILE_VERSION_V9;
+use super::signify_meaning;
+use super::interpretation_of_thought::DecodeError;
+use super::rule_book::{DictionaryVolume, DictionaryVolumeEntry};
+use super::legal_record::PROFILE_VERSION_V9;
 use super::spelling::{
     ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, DECLARATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION,
     DICTIONARY_ENTRY, ESSIVE, GRAMMATICAL_FORM, INSTRUMENTAL, LANGUAGE, NOMINATIVE, UNIQUE_TRANSLATION,
@@ -170,7 +170,7 @@ fn write_profile(
     metadata: &super::DictionaryMetadata,
     out: &mut String,
 ) -> Result<(), DecodeError> {
-    let head = record_head(&super::volume_records::PROFILE_SUBJECT)?;
+    let head = record_head(&super::legal_record::PROFILE_SUBJECT)?;
     let tail = format!("{} {}", spell(TEXT_VERB), spell(REALIS));
     let _ = writeln!(
         out,
@@ -307,7 +307,7 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
             spell(LANGUAGE),
             frame(&gloss.text),
             spell(ACCUSATIVE),
-            glyph_words::spell_number(index),
+            signify_meaning::spell_number(index),
             spell(SEQUENCE_WAY_CASE),
             spell(DEFINITION[0]),
             spell(DEFINITION[1]),
@@ -391,7 +391,7 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
             out,
             "{} {} {} {} {} {} {}",
             spell(DEPENDENT_CLAUSE),
-            glyph_words::spell_sentence(definition),
+            signify_meaning::spell_sentence(definition),
             spell(CLAUSE_TAIL),
             spell(SOURCE),
             spell(DEFINITION[0]),

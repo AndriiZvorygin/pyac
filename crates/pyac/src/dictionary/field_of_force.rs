@@ -1,7 +1,10 @@
 //! Parsing helpers for dictionary entry fields and operation signatures.
 
-use super::super::reader_codec::{Sentence, take_number, take_text, take_uint32, take_vector};
-use super::super::volume::DictionaryVolumeError;
+//! Named after `vrek flit` ("field of force", unique translation).
+//! Pyac key: `vrek flit`. Dictionary lookup: *a region in which a force is exerted*.
+
+use super::super::understandable_hearing::{Sentence, take_number, take_text, take_uint32, take_vector};
+use super::super::rule_book::DictionaryVolumeError;
 use super::super::spelling::{
     CLAUSE_TAIL, DEPENDENT_CLAUSE, MOODS, NUMBER_QUOTE, TEXT_QUOTE, WORD_NOUN_CLASS,
 };

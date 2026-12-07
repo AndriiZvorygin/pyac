@@ -3,7 +3,7 @@ use std::io::Cursor;
 use crate::{CODELET_BYTES, HEADER_BYTES};
 
 use super::super::lector::DictionaryReadError;
-use super::super::reader_codec::{
+use super::super::understandable_hearing::{
     RecordSubject, expect_end, expect_word, read_sentence_v4, take_record_subject, take_text,
     take_uint32, take_vector, validate_header,
 };
