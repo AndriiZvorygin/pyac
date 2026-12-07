@@ -363,35 +363,40 @@ PYAC_REFERENCE_VOLUME=dictionary/reference.pyac cargo test --release
 
 ### Sign the commit with the exact model that wrote it
 
-Every agent commit carries the model that produced it, not a generic bot name:
+Every agent commit carries the model that produced it, not a generic bot name. The trailer format depends on which harness is running:
 
+**CommandCode harness:**
 ```
 Co-authored-by: CommandCodeBot <noreply@commandcode.ai>
 Signed-off-by: <exact model id, e.g. gpt-6-luna>
 ```
 
-`CommandCodeBot` names the harness. The harness alone cannot answer "which commit
-did this model write", and a repo-wide audit that asks *did an agent weaken a
-test* needs that answer per commit. An audit that can only bucket "harness"
-against "human" must fold every untrailered commit into one author, which makes a
-specific model's work indistinguishable from the human's. That is not
-hypothetical: it is why the first sabotage audit of this repository could not
-separate the two, and had to be re-run assuming the opposite.
+**DeepSeek harness:**
+```
+Co-authored-by: <exact model id, e.g. qwen4-35b-a3b-ud-iq4-xs>
+harness: deepseek <version, e.g. 0.2.2-rc.5>
+Signed-off-by: <exact model id>
+```
 
-Write the model id exactly as the runtime reports it. Do not abbreviate it, do not
-write `agent`, and do not reuse another model's id. If the model that produced the
-change is unknown, say so in the trailer rather than guessing.
+**Pi harness:**
+```
+Co-authored-by: <exact model id>
+harness: pi <version>
+Signed-off-by: <exact model id>
+```
 
-Use `scripts/model-id.sh` to read it:
+The `harness:` trailer identifies which runtime produced the commit. The harness alone cannot answer "which commit did this model write", and a repo-wide audit that asks *did an agent weaken a test* needs that answer per commit. An audit that can only bucket "harness" against "human" must fold every untrailered commit into one author, which makes a specific model's work indistinguishable from the human's. That is not hypothetical: it is why the first sabotage audit of this repository could not separate the two, and had to be re-run assuming the opposite.
+
+Write the model id exactly as the runtime reports it. Do not abbreviate it, do not write `agent`, and do not reuse another model's id. If the model that produced the change is unknown, say so in the trailer rather than guessing.
+
+Use `scripts/model-id.sh` to read the model id:
 
 ```sh
 scripts/model-id.sh            # deepseek/deepseek-v4.1-flash
 scripts/model-id.sh --trailer  # Signed-off-by: deepseek/deepseek-v4.1-flash
 ```
 
-It reads the model recorded on the last assistant turn in the session log, and it
-exits non-zero rather than emit a guess — a caller that commits must propagate
-that failure, never sign anyway.
+It reads the model recorded on the last assistant turn in the session log, and it exits non-zero rather than emit a guess — a caller that commits must propagate that failure, never sign anyway.
 
 Two traps it exists to avoid:
 
