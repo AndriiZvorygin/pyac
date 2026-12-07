@@ -1,5 +1,8 @@
 //! Natural-language sentence lowering to the Rust Pyac sentence codec.
 
+//! Named after `kwan prec` ("simplify", unique translation).
+//! Pyac key: `kwan prec`. Dictionary lookup: *make simpler or easier or reduce in complexity or extent*.
+
 use std::collections::HashMap;
 use std::io::{Read, Seek};
 use std::ops::Range;

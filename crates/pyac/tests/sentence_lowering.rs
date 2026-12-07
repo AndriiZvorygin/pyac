@@ -5,7 +5,7 @@ use pyac::dictionary::{
     DictionaryFileReader, DictionaryMetadata, DictionaryVolume, DictionaryVolumeEntry, LexicalForm,
     SourceLink, companion_index_path, encode_dictionary_with_index,
 };
-use pyac::sentence_lowering::{FormStatus, LoweringError, lower_english_paragraph};
+use pyac::simplify::{FormStatus, LoweringError, lower_english_paragraph};
 
 fn temporary_directory() -> std::path::PathBuf {
     let timestamp = SystemTime::now()

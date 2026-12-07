@@ -1,4 +1,4 @@
-use pyac::ssa_name_compaction::{
+use pyac::pack_together::{
     GeneratedSsaName, SsaNameCompactionError, SsaNameEmissionRequest, SsaNameInScope,
     SsaNameOccurrence, compact_generated_ssa_name, emit_ssa_names, next_generated_ssa_root,
 };

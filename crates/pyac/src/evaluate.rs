@@ -5,6 +5,9 @@
 //! in this trusted evaluator and are passed to the existing Pyash `pluk tlas`
 //! operation only after candidate execution has finished.
 
+//! Named after `fwak pluk` ("evaluate", unique translation).
+//! Pyac key: `fwak pluk`. Dictionary lookup: *form a critical opinion of*.
+
 use crate::{
     PackExecutionError, PyacPack, PyacValue, WORDS_PER_CODELET, decode_pack, encode_pack,
     execute_pack,

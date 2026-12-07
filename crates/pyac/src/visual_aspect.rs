@@ -1,3 +1,6 @@
+//! Named after `hpum hsek` ("visual aspect", unique translation).
+//! Pyac key: `hpum hsek`. Dictionary lookup: *the visual appearance of something*.
+
 use super::*;
 
 #[derive(Clone, Copy, Debug)]
@@ -59,12 +62,12 @@ impl<'a> PyacPackView<'a> {
 /// in the same direction and the header check passed, leaving the truncation to
 /// surface later as an I/O error mid-stream.
 pub fn decode_pack_view(bytes: &[u8]) -> Result<PyacPackView<'_>, PyacError> {
-    let version = pack_header::validate(bytes)?;
+    let version = front_matter::validate(bytes)?;
     if version != FORMAT_VERSION {
         return Err(PyacError::UnsupportedVersion(version));
     }
 
-    let offset = pack_header::payload_offset();
+    let offset = front_matter::payload_offset();
     let payload = &bytes[offset..];
     if !payload.len().is_multiple_of(CODELET_BYTES) {
         return Err(PyacError::LengthMismatch {

@@ -373,11 +373,11 @@ fn parse_text_frame(frame: &str) -> Option<String> {
 /// The header's verb is `hyif hwus`, and no record carries that.
 fn is_header_sentence(sentence: &Sentence) -> bool {
     let words = &sentence.words;
-    words.first() == Some(&crate::pack_header::HEADER_SUBJECT)
+    words.first() == Some(&crate::front_matter::HEADER_SUBJECT)
         && words.windows(2).any(|pair| {
             pair == [
-                crate::pack_header::VERB_FORWARD,
-                crate::pack_header::VERB_TEXT,
+                crate::front_matter::VERB_FORWARD,
+                crate::front_matter::VERB_TEXT,
             ]
         })
 }

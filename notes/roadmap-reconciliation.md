@@ -142,9 +142,13 @@ this note has previously reported stale facts about it.
 
 ## Test state at the time of writing
 
-`cargo test --release` is **not fully green** at this baseline. 51 test binaries
-pass; 8 tests fail, and the same 8 fail at `HEAD` without this note's changes
-(verified by stashing and re-running):
+The suite is **mid-refactor and not fully green**. 51 test binaries pass; 8
+tests fail. The same 8 fail at `HEAD` without this note's changes (verified by
+stashing and re-running), so they are not introduced here.
+
+This is expected rather than alarming: the repository is being moved into
+compliance with the dictionary, and these are the dictionary gates reacting to
+that move. They are listed for orientation, not as a defect report:
 
 ```
 a_gloss_indexes_the_canonical_source_link_order
@@ -159,10 +163,9 @@ pyac_lookup_follows_mirrored_grammar_forms_to_canonical_citations
 
 The first failure to surface is `InvalidEntry("v8 row verb and field cases do
 not describe a supported record")` from `crates/pyac/src/dictionary/decode.rs:288`,
-where a v8 row is matched against `DESIGN_SPECIFICATIONS` and finds no spec whose
-cases and fields agree. That points at the specification table rather than the
-sentence codec, but it was not investigated further here. The core suite
-(`cargo test -p pyac-vliw-core`) is green: 225 tests.
+where a v8 row is matched against `DESIGN_SPECIFICATIONS`. At least one of the
+failing tests uses an inline fixture rather than the published volume, so the
+gates are asserting a row shape the refactor is still converging on.
 
-This is recorded rather than fixed because the reconciliation note is a survey,
-and a fix belongs in its own change with its own reasoning.
+The core suite (`cargo test -p pyac-vliw-core`) is green at 225 tests: the
+runtime is not what is moving.

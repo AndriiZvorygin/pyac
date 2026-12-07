@@ -37,6 +37,9 @@
 //! is **detectable**: today both `count` and `total_bytes` can lie consistently and
 //! the header check passes.
 
+//! Named after `hyif hwus` ("front matter", unique translation).
+//! Pyac key: `hyif hwus`. Dictionary lookup: *written matter preceding the main text of a book*.
+
 use crate::{HEADER_BYTES, PyacError, WORDS_PER_CODELET, read_u16, write_u16};
 
 /// The header sentence's subject, `pyac` (`0xE904`, "language").

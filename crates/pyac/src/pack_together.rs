@@ -1,5 +1,8 @@
 //! Codelet-aware compaction for generated SSA names.
 
+//! Named after `pran hzet` ("pack together", unique translation).
+//! Pyac key: `pran hzet`. Dictionary lookup: *make more compact by or as if by pressing*.
+
 use pyac_vliw_core::{VersionedBinding, word_code};
 
 /// A generated **identifier**, Pyac key `hdif tyec` (*"a symbol that

@@ -14,7 +14,7 @@ pub(crate) fn validate_header(
     header: &[u8; HEADER_BYTES],
     file_bytes: u64,
 ) -> Result<u32, DictionaryReadError> {
-    let version = crate::pack_header::validate(header)?;
+    let version = crate::front_matter::validate(header)?;
     if version != FORMAT_VERSION {
         return Err(PyacError::UnsupportedVersion(version).into());
     }

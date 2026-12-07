@@ -337,7 +337,7 @@ fn lower_sentences(args: &[String]) -> Result<bool, String> {
             "dictionary has no `{language}` source-language forms"
         ));
     }
-    let lowered = pyac::sentence_lowering::lower_english_paragraph(&mut reader, &language, &source)
+    let lowered = pyac::simplify::lower_english_paragraph(&mut reader, &language, &source)
         .map_err(|error| error.to_string())?;
     std::fs::write(output_path, &lowered.bytes)
         .map_err(|error| format!("cannot write {}: {error}", output_path))?;

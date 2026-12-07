@@ -3,27 +3,27 @@
 mod assimilative_intake;
 pub mod enumeration_book;
 pub mod dictionary;
-pub mod iwsp;
+pub mod evaluate;
 pub mod unembellished_statement;
-pub mod pack_header;
-mod pack_view;
+pub mod front_matter;
+mod visual_aspect;
 pub mod semantic;
 pub mod sequential;
-pub mod sentence_lowering;
-pub mod ssa_name_compaction;
+pub mod simplify;
+pub mod pack_together;
 mod repositing;
 pub mod conceptual_category;
 
 pub use repositing::{PyacStorageSections, StorageSectionError, prepare_storage_sections};
 
 pub use enumeration_book::{CatalogError, PyacCatalog, parse_catalog_pya};
-pub use iwsp::{IwspError, IwspEvaluator, IwspScore, MAX_IWSP_WIDTH, SealedIwspEvaluator};
+pub use crate::evaluate::{IwspError, IwspEvaluator, IwspScore, MAX_IWSP_WIDTH, SealedIwspEvaluator};
 pub use unembellished_statement::{
     DateInstruction, VectorElements, VectorInstruction, decode_date, decode_quote_header,
     decode_vector, execute_date, execute_date_codelet, execute_vector, execute_vector_codelet,
     format_date, index_word,
 };
-pub use pack_view::{PyacPackView, decode_pack_view};
+pub use crate::visual_aspect::{PyacPackView, decode_pack_view};
 mod execution;
 
 pub use execution::pack::{execute_pack, execute_pack_sequential, execute_pack_with_parallelism};
@@ -274,7 +274,7 @@ pub fn encode_pack(codelets: &[[u16; WORDS_PER_CODELET]]) -> Result<Vec<u8>, Pya
     u32::try_from(total_bytes).map_err(|_| PyacError::TooManyCodelets)?;
     let mut bytes = vec![0; total_bytes];
 
-    pack_header::write(&mut bytes, FORMAT_VERSION)?;
+    front_matter::write(&mut bytes, FORMAT_VERSION)?;
 
     for (codelet_index, codelet) in codelets.iter().enumerate() {
         let start = HEADER_BYTES + codelet_index * CODELET_BYTES;

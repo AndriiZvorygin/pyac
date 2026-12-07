@@ -706,7 +706,7 @@ pub(crate) fn wide_elementwise_storage_probe()
     output_roots[0] = 0x2b73;
     for index in 1..output_roots.len() {
         output_roots[index] =
-            pyac::ssa_name_compaction::next_generated_ssa_root(output_roots[index - 1], 0, &[])
+            pyac::pack_together::next_generated_ssa_root(output_roots[index - 1], 0, &[])
                 .ok_or_else(|| io::Error::other("wide vector probe exhausted legal roots"))?;
     }
     let mut codelets = Vec::new();

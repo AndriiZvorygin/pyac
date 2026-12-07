@@ -95,7 +95,7 @@ fn the_english_role_names_are_gone() {
 fn identifiers_are_english_not_pya_spellings() {
     for file in [
         "src/dictionary/words.rs",
-        "src/iwsp.rs",
+        "src/evaluate.rs",
         "../pyac-vliw-core/src/semantics_runtime/iwsp_vector_ops.rs",
         "../pyac-vliw-core/src/semantics_runtime/programlet_vector_actions.rs",
         "../pyac-vliw-core/src/semantics_runtime/pluk_tlas.rs",
