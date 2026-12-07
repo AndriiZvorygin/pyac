@@ -247,7 +247,13 @@ but `decode … | head` is not — it fills the transcript with half a vocabular
 ## What not to do
 
 - **Do not reach into the `pyash` checkout to "fix" this repository.** It is a
-  sibling, not a dependency. If something is missing here, add it here.
+  sibling, not a dependency. If something is missing here, add it here. The
+  authoritative source for vocabulary, grammar cases, and word identities is
+  this repo's dictionary volume (`dictionary/reference.pyac`) and glyph source
+  (`dictionary/*.pya`). Use `pyac-dictionary lookup-entry`, `surface-entries`,
+  and the Rust tooling to resolve any question about a word or case. The
+  grammar reference at `docs/pyac-grammar-reference.md` is derived from this
+  repo's data and should be kept in sync when dictionary entries change.
 - **Do not add JavaScript.** Not a helper script, not a test harness. The point of
   the extraction is that the core is Rust and stays Rust.
 - **Do not write Python or bash scripts for dictionary operations.** Use the Rust
@@ -333,6 +339,16 @@ place, and reported in one place — and all three use the same logic.
 Do the work that was asked, in this repository. If a prerequisite turns out to be
 missing and lives in `pyash`, say so and stop rather than importing a subtree.
 The extraction is deliberate and narrow; keeping it narrow is the work.
+
+**For vocabulary and grammar questions**, use these sources in order:
+1. `pyac-dictionary lookup-entry dictionary/reference.pyac <word>` — full entry with definition, unique translation, lexical forms, and source links
+2. `pyac-dictionary surface-entries dictionary/reference.pyac en "<term>"` — find entries by English gloss
+3. `dictionary/*.pya` glyph source — the authored ground truth before compilation
+4. `docs/pyac-grammar-reference.md` — quick-reference for cases, type markers, and the compositional grid (derived from this repo's data)
+
+Do not consult the `pyash` checkout for word identities, case names, or grammar
+data. This repo's dictionary volume is the source of truth; the sister repo is
+derivative.
 
 ## Red, then green
 
