@@ -549,3 +549,80 @@ fn validate_function_name_against_signature_works() {
     assert!(result.is_err());
     assert!(result.unwrap_err().contains("convert"));
 }
+
+/// The enforcement tool validates rust_handler function names against their signatures.
+/// This test runs the enforcement on the real dictionary volume and verifies it finds
+/// violations (since existing functions use bare verb names, not full signature renderings).
+#[test]
+fn enforce_naming_finds_violations_in_real_volume() {
+    use std::fs::File;
+    use pyac::dictionary::read_volume;
+    
+    // Skip if volume is not present.
+    let volume_path = "dictionary/reference.pyac";
+    if !std::path::Path::new(volume_path).exists() {
+        eprintln!("skipping: {} not found", volume_path);
+        return;
+    }
+    
+    let file = File::open(volume_path).expect("failed to open volume");
+    let volume = read_volume(file).expect("failed to read volume");
+    
+    // Build lookup table.
+    let mut lookup = std::collections::HashMap::new();
+    for entry in &volume.entries {
+        let pyac_spelling: String = entry.identifier.iter()
+            .map(|&w| {
+                let mut buf = [0u8; 8];
+                match pyac_vliw_core::word_code::decode_tone_approximation(w, &mut buf) {
+                    Ok(len) => String::from_utf8_lossy(&buf[..len]).into_owned(),
+                    Err(_) => format!("0x{w:04x}"),
+                }
+            })
+            .collect::<Vec<_>>()
+            .join(" ");
+        
+        let english = if let Some(unique) = entry.unique_translation.first() {
+            &unique.surface
+        } else if let Some(trans) = entry.translation.first() {
+            &trans.surface
+        } else {
+            continue;
+        };
+        
+        lookup.insert(pyac_spelling, english.clone());
+    }
+    
+    // Count signatures with rust_handlers and check they have violations.
+    let mut checked = 0;
+    let mut violations = 0;
+    
+    for entry in &volume.entries {
+        for signature in &entry.operation_signatures {
+            if let Some(ref handler) = signature.rust_handler {
+                checked += 1;
+                
+                // Extract function name from handler path.
+                let function_name = handler.split("::").nth(1).unwrap_or(handler);
+                
+                // Validate - this should fail for bare verb names.
+                if pyac::dictionary::validate_function_name_against_signature(
+                    function_name,
+                    signature,
+                    &lookup,
+                ).is_err() {
+                    violations += 1;
+                }
+            }
+        }
+    }
+    
+    // We expect to find some signatures with rust_handlers.
+    assert!(checked > 0, "expected at least one signature with rust_handler");
+    
+    // All current functions use bare names, so we expect violations.
+    // (This will need updating when functions are renamed to full signature renderings.)
+    assert!(violations > 0, "expected violations for bare verb function names");
+    
+    eprintln!("enforce_naming: checked {} signatures, found {} violations", checked, violations);
+}
