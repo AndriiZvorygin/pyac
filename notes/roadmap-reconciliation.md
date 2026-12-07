@@ -17,6 +17,19 @@ a statement of intent, not a work plan, and nothing in `crates/` addresses it.
 Verification is by inspection of this checkout, not by running hardware. Where a
 claim rests on the verification ledger it is marked `[ledger]`.
 
+## Where the roadmap lives now
+
+The old roadmap and its variants stay in
+`~/hpuk/biography/artifacts/rpoku-project/roadmap/`. Its continuation is
+`roadmap-spel-rust-continuation.txt` in that directory, which records what has
+been accomplished since 2013, restates the still-open items, and names the
+areas the old file never reached (`0.4.6` nondeterminism and entropy, `0.4.E`
+learned models including the transformer).
+
+`pyac` is where the work happens now, so this note and that continuation are
+the two documents a reader needs: this one maps old intent to current code,
+that one carries the plan forward.
+
 ## Version
 
 The roadmap's numbering (`0.4.1.9.8.8`) is not semver — Cargo rejects a version
