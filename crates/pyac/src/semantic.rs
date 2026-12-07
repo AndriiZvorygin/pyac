@@ -15,16 +15,16 @@
 
 #[path = "semantic/arithmetic.rs"]
 mod arithmetic;
-#[path = "semantic/conditionals.rs"]
-mod conditionals;
-#[path = "semantic/errors.rs"]
-mod errors;
-#[path = "semantic/types.rs"]
-mod types;
-#[path = "semantic/vectors.rs"]
-mod vectors;
-#[path = "semantic/words.rs"]
-mod words;
+#[path = "semantic/conditional.rs"]
+mod conditional;
+#[path = "semantic/misapprehension.rs"]
+mod misapprehension;
+#[path = "semantic/kind.rs"]
+mod kind;
+#[path = "semantic/variable_quantity.rs"]
+mod variable_quantity;
+#[path = "semantic/word_form.rs"]
+mod word_form;
 
 pub use arithmetic::{
     decode_numeric_arithmetic, decode_numeric_invert, decode_numeric_plus,
@@ -32,17 +32,17 @@ pub use arithmetic::{
     execute_numeric_invert, execute_numeric_invert_codelet, execute_numeric_plus,
     execute_numeric_plus_codelet,
 };
-pub use conditionals::{
+pub use conditional::{
     decode_conditional_number, execute_conditional_number, execute_conditional_number_codelets,
 };
-pub use errors::SemanticError;
-pub use types::{
+pub use misapprehension::SemanticError;
+pub use kind::{
     ConditionalNumberInstruction, NumericArithmeticInstruction, NumericCodeletValue,
     NumericInvertInstruction, NumericOperandCase, NumericOperator, NumericPlusInstruction,
     NumericVectorArithmeticInstruction, NumericVectorOperand,
 };
-pub use vectors::{decode_numeric_vector_arithmetic, execute_numeric_vector_arithmetic};
-pub use words::GOLDEN_NUMERIC_PLUS_CODELET;
+pub use variable_quantity::{decode_numeric_vector_arithmetic, execute_numeric_vector_arithmetic};
+pub use word_form::GOLDEN_NUMERIC_PLUS_CODELET;
 
 #[cfg(test)]
 #[path = "semantic/tests.rs"]

@@ -1,8 +1,11 @@
 //! Conditional comparison: decode, then select an arm.
 
-use super::errors::*;
-use super::types::*;
-use super::words::*;
+//! Named after `gyot` ("conditional", unique translation).
+//! Pyac key: `gyot`. Dictionary lookup: *qualified by reservations*.
+
+use super::misapprehension::*;
+use super::kind::*;
+use super::word_form::*;
 use crate::WORDS_PER_CODELET;
 
 /// Decode a Pyash conditional with an inline numeric equality test and two

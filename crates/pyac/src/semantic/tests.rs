@@ -1,7 +1,7 @@
 //! The semantic decoders, checked against golden codelets.
 
 use super::super::semantic::*;
-use super::words::*;
+use super::word_form::*;
 use crate::WORDS_PER_CODELET;
 
 #[cfg(test)]

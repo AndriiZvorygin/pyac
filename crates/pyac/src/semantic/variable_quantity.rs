@@ -1,9 +1,12 @@
 //! Vector arithmetic: elementwise, with the width and sign rules.
 
+//! Named after `hnuc prif` ("variable quantity", unique translation).
+//! Pyac key: `hnuc prif`. Dictionary lookup: *a quantity that can assume any of a set of values*.
+
 use super::arithmetic::{execute_numeric_pair, expect};
-use super::errors::*;
-use super::types::*;
-use super::words::*;
+use super::misapprehension::*;
+use super::kind::*;
+use super::word_form::*;
 use crate::unembellished_statement::{UINT_SORT_DENOTE, decode_quote_header, index_word};
 use crate::{VectorElements, WORDS_PER_CODELET};
 

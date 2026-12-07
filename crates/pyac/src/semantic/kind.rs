@@ -1,6 +1,9 @@
 //! Numeric instruction shapes: what a decoded codelet means.
 
-use super::words::*;
+//! Named after `hbec nyit` ("kind", unique translation).
+//! Pyac key: `hbec nyit`. Dictionary lookup: *a category of things distinguished by some common characteristic or quality*.
+
+use super::word_form::*;
 use crate::VectorElements;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

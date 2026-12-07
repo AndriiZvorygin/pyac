@@ -1,5 +1,8 @@
 //! The semantic error and its display.
 
+//! Named after `hliim pcat` ("misapprehension", unique translation).
+//! Pyac key: `hliim pcat`. Dictionary lookup: *an understanding of something that is not correct*.
+
 /// The Pyac compound an error identity is spelled with, when the runtime knows
 /// one. A trace that says `dlek hwot` saves a reader a hex lookup; the number is
 /// still printed beside it, because the number is what a wire trace carries.

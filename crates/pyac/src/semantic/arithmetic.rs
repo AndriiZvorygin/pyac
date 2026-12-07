@@ -1,12 +1,15 @@
 //! Scalar arithmetic: decode a codelet, then run it.
 
-use super::errors::*;
-use super::types::*;
-use super::vectors::{
+//! Named after `kfik hgut` ("arithmetic", unique translation).
+//! Pyac key: `kfik hgut`. Dictionary lookup: *the branch of pure mathematics dealing with the theory of numerical calculations*.
+
+use super::misapprehension::*;
+use super::kind::*;
+use super::variable_quantity::{
     decode_numeric_vector_arithmetic, execute_numeric_vector_arithmetic,
     looks_like_numeric_vector_arithmetic,
 };
-use super::words::*;
+use super::word_form::*;
 use crate::WORDS_PER_CODELET;
 
 pub(super) fn expect(

@@ -1,5 +1,8 @@
 //! The HNUC words the semantic decoders compare against, and the golden codelet.
 
+//! Named after `tlat hfam` ("word form", unique translation).
+//! Pyac key: `tlat hfam`. Dictionary lookup: *the phonological or orthographic sound or appearance of a word*.
+
 use crate::WORDS_PER_CODELET;
 
 pub(super) const HEAD: u16 = 0x0149;
