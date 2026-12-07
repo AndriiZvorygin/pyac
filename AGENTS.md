@@ -373,12 +373,14 @@ Signed-off-by: <exact model id, e.g. gpt-6-luna>
 
 **DeepSeek harness:**
 ```
+Co-authored-by: <exact model id, e.g. qwen4-35b-a3b-ud-iq4-xs>
 harness: deepseek <version, e.g. 0.2.2-rc.5>
-Signed-off-by: <exact model id, e.g. qwen4-35b-a3b-ud-iq4-xs>
+Signed-off-by: <exact model id>
 ```
 
 **Pi harness:**
 ```
+Co-authored-by: <exact model id>
 harness: pi <version>
 Signed-off-by: <exact model id>
 ```
