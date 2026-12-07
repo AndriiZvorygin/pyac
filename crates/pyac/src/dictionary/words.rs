@@ -99,7 +99,7 @@ pub(super) const TRANSLATION: [u16; 1] = [26894]; // ryan
 /// **unique-translation** verb `nwuk ryan`: `nwuk` *unique* + `ryan`
 /// *translation*. Marks the row whose surface is the entry's disambiguating English
 /// handle. Same row shape as `ryan`; the verb is what separates them.
-pub(super) const NWUK_TRANSLATION: [u16; 2] = [0x2a26, 0x690e]; // nwuk ryan
+pub(super) const UNIQUE_TRANSLATION: [u16; 2] = [0x2a26, 0x690e]; // nwuk ryan
 pub(super) const SOURCE_LINK: [u16; 2] = [60462, 27992]; // rwoc hl6n
 pub(super) const DEFINITION: [u16; 2] = [43428, 51206]; // pcat nyif
 /// Retired v6 record marker, kept only so the source classifier rejects stale rows.

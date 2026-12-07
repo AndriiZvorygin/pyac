@@ -36,7 +36,7 @@ use super::volume::{DictionaryVolume, DictionaryVolumeEntry};
 use super::volume_records::PROFILE_VERSION_V9;
 use super::words::{
     ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, DECLARATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION,
-    DICTIONARY_ENTRY, ESSIVE, GRAMMATICAL_FORM, INSTRUMENTAL, LANGUAGE, NOMINATIVE, NWUK_TRANSLATION,
+    DICTIONARY_ENTRY, ESSIVE, GRAMMATICAL_FORM, INSTRUMENTAL, LANGUAGE, NOMINATIVE, UNIQUE_TRANSLATION,
     OPERATION_RESULT, OPERATION_SIGNATURE, PARAGRAPH, REALIS, SEQUENCE_WAY_CASE, SOURCE,
     SOURCE_LINK, TASK, TEXT_VERB, TRANSLATION, WORD_FORM, WORD_NOUN_CLASS,
 };
@@ -229,7 +229,7 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
         );
     }
     for form in &entry.unique_translation {
-        let verb = NWUK_TRANSLATION
+        let verb = UNIQUE_TRANSLATION
             .iter()
             .map(|word| spell(*word))
             .collect::<Vec<_>>()

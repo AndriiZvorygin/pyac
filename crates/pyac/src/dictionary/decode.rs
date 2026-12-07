@@ -25,7 +25,7 @@ use super::volume::{
 };
 use super::words::{
     ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION, ESSIVE,
-    GRAMMATICAL_FORM, INSTRUMENTAL, LANGUAGE, MOODS, NAME_TYPE, NWUK_TRANSLATION, OPERATION_RESULT,
+    GRAMMATICAL_FORM, INSTRUMENTAL, LANGUAGE, MOODS, NAME_TYPE, UNIQUE_TRANSLATION, OPERATION_RESULT,
     OPERATION_SIGNATURE, REALIS, SEQUENCE_WAY_CASE, SOURCE, SOURCE_LINK, TASK, TRANSLATION,
     WORD_FORM,
 };
@@ -46,10 +46,10 @@ enum ExpectedField {
     Clause,
 }
 
-/// A record specification: which verb identifies this record type, what cases
-/// it expects, and what field types appear in order. Used for validation and
-/// dispatch instead of hardcoded match arms.
-struct RecordSpec {
+/// A design specification (Pyac `pfif`): which verb identifies this record type,
+/// what cases it expects, and what field types appear in order. Used for validation
+/// and dispatch instead of hardcoded match arms.
+struct DesignSpecification {
     verb: &'static [u16],
     cases: &'static [u16],
     fields: &'static [ExpectedField],
@@ -58,53 +58,53 @@ struct RecordSpec {
 /// All known record types, keyed by their trailing verb words. The decoder
 /// looks up the verb in this table to determine what kind of record a row is,
 /// then validates that the cases and field types match.
-static RECORD_SPECS: &[RecordSpec] = &[
-    RecordSpec {
+static DESIGN_SPECIFICATIONS: &[DesignSpecification] = &[
+    DesignSpecification {
         verb: &WORD_FORM,
         cases: &[ACCUSATIVE],
         fields: &[ExpectedField::Vector],
     },
-    RecordSpec {
+    DesignSpecification {
         verb: &GRAMMATICAL_FORM,
         cases: &[ACCUSATIVE],
         fields: &[ExpectedField::Word],
     },
-    RecordSpec {
+    DesignSpecification {
         verb: &TRANSLATION,
         cases: &[LANGUAGE, ACCUSATIVE],
         fields: &[ExpectedField::Text, ExpectedField::Text],
     },
-    RecordSpec {
-        verb: &NWUK_TRANSLATION,
+    DesignSpecification {
+        verb: &UNIQUE_TRANSLATION,
         cases: &[LANGUAGE, ACCUSATIVE],
         fields: &[ExpectedField::Text, ExpectedField::Text],
     },
-    RecordSpec {
+    DesignSpecification {
         verb: &SOURCE_LINK,
         cases: &[LANGUAGE, SOURCE, DESTINATION, INSTRUMENTAL],
         fields: &[ExpectedField::Text; 4],
     },
-    RecordSpec {
+    DesignSpecification {
         verb: &DEFINITION,
         cases: &[LANGUAGE, ACCUSATIVE, SEQUENCE_WAY_CASE],
         fields: &[ExpectedField::Text, ExpectedField::Text, ExpectedField::Number],
     },
-    RecordSpec {
+    DesignSpecification {
         verb: &TASK,
         cases: &[COMITATIVE],
         fields: &[ExpectedField::Vector],
     },
-    RecordSpec {
+    DesignSpecification {
         verb: &SOURCE_LINK,
         cases: &[DESTINATION],
         fields: &[ExpectedField::Vector],
     },
-    RecordSpec {
+    DesignSpecification {
         verb: &OPERATION_SIGNATURE,
         cases: &[SOURCE],
         fields: &[ExpectedField::Clause],
     },
-    RecordSpec {
+    DesignSpecification {
         verb: &OPERATION_SIGNATURE,
         cases: &[SOURCE, INSTRUMENTAL],
         fields: &[ExpectedField::Clause, ExpectedField::Text],
@@ -112,8 +112,8 @@ static RECORD_SPECS: &[RecordSpec] = &[
 ];
 
 /// Find the record spec matching a given verb.
-fn find_record_spec(verb: &[u16]) -> Option<&'static RecordSpec> {
-    RECORD_SPECS.iter().find(|spec| spec.verb == verb)
+fn find_design_specification(verb: &[u16]) -> Option<&'static DesignSpecification> {
+    DESIGN_SPECIFICATIONS.iter().find(|spec| spec.verb == verb)
 }
 
 /// Check whether actual cases match the expected case pattern.
@@ -268,7 +268,7 @@ pub(super) fn decode_entry(
         let verb = record.verb.as_slice();
 
         // Look up the record spec by verb, then validate cases and field types.
-        let Some(spec) = find_record_spec(verb) else {
+        let Some(spec) = find_design_specification(verb) else {
             return Err(DictionaryVolumeError::InvalidEntry(
                 "v8 row verb does not match any known record type",
             ));
@@ -276,7 +276,7 @@ pub(super) fn decode_entry(
 
         // Validate that this row matches at least one spec for this verb.
         // Multiple specs can share a verb (e.g., SOURCE_LINK has two forms).
-        let matching_specs: Vec<&RecordSpec> = RECORD_SPECS
+        let matching_specs: Vec<&DesignSpecification> = DESIGN_SPECIFICATIONS
             .iter()
             .filter(|s| s.verb == verb)
             .filter(|s| cases_match(cases.as_slice(), s.cases))
@@ -310,7 +310,7 @@ pub(super) fn decode_entry(
                     });
                 }
             }
-        } else if verb == NWUK_TRANSLATION {
+        } else if verb == UNIQUE_TRANSLATION {
             if let (Field::Text(_, language), Field::Text(_, surface)) = (&fields[0], &fields[1]) {
                 if language != "pyac" {
                     let normalized = surface.nfc().collect();
