@@ -3,6 +3,35 @@ use std::path::{Path, PathBuf};
 
 use pyac::dictionary::DictionaryFileReader;
 
+/// Map common full language names to their ISO 639-1 two-letter codes.
+/// Returns None if the input is not a recognized full language name.
+fn normalize_language_name(name: &str) -> Option<&'static str> {
+    match name.to_lowercase().as_str() {
+        "english" => Some("en"),
+        "arabic" => Some("ar"),
+        "chinese" => Some("zh"),
+        "french" => Some("fr"),
+        "german" => Some("de"),
+        "spanish" => Some("es"),
+        "italian" => Some("it"),
+        "japanese" => Some("ja"),
+        "korean" => Some("ko"),
+        "russian" => Some("ru"),
+        "portuguese" => Some("pt"),
+        "dutch" => Some("nl"),
+        "swedish" => Some("sv"),
+        "norwegian" => Some("no"),
+        "danish" => Some("da"),
+        "finnish" => Some("fi"),
+        "polish" => Some("pl"),
+        "turkish" => Some("tr"),
+        "greek" => Some("el"),
+        "hebrew" => Some("he"),
+        "hindi" => Some("hi"),
+        _ => None,
+    }
+}
+
 #[path = "pyac_curation.rs"]
 mod curation;
 #[path = "pyac_linker.rs"]
@@ -148,14 +177,24 @@ fn run(args: &[String]) -> Result<bool, String> {
     let Some(first) = tail.first() else {
         return Err("the `from` case needs a lookup form".to_owned());
     };
-    let explicit_language = (tail.len() > 1
-        && (first == "pyac"
-            || reader
-                .metadata()
-                .languages
-                .iter()
-                .any(|language| language.eq_ignore_ascii_case(first))))
-    .then(|| first.clone());
+    
+    // Check if first argument is a language (either direct code or full name)
+    let explicit_language = if tail.len() > 1 {
+        if first == "pyac" {
+            Some(first.clone())
+        } else if reader.metadata().languages.iter().any(|lang| lang.eq_ignore_ascii_case(first)) {
+            // Direct language code match (e.g., "en", "fr")
+            Some(first.clone())
+        } else if let Some(code) = normalize_language_name(first) {
+            // Full language name mapped to code (e.g., "english" -> "en")
+            Some(code.to_string())
+        } else {
+            None
+        }
+    } else {
+        None
+    };
+    
     let query = tail[usize::from(explicit_language.is_some())..].join(" ");
     if query.is_empty() {
         return Err("the `from` case needs a lookup form".to_owned());
