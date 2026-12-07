@@ -36,7 +36,7 @@ Cases are built from **context × axis**. The surface syntax is `<keyword> <cont
 | person (`pa`) | `fromperson` → person_source_case_ (`froh`, 0x6667) | `with` → comitative_case_ (`mwah`, 0x490F) | `for` → dative_case_ (`yi`, 0x207E) | canonical |
 | social (`co`) | `fromgroup` → social_source_case_ (`floh`, 0x6367) | `among` → associative_case_ (`sa7`, 0x453E) | `intogroup` → benefactive_case_ (`pwah`, 0x4927) | canonical |
 | discourse (`xa`) | `fromtext` → discourse_source_case_ (`fyeh`, 0x5867) | `accordingto` → evidential_case_ (`nwah`, 0x4937) | `totext` → quotative_case_ (`twoh`, 0x6157) | canonical |
-| quantity (`pweh`) | `times` → multiplicative_case_ (`tloh`, 0x6357) | `count` → quantity_way_case_ (`dwoh`, 0x619F) | `per` → quantity_destination_case_ (`bweh`, 0x598F) | canonical |
+| quantity (`pweh`) | `times` → multiplicative_case_ (`tloh`, 0x6357) | `how-much` → quantity_way_case_ (`dwoh`, 0x619F) | `per` → quantity_destination_case_ (`bweh`, 0x598F) | canonical |
 | limit (`dzeh`) | `atleast` → limit_source_case_ (`kwuh`, 0x5117) | `exactly` → limit_way_case_ (`pwuh`, 0x5127) | `atmost` → limit_destination_case_ (`fyuh`, 0x5067) | canonical |
 | sequence (`kfuh`) | `fromindex` → sequence_source_case_ (`jlah`, 0x4BAF) | `atindex` → sequence_way_case_ (`pwoh`, 0x6127) | `toindex` → sequence_destination_case_ (`fwuh`, 0x5167) | canonical |
 | instrument | — | `yu` (instrumental_case_) | — | candidate |
