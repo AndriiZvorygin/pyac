@@ -1,6 +1,6 @@
 //! Sentences: the words a codelet run carries, and where a case ends.
 
-use super::super::reader::DictionaryReadError;
+use super::super::lector::DictionaryReadError;
 use crate::WORDS_PER_CODELET;
 use crate::unembellished_statement::decode_quote_header;
 use std::io::{Read, Seek};

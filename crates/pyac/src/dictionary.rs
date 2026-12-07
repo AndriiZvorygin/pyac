@@ -1,13 +1,13 @@
-mod compile;
+mod code_compiler;
 mod decode;
 mod glyph_words;
 mod index;
-mod index_pack;
-mod model;
-mod operation;
-mod parts;
-mod pyac;
-mod reader;
+mod lookup_index;
+mod visual_representation;
+mod operation_signature;
+mod incomplete_piece;
+mod interpret;
+mod lector;
 mod reader_codec;
 mod reader_entries;
 mod reader_index;
@@ -15,31 +15,31 @@ mod reader_legacy;
 mod reader_lookup;
 mod reader_open;
 mod render;
-mod reverse_index;
+mod musical_inversion;
 mod source;
 mod volume;
 mod volume_records;
 mod window;
 mod wire;
-mod words;
+mod spelling;
 
-pub use compile::source_to_volume;
+pub use code_compiler::source_to_volume;
 pub use decode::read_volume;
 pub use glyph_words::{spell_digits, spell_number};
 pub use index::DictionaryIndex;
-pub use index_pack::{canonical_pyac_spelling, companion_index_path};
-pub use model::{DictionaryEntry, DictionaryIndexError, LexicalForm, SourceGloss, SourceLink};
-pub use operation::{
+pub use lookup_index::{canonical_pyac_spelling, companion_index_path};
+pub use visual_representation::{DictionaryEntry, DictionaryIndexError, LexicalForm, SourceGloss, SourceLink};
+pub use operation_signature::{
     ArgumentSlot, OperationParameter, OperationResult, OperationSignature, OperationSignatureKey,
 };
-pub use parts::{
+pub use incomplete_piece::{
     DictionaryParts, PROFILE_SOURCE_FILE, PartsError, apportion_volume, assemble_parts,
     shard_file_name,
 };
-pub use pyac::{decode_pyac_source, signature_to_pyash_english, validate_function_name_against_signature};
-pub use reader::{DictionaryFileReader, DictionaryReadError, DictionarySection};
+pub use interpret::{decode_pyac_source, signature_to_pyash_english, validate_function_name_against_signature};
+pub use lector::{DictionaryFileReader, DictionaryReadError, DictionarySection};
 pub use render::DecodeError;
-pub use reverse_index::{ReverseUniqueIndex, UniqueResolution};
+pub use musical_inversion::{ReverseUniqueIndex, UniqueResolution};
 pub use source::{
     ArgumentRecord, DictionarySource, EntryRecord, GlyphError, LexicalFormRecord, ResultRecord,
     SignatureRecord, SourceError, SourceGlossRecord, SourceLinkRecord, VolumeMetadataRecord,

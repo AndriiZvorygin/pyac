@@ -20,7 +20,7 @@
 use std::fmt::Write;
 use std::io::Cursor;
 
-use super::words::{NUMBER_DIGIT_WORDS, NUMBER_WORD};
+use super::spelling::{NUMBER_DIGIT_WORDS, NUMBER_WORD};
 use crate::WORDS_PER_CODELET;
 
 /// The text quote header, which opens a UTF-16 payload.

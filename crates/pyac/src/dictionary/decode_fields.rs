@@ -2,7 +2,7 @@
 
 use super::super::reader_codec::{Sentence, take_number, take_text, take_uint32, take_vector};
 use super::super::volume::DictionaryVolumeError;
-use super::super::words::{
+use super::super::spelling::{
     CLAUSE_TAIL, DEPENDENT_CLAUSE, MOODS, NUMBER_QUOTE, TEXT_QUOTE, WORD_NOUN_CLASS,
 };
 

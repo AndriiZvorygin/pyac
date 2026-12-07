@@ -1,11 +1,11 @@
 //! Entry reads, index lookups, and the legacy (v2/v3) index paths.
 
-use super::reader::{DictionaryFileReader, DictionaryReadError};
+use super::lector::{DictionaryFileReader, DictionaryReadError};
 use super::reader_codec::{
     RecordSubject, read_sentence, read_sentence_v4, take_record_subject, take_text,
 };
 use super::volume::DictionaryVolumeEntry;
-use super::words::{
+use super::spelling::{
     COMITATIVE, DECLARATIVE, DESTINATION, DICTIONARY_ENTRY, ESSIVE, INSTRUMENTAL, REALIS, SOURCE,
     TEXT_QUOTE,
 };

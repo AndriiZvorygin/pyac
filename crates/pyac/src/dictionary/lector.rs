@@ -1,9 +1,12 @@
-use super::index_pack::SidecarIndex;
+//! Named after `hrak drac` ("lector", unique translation).
+//! Pyac key: `hrak drac`. Dictionary lookup: *a person who reads*.
+
+use super::lookup_index::SidecarIndex;
 use super::reader_codec::{Sentence, read_codelet, read_sentence, read_sentence_v4};
 use super::reader_index::next_canonical_offset_after;
 use super::volume::{DictionaryMetadata, DictionaryVolumeError};
 use super::window::Window;
-use super::words::{
+use super::spelling::{
     CLAUSE_TAIL, COMITATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION, ESSIVE, INSTRUMENTAL,
     REALIS, SOURCE,
 };

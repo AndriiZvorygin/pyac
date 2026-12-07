@@ -10,9 +10,12 @@
 //! A surface no entry carries, or one several entries carry, is not a legal
 //! label; [`ReverseUniqueIndex::resolve`] reports which case applies.
 
+//! Named after `grut` ("musical inversion", unique translation).
+//! Pyac key: `grut`. Dictionary lookup: *the reversal of a series of notes*.
+
 use std::collections::{BTreeMap, HashSet};
 
-use super::index_pack::normalize_surface;
+use super::lookup_index::normalize_surface;
 use super::volume::DictionaryVolume;
 
 /// How one surface resolved against the unique-translation index.

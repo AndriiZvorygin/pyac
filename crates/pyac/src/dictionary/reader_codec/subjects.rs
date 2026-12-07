@@ -1,7 +1,7 @@
 //! What a record is about: a name, or a text.
 
-use super::super::reader::DictionaryReadError;
-use super::super::words::{NOMINATIVE, TEXT_QUOTE, WORD_NOUN_CLASS};
+use super::super::lector::DictionaryReadError;
+use super::super::spelling::{NOMINATIVE, TEXT_QUOTE, WORD_NOUN_CLASS};
 use crate::unembellished_statement::decode_quote_header;
 
 use super::sentences::Sentence;

@@ -7,7 +7,7 @@ use crate::{WORDS_PER_CODELET, encode_pack};
 use super::super::volume::{DictionaryVolumeEntry, DictionaryVolumeError};
 use super::super::volume_records::signature_words;
 use super::super::wire::{Field, Subject, Value, encode_index_sentence_v5};
-use super::super::words::{DESTINATION, ESSIVE, LOCATIVE, SOURCE};
+use super::super::spelling::{DESTINATION, ESSIVE, LOCATIVE, SOURCE};
 use super::{INDEX_SCHEMA, definition_terms, normalize_surface};
 
 pub fn encode_index_pack(

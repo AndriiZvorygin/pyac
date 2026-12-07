@@ -10,8 +10,11 @@
 //! means. The gates exist to prove the CLI agrees with itself; they cannot do that
 //! if the test's idea of compile is a separate implementation.
 
-use super::model::{LexicalForm, SourceGloss, SourceLink};
-use super::operation::{ArgumentSlot, OperationParameter, OperationResult, OperationSignature};
+//! Named after `hk6n` ("code compiler", unique translation).
+//! Pyac key: `hk6n`. Dictionary lookup: *a program that compiles code*.
+
+use super::visual_representation::{LexicalForm, SourceGloss, SourceLink};
+use super::operation_signature::{ArgumentSlot, OperationParameter, OperationResult, OperationSignature};
 use super::source::DictionarySource;
 use super::volume::{
     DictionaryMetadata, DictionaryVolume, DictionaryVolumeEntry, DictionaryVolumeError,

@@ -28,13 +28,16 @@
 //! `dictionary_gates/glyph.rs` renders the published volume, parses the text back, and
 //! requires the same codelets. `pyac_record_coverage.rs` measures the whole volume.
 
+//! Named after `ryan tyif` ("interpret", unique translation).
+//! Pyac key: `ryan tyif`. Dictionary lookup: *translate or explain the meaning of*.
+
 use std::fmt::Write;
 
 use super::glyph_words;
 use super::render::DecodeError;
 use super::volume::{DictionaryVolume, DictionaryVolumeEntry};
 use super::volume_records::PROFILE_VERSION_V9;
-use super::words::{
+use super::spelling::{
     ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, DECLARATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION,
     DICTIONARY_ENTRY, ESSIVE, GRAMMATICAL_FORM, INSTRUMENTAL, LANGUAGE, NOMINATIVE, UNIQUE_TRANSLATION,
     FINAL_RESULT, OPERATION_SIGNATURE, PARAGRAPH, REALIS, SEQUENCE_WAY_CASE, SOURCE,
@@ -399,7 +402,7 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
     Ok(())
 }
 
-fn signature_sentence_words(signature: &super::operation::OperationSignature) -> Vec<u16> {
+fn signature_sentence_words(signature: &super::operation_signature::OperationSignature) -> Vec<u16> {
     let mut words = Vec::new();
     for argument in &signature.arguments {
         // Signature position identifies the type directly. Preserve its words
@@ -427,7 +430,7 @@ fn signature_sentence_words(signature: &super::operation::OperationSignature) ->
 /// The lookup table maps Pyac spellings to their English unique translations or
 /// translations. Words not found in the dictionary are kept as their Pyac spelling.
 pub fn signature_to_pyash_english(
-    signature: &super::operation::OperationSignature,
+    signature: &super::operation_signature::OperationSignature,
     lookup: &std::collections::HashMap<String, String>,
 ) -> String {
     let words = signature_sentence_words(signature);
@@ -453,7 +456,7 @@ pub fn signature_to_pyash_english(
 /// to ensure that function names are derived from their signatures.
 pub fn validate_function_name_against_signature(
     function_name: &str,
-    signature: &super::operation::OperationSignature,
+    signature: &super::operation_signature::OperationSignature,
     lookup: &std::collections::HashMap<String, String>,
 ) -> Result<(), String> {
     let expected = signature_to_pyash_english(signature, lookup);
@@ -506,11 +509,11 @@ mod operation_signature_tests {
     #[test]
     fn results_render_inside_the_signature_clause() {
         let word = |spelling| pyac_vliw_core::word_code::encode(spelling).unwrap();
-        let signature = super::super::operation::OperationSignature {
+        let signature = super::super::operation_signature::OperationSignature {
             verb: vec![word("tyac")],
             mood: vec![word("tu")],
             arguments: Vec::new(),
-            results: vec![super::super::operation::OperationResult {
+            results: vec![super::super::operation_signature::OperationResult {
                 noun_class: vec![word("bluh")],
             }],
             rust_handler: None,

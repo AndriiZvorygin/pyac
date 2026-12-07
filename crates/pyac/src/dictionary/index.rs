@@ -1,4 +1,4 @@
-use super::operation::{self, OperationPosting};
+use super::operation_signature::{self, OperationPosting};
 use super::{
     DictionaryEntry, DictionaryIndexError, OperationSignature, OperationSignatureKey, SourceLink,
 };
@@ -80,7 +80,7 @@ impl DictionaryIndex {
                 }
             }
             for form in &entry.word_form {
-                if form.is_empty() || super::index_pack::pyac_word_form_surface(form).is_none() {
+                if form.is_empty() || super::lookup_index::pyac_word_form_surface(form).is_none() {
                     return Err(DictionaryIndexError::InvalidWordForm {
                         key: entry.identifier.clone(),
                         form: form.clone(),
@@ -129,33 +129,33 @@ impl DictionaryIndex {
                 surface_postings.push(SurfacePosting {
                     entry_index,
                     language: form.language.clone(),
-                    normalized: super::index_pack::normalize_surface(&form.language, &form.surface),
+                    normalized: super::lookup_index::normalize_surface(&form.language, &form.surface),
                 });
             }
             for word_form in &entry.word_form {
-                if let Some(surface) = super::index_pack::pyac_word_form_surface(word_form) {
+                if let Some(surface) = super::lookup_index::pyac_word_form_surface(word_form) {
                     surface_postings.push(SurfacePosting {
                         entry_index,
                         language: "pyac".to_owned(),
-                        normalized: super::index_pack::normalize_surface("pyac", &surface),
+                        normalized: super::lookup_index::normalize_surface("pyac", &surface),
                     });
                 }
             }
-            if let Some(surface) = super::index_pack::pyac_word_form_surface(&entry.identifier) {
+            if let Some(surface) = super::lookup_index::pyac_word_form_surface(&entry.identifier) {
                 surface_postings.push(SurfacePosting {
                     entry_index,
                     language: "pyac".to_owned(),
-                    normalized: super::index_pack::normalize_surface("pyac", &surface),
+                    normalized: super::lookup_index::normalize_surface("pyac", &surface),
                 });
             }
             for grammatical_form in &entry.grammatical_form {
                 if let Some(surface) =
-                    super::index_pack::pyac_word_form_surface(&[*grammatical_form])
+                    super::lookup_index::pyac_word_form_surface(&[*grammatical_form])
                 {
                     surface_postings.push(SurfacePosting {
                         entry_index,
                         language: "pyac".to_owned(),
-                        normalized: super::index_pack::normalize_surface("pyac", &surface),
+                        normalized: super::lookup_index::normalize_surface("pyac", &surface),
                     });
                 }
             }
@@ -203,7 +203,7 @@ impl DictionaryIndex {
                 ))
         });
         operation_postings.sort_unstable_by(|left, right| {
-            operation::compare_signatures(
+            operation_signature::compare_signatures(
                 &entries[left.entry_index].operation_signatures[left.signature_index],
                 &entries[right.entry_index].operation_signatures[right.signature_index],
             )
@@ -242,7 +242,7 @@ impl DictionaryIndex {
         language: &str,
         surface: &str,
     ) -> impl Iterator<Item = &DictionaryEntry> {
-        let normalized = super::index_pack::normalize_surface(language, surface);
+        let normalized = super::lookup_index::normalize_surface(language, surface);
         let start = self.surface_postings.partition_point(|posting| {
             (posting.language.as_str(), posting.normalized.as_str())
                 < (language, normalized.as_str())
@@ -261,7 +261,7 @@ impl DictionaryIndex {
         key: &OperationSignatureKey,
     ) -> impl Iterator<Item = (&DictionaryEntry, &OperationSignature)> {
         let start = self.operation_postings.partition_point(|posting| {
-            operation::compare_signature_to_key(
+            operation_signature::compare_signature_to_key(
                 &self.entries[posting.entry_index].operation_signatures[posting.signature_index],
                 key,
             )
@@ -270,7 +270,7 @@ impl DictionaryIndex {
         self.operation_postings[start..]
             .iter()
             .take_while(move |posting| {
-                operation::compare_signature_to_key(
+                operation_signature::compare_signature_to_key(
                     &self.entries[posting.entry_index].operation_signatures
                         [posting.signature_index],
                     key,
@@ -373,7 +373,7 @@ fn validate_entry(
         return Err(DictionaryIndexError::EmptyKey);
     }
     for signature in &entry.operation_signatures {
-        if let Some(reason) = operation::validate_signature(signature) {
+        if let Some(reason) = operation_signature::validate_signature(signature) {
             return Err(DictionaryIndexError::InvalidOperationSignature {
                 key: entry.identifier.clone(),
                 reason,

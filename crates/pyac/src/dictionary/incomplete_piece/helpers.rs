@@ -3,7 +3,7 @@
 use super::LineShape;
 use crate::dictionary::reader_codec::{RecordSubject, take_record_subject};
 use crate::dictionary::source::encode_line;
-use crate::dictionary::words::{
+use crate::dictionary::spelling::{
     CLAUSE_TAIL, DECLARATIVE, DEPENDENT_CLAUSE, DICTIONARY_ENTRY, LEGACY_COMPONENT,
     OPERATION_SIGNATURE, REALIS,
 };

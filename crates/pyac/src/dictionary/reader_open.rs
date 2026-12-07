@@ -3,8 +3,8 @@
 //! V4 reads its table of contents; v5 derives the entries range from the profile
 //! boundary and pack length. Entry bodies are pulled on demand through `Window`.
 
-use super::index_pack::load_or_rebuild;
-use super::reader::{DictionaryFileReader, DictionaryReadError, DictionarySection, ProfileRecords};
+use super::lookup_index::load_or_rebuild;
+use super::lector::{DictionaryFileReader, DictionaryReadError, DictionarySection, ProfileRecords};
 use super::reader_codec::{
     Sentence, parse_marker, parse_metadata, parse_toc, parse_toc_v4, read_sentence,
     validate_header, validate_sections, validate_sections_v4, validate_sections_v5,

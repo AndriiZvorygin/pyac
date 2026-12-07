@@ -1,7 +1,10 @@
+//! Named after `hpum pfic` ("visual representation", unique translation).
+//! Pyac key: `hpum pfic`. Dictionary lookup: *the visual appearance of something*.
+
 use std::fmt::{Display, Formatter};
 use std::ops::Range;
 
-use super::operation::OperationSignature;
+use super::operation_signature::OperationSignature;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DictionaryIndexError {

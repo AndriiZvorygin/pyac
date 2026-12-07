@@ -1,6 +1,6 @@
 //! The container header and the codelet reader.
 
-use super::super::reader::DictionaryReadError;
+use super::super::lector::DictionaryReadError;
 use crate::{CODELET_BYTES, FORMAT_VERSION, HEADER_BYTES, PyacError, WORDS_PER_CODELET};
 use std::io::{Read, Seek, SeekFrom};
 

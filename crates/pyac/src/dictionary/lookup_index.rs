@@ -3,18 +3,21 @@
 //! Its **computer address**, Pyac key `kyut hdiis` (Open English WordNet 2025
 //! `n:06367922-n`), is the code used to locate stored information.
 
-#[path = "index_pack/encode.rs"]
+//! Named after `lwat txik` ("index number", unique translation).
+//! Pyac key: `lwat txik`. Dictionary lookup: *a number that identifies an index entry*.
+
+#[path = "lookup_index/encode.rs"]
 mod encode;
-#[path = "index_pack/path.rs"]
+#[path = "lookup_index/path.rs"]
 mod path;
-#[path = "index_pack/read.rs"]
+#[path = "lookup_index/read.rs"]
 mod read;
 
 use std::io::Cursor;
 use std::ops::Range;
 use unicode_normalization::UnicodeNormalization;
 
-use super::reader::DictionaryReadError;
+use super::lector::DictionaryReadError;
 use super::reader_codec::read_sentence;
 use pyac_vliw_core::text_encode::CODELET_WIDTH;
 

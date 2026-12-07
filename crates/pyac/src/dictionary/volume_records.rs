@@ -1,7 +1,7 @@
-use super::operation::{ArgumentSlot, OperationSignature};
+use super::operation_signature::{ArgumentSlot, OperationSignature};
 use super::volume::{DictionaryMetadata, DictionaryVolumeError};
 use super::wire::{Field, Value, encode_text_sentence};
-use super::words::{ACCUSATIVE, COMITATIVE, DESTINATION, ESSIVE, SOURCE};
+use super::spelling::{ACCUSATIVE, COMITATIVE, DESTINATION, ESSIVE, SOURCE};
 use super::{DictionaryEntry, DictionaryVolumeEntry};
 use crate::WORDS_PER_CODELET;
 
@@ -116,7 +116,7 @@ pub(super) fn encode_entry_v9(
     if entry.identifier.is_empty() {
         return Err(DictionaryVolumeError::InvalidEntry("key must be non-empty"));
     }
-    let source = super::pyac::entry_source(entry).map_err(|error| {
+    let source = super::interpret::entry_source(entry).map_err(|error| {
         DictionaryVolumeError::InvalidEntry(Box::leak(error.to_string().into_boxed_str()))
     })?;
     let mut output = Vec::new();

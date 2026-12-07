@@ -18,12 +18,12 @@
 
 use std::io::{Read, Seek};
 
-use super::reader::DictionaryFileReader;
+use super::lector::DictionaryFileReader;
 use super::reader_codec::Sentence;
 use super::volume::{
     DictionaryMetadata, DictionaryVolume, DictionaryVolumeEntry, DictionaryVolumeError,
 };
-use super::words::{
+use super::spelling::{
     ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION, ESSIVE,
     GRAMMATICAL_FORM, INSTRUMENTAL, LANGUAGE, MOODS, NAME_TYPE, UNIQUE_TRANSLATION, FINAL_RESULT,
     OPERATION_SIGNATURE, REALIS, SEQUENCE_WAY_CASE, SOURCE, SERIES_LINK, TASK, TRANSLATION,
@@ -303,7 +303,7 @@ pub(super) fn decode_entry(
             if let (Field::Text(_, language), Field::Text(_, surface)) = (&fields[0], &fields[1]) {
                 if language != "pyac" {
                     let normalized = surface.nfc().collect();
-                    entry.translation.push(super::model::LexicalForm {
+                    entry.translation.push(super::visual_representation::LexicalForm {
                         language: language.clone(),
                         surface: surface.clone(),
                         normalized,
@@ -314,7 +314,7 @@ pub(super) fn decode_entry(
             if let (Field::Text(_, language), Field::Text(_, surface)) = (&fields[0], &fields[1]) {
                 if language != "pyac" {
                     let normalized = surface.nfc().collect();
-                    entry.unique_translation.push(super::model::LexicalForm {
+                    entry.unique_translation.push(super::visual_representation::LexicalForm {
                         language: language.clone(),
                         surface: surface.clone(),
                         normalized,
@@ -329,7 +329,7 @@ pub(super) fn decode_entry(
                 Field::Text(_, relation),
             ) = (&fields[0], &fields[1], &fields[2], &fields[3])
             {
-                entry.source_links.push(super::model::SourceLink {
+                entry.source_links.push(super::visual_representation::SourceLink {
                     dataset: dataset.clone(),
                     release: release.clone(),
                     identifier: identifier.clone(),
@@ -345,7 +345,7 @@ pub(super) fn decode_entry(
                         "source gloss atindex does not resolve to a source-link row",
                     ),
                 )?;
-                entry.source_glosses.push(super::model::SourceGloss {
+                entry.source_glosses.push(super::visual_representation::SourceGloss {
                     language: language.clone(),
                     text: text.clone(),
                     dataset: source_link.dataset.clone(),
@@ -385,7 +385,7 @@ pub(super) fn decode_entry(
 pub(super) fn decode_signature_sentence(
     words: &[u16],
     boundaries: &[bool],
-) -> Result<super::operation::OperationSignature, DictionaryVolumeError> {
+) -> Result<super::operation_signature::OperationSignature, DictionaryVolumeError> {
     if words.is_empty() || words.len() != boundaries.len() {
         return Err(DictionaryVolumeError::InvalidEntry(
             "operation signature clause has invalid boundaries",
@@ -438,13 +438,13 @@ pub(super) fn decode_signature_sentence(
             .get(result_marker_start..result_marker_start + FINAL_RESULT.len())
             == Some(&FINAL_RESULT[..]);
         if is_result {
-            results.push(super::operation::OperationResult {
+            results.push(super::operation_signature::OperationResult {
                 noun_class: noun_class.to_vec(),
             });
             start = result_marker_start + FINAL_RESULT.len();
         } else {
-            arguments.push(super::operation::OperationParameter {
-                case_type: super::operation::ArgumentSlot {
+            arguments.push(super::operation_signature::OperationParameter {
+                case_type: super::operation_signature::ArgumentSlot {
                     grammatical_case: words[case_start..=end].to_vec(),
                     noun_class: noun_class.to_vec(),
                 },
@@ -458,7 +458,7 @@ pub(super) fn decode_signature_sentence(
             "operation signature has no verb",
         ));
     }
-    Ok(super::operation::OperationSignature {
+    Ok(super::operation_signature::OperationSignature {
         verb,
         mood: vec![mood],
         arguments,
@@ -478,7 +478,7 @@ fn is_native_definition_row(sentence: &Sentence) -> bool {
 pub(super) fn native_definition_words(
     sentence: &Sentence,
 ) -> Result<&[u16], DictionaryVolumeError> {
-    use super::words::MOODS;
+    use super::spelling::MOODS;
 
     let words = &sentence.words;
     let predicate_start = words.len().saturating_sub(1 + DEFINITION.len());

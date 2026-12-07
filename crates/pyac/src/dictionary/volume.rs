@@ -1,6 +1,6 @@
 use std::fmt::{Display, Formatter};
 
-use super::operation::OperationSignature;
+use super::operation_signature::OperationSignature;
 use super::volume_records::{encode_entry_v9, profile_records_v9};
 use super::{DictionaryIndex, DictionaryIndexError, LexicalForm, SourceGloss, SourceLink};
 use crate::{PyacError, WORDS_PER_CODELET, encode_pack};
@@ -403,7 +403,7 @@ fn encode_dictionary_parts(
     let _validated_index = index;
     let volume_bytes = encode_pack(&codelets)?;
     let index_bytes = if with_index {
-        Some(super::index_pack::encode_index_pack(
+        Some(super::lookup_index::encode_index_pack(
             &volume_bytes,
             &input_entries,
             &entry_offsets,

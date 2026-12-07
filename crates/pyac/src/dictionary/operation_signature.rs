@@ -45,6 +45,9 @@
 //! shipped signature is input-only; the field remains available for outputs
 //! declared in the signature clause.
 //!
+//! Named after `nyak srim` ("operation-signature", unique translation).
+//! Pyac key: `nyak srim`. Dictionary lookup: *the signature of an operation*.
+
 use std::cmp::Ordering;
 
 use super::DictionaryEntry;

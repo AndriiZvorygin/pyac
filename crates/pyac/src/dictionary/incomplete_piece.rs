@@ -1,10 +1,14 @@
 //! Glyph source shards: apportion a volume into files and assemble those files.
 
+//! Named after `psuk hbiit` ("incomplete piece", unique translation).
+//! Pyac key: `psuk hbiit`. Dictionary lookup: *an incomplete piece or fragment*.
+
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::{Display, Formatter};
 
 use super::volume::DictionaryVolume;
 
+#[path = "incomplete_piece/helpers.rs"]
 mod helpers;
 use helpers::{is_shard_file_name, line_shape, operation_file_name, shard_prefix, shard_prefix_from_file};
 
@@ -362,4 +366,5 @@ fn append_record(
 }
 
 #[cfg(test)]
+#[path = "incomplete_piece/tests.rs"]
 mod tests;

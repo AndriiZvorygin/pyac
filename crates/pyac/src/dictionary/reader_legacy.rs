@@ -2,7 +2,7 @@
 
 use std::ops::Range;
 
-use super::reader::{DictionaryFileReader, DictionaryReadError};
+use super::lector::{DictionaryFileReader, DictionaryReadError};
 use super::reader_codec::{Sentence, parse_location, read_sentence};
 use super::volume_records::{PROFILE_VERSION_V2, PROFILE_VERSION_V3};
 use std::io::{Read, Seek};

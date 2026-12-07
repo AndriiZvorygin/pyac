@@ -2,8 +2,8 @@
 
 use std::ops::Range;
 
-use super::operation::{OperationParameter, OperationSignature, OperationSignatureKey};
-use super::reader::{DictionaryFileReader, DictionaryReadError};
+use super::operation_signature::{OperationParameter, OperationSignature, OperationSignatureKey};
+use super::lector::{DictionaryFileReader, DictionaryReadError};
 use super::reader_index::{
     DirectIndexLookup, lookup_legacy_operation, lookup_legacy_source, lookup_legacy_surface,
     lookup_v4,
@@ -66,7 +66,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 .surface_keys(language, surface)
                 .map_or(Ok(Vec::new()), |keys| index.offsets_for_keys(keys))?;
             if language == "pyac"
-                && let Some(words) = super::index_pack::pyac_surface_words(surface)
+                && let Some(words) = super::lookup_index::pyac_surface_words(surface)
                 && let Some(offset) = index.canonical_offset(&words)
             {
                 offsets.push(offset);
@@ -77,7 +77,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         }
         if self.version_four {
             let section = self.section("surface-index")?;
-            let normalized = super::index_pack::normalize_surface(language, surface);
+            let normalized = super::lookup_index::normalize_surface(language, surface);
             return lookup_v4(
                 &mut self.source,
                 &section,
@@ -153,7 +153,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             .sidecar_index
             .as_ref()
             .ok_or(DictionaryReadError::MissingIndex)?;
-        let terms = super::index_pack::definition_terms(query);
+        let terms = super::lookup_index::definition_terms(query);
         let Some(keys) = index.definition_keys(language, &terms) else {
             return Ok(Vec::new());
         };

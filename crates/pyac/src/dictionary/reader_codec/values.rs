@@ -1,7 +1,7 @@
 //! Reading a value: text frames, vectors, numbers.
 
-use super::super::reader::DictionaryReadError;
-use super::super::words::{
+use super::super::lector::DictionaryReadError;
+use super::super::spelling::{
     NOMINATIVE, REALIS, TEXT_QUOTE, TEXT_VERB, UINT32_QUOTE, WORD_NOUN_CLASS,
 };
 use crate::unembellished_statement::decode_quote_header;

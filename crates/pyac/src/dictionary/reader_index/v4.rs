@@ -1,10 +1,10 @@
 use super::super::OperationSignatureKey;
-use super::super::reader::{DictionaryReadError, DictionarySection};
+use super::super::lector::{DictionaryReadError, DictionarySection};
 use super::super::reader_codec::{
     RecordSubject, Sentence, expect_end, expect_word, read_codelet, read_sentence_v4,
     take_record_subject, take_text, take_uint32, take_uint32_vector,
 };
-use super::super::words::{ESSIVE, LOCATIVE, SOURCE};
+use super::super::spelling::{ESSIVE, LOCATIVE, SOURCE};
 use std::io::{Read, Seek};
 
 use super::types::{DirectIndexKey, DirectIndexLookup, DirectIndexRecord};

@@ -18,6 +18,9 @@
 //! typed unembellished_statement, and they are kept separate at the bottom so nobody reads them
 //! as words to look up.
 
+//! Named after `jlin` ("spelling", unique translation).
+//! Pyac key: `jlin`. Dictionary lookup: *the way in which a word is spelled*.
+
 /// The word noun class (`wo`) labels the canonical **word form**, Pyac key
 /// `tlat hfam` (Open English WordNet 2025 `n:06301417-n`). Its spelling acts as
 /// the entry's **identifier**, Pyac key `hdif tyec` (`n:07285306-n`). The record

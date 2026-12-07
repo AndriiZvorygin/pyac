@@ -44,7 +44,7 @@ use super::super::reader_codec::{
 };
 use super::super::volume::{DictionaryMetadata, DictionaryVolume, DictionaryVolumeError};
 use super::super::volume_records::{PROFILE_SUBJECT, PROFILE_VERSION_V8, PROFILE_VERSION_V9};
-use super::super::words::{
+use super::super::spelling::{
     ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, DECLARATIVE, DEPENDENT_CLAUSE, DICTIONARY_ENTRY, ESSIVE,
     INSTRUMENTAL, MOODS, OPERATION_SIGNATURE, REALIS, SOURCE, TEXT_QUOTE,
 };
@@ -390,7 +390,7 @@ fn is_profile_sentence(sentence: &Sentence) -> bool {
     // The subject is at the head of the words, with or without a `wo` quote before
     // it — `wo` is emitted only for a key that spells grammar, and `lyin` is not one.
     let words = &sentence.words;
-    let start = usize::from(words.first() == Some(&super::super::words::WORD_NOUN_CLASS));
+    let start = usize::from(words.first() == Some(&super::super::spelling::WORD_NOUN_CLASS));
     words.get(start..start + PROFILE_SUBJECT.len()) == Some(&PROFILE_SUBJECT[..])
 }
 
@@ -426,7 +426,7 @@ fn read_profile_metadata(words: &[u16], kind: String) -> Result<DictionaryMetada
         .map_err(|_| GlyphError::Shape("metadata: languages case"))?;
     let normalization_policy =
         take_text(words, &mut cursor).map_err(|_| GlyphError::Shape("metadata: policy"))?;
-    expect_word(words, &mut cursor, super::super::words::DESTINATION)
+    expect_word(words, &mut cursor, super::super::spelling::DESTINATION)
         .map_err(|_| GlyphError::Shape("metadata: policy case"))?;
     let version = take_text(words, &mut cursor)
         .map_err(|_| GlyphError::Shape("metadata: profile version"))?;
