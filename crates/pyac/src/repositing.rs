@@ -1,3 +1,6 @@
+//! Named after `hdak hsoc` ("repositing", unique translation).
+//! Pyac key: `hdak hsoc`. Dictionary lookup: *depositing in a warehouse; store in a warehouse*.
+
 use pyac_vliw_core::{MAX_STORAGE_SECTIONS, StorageSectionRange, scan_storage_sections};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -34,7 +37,7 @@ pub fn prepare_storage_sections(
     let count = scan_storage_sections(words, codelets.len(), &mut ranges).map_err(|_| {
         StorageSectionError {
             codelet_index: 0,
-            reason: "malformed VLIW storage packet",
+            reason: "malformed VLIW repositing packet",
         }
     })?;
     if count == 0 {
@@ -50,7 +53,7 @@ pub fn prepare_storage_sections(
     if executable_codelet_count == 0 {
         return Err(StorageSectionError {
             codelet_index: 0,
-            reason: "storage payload packet has no executable VLIW code",
+            reason: "repositing payload packet has no executable VLIW code",
         });
     }
     let mut expected_start = executable_codelet_count;
@@ -58,7 +61,7 @@ pub fn prepare_storage_sections(
         if section.metadata_start != expected_start {
             return Err(StorageSectionError {
                 codelet_index: expected_start,
-                reason: "storage descriptors and payloads are not contiguous",
+                reason: "repositing descriptors and payloads are not contiguous",
             });
         }
         expected_start = section.payload_start + section.payload_codelets;
@@ -66,7 +69,7 @@ pub fn prepare_storage_sections(
     if expected_start != codelets.len() {
         return Err(StorageSectionError {
             codelet_index: expected_start,
-            reason: "codelets follow the final storage payload",
+            reason: "codelets follow the final repositing payload",
         });
     }
 
@@ -146,7 +149,7 @@ mod tests {
                 0x0001, 0x0201, 0x0403, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
             ],
         ];
-        let prepared = prepare_storage_sections(&codelets).expect("storage packet is valid");
+        let prepared = prepare_storage_sections(&codelets).expect("repositing packet is valid");
         assert_eq!(prepared.executable_codelet_count, 1);
         assert_eq!(
             prepared.descriptors,
@@ -173,6 +176,6 @@ mod tests {
         codelets.push([0; pyac_vliw_core::CODELET_WORDS]);
         let error = prepare_storage_sections(&codelets).expect_err("trailing codelet is invalid");
         assert_eq!(error.codelet_index, 3);
-        assert_eq!(error.reason, "codelets follow the final storage payload");
+        assert_eq!(error.reason, "codelets follow the final repositing payload");
     }
 }

@@ -15,7 +15,7 @@
 //! source and the others import it.
 //!
 //! Quote headers are not vocabulary words. They are the marker words that open a
-//! typed literal, and they are kept separate at the bottom so nobody reads them
+//! typed unembellished_statement, and they are kept separate at the bottom so nobody reads them
 //! as words to look up.
 
 /// The word noun class (`wo`) labels the canonical **word form**, Pyac key
@@ -46,7 +46,7 @@ pub(super) const COMITATIVE: u16 = 0x490f;
 pub(super) const LOCATIVE: u16 = 0x615f;
 /// Sequence-way case (`pwoh`, `atindex`), for a zero-based source-link row.
 pub(super) const SEQUENCE_WAY_CASE: u16 = 0x6127;
-/// Numeric literal word (`do`), which prefixes the zero-based source-link index.
+/// Numeric unembellished_statement word (`do`), which prefixes the zero-based source-link index.
 pub(super) const NUMBER_WORD: u16 = 0x327e;
 /// Decimal digit words (`zron` through `twun`) used to spell numeric literals.
 pub(super) const NUMBER_DIGIT_WORDS: [u16; 10] = [
@@ -108,12 +108,12 @@ pub(super) const TASK: [u16; 2] = [35117, 44074]; // cwas twot
 pub(super) const OPERATION_SIGNATURE: [u16; 2] = [10502, 2249]; // nyak srim
 pub(super) const FINAL_RESULT: [u16; 2] = [59498, 10306]; // tlic ksik
 
-// Quote headers. These open a typed literal in the codelet stream; they are not
+// Quote headers. These open a typed unembellished_statement in the codelet stream; they are not
 // vocabulary words and must not be looked up as such.
 
-/// Opens a uint16 literal.
+/// Opens a uint16 unembellished_statement.
 pub(super) const NUMBER_QUOTE: u16 = 0x881d;
-/// Opens a uint32 literal (low word, then high word).
+/// Opens a uint32 unembellished_statement (low word, then high word).
 pub(super) const UINT32_QUOTE: u16 = 0x901d;
-/// Opens a text literal (length, then the bytes as words).
+/// Opens a text unembellished_statement (length, then the bytes as words).
 pub(super) const TEXT_QUOTE: u16 = 0x0e1d;

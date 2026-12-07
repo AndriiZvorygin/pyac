@@ -7,7 +7,7 @@ use std::ops::Range;
 use unicode_normalization::UnicodeNormalization;
 use unicode_normalization::char::is_combining_mark;
 
-use crate::absorption::{SurfaceResolution, resolve_surface};
+use crate::assimilative_intake::{SurfaceResolution, resolve_surface};
 use crate::dictionary::{DictionaryFileReader, DictionaryReadError};
 
 /// A lexical **word form**, Pyac key `tlat hfam`, resolved to one canonical key.

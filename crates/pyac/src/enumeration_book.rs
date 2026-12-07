@@ -1,3 +1,6 @@
+//! Named after `lwat dwut` ("enumeration book", unique translation).
+//! Pyac key: `lwat dwut`. Dictionary lookup: *a book or pamphlet containing an enumeration of things*.
+
 use std::collections::BTreeMap;
 use std::fmt::{Display, Formatter};
 

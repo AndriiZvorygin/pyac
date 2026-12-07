@@ -181,7 +181,7 @@ fn read_value(sentence: &Sentence, cursor: &mut usize) -> Result<Value, Dictiona
         *cursor += 1;
         return Ok(Value::Word(word));
     }
-    let quote = crate::literal::decode_quote_header(header);
+    let quote = crate::unembellished_statement::decode_quote_header(header);
     let is_uint16_vector = quote.is_some_and(|item| item.sort == 4 && item.scalar_bytes == 2);
     if is_uint16_vector {
         return take_vector(words, cursor)

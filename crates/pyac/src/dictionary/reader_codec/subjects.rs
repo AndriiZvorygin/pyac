@@ -2,7 +2,7 @@
 
 use super::super::reader::DictionaryReadError;
 use super::super::words::{NOMINATIVE, TEXT_QUOTE, WORD_NOUN_CLASS};
-use crate::literal::decode_quote_header;
+use crate::unembellished_statement::decode_quote_header;
 
 use super::sentences::Sentence;
 

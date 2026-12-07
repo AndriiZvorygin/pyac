@@ -1,24 +1,24 @@
 #![forbid(unsafe_code)]
 
-mod absorption;
-pub mod catalog;
+mod assimilative_intake;
+pub mod enumeration_book;
 pub mod dictionary;
 pub mod iwsp;
-pub mod literal;
+pub mod unembellished_statement;
 pub mod pack_header;
 mod pack_view;
 pub mod semantic;
 pub mod sequential;
 pub mod sentence_lowering;
 pub mod ssa_name_compaction;
-mod storage;
-pub mod word_category;
+mod repositing;
+pub mod conceptual_category;
 
-pub use storage::{PyacStorageSections, StorageSectionError, prepare_storage_sections};
+pub use repositing::{PyacStorageSections, StorageSectionError, prepare_storage_sections};
 
-pub use catalog::{CatalogError, PyacCatalog, parse_catalog_pya};
+pub use enumeration_book::{CatalogError, PyacCatalog, parse_catalog_pya};
 pub use iwsp::{IwspError, IwspEvaluator, IwspScore, MAX_IWSP_WIDTH, SealedIwspEvaluator};
-pub use literal::{
+pub use unembellished_statement::{
     DateInstruction, VectorElements, VectorInstruction, decode_date, decode_quote_header,
     decode_vector, execute_date, execute_date_codelet, execute_vector, execute_vector_codelet,
     format_date, index_word,
@@ -324,7 +324,7 @@ pub fn execute_pack_sections(
             index: 0,
             source: SemanticError::MalformedStorageSection,
         })?;
-    let storage = pyac_vliw_core::StorageView::new(
+    let repositing = pyac_vliw_core::StorageView::new(
         &prepared_storage.descriptors,
         &prepared_storage.names,
         &prepared_storage.payload,
@@ -334,13 +334,13 @@ pub fn execute_pack_sections(
     let worker_count = std::thread::available_parallelism()
         .map(|count| count.get())
         .unwrap_or(1);
-    execute_pack_sections_with_storage(&words, codelet_count, storage, worker_count)
+    execute_pack_sections_with_storage(&words, codelet_count, repositing, worker_count)
 }
 
 pub(crate) fn execute_pack_sections_with_storage(
     words: &[impl pyac_vliw_core::VliwWord + Sync],
     codelet_count: usize,
-    storage: pyac_vliw_core::StorageView<'_>,
+    repositing: pyac_vliw_core::StorageView<'_>,
     worker_count: usize,
 ) -> Result<Vec<PyacSectionResult>, PackExecutionError> {
     if !pyac_vliw_core::has_programlet_section_header(words, codelet_count) {
@@ -377,7 +377,7 @@ pub(crate) fn execute_pack_sections_with_storage(
             start,
             section.codelet_count as usize,
             start,
-            &storage,
+            &repositing,
             action_worker_count,
         );
         value.map(|value| PyacSectionResult {

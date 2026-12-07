@@ -15,6 +15,9 @@
 //! This mirrors the C `code_ACC_type` classification and is pinned against the
 //! reference codec over the whole vocabulary.
 
+//! Named after `tyun tsuk` ("conceptual category", unique translation).
+//! Pyac key: `tyun tsuk`. Dictionary lookup: *a general concept that marks divisions or coordinations in a conceptual scheme*.
+
 use pyac_vliw_core::word_code::{self, WordClass};
 
 /// Returns true if the word is a grammar word (function word).

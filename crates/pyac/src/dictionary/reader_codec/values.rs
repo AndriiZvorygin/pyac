@@ -4,7 +4,7 @@ use super::super::reader::DictionaryReadError;
 use super::super::words::{
     NOMINATIVE, REALIS, TEXT_QUOTE, TEXT_VERB, UINT32_QUOTE, WORD_NOUN_CLASS,
 };
-use crate::literal::decode_quote_header;
+use crate::unembellished_statement::decode_quote_header;
 
 pub(crate) fn subject_end(words: &[u16], expected: &[u16]) -> Result<usize, DictionaryReadError> {
     // The `wo` quote is optional: it is written only when the first key word would

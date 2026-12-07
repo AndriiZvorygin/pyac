@@ -91,7 +91,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
     let vector_lane_pack_bytes = pyac::encode_pack(&vector_lane_codelets)?;
     let vector_lane_pack = pyac::decode_pack(&vector_lane_pack_bytes)?;
     let vector_lane_values = pyac::execute_pack(&vector_lane_pack)?;
-    let [pyac::PyacValue::Vector(pyac::literal::VectorElements::Float32(lanes))] =
+    let [pyac::PyacValue::Vector(pyac::unembellished_statement::VectorElements::Float32(lanes))] =
         vector_lane_values.as_slice()
     else {
         return Err(io::Error::other(format!(
@@ -124,7 +124,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         )
         .into());
     }
-    let [pyac::PyacValue::Vector(pyac::literal::VectorElements::Float32(vector_dependency_lanes))] =
+    let [pyac::PyacValue::Vector(pyac::unembellished_statement::VectorElements::Float32(vector_dependency_lanes))] =
         vector_dependency_values.as_slice()
     else {
         return Err(io::Error::other(format!(
@@ -168,7 +168,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
     let vector_f64_lane_pack_bytes = pyac::encode_pack(&vector_f64_lane_codelets)?;
     let vector_f64_lane_pack = pyac::decode_pack(&vector_f64_lane_pack_bytes)?;
     let vector_f64_lane_values = pyac::execute_pack(&vector_f64_lane_pack)?;
-    let [pyac::PyacValue::Vector(pyac::literal::VectorElements::Float64(lanes))] =
+    let [pyac::PyacValue::Vector(pyac::unembellished_statement::VectorElements::Float64(lanes))] =
         vector_f64_lane_values.as_slice()
     else {
         return Err(io::Error::other(format!(
@@ -801,7 +801,7 @@ pub(crate) fn wide_elementwise_storage_probe()
     let pack = pyac::encode_pack(&codelets)?;
     let decoded = pyac::decode_pack(&pack)?;
     let output = pyac::execute_pack(&decoded)?;
-    let [PyacValue::Vector(pyac::literal::VectorElements::Float32(lanes))] = output.as_slice()
+    let [PyacValue::Vector(pyac::unembellished_statement::VectorElements::Float32(lanes))] = output.as_slice()
     else {
         return Err(io::Error::other(format!(
             "CPU wide elementwise probe returned unexpected values: {output:?}"

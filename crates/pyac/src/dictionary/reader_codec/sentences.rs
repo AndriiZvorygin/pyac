@@ -2,14 +2,14 @@
 
 use super::super::reader::DictionaryReadError;
 use crate::WORDS_PER_CODELET;
-use crate::literal::decode_quote_header;
+use crate::unembellished_statement::decode_quote_header;
 use std::io::{Read, Seek};
 
 use super::header::read_codelet;
 
 #[derive(Default)]
 pub(crate) struct QuoteScan {
-    explicit: Option<crate::literal::QuoteHeader>,
+    explicit: Option<crate::unembellished_statement::QuoteHeader>,
     remaining: usize,
 }
 /// A decoded sentence: its words, and for each word whether a grammatical case
@@ -92,7 +92,7 @@ pub(crate) fn read_sentence_with_raw_width<R: Read + Seek>(
                 let used = remaining.min(raw_width);
                 for slot in payload_start..payload_start + used {
                     words.push(raw_codelet[slot]);
-                    // Continuation payload is literal text, never a case boundary.
+                    // Continuation payload is unembellished_statement text, never a case boundary.
                     boundaries.push(false);
                 }
                 remaining -= used;

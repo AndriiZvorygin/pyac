@@ -4,7 +4,7 @@ use super::arithmetic::{execute_numeric_pair, expect};
 use super::errors::*;
 use super::types::*;
 use super::words::*;
-use crate::literal::{UINT_SORT_DENOTE, decode_quote_header, index_word};
+use crate::unembellished_statement::{UINT_SORT_DENOTE, decode_quote_header, index_word};
 use crate::{VectorElements, WORDS_PER_CODELET};
 
 /// Decode elementwise arithmetic over established unsigned vector quotes.

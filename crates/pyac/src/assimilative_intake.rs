@@ -1,5 +1,8 @@
 //! Exact dictionary lookup primitives for the Rust sentence-lowering path.
 //!
+//! Named after `tlak hcoip` ("assimilative intake", unique translation).
+//! Pyac key: `tlak hcoip`. Dictionary lookup: *assimilate or take in*.
+//!
 //! A **word form**, Pyac key `tlat hfam` (*"the phonological or orthographic
 //! sound or appearance of a word"*), may identify one or several entries. Each
 //! returned key is a canonical **computer address**, Pyac key `kyut hdiis`

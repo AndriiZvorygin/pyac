@@ -16,6 +16,9 @@
 //! of texts uses one region per element, because the legacy quote sorts hold
 //! fixed-width elements and a text element is a string.
 
+//! Named after `hpit sram` ("unembellished statement", unique translation).
+//! Pyac key: `hpit sram`. Dictionary lookup: *avoiding embellishment or exaggeration*.
+
 use crate::WORDS_PER_CODELET;
 use crate::semantic::SemanticError;
 

@@ -113,7 +113,7 @@ fn value_at(words: &[u16], index: &mut usize) -> Option<String> {
         *index += 2;
         return Some(spell_number(value));
     }
-    let header = crate::literal::decode_quote_header(word)?;
+    let header = crate::unembellished_statement::decode_quote_header(word)?;
     if word == TEXT_QUOTE {
         let count = words.get(*index + 1).copied().unwrap_or(0) as usize;
         let start = (*index + 2).min(words.len());
