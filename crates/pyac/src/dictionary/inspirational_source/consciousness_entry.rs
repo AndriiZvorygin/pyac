@@ -4,6 +4,9 @@
 //! These mirror the volume model but keep the authored shape: a record is what a
 //! line said, not what the encoder will write.
 
+//! Named after `syak hyes` ("consciousness entry", unique translation).
+//! Pyac key: `syak hyes`. Dictionary lookup: *something entered into awareness*.
+
 /// One entry as the source declares it, before encoding.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct EntryRecord {

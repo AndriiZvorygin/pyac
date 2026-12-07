@@ -1,3 +1,6 @@
+//! Named after `dzak kyait` ("convert to a new faith", unique translation).
+//! Pyac key: `dzak kyait`. Dictionary lookup: *change from one religion to another*.
+
 use std::collections::{BTreeMap, BTreeSet};
 
 use sha2::{Digest, Sha256};

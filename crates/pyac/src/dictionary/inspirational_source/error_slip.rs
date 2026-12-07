@@ -1,5 +1,8 @@
 //! The source error and its display.
 
+//! Named after `croc hbin` ("error slip", unique translation).
+//! Pyac key: `croc hbin`. Dictionary lookup: *an unintentional mistake*.
+
 use std::fmt::{Display, Formatter};
 
 #[derive(Debug, Clone, PartialEq, Eq)]

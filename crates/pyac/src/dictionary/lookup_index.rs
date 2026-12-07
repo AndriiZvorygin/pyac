@@ -6,12 +6,12 @@
 //! Named after `lwat txik` ("index number", unique translation).
 //! Pyac key: `lwat txik`. Dictionary lookup: *a number that identifies an index entry*.
 
-#[path = "lookup_index/encode.rs"]
-mod encode;
-#[path = "lookup_index/path.rs"]
-mod path;
-#[path = "lookup_index/read.rs"]
-mod read;
+#[path = "lookup_index/convert_to_new_faith.rs"]
+mod convert_to_new_faith;
+#[path = "lookup_index/purpose_built_path.rs"]
+mod purpose_built_path;
+#[path = "lookup_index/understandable_hearing_sub.rs"]
+mod understandable_hearing_sub;
 
 use std::io::Cursor;
 use std::ops::Range;
@@ -21,8 +21,8 @@ use super::lector::DictionaryReadError;
 use super::understandable_hearing::read_sentence;
 use pyac_vliw_core::text_encode::CODELET_WIDTH;
 
-pub(super) use encode::encode_index_pack;
-pub(super) use path::load_or_rebuild;
+pub(super) use convert_to_new_faith::encode_index_pack;
+pub(super) use purpose_built_path::load_or_rebuild;
 
 pub(super) const INDEX_SCHEMA: &str = "definition-terms-source-relations-surface-aliases/4";
 
@@ -179,7 +179,7 @@ fn is_separator(character: char) -> bool {
 
 /// Companion path used by `DictionaryFileReader::open_with_index`.
 pub fn companion_index_path(volume_path: &std::path::Path) -> std::path::PathBuf {
-    path::sidecar_path(volume_path)
+    purpose_built_path::sidecar_path(volume_path)
 }
 
 #[derive(Default)]
@@ -406,4 +406,4 @@ fn intersect_sorted_keys(left: &[Vec<u16>], right: &[Vec<u16>]) -> Vec<Vec<u16>>
     intersection
 }
 
-pub(super) use read::decode_index_pack;
+pub(super) use understandable_hearing_sub::decode_index_pack;

@@ -1,8 +1,11 @@
 //! Operation signatures: the dispatch key, its slots, and its results.
 
-use super::errors::SourceError;
-use super::records::{ArgumentRecord, SignatureRecord};
-use super::values::take_sequence;
+//! Named after `srim` ("signature mark", unique translation).
+//! Pyac key: `srim`. Dictionary lookup: *a mark made by signing*.
+
+use super::error_slip::SourceError;
+use super::consciousness_entry::{ArgumentRecord, SignatureRecord};
+use super::economic_value::take_sequence;
 
 pub(super) fn parse_signature(words: &[u16], line: usize) -> Result<SignatureRecord, SourceError> {
     let mut cursor = 0usize;

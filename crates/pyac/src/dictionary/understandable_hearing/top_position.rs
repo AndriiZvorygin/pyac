@@ -1,5 +1,8 @@
 //! The container header and the codelet reader.
 
+//! Named after `hsem pfun` ("top position", unique translation).
+//! Pyac key: `hsem pfun`. Dictionary lookup: *the highest or leading position*.
+
 use super::super::lector::DictionaryReadError;
 use crate::{CODELET_BYTES, FORMAT_VERSION, HEADER_BYTES, PyacError, WORDS_PER_CODELET};
 use std::io::{Read, Seek, SeekFrom};

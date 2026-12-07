@@ -1,5 +1,8 @@
 //! Helper functions for glyph source shard classification and line parsing.
 
+//! Named after `drin hput` ("contributory help", unique translation).
+//! Pyac key: `drin hput`. Dictionary lookup: *assistance that contributes to a result*.
+
 use super::LineShape;
 use crate::dictionary::understandable_hearing::{RecordSubject, take_record_subject};
 use crate::dictionary::inspirational_source::encode_line;

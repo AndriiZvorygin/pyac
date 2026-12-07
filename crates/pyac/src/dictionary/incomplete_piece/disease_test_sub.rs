@@ -1,5 +1,8 @@
 //! Tests for the glyph source shard apportioner and assembler.
 
+//! Named after `trop hziin` ("disease test", unique translation).
+//! Pyac key: `trop hziin`. Dictionary lookup: *a careful systematic search for disease*.
+
 use super::{LineShape, is_shard_file_name, line_shape, shard_file_name, shard_prefix};
 use crate::dictionary::inspirational_source::encode_line;
 

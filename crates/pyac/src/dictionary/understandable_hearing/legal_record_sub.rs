@@ -1,5 +1,8 @@
 //! The volume records: marker, metadata, table of contents, locations.
 
+//! Named after `crun dwut` ("legal record", unique translation).
+//! Pyac key: `crun dwut`. Dictionary lookup: *an official document recording legal proceedings*.
+
 use super::super::lector::{DictionaryReadError, DictionarySection};
 use super::super::rule_book::DictionaryMetadata;
 use super::super::legal_record::{
@@ -12,7 +15,7 @@ use super::super::spelling::{
 };
 use std::ops::Range;
 
-use super::values::{expect_end, expect_word, subject_end, take_text, take_uint32, take_vector};
+use super::value_determination::{expect_end, expect_word, subject_end, take_text, take_uint32, take_vector};
 
 pub(crate) fn parse_marker(words: &[u16]) -> Result<String, DictionaryReadError> {
     let mut cursor = subject_end(words, &PROFILE_SUBJECT)?;

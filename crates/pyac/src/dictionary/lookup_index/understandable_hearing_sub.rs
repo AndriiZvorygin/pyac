@@ -1,3 +1,6 @@
+//! Named after `dxap tyac` ("understandable hearing", unique translation).
+//! Pyac key: `dxap tyac`. Dictionary lookup: *the ability to understand what is heard*.
+
 use std::io::Cursor;
 
 use crate::{CODELET_BYTES, HEADER_BYTES};

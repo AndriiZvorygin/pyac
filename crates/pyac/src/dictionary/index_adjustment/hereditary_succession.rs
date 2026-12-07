@@ -1,3 +1,6 @@
+//! Named after `cris twam` ("hereditary succession", unique translation).
+//! Pyac key: `cris twam`. Dictionary lookup: *the process of inheriting a position or title*.
+
 use super::super::lector::{DictionaryReadError, DictionarySection};
 use super::super::understandable_hearing::{
     expect_end, expect_word, read_sentence, subject_end, take_text, take_vector,

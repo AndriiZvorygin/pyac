@@ -1,5 +1,8 @@
 //! Section validation for both volume generations.
 
+//! Named after `pfun myoc` ("constituent part", unique translation).
+//! Pyac key: `pfun myoc`. Dictionary lookup: *a part of a whole*.
+
 use super::super::lector::{DictionaryReadError, DictionarySection};
 use super::super::legal_record::{TOC_ROLES, TOC_ROLES_V4};
 

@@ -1,6 +1,9 @@
 //! Spelling a key name into HNUC words.
 
-use super::errors::SourceError;
+//! Named after `hdif tyec` ("identifier", unique translation).
+//! Pyac key: `hdif tyec`. Dictionary lookup: *something that identifies or distinguishes*.
+
+use super::error_slip::SourceError;
 use pyac_vliw_core::word_code;
 
 /// Structural role names the source uses as keys, which are not spellings the

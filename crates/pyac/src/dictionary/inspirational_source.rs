@@ -36,20 +36,20 @@
 //! Named after `srik nren` ("inspirational source", unique translation).
 //! Pyac key: `srik nren`. Dictionary lookup: *the origin of inspiration*.
 
-mod document;
-mod errors;
-mod glyph;
-mod keys;
-mod lexing;
-mod records;
-mod signatures;
-mod values;
+mod ownership_document;
+mod error_slip;
+mod arbitrary_sign;
+mod identifier;
+mod mental_lexicon;
+mod consciousness_entry;
+mod signature_mark;
+mod economic_value;
 
-pub use document::parse_source;
-pub use errors::SourceError;
-pub(crate) use glyph::encode_line;
-pub use glyph::{GlyphError, is_glyph_source, parse_glyph_source};
-pub use records::{
+pub use ownership_document::parse_source;
+pub use error_slip::SourceError;
+pub(crate) use arbitrary_sign::encode_line;
+pub use arbitrary_sign::{GlyphError, is_glyph_source, parse_glyph_source};
+pub use consciousness_entry::{
     ArgumentRecord, DictionarySource, EntryRecord, LexicalFormRecord, ResultRecord,
     SignatureRecord, SourceGlossRecord, SourceLinkRecord, VolumeMetadataRecord,
 };

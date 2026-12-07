@@ -1,12 +1,15 @@
 //! What a record is about: a name, or a text.
 
+//! Named after `hpam syas` ("logical subject", unique translation).
+//! Pyac key: `hpam syas`. Dictionary lookup: *the entity that a sentence is about*.
+
 use super::super::lector::DictionaryReadError;
 use super::super::spelling::{NOMINATIVE, TEXT_QUOTE, WORD_NOUN_CLASS};
 use crate::unembellished_statement::decode_quote_header;
 
-use super::sentences::Sentence;
+use super::musical_phrase::Sentence;
 
-use super::values::{expect_word, take_text, take_vector};
+use super::value_determination::{expect_word, take_text, take_vector};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum RecordSubject {

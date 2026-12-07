@@ -8,9 +8,9 @@ use std::fmt::{Display, Formatter};
 
 use super::rule_book::DictionaryVolume;
 
-#[path = "incomplete_piece/helpers.rs"]
-mod helpers;
-use helpers::{is_shard_file_name, line_shape, operation_file_name, shard_prefix, shard_prefix_from_file};
+#[path = "incomplete_piece/contributory_help.rs"]
+mod contributory_help;
+use contributory_help::{is_shard_file_name, line_shape, operation_file_name, shard_prefix, shard_prefix_from_file};
 
 /// **metadata**, Pyac key `hzeut` (Open English WordNet 2025 `n:08479732-n`):
 /// *data about data*. This source file contains the dictionary profile metadata.
@@ -366,5 +366,5 @@ fn append_record(
 }
 
 #[cfg(test)]
-#[path = "incomplete_piece/tests.rs"]
-mod tests;
+#[path = "incomplete_piece/disease_test_sub.rs"]
+mod disease_test_sub;

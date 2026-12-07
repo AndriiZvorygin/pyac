@@ -1,3 +1,6 @@
+//! Named after `nyit pran` ("type classification", unique translation).
+//! Pyac key: `nyit pran`. Dictionary lookup: *the act of classifying by type*.
+
 use super::super::OperationSignatureKey;
 
 #[derive(Debug, Clone, Copy)]

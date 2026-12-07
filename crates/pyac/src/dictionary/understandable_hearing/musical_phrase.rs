@@ -1,11 +1,14 @@
 //! Sentences: the words a codelet run carries, and where a case ends.
 
+//! Named after `hmik fyak` ("musical phrase", unique translation).
+//! Pyac key: `hmik fyak`. Dictionary lookup: *a short succession of notes forming a musical idea*.
+
 use super::super::lector::DictionaryReadError;
 use crate::WORDS_PER_CODELET;
 use crate::unembellished_statement::decode_quote_header;
 use std::io::{Read, Seek};
 
-use super::header::read_codelet;
+use super::top_position::read_codelet;
 
 #[derive(Default)]
 pub(crate) struct QuoteScan {

@@ -1,5 +1,8 @@
 //! Reading a value: text frames, vectors, numbers.
 
+//! Named after `tlas hkut` ("value determination", unique translation).
+//! Pyac key: `tlas hkut`. Dictionary lookup: *the act of deciding value*.
+
 use super::super::lector::DictionaryReadError;
 use super::super::spelling::{
     NOMINATIVE, REALIS, TEXT_QUOTE, TEXT_VERB, UINT32_QUOTE, WORD_NOUN_CLASS,

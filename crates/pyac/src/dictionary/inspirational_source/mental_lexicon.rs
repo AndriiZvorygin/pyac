@@ -1,7 +1,10 @@
 //! Tokenising one line: case words, quoted text, and `zi` frames.
 
-use super::errors::SourceError;
-use super::values::parse_value;
+//! Named after `hmas kwon` ("mental lexicon", unique translation).
+//! Pyac key: `hmas kwon`. Dictionary lookup: *the vocabulary stored in memory*.
+
+use super::error_slip::SourceError;
+use super::economic_value::parse_value;
 use std::collections::HashMap;
 
 /// One clause: the case word and the single value that follows it.

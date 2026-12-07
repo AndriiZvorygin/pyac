@@ -1,13 +1,16 @@
 //! The document loop and the record dispatcher.
 
-use super::errors::SourceError;
-use super::keys::key_for_name;
-use super::lexing::{ClauseValue, parse_line};
-use super::records::{
+//! Named after `hkun cyik` ("ownership document", unique translation).
+//! Pyac key: `hkun cyik`. Dictionary lookup: *a document proving ownership*.
+
+use super::error_slip::SourceError;
+use super::identifier::key_for_name;
+use super::mental_lexicon::{ClauseValue, parse_line};
+use super::consciousness_entry::{
     DictionarySource, EntryRecord, LexicalFormRecord, ResultRecord, SourceGlossRecord,
     SourceLinkRecord, VolumeMetadataRecord,
 };
-use super::signatures::parse_signature;
+use super::signature_mark::parse_signature;
 use std::collections::HashMap;
 
 /// Parse the whole source into a build request.

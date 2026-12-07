@@ -1,3 +1,6 @@
+//! Named after `hcim jric` ("purpose-built path", unique translation).
+//! Pyac key: `hcim jric`. Dictionary lookup: *a path constructed for a specific purpose*.
+
 use std::fs::{self, File};
 use std::io::{Cursor, Write};
 use std::path::{Path, PathBuf};

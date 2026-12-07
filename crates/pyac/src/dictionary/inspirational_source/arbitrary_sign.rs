@@ -35,6 +35,9 @@
 //! through the reader's own splitter rather than re-derived. Signature rows instead
 //! use their explicit type/case structure to build the same words and boundaries.
 
+//! Named after `hfam tyec` ("arbitrary sign", unique translation).
+//! Pyac key: `hfam tyec`. Dictionary lookup: *a sign that has no inherent connection to what it represents*.
+
 use std::io::Cursor;
 
 use super::super::decode::decode_entry;

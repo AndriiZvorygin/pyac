@@ -1,3 +1,6 @@
+//! Named after `ksas triuk` ("fourth musical interval", unique translation).
+//! Pyac key: `ksas triuk`. Dictionary lookup: *the interval between the fourth and first notes*.
+
 use super::super::OperationSignatureKey;
 use super::super::lector::{DictionaryReadError, DictionarySection};
 use super::super::understandable_hearing::{
@@ -7,7 +10,7 @@ use super::super::understandable_hearing::{
 use super::super::spelling::{ESSIVE, LOCATIVE, SOURCE};
 use std::io::{Read, Seek};
 
-use super::types::{DirectIndexKey, DirectIndexLookup, DirectIndexRecord};
+use super::type_classification::{DirectIndexKey, DirectIndexLookup, DirectIndexRecord};
 
 pub(crate) fn lookup_v4<R: Read + Seek>(
     source: &mut R,

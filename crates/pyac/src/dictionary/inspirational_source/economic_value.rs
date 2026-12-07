@@ -1,7 +1,10 @@
 //! Reading a clause value: text, number, vector, key sequence.
 
-use super::errors::SourceError;
-use super::lexing::{CASES, ClauseValue, unescape_frame};
+//! Named after `tlas htom` ("economic value", unique translation).
+//! Pyac key: `tlas htom`. Dictionary lookup: *the monetary worth of something*.
+
+use super::error_slip::SourceError;
+use super::mental_lexicon::{CASES, ClauseValue, unescape_frame};
 
 /// Parse one clause value starting at `index`, returning how many tokens it used.
 pub(super) fn parse_value(

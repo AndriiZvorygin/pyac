@@ -7,20 +7,20 @@
 //! Named after `dxap tyac` ("understandable hearing", unique translation).
 //! Pyac key: `dxap tyac`. Dictionary lookup: *the ability to understand what is heard*.
 
-mod header;
-mod records;
-mod sections;
-mod sentences;
-mod subjects;
-mod values;
+mod top_position;
+mod legal_record_sub;
+mod constituent_part;
+mod musical_phrase;
+mod logical_subject;
+mod value_determination;
 
-pub(crate) use header::{read_codelet, validate_header};
-pub(crate) use records::{
+pub(crate) use top_position::{read_codelet, validate_header};
+pub(crate) use legal_record_sub::{
     parse_location, parse_marker, parse_metadata, parse_toc, parse_toc_v4, take_number,
 };
-pub(crate) use sections::{validate_sections, validate_sections_v4, validate_sections_v5};
-pub(crate) use sentences::{Sentence, read_sentence, read_sentence_v4};
-pub(crate) use subjects::{RecordSubject, take_record_subject};
-pub(crate) use values::{
+pub(crate) use constituent_part::{validate_sections, validate_sections_v4, validate_sections_v5};
+pub(crate) use musical_phrase::{Sentence, read_sentence, read_sentence_v4};
+pub(crate) use logical_subject::{RecordSubject, take_record_subject};
+pub(crate) use value_determination::{
     expect_end, expect_word, subject_end, take_text, take_uint32, take_uint32_vector, take_vector,
 };
