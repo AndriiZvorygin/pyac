@@ -14,16 +14,20 @@
 # deliberately ignored here.
 #
 # Usage:
-#   scripts/token-usage.sh                    # whole session
-#   scripts/token-usage.sh --since <epoch-ms> # turns after the marker time
+#   scripts/token-usage.sh                    # turns since the last commit
+#   scripts/token-usage.sh --since <epoch-ms> # explicit marker time instead
 #   scripts/token-usage.sh --trailer          # tokens-used: <line> for a commit
 #
-# Exits non-zero rather than emit a guess, like model-id.sh.
+# The default scope is "since the last commit": the script reads the HEAD
+# commit's timestamp and reports only the turns after it, so each commit's
+# trailer carries what that commit's work consumed. Pass --all for the whole
+# session. Like model-id.sh, exits non-zero rather than emit a guess.
 
 set -eu
 
 SINCE=""
 TRAILER=0
+ALL=0
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -35,12 +39,25 @@ while [ $# -gt 0 ]; do
             TRAILER=1
             shift
             ;;
+        --all)
+            ALL=1
+            shift
+            ;;
         *)
             echo "token-usage.sh: unknown argument: $1" >&2
             exit 2
             ;;
     esac
 done
+
+# Default scope: since the last commit. The HEAD timestamp is the marker; a
+# repository with no commits yet falls back to the whole session.
+if [ -z "$SINCE" ] && [ "$ALL" -eq 0 ]; then
+    HEAD_TIME=$(git log -1 --format='%ct' 2>/dev/null || true)
+    if [ -n "$HEAD_TIME" ]; then
+        SINCE="${HEAD_TIME}000"
+    fi
+fi
 
 # Locate the session log. DSH_SESSION_ID names the active session; the project
 # directory slug is derived from the working directory the same way the harness

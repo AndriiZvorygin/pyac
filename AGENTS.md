@@ -406,20 +406,20 @@ It reads the model recorded on the last assistant turn in the session log, and i
 Use `scripts/token-usage.sh` to read the token consumption for the commit:
 
 ```sh
-scripts/token-usage.sh --trailer                    # tokens-used: <line>
-scripts/token-usage.sh --since <epoch-ms-of-last-commit>  # scoped to turns since then
+scripts/token-usage.sh --trailer   # tokens-used: <line>, scoped since last commit
+scripts/token-usage.sh --all       # whole session instead
 ```
 
-It reads the `usage` block on every assistant message in the DeepSeek session
-log (`~/.dsh/sessions/<project>/<session>/session.v4.jsonl.zstd`) and reports
-input, output, and **cache-read** tokens. Cache reads are the bulk of real
-consumption — roughly 50× fresh input this session — so they are always
+By default it reports only the turns **since the last commit** (the HEAD
+timestamp is the marker), so each commit's trailer carries what that commit's
+work consumed. It reads the `usage` block on every assistant message in the
+DeepSeek session log (`~/.dsh/sessions/<project>/<session>/session.v4.jsonl.zstd`)
+and reports input, output, and **cache-read** tokens. Cache reads are the bulk
+of real consumption — roughly 50× fresh input this session — so they are always
 reported, never folded into input. The per-record `totalTokens` field is the
 context size at that turn, not a per-turn sum; adding those across turns
-double-counts and the script deliberately ignores it. Scope each commit to the
-turns since the previous one by passing the previous commit's time as
-`--since`; without it the script reports the whole session. Like `model-id.sh`,
-it exits non-zero rather than emit a guess.
+double-counts and the script deliberately ignores it. Like `model-id.sh`, it
+exits non-zero rather than emit a guess.
 
 Two traps it exists to avoid:
 
