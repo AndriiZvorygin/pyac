@@ -42,6 +42,49 @@ Cases are built from **context × axis**. The surface syntax is `<keyword> <cont
 
 **Note:** Quantity source uses `tloh` (mult), NOT `fromindex`. The keyword `fromindex` belongs exclusively to sequence.source. See `crates/pyac/src/dictionary/source/keys.rs` for the structural key mapping.
 
+### Candidate Contexts and Additional Cases
+
+These are not part of the canonical 12×3 compositional grid but exist as candidate contexts or original case suffixes:
+
+| Context / Category | Axis | Case (Pyac) | Notes |
+|--------------------|------|-------------|-------|
+| instrument | way | `yu` (instrumental_case_) | Means/tool binding; candidate context |
+| cause | source | `ksih` (causal_case_) | Causal origin; candidate context |
+| manner | way | `dxoh` (modal_case_), `vyah` (adverbial_case_) | Mode/method; candidate context |
+| possession | source | `ti` (genitive_case_) | Possessive origin; candidate context |
+| possession | destination | `dzih` (possessed_case_) | Possession target; candidate context |
+| absence/avoidance | way | `bvah` (abessive_case_), `vwih` (evitative_case_) | Absence/avoidance; candidate context |
+
+### Clause Roles and Alignment Cases
+
+Non-compositional cases for grammatical roles:
+
+| Pyac | English | Role |
+|------|---------|------|
+| `na` | su | nominative_case_ — subject/topic |
+| `ka` | ob | accusative_case_ — direct object |
+| `xwih` | patient | patient_case_ — undergoer of action |
+| `rweh` | oblique | oblique_case_ — indirect/comitative |
+| `je` | agentive | agentive_case_ — doer of action |
+| `gveh` | ergative | ergative_case_ — transitive subject |
+| `bu` | absolutive | absolutive_case_ — intransitive subject / transitive object |
+
+### Construction Labels
+
+| Pyac | English | Role |
+|------|---------|------|
+| `da` | adpositional | adpositional_case_ — prepositional construction |
+| `tsi2h` | postpositional | postpositional_case_ — postpositional construction |
+
+### Unresolved / Superlative
+
+| Pyac | English | Status |
+|------|---------|--------|
+| `gvih` | pegative | unresolved definition |
+| `greh` | centric | unresolved definition |
+| `zreh` | exocentric | unresolved definition |
+| `si7` | superlative | unresolved definition |
+
 ## Grammatical Cases (Common)
 
 | Pyac | English (unique translation) | Role | Example Use |
