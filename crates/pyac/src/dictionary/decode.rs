@@ -26,7 +26,7 @@ use super::volume::{
 use super::words::{
     ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION, ESSIVE,
     GRAMMATICAL_FORM, INSTRUMENTAL, LANGUAGE, MOODS, NAME_TYPE, UNIQUE_TRANSLATION, FINAL_RESULT,
-    OPERATION_SIGNATURE, REALIS, SEQUENCE_WAY_CASE, SOURCE, SERIES_LINK, UNDERTAKEN_WORK, TRANSLATION,
+    OPERATION_SIGNATURE, REALIS, SEQUENCE_WAY_CASE, SOURCE, SERIES_LINK, TASK, TRANSLATION,
     WORD_FORM,
 };
 use crate::WORDS_PER_CODELET;
@@ -90,7 +90,7 @@ static DESIGN_SPECIFICATIONS: &[DesignSpecification] = &[
         fields: &[ExpectedField::Text, ExpectedField::Text, ExpectedField::Number],
     },
     DesignSpecification {
-        verb: &UNDERTAKEN_WORK,
+        verb: &TASK,
         cases: &[COMITATIVE],
         fields: &[ExpectedField::Vector],
     },
@@ -353,7 +353,7 @@ pub(super) fn decode_entry(
                     identifier: source_link.identifier.clone(),
                 });
             }
-        } else if verb == UNDERTAKEN_WORK {
+        } else if verb == TASK {
             if let Field::Vector(_, task) = &fields[0] {
                 entry.task_keys.push(task.clone());
             }

@@ -38,7 +38,7 @@ use super::words::{
     ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, DECLARATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION,
     DICTIONARY_ENTRY, ESSIVE, GRAMMATICAL_FORM, INSTRUMENTAL, LANGUAGE, NOMINATIVE, UNIQUE_TRANSLATION,
     FINAL_RESULT, OPERATION_SIGNATURE, PARAGRAPH, REALIS, SEQUENCE_WAY_CASE, SOURCE,
-    SERIES_LINK, UNDERTAKEN_WORK, TEXT_VERB, TRANSLATION, WORD_FORM, WORD_NOUN_CLASS,
+    SERIES_LINK, TASK, TEXT_VERB, TRANSLATION, WORD_FORM, WORD_NOUN_CLASS,
 };
 
 /// The vector grammar word, `ve`.
@@ -317,8 +317,8 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
             "{} {} {} {} {}",
             vector(task),
             spell(COMITATIVE),
-            spell(UNDERTAKEN_WORK[0]),
-            spell(UNDERTAKEN_WORK[1]),
+            spell(TASK[0]),
+            spell(TASK[1]),
             tail
         );
     }
