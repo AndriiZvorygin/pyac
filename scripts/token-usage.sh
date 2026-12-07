@@ -111,7 +111,7 @@ def find_usage(o):
             if r:
                 return r
 
-turns = []
+all_turns = []
 current = None
 for line in sys.stdin:
     try:
@@ -128,16 +128,24 @@ for line in sys.stdin:
             current["out"] += u.get("outputTokens", 0)
             current["cache"] += u.get("cacheReadTokens", 0)
     elif t == "turn/end" and current is not None:
-        turns.append(current)
+        all_turns.append(current)
         current = None
 
 # The turn in progress has no turn/end yet; include it so a commit made
 # mid-turn still reports its own consumption.
 if current is not None and (current["in"] or current["out"] or current["cache"]):
-    turns.append(current)
+    all_turns.append(current)
 
+turns = all_turns
 if since_ms is not None:
     turns = [t for t in turns if (t.get("start") or 0) >= since_ms]
+
+# A commit made immediately after the previous one can land before any new
+# turn has started; the marker then excludes every turn and the trailer would
+# be empty. Fall back to the most recent turn so the trailer always carries
+# the work that produced the commit.
+if not turns:
+    turns = all_turns[-1:]
 
 if not turns:
     sys.stderr.write("token-usage.sh: no usage records found\n")
