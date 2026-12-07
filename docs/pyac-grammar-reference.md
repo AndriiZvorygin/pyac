@@ -158,6 +158,38 @@ Example signature: `la la ka no tu ko`
 - Mood: `tu` (deontic)
 - Clause-tail: `ko` (structural closer)
 
+### Intermediary Example: boolean_composition
+
+Rust signature:
+```rust
+pub(super) fn boolean_composition(
+    words: &[impl VliwWord],
+    start: usize,
+    codelet_count: usize,
+) -> Option<CoreResult>
+```
+
+| Aspect | Rust Detail | Case | Type Noun Class | Context | Axis | JSON Key | Notes |
+|--------|-------------|------|-----------------|---------|------|----------|-------|
+| **Function name (verb)** | boolean_composition | `"be": "boolean-composition"` | N/A | N/A | N/A | `be` | Verb from Rust identifier |
+| **Parameter 1** | words: &[impl VliwWord] | `ka` → ob/accusative | la (dependent-clause) | space | destination? | `ob` | Input sentence/expression; simple accusative case |
+| **Parameter 2** | start: usize | `fromindex` → jlah | do (number) | sequence | source | `fromindex` | Starting position in instruction stream |
+| **Parameter 3** | codelet_count: usize | `howmuch` → dwoh | do (number) | quantity | way | `howmuch` | Number of codelets to read; stride/count |
+| **Return value** | Option<CoreResult> with VALUE_BOOLEAN | `ma` → to/destination | bluh (boolean_) | space | destination | `to` | Scalar boolean output |
+
+Complete signature JSON:
+```json
+{
+  "be": "boolean-composition",
+  "ob": { "text": "dependent-clause" },
+  "fromindex": { "number": "start-position" },
+  "howmuch": { "number": "codelet-count" },
+  "to": { "boolean": "result-value" }
+}
+```
+
+Parameters 2 and 3 are runtime dispatch mechanics, not semantic arguments. They tell the handler where and how much to read, not what the operation does. The return value uses `ma` (destination/to) because it is the output produced by the operation.
+
 ## Related Documentation
 
 - `docs/pyash-english-rendering.md` — Full rendering specification
