@@ -256,7 +256,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             };
             let mut seen = std::collections::HashSet::new();
             return Ok(entry
-                .lexical_forms
+                .translation
                 .into_iter()
                 .filter(|form| form.language == wanted_language)
                 .filter_map(|form| seen.insert(form.surface.clone()).then_some(form.surface))

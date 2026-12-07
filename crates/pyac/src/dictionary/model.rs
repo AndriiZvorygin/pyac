@@ -138,20 +138,20 @@ pub struct SourceGloss {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DictionaryEntry {
-    pub key: Vec<u16>,
+    pub identifier: Vec<u16>,
     pub codelet_start: u32,
     pub codelet_count: u32,
-    pub lexical_forms: Vec<LexicalForm>,
+    pub translation: Vec<LexicalForm>,
     /// Alternate Pyac **word forms**, Pyac key `tlat hfam` (Open English
     /// WordNet 2025 `n:06301417-n`): *"the phonological or orthographic sound
     /// or appearance of a word"*.
-    pub word_forms: Vec<Vec<u16>>,
+    pub word_form: Vec<Vec<u16>>,
     pub source_links: Vec<SourceLink>,
     /// **grammatical form**, Pyac key `hgaf hfam` (Zim Wiktionary
     /// `en_all_nopic_2026-08`, `grammatical_form`), indexed as a Pyac spelling.
-    pub grammatical_forms: Vec<u16>,
+    pub grammatical_form: Vec<u16>,
     pub task_keys: Vec<Vec<u16>>,
-    pub references: Vec<Vec<u16>>,
+    pub reference: Vec<Vec<u16>>,
     pub operation_signatures: Vec<OperationSignature>,
 }
 

@@ -78,13 +78,13 @@ pub(super) fn fix_prepositions(args: &[String]) -> Result<Value, Box<dyn std::er
     // 2. Update unique translations for preposition markers.
     let mut updated = 0usize;
     for entry in &mut volume.entries {
-        let key_str = key_to_string(&entry.key);
+        let key_str = key_to_string(&entry.identifier);
         
         // Check if this is a preposition marker
         if let Some(preposition) = preposition_markers.get(key_str.as_str()) {
             // Update unique_forms to use the English preposition
-            entry.unique_forms.clear();
-            entry.unique_forms.push(pyac::dictionary::LexicalForm {
+            entry.unique_translation.clear();
+            entry.unique_translation.push(pyac::dictionary::LexicalForm {
                 language: "en".to_string(),
                 surface: preposition.to_string(),
                 normalized: preposition.to_string(),

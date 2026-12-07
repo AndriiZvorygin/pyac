@@ -32,9 +32,9 @@ pub fn lookup_entry(args: &[String]) -> Result<Value, Box<dyn std::error::Error>
             }
             
             // Show lexical forms
-            if !entry.lexical_forms.is_empty() {
+            if !entry.translation.is_empty() {
                 let mut forms = Vec::new();
-                for form in &entry.lexical_forms {
+                for form in &entry.translation {
                     let form_text = decode_key(&form.words)?;
                     forms.push(form_text);
                 }

@@ -42,10 +42,10 @@ impl DictionaryIndex {
         for entry in &entries {
             validate_entry(entry, pack_codelets)?;
         }
-        entries.sort_unstable_by(|left, right| left.key.cmp(&right.key));
+        entries.sort_unstable_by(|left, right| left.identifier.cmp(&right.identifier));
         for pair in entries.windows(2) {
-            if pair[0].key == pair[1].key {
-                return Err(DictionaryIndexError::DuplicateKey(pair[0].key.clone()));
+            if pair[0].identifier == pair[1].identifier {
+                return Err(DictionaryIndexError::DuplicateKey(pair[0].identifier.clone()));
             }
         }
         let mut ranges = entries
@@ -54,7 +54,7 @@ impl DictionaryIndex {
                 (
                     entry.codelet_start as usize,
                     entry.codelet_start as usize + entry.codelet_count as usize,
-                    entry.key.as_slice(),
+                    entry.identifier.as_slice(),
                 )
             })
             .collect::<Vec<_>>();
@@ -68,40 +68,40 @@ impl DictionaryIndex {
             }
         }
         for entry in &entries {
-            for reference in &entry.references {
+            for reference in &entry.reference {
                 if entries
-                    .binary_search_by(|candidate| candidate.key.cmp(reference))
+                    .binary_search_by(|candidate| candidate.identifier.cmp(reference))
                     .is_err()
                 {
                     return Err(DictionaryIndexError::MissingReference {
-                        key: entry.key.clone(),
+                        key: entry.identifier.clone(),
                         reference: reference.clone(),
                     });
                 }
             }
-            for form in &entry.word_forms {
+            for form in &entry.word_form {
                 if form.is_empty() || super::index_pack::pyac_word_form_surface(form).is_none() {
                     return Err(DictionaryIndexError::InvalidWordForm {
-                        key: entry.key.clone(),
+                        key: entry.identifier.clone(),
                         form: form.clone(),
                     });
                 }
             }
-            for grammatical_form in &entry.grammatical_forms {
+            for grammatical_form in &entry.grammatical_form {
                 let reference = vec![*grammatical_form];
                 let Ok(form_entry_index) =
-                    entries.binary_search_by(|candidate| candidate.key.cmp(&reference))
+                    entries.binary_search_by(|candidate| candidate.identifier.cmp(&reference))
                 else {
                     return Err(DictionaryIndexError::MissingReference {
-                        key: entry.key.clone(),
+                        key: entry.identifier.clone(),
                         reference,
                     });
                 };
                 let form_entry = &entries[form_entry_index];
-                if !form_entry.word_forms.iter().any(|form| form == &entry.key) {
+                if !form_entry.word_form.iter().any(|form| form == &entry.identifier) {
                     return Err(DictionaryIndexError::UnmirroredGrammaticalForm {
-                        key: entry.key.clone(),
-                        form: form_entry.key.clone(),
+                        key: entry.identifier.clone(),
+                        form: form_entry.identifier.clone(),
                     });
                 }
             }
@@ -110,9 +110,9 @@ impl DictionaryIndex {
         let surface_count = entries
             .iter()
             .map(|entry| {
-                entry.lexical_forms.len()
-                    + entry.word_forms.len()
-                    + entry.grammatical_forms.len()
+                entry.translation.len()
+                    + entry.word_form.len()
+                    + entry.grammatical_form.len()
                     + 1
             })
             .sum();
@@ -125,14 +125,14 @@ impl DictionaryIndex {
         let mut source_postings = Vec::with_capacity(source_count);
         let mut operation_postings = Vec::with_capacity(operation_count);
         for (entry_index, entry) in entries.iter().enumerate() {
-            for form in &entry.lexical_forms {
+            for form in &entry.translation {
                 surface_postings.push(SurfacePosting {
                     entry_index,
                     language: form.language.clone(),
                     normalized: super::index_pack::normalize_surface(&form.language, &form.surface),
                 });
             }
-            for word_form in &entry.word_forms {
+            for word_form in &entry.word_form {
                 if let Some(surface) = super::index_pack::pyac_word_form_surface(word_form) {
                     surface_postings.push(SurfacePosting {
                         entry_index,
@@ -141,14 +141,14 @@ impl DictionaryIndex {
                     });
                 }
             }
-            if let Some(surface) = super::index_pack::pyac_word_form_surface(&entry.key) {
+            if let Some(surface) = super::index_pack::pyac_word_form_surface(&entry.identifier) {
                 surface_postings.push(SurfacePosting {
                     entry_index,
                     language: "pyac".to_owned(),
                     normalized: super::index_pack::normalize_surface("pyac", &surface),
                 });
             }
-            for grammatical_form in &entry.grammatical_forms {
+            for grammatical_form in &entry.grammatical_form {
                 if let Some(surface) =
                     super::index_pack::pyac_word_form_surface(&[*grammatical_form])
                 {
@@ -232,7 +232,7 @@ impl DictionaryIndex {
 
     pub fn by_key(&self, key: &[u16]) -> Option<&DictionaryEntry> {
         self.entries
-            .binary_search_by(|entry| entry.key.as_slice().cmp(key))
+            .binary_search_by(|entry| entry.identifier.as_slice().cmp(key))
             .ok()
             .map(|index| &self.entries[index])
     }
@@ -330,7 +330,7 @@ impl DictionaryIndex {
         for (index, entry) in self.entries.iter().enumerate() {
             let has_language = language.is_none_or(|language| {
                 entry
-                    .lexical_forms
+                    .translation
                     .iter()
                     .any(|form| form.language == language)
             });
@@ -346,10 +346,10 @@ impl DictionaryIndex {
             }
         }
         while let Some(index) = pending.pop() {
-            for key in &self.entries[index].references {
+            for key in &self.entries[index].reference {
                 let referenced = self
                     .entries
-                    .binary_search_by(|entry| entry.key.cmp(key))
+                    .binary_search_by(|entry| entry.identifier.cmp(key))
                     .expect("references were validated when the index was built");
                 if !included[referenced] {
                     included[referenced] = true;
@@ -369,13 +369,13 @@ fn validate_entry(
     entry: &DictionaryEntry,
     pack_codelets: usize,
 ) -> Result<(), DictionaryIndexError> {
-    if entry.key.is_empty() {
+    if entry.identifier.is_empty() {
         return Err(DictionaryIndexError::EmptyKey);
     }
     for signature in &entry.operation_signatures {
         if let Some(reason) = operation::validate_signature(signature) {
             return Err(DictionaryIndexError::InvalidOperationSignature {
-                key: entry.key.clone(),
+                key: entry.identifier.clone(),
                 reason,
             });
         }
@@ -388,13 +388,13 @@ fn validate_entry(
             .is_none_or(|end| end > pack_codelets)
     {
         return Err(DictionaryIndexError::InvalidCodeletRange {
-            key: entry.key.clone(),
+            key: entry.identifier.clone(),
             start: entry.codelet_start,
             count: entry.codelet_count,
             pack_codelets,
         });
     }
-    for form in &entry.lexical_forms {
+    for form in &entry.translation {
         for (field, value) in [
             ("language", form.language.as_str()),
             ("surface", form.surface.as_str()),
@@ -402,7 +402,7 @@ fn validate_entry(
         ] {
             if value.is_empty() {
                 return Err(DictionaryIndexError::EmptyLexicalField {
-                    key: entry.key.clone(),
+                    key: entry.identifier.clone(),
                     field,
                 });
             }
@@ -410,7 +410,7 @@ fn validate_entry(
         let expected: String = form.surface.nfc().collect();
         if form.normalized != expected {
             return Err(DictionaryIndexError::InvalidNormalization {
-                key: entry.key.clone(),
+                key: entry.identifier.clone(),
                 surface: form.surface.clone(),
                 normalized: form.normalized.clone(),
             });
@@ -425,7 +425,7 @@ fn validate_entry(
         ] {
             if value.is_empty() {
                 return Err(DictionaryIndexError::EmptySourceField {
-                    key: entry.key.clone(),
+                    key: entry.identifier.clone(),
                     field,
                 });
             }

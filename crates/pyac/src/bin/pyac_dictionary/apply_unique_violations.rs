@@ -9,11 +9,7 @@ use super::*;
 use std::collections::HashMap;
 use std::fs;
 
-/// Apply fixes for unique translation violations.
-///
-/// **apply unique violations**, Pyac key `hkom tsic krun` (`pyash dict from pyac "hkom tsic krun"`):
-/// *"convert code into correct form now"*. This tool fixes unique translation violations
-/// in the dictionary source files.
+/// Apply fixes for unique translation violations in the dictionary source files.
 pub(super) fn apply_unique_violations(
     args: &[String],
 ) -> Result<Value, Box<dyn std::error::Error>> {
@@ -41,7 +37,7 @@ pub(super) fn apply_unique_violations(
     // Fix 1: Entries with multiple unique translations (keep first)
     let mut multiple_fixed = 0;
     for entry in &volume.entries {
-        if entry.unique_forms.len() > 1 {
+        if entry.unique_translation.len() > 1 {
             // This would need to be fixed in the source files
             // For now, just count them
             multiple_fixed += 1;
@@ -52,8 +48,8 @@ pub(super) fn apply_unique_violations(
     // Fix 2: Duplicate unique translations (add disambiguation)
     let mut unique_to_entries: HashMap<String, Vec<String>> = HashMap::new();
     for entry in &volume.entries {
-        if let Some(unique_form) = entry.unique_forms.first() {
-            let key_str = spell_entry_key(&entry.key)?;
+        if let Some(unique_form) = entry.unique_translation.first() {
+            let key_str = spell_entry_key(&entry.identifier)?;
             unique_to_entries
                 .entry(unique_form.surface.clone())
                 .or_default()
@@ -74,7 +70,7 @@ pub(super) fn apply_unique_violations(
     // Fix 3: Entries without unique translations (use first lexical translation)
     let mut without_unique_fixed = 0;
     for entry in &volume.entries {
-        if entry.unique_forms.is_empty() {
+        if entry.unique_translation.is_empty() {
             // This would need to be fixed in the source files
             // For now, just count them
             without_unique_fixed += 1;

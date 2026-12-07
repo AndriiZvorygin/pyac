@@ -34,13 +34,13 @@ pub(super) fn fix_root_words(args: &[String]) -> Result<Value, Box<dyn std::erro
     // 2. Update unique translations for root words.
     let mut updated = 0usize;
     for entry in &mut volume.entries {
-        let key_str = key_to_string(&entry.key);
+        let key_str = key_to_string(&entry.identifier);
         
         // Check if this is a root word
         if let Some(proper_translation) = root_words.get(key_str.as_str()) {
             // Update unique_forms to use the proper English translation
-            entry.unique_forms.clear();
-            entry.unique_forms.push(pyac::dictionary::LexicalForm {
+            entry.unique_translation.clear();
+            entry.unique_translation.push(pyac::dictionary::LexicalForm {
                 language: "en".to_string(),
                 surface: proper_translation.to_string(),
                 normalized: proper_translation.to_string(),

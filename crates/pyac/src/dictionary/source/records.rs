@@ -7,10 +7,10 @@
 /// One entry as the source declares it, before encoding.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct EntryRecord {
-    pub key: Vec<u16>,
+    pub identifier: Vec<u16>,
     /// **word form**, Pyac key `tlat hfam` (`pyash dict from pyac tlat hfam`):
     /// *"the phonological or orthographic sound or appearance of a word"*.
-    pub lexical_forms: Vec<LexicalFormRecord>,
+    pub translation: Vec<LexicalFormRecord>,
     /// **link**, Pyac key `rwoc hl6n`: *"the means of connection between things
     /// linked in series"*.
     pub source_links: Vec<SourceLinkRecord>,
@@ -20,7 +20,7 @@ pub struct EntryRecord {
     /// **piece**, Pyac key `drec pfun`: *"a separate part of a whole"*.
     pub component_keys: Vec<Vec<u16>>,
     pub task_keys: Vec<Vec<u16>>,
-    pub references: Vec<Vec<u16>>,
+    pub reference: Vec<Vec<u16>>,
     /// **operation-signature**, Pyac key `nyak srim`: *"a distinguishing style"*.
     pub operation_signatures: Vec<SignatureRecord>,
     pub definition: Option<Vec<Vec<u16>>>,

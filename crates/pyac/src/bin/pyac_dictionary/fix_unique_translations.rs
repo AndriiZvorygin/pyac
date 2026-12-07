@@ -27,12 +27,12 @@ pub(super) fn fix_unique_translations(
     // 2. Fix entries with multiple unique translations.
     let mut fixed = 0usize;
     for entry in &mut volume.entries {
-        if entry.unique_forms.len() > 1 {
+        if entry.unique_translation.len() > 1 {
             // Keep only the first unique translation.
-            let first = entry.unique_forms.first().cloned();
-            entry.unique_forms.clear();
+            let first = entry.unique_translation.first().cloned();
+            entry.unique_translation.clear();
             if let Some(form) = first {
-                entry.unique_forms.push(form);
+                entry.unique_translation.push(form);
             }
             fixed += 1;
         }

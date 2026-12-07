@@ -28,13 +28,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         
         // Check if entry has lexical forms
-        if entry.lexical_forms.is_empty() {
+        if entry.translation.is_empty() {
             continue;
         }
         
         // Look for grammar-related patterns in lexical forms
         let mut is_grammar = false;
-        for form in &entry.lexical_forms {
+        for form in &entry.translation {
             if form.language == "en" {
                 let surface = &form.surface;
                 // Check for grammar-related keywords
@@ -60,8 +60,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     
     println!("=== GRAMMAR MARKERS WITHOUT DEFINITIONS ({}) ===", grammar_markers.len());
     for entry in grammar_markers.iter().take(50) {
-        let key = entry.key.iter().map(|&w| format!("{}", w)).collect::<Vec<_>>().join(" ");
-        let forms: Vec<&str> = entry.lexical_forms.iter()
+        let key = entry.identifier.iter().map(|&w| format!("{}", w)).collect::<Vec<_>>().join(" ");
+        let forms: Vec<&str> = entry.translation.iter()
             .filter(|f| f.language == "en")
             .map(|f| f.surface.as_str())
             .collect();
@@ -73,8 +73,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     
     println!("\n=== LEXICAL ENTRIES WITHOUT DEFINITIONS ({}) ===", lexical_entries.len());
     for entry in lexical_entries.iter().take(30) {
-        let key = entry.key.iter().map(|&w| format!("{}", w)).collect::<Vec<_>>().join(" ");
-        let forms: Vec<&str> = entry.lexical_forms.iter()
+        let key = entry.identifier.iter().map(|&w| format!("{}", w)).collect::<Vec<_>>().join(" ");
+        let forms: Vec<&str> = entry.translation.iter()
             .filter(|f| f.language == "en")
             .map(|f| f.surface.as_str())
             .collect();

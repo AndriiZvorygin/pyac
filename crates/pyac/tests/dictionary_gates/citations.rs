@@ -68,7 +68,7 @@ fn a_concept_sense_is_cited_by_one_entry() {
             by_sense
                 .entry((link.dataset.as_str(), link.identifier.as_str()))
                 .or_default()
-                .push(entry.key.as_slice());
+                .push(entry.identifier.as_slice());
         }
     }
 

@@ -53,7 +53,7 @@ pub fn plan(
     let mut report = Report::default();
     let mut work = Vec::new();
     for entry in &volume.entries {
-        let spelling = spelling_of(&entry.key).map_err(|error| error.to_string())?;
+        let spelling = spelling_of(&entry.identifier).map_err(|error| error.to_string())?;
         if only.is_some_and(|only| only != spelling) {
             continue;
         }
@@ -66,7 +66,7 @@ pub fn plan(
             continue;
         }
         let surfaces: Vec<String> = entry
-            .lexical_forms
+            .translation
             .iter()
             .filter(|form| form.language.eq_ignore_ascii_case("en"))
             .map(|form| form.surface.clone())
@@ -76,7 +76,7 @@ pub fn plan(
             continue;
         }
         work.push(Work {
-            key: entry.key.clone(),
+            key: entry.identifier.clone(),
             spelling,
             surfaces,
             existing,
@@ -396,7 +396,7 @@ pub fn apply(
         .collect();
     let mut applied = Applied::default();
     for entry in &mut volume.entries {
-        let Some(candidate) = candidates.get(entry.key.as_slice()) else {
+        let Some(candidate) = candidates.get(entry.identifier.as_slice()) else {
             continue;
         };
         let identity_links: Vec<String> = entry

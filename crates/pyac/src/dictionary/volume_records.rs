@@ -113,7 +113,7 @@ pub(super) fn profile_records_v9(
 pub(super) fn encode_entry_v9(
     entry: &DictionaryVolumeEntry,
 ) -> Result<EncodedEntry, DictionaryVolumeError> {
-    if entry.key.is_empty() {
+    if entry.identifier.is_empty() {
         return Err(DictionaryVolumeError::InvalidEntry("key must be non-empty"));
     }
     let source = super::pyac::entry_source(entry).map_err(|error| {
@@ -132,16 +132,16 @@ pub(super) fn encode_entry_v9(
         ));
     }
     let descriptor = DictionaryEntry {
-        key: entry.key.clone(),
+        identifier: entry.identifier.clone(),
         codelet_start: 0,
         codelet_count: u32::try_from(output.len())
             .map_err(|_| DictionaryVolumeError::TooManyCodelets)?,
-        lexical_forms: entry.lexical_forms.clone(),
-        word_forms: entry.word_forms.clone(),
+        translation: entry.translation.clone(),
+        word_form: entry.word_form.clone(),
         source_links: entry.source_links.clone(),
-        grammatical_forms: entry.grammatical_forms.clone(),
+        grammatical_form: entry.grammatical_form.clone(),
         task_keys: entry.task_keys.clone(),
-        references: entry.references.clone(),
+        reference: entry.reference.clone(),
         operation_signatures: entry.operation_signatures.clone(),
     };
     Ok(EncodedEntry {

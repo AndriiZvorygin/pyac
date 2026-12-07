@@ -127,15 +127,15 @@ pub(super) fn decode_entry(
     sentences: &[Sentence],
 ) -> Result<DictionaryVolumeEntry, DictionaryVolumeError> {
     let mut entry = DictionaryVolumeEntry {
-        key: key.to_vec(),
-        lexical_forms: Vec::new(),
-        unique_forms: Vec::new(),
-        word_forms: Vec::new(),
+        identifier: key.to_vec(),
+        translation: Vec::new(),
+        unique_translation: Vec::new(),
+        word_form: Vec::new(),
         source_links: Vec::new(),
         source_glosses: Vec::new(),
-        grammatical_forms: Vec::new(),
+        grammatical_form: Vec::new(),
         task_keys: Vec::new(),
-        references: Vec::new(),
+        reference: Vec::new(),
         operation_signatures: Vec::new(),
         definition: None,
     };
@@ -166,16 +166,16 @@ pub(super) fn decode_entry(
         let predicate = record.predicate.as_slice();
         match (cases.as_slice(), fields) {
             ([ACCUSATIVE], [Field::Vector(_, alternate)]) if predicate == WORD_FORM => {
-                entry.word_forms.push(alternate.clone());
+                entry.word_form.push(alternate.clone());
             }
             ([ACCUSATIVE], [Field::Word(_, grammatical_form)]) if predicate == GRAMMATICAL_FORM => {
-                entry.grammatical_forms.push(*grammatical_form);
+                entry.grammatical_form.push(*grammatical_form);
             }
             ([ESSIVE, ACCUSATIVE], [Field::Text(_, language), Field::Text(_, surface)])
                 if predicate == TRANSLATION && language != "pyac" =>
             {
                 let normalized = surface.nfc().collect();
-                entry.lexical_forms.push(super::model::LexicalForm {
+                entry.translation.push(super::model::LexicalForm {
                     language: language.clone(),
                     surface: surface.clone(),
                     normalized,
@@ -185,7 +185,7 @@ pub(super) fn decode_entry(
                 if predicate == NWUK_TRANSLATION && language != "pyac" =>
             {
                 let normalized = surface.nfc().collect();
-                entry.unique_forms.push(super::model::LexicalForm {
+                entry.unique_translation.push(super::model::LexicalForm {
                     language: language.clone(),
                     surface: surface.clone(),
                     normalized,
@@ -199,12 +199,14 @@ pub(super) fn decode_entry(
                     Field::Text(_, identifier),
                     Field::Text(_, relation),
                 ],
-            ) if predicate == SOURCE_LINK => entry.source_links.push(super::model::SourceLink {
-                dataset: dataset.clone(),
-                release: release.clone(),
-                identifier: identifier.clone(),
-                relation: relation.clone(),
-            }),
+            ) if predicate == SOURCE_LINK => {
+                entry.source_links.push(super::model::SourceLink {
+                    dataset: dataset.clone(),
+                    release: release.clone(),
+                    identifier: identifier.clone(),
+                    relation: relation.clone(),
+                });
+            }
             (
                 [ESSIVE, ACCUSATIVE, SEQUENCE_WAY_CASE],
                 [
@@ -230,7 +232,7 @@ pub(super) fn decode_entry(
                 entry.task_keys.push(task.clone());
             }
             ([DESTINATION], [Field::Vector(_, reference)]) if predicate == SOURCE_LINK => {
-                entry.references.push(reference.clone());
+                entry.reference.push(reference.clone());
             }
             ([SOURCE], [Field::Clause(_, words, boundaries)])
                 if predicate == OPERATION_SIGNATURE =>

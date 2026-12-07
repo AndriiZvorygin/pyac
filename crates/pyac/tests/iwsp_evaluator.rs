@@ -72,7 +72,7 @@ fn dot_product(left: u32, right: u32) -> [u16; WORDS_PER_CODELET] {
 
 fn linear_candidate(weights: [[f32; 2]; 3]) -> PyacPack {
     // These are section names in a synthetic candidate, not vocabulary
-    // references: the evaluator compares them by value, so any distinct words
+    // reference: the evaluator compares them by value, so any distinct words
     // work. They are spelled as readable words for that reason.
     const SECTION_NAMES: [u32; 3] = [0x4567, 0x6844, 0x5111]; // fcih, psin (weight), -
     let mut codelets = Vec::new();

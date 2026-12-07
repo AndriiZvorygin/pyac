@@ -18,15 +18,15 @@ const OTHER: [u16; 1] = [0x680b]; // lyin
 
 fn empty_entry() -> DictionaryVolumeEntry {
     DictionaryVolumeEntry {
-        key: KEY.to_vec(),
-        lexical_forms: vec![],
-        unique_forms: vec![],
-        word_forms: vec![],
+        identifier: KEY.to_vec(),
+        translation: vec![],
+        unique_translation: vec![],
+        word_form: vec![],
         source_links: vec![],
         source_glosses: vec![],
-        grammatical_forms: vec![],
+        grammatical_form: vec![],
         task_keys: vec![],
-        references: vec![],
+        reference: vec![],
         operation_signatures: vec![],
         definition: None,
     }
@@ -35,8 +35,8 @@ fn empty_entry() -> DictionaryVolumeEntry {
 /// A second entry with one form, so a reference can resolve to it.
 fn other_entry() -> DictionaryVolumeEntry {
     let mut entry = empty_entry();
-    entry.key = OTHER.to_vec();
-    entry.lexical_forms.push(LexicalForm {
+    entry.identifier = OTHER.to_vec();
+    entry.translation.push(LexicalForm {
         language: "en".into(),
         surface: "lyin".into(),
         normalized: "lyin".into(),
@@ -80,7 +80,7 @@ fn round_trips(name: &str, volume: DictionaryVolume) {
 fn a_bare_entry_round_trips() {
     // An entry must carry at least one sentence, so the minimal case is one form.
     let mut entry = empty_entry();
-    entry.lexical_forms.push(LexicalForm {
+    entry.translation.push(LexicalForm {
         language: "en".into(),
         surface: "minimal".into(),
         normalized: "minimal".into(),
@@ -91,8 +91,8 @@ fn a_bare_entry_round_trips() {
 #[test]
 fn a_new_case_word_key_is_quoted_as_data() {
     let mut entry = empty_entry();
-    entry.key = vec![0x4937]; // nwah is also the discourse-way case word
-    entry.lexical_forms.push(LexicalForm {
+    entry.identifier = vec![0x4937]; // nwah is also the discourse-way case word
+    entry.translation.push(LexicalForm {
         language: "en".into(),
         surface: "according to".into(),
         normalized: "according to".into(),
@@ -105,11 +105,11 @@ fn a_new_case_word_key_is_quoted_as_data() {
 #[test]
 fn glyph_source_uses_u_and_i_tone_spellings_and_reparses_them() {
     let mut entry = empty_entry();
-    entry.key = vec![
+    entry.identifier = vec![
         pyac_vliw_core::word_code::encode("tyo2t").expect("encode low tone word"),
         pyac_vliw_core::word_code::encode("tyo7t").expect("encode high tone word"),
     ];
-    entry.lexical_forms.push(LexicalForm {
+    entry.translation.push(LexicalForm {
         language: "en".into(),
         surface: "tone word".into(),
         normalized: "tone word".into(),
@@ -118,17 +118,17 @@ fn glyph_source_uses_u_and_i_tone_spellings_and_reparses_them() {
     let source = decode_pyac_source(&volume(entry.clone())).expect("render glyph source");
     assert!(source.contains("tyout tyoit na tlat kwon ksuh"));
     let parsed = parse_glyph_source(&source).expect("parse new glyph tone spelling");
-    assert_eq!(parsed.entries[0].key, entry.key);
+    assert_eq!(parsed.entries[0].identifier, entry.identifier);
 
     let historical = source.replace("tyout tyoit na", "tyo2t tyo7t na");
     let parsed = parse_glyph_source(&historical).expect("parse historical tone spellings");
-    assert_eq!(parsed.entries[0].key, entry.key);
+    assert_eq!(parsed.entries[0].identifier, entry.identifier);
 }
 
 #[test]
 fn a_lexical_form_round_trips() {
     let mut entry = empty_entry();
-    entry.lexical_forms.push(LexicalForm {
+    entry.translation.push(LexicalForm {
         language: "en".into(),
         surface: "immune".into(),
         normalized: "immune".into(),
@@ -140,7 +140,7 @@ fn a_lexical_form_round_trips() {
 fn a_long_lexical_form_round_trips() {
     // Over fourteen units, so it uses raw quote continuation codelets.
     let mut entry = empty_entry();
-    entry.lexical_forms.push(LexicalForm {
+    entry.translation.push(LexicalForm {
         language: "en".into(),
         surface: "a surface long enough to need continuation codelets".into(),
         normalized: "a surface long enough to need continuation codelets".into(),
@@ -152,7 +152,7 @@ fn a_long_lexical_form_round_trips() {
 fn text_containing_the_frame_marker_round_trips() {
     // The payload must survive a literal closing marker and a backslash.
     let mut entry = empty_entry();
-    entry.lexical_forms.push(LexicalForm {
+    entry.translation.push(LexicalForm {
         language: "en".into(),
         surface: "ends with .kyit.zi and a backslash \\".into(),
         normalized: "ends with .kyit.zi and a backslash \\".into(),
@@ -163,7 +163,7 @@ fn text_containing_the_frame_marker_round_trips() {
 #[test]
 fn non_ascii_text_round_trips() {
     let mut entry = empty_entry();
-    entry.lexical_forms.push(LexicalForm {
+    entry.translation.push(LexicalForm {
         language: "zh".into(),
         surface: "免疫化学".into(),
         normalized: "免疫化学".into(),
@@ -275,7 +275,7 @@ fn a_gloss_cannot_ambiguously_select_duplicate_source_identity() {
 #[test]
 fn a_task_round_trips() {
     let mut entry = empty_entry();
-    entry.lexical_forms.push(LexicalForm {
+    entry.translation.push(LexicalForm {
         language: "en".into(),
         surface: "worker".into(),
         normalized: "worker".into(),
@@ -287,13 +287,13 @@ fn a_task_round_trips() {
 #[test]
 fn a_reference_round_trips() {
     let mut entry = empty_entry();
-    entry.lexical_forms.push(LexicalForm {
+    entry.translation.push(LexicalForm {
         language: "en".into(),
         surface: "referrer".into(),
         normalized: "referrer".into(),
     });
     // A reference must resolve to another entry in the volume.
-    entry.references.push(OTHER.to_vec());
+    entry.reference.push(OTHER.to_vec());
     round_trips("reference", volume(entry));
 }
 

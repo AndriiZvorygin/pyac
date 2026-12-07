@@ -21,7 +21,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Find entries without unique translations
     let entries_without_unique: Vec<_> = volume.entries
         .iter()
-        .filter(|entry| entry.unique_forms.is_empty())
+        .filter(|entry| entry.unique_translation.is_empty())
         .collect();
     
     println!("Entries without unique translations: {}", entries_without_unique.len());
@@ -30,13 +30,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut proposals = Vec::new();
     
     for entry in &entries_without_unique {
-        let key_str = entry.key.iter()
+        let key_str = entry.identifier.iter()
             .map(|&w| format!("{:04x}", w))
             .collect::<Vec<_>>()
             .join("-");
         
         // Get English lexical forms
-        let english_forms: Vec<String> = entry.lexical_forms
+        let english_forms: Vec<String> = entry.translation
             .iter()
             .filter(|f| f.language == "en")
             .map(|f| f.surface.clone())

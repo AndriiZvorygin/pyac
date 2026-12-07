@@ -3,19 +3,19 @@ use pyac::dictionary::{DictionaryMetadata, LexicalForm};
 
 fn entry(key: u16) -> DictionaryVolumeEntry {
     DictionaryVolumeEntry {
-        key: vec![key],
-        lexical_forms: vec![LexicalForm {
+        identifier: vec![key],
+        translation: vec![LexicalForm {
             language: "en".to_owned(),
             surface: "shared".to_owned(),
             normalized: "shared".to_owned(),
         }],
-        unique_forms: Vec::new(),
-        word_forms: Vec::new(),
+        unique_translation: Vec::new(),
+        word_form: Vec::new(),
         source_links: Vec::new(),
         source_glosses: Vec::new(),
-        grammatical_forms: Vec::new(),
+        grammatical_form: Vec::new(),
         task_keys: Vec::new(),
-        references: Vec::new(),
+        reference: Vec::new(),
         operation_signatures: Vec::new(),
         definition: None,
     }

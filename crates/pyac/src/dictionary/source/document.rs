@@ -104,7 +104,7 @@ pub fn parse_source(source: &str) -> Result<DictionarySource, SourceError> {
             }
             let key = key_for_name(&key_name, line_number)?;
             entries.push(EntryRecord {
-                key,
+                identifier: key,
                 ..EntryRecord::default()
             });
             by_key_name.insert(key_name, entries.len() - 1);
@@ -157,7 +157,7 @@ fn apply_record(
     };
 
     match record_sort {
-        "lexical-form" => entry.lexical_forms.push(LexicalFormRecord {
+        "lexical-form" => entry.translation.push(LexicalFormRecord {
             language: text("as", "lexical language")?,
             surface: text("from", "lexical surface")?,
             normalized: text("to", "normalized lexical surface")?,
@@ -185,7 +185,7 @@ fn apply_record(
         }
         "reference" => {
             let name = text("to", "reference key")?;
-            entry.references.push(key_for_name(&name, line)?);
+            entry.reference.push(key_for_name(&name, line)?);
         }
         "operation-signature" => {
             let Some(words) = vector("from") else {

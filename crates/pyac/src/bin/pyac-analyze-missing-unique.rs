@@ -22,7 +22,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Find entries without unique translations
     let entries_without_unique: Vec<_> = volume.entries
         .iter()
-        .filter(|entry| entry.unique_forms.is_empty())
+        .filter(|entry| entry.unique_translation.is_empty())
         .collect();
     
     println!("Entries without unique translations: {}", entries_without_unique.len());
@@ -33,7 +33,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut no_lexical = Vec::new();
     
     for entry in &entries_without_unique {
-        let lexical_count = entry.lexical_forms.len();
+        let lexical_count = entry.translation.len();
         if lexical_count == 0 {
             no_lexical.push(*entry);
         } else if lexical_count == 1 {
@@ -55,7 +55,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("Compound patterns in single lexical entries:");
     let mut compound_patterns = std::collections::HashMap::new();
     for entry in &single_lexical {
-        let key_str = entry.key.iter()
+        let key_str = entry.identifier.iter()
             .map(|&w| format!("{:04x}", w))
             .collect::<Vec<_>>()
             .join("-");
@@ -71,20 +71,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     
     println!("Single lexical form (use directly):");
     for entry in single_lexical.iter().take(5) {
-        let key_str = entry.key.iter()
+        let key_str = entry.identifier.iter()
             .map(|&w| format!("{:04x}", w))
             .collect::<Vec<_>>()
             .join("-");
-        println!("  {}: '{}'", key_str, entry.lexical_forms[0].surface);
+        println!("  {}: '{}'", key_str, entry.translation[0].surface);
     }
     
     println!("\nMultiple lexical forms (need selection):");
     for entry in multiple_lexical.iter().take(5) {
-        let key_str = entry.key.iter()
+        let key_str = entry.identifier.iter()
             .map(|&w| format!("{:04x}", w))
             .collect::<Vec<_>>()
             .join("-");
-        let forms: Vec<String> = entry.lexical_forms.iter()
+        let forms: Vec<String> = entry.translation.iter()
             .map(|f| f.surface.clone())
             .collect();
         println!("  {}: {}", key_str, forms.join(", "));
@@ -92,7 +92,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     
     println!("\nNo lexical forms (need generation):");
     for entry in no_lexical.iter().take(5) {
-        let key_str = entry.key.iter()
+        let key_str = entry.identifier.iter()
             .map(|&w| format!("{:04x}", w))
             .collect::<Vec<_>>()
             .join("-");

@@ -23,14 +23,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             normalization_policy: "NFC".into(),
         },
         entries: vec![DictionaryVolumeEntry {
-            key: key.to_vec(),
-            lexical_forms: vec![LexicalForm {
+            identifier: key.to_vec(),
+            translation: vec![LexicalForm {
                 language: "en".into(),
                 surface: "dictionary".into(),
                 normalized: "dictionary".into(),
             }],
-            unique_forms: vec![],
-            word_forms: vec![],
+            unique_translation: vec![],
+            word_form: vec![],
             source_links: vec![SourceLink {
                 dataset: "wordnet".into(),
                 release: "OEWN 2025".into(),
@@ -38,9 +38,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 relation: "exact-sense".into(),
             }],
             source_glosses: vec![],
-            grammatical_forms: vec![],
+            grammatical_form: vec![],
             task_keys: vec![],
-            references: vec![],
+            reference: vec![],
             operation_signatures: vec![],
             definition: Some(definition),
         }],

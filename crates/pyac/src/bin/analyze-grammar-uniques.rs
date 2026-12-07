@@ -44,7 +44,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut already_short = 0;
 
     for entry in &volume.entries {
-        let key = spell_key(&entry.key)?;
+        let key = spell_key(&entry.identifier)?;
         
         // Classify by glyph shape.
         let class = classify(key.as_bytes()).ok();
@@ -55,14 +55,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let glyph_count = key.chars().count();
 
         let lexical = entry
-            .lexical_forms
+            .translation
             .iter()
             .find(|f| f.language == "en")
             .map(|f| f.surface.clone())
             .unwrap_or_default();
 
         let unique = entry
-            .unique_forms
+            .unique_translation
             .iter()
             .find(|f| f.language == "en")
             .map(|f| f.surface.clone())

@@ -18,19 +18,20 @@ pub struct DictionaryMetadata {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DictionaryVolumeEntry {
-    pub key: Vec<u16>,
-    /// Language-tagged **translation** surfaces, encoded with `ryan` rows.
-    pub lexical_forms: Vec<LexicalForm>,
-    /// **unique-translation** surfaces, carried by the `nwuk ryan` predicate: the
+    /// **identifier**, Pyac key `hdif tyec`: the entry's unique identifier.
+    pub identifier: Vec<u16>,
+    /// **translation** surfaces, encoded with `ryan` rows. Pyac key `ryan`.
+    pub translation: Vec<LexicalForm>,
+    /// **unique_translation** surfaces, carried by the `nwuk ryan` predicate: the
     /// disambiguating English handle for this entry. A plain `ryan` surface can be
     /// shared by many keys (one English word resolving to several entries); the
     /// `nwuk ryan` row carries the unique compound that resolves back to this key
-    /// alone. Same shape as a `ryan` row.
-    pub unique_forms: Vec<LexicalForm>,
+    /// alone. Same shape as a `ryan` row. Pyac concept: `nwuk`.
+    pub unique_translation: Vec<LexicalForm>,
     /// Alternate Pyac **word forms**, Pyac key `tlat hfam` (Open English
     /// WordNet 2025 `n:06301417-n`): *"the phonological or orthographic sound
     /// or appearance of a word"*.
-    pub word_forms: Vec<Vec<u16>>,
+    pub word_form: Vec<Vec<u16>>,
     /// **link**, Pyac key `rwoc hl6n`: *"the means of connection between things
     /// linked in series"*.
     pub source_links: Vec<SourceLink>,
@@ -40,13 +41,15 @@ pub struct DictionaryVolumeEntry {
     /// **grammatical form**, Pyac key `hgaf hfam` (Zim Wiktionary
     /// `en_all_nopic_2026-08`, `grammatical_form`), linked to the corresponding
     /// grammar token by spelling.
-    pub grammatical_forms: Vec<u16>,
+    pub grammatical_form: Vec<u16>,
     pub task_keys: Vec<Vec<u16>>,
-    pub references: Vec<Vec<u16>>,
+    /// **reference**, Pyac key `nyif`: citations and references.
+    pub reference: Vec<Vec<u16>>,
     /// **operation-signature**, Pyac key `nyak srim` (`pyash dict from pyac nyak
     /// srim`): *"a distinguishing style"*.
     pub operation_signatures: Vec<OperationSignature>,
     /// Already-lowered ordinary Pyash sentence codelets; copied without reinterpretation.
+    /// Pyac key `pcat nyif` (definition).
     pub definition: Option<Vec<[u16; WORDS_PER_CODELET]>>,
 }
 
@@ -152,7 +155,7 @@ fn validate_metadata(metadata: &DictionaryMetadata) -> Result<(), DictionaryVolu
 }
 
 fn canonicalize_entry(entry: &mut DictionaryVolumeEntry) {
-    entry.lexical_forms.sort_by(|left, right| {
+    entry.translation.sort_by(|left, right| {
         let left_normalized: String = left.surface.nfc().collect();
         let right_normalized: String = right.surface.nfc().collect();
         (&left.language, left_normalized, &left.surface).cmp(&(
@@ -161,9 +164,9 @@ fn canonicalize_entry(entry: &mut DictionaryVolumeEntry) {
             &right.surface,
         ))
     });
-    entry.lexical_forms.dedup();
-    entry.word_forms.sort();
-    entry.word_forms.dedup();
+    entry.translation.dedup();
+    entry.word_form.sort();
+    entry.word_form.dedup();
     entry.source_links.sort_by(|left, right| {
         (
             &left.dataset,
@@ -196,12 +199,12 @@ fn canonicalize_entry(entry: &mut DictionaryVolumeEntry) {
             ))
     });
     entry.source_glosses.dedup();
-    entry.grammatical_forms.sort_unstable();
-    entry.grammatical_forms.dedup();
+    entry.grammatical_form.sort_unstable();
+    entry.grammatical_form.dedup();
     entry.task_keys.sort();
     entry.task_keys.dedup();
-    entry.references.sort();
-    entry.references.dedup();
+    entry.reference.sort();
+    entry.reference.dedup();
     for signature in &mut entry.operation_signatures {
         signature
             .arguments
@@ -270,7 +273,7 @@ fn encode_dictionary_parts(
     metadata_copy.languages.sort();
     let mut input_entries = volume.entries.clone();
     input_entries.iter_mut().for_each(canonicalize_entry);
-    input_entries.sort_unstable_by(|left, right| left.key.cmp(&right.key));
+    input_entries.sort_unstable_by(|left, right| left.identifier.cmp(&right.identifier));
     for entry in &input_entries {
         let mut exact_wordnet_senses = std::collections::BTreeMap::<
             &str,
@@ -297,7 +300,7 @@ fn encode_dictionary_parts(
             .next()
         {
             return Err(DictionaryVolumeError::ConflictingExactWordNetSenses {
-                key: entry.key.clone(),
+                key: entry.identifier.clone(),
                 release: release.to_owned(),
                 identifiers: identifiers.into_iter().map(str::to_owned).collect(),
             });
@@ -332,7 +335,7 @@ fn encode_dictionary_parts(
     }
     if input_entries
         .iter()
-        .flat_map(|entry| &entry.lexical_forms)
+        .flat_map(|entry| &entry.translation)
         .any(|form| {
             metadata_copy
                 .languages

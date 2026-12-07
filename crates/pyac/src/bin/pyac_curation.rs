@@ -143,11 +143,11 @@ pub(super) fn add_compound(args: &[String]) -> Result<bool, String> {
         );
     }
 
-    if volume.entries.iter().any(|entry| entry.key == request.key) {
+    if volume.entries.iter().any(|entry| entry.identifier == request.key) {
         return Err(format!("Pyac key {} already exists", request.spelling));
     }
     for word in &request.key {
-        if !volume.entries.iter().any(|entry| entry.key == [*word]) {
+        if !volume.entries.iter().any(|entry| entry.identifier == [*word]) {
             let atom = spell_key(&[*word])?;
             return Err(format!(
                 "compound part {atom} has no canonical dictionary entry"
@@ -174,15 +174,15 @@ pub(super) fn add_compound(args: &[String]) -> Result<bool, String> {
     }
 
     volume.entries.push(DictionaryVolumeEntry {
-        key: request.key.clone(),
-        lexical_forms: request.forms,
-        unique_forms: Vec::new(),
-        word_forms: Vec::new(),
+        identifier: request.key.clone(),
+        translation: request.forms,
+        unique_translation: Vec::new(),
+        word_form: Vec::new(),
         source_links: request.links,
         source_glosses: request.glosses,
-        grammatical_forms: Vec::new(),
+        grammatical_form: Vec::new(),
         task_keys: Vec::new(),
-        references: Vec::new(),
+        reference: Vec::new(),
         operation_signatures: Vec::new(),
         definition: None,
     });
@@ -721,7 +721,7 @@ pub(super) fn unlink(args: &[String]) -> Result<bool, String> {
             .map_err(|error| format!("{spelling:?} is not a Pyac spelling: {error:?}"))?
     };
 
-    let Some(entry) = volume.entries.iter_mut().find(|entry| entry.key == key) else {
+    let Some(entry) = volume.entries.iter_mut().find(|entry| entry.identifier == key) else {
         return Err(format!("{} is not a dictionary entry", spelling));
     };
 
@@ -908,7 +908,7 @@ pub(super) fn cite(args: &[String]) -> Result<bool, String> {
             .map_err(|error| format!("{spelling:?} is not a Pyac spelling: {error:?}"))?
     };
 
-    let Some(entry) = volume.entries.iter_mut().find(|entry| entry.key == key) else {
+    let Some(entry) = volume.entries.iter_mut().find(|entry| entry.identifier == key) else {
         return Err(format!("{} is not a dictionary entry", spelling));
     };
 
@@ -1174,7 +1174,7 @@ fn print_candidates(
             .ok_or_else(|| "search result has no entry data".to_owned())?;
         let mut seen_forms = HashSet::new();
         let forms = entry
-            .lexical_forms
+            .translation
             .iter()
             .filter(|form| form.language == language)
             .filter_map(|form| {

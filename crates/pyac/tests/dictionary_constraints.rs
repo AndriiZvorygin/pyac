@@ -20,20 +20,20 @@ fn each_entry_has_at_most_one_unique_translation() {
     let mut total_with_unique = 0;
 
     for entry in &volume.entries {
-        if !entry.unique_forms.is_empty() {
+        if !entry.unique_translation.is_empty() {
             total_with_unique += 1;
         }
-        if entry.unique_forms.len() > 1 {
+        if entry.unique_translation.len() > 1 {
             let key_str = entry
-                .key
+                .identifier
                 .iter()
                 .map(|&w| format!("0x{w:04x}"))
                 .collect::<Vec<_>>()
                 .join(" ");
             violations.push(format!(
                 "Entry {key_str} has {} unique translations: {:?}",
-                entry.unique_forms.len(),
-                entry.unique_forms.iter().map(|f| &f.surface).collect::<Vec<_>>()
+                entry.unique_translation.len(),
+                entry.unique_translation.iter().map(|f| &f.surface).collect::<Vec<_>>()
             ));
         }
     }
@@ -65,9 +65,9 @@ fn no_duplicate_unique_translations_across_entries() {
     let mut unique_to_entries: HashMap<String, Vec<String>> = HashMap::new();
 
     for entry in &volume.entries {
-        if let Some(unique_form) = entry.unique_forms.first() {
+        if let Some(unique_form) = entry.unique_translation.first() {
             let key_str = entry
-                .key
+                .identifier
                 .iter()
                 .map(|&w| {
                     let mut buffer = [0u8; 8];

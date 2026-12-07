@@ -34,10 +34,10 @@ pub(super) fn render_english(
     // Prefer unique translations over lexical forms for grammar terms.
     let mut lookup: HashMap<String, String> = HashMap::new();
     for entry in &volume.entries {
-        let key_words = spell_key(&entry.key)?;
-        if let Some(form) = entry.unique_forms.iter().find(|f| f.language == "en") {
+        let key_words = spell_key(&entry.identifier)?;
+        if let Some(form) = entry.unique_translation.iter().find(|f| f.language == "en") {
             lookup.insert(key_words, form.surface.clone());
-        } else if let Some(form) = entry.lexical_forms.iter().find(|f| f.language == "en") {
+        } else if let Some(form) = entry.translation.iter().find(|f| f.language == "en") {
             lookup.insert(key_words, form.surface.clone());
         }
     }
@@ -45,7 +45,7 @@ pub(super) fn render_english(
     // Render every entry, grouped by the alphabet layer of its key.
     let mut portions: BTreeMap<u16, Vec<(String, String)>> = BTreeMap::new();
     for entry in &volume.entries {
-        let key_words = spell_key(&entry.key)?;
+        let key_words = spell_key(&entry.identifier)?;
         let mut rendered = String::new();
         render_entry(entry, &lookup, &mut rendered)?;
         portions
@@ -106,7 +106,7 @@ fn render_entry(
     lookup: &HashMap<String, String>,
     out: &mut String,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let key_words = spell_key(&entry.key)?;
+    let key_words = spell_key(&entry.identifier)?;
 
     // Grammar markers are looked up in the dictionary.
     let na = lookup.get("na").map(|s| s.as_str()).unwrap_or("su");  // nominative case -> subject
@@ -129,7 +129,7 @@ fn render_entry(
     writeln!(out, "{na} {key_words} {be} {tlat} {kwon} {ksuh}")?;
 
     // Lexical forms.
-    for form in &entry.lexical_forms {
+    for form in &entry.translation {
         writeln!(
             out,
             "{} text \"{}\" {} text \"{}\" {} {} {}",
@@ -138,7 +138,7 @@ fn render_entry(
     }
 
     // Unique forms.
-    for form in &entry.unique_forms {
+    for form in &entry.unique_translation {
         writeln!(
             out,
             "{} text \"{}\" {} text \"{}\" {} {} {} {}",

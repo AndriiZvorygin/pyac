@@ -31,7 +31,7 @@ fn test_lexical_form_format() {
     let myim_entry = volume.entries.iter()
         .find(|e| {
             let mut key_str = String::new();
-            for word in &e.key {
+            for word in &e.identifier {
                 let mut buffer = [0u8; 8];
                 if let Ok(len) = pyac_vliw_core::word_code::decode(*word, &mut buffer) {
                     if let Ok(text) = std::str::from_utf8(&buffer[..len]) {
@@ -47,10 +47,10 @@ fn test_lexical_form_format() {
         .expect("myim entry not found");
     
     // Check that it has lexical forms
-    assert!(!myim_entry.lexical_forms.is_empty(), "myim should have lexical forms");
+    assert!(!myim_entry.translation.is_empty(), "myim should have lexical forms");
     
     // The first lexical form should be English "immune"
-    let en_form = myim_entry.lexical_forms.iter()
+    let en_form = myim_entry.translation.iter()
         .find(|f| f.language == "en")
         .expect("myim should have English lexical form");
     
@@ -76,7 +76,7 @@ fn test_unique_form_format() {
     
     // Find an entry with unique forms
     let entry_with_unique = volume.entries.iter()
-        .find(|e| !e.unique_forms.is_empty())
+        .find(|e| !e.unique_translation.is_empty())
         .expect("should have entries with unique forms");
     
     // The format should be:
@@ -94,5 +94,5 @@ fn test_entry_header_format() {
     assert!(!volume.entries.is_empty(), "volume should have entries");
     
     let first_entry = &volume.entries[0];
-    assert!(!first_entry.key.is_empty(), "entry should have a key");
+    assert!(!first_entry.identifier.is_empty(), "entry should have a key");
 }

@@ -153,7 +153,7 @@ impl LinkReport {
 /// word is grammar, so no sense may be assigned to it automatically.
 pub fn is_grammar(entry: &DictionaryVolumeEntry) -> bool {
     entry
-        .lexical_forms
+        .translation
         .iter()
         .any(|form| form.surface.ends_with('_'))
 }
@@ -169,7 +169,7 @@ pub fn has_wordnet_link(entry: &DictionaryVolumeEntry) -> bool {
 /// The English surfaces WordNet can actually resolve.
 fn lookup_surfaces(entry: &DictionaryVolumeEntry) -> Vec<String> {
     entry
-        .lexical_forms
+        .translation
         .iter()
         .filter(|form| form.language.eq_ignore_ascii_case("en"))
         .map(|form| form.surface.clone())
@@ -230,7 +230,7 @@ fn score_entry(
     let mut resolved_any = false;
 
     for (surface_index, form) in entry
-        .lexical_forms
+        .translation
         .iter()
         .filter(|form| form.language.eq_ignore_ascii_case("en"))
         .enumerate()
@@ -340,7 +340,7 @@ fn score_entry(
     });
 
     Some(Decision {
-        key: entry.key.clone(),
+        key: entry.identifier.clone(),
         spelling: spelling.to_owned(),
         candidates,
         claimed_elsewhere,
@@ -391,7 +391,7 @@ pub fn plan(
     let mut report = LinkReport::default();
     // Lexicographic Pyac-key order makes shared-sense ownership stable across row order.
     let mut entries: Vec<_> = volume.entries.iter().collect();
-    entries.sort_by(|left, right| left.key.cmp(&right.key));
+    entries.sort_by(|left, right| left.identifier.cmp(&right.identifier));
 
     for entry in entries {
         if has_paired_source_gloss(entry) {
@@ -409,7 +409,7 @@ pub fn plan(
             report.no_surface += 1;
             continue;
         }
-        let Ok(spelling) = spelling_of(&entry.key) else {
+        let Ok(spelling) = spelling_of(&entry.identifier) else {
             report.no_surface += 1;
             continue;
         };
@@ -481,7 +481,7 @@ pub fn apply(
         if is_grammar(entry) {
             continue;
         }
-        let Some(candidate) = chosen.get(entry.key.as_slice()).copied() else {
+        let Some(candidate) = chosen.get(entry.identifier.as_slice()).copied() else {
             continue;
         };
         let identifier = candidate.identifier.clone();

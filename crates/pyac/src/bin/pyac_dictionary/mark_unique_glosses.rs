@@ -34,7 +34,7 @@ pub(super) fn mark_unique_glosses(
     // 2. Build a map of English surface → list of entries that have it.
     let mut surface_to_entries: HashMap<String, Vec<usize>> = HashMap::new();
     for (index, entry) in volume.entries.iter().enumerate() {
-        for form in &entry.lexical_forms {
+        for form in &entry.translation {
             if form.language == "en" {
                 surface_to_entries
                     .entry(form.surface.clone())
@@ -58,7 +58,7 @@ pub(super) fn mark_unique_glosses(
     for entry in &mut volume.entries {
         // Find the entry's English glosses.
         let english_glosses: Vec<String> = entry
-            .lexical_forms
+            .translation
             .iter()
             .filter(|form| form.language == "en")
             .map(|form| form.surface.clone())
@@ -74,7 +74,7 @@ pub(super) fn mark_unique_glosses(
         }
 
         // Check if the entry already has a nwuk ryan row.
-        let already_has_nwuk = !entry.unique_forms.is_empty();
+        let already_has_nwuk = !entry.unique_translation.is_empty();
         if already_has_nwuk {
             already_had += 1;
             continue;
@@ -83,7 +83,7 @@ pub(super) fn mark_unique_glosses(
         // Add nwuk ryan for each unique English gloss.
         for surface in &english_glosses {
             if unique_surfaces.contains(surface) {
-                entry.unique_forms.push(pyac::dictionary::LexicalForm {
+                entry.unique_translation.push(pyac::dictionary::LexicalForm {
                     language: "en".to_owned(),
                     surface: surface.clone(),
                     normalized: surface.nfc().collect(),

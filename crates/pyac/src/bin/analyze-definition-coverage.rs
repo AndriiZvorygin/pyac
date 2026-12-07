@@ -26,7 +26,7 @@ pub fn analyze_definition_coverage(volume_path: &str) -> Result<DefinitionCovera
     
     for entry in &volume.entries {
         total_entries += 1;
-        let word_count = entry.key.len();
+        let word_count = entry.identifier.len();
         
         // Check if entry has a definition
         let has_definition = entry.source_glosses.iter().any(|gloss| {

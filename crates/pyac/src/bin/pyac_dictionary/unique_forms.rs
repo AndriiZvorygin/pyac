@@ -133,7 +133,7 @@ pub(super) fn attach_unique_forms(
     let mut by_key: std::collections::HashMap<Vec<u16>, usize> =
         std::collections::HashMap::with_capacity(volume.entries.len());
     for (index, entry) in volume.entries.iter().enumerate() {
-        by_key.insert(entry.key.clone(), index);
+        by_key.insert(entry.identifier.clone(), index);
     }
 
     // 4. Attach each row. A row whose key does not resolve is reported, not dropped.
@@ -155,13 +155,13 @@ pub(super) fn attach_unique_forms(
         // Do not attach a surface the entry already carries, so re-running the
         // migration is idempotent.
         if entry
-            .unique_forms
+            .unique_translation
             .iter()
             .any(|form| form.surface == row.surface)
         {
             continue;
         }
-        entry.unique_forms.push(pyac::dictionary::LexicalForm {
+        entry.unique_translation.push(pyac::dictionary::LexicalForm {
             language: "en".to_owned(),
             surface: row.surface.clone(),
             normalized: row.surface.nfc().collect(),

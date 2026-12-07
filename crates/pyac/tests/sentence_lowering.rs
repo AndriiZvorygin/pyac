@@ -24,14 +24,14 @@ fn word(spelling: &str) -> u16 {
 
 fn entry(key: &str, surface: &str, part_of_speech: char) -> DictionaryVolumeEntry {
     DictionaryVolumeEntry {
-        key: key.split_whitespace().map(word).collect(),
-        lexical_forms: vec![LexicalForm {
+        identifier: key.split_whitespace().map(word).collect(),
+        translation: vec![LexicalForm {
             language: "en".to_owned(),
             surface: surface.to_owned(),
             normalized: surface.to_lowercase(),
         }],
-        unique_forms: Vec::new(),
-        word_forms: Vec::new(),
+        unique_translation: Vec::new(),
+        word_form: Vec::new(),
         source_links: vec![SourceLink {
             dataset: "wordnet".to_owned(),
             release: "fixture".to_owned(),
@@ -39,9 +39,9 @@ fn entry(key: &str, surface: &str, part_of_speech: char) -> DictionaryVolumeEntr
             relation: "exact-sense".to_owned(),
         }],
         source_glosses: Vec::new(),
-        grammatical_forms: Vec::new(),
+        grammatical_form: Vec::new(),
         task_keys: Vec::new(),
-        references: Vec::new(),
+        reference: Vec::new(),
         operation_signatures: Vec::new(),
         definition: None,
     }

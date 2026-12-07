@@ -489,13 +489,13 @@ pub(super) fn fix_grammar_unique(args: &[String]) -> Result<Value, Box<dyn std::
     // 2. Update unique translations for grammar terms.
     let mut updated = 0usize;
     for entry in &mut volume.entries {
-        let key_str = key_to_string(&entry.key);
+        let key_str = key_to_string(&entry.identifier);
         
         // Check if this is a grammar term
         if let Some(short_word) = grammar_words.get(key_str.as_str()) {
             // Update unique_forms to use the short grammar word
-            entry.unique_forms.clear();
-            entry.unique_forms.push(pyac::dictionary::LexicalForm {
+            entry.unique_translation.clear();
+            entry.unique_translation.push(pyac::dictionary::LexicalForm {
                 language: "en".to_string(),
                 surface: short_word.to_string(),
                 normalized: short_word.to_string(),

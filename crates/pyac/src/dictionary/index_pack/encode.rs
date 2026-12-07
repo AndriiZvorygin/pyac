@@ -42,10 +42,10 @@ pub fn encode_index_pack(
     )?);
 
     let mut canonical = entries.iter().zip(offsets).collect::<Vec<_>>();
-    canonical.sort_unstable_by(|left, right| left.0.key.cmp(&right.0.key));
+    canonical.sort_unstable_by(|left, right| left.0.identifier.cmp(&right.0.identifier));
     for (entry, offset) in canonical {
         codelets.extend(encode_index_sentence_v5(
-            Subject::Name(&entry.key),
+            Subject::Name(&entry.identifier),
             &[Field {
                 grammatical_case: LOCATIVE,
                 value: Value::Uint32(*offset),
@@ -59,25 +59,25 @@ pub fn encode_index_pack(
     let mut definitions = BTreeMap::<(String, String), BTreeSet<Vec<u16>>>::new();
     let mut operations = BTreeMap::<Vec<u16>, BTreeSet<Vec<u16>>>::new();
     for entry in entries {
-        for form in &entry.lexical_forms {
+        for form in &entry.translation {
             // Recompute from the editable surface. A user may change that text
             // without updating the cached normalized field in the same sentence.
             let normalized = normalize_surface(&form.language, &form.surface);
             surfaces
                 .entry((normalized.encode_utf16().collect(), form.language.clone()))
                 .or_default()
-                .insert(entry.key.clone());
+                .insert(entry.identifier.clone());
         }
-        for word_form in &entry.word_forms {
+        for word_form in &entry.word_form {
             if let Some(surface) = super::pyac_word_form_surface(word_form) {
                 let normalized = normalize_surface("pyac", &surface);
                 surfaces
                     .entry((normalized.encode_utf16().collect(), "pyac".to_owned()))
                     .or_default()
-                    .insert(entry.key.clone());
+                    .insert(entry.identifier.clone());
             }
         }
-        for grammatical_form in &entry.grammatical_forms {
+        for grammatical_form in &entry.grammatical_form {
             if let Some(surface) = super::pyac_word_form_surface(&[*grammatical_form]) {
                 surfaces
                     .entry((
@@ -85,7 +85,7 @@ pub fn encode_index_pack(
                         "pyac".to_owned(),
                     ))
                     .or_default()
-                    .insert(entry.key.clone());
+                    .insert(entry.identifier.clone());
             }
         }
         for link in &entry.source_links {
@@ -96,7 +96,7 @@ pub fn encode_index_pack(
                     link.release.clone(),
                 ))
                 .or_default()
-                .insert(entry.key.clone());
+                .insert(entry.identifier.clone());
             relations
                 .entry((
                     link.identifier.clone(),
@@ -105,21 +105,21 @@ pub fn encode_index_pack(
                     link.relation.clone(),
                 ))
                 .or_default()
-                .insert(entry.key.clone());
+                .insert(entry.identifier.clone());
         }
         for gloss in &entry.source_glosses {
             for term in definition_terms(&gloss.text) {
                 definitions
                     .entry((term, gloss.language.clone()))
                     .or_default()
-                    .insert(entry.key.clone());
+                    .insert(entry.identifier.clone());
             }
         }
         for signature in &entry.operation_signatures {
             operations
                 .entry(signature_words(signature)?)
                 .or_default()
-                .insert(entry.key.clone());
+                .insert(entry.identifier.clone());
         }
     }
 

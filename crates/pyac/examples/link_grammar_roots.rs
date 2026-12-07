@@ -111,7 +111,7 @@ fn normalized_surface(surface: &str) -> String {
 
 fn grammar_surfaces(entry: &pyac::dictionary::DictionaryVolumeEntry) -> Vec<&str> {
     entry
-        .lexical_forms
+        .translation
         .iter()
         .filter(|form| form.language == "en" && form.surface.ends_with('_'))
         .map(|form| form.surface.as_str())
@@ -132,7 +132,7 @@ fn candidate_roots(
         if index == grammar_index {
             continue;
         }
-        let matched = entry.lexical_forms.iter().any(|form| {
+        let matched = entry.translation.iter().any(|form| {
             if form.language != "en" {
                 return false;
             }
@@ -144,7 +144,7 @@ fn candidate_roots(
             }
         });
         if matched {
-            candidates.insert(entry.key.clone());
+            candidates.insert(entry.identifier.clone());
         }
     }
     let Some(shortest) = candidates.iter().map(Vec::len).min() else {
@@ -178,10 +178,10 @@ fn plan_links(
         if surfaces.is_empty() {
             continue;
         }
-        if grammar.key.len() != 1 {
-            return Err(format!("grammar atom {:?} is not a single Pyac word", grammar.key).into());
+        if grammar.identifier.len() != 1 {
+            return Err(format!("grammar atom {:?} is not a single Pyac word", grammar.identifier).into());
         }
-        if !grammar.word_forms.is_empty() {
+        if !grammar.word_form.is_empty() {
             already_linked += 1;
             continue;
         }
@@ -202,19 +202,19 @@ fn plan_links(
             }
         }
         if !ambiguous.is_empty() {
-            if let Some(overrides) = override_roots(&grammar.key) {
+            if let Some(overrides) = override_roots(&grammar.identifier) {
                 roots.extend(overrides);
             } else {
-                unresolved.push(format!("{}: {}", spell(&grammar.key), ambiguous.join("; ")));
+                unresolved.push(format!("{}: {}", spell(&grammar.identifier), ambiguous.join("; ")));
                 continue;
             }
         }
         if roots.is_empty() {
-            unresolved.push(format!("{}: no root selected", spell(&grammar.key)));
+            unresolved.push(format!("{}: no root selected", spell(&grammar.identifier)));
             continue;
         }
         plans.push(LinkPlan {
-            grammar_key: grammar.key.clone(),
+            grammar_key: grammar.identifier.clone(),
             root_keys: roots.into_iter().collect(),
         });
     }
@@ -231,15 +231,15 @@ fn apply_links(
             let grammar = volume
                 .entries
                 .iter_mut()
-                .find(|entry| entry.key == plan.grammar_key)
+                .find(|entry| entry.identifier == plan.grammar_key)
                 .expect("planned grammar key remains present");
-            if !grammar.word_forms.contains(root_key) {
-                grammar.word_forms.push(root_key.clone());
+            if !grammar.word_form.contains(root_key) {
+                grammar.word_form.push(root_key.clone());
             }
             let root = volume
                 .entries
                 .iter_mut()
-                .find(|entry| entry.key == *root_key)
+                .find(|entry| entry.identifier == *root_key)
                 .unwrap_or_else(|| {
                     panic!(
                         "selected root {} for {} is missing",
@@ -247,8 +247,8 @@ fn apply_links(
                         spell(&plan.grammar_key)
                     )
                 });
-            if !root.grammatical_forms.contains(&grammar_word) {
-                root.grammatical_forms.push(grammar_word);
+            if !root.grammatical_form.contains(&grammar_word) {
+                root.grammatical_form.push(grammar_word);
             }
         }
     }

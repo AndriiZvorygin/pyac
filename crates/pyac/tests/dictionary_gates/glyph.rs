@@ -82,18 +82,18 @@ fn the_unique_translation_row_round_trips_verbatim() {
     );
     let entry = &volume.entries[0];
     assert_eq!(
-        entry.lexical_forms.len(),
+        entry.translation.len(),
         1,
         "the plain `ryan` row is a lexical form"
     );
     assert_eq!(
-        entry.unique_forms.len(),
+        entry.unique_translation.len(),
         1,
         "the `nwuk ryan` row is a unique form"
     );
-    assert_eq!(entry.unique_forms[0].language, "en");
+    assert_eq!(entry.unique_translation[0].language, "en");
     assert_eq!(
-        entry.unique_forms[0].surface,
+        entry.unique_translation[0].surface,
         "immune to a particular infection"
     );
 
@@ -133,8 +133,8 @@ fn word_and_grammatical_forms_are_reciprocal_pyac_links() {
     );
     let parsed = pyac::dictionary::parse_glyph_source(&source)
         .expect("word and grammatical-form links use accusative targets");
-    assert_eq!(parsed.entries[0].word_forms, vec![vec![hnuc]]);
-    assert_eq!(parsed.entries[1].grammatical_forms, vec![do_word]);
+    assert_eq!(parsed.entries[0].word_form, vec![vec![hnuc]]);
+    assert_eq!(parsed.entries[1].grammatical_form, vec![do_word]);
     let rendered = pyac::dictionary::decode_pyac_source(&parsed).expect("render both forms");
     assert!(rendered.contains(&format!("ve 1 {hnuc} ka tlat hfam li")));
     assert!(rendered.contains("wo do ka hgaf hfam li"));
@@ -142,8 +142,8 @@ fn word_and_grammatical_forms_are_reciprocal_pyac_links() {
     let rebuilt = pyac::dictionary::encode_dictionary(&parsed).expect("compile both form links");
     let decoded = pyac::dictionary::read_volume(std::io::Cursor::new(rebuilt))
         .expect("decode both form links");
-    assert_eq!(decoded.entries[0].word_forms, vec![vec![hnuc]]);
-    assert_eq!(decoded.entries[1].grammatical_forms, vec![do_word]);
+    assert_eq!(decoded.entries[0].word_form, vec![vec![hnuc]]);
+    assert_eq!(decoded.entries[1].grammatical_form, vec![do_word]);
     let decoded_source = pyac::dictionary::decode_pyac_source(&decoded).expect("render decoded");
     assert!(decoded_source.contains(&format!("ve 1 {hnuc} ka tlat hfam li")));
     assert!(decoded_source.contains("wo do ka hgaf hfam li"));
@@ -153,15 +153,15 @@ fn word_and_grammatical_forms_are_reciprocal_pyac_links() {
         .iter()
         .enumerate()
         .map(|(index, entry)| DictionaryEntry {
-            key: entry.key.clone(),
+            identifier: entry.identifier.clone(),
             codelet_start: index as u32,
             codelet_count: 1,
-            lexical_forms: entry.lexical_forms.clone(),
-            word_forms: entry.word_forms.clone(),
+            translation: entry.translation.clone(),
+            word_form: entry.word_form.clone(),
             source_links: entry.source_links.clone(),
-            grammatical_forms: entry.grammatical_forms.clone(),
+            grammatical_form: entry.grammatical_form.clone(),
             task_keys: Vec::new(),
-            references: Vec::new(),
+            reference: Vec::new(),
             operation_signatures: Vec::new(),
         })
         .collect();
@@ -169,13 +169,13 @@ fn word_and_grammatical_forms_are_reciprocal_pyac_links() {
         .expect("index both directions of the form relation");
     let do_hits = index
         .by_surface("pyac", "do")
-        .map(|entry| entry.key.as_slice())
+        .map(|entry| entry.identifier.as_slice())
         .collect::<Vec<_>>();
     assert!(do_hits.iter().any(|key| *key == [do_word]));
     assert!(do_hits.iter().any(|key| *key == [hnuc]));
     let hnuc_hits = index
         .by_surface("pyac", "hnuc")
-        .map(|entry| entry.key.as_slice())
+        .map(|entry| entry.identifier.as_slice())
         .collect::<Vec<_>>();
     assert!(hnuc_hits.iter().any(|key| *key == [hnuc]));
     assert!(hnuc_hits.iter().any(|key| *key == [do_word]));
@@ -282,19 +282,19 @@ fn runtime_grammar_words_have_reciprocal_lexical_root_links() {
         let grammar_entry = volume
             .entries
             .iter()
-            .find(|entry| entry.key == [grammar])
+            .find(|entry| entry.identifier == [grammar])
             .unwrap_or_else(|| panic!("missing grammar entry {grammar:#06x}"));
         assert!(
-            grammar_entry.word_forms.contains(&root),
+            grammar_entry.word_form.contains(&root),
             "grammar entry {grammar:#06x} lacks its tlat hfam link to {root_spelling}"
         );
         let root_entry = volume
             .entries
             .iter()
-            .find(|entry| entry.key == root)
+            .find(|entry| entry.identifier == root)
             .unwrap_or_else(|| panic!("missing lexical root {root_spelling}"));
         assert!(
-            root_entry.grammatical_forms.contains(&grammar),
+            root_entry.grammatical_form.contains(&grammar),
             "lexical root {root_spelling} lacks its hgaf hfam link to {grammar:#06x}"
         );
     }
@@ -310,7 +310,7 @@ fn every_marked_grammar_atom_has_a_reciprocal_root_link() {
         .iter()
         .filter(|entry| {
             entry
-                .lexical_forms
+                .translation
                 .iter()
                 .any(|form| form.language == "en" && form.surface.ends_with('_'))
         })
@@ -322,29 +322,29 @@ fn every_marked_grammar_atom_has_a_reciprocal_root_link() {
     );
 
     for grammar in grammar_entries {
-        let [grammar_word] = grammar.key.as_slice() else {
-            panic!("grammar atom keys must be one Pyac word: {:?}", grammar.key);
+        let [grammar_word] = grammar.identifier.as_slice() else {
+            panic!("grammar atom keys must be one Pyac word: {:?}", grammar.identifier);
         };
         assert!(
-            !grammar.word_forms.is_empty(),
+            !grammar.word_form.is_empty(),
             "grammar atom {:?} has no tlat hfam root link",
-            grammar.key
+            grammar.identifier
         );
-        for root_key in &grammar.word_forms {
+        for root_key in &grammar.word_form {
             let root = volume
                 .entries
                 .iter()
-                .find(|entry| entry.key == *root_key)
+                .find(|entry| entry.identifier == *root_key)
                 .unwrap_or_else(|| {
                     panic!(
                         "grammar atom {:?} targets missing root {root_key:?}",
-                        grammar.key
+                        grammar.identifier
                     )
                 });
             assert!(
-                root.grammatical_forms.contains(grammar_word),
+                root.grammatical_form.contains(grammar_word),
                 "root {root_key:?} lacks its hgaf hfam link back to {:?}",
-                grammar.key
+                grammar.identifier
             );
         }
     }
@@ -480,15 +480,15 @@ fn a_definition_body_renders_as_a_clause_and_re_encodes() {
             entries: Vec::new(),
         });
     volume.entries = vec![DictionaryVolumeEntry {
-        key: vec![0x6909],
-        lexical_forms: Vec::new(),
-        unique_forms: Vec::new(),
-        word_forms: Vec::new(),
+        identifier: vec![0x6909],
+        translation: Vec::new(),
+        unique_translation: Vec::new(),
+        word_form: Vec::new(),
         source_links: Vec::new(),
         source_glosses: Vec::new(),
-        grammatical_forms: Vec::new(),
+        grammatical_form: Vec::new(),
         task_keys: Vec::new(),
-        references: Vec::new(),
+        reference: Vec::new(),
         operation_signatures: Vec::new(),
         definition: Some(body.clone()),
     }];

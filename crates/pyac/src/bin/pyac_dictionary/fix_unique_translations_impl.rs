@@ -11,9 +11,8 @@ use std::path::Path;
 
 /// Fix unique translation violations in the dictionary source files.
 ///
-/// **fix unique translations**, Pyac key `hkom tsic` (`pyash dict from pyac "hkom tsic"`):
-/// *"convert code into correct form"*. This tool ensures each entry has exactly one
-/// unique translation that best matches its definition.
+/// This tool ensures each entry has exactly one unique translation that best
+/// matches its definition.
 pub(super) fn fix_unique_translations_impl(
     args: &[String],
 ) -> Result<Value, Box<dyn std::error::Error>> {
@@ -40,9 +39,9 @@ pub(super) fn fix_unique_translations_impl(
 
     // Find entries with multiple unique translations
     for entry in &volume.entries {
-        if entry.unique_forms.len() > 1 {
-            let key_str = spell_entry_key(&entry.key)?;
-            let forms: Vec<String> = entry.unique_forms.iter()
+        if entry.unique_translation.len() > 1 {
+            let key_str = spell_entry_key(&entry.identifier)?;
+            let forms: Vec<String> = entry.unique_translation.iter()
                 .map(|f| f.surface.clone())
                 .collect();
             

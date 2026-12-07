@@ -11,9 +11,8 @@ use std::fs;
 
 /// Fix unique translation violations in the dictionary.
 ///
-/// **fix unique violations**, Pyac key `hkom tsic` (`pyash dict from pyac "hkom tsic"`):
-/// *"convert code into correct form"*. This tool ensures each entry has exactly one
-/// unique translation and that no two entries share the same unique translation.
+/// This tool ensures each entry has exactly one unique translation and that no two
+/// entries share the same unique translation.
 pub(super) fn fix_unique_violations(
     args: &[String],
 ) -> Result<Value, Box<dyn std::error::Error>> {
@@ -50,9 +49,9 @@ fn analyze_violations(args: &[String]) -> Result<Value, Box<dyn std::error::Erro
     // Check 1: Entries with multiple unique translations
     let mut multiple_unique = Vec::new();
     for entry in &volume.entries {
-        if entry.unique_forms.len() > 1 {
-            let key_str = spell_entry_key(&entry.key)?;
-            let forms: Vec<String> = entry.unique_forms.iter()
+        if entry.unique_translation.len() > 1 {
+            let key_str = spell_entry_key(&entry.identifier)?;
+            let forms: Vec<String> = entry.unique_translation.iter()
                 .map(|f| f.surface.clone())
                 .collect();
             multiple_unique.push(serde_json::json!({
@@ -65,8 +64,8 @@ fn analyze_violations(args: &[String]) -> Result<Value, Box<dyn std::error::Erro
     // Check 2: Duplicate unique translations across entries
     let mut unique_to_entries: HashMap<String, Vec<String>> = HashMap::new();
     for entry in &volume.entries {
-        if let Some(unique_form) = entry.unique_forms.first() {
-            let key_str = spell_entry_key(&entry.key)?;
+        if let Some(unique_form) = entry.unique_translation.first() {
+            let key_str = spell_entry_key(&entry.identifier)?;
             unique_to_entries
                 .entry(unique_form.surface.clone())
                 .or_default()
@@ -87,9 +86,9 @@ fn analyze_violations(args: &[String]) -> Result<Value, Box<dyn std::error::Erro
     // Check 3: Entries without unique translations
     let mut without_unique = Vec::new();
     for entry in &volume.entries {
-        if entry.unique_forms.is_empty() {
-            let key_str = spell_entry_key(&entry.key)?;
-            let lexical: Vec<String> = entry.lexical_forms.iter()
+        if entry.unique_translation.is_empty() {
+            let key_str = spell_entry_key(&entry.identifier)?;
+            let lexical: Vec<String> = entry.translation.iter()
                 .filter(|f| f.language == "en")
                 .map(|f| f.surface.clone())
                 .collect();

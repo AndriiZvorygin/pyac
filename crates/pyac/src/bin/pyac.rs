@@ -206,7 +206,7 @@ fn run(args: &[String]) -> Result<bool, String> {
         let entry = entry.ok_or_else(|| "lookup result has no entry data".to_owned())?;
         let mut seen_forms = std::collections::HashSet::new();
         let forms = entry
-            .lexical_forms
+            .translation
             .iter()
             .filter(|form| form.language == display_language)
             .filter_map(|form| {
@@ -220,10 +220,10 @@ fn run(args: &[String]) -> Result<bool, String> {
         } else {
             println!("{spelling}: {}", forms.join(", "));
         }
-        for word_form in &entry.word_forms {
+        for word_form in &entry.word_form {
             println!("  word form: {}", spell_key(word_form)?);
         }
-        for grammatical_form in &entry.grammatical_forms {
+        for grammatical_form in &entry.grammatical_form {
             println!("  grammatical form: {}", spell_key(&[*grammatical_form])?);
         }
         let mut seen_glosses = std::collections::HashSet::new();

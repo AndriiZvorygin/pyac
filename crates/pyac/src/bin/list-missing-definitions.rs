@@ -41,7 +41,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut compounds_without_definitions = Vec::new();
     
     for entry in &volume.entries {
-        let word_count = entry.key.len();
+        let word_count = entry.identifier.len();
         
         // Check if entry has a definition
         let has_definition = entry.source_glosses.iter().any(|gloss| {
@@ -50,9 +50,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         
         if !has_definition {
             if word_count == 1 {
-                atoms_without_definitions.push(entry.key.clone());
+                atoms_without_definitions.push(entry.identifier.clone());
             } else {
-                compounds_without_definitions.push(entry.key.clone());
+                compounds_without_definitions.push(entry.identifier.clone());
             }
         }
     }

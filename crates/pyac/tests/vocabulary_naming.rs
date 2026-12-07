@@ -388,7 +388,7 @@ fn cited_concept_senses_resolve_to_external_source_links_and_glosses() {
     let known = volume
         .entries
         .iter()
-        .map(|entry| entry.key.clone())
+        .map(|entry| entry.identifier.clone())
         .collect::<BTreeSet<_>>();
 
     let mut text_files = Vec::new();
@@ -444,7 +444,7 @@ fn cited_concept_senses_resolve_to_external_source_links_and_glosses() {
     );
     let mut unlinked = Vec::new();
     for entry in &volume.entries {
-        if cited.contains(&entry.key) {
+        if cited.contains(&entry.identifier) {
             let external_links = entry
                 .source_links
                 .iter()
@@ -460,7 +460,7 @@ fn cited_concept_senses_resolve_to_external_source_links_and_glosses() {
                     })
             });
             if external_links.is_empty() || !has_linked_english_gloss {
-                unlinked.push(key_spelling(&entry.key));
+                unlinked.push(key_spelling(&entry.identifier));
             }
         }
     }

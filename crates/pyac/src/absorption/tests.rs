@@ -20,19 +20,19 @@ fn temporary_directory() -> std::path::PathBuf {
 
 fn entry(key: Vec<u16>, surface: &str) -> DictionaryVolumeEntry {
     DictionaryVolumeEntry {
-        key,
-        lexical_forms: vec![LexicalForm {
+        identifier: key,
+        translation: vec![LexicalForm {
             language: "en".to_owned(),
             surface: surface.to_owned(),
             normalized: surface.to_owned(),
         }],
-        unique_forms: Vec::new(),
-        word_forms: Vec::new(),
+        unique_translation: Vec::new(),
+        word_form: Vec::new(),
         source_links: Vec::new(),
         source_glosses: Vec::new(),
-        grammatical_forms: Vec::new(),
+        grammatical_form: Vec::new(),
         task_keys: Vec::new(),
-        references: Vec::new(),
+        reference: Vec::new(),
         operation_signatures: Vec::new(),
         definition: None,
     }

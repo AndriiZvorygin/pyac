@@ -72,7 +72,7 @@ pub(super) fn lookup_entry(args: &[String]) -> Result<Value, Box<dyn std::error:
     
     // Find the entry by matching the parsed word codes
     let entry = volume.entries.iter().find(|e| {
-        e.key == target_words
+        e.identifier == target_words
     });
     
     match entry {
@@ -92,7 +92,7 @@ pub(super) fn lookup_entry(args: &[String]) -> Result<Value, Box<dyn std::error:
             }
             
             // Add lexical forms
-            let lexical_forms: Vec<_> = entry.lexical_forms.iter().map(|f| json!({
+            let lexical_forms: Vec<_> = entry.translation.iter().map(|f| json!({
                 "language": f.language,
                 "surface": f.surface
             })).collect();
@@ -101,7 +101,7 @@ pub(super) fn lookup_entry(args: &[String]) -> Result<Value, Box<dyn std::error:
             }
             
             // Add unique forms
-            let unique_forms: Vec<_> = entry.unique_forms.iter().map(|f| json!({
+            let unique_forms: Vec<_> = entry.unique_translation.iter().map(|f| json!({
                 "language": f.language,
                 "surface": f.surface
             })).collect();
@@ -122,7 +122,7 @@ pub(super) fn lookup_entry(args: &[String]) -> Result<Value, Box<dyn std::error:
             
             // Add analysis
             let has_definition = !entry.source_glosses.is_empty();
-            let has_unique_en = entry.unique_forms.iter().any(|f| f.language == "en");
+            let has_unique_en = entry.unique_translation.iter().any(|f| f.language == "en");
             
             if !has_unique_en {
                 result["analysis"] = json!({
@@ -133,13 +133,13 @@ pub(super) fn lookup_entry(args: &[String]) -> Result<Value, Box<dyn std::error:
                         "Entry lacks both definition and unique translation"
                     }
                 });
-            } else if entry.unique_forms.len() > 1 {
+            } else if entry.unique_translation.len() > 1 {
                 result["analysis"] = json!({
                     "status": "multiple_unique_translations",
                     "warning": "Entry has multiple unique translations (should have at most one)"
                 });
             } else {
-                let unique = entry.unique_forms.iter()
+                let unique = entry.unique_translation.iter()
                     .find(|f| f.language == "en")
                     .unwrap();
                 result["analysis"] = json!({

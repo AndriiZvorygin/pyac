@@ -46,8 +46,8 @@ fn fixture() -> DictionaryVolume {
             normalization_policy: "NFC".to_owned(),
         },
         entries: vec![DictionaryVolumeEntry {
-            key: vec![0xa96a, 0x6c22],
-            lexical_forms: vec![
+            identifier: vec![0xa96a, 0x6c22],
+            translation: vec![
                 LexicalForm {
                     language: "fr".to_owned(),
                     surface: "dictionnaire".to_owned(),
@@ -59,8 +59,8 @@ fn fixture() -> DictionaryVolume {
                     normalized: "lexique".to_owned(),
                 },
             ],
-            unique_forms: Vec::new(),
-            word_forms: Vec::new(),
+            unique_translation: Vec::new(),
+            word_form: Vec::new(),
             source_links: vec![SourceLink {
                 dataset: "wordnet".to_owned(),
                 release: "OEWN 2025".to_owned(),
@@ -74,9 +74,9 @@ fn fixture() -> DictionaryVolume {
                 release: "OEWN 2025".to_owned(),
                 identifier: "n:06311813-n".to_owned(),
             }],
-            grammatical_forms: Vec::new(),
+            grammatical_form: Vec::new(),
             task_keys: Vec::new(),
-            references: Vec::new(),
+            reference: Vec::new(),
             operation_signatures: vec![OperationSignature {
                 verb: vec![0xa96a],
                 mood: vec![0x217e],
@@ -100,8 +100,8 @@ fn edited_volume_rebuilds_its_companion_and_still_supports_key_reads_alone() {
     fs::create_dir_all(&directory).expect("create temp directory");
     let volume_path = directory.join("dictionary.pyac");
     let mut editable = fixture();
-    editable.entries[0].lexical_forms[0].surface = "immunisé".to_owned();
-    editable.entries[0].lexical_forms[0].normalized = "immunisé".to_owned();
+    editable.entries[0].translation[0].surface = "immunisé".to_owned();
+    editable.entries[0].translation[0].normalized = "immunisé".to_owned();
     editable.entries[0].source_glosses[0].text = "Une entrée utilisée par le test CLI.".to_owned();
     editable.entries[0].definition = None;
     let (volume, index) = encode_dictionary_with_index(&editable).expect("encode both packs");
@@ -116,12 +116,12 @@ fn edited_volume_rebuilds_its_companion_and_still_supports_key_reads_alone() {
 
     // Change the surface while leaving the companion stale. Its digest forces
     // open_with_index to rebuild the lookup postings from the v8 rows.
-    editable.entries[0].lexical_forms[0].surface = "vacciné".to_owned();
-    editable.entries[0].lexical_forms[0].normalized = "vacciné".to_owned();
+    editable.entries[0].translation[0].surface = "vacciné".to_owned();
+    editable.entries[0].translation[0].normalized = "vacciné".to_owned();
     let edited = encode_dictionary(&editable).expect("encode changed v8 volume");
     let decoded = read_volume(std::io::Cursor::new(edited.clone())).expect("decode edited volume");
     let edited_form = decoded.entries[0]
-        .lexical_forms
+        .translation
         .iter()
         .find(|form| form.surface == "vacciné")
         .expect("edited translation survives");
@@ -196,8 +196,8 @@ fn surface_lookup_normalizes_computer_address_and_pyac_spelling_aliases() {
         pyac_vliw_core::word_code::encode("kyut").expect("encode computer atom"),
         pyac_vliw_core::word_code::encode("hdiis").expect("encode address atom"),
     ];
-    volume.entries[0].key = pyac_words.clone();
-    volume.entries[0].lexical_forms.extend([LexicalForm {
+    volume.entries[0].identifier = pyac_words.clone();
+    volume.entries[0].translation.extend([LexicalForm {
         language: "en".to_owned(),
         surface: "computer address".to_owned(),
         normalized: "computer address".to_owned(),
@@ -242,7 +242,7 @@ fn pyac_cli_uses_case_labeled_queries_and_system_locale() {
     let volume_path = directory.join("dictionary.pyac");
     let mut volume = fixture();
     volume.metadata.languages = vec!["en".to_owned(), "fr".to_owned(), "pyac".to_owned()];
-    volume.entries[0].key = vec![
+    volume.entries[0].identifier = vec![
         pyac_vliw_core::word_code::encode("kyut").expect("encode computer atom"),
         pyac_vliw_core::word_code::encode("hdiis").expect("encode address atom"),
     ];
@@ -254,7 +254,7 @@ fn pyac_cli_uses_case_labeled_queries_and_system_locale() {
             .to_owned();
     volume.entries[0].source_glosses[0].release = "OEWN 2025".to_owned();
     volume.entries[0].source_glosses[0].identifier = "n:06367922-n".to_owned();
-    volume.entries[0].lexical_forms.extend([
+    volume.entries[0].translation.extend([
         LexicalForm {
             language: "en".to_owned(),
             surface: "computer address".to_owned(),
@@ -340,8 +340,8 @@ fn pyac_lookup_follows_mirrored_grammar_forms_to_canonical_citations() {
     let mut volume = fixture();
     volume.metadata.languages = vec!["en".to_owned()];
     let mut number = volume.entries.remove(0);
-    number.key = vec![hnuc];
-    number.lexical_forms = vec![LexicalForm {
+    number.identifier = vec![hnuc];
+    number.translation = vec![LexicalForm {
         language: "en".to_owned(),
         surface: "number".to_owned(),
         normalized: "number".to_owned(),
@@ -359,18 +359,18 @@ fn pyac_lookup_follows_mirrored_grammar_forms_to_canonical_citations() {
         release: "fixture".to_owned(),
         identifier: "n:00000001-n".to_owned(),
     }];
-    number.grammatical_forms = vec![do_word];
+    number.grammatical_form = vec![do_word];
     number.task_keys.clear();
-    number.references.clear();
+    number.reference.clear();
     number.operation_signatures.clear();
     number.definition = None;
 
     let mut grammar_token = number.clone();
-    grammar_token.key = vec![do_word];
-    grammar_token.word_forms = vec![vec![hnuc]];
+    grammar_token.identifier = vec![do_word];
+    grammar_token.word_form = vec![vec![hnuc]];
     grammar_token.source_links.clear();
     grammar_token.source_glosses.clear();
-    grammar_token.grammatical_forms.clear();
+    grammar_token.grammatical_form.clear();
 
     volume.entries = vec![grammar_token, number];
     fs::write(
@@ -440,9 +440,9 @@ fn sidecar_postings_frame_multiple_multiword_keys_across_codelets() {
     let keys: Vec<Vec<u16>> = source
         .entries
         .iter()
-        .filter(|entry| entry.key.len() > 1)
+        .filter(|entry| entry.identifier.len() > 1)
         .take(96)
-        .map(|entry| entry.key.clone())
+        .map(|entry| entry.identifier.clone())
         .collect();
     assert_eq!(keys.len(), 96, "need 96 canonical multiword keys");
     let volume = DictionaryVolume {
@@ -456,19 +456,19 @@ fn sidecar_postings_frame_multiple_multiword_keys_across_codelets() {
         entries: keys
             .into_iter()
             .map(|key| DictionaryVolumeEntry {
-                key,
-                lexical_forms: vec![LexicalForm {
+                identifier: key,
+                translation: vec![LexicalForm {
                     language: "fr".to_owned(),
                     surface: "forme partagée".to_owned(),
                     normalized: "forme partagée".to_owned(),
                 }],
-                unique_forms: Vec::new(),
-                word_forms: Vec::new(),
+                unique_translation: Vec::new(),
+                word_form: Vec::new(),
                 source_links: Vec::new(),
                 source_glosses: Vec::new(),
-                grammatical_forms: Vec::new(),
+                grammatical_form: Vec::new(),
                 task_keys: Vec::new(),
-                references: Vec::new(),
+                reference: Vec::new(),
                 operation_signatures: Vec::new(),
                 definition: None,
             })

@@ -14,21 +14,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         // Read the entry data
         if let Some(entry) = reader.entry_data_for_key(&key)? {
             // Check if entry has unique forms (English only)
-            let has_unique = entry.unique_forms.iter().any(|uf| uf.language == "en");
+            let has_unique = entry.unique_translation.iter().any(|uf| uf.language == "en");
             
             if !has_unique {
                 count += 1;
                 if count <= 20 {  // Show first 20
                     // Print key as space-separated u16 values
                     print!("{}. [", count);
-                    for (i, word) in entry.key.iter().enumerate() {
+                    for (i, word) in entry.identifier.iter().enumerate() {
                         if i > 0 { print!(" "); }
                         print!("{}", word);
                     }
                     println!("]");
                     
                     // Show existing lexical forms
-                    let en_forms: Vec<_> = entry.lexical_forms.iter()
+                    let en_forms: Vec<_> = entry.translation.iter()
                         .filter(|lf| lf.language == "en")
                         .map(|lf| lf.surface.as_str())
                         .collect();

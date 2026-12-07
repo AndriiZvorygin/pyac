@@ -47,14 +47,14 @@ fn spell_key(key: &[u16]) -> String {
 }
 
 fn categorize_entry(entry: &pyac::dictionary::DictionaryVolumeEntry, spelled_key: &str) -> (String, String, Option<String>) {
-    let word_count = entry.key.len();
+    let word_count = entry.identifier.len();
     
     // Check lexical forms for categorization
     let mut categories = Vec::new();
     let mut recommendation = String::new();
     let mut suggested_citation = None;
     
-    for form in &entry.lexical_forms {
+    for form in &entry.translation {
         if form.language == "en" {
             let surface = &form.surface;
             
@@ -86,7 +86,7 @@ fn categorize_entry(entry: &pyac::dictionary::DictionaryVolumeEntry, spelled_key
         }
     }
     
-    if entry.lexical_forms.is_empty() {
+    if entry.translation.is_empty() {
         categories.push("no_lexical_forms");
         recommendation = "Consider purging or investigate if entry is needed".to_string();
     }
@@ -116,19 +116,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         });
         
         if !has_definition {
-            let spelled_key = spell_key(&entry.key);
+            let spelled_key = spell_key(&entry.identifier);
             let (category, recommendation, suggested_citation) = categorize_entry(entry, &spelled_key);
             
-            let lexical_forms: Vec<String> = entry.lexical_forms.iter()
+            let lexical_forms: Vec<String> = entry.translation.iter()
                 .filter(|f| f.language == "en")
                 .map(|f| f.surface.clone())
                 .collect();
             
-            let has_unique = !entry.unique_forms.is_empty();
+            let has_unique = !entry.unique_translation.is_empty();
             
             entries_without_definitions.push(EntryAnalysis {
                 key: spelled_key,
-                word_count: entry.key.len(),
+                word_count: entry.identifier.len(),
                 lexical_forms,
                 has_unique,
                 category: category.clone(),

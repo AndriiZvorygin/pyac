@@ -155,7 +155,7 @@ pub fn decode_pyac_source(volume: &DictionaryVolume) -> Result<String, DecodeErr
 
 pub(super) fn entry_source(entry: &DictionaryVolumeEntry) -> Result<String, DecodeError> {
     let mut out = String::new();
-    write_declaration(&entry.key, &mut out)?;
+    write_declaration(&entry.identifier, &mut out)?;
     write_entry(entry, &mut out)?;
     Ok(out)
 }
@@ -211,7 +211,7 @@ fn write_declaration(key: &[u16], out: &mut String) -> Result<(), DecodeError> {
 
 fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), DecodeError> {
     let tail = spell(REALIS);
-    for form in &entry.lexical_forms {
+    for form in &entry.translation {
         let predicate = TRANSLATION
             .iter()
             .map(|word| spell(*word))
@@ -228,7 +228,7 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
             tail
         );
     }
-    for form in &entry.unique_forms {
+    for form in &entry.unique_translation {
         let predicate = NWUK_TRANSLATION
             .iter()
             .map(|word| spell(*word))
@@ -245,7 +245,7 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
             tail
         );
     }
-    for word_form in &entry.word_forms {
+    for word_form in &entry.word_form {
         if word_form.is_empty() {
             return Err(DecodeError::EmptyKey);
         }
@@ -322,7 +322,7 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
             tail
         );
     }
-    for reference in &entry.references {
+    for reference in &entry.reference {
         let _ = writeln!(
             out,
             "{} {} {} {} {}",
@@ -333,7 +333,7 @@ fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), De
             tail
         );
     }
-    for grammatical_form in &entry.grammatical_forms {
+    for grammatical_form in &entry.grammatical_form {
         let _ = writeln!(
             out,
             "wo {} {} {} {} {}",

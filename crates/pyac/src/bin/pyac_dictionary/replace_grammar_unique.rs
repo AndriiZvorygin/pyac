@@ -81,13 +81,13 @@ pub(super) fn replace_grammar_unique(
     // 2. Replace unique translations for grammar case markers.
     let mut replaced = 0usize;
     for entry in &mut volume.entries {
-        let key_str = key_to_string(&entry.key);
+        let key_str = key_to_string(&entry.identifier);
         
         // Check if this is a grammar case marker
         if let Some(short_term) = grammar_mappings.get(key_str.as_str()) {
             // Replace existing unique translations with the short term
-            entry.unique_forms.clear();
-            entry.unique_forms.push(pyac::dictionary::LexicalForm {
+            entry.unique_translation.clear();
+            entry.unique_translation.push(pyac::dictionary::LexicalForm {
                 language: "en".to_string(),
                 surface: short_term.to_string(),
                 normalized: short_term.to_string(),

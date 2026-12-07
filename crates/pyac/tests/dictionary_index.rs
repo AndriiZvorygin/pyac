@@ -5,15 +5,15 @@ use pyac::dictionary::{
 
 fn entry(key: &[u16], start: u32) -> DictionaryEntry {
     DictionaryEntry {
-        key: key.to_vec(),
+        identifier: key.to_vec(),
         codelet_start: start,
         codelet_count: 1,
-        lexical_forms: Vec::new(),
-        word_forms: Vec::new(),
+        translation: Vec::new(),
+        word_form: Vec::new(),
         source_links: Vec::new(),
-        grammatical_forms: Vec::new(),
+        grammatical_form: Vec::new(),
         task_keys: Vec::new(),
-        references: Vec::new(),
+        reference: Vec::new(),
         operation_signatures: Vec::new(),
     }
 }
@@ -27,7 +27,7 @@ fn exact_pyac_key_lookup_uses_numeric_lexicographic_order() {
         index
             .entries()
             .iter()
-            .map(|item| item.key.as_slice())
+            .map(|item| item.identifier.as_slice())
             .collect::<Vec<_>>(),
         [&[1][..], &[1, 8][..], &[9][..],]
     );
@@ -39,7 +39,7 @@ fn exact_pyac_key_lookup_uses_numeric_lexicographic_order() {
 #[test]
 fn normalized_surface_lookup_returns_every_sense_without_duplicate_entries() {
     let mut first = entry(&[11], 0);
-    first.lexical_forms = vec![
+    first.translation = vec![
         LexicalForm {
             language: "en".into(),
             surface: "lead".into(),
@@ -52,7 +52,7 @@ fn normalized_surface_lookup_returns_every_sense_without_duplicate_entries() {
         },
     ];
     let mut second = entry(&[12], 1);
-    second.lexical_forms.push(LexicalForm {
+    second.translation.push(LexicalForm {
         language: "en".into(),
         surface: "lead".into(),
         normalized: "lead".into(),
@@ -61,7 +61,7 @@ fn normalized_surface_lookup_returns_every_sense_without_duplicate_entries() {
 
     let keys: Vec<_> = index
         .by_surface("en", "lead")
-        .map(|item| item.key.as_slice())
+        .map(|item| item.identifier.as_slice())
         .collect();
     assert_eq!(keys, [&[11][..], &[12][..],]);
     assert_eq!(index.by_surface("EN", "lead").count(), 0);
@@ -73,7 +73,7 @@ fn grammatical_forms_require_the_mirrored_pyac_word_form() {
     let do_word = pyac_vliw_core::word_code::encode("do").expect("encode grammar token");
     let hnuc = pyac_vliw_core::word_code::encode("hnuc").expect("encode lexical key");
     let mut number = entry(&[hnuc], 0);
-    number.grammatical_forms.push(do_word);
+    number.grammatical_form.push(do_word);
     let grammar_token = entry(&[do_word], 1);
 
     assert!(matches!(
@@ -85,7 +85,7 @@ fn grammatical_forms_require_the_mirrored_pyac_word_form() {
 #[test]
 fn lexical_normalization_is_nfc_without_case_folding() {
     let mut composed = entry(&[13], 0);
-    composed.lexical_forms.push(LexicalForm {
+    composed.translation.push(LexicalForm {
         language: "en".into(),
         surface: "Cafe\u{301}".into(),
         normalized: "Caf\u{e9}".into(),
@@ -95,7 +95,7 @@ fn lexical_normalization_is_nfc_without_case_folding() {
     assert_eq!(index.by_surface("en", "café").count(), 0);
 
     let mut invalid = entry(&[14], 0);
-    invalid.lexical_forms.push(LexicalForm {
+    invalid.translation.push(LexicalForm {
         language: "en".into(),
         surface: "Cafe\u{301}".into(),
         normalized: "café".into(),
@@ -113,7 +113,7 @@ fn computer_address_lookup_accepts_hyphens_and_pyac_tone_aliases() {
         pyac_vliw_core::word_code::encode("hdiis").expect("encode address atom"),
     ];
     let mut computer_address = entry(&pyac_words, 0);
-    computer_address.lexical_forms.push(LexicalForm {
+    computer_address.translation.push(LexicalForm {
         language: "en".into(),
         surface: "computer address".into(),
         normalized: "computer address".into(),
@@ -158,7 +158,7 @@ fn external_lookup_is_qualified_by_dataset_and_release() {
 
     let matches: Vec<_> = index
         .by_source("wordnet", "3.0", "n:06300823")
-        .map(|(entry, link)| (entry.key.as_slice(), link.release.as_str()))
+        .map(|(entry, link)| (entry.identifier.as_slice(), link.release.as_str()))
         .collect();
     assert_eq!(matches, [(&[21][..], "3.0")]);
     assert_eq!(index.by_source("wordnet", "3.1", "n:06300823").count(), 1);
@@ -168,16 +168,16 @@ fn external_lookup_is_qualified_by_dataset_and_release() {
 #[test]
 fn language_and_task_projections_keep_transitive_definition_references() {
     let mut requested = entry(&[31], 0);
-    requested.lexical_forms.push(LexicalForm {
+    requested.translation.push(LexicalForm {
         language: "fr".into(),
         surface: "forme".into(),
         normalized: "forme".into(),
     });
     requested.task_keys.push(vec![90]);
-    requested.references.push(vec![32]);
+    requested.reference.push(vec![32]);
 
     let mut support = entry(&[32], 1);
-    support.references.push(vec![31]);
+    support.reference.push(vec![31]);
     let unrelated = entry(&[33], 2);
     let index = DictionaryIndex::new(3, vec![unrelated, support, requested])
         .expect("valid index with a reference cycle");
@@ -185,7 +185,7 @@ fn language_and_task_projections_keep_transitive_definition_references() {
     let selected: Vec<_> = index
         .project(Some("fr"), Some(&[90]))
         .iter()
-        .map(|item| item.key.as_slice())
+        .map(|item| item.identifier.as_slice())
         .collect();
     assert_eq!(selected, [&[31][..], &[32][..]]);
     assert_eq!(index.project(Some("en"), Some(&[90])).len(), 0);
@@ -211,7 +211,7 @@ fn index_rejects_duplicate_keys_invalid_ranges_and_missing_references() {
         Err(DictionaryIndexError::OverlappingCodeletRanges { .. })
     ));
     let mut missing = entry(&[1], 0);
-    missing.references.push(vec![2]);
+    missing.reference.push(vec![2]);
     assert!(matches!(
         DictionaryIndex::new(1, vec![missing]),
         Err(DictionaryIndexError::MissingReference { .. })
@@ -301,7 +301,7 @@ fn operation_signature_lookup_uses_structure_not_argument_labels_or_order() {
 
     let matches: Vec<_> = index
         .by_operation_signature(&key)
-        .map(|(entry, _)| entry.key.as_slice())
+        .map(|(entry, _)| entry.identifier.as_slice())
         .collect();
     assert_eq!(matches, [&[41][..], &[42][..]]);
 

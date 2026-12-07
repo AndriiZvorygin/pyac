@@ -1,4 +1,5 @@
-//! Decode-error type shared by the glyph renderer (`pyac.rs`).
+//! Decode-error type shared by the glyph renderer (`pyac.rs`), reporting failures of
+//! **decode** (Pyac key `hkom tyac`, *"convert code into ordinary language"*).
 //!
 //! The historical `.en.pya` English-form source writer lived here. It was a
 //! lossy, never-gated parallel decode that confused it with the authoritative

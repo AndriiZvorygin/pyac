@@ -54,9 +54,9 @@ pub fn source_to_volume(
                 })
                 .transpose()?;
             Ok(DictionaryVolumeEntry {
-                key: entry.key,
-                lexical_forms: entry
-                    .lexical_forms
+                identifier: entry.identifier,
+                translation: entry
+                    .translation
                     .into_iter()
                     .map(|form| LexicalForm {
                         language: form.language,
@@ -66,8 +66,8 @@ pub fn source_to_volume(
                     .collect(),
                 // The authored source model carries no unique-translation rows; the
                 // glyph path (`parse_glyph_source`) is the only producer of `nwuk ryan`.
-                unique_forms: Vec::new(),
-                word_forms: Vec::new(),
+                unique_translation: Vec::new(),
+                word_form: Vec::new(),
                 source_links: entry
                     .source_links
                     .into_iter()
@@ -89,9 +89,9 @@ pub fn source_to_volume(
                         identifier: gloss.identifier,
                     })
                     .collect(),
-                grammatical_forms: Vec::new(),
+                grammatical_form: Vec::new(),
                 task_keys: entry.task_keys,
-                references: entry.references,
+                reference: entry.reference,
                 operation_signatures: entry
                     .operation_signatures
                     .into_iter()

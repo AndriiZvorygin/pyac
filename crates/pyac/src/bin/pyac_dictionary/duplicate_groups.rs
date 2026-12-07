@@ -42,7 +42,7 @@ pub(super) fn duplicate_groups(
     // surface -> entries claiming it as a unique translation, in volume order.
     let mut unique_to_entries: HashMap<String, Vec<&DictionaryVolumeEntry>> = HashMap::new();
     for entry in &volume.entries {
-        if let Some(unique) = entry.unique_forms.iter().find(|f| f.language == "en") {
+        if let Some(unique) = entry.unique_translation.iter().find(|f| f.language == "en") {
             unique_to_entries
                 .entry(unique.surface.clone())
                 .or_default()
@@ -87,7 +87,7 @@ fn check_surface(
     let lexical_users: Vec<&DictionaryVolumeEntry> = entries
         .iter()
         .filter(|e| {
-            e.lexical_forms
+            e.translation
                 .iter()
                 .any(|f| f.language == "en" && f.surface == surface)
         })
@@ -107,15 +107,15 @@ fn check_surface(
 
 /// One entry as it should appear in a review listing.
 fn entry_summary(entry: &&DictionaryVolumeEntry) -> Value {
-    let key = spell_entry_key(&entry.key).unwrap_or_else(|_| "?".to_string());
+    let key = spell_entry_key(&entry.identifier).unwrap_or_else(|_| "?".to_string());
     let lexical: Vec<String> = entry
-        .lexical_forms
+        .translation
         .iter()
         .filter(|f| f.language == "en")
         .map(|f| f.surface.clone())
         .collect();
     let unique: Option<String> = entry
-        .unique_forms
+        .unique_translation
         .iter()
         .find(|f| f.language == "en")
         .map(|f| f.surface.clone());
