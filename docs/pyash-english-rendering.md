@@ -14,10 +14,38 @@ In Pyash English, grammatical phrases follow the pattern:
 
 Where:
 - **case-marker**: indicates the grammatical case/role (subject, object, etc.)
-- **type**: what kind of thing it is (word, number, text, etc.)
+- **type**: what kind of thing it is (word, number, text, etc.) — these are noun classes like "text", "number", "character", "word"
 - **value**: the actual content/value
 
 This follows **English prepositional word order** where case markers and prepositions come BEFORE their objects, unlike Pyac which uses postpositional patterns.
+
+## JSON Representation of Sentences
+
+When representing Pyash English sentences in JSON for agent interfaces, use this structure:
+
+```json
+{
+  "as": {
+    "text": "en"
+  },
+  "ob": {
+    "text": "dictionary entry"
+  },
+  "be": "translation",
+  "mood": "ya"
+}
+```
+
+This represents the sentence: `as text "en" ob text "dictionary entry" be translation ya`
+
+Key principles:
+- **Top-level keys** are actual case markers (`as`, `ob`) and verbs (`be`)
+- **Case marker values** are objects containing type (noun class) as key and value as the value
+- **Verb values** are directly mapped to their noun class (e.g., `"be": "translation"`)
+- **Mood** is a separate top-level field (e.g., `"mood": "ya"`) — it's distinct from the verb
+- **No invented fields** like "forms", "type": "ryan", etc. — only use actual grammatical components
+
+The mood (`ya`, `ksuh`, etc.) is always separate from the verb and gets its own top-level key.
 
 ## Glyph Pyac vs English Rendering Correspondence
 

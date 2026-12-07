@@ -23,6 +23,8 @@ Rust only. There is no JavaScript here by design, and none should be added.
 
 Everything below follows from those three.
 
+**Critical for agent interfaces:** When working with JSON output or sentence representation, read [`docs/pyash-english-rendering.md`](docs/pyash-english-rendering.md) first. It defines the exact structure for representing Pyash English sentences in JSON — no invented fields like "forms" or "type": "ryan". Sentences use actual case markers (`as`, `ob`) as top-level keys, verbs map directly to noun classes, and mood is always separate.
+
 ## The three rules
 
 ### 1. Rust is normative
@@ -375,8 +377,11 @@ Signed-off-by: <exact model id, e.g. gpt-6-luna>
 ```
 Co-authored-by: <exact model id, e.g. qwen4-35b-a3b-ud-iq4-xs>
 harness: deepseek <version, e.g. 0.2.2-rc.5>
-Signed-off-by: <exact model id>
+tokens-used: <in> in / <out> out / <cache-read> cache-read (<exact sums>)
 ```
+
+No `Signed-off-by:` on DeepSeek harness commits; the `Co-authored-by:` and
+`harness:` trailers carry the attribution.
 
 **Pi harness:**
 ```
@@ -397,6 +402,24 @@ scripts/model-id.sh --trailer  # Signed-off-by: deepseek/deepseek-v4.1-flash
 ```
 
 It reads the model recorded on the last assistant turn in the session log, and it exits non-zero rather than emit a guess — a caller that commits must propagate that failure, never sign anyway.
+
+Use `scripts/token-usage.sh` to read the token consumption for the commit:
+
+```sh
+scripts/token-usage.sh --trailer                    # tokens-used: <line>
+scripts/token-usage.sh --since <epoch-ms-of-last-commit>  # scoped to turns since then
+```
+
+It reads the `usage` block on every assistant message in the DeepSeek session
+log (`~/.dsh/sessions/<project>/<session>/session.v4.jsonl.zstd`) and reports
+input, output, and **cache-read** tokens. Cache reads are the bulk of real
+consumption — roughly 50× fresh input this session — so they are always
+reported, never folded into input. The per-record `totalTokens` field is the
+context size at that turn, not a per-turn sum; adding those across turns
+double-counts and the script deliberately ignores it. Scope each commit to the
+turns since the previous one by passing the previous commit's time as
+`--since`; without it the script reports the whole session. Like `model-id.sh`,
+it exits non-zero rather than emit a guess.
 
 Two traps it exists to avoid:
 

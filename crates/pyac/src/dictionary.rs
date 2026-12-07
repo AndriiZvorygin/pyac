@@ -36,7 +36,7 @@ pub use parts::{
     DictionaryParts, PROFILE_SOURCE_FILE, PartsError, apportion_volume, assemble_parts, layer_of,
     portion_file_name, portion_ordinal_for_layer,
 };
-pub use pyac::decode_pyac_source;
+pub use pyac::{decode_pyac_source, signature_to_pyash_english, validate_function_name_against_signature};
 pub use reader::{DictionaryFileReader, DictionaryReadError, DictionarySection};
 pub use render::DecodeError;
 pub use reverse_index::{ReverseUniqueIndex, UniqueResolution};

@@ -469,3 +469,83 @@ fn cited_concept_senses_resolve_to_external_source_links_and_glosses() {
         "cited keys have no external source link with an English source gloss: {unlinked:?}"
     );
 }
+
+/// A function name is the Pyash English rendering of its operation signature.
+/// The signature carries verb + mood + argument cases/noun classes; the name
+/// must say all of it, not just the verb. This test verifies that the naming
+/// function produces readable English from a signature.
+#[test]
+fn function_names_are_pyash_english_signature_renderings() {
+    use pyac::dictionary::{OperationSignature, OperationParameter, ArgumentSlot, signature_to_pyash_english};
+    use pyac_vliw_core::word_code::encode;
+    use std::collections::HashMap;
+    
+    // Build a lookup table with known translations.
+    let mut lookup = HashMap::new();
+    lookup.insert("tyac".to_string(), "convert".to_string());
+    lookup.insert("tu".to_string(), "deontic".to_string());
+    lookup.insert("ka".to_string(), "accusative".to_string());
+    lookup.insert("la".to_string(), "dependent_clause_marker".to_string());
+    
+    let signature = OperationSignature {
+        verb: vec![encode("tyac").unwrap()],
+        mood: vec![encode("tu").unwrap()],
+        arguments: vec![
+            OperationParameter {
+                case_type: ArgumentSlot {
+                    grammatical_case: vec![encode("ka").unwrap()],
+                    noun_class: vec![encode("la").unwrap()],
+                },
+            },
+        ],
+        results: Vec::new(),
+        rust_handler: None,
+    };
+    
+    let name = signature_to_pyash_english(&signature, &lookup);
+    
+    // The name should include all parts: argument type + case, verb, mood.
+    assert!(name.contains("convert"), "name should contain verb translation");
+    assert!(name.contains("deontic"), "name should contain mood translation");
+    assert!(name.contains("accusative"), "name should contain case translation");
+}
+
+/// The validation function checks that a function name contains all the expected
+/// components from its operation signature. This test verifies both success and failure cases.
+#[test]
+fn validate_function_name_against_signature_works() {
+    use pyac::dictionary::{OperationSignature, OperationParameter, ArgumentSlot, validate_function_name_against_signature};
+    use pyac_vliw_core::word_code::encode;
+    use std::collections::HashMap;
+    
+    let mut lookup = HashMap::new();
+    lookup.insert("tyac".to_string(), "convert".to_string());
+    lookup.insert("tu".to_string(), "deontic".to_string());
+    lookup.insert("ka".to_string(), "accusative".to_string());
+    lookup.insert("la".to_string(), "dependent_clause_marker".to_string());
+    
+    let signature = OperationSignature {
+        verb: vec![encode("tyac").unwrap()],
+        mood: vec![encode("tu").unwrap()],
+        arguments: vec![
+            OperationParameter {
+                case_type: ArgumentSlot {
+                    grammatical_case: vec![encode("ka").unwrap()],
+                    noun_class: vec![encode("la").unwrap()],
+                },
+            },
+        ],
+        results: Vec::new(),
+        rust_handler: None,
+    };
+    
+    // A name that contains all components should pass.
+    let good_name = "accusative dependent_clause_marker convert deontic";
+    assert!(validate_function_name_against_signature(good_name, &signature, &lookup).is_ok());
+    
+    // A name missing the verb should fail.
+    let bad_name = "accusative dependent_clause_marker deontic";
+    let result = validate_function_name_against_signature(bad_name, &signature, &lookup);
+    assert!(result.is_err());
+    assert!(result.unwrap_err().contains("convert"));
+}

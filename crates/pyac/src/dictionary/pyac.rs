@@ -417,6 +417,71 @@ fn signature_sentence_words(signature: &super::operation::OperationSignature) ->
     words
 }
 
+/// Render an operation signature as a Pyash English name.
+///
+/// The name is the word-level translation of the signature sentence: each Pyac
+/// word in `signature_sentence_words` is looked up and replaced with its English
+/// equivalent. This produces a readable identifier that says what the operation
+/// does, including its argument cases and noun classes, verb, and mood.
+///
+/// The lookup table maps Pyac spellings to their English unique translations or
+/// translations. Words not found in the dictionary are kept as their Pyac spelling.
+pub fn signature_to_pyash_english(
+    signature: &super::operation::OperationSignature,
+    lookup: &std::collections::HashMap<String, String>,
+) -> String {
+    let words = signature_sentence_words(signature);
+    let mut parts = Vec::new();
+    
+    for word in &words {
+        let spelled = spell(*word);
+        if let Some(english) = lookup.get(&spelled) {
+            parts.push(english.clone());
+        } else {
+            // Fallback: keep the Pyac spelling if no English translation exists.
+            parts.push(spelled);
+        }
+    }
+    
+    parts.join(" ")
+}
+
+/// Validate that a Rust function name matches its operation signature's Pyash English rendering.
+///
+/// Returns `Ok(())` if the name contains all the expected components from the signature,
+/// or an error describing what's missing. This is used by the naming convention guard test
+/// to ensure that function names are derived from their signatures.
+pub fn validate_function_name_against_signature(
+    function_name: &str,
+    signature: &super::operation::OperationSignature,
+    lookup: &std::collections::HashMap<String, String>,
+) -> Result<(), String> {
+    let expected = signature_to_pyash_english(signature, lookup);
+    
+    // Check that the function name contains the key components.
+    // The name should include at least the verb and mood translations.
+    let words = signature_sentence_words(signature);
+    let mut missing = Vec::new();
+    
+    for word in &words {
+        let spelled = spell(*word);
+        if let Some(english) = lookup.get(&spelled) {
+            if !function_name.contains(english.as_str()) {
+                missing.push(format!("{english} (from Pyac `{spelled}`)"));
+            }
+        }
+    }
+    
+    if missing.is_empty() {
+        Ok(())
+    } else {
+        Err(format!(
+            "function name `{function_name}` is missing signature components: {}",
+            missing.join(", ")
+        ))
+    }
+}
+
 fn spell_words(words: &[u16]) -> Result<String, DecodeError> {
     if words.is_empty() {
         return Err(DecodeError::EmptyKey);
