@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use pyac::dictionary::{
     DictionaryFileReader, DictionaryVolumeEntry, LexicalForm, SourceGloss, SourceLink,
     apportion_volume, assemble_parts, canonical_pyac_spelling, companion_index_path,
-    encode_dictionary_with_index, layer_of, parse_glyph_source,
+    encode_dictionary_with_index, parse_glyph_source, shard_file_name,
 };
 use unicode_normalization::UnicodeNormalization;
 
@@ -208,12 +208,12 @@ pub(super) fn add_compound(args: &[String]) -> Result<bool, String> {
     )?;
     let index_path = companion_index_path(&volume_path);
 
-    let layer = layer_of(&request.spelling);
+    let prefix: String = request.spelling.chars().take(2).collect();
     println!(
-        "Added {} to {} (layer {layer}); rebuilt {} and {}.",
+        "Added {} to {} (shard {prefix}); rebuilt {} and {}.",
         request.spelling,
         source_dir
-            .join(pyac::dictionary::portion_file_name(layer))
+            .join(shard_file_name(&prefix))
             .display(),
         volume_path.display(),
         index_path.display()

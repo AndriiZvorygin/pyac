@@ -367,7 +367,7 @@ fn operation_vector_types_use_the_grammar_word_ve() {
         if path.extension().is_none_or(|extension| extension != "pya")
             || path
                 .file_name()
-                .is_some_and(|name| name.to_string_lossy().starts_with("tlut_tyas_"))
+                .is_some_and(|name| is_shard_file(&name.to_string_lossy()))
         {
             continue;
         }
@@ -416,7 +416,7 @@ fn operation_signatures_do_not_use_jric_as_a_type_word() {
         if path.extension().is_none_or(|extension| extension != "pya")
             || path
                 .file_name()
-                .is_some_and(|name| name.to_string_lossy().starts_with("tlut_tyas_"))
+                .is_some_and(|name| is_shard_file(&name.to_string_lossy()))
         {
             continue;
         }
@@ -446,4 +446,11 @@ fn a_definition_body_round_trips() {
         .expect("lower the body"),
     );
     round_trips("definition", volume(entry));
+}
+
+fn is_shard_file(name: &str) -> bool {
+    let Some(stem) = name.strip_suffix(".pya") else {
+        return false;
+    };
+    stem.len() == 2 && stem.bytes().all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit())
 }

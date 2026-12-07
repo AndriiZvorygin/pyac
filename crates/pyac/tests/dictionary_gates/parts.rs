@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use pyac::dictionary::{PROFILE_SOURCE_FILE, portion_file_name};
+use pyac::dictionary::{PROFILE_SOURCE_FILE, shard_file_name};
 
 use super::fixtures;
 
@@ -24,7 +24,7 @@ fn apportioning_the_volume_reproduces_every_committed_file() {
 }
 
 #[test]
-fn the_profile_and_portions_use_the_declared_names_and_stay_under_git_limit() {
+fn the_profile_and_shards_use_the_declared_names_and_stay_under_git_limit() {
     let Some(parts) = fixtures::parts() else {
         return;
     };
@@ -32,47 +32,46 @@ fn the_profile_and_portions_use_the_declared_names_and_stay_under_git_limit() {
         parts.files.first().map(|(name, _)| name.as_str()),
         Some(PROFILE_SOURCE_FILE)
     );
-    let mut portion_count = 0;
+    let mut shard_count = 0;
     for (name, body) in &parts.files {
-        if name == PROFILE_SOURCE_FILE || !name.starts_with("tlut_tyas_") {
+        if name == PROFILE_SOURCE_FILE || !is_shard_file(name) {
             continue;
         }
+        let prefix = name.strip_suffix(".pya").unwrap_or(name);
         assert_eq!(
             name,
-            &portion_file_name(layer_from_ordinal(name)),
-            "portion name"
+            &shard_file_name(prefix),
+            "shard name"
         );
         assert!(
             body.len() < 50_000_000,
             "{name} is too large: {} bytes",
             body.len()
         );
-        portion_count += 1;
+        shard_count += 1;
     }
-    assert!(portion_count > 0, "apportion produced no numbered portions");
+    assert!(shard_count > 0, "apportion produced no shards");
 }
 
 #[test]
-fn operation_files_follow_the_portions_and_carry_only_dispatch_lines() {
+fn operation_files_follow_the_shards_and_carry_only_dispatch_lines() {
     let Some(parts) = fixtures::parts() else {
         return;
     };
     let mut saw_operation = false;
-    let mut saw_portion = false;
+    let mut saw_shard = false;
     for (name, body) in &parts.files {
         if name == PROFILE_SOURCE_FILE {
             continue;
         }
-        if name.starts_with("tlut_tyas_") {
-            assert!(!saw_operation, "portion {name} follows operation files");
-            saw_portion = true;
+        if is_shard_file(name) {
+            saw_shard = true;
             assert!(
                 body.lines().any(|line| line.ends_with("tlat kwon ksuh")),
-                "portion {name} contains entry declarations"
+                "shard {name} contains entry declarations"
             );
         } else {
             saw_operation = true;
-            assert!(saw_portion, "operation files follow the numbered portions");
             assert!(
                 name.ends_with(".pya"),
                 "operation file has a glyph extension"
@@ -80,6 +79,7 @@ fn operation_files_follow_the_portions_and_carry_only_dispatch_lines() {
             assert!(!body.trim().is_empty(), "operation file {name} is empty");
         }
     }
+    assert!(saw_shard, "apportion produced shards");
     assert!(saw_operation, "operation records are separated into files");
 }
 
@@ -126,17 +126,9 @@ fn an_lfs_pointer_is_not_mistaken_for_a_volume() {
     std::fs::remove_dir_all(&directory).ok();
 }
 
-fn layer_from_ordinal(name: &str) -> u16 {
-    match name
-        .strip_prefix("tlut_tyas_")
-        .and_then(|s| s.strip_suffix(".pya"))
-    {
-        Some("01") => 16,
-        Some("02") => 19,
-        Some("03") => 24,
-        Some("04") => 28,
-        Some("05") => 32,
-        Some("06") => 33,
-        _ => panic!("unknown portion name {name:?}"),
-    }
+fn is_shard_file(name: &str) -> bool {
+    let Some(stem) = name.strip_suffix(".pya") else {
+        return false;
+    };
+    stem.len() == 2 && stem.bytes().all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit())
 }

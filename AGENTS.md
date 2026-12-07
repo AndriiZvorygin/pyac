@@ -70,9 +70,11 @@ clean checkout regenerates the volume from the committed glyph source:
 cargo run --release --bin pyac-dictionary -- compile dictionary dictionary/reference.pyac
 ```
 
-The source ships as a flat glyph tree: `hze2t.pya`, numbered
-`tlut_tyas_NN.pya` portions, and one root-level `<verb>.pya` file per operation.
-The profile and portions are the authored source; the volume has no manifest or
+The source ships as a flat glyph tree: `hze2t.pya` (profile), two-character
+prefix shards (`hr.pya`, `hn.pya`, etc.) grouped by identifier prefix, and
+root-level `<verb>.pya` files for operations whose verb stem is longer than two
+characters. Two-char-named operations are merged into their corresponding shard.
+The profile and shards are the authored source; the volume has no manifest or
 external layer-list dependency. `apportion` renders a volume back into exactly
 these files, and `compile` reads the directory.
 

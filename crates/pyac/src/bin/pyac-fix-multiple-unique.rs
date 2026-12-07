@@ -37,11 +37,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let dictionary_dir = Path::new("dictionary");
     let mut fixed_count = 0;
     
-    for i in 1..=4 {
-        let filename = dictionary_dir.join(format!("tlut_tyas_{:02}.pya", i));
-        if !filename.exists() {
-            continue;
-        }
+    // Process each shard file (two-letter prefix .pya files)
+    let mut shard_files: Vec<_> = fs::read_dir(&dictionary_dir)?
+        .filter_map(|entry| {
+            let entry = entry.ok()?;
+            let name = entry.file_name().to_string_lossy().into_owned();
+            let stem = name.strip_suffix(".pya")?;
+            if stem.len() == 2 && stem.bytes().all(|b| b.is_ascii_lowercase()) {
+                Some(entry.path())
+            } else {
+                None
+            }
+        })
+        .collect();
+    shard_files.sort();
+    
+    for filename in &shard_files {
         
         println!("Processing {}...", filename.display());
         let content = fs::read_to_string(&filename)?;

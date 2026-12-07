@@ -1,36 +1,22 @@
-//! Glyph source portions: apportion a volume into files and assemble those files.
+//! Glyph source shards: apportion a volume into files and assemble those files.
 
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::{Display, Formatter};
 
-use super::reader_codec::{RecordSubject, take_record_subject};
-use super::source::encode_line;
 use super::volume::DictionaryVolume;
-use super::words::{
-    CLAUSE_TAIL, DECLARATIVE, DEPENDENT_CLAUSE, DICTIONARY_ENTRY, LEGACY_COMPONENT,
-    OPERATION_SIGNATURE, REALIS,
-};
+
+mod helpers;
+use helpers::{is_shard_file_name, line_shape, operation_file_name, shard_prefix, shard_prefix_from_file};
 
 /// **metadata**, Pyac key `hzeut` (Open English WordNet 2025 `n:08479732-n`):
 /// *data about data*. This source file contains the dictionary profile metadata.
 pub const PROFILE_SOURCE_FILE: &str = "hze2t.pya";
-/// **portion**, Pyac key `drec pfun` (`n:03938441-n`): *a separate part of a whole*.
-pub const PORTION_STEM: &str = "tlut_tyas";
-
-const ALPHABETS: [(u16, &str); 5] = [
-    (16, "acfhiklmnpstuwy"),
-    (19, "acefhiklmnoprstuwy"),
-    (24, "abcdefghijklmnoprstuwyz"),
-    (28, "6abcdefghijklmnopqrstuvwxyz"),
-    (32, "12678abcdefghijklmnopqrstuvwxyz"),
-];
-const FINAL_LAYER: u16 = 33;
 
 /// **apportioning**, Pyac key `syap plon` (`n:01086561-n`): the files produced by
-/// distributing the dictionary volume into its authored source portions.
+/// distributing the dictionary volume into its authored source shards.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DictionaryParts {
-    /// The profile first, numbered portions in order, then operation files by name.
+    /// The profile first, shard files sorted by prefix, then operation files by name.
     pub files: Vec<(String, String)>,
 }
 
@@ -46,52 +32,22 @@ impl Display for PartsError {
 impl std::error::Error for PartsError {}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-enum LineShape {
+pub(super) enum LineShape {
     Entry(String),
     OperationSignature(String),
     Record,
     Other,
 }
 
-#[derive(Debug)]
-struct EntryLines {
-    layer: u16,
-    lines: String,
-    declaration: String,
-}
-
-/// **layer**, Pyac key `tlut tyas` (`n:13872501-n`): the lowest alphabet step that
-/// can spell every word in `key`.
-pub fn layer_of(key: &str) -> u16 {
-    key.split_whitespace()
-        .map(|word| {
-            ALPHABETS
-                .iter()
-                .find(|(_, alphabet)| word.chars().all(|glyph| alphabet.contains(glyph)))
-                .map_or(FINAL_LAYER, |(layer, _)| *layer)
-        })
-        .max()
-        .unwrap_or(FINAL_LAYER)
-}
-
-/// **portion**, Pyac key `drec pfun` (`n:03938441-n`): the filename for one
-/// numbered source file. `layer` is 16, 19, 24, 28, 32, or the fallback 33.
-pub fn portion_file_name(layer: u16) -> String {
-    let ordinal = portion_ordinal_for_layer(layer);
-    format!("{PORTION_STEM}_{ordinal:02}.pya")
-}
-
-/// The 1-based ordinal of a portion file for an alphabet layer, shared by the
-/// glyph apportioner and the English renderer so their shard schemes line up.
-pub fn portion_ordinal_for_layer(layer: u16) -> usize {
-    ALPHABETS
-        .iter()
-        .position(|(limit, _)| *limit == layer)
-        .map_or(ALPHABETS.len() + 1, |index| index + 1)
+/// **shard**, Pyac key `drec pfun` (`n:03938441-n`): the filename for one
+/// prefix-named source file. The prefix is the first two characters of the
+/// entry identifier (the Pyac spelling key).
+pub fn shard_file_name(prefix: &str) -> String {
+    format!("{prefix}.pya")
 }
 
 /// **apportion**, Pyac key `syap plon` (`v:02299140-v`): split a decoded volume
-/// into its profile, glyph portions, and operation files.
+/// into its profile, glyph shards, and operation files.
 pub fn apportion_volume(volume: &DictionaryVolume) -> Result<DictionaryParts, PartsError> {
     let text = super::decode_pyac_source(volume).map_err(|error| PartsError(error.to_string()))?;
     let mut lines = text.lines();
@@ -106,7 +62,7 @@ pub fn apportion_volume(volume: &DictionaryVolume) -> Result<DictionaryParts, Pa
     .join("\n")
         + "\n";
 
-    let mut entries: BTreeMap<String, EntryLines> = BTreeMap::new();
+    let mut entries: BTreeMap<String, String> = BTreeMap::new();
     let mut operation_files: BTreeMap<String, String> = BTreeMap::new();
     let mut operation_owners = std::collections::HashSet::<(String, String)>::new();
     let mut current: Option<String> = None;
@@ -116,17 +72,7 @@ pub fn apportion_volume(volume: &DictionaryVolume) -> Result<DictionaryParts, Pa
         }
         match line_shape(line) {
             Some(LineShape::Entry(key)) => {
-                if entries
-                    .insert(
-                        key.clone(),
-                        EntryLines {
-                            layer: layer_of(&key),
-                            lines: format!("{line}\n"),
-                            declaration: line.to_owned(),
-                        },
-                    )
-                    .is_some()
-                {
+                if entries.insert(key.clone(), format!("{line}\n")).is_some() {
                     return Err(PartsError(format!("duplicate entry declaration {key:?}")));
                 }
                 current = Some(key);
@@ -139,19 +85,26 @@ pub fn apportion_volume(volume: &DictionaryVolume) -> Result<DictionaryParts, Pa
                     ))
                 })?;
                 let file = operation_file_name(&verb);
-                if file == PROFILE_SOURCE_FILE || portion_ordinal(&file).is_some() {
+                if file == PROFILE_SOURCE_FILE {
                     return Err(PartsError(format!(
-                        "signature verb {verb:?} collides with a reserved source filename"
+                        "signature verb {verb:?} collides with the profile filename"
                     )));
                 }
                 let owner_key = (file.clone(), owner.to_owned());
+                // Determine if this operation file will be merged into a shard
+                // (two-character name matching a shard prefix). If so, skip prepending
+                // the declaration since the shard already contains it.
+                let stem = file.strip_suffix(".pya").unwrap_or(&file);
+                let will_merge_into_shard = stem.len() == 2
+                    && stem
+                        .bytes()
+                        .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit());
                 let output = operation_files.entry(file).or_default();
-                if operation_owners.insert(owner_key) {
-                    let entry = entries.get(owner).ok_or_else(|| {
+                if operation_owners.insert(owner_key) && !will_merge_into_shard {
+                    let declaration = entries.get(owner).ok_or_else(|| {
                         PartsError(format!("operation signature for missing entry {owner:?}"))
                     })?;
-                    output.push_str(&entry.declaration);
-                    output.push('\n');
+                    output.push_str(declaration);
                 }
                 output.push_str(line);
                 output.push('\n');
@@ -163,8 +116,8 @@ pub fn apportion_volume(volume: &DictionaryVolume) -> Result<DictionaryParts, Pa
                 let entry = entries
                     .get_mut(owner)
                     .ok_or_else(|| PartsError(format!("record for missing entry {owner:?}")))?;
-                entry.lines.push_str(line);
-                entry.lines.push('\n');
+                entry.push_str(line);
+                entry.push('\n');
             }
             Some(LineShape::Other) | None => {
                 return Err(PartsError(format!(
@@ -175,29 +128,35 @@ pub fn apportion_volume(volume: &DictionaryVolume) -> Result<DictionaryParts, Pa
         }
     }
 
-    let mut portions: BTreeMap<u16, Vec<(String, String)>> = BTreeMap::new();
-    for (key, entry) in entries {
-        portions
-            .entry(entry.layer)
-            .or_default()
-            .push((key, entry.lines));
+    let mut shards: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
+    for (key, text) in entries {
+        let prefix = shard_prefix(&key);
+        shards.entry(prefix).or_default().push((key, text));
     }
 
     let mut files = vec![(PROFILE_SOURCE_FILE.to_owned(), profile)];
-    for (layer, mut entries) in portions {
+    for (prefix, mut entries) in shards {
         entries.sort_by(|left, right| left.0.cmp(&right.0));
-        let body = entries
+        let mut body = entries
             .into_iter()
             .map(|(_, text)| text)
             .collect::<String>();
-        files.push((portion_file_name(layer), body));
+        // If an operation file has the same name as this shard (e.g. ba.pya),
+        // append its content here instead of creating a separate file. The declaration
+        // was not prepended for shard-colliding operations, so no deduplication needed.
+        let shard_name = shard_file_name(&prefix);
+        if let Some(op_body) = operation_files.remove(&shard_name) {
+            body.push_str(&op_body);
+        }
+        files.push((shard_name, body));
     }
+    // Remaining operation files that don't collide with shard names.
     files.extend(operation_files);
     Ok(DictionaryParts { files })
 }
 
 /// Concatenate the flat glyph source files into parser input. The profile is read
-/// first; numbered portions follow by ordinal, then operation files by filename.
+/// first; shard files follow sorted by prefix, then operation files by filename.
 /// Each operation record is attached to its owning entry before parsing.
 pub fn assemble_parts(files: &BTreeMap<String, String>) -> Result<String, PartsError> {
     let profile = files
@@ -213,15 +172,36 @@ pub fn assemble_parts(files: &BTreeMap<String, String>) -> Result<String, PartsE
         )));
     }
 
-    let mut portion_names = Vec::new();
+    let mut shard_names = Vec::new();
     let mut operation_names = Vec::new();
     for name in files.keys() {
         if name == PROFILE_SOURCE_FILE {
             continue;
         }
-        if portion_ordinal(name).is_some() {
-            portion_names.push(name.clone());
-        } else if name.ends_with(".pya") {
+        if !name.ends_with(".pya") {
+            return Err(PartsError(format!(
+                "unexpected file in dictionary parts: {name}"
+            )));
+        }
+        
+        let body = &files[name];
+        let mut has_operation_signature = false;
+        for line in body.lines() {
+            if let Some(LineShape::OperationSignature(_)) = line_shape(line) {
+                has_operation_signature = true;
+                break;
+            }
+        }
+        
+        // Two-character-named files are always shards. If they also contain operation
+        // signatures (e.g. ba.pya), they are added to both lists so entries and dispatch
+        // records are both processed.
+        if is_shard_file_name(name) {
+            shard_names.push(name.clone());
+            if has_operation_signature {
+                operation_names.push(name.clone());
+            }
+        } else if has_operation_signature {
             operation_names.push(name.clone());
         } else {
             return Err(PartsError(format!(
@@ -229,17 +209,14 @@ pub fn assemble_parts(files: &BTreeMap<String, String>) -> Result<String, PartsE
             )));
         }
     }
-    portion_names.sort_by_key(|name| portion_ordinal(name).unwrap_or(usize::MAX));
+    shard_names.sort();
     operation_names.sort();
 
     let mut entries: BTreeMap<String, String> = BTreeMap::new();
     let mut entry_order: Vec<String> = Vec::new();
-    let mut computed_layers: HashMap<String, u16> = HashMap::new();
-    let mut assigned_layers: HashMap<String, u16> = HashMap::new();
-    for name in portion_names {
-        let body = &files[&name];
-        let expected_layer = layer_for_portion(&name)
-            .ok_or_else(|| PartsError(format!("invalid numbered portion file {name:?}")))?;
+    for name in &shard_names {
+        let prefix = shard_prefix_from_file(name);
+        let body = &files[name];
         let mut current: Option<String> = None;
         for (index, line) in body.lines().enumerate() {
             if line.trim().is_empty() {
@@ -250,21 +227,24 @@ pub fn assemble_parts(files: &BTreeMap<String, String>) -> Result<String, PartsE
                     if entries.contains_key(&key) {
                         return Err(PartsError(format!("duplicate entry {key:?}")));
                     }
+                    let expected = shard_prefix(&key);
+                    if expected != prefix {
+                        return Err(PartsError(format!(
+                            "entry {key:?} belongs in shard {expected:?} but appears in {name:?}"
+                        )));
+                    }
                     let slot = entries.entry(key.clone()).or_default();
                     slot.push_str(line);
                     slot.push('\n');
                     entry_order.push(key.clone());
-                    computed_layers.insert(key.clone(), layer_of(&key));
-                    assigned_layers.insert(key.clone(), expected_layer);
                     current = Some(key);
                 }
                 Some(LineShape::Record) => {
                     append_record(&mut entries, &current, line, index + 1)?;
                 }
                 Some(LineShape::OperationSignature(_)) => {
-                    return Err(PartsError(format!(
-                        "operation record appears in vocabulary portion {name:?}"
-                    )));
+                    // Operation signatures in shard files are handled by the operation
+                    // processing pass; skip them here during entry parsing.
                 }
                 Some(LineShape::Other) | None => {
                     return Err(PartsError(format!(
@@ -272,15 +252,6 @@ pub fn assemble_parts(files: &BTreeMap<String, String>) -> Result<String, PartsE
                     )));
                 }
             }
-        }
-    }
-
-    for (key, computed) in &computed_layers {
-        let assigned = assigned_layers[key];
-        if *computed != assigned {
-            return Err(PartsError(format!(
-                "entry {key:?} computes to layer {computed} but is assigned to layer {assigned}"
-            )));
         }
     }
 
@@ -298,6 +269,8 @@ pub fn assemble_parts(files: &BTreeMap<String, String>) -> Result<String, PartsE
         for line in body.lines().filter(|line| !line.trim().is_empty()) {
             match line_shape(line) {
                 Some(LineShape::Entry(owner)) => {
+                    // In combined shard+operation files, entry declarations are already
+                    // processed by the shard pass. Just track the owner for dispatch attachment.
                     if active_owner.is_some() && !owner_has_signature {
                         return Err(PartsError(format!(
                             "operation owner block has no signature in {name:?}"
@@ -334,10 +307,9 @@ pub fn assemble_parts(files: &BTreeMap<String, String>) -> Result<String, PartsE
                     output.push('\n');
                     has_dispatch = true;
                 }
-                _ => {
-                    return Err(PartsError(format!(
-                        "non-operation glyph line in {name:?}: {line}"
-                    )));
+                Some(LineShape::Record) | Some(LineShape::Other) | None => {
+                    // Skip non-operation lines in combined shard+operation files.
+                    // Records and other content are handled by the shard pass.
                 }
             }
         }
@@ -389,155 +361,5 @@ fn append_record(
     Ok(())
 }
 
-fn line_shape(line: &str) -> Option<LineShape> {
-    let (_, sentence) = encode_line(line, 1).ok()?;
-    let words = &sentence.words;
-    if words.last() != Some(&REALIS) {
-        if words.last() == Some(&DECLARATIVE) {
-            let mut cursor = 0;
-            let RecordSubject::Name(key_words) =
-                take_record_subject(&sentence, &mut cursor).ok()?
-            else {
-                return Some(LineShape::Other);
-            };
-            if words.get(cursor..)
-                == Some(&[DICTIONARY_ENTRY[0], DICTIONARY_ENTRY[1], DECLARATIVE][..])
-            {
-                return Some(LineShape::Entry(key_spelling(&key_words)?));
-            }
-        }
-        return Some(LineShape::Other);
-    }
-
-    if ends_with_predicate(words, &OPERATION_SIGNATURE) {
-        if words.first() == Some(&DEPENDENT_CLAUSE) {
-            let close = words.iter().rposition(|word| *word == CLAUSE_TAIL)?;
-            let signature = super::decode::decode_signature_sentence(
-                words.get(1..close)?,
-                sentence.boundaries.get(1..close)?,
-            )
-            .ok()?;
-            return Some(LineShape::OperationSignature(key_spelling(
-                &signature.verb,
-            )?));
-        }
-        return Some(LineShape::Other);
-    }
-    if ends_with_predicate(words, &LEGACY_COMPONENT) {
-        // Component rows are not part of the v8 source model. Keeping them out of
-        // generic records makes an old-format row fail the apportionment shape gate.
-        return Some(LineShape::Other);
-    }
-    Some(LineShape::Record)
-}
-
-fn ends_with_predicate(words: &[u16], predicate: &[u16]) -> bool {
-    words.len() > predicate.len()
-        && words.last() == Some(&REALIS)
-        && words[words.len() - predicate.len() - 1..words.len() - 1] == *predicate
-}
-
-fn operation_file_name(verb: &str) -> String {
-    format!(
-        "{}.pya",
-        verb.split_whitespace().collect::<Vec<_>>().join("_")
-    )
-}
-
-fn key_spelling(words: &[u16]) -> Option<String> {
-    let mut spellings = Vec::with_capacity(words.len());
-    for word in words {
-        let mut bytes = [0u8; 8];
-        let length =
-            pyac_vliw_core::word_code::decode_tone_approximation(*word, &mut bytes).ok()?;
-        spellings.push(std::str::from_utf8(&bytes[..length]).ok()?.to_owned());
-    }
-    Some(spellings.join(" "))
-}
-
-fn portion_ordinal(name: &str) -> Option<usize> {
-    let stem = name.strip_suffix(".pya")?;
-    let ordinal = stem.strip_prefix(&format!("{PORTION_STEM}_"))?;
-    if ordinal.len() != 2 || !ordinal.bytes().all(|byte| byte.is_ascii_digit()) {
-        return None;
-    }
-    let ordinal = ordinal.parse::<usize>().ok()?;
-    (1..=ALPHABETS.len() + 1)
-        .contains(&ordinal)
-        .then_some(ordinal)
-}
-
-fn layer_for_portion(name: &str) -> Option<u16> {
-    let ordinal = portion_ordinal(name)?;
-    ALPHABETS
-        .get(ordinal - 1)
-        .map(|(layer, _)| *layer)
-        .or(Some(FINAL_LAYER))
-}
-
 #[cfg(test)]
-mod tests {
-    use super::{
-        LineShape, encode_line, layer_for_portion, layer_of, line_shape, portion_file_name,
-    };
-    use std::collections::BTreeMap;
-
-    #[test]
-    fn alphabets_assign_expected_layers() {
-        assert_eq!(layer_of("clac htaf"), 16);
-        assert_eq!(layer_of("clac cron"), 19);
-        assert_eq!(layer_of("bjak hpi2k"), 32);
-        assert_eq!(layer_of("x3"), 33);
-        assert_eq!(portion_file_name(16), "tlut_tyas_01.pya");
-        assert_eq!(portion_file_name(33), "tlut_tyas_06.pya");
-    }
-
-    #[test]
-    fn every_committed_entry_matches_its_portion_layer() {
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .ancestors()
-            .nth(2)
-            .expect("workspace root");
-        let directory = root.join("dictionary");
-        let Ok(items) = std::fs::read_dir(directory) else {
-            return;
-        };
-        let mut checked = 0usize;
-        for item in items.flatten() {
-            let name = item.file_name().to_string_lossy().into_owned();
-            let Some(assigned) = layer_for_portion(&name) else {
-                continue;
-            };
-            let body = std::fs::read_to_string(item.path()).expect("read glyph portion");
-            let mut entries = BTreeMap::<String, u16>::new();
-            let mut current = None;
-            for line in body.lines() {
-                match line_shape(line).unwrap_or_else(|| {
-                    let encoded = encode_line(line, 1)
-                        .map(|(_, sentence)| sentence.words)
-                        .map_err(|error| format!("{error:?}"));
-                    panic!("unclassified line in {name}: {line}; encoding: {encoded:?}")
-                }) {
-                    LineShape::Entry(key) => {
-                        current = Some(key.clone());
-                        entries.insert(key.clone(), layer_of(&key));
-                        checked += 1;
-                    }
-                    LineShape::Record => {
-                        assert!(current.is_some(), "record follows its entry");
-                    }
-                    LineShape::OperationSignature(_) | LineShape::Other => {
-                        panic!("unexpected line in vocabulary portion {name}: {line}");
-                    }
-                }
-            }
-            for (key, computed) in entries {
-                assert_eq!(
-                    computed, assigned,
-                    "entry {key:?} computes to layer {computed} in {name}, which claims {assigned}"
-                );
-            }
-        }
-        assert!(checked > 60_000, "checked only {checked} entries");
-    }
-}
+mod tests;

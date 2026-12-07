@@ -1,0 +1,94 @@
+//! Helper functions for glyph source shard classification and line parsing.
+
+use super::LineShape;
+use crate::dictionary::reader_codec::{RecordSubject, take_record_subject};
+use crate::dictionary::source::encode_line;
+use crate::dictionary::words::{
+    CLAUSE_TAIL, DECLARATIVE, DEPENDENT_CLAUSE, DICTIONARY_ENTRY, LEGACY_COMPONENT,
+    OPERATION_SIGNATURE, REALIS,
+};
+
+pub(super) fn line_shape(line: &str) -> Option<LineShape> {
+    let (_, sentence) = encode_line(line, 1).ok()?;
+    let words = &sentence.words;
+    if words.last() != Some(&REALIS) {
+        if words.last() == Some(&DECLARATIVE) {
+            let mut cursor = 0;
+            let RecordSubject::Name(key_words) =
+                take_record_subject(&sentence, &mut cursor).ok()?
+            else {
+                return Some(LineShape::Other);
+            };
+            if words.get(cursor..)
+                == Some(&[DICTIONARY_ENTRY[0], DICTIONARY_ENTRY[1], DECLARATIVE][..])
+            {
+                return Some(LineShape::Entry(key_spelling(&key_words)?));
+            }
+        }
+        return Some(LineShape::Other);
+    }
+
+    if ends_with_predicate(words, &OPERATION_SIGNATURE) {
+        if words.first() == Some(&DEPENDENT_CLAUSE) {
+            let close = words.iter().rposition(|word| *word == CLAUSE_TAIL)?;
+            let signature = crate::dictionary::decode::decode_signature_sentence(
+                words.get(1..close)?,
+                sentence.boundaries.get(1..close)?,
+            )
+            .ok()?;
+            return Some(LineShape::OperationSignature(key_spelling(
+                &signature.verb,
+            )?));
+        }
+        return Some(LineShape::Other);
+    }
+    if ends_with_predicate(words, &LEGACY_COMPONENT) {
+        return Some(LineShape::Other);
+    }
+    Some(LineShape::Record)
+}
+
+fn ends_with_predicate(words: &[u16], predicate: &[u16]) -> bool {
+    words.len() > predicate.len()
+        && words.last() == Some(&REALIS)
+        && words[words.len() - predicate.len() - 1..words.len() - 1] == *predicate
+}
+
+pub(super) fn operation_file_name(verb: &str) -> String {
+    format!(
+        "{}.pya",
+        verb.split_whitespace().collect::<Vec<_>>().join("_")
+    )
+}
+
+fn key_spelling(words: &[u16]) -> Option<String> {
+    let mut spellings = Vec::with_capacity(words.len());
+    for word in words {
+        let mut bytes = [0u8; 8];
+        let length =
+            pyac_vliw_core::word_code::decode_tone_approximation(*word, &mut bytes).ok()?;
+        spellings.push(std::str::from_utf8(&bytes[..length]).ok()?.to_owned());
+    }
+    Some(spellings.join(" "))
+}
+
+/// The shard prefix for an entry identifier: the first two characters.
+pub(super) fn shard_prefix(key: &str) -> String {
+    key.chars().take(2).collect()
+}
+
+/// Extract the shard prefix from a shard filename like `hr.pya`.
+pub(super) fn shard_prefix_from_file(name: &str) -> String {
+    name.strip_suffix(".pya")
+        .unwrap_or(name)
+        .to_owned()
+}
+
+/// A shard file is named `<prefix>.pya` where the prefix is exactly two
+/// characters from the Pyac alphabet (lowercase letters and digits).
+pub(super) fn is_shard_file_name(name: &str) -> bool {
+    let Some(stem) = name.strip_suffix(".pya") else {
+        return false;
+    };
+    stem.len() == 2 && stem.bytes().all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit())
+}

@@ -85,7 +85,7 @@ English rendering follows: `<case-marker> <type> <value>`
 
 ### Dictionary
 - `dictionary/reference.pyac` - Compiled volume (build artifact)
-- `dictionary/tlut_tyas_*.pya` - Glyph source files
+- `dictionary/*.pya` - Glyph source files (two-char prefix shards + operation files)
 - `dictionary/en/` - English rendering output (gitignored)
 
 ### Tests

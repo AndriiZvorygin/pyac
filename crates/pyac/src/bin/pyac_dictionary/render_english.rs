@@ -1,25 +1,24 @@
-//! Decode Pyac words into English words, in order, sharded by alphabet layer.
+//! Decode Pyac words into English words, in order, sharded by prefix.
 //!
 //! This is a word-level decoder: each Pyac atom is looked up in the dictionary
 //! and replaced with its English equivalent. The result is English text that
 //! can be read and authored by agents who don't know Pyac syntax.
 //!
 //! The output is sharded the same way the glyph source is: entries are grouped
-//! by the alphabet layer of their key and written into numbered portion files,
+//! by the first two characters of their key and written into prefix-named files,
 //! so a reader can open just the slice they need. No record-kind labels, no
 //! frames, no structure — just the English words.
 
 use super::*;
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write;
-use pyac::dictionary::{layer_of, portion_ordinal_for_layer};
 
-/// Render a dictionary volume into readable English source, sharded by layer.
+/// Render a dictionary volume into readable English source, sharded by prefix.
 ///
 /// **render english**, Pyac key `hkom tyac` (`pyash dict from pyac "hkom tyac"`):
 /// *"convert code into ordinary language"*. The volume is the code; this is the
-/// ordinary language. Entries are distributed into `en_<layer>` portion files
-/// under the output directory, mirroring the glyph `tlut_tyas_NN` portions.
+/// ordinary language. Entries are distributed into `<prefix>.pya` files under
+/// the output directory, mirroring the glyph shard naming scheme.
 pub(super) fn render_english(
     args: &[String],
 ) -> Result<Value, Box<dyn std::error::Error>> {
@@ -42,19 +41,20 @@ pub(super) fn render_english(
         }
     }
 
-    // Render every entry, grouped by the alphabet layer of its key.
-    let mut portions: BTreeMap<u16, Vec<(String, String)>> = BTreeMap::new();
+    // Render every entry, grouped by the first two characters of its key.
+    let mut shards: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
     for entry in &volume.entries {
         let key_words = spell_key(&entry.identifier)?;
         let mut rendered = String::new();
         render_entry(entry, &lookup, &mut rendered)?;
-        portions
-            .entry(layer_of(&key_words))
+        let prefix: String = key_words.chars().take(2).collect();
+        shards
+            .entry(prefix)
             .or_default()
             .push((key_words, rendered));
     }
 
-    // Write one portion file per layer, into the output directory.
+    // Write one shard file per prefix, into the output directory.
     let output_dir = match args.get(2) {
         Some(dir) => Path::new(dir).to_path_buf(),
         None => volume_path
@@ -66,13 +66,13 @@ pub(super) fn render_english(
 
     let mut total_bytes = 0usize;
     let mut files_written = 0usize;
-    for (layer, mut entries) in portions {
+    for (prefix, mut entries) in shards {
         entries.sort_by(|left, right| left.0.cmp(&right.0));
         let mut body = String::new();
         for (_, text) in entries {
             body.push_str(&text);
         }
-        let file_name = english_portion_file_name(layer);
+        let file_name = format!("{prefix}.pya");
         fs::write(output_dir.join(&file_name), body.as_bytes())?;
         total_bytes += body.len();
         files_written += 1;
@@ -86,14 +86,6 @@ pub(super) fn render_english(
         "files": files_written,
         "outputBytes": total_bytes,
     }))
-}
-
-/// **portion**, Pyac key `drec pfun`: the English-rendered counterpart of a
-/// glyph `tlut_tyas_NN` portion. The layer ordinal matches `portion_file_name`
-/// so the two shard schemes line up one-to-one.
-fn english_portion_file_name(layer: u16) -> String {
-    let ordinal = pyac::dictionary::portion_ordinal_for_layer(layer);
-    format!("en_{ordinal:02}.pya")
 }
 
 /// Decode a single entry into 1:1 English.
