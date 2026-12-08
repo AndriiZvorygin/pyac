@@ -1,4 +1,4 @@
-//! In-memory sequential operations: create, append, read, iterate, remove.
+//! In-memory sequential operations: create, addenda, read, iterate, remove.
 //!
 //! Named after `kcot kyut` ("computer memory", unique translation).
 //! Pyac key: `kcot kyut`. Dictionary lookup: *an electronic memory device*.
@@ -28,7 +28,7 @@ impl Sequential {
         &self.name
     }
 
-    /// Append a payload element at the next ordinal position.
+    /// Add a payload element at the next ordinal position.
     pub fn push(&mut self, payload: SequentialPayload) {
         let ordinal = self.elements.len() as u32 + 1;
         self.elements.push(SequentialElement { ordinal, payload });
