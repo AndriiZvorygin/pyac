@@ -229,7 +229,6 @@ fn vocabulary_words_cite_their_compound() {
         ("src/dictionary/interpretation_of_thought.rs", "decode", "hkom tyac"),
         ("src/dictionary/interpret.rs", "decode", "hkom tyac"),
         ("src/dictionary/interpret.rs", "word form", "tlat hfam"),
-        ("src/dictionary/inspirational_source/ownership_document.rs", "parse", "drec tyif"),
         ("src/dictionary/rule_book.rs", "encode", "kfon"),
         ("src/bin/pyac_dictionary/source.rs", "compile", "kcot hk6n"),
         (
@@ -250,7 +249,6 @@ fn vocabulary_words_cite_their_compound() {
         ("src/bin/pyac_dictionary/query.rs", "examine", "hzi7n"),
         ("src/bin/pyac_dictionary/query.rs", "export", "hfat sroc"),
         ("src/bin/pyac_dictionary/query.rs", "entry", "nyit lwat"),
-        ("src/dictionary/inspirational_source/ownership_document.rs", "sort", "nyit"),
         ("src/dictionary/visual_representation.rs", "word form", "tlat hfam"),
         ("src/dictionary/visual_representation.rs", "link", "rwoc hl6n"),
         ("src/dictionary/visual_representation.rs", "concept-sense", "kfen pcat"),

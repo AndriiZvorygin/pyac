@@ -37,8 +37,8 @@ whole volume byte-identically:
 
 ```sh
 # glyph form
-cargo run --release --bin pyac-dictionary -- apportion dictionary/reference.pyac /tmp/dictionary-parts
-cargo run --release --bin pyac-dictionary -- compile /tmp/dictionary-parts /tmp/r.pyac
+cargo run --release --bin pyac-dictionary -- split-volume-into-glyph-source-files dictionary/reference.pyac /tmp/dictionary-parts
+cargo run --release --bin pyac-dictionary -- build-volume-from-glyph-source /tmp/dictionary-parts /tmp/r.pyac
 cmp /tmp/r.pyac dictionary/reference.pyac
 ```
 
@@ -46,19 +46,19 @@ cmp /tmp/r.pyac dictionary/reference.pyac
 
 ```sh
 # regenerate the volume from glyph files, then verify
-cargo run --release --bin pyac-dictionary -- compile dictionary /tmp/v.pyac
+cargo run --release --bin pyac-dictionary -- build-volume-from-glyph-source dictionary /tmp/v.pyac
 cargo run --release --bin pyac-dictionary -- verify  /tmp/v.pyac
 
 # regenerate glyph files after editing the volume
-cargo run --release --bin pyac-dictionary -- apportion dictionary/reference.pyac dictionary
+cargo run --release --bin pyac-dictionary -- split-volume-into-glyph-source-files dictionary/reference.pyac dictionary
 
 # what the volume says
 cargo run --release --bin pyac-dictionary -- surface-entries dictionary/reference.pyac fr "…"
 cargo run --release --bin pyac-dictionary -- entry   dictionary/reference.pyac 0x253e
 
 # the volume back to source, and back again: both byte-identical
-cargo run --release --bin pyac-dictionary -- decode dictionary/reference.pyac /tmp/back.pya --glyph
-cargo run --release --bin pyac-dictionary -- compile /tmp/back.pya /tmp/back.pyac
+cargo run --release --bin pyac-dictionary -- decode-to-glyph dictionary/reference.pyac /tmp/back.pya
+cargo run --release --bin pyac-dictionary -- build-volume-from-glyph-source /tmp/back.pya /tmp/back.pyac
 ```
 
 There is no JSON form of the dictionary: the source *is* the intermediate form.

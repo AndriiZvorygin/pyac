@@ -67,7 +67,7 @@ it out of Git LFS. Older commits may still contain historical LFS pointers. A
 clean checkout regenerates the volume from the committed glyph source:
 
 ```sh
-cargo run --release --bin pyac-dictionary -- compile kwon kwon/reference.pyac
+cargo run --release --bin pyac-dictionary -- build-volume-from-glyph-source kwon kwon/reference.pyac
 ```
 
 The source ships as a flat glyph tree: `hze2t.pya` (profile), two-character
@@ -133,13 +133,13 @@ cargo build --release
 cargo test --release                       # green with no volume present
 
 # the dictionary cycle
-cargo run --release --bin pyac-dictionary -- compile kwon /tmp/v.pyac
+cargo run --release --bin pyac-dictionary -- build-volume-from-glyph-source kwon /tmp/v.pyac
 cargo run --release --bin pyac-dictionary -- verify  /tmp/v.pyac
-cargo run --release --bin pyac-dictionary -- decode  /tmp/v.pyac /tmp/v.pya
+cargo run --release --bin pyac-dictionary -- decode-to-glyph  /tmp/v.pyac /tmp/v.pya
 cargo run --release --bin pyac-dictionary -- surface-entries /tmp/v.pyac en "signature"
 
 # regenerate glyph files from a live volume edit
-cargo run --release --bin pyac-dictionary -- apportion /tmp/v.pyac kwon
+cargo run --release --bin pyac-dictionary -- split-volume-into-glyph-source-files /tmp/v.pyac kwon
 
 # with the real volume, run the full-strength gates
 PYAC_REFERENCE_VOLUME=kwon/reference.pyac cargo test --release
