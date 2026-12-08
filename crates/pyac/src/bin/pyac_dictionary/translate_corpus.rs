@@ -77,9 +77,11 @@ pub(super) fn translate_corpus(
 
     // 3. Translate each pair via mind call.
     let config = MindConfig {
-        host: std::env::var("OLLAMA_API_BASE")
-            .unwrap_or_else(|_| "http://localhost:11434".to_owned()),
+        host: std::env::var("STRATA_HOST")
+            .unwrap_or_else(|_| "http://127.0.0.1:8081".to_owned()),
         model,
+        api_key: std::env::var("STRATA_API_KEY")
+            .unwrap_or_else(|_| "pyash-local".to_owned()),
     };
 
     let mut results: Vec<TranslationEntry> = Vec::with_capacity(pairs.len());
