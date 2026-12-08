@@ -204,7 +204,7 @@ Rust visibility maps to Pyac register compounds built from base register words:
 | private (default) | `plih` | private_ | Most restricted; current module only |
 | `pub(super)` | `hyatzrih` | hyat (parental) + zrih (formal_register_) | Parent-module scope |
 | `pub(crate)` | `hcaszrih` | hcas (house) + zrih (formal_register_) | Crate/package scope |
-| `pub(in path)` | TBD | file type + path, or genitive branching | Specific named location |
+| `pub(in path)` | TBD (needs text quote or genitive compound) | file type + path, or genitive branching | Specific named location |
 | `pub` (bare) | `zrih` | formal_register_ | Fully public; unrestricted |
 
 Register base words: `plih` (private_), `frih` (familiar_register_), `mrih` (polite_register_), `zrih` (formal_register_). Scope qualifiers combine with register bases to encode containment level.
