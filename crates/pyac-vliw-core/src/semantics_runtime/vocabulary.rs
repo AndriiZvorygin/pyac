@@ -210,6 +210,10 @@ pub(crate) const PERMANENTLY: u32 = 0x0b50;
 
 pub(crate) const CEREMONY: u32 = 0xe8c9;
 
+/// Public modifier `hsik`, HNUC `0x2848` ("general public"). A ceremony definition
+/// with this word before CEREMONY is a **public ceremony** that may touch the host.
+pub(crate) const PUBLIC: u32 = 0x2848;
+
 pub(crate) const SECTION_MODULE: u32 = 0xec01;
 
 pub(crate) const SECTION_PART: u32 = 0x6a84;

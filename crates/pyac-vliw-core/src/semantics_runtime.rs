@@ -564,8 +564,8 @@ pub use programlet_sections::{
     scan_numeric_programlet_sections,
 };
 use programlet_symbols::{
-    find_local_slot, find_local_slot_in_storage, is_ceremony_definition, names_equal, store_name,
-    store_name_from_slice,
+    find_local_slot, find_local_slot_in_storage, is_ceremony_definition, is_public_ceremony,
+    names_equal, store_name, store_name_from_slice,
 };
 use programlet_values::{
     argument_value, comparison_operand, loop_iterations, optional_number_field,

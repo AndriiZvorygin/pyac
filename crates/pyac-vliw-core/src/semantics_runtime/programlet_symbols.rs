@@ -293,11 +293,37 @@ where
     None
 }
 
+/// A ceremony definition is recognised by its mood (`MOOD_DEFINITION`), its verb,
+/// and the verb word(s). Holy ceremonies have a one-word verb `sric` (CEREMONY);
+/// public ceremonies have a two-word verb `hsik sric` (PUBLIC CEREMONY) that may
+/// touch the host. See `notes/holy-and-public-ceremonies.md`.
 pub(super) fn is_ceremony_definition(
     sentence: &ParsedSentence,
     tokens: &SentenceView<'_, impl VliwWord>,
 ) -> bool {
+    if sentence.mood != MOOD_DEFINITION {
+        return false;
+    }
+    match sentence.verb_length {
+        // Holy: `be ceremony def` — one word, CEREMONY.
+        1 => sentence_at!(*tokens, sentence.verb_start) == CEREMONY,
+        // Public: `be public ceremony def` — two words, PUBLIC then CEREMONY.
+        2 => {
+            sentence_at!(*tokens, sentence.verb_start) == PUBLIC
+                && sentence_at!(*tokens, sentence.verb_start + 1) == CEREMONY
+        }
+        _ => false,
+    }
+}
+
+/// Returns `true` if this ceremony definition is **public** (may touch the host).
+/// A public definition has verb_length == 2 with PUBLIC before CEREMONY.
+pub(super) fn is_public_ceremony(
+    sentence: &ParsedSentence,
+    tokens: &SentenceView<'_, impl VliwWord>,
+) -> bool {
     sentence.mood == MOOD_DEFINITION
-        && sentence.verb_length == 1
-        && sentence_at!(*tokens, sentence.verb_start) == CEREMONY
+        && sentence.verb_length == 2
+        && sentence_at!(*tokens, sentence.verb_start) == PUBLIC
+        && sentence_at!(*tokens, sentence.verb_start + 1) == CEREMONY
 }
