@@ -10,7 +10,7 @@ use std::collections::HashMap;
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("=== Assigning Unique Translations to Dictionary Entries ===\n");
     
-    let dictionary_dir = Path::new("dictionary");
+    let dictionary_dir = Path::new("kwon");
     let mut total_assigned = 0;
     
     // Process each shard file (two-letter prefix .pya files)

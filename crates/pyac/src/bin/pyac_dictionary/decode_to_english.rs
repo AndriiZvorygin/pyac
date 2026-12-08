@@ -13,13 +13,13 @@ use super::*;
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write;
 
-/// Render a dictionary volume into readable English source, sharded by prefix.
+/// Decode a dictionary volume into readable English source, sharded by prefix.
 ///
-/// **render english**, Pyac key `hkom tyac` (`pyash dict from pyac "hkom tyac"`):
+/// **decode to english**, Pyac key `hkom tyac` (`pyash dict from pyac "hkom tyac"`):
 /// *"convert code into ordinary language"*. The volume is the code; this is the
-/// ordinary language. Entries are distributed into `<prefix>.pya` files under
+/// ordinary language. Entries are distributed into `<prefix>.en.pya` files under
 /// the output directory, mirroring the glyph shard naming scheme.
-pub(super) fn render_english(
+pub(super) fn decode_to_english(
     args: &[String],
 ) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 2 || args.len() == 3) {
@@ -72,14 +72,14 @@ pub(super) fn render_english(
         for (_, text) in entries {
             body.push_str(&text);
         }
-        let file_name = format!("{prefix}.pya");
+        let file_name = format!("{prefix}.en.pya");
         fs::write(output_dir.join(&file_name), body.as_bytes())?;
         total_bytes += body.len();
         files_written += 1;
     }
 
     Ok(json!({
-        "command": "render-english",
+        "command": "decode-to-english",
         "volume": args[1],
         "entries": volume.entries.len(),
         "outputDirectory": output_dir.to_string_lossy(),

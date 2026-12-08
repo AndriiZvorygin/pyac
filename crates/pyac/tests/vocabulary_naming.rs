@@ -369,7 +369,7 @@ fn key_spelling(key: &[u16]) -> String {
 fn cited_concept_senses_resolve_to_external_source_links_and_glosses() {
     let crate_root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let workspace_root = crate_root.join("../..");
-    let dictionary_root = workspace_root.join("dictionary");
+    let dictionary_root = workspace_root.join("kwon");
     let mut parts = BTreeMap::new();
     for entry in fs::read_dir(&dictionary_root).expect("read dictionary source directory") {
         let path = entry.expect("read dictionary source entry").path();

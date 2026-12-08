@@ -53,7 +53,7 @@ srim  (signature)
 
 **None of those is the identity.** WordNet sense ids renumber between releases —
 the volume already holds ids from two different WordNet generations — so they are
-citations, never keys. The Pyac spelling is the key. `dictionary/SOURCES.md` has
+citations, never keys. The Pyac spelling is the key. `kwon/SOURCES.md` has
 the full account.
 
 This also means: never build a lookup keyed on a sense id, a SUMO concept, or an
@@ -61,13 +61,13 @@ English surface. Those are attributes of an entry, not names for it.
 
 ### 3. The volume is a build artifact
 
-`dictionary/reference.pyac` is a reproducible build artifact committed as a regular
+`kwon/reference.pyac` is a reproducible build artifact committed as a regular
 Git binary blob. It is about 67 MiB, below GitHub's 100 MiB per-file limit; keep
 it out of Git LFS. Older commits may still contain historical LFS pointers. A
 clean checkout regenerates the volume from the committed glyph source:
 
 ```sh
-cargo run --release --bin pyac-dictionary -- compile dictionary dictionary/reference.pyac
+cargo run --release --bin pyac-dictionary -- compile kwon kwon/reference.pyac
 ```
 
 The source ships as a flat glyph tree: `hze2t.pya` (profile), two-character
@@ -117,7 +117,7 @@ crates/gpu/shader/        SPIR-V kernel. Builds; pipeline cache unproven.
 crates/gpu/cuda-kernel/   PTX/CUDA kernel. The proven device path.
 crates/gpu/worker/        GPU runtime service: HTTP execute API.
 container/                image builds. See `container/pyac-vliw-runtime/`.
-dictionary/               authored source, and how to build the volume.
+kwon/                   authored glyph source (.pya files).
 docs/                     the normative specifications this code implements.
 ```
 
@@ -133,16 +133,16 @@ cargo build --release
 cargo test --release                       # green with no volume present
 
 # the dictionary cycle
-cargo run --release --bin pyac-dictionary -- compile dictionary /tmp/v.pyac
+cargo run --release --bin pyac-dictionary -- compile kwon /tmp/v.pyac
 cargo run --release --bin pyac-dictionary -- verify  /tmp/v.pyac
 cargo run --release --bin pyac-dictionary -- decode  /tmp/v.pyac /tmp/v.pya
 cargo run --release --bin pyac-dictionary -- surface-entries /tmp/v.pyac en "signature"
 
 # regenerate glyph files from a live volume edit
-cargo run --release --bin pyac-dictionary -- apportion /tmp/v.pyac dictionary
+cargo run --release --bin pyac-dictionary -- apportion /tmp/v.pyac kwon
 
 # with the real volume, run the full-strength gates
-PYAC_REFERENCE_VOLUME=dictionary/reference.pyac cargo test --release
+PYAC_REFERENCE_VOLUME=kwon/reference.pyac cargo test --release
 ```
 
 `compile` (source → volume) and `apportion` → `compile` (volume → source → volume)
@@ -181,7 +181,7 @@ never at service startup, and keep startup under 60 seconds.
 | the pack + catalog pair | `docs/pyac-vliw-database.md` |
 | decoding and dispatch | `docs/pyash-vliw-decode-and-dispatch.md` |
 | which implementation is authoritative | `docs/parity-gate.md` |
-| where the vocabulary's evidence comes from | `dictionary/SOURCES.md` |
+| where the vocabulary's evidence comes from | `kwon/SOURCES.md` |
 | how to work the vocabulary (for agents) | `skills/pyac-vocabulary/SKILL.md` |
 | how to build, deploy, measure, and roll back the CUDA worker | `skills/vliw-gpu-deployment/SKILL.md` |
 | what the GUARD self-improvement paper means here | `docs/guard-integration.md` |
@@ -251,8 +251,8 @@ but `decode … | head` is not — it fills the transcript with half a vocabular
 - **Do not reach into the `pyash` checkout to "fix" this repository.** It is a
   sibling, not a dependency. If something is missing here, add it here. The
   authoritative source for vocabulary, grammar cases, and word identities is
-  this repo's dictionary volume (`dictionary/reference.pyac`) and glyph source
-  (`dictionary/*.pya`). Use `pyac-dictionary lookup-entry`, `surface-entries`,
+  this repo's dictionary volume (`kwon/reference.pyac`) and glyph source
+  (`kwon/*.pya`). Use `pyac-dictionary lookup-entry`, `surface-entries`,
   and the Rust tooling to resolve any question about a word or case. The
   grammar reference at `docs/pyac-grammar-reference.md` is derived from this
   repo's data and should be kept in sync when dictionary entries change.
@@ -263,7 +263,7 @@ but `decode … | head` is not — it fills the transcript with half a vocabular
   `fix-grammar-unique`, `compile`, `verify`, etc. are the normative way to work
   with the dictionary. Writing ad-hoc scripts violates rule 1 (Rust is normative)
   and creates maintenance liabilities.
-- **Do not vendor a corpus.** References are citations; `dictionary/SOURCES.md`
+- **Do not vendor a corpus.** References are citations; `kwon/SOURCES.md`
   explains resolution. A dataset that requires downloading bytes to build does not
   belong.
 - **Do not relax a byte-identity gate** to make a change pass. Both round trips
@@ -352,9 +352,9 @@ missing and lives in `pyash`, say so and stop rather than importing a subtree.
 The extraction is deliberate and narrow; keeping it narrow is the work.
 
 **For vocabulary and grammar questions**, use these sources in order:
-1. `pyac-dictionary lookup-entry dictionary/reference.pyac <word>` — full entry with definition, unique translation, lexical forms, and source links
-2. `pyac-dictionary surface-entries dictionary/reference.pyac en "<term>"` — find entries by English gloss
-3. `dictionary/*.pya` glyph source — the authored ground truth before compilation
+1. `pyac-dictionary lookup-entry kwon/reference.pyac <word>` — full entry with definition, unique translation, lexical forms, and source links
+2. `pyac-dictionary surface-entries kwon/reference.pyac en "<term>"` — find entries by English gloss
+3. `kwon/*.pya` glyph source — the authored ground truth before compilation
 4. `docs/pyac-grammar-reference.md` — quick-reference for cases, type markers, and the compositional grid (derived from this repo's data)
 
 Do not consult the `pyash` checkout for word identities, case names, or grammar
@@ -388,7 +388,7 @@ codec, run the full suite with a real volume:
 
 ```sh
 cargo test --release
-PYAC_REFERENCE_VOLUME=dictionary/reference.pyac cargo test --release
+PYAC_REFERENCE_VOLUME=kwon/reference.pyac cargo test --release
 ```
 
 ### Sign the commit with the exact model that wrote it

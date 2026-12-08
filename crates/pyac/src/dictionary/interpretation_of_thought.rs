@@ -4,7 +4,7 @@
 //! The historical `.en.pya` English-form source writer lived here. It was a
 //! lossy, never-gated parallel decode that confused it with the authoritative
 //! glyph path, so it is gone. The word-level English rendering is
-//! `render-english` in the `pyac-dictionary` binary; the lossless source
+//! `decode-to-english` in the `pyac-dictionary` binary; the lossless source
 //! round-trip is `decode_pyac_source` here in the library.
 
 //! Named after `drut tyif` ("interpretation of thought", unique translation).

@@ -100,7 +100,7 @@ pub(super) fn decode(args: &[String]) -> Result<Value, Box<dyn std::error::Error
     // output path the source is written there, so a large decode never
     // lands in a transcript. Glyph is the only form: the lossy `.en.pya`
     // English-form writer was removed; the word-level English rendering is
-    // `render-english`.
+    // `decode-to-english`.
     if args.len() < 2 || args.len() > 3 {
         return Err(io::Error::other(usage()).into());
     }

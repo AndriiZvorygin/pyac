@@ -22,7 +22,7 @@ pub fn source() -> Option<&'static str> {
 }
 
 fn read_committed_source() -> Option<String> {
-    let directory = workspace_root().join("dictionary");
+    let directory = workspace_root().join("kwon");
     let mut files = BTreeMap::new();
     for item in std::fs::read_dir(directory).ok()? {
         let item = item.ok()?;
@@ -47,7 +47,7 @@ pub fn committed_parts() -> Option<&'static BTreeMap<String, String>> {
     static PARTS: OnceLock<Option<BTreeMap<String, String>>> = OnceLock::new();
     PARTS
         .get_or_init(|| {
-            let directory = workspace_root().join("dictionary");
+            let directory = workspace_root().join("kwon");
             let mut files = BTreeMap::new();
             for item in std::fs::read_dir(directory).ok()? {
                 let item = item.ok()?;

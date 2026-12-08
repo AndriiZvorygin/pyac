@@ -20,7 +20,7 @@ fn get_volume_path() -> Option<std::path::PathBuf> {
     let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
     if let Some(crate_dir) = manifest_dir.parent() {
         if let Some(workspace_root) = crate_dir.parent() {
-            let volume = workspace_root.join("dictionary").join("reference.pyac");
+            let volume = workspace_root.join("kwon").join("reference.pyac");
             if volume.exists() {
                 return Some(volume);
             }

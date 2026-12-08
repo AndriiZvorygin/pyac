@@ -9,7 +9,7 @@ use std::path::Path;
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("=== Safely Assigning Unique Translations ===\n");
     
-    let dictionary_dir = Path::new("dictionary");
+    let dictionary_dir = Path::new("kwon");
     let mut total_inserted = 0;
     
     // Process each shard file (two-letter prefix .pya files)

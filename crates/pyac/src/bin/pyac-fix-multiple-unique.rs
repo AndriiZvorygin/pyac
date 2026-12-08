@@ -15,7 +15,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     
     // Step 1: Get the violations report
     let output = Command::new("./target/release/pyac-dictionary")
-        .args(&["fix-unique-violations", "dictionary/"])
+        .args(&["fix-unique-violations", "kwon/"])
         .output()?;
     
     if !output.status.success() {
@@ -34,7 +34,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("\nNote: The violations report may show incorrect keys. We'll search by unique translation content.\n");
     
     // Step 2: Search source files for entries with multiple unique translations
-    let dictionary_dir = Path::new("dictionary");
+    let dictionary_dir = Path::new("kwon");
     let mut fixed_count = 0;
     
     // Process each shard file (two-letter prefix .pya files)

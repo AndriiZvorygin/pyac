@@ -415,7 +415,7 @@ fn sidecar_postings_frame_multiple_multiword_keys_across_codelets() {
         .ancestors()
         .nth(2)
         .expect("workspace root")
-        .join("dictionary");
+        .join("kwon");
     let mut files = BTreeMap::new();
     for item in fs::read_dir(dictionary_root).expect("read glyph source directory") {
         let item = item.expect("read glyph source entry");
