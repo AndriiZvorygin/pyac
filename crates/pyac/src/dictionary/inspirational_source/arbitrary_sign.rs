@@ -109,6 +109,7 @@ type EntryRun = (Vec<u16>, Vec<[u16; WORDS_PER_CODELET]>, Vec<Sentence>);
 
 /// Parse a glyph source into a volume.
 pub fn parse_glyph_source(text: &str) -> Result<DictionaryVolume, GlyphError> {
+
     let mut kind: Option<String> = None;
     let mut metadata: Option<DictionaryMetadata> = None;
     let mut runs: Vec<EntryRun> = Vec::new();
@@ -195,6 +196,12 @@ pub fn parse_glyph_source(text: &str) -> Result<DictionaryVolume, GlyphError> {
 
     Ok(DictionaryVolume { metadata, entries })
 }
+
+/// Alias for parse_glyph_source with clearer naming.
+pub fn parse_glyph_pyac(text: &str) -> Result<DictionaryVolume, GlyphError> {
+    parse_glyph_source(text)
+}
+
 
 /// Encode one glyph line and return its sentence representation.
 ///

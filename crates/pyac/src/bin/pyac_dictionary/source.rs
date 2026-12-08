@@ -29,7 +29,7 @@ pub(super) fn compile(args: &[String]) -> Result<Value, Box<dyn std::error::Erro
     let volume = if is_glyph_source(&text) {
         parse_glyph_source(&text).map_err(|error| io::Error::other(format!("{error}")))?
     } else {
-        let source = parse_source(&text)
+        let source = parse_english(&text)
             .map_err(|error| io::Error::other(format!("{}: {error}", error.code())))?;
         pyac::dictionary::source_to_volume(source)?
     };
