@@ -125,7 +125,7 @@ cubin, and metadata. Keep service startup under 60 seconds; it must not compile.
 cargo fmt --check
 cargo test --release
 PYAC_REFERENCE_VOLUME=dictionary/reference.pyac cargo test --release
-cargo run --release --bin pyac-dictionary -- compile dictionary /tmp/v.pyac
+cargo run --release --bin pyac-dictionary -- compile-from-glyph dictionary /tmp/v.pyac
 cmp /tmp/v.pyac dictionary/reference.pyac
 ```
 

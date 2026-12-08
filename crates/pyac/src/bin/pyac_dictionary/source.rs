@@ -7,7 +7,7 @@ use super::*;
 /// **compile**, Pyac key `kcot hk6n` (Open English WordNet 2025 `v:01629175-v`):
 /// *"put together out of existing material"*. The source records are assembled
 /// and encoded into the volume.
-pub(super) fn compile(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
+pub(super) fn compile_from_glyph(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 3) {
         return Err(usage().into());
     }
@@ -40,7 +40,7 @@ pub(super) fn compile(args: &[String]) -> Result<Value, Box<dyn std::error::Erro
     atomic_write(&index_path, &indexed)?;
     let write_ms = write_started.elapsed().as_secs_f64() * 1000.0;
     Ok(json!({
-        "command": "compile", "source": args[1], "path": args[2],
+        "command": "compile-from-glyph", "source": args[1], "path": args[2],
         "entries": entry_count, "volumeBytes": encoded.len(),
         "indexPath": index_path, "indexBytes": indexed.len(),
         "codeletCount": encoded.len().saturating_sub(32) / 32,
@@ -53,7 +53,7 @@ pub(super) fn compile(args: &[String]) -> Result<Value, Box<dyn std::error::Erro
 ///
 /// **apportion**, Pyac key `syap plon` (`pyash dict from pyac "syap plon"`):
 /// *"the act of apportioning or distributing something"*.
-pub(super) fn apportion(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
+pub(super) fn apportion_to_glyph(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 3) {
         return Err(usage().into());
     }
@@ -84,7 +84,7 @@ pub(super) fn apportion(args: &[String]) -> Result<Value, Box<dyn std::error::Er
         }));
     }
     Ok(json!({
-        "command": "apportion", "source": args[1], "directory": args[2],
+        "command": "apportion-to-glyph", "source": args[1], "directory": args[2],
         "files": written
     }))
 }
