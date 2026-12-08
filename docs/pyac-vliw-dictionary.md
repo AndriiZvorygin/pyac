@@ -499,8 +499,8 @@ companion, and handles inspection, lookup, definition reads, and verification.
 After a volume edit, apportion it back into the source files:
 
 ```sh
-cargo run --release --bin pyac-dictionary -- split-volume-into-glyph-source-files dictionary/reference.pyac dictionary
-cargo run --release --bin pyac-dictionary -- build-volume-from-glyph-source dictionary dictionary/reference.pyac
+cargo run --release --bin pyac-dictionary -- apportion dictionary/reference.pyac dictionary
+cargo run --release --bin pyac-dictionary -- compile dictionary dictionary/reference.pyac
 cargo run --release --bin pyac-dictionary -- examine dictionary/reference.pyac
 cargo run --release --bin pyac-dictionary -- surface dictionary/reference.pyac fr "…"
 cargo run --release --bin pyac-dictionary -- source dictionary/reference.pyac wordnet "Open English WordNet 2025" n:07285306-n
@@ -563,7 +563,7 @@ that edited volume. Recompiling from the authored source replaces both artifacts
 
 | Command | Effect |
 | --- | --- |
-| `cargo run --release --bin pyac-dictionary -- build-volume-from-glyph-source dictionary dictionary/reference.pyac` | regenerate the volume and companion index |
+| `cargo run --release --bin pyac-dictionary -- compile dictionary dictionary/reference.pyac` | regenerate the volume and companion index |
 | `cargo run --release --bin pyac-dictionary -- verify dictionary/reference.pyac` | read every canonical key back from the volume |
 
 `verify` walks canonical keys and reads each entry by its own key, which is what

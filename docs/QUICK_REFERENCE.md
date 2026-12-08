@@ -5,7 +5,7 @@
 ### Dictionary Operations
 ```bash
 # Compile source to volume
-cargo run --release --bin pyac-dictionary -- build-volume-from-glyph-source dictionary dictionary/reference.pyac
+cargo run --release --bin pyac-dictionary -- compile dictionary dictionary/reference.pyac
 
 # Verify volume integrity
 cargo run --release --bin pyac-dictionary -- verify dictionary/reference.pyac
@@ -98,7 +98,7 @@ English rendering follows: `<case-marker> <type> <value>`
 1. Check availability: `./target/release/pyac-dictionary duplicate-groups dictionary/ "term"`
 2. Find the entry in glyph source
 3. Update the `nwuk ryan li` line with new surface
-4. Compile: `cargo run --release --bin pyac-dictionary -- build-volume-from-glyph-source dictionary dictionary/reference.pyac`
+4. Compile: `cargo run --release --bin pyac-dictionary -- compile dictionary dictionary/reference.pyac`
 5. Run gates to verify
 
 ### Debugging Lookup Issues
