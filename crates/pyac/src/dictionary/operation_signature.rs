@@ -60,7 +60,7 @@ use super::DictionaryIndex;
 /// and avoids `slot` because `slot` is already a vocabulary word (0xac69,
 /// "shoot") — naming an identifier after a different word is the defect this
 /// module exists to avoid.
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct ArgumentSlot {
     /// The grammatical case, WordNet `n:06321935-n`. Key `gvak`:
     /// `pyash dict from pyac gvak`.
@@ -118,7 +118,7 @@ pub struct OperationSignature {
     pub rust_handler: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct OperationSignatureKey {
     verb: Vec<u16>,
     mood: Vec<u16>,

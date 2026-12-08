@@ -43,7 +43,7 @@ zi.kyit.en.kyit.zi byah zi.kyit.battle damage.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.combat casualty.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.damage.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.impaired.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.battle damage.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.battle-damage.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Damaging.kyit.zi ma zi.kyit.equivalent-to.kyit.zi yu rwoc hl6n li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Decreasing.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.SubjectiveStrongNegativeAttribute.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
@@ -76,21 +76,21 @@ zi.kyit.en.kyit.zi byah zi.kyit.(of winds or weather) tending to hinder or oppos
 zwac hkic na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.short.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.unawares.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.disadvantaged position.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.disadvantaged-position.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.FinancialTransaction.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.r:00454757-r.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.at a disadvantage.kyit.zi ka do hyik pwoh pcat nyif li
 zwac hmut na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.lose.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.suffer.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.disadvantaged state.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.disadvantaged-state.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Decreasing.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.v:00205234-v.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.be set at a disadvantage.kyit.zi ka do hyik pwoh pcat nyif li
 zwac hwit na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.indemnity.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.insurance.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.future-loss protection.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.future-loss-protection.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Attribute.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:14563428-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.protection against future loss.kyit.zi ka do hyik pwoh pcat nyif li
@@ -98,7 +98,7 @@ zwac hzaf na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.hamper.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.handicap.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.hinder.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.disadvantageous action.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.disadvantageous-action.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.RegulatoryProcess.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.v:01087885-v.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.put at a disadvantage.kyit.zi ka do hyik pwoh pcat nyif li
@@ -106,7 +106,7 @@ zwac prap na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.prejudice.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.使产生歧视.kyit.zi ka ryan li
 zi.kyit.zh-Latn-pinyin.kyit.zi byah zi.kyit.shǐ chǎn shēng qí shì.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.prejudicial disadvantage.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.prejudicial-disadvantage.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.RegulatoryProcess.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.v:02519408-v.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.disadvantage by prejudice.kyit.zi ka do hyik pwoh pcat nyif li
@@ -141,7 +141,7 @@ zi.kyit.en.kyit.zi byah zi.kyit.marry, not for the first time; After her divorce
 zwak na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.wax figure.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.waxwork.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.wax figure.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.wax-figure.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Icon.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:04571867-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.an effigy (usually of a famous person) made of wax.kyit.zi ka do hyik pwoh pcat nyif li
@@ -149,7 +149,7 @@ zwak flat na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.octadecanoic acid.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.stearic acid.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.硬脂酸.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.octadecanoic acid.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.octadecanoic-acid.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.CompoundSubstance.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:15081505-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a waxy saturated fatty acid.kyit.zi ka do hyik pwoh pcat nyif li
@@ -230,20 +230,20 @@ zi.kyit.en.kyit.zi byah zi.kyit.periodically accumulated over time; accrued inte
 zi.kyit.en.kyit.zi byah zi.kyit.come to pass; What is happening?; The meeting took place without an incident; Nothing occurred that seemed important.kyit.zi ka do hfak pwoh pcat nyif li
 zwan gjan na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.antecedent.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.preceding occurrence.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.preceding-occurrence.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Entity.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:07341480-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a preceding occurrence or cause or event.kyit.zi ka do hyik pwoh pcat nyif li
 zwan hcik na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.come.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.occur.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.mental occurrence.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.mental-occurrence.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.PsychologicalProcess.kyit.zi ma zi.kyit.equivalent-to.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.v:00725311-v.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.come to one's mind.kyit.zi ka do hyik pwoh pcat nyif li
 zwan hfut na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.fall.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.specified-time occurrence.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.specified-time-occurrence.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Process.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.v:00343098-v.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.occur at a specified time or place.kyit.zi ka do hyik pwoh pcat nyif li
@@ -251,7 +251,7 @@ zwan hlam na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.come.kyit.zi ka ryan li
 zi.kyit.yue-Latn-jyutping.kyit.zi byah zi.kyit.cyun4 loi4.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.传来.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.come to pass.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.come-to-pass.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.PsychologicalProcess.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.v:00342572-v.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.come to pass.kyit.zi ka do hyik pwoh pcat nyif li
@@ -279,7 +279,7 @@ zwan hvak na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.accident prone.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.易出事故.kyit.zi ka ryan li
 zi.kyit.zh-Latn-pinyin.kyit.zi byah zi.kyit.yì chū shì gù.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.accident prone.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.accident-prone.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.SubjectiveAssessmentAttribute.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.s:01296172-s.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.having more than the average number of accidents.kyit.zi ka do hyik pwoh pcat nyif li
@@ -289,7 +289,7 @@ zi.kyit.en.kyit.zi byah zi.kyit.contemporize.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.synchronise.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.synchronize.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.并发.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.simultaneous happen.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.simultaneous-happen.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Attribute.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.v:02745129-v.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.happen at the same time.kyit.zi ka do hyik pwoh pcat nyif li
@@ -314,13 +314,13 @@ zi.kyit.en.kyit.zi byah zi.kyit.occurrence or existence together or in connectio
 zwan plas na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.spring.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.崛起.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.sudden development.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.sudden-development.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Destruction.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.v:00095025-v.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.develop suddenly.kyit.zi ka do hyik pwoh pcat nyif li
 zwan tcun na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.break.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.happen or take place.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.happen-or-take-place.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Process.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.v:02606079-v.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.happen or take place.kyit.zi ka do hyik pwoh pcat nyif li
@@ -386,7 +386,7 @@ zi.kyit.en.kyit.zi byah zi.kyit.a white crystalline ester used as a local anesth
 zwas gwit na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.spinal anaesthetic.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.spinal anesthetic.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.spinal anaesthetic.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.spinal-anaesthetic.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.BiologicallyActiveSubstance.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:04284342-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.an anesthetic that is injected into the spine.kyit.zi ka do hyik pwoh pcat nyif li
@@ -423,14 +423,14 @@ zi.kyit.en.kyit.zi byah zi.kyit.topical anaesthesia.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.topical anesthesia.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.表面麻醉.kyit.zi ka ryan li
 zi.kyit.zh-Latn-pinyin.kyit.zi byah zi.kyit.biǎo miàn má zuì.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.topical anaesthesia.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.topical-anaesthesia.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.ConsciousnessAttribute.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:14051569-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.loss of sensation confined to the skin or mucous surfaces (as when benzocaine or Lidocaine is applied to the surface).kyit.zi ka do hyik pwoh pcat nyif li
 zwas hyeis na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.anaesthetic.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.anesthetic.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.insensible state.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.insensible-state.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.capability.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.s:02110332-s.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.characterized by insensibility.kyit.zi ka do hyik pwoh pcat nyif li
@@ -441,13 +441,13 @@ zi.kyit.en.kyit.zi byah zi.kyit.inhalation general anaesthetic.kyit.zi ka ryan l
 zi.kyit.en.kyit.zi byah zi.kyit.inhalation general anesthetic.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.麻醉气体.kyit.zi ka ryan li
 zi.kyit.zh-Latn-pinyin.kyit.zi byah zi.kyit.má zuì qì tǐ.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.inhalation anaesthetic.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.inhalation-anaesthetic.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.BiologicallyActiveSubstance.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:03575989-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a gas that produces general anesthesia when inhaled.kyit.zi ka do hyik pwoh pcat nyif li
 zwas rwen na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.pudendal block.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.pudendal block.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.pudendal-block.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.ConsciousnessAttribute.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:14052645-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.regional anesthesia resulting from the use of a local anesthetic to deaden the pudendal nerves in the region of the vulva and labia majora.kyit.zi ka do hyik pwoh pcat nyif li
@@ -455,7 +455,7 @@ zwas tcic na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.general anaesthetic.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.general anesthetic.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.全身麻醉.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.general anaesthetic.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.general-anaesthetic.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.BiologicallyActiveSubstance.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:03438344-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.an anesthetic that anesthetizes the entire body and causes loss of consciousness.kyit.zi ka do hyik pwoh pcat nyif li
@@ -552,26 +552,26 @@ zi.kyit.en.kyit.zi byah zi.kyit.whole life insurance.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.普通终身寿险.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.终身人身保险.kyit.zi ka ryan li
 zi.kyit.zh-Latn-pinyin.kyit.zi byah zi.kyit.zhōng shēn rén shēn bǎo xiǎn.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.ordinary life insurance.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.ordinary-life-insurance.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Obligation.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:13368962-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.insurance on the life of the insured for a fixed amount at a definite premium that is paid each year in the same amount during the entire lifetime of the insured.kyit.zi ka do hyik pwoh pcat nyif li
 zwat cyit na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.heart.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.spirit.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.inclination tendency.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.inclination-tendency.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.TraitAttribute.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:04632183-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.an inclination or tendency of a certain kind.kyit.zi ka do hyik pwoh pcat nyif li
 zwat dlain na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.marcher.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.stately walker.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.stately-walker.kyit.zi ka nwuk ryan li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:10312993-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.walks with regular or stately step.kyit.zi ka do zron pwoh pcat nyif li
 zwat flak na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.as usual.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.ordinary.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.as usual.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.as-usual.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.SubjectiveAssessmentAttribute.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:13965795-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.r:00107831-r.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
@@ -598,19 +598,19 @@ zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyi
 zi.kyit.en.kyit.zi byah zi.kyit.a conventional name for a fox used in tales following usage in the old epic ‘Reynard the Fox’.kyit.zi ka do hyik pwoh pcat nyif li
 zwat fwak na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.ordinary.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.probate judge.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.probate-judge.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.JudgeAtLaw.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:10402079-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a judge of a probate court.kyit.zi ka do hyik pwoh pcat nyif li
 zwat gjac na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.habitual abortion.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.habitual abortion.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.habitual-abortion.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.OrganismProcess.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:00231570-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.repeated spontaneous abortion (often for no known reason).kyit.zi ka do hyik pwoh pcat nyif li
 zwat gjun na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.tidiness.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.habit of tidiness.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.habit-of-tidiness.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.SubjectiveAssessmentAttribute.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:14520817-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.the habit of being tidy.kyit.zi ka do hyik pwoh pcat nyif li
@@ -627,7 +627,7 @@ zi.kyit.en.kyit.zi byah zi.kyit.made tough by habitual exposure.kyit.zi ka do hy
 zwat hcos na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.common measure.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.common meter.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.common meter.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.common-meter.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.ConstantQuantity.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:07109397-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.the usual (iambic) meter of a ballad.kyit.zi ka do hyik pwoh pcat nyif li
@@ -682,14 +682,14 @@ zi.kyit.en.kyit.zi byah zi.kyit.occurring or encountered or experienced or obser
 zwat hkof na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.habituate.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.use.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.habitual consumption.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.habitual-consumption.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Ingesting.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.v:01167359-v.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.take or consume (regularly or habitually).kyit.zi ka do hyik pwoh pcat nyif li
 zwat hmac na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.on a regular basis.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.regularly.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.on a regular basis.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.on-a-regular-basis.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.SubjectiveAssessmentAttribute.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.r:00333223-r.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.in a regular manner.kyit.zi ka do hyik pwoh pcat nyif li
@@ -698,7 +698,7 @@ zi.kyit.en.kyit.zi byah zi.kyit.average.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.ordinary.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.平平.kyit.zi ka ryan li
 zi.kyit.zh-Latn-pinyin.kyit.zi byah zi.kyit.píng píng.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.undistinguished status.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.undistinguished-status.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.SubjectiveAssessmentAttribute.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.s:00488278-s.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.lacking special distinction, rank, or status.kyit.zi ka do hyik pwoh pcat nyif li
@@ -706,7 +706,7 @@ zwat hnauc na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.ordinary annuity.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.一般年金.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.普通年金.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.ordinary annuity.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.ordinary-annuity.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Annuity.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:13316048-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.an annuity paid in a series of more or less equal payments at the end of equally spaced periods.kyit.zi ka do hyik pwoh pcat nyif li
@@ -714,7 +714,7 @@ zwat hpis na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.regular payment.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.定期付款.kyit.zi ka ryan li
 zi.kyit.zh-Latn-pinyin.kyit.zi byah zi.kyit.dìng qī fù kuǎn.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.regular payment.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.regular-payment.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Giving.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:13302298-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a payment made at regular times.kyit.zi ka do hyik pwoh pcat nyif li
@@ -728,7 +728,7 @@ zi.kyit.zh.kyit.zi byah zi.kyit.传统.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.俗例.kyit.zi ka ryan li
 zi.kyit.zh-Latn-pinyin.kyit.zi byah zi.kyit.chuán tǒng.kyit.zi ka ryan li
 zi.kyit.zh-Latn-pinyin.kyit.zi byah zi.kyit.sú lì.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.accustomed to.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.accustomed-to.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.NormativeAttribute.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.SubjectiveAssessmentAttribute.kyit.zi ma zi.kyit.equivalent-to.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.a:00024458-a.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
@@ -798,26 +798,26 @@ zi.kyit.en.kyit.zi byah zi.kyit.under normal conditions.kyit.zi ka do tyin pwoh 
 zwat hsoc na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.stock.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.常规.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.routine stock.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.routine-stock.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.SubjectiveAssessmentAttribute.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.s:02304764-s.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.routine.kyit.zi ka do hyik pwoh pcat nyif li
 zwat htis na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.regularise.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.regularize.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.regularize process.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.regularize-process.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Process.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.v:00276406-v.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.make regular or more regular.kyit.zi ka do hyik pwoh pcat nyif li
 zwat hvaut na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.conventionality.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.conventional unoriginality.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.conventional-unoriginality.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.SubjectiveAssessmentAttribute.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:05658025-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.unoriginality as a result of being too conventional.kyit.zi ka do hyik pwoh pcat nyif li
 zwat hyim na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.regular.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.regular army soldier.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.regular-army-soldier.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Human.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:10537336-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a soldier in the regular army.kyit.zi ka do hyik pwoh pcat nyif li
@@ -842,7 +842,7 @@ zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyi
 zi.kyit.en.kyit.zi byah zi.kyit.in a typical manner.kyit.zi ka do hyik pwoh pcat nyif li
 zwat hzun na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.stiff.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.high degree.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.high-degree.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.SubjectiveAssessmentAttribute.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.r:00468690-r.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.to a great degree.kyit.zi ka do hyik pwoh pcat nyif li
@@ -855,7 +855,7 @@ zi.kyit.en.kyit.zi byah zi.kyit.tending toward the political left.kyit.zi ka do 
 zwat kcun na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.stodgy.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.stuffy.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.stodgy conventionality.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.stodgy-conventionality.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.SubjectiveStrongNegativeAttribute.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.s:00608724-s.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.excessively conventional and unimaginative and hence dull.kyit.zi ka do hyik pwoh pcat nyif li
@@ -869,21 +869,21 @@ zi.kyit.en.kyit.zi byah zi.kyit.expectedness as a consequence of being usual or 
 zwat lyas na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.inclination.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.tendency.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.natural disposition.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.natural-disposition.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Attribute.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:04951225-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a characteristic likelihood of or natural disposition toward a certain condition or character or effect.kyit.zi ka do hyik pwoh pcat nyif li
 zwat mwun na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.modus operandi.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.routine.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.modus operandi.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.modus-operandi.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Procedure.kyit.zi ma zi.kyit.equivalent-to.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:01028424-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.an unvarying or habitual method or procedure.kyit.zi ka do hyik pwoh pcat nyif li
 zwat pfak na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.fond.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.partial.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.partial fondness.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.partial-fondness.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.TraitAttribute.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.s:01295806-s.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.(followed by ‘of’ or ‘to’) having a strong preference or liking for.kyit.zi ka do hyik pwoh pcat nyif li
@@ -899,7 +899,7 @@ zi.kyit.en.kyit.zi byah zi.kyit.represent according to a conventional style.kyit
 zwat prec na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.used to.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.wont to.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.wont to.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.wont-to.kyit.zi ka nwuk ryan li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.s:00024701-s.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.in the habit of doing something.kyit.zi ka do zron pwoh pcat nyif li
 zwat pwac na tlat kwon ksuh
@@ -945,7 +945,7 @@ zi.kyit.en.kyit.zi byah zi.kyit.having a disposition to steal.kyit.zi ka do hyik
 zwat tyic na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.extraordinary.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.非凡.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.extraordinary thing.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.extraordinary-thing.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.SubjectiveAssessmentAttribute.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.a:01679784-a.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.beyond what is ordinary or usual.kyit.zi ka do hyik pwoh pcat nyif li
@@ -953,7 +953,7 @@ zwat zwan na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.come around.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.roll around.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.周期性发生.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.roll around.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.roll-around.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Process.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.v:00344696-v.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.happen regularly.kyit.zi ka do hyik pwoh pcat nyif li
@@ -1034,13 +1034,13 @@ zi.kyit.en.kyit.zi byah zi.kyit.a sport in which participants must travel on ski
 zi.kyit.en.kyit.zi byah zi.kyit.throw or toss with a light motion; flip me the beachball; toss me newspaper.kyit.zi ka do ksas pwoh pcat nyif li
 zwik claf na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.ski rack.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.ski rack.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.ski-rack.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Device.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:04237769-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a carrier for holding skis on top of a vehicle.kyit.zi ka do hyik pwoh pcat nyif li
 zwik cric na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.ski resort.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.ski resort.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.ski-resort.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.LandArea.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:08669951-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a resort with lodging and facilities for skiing.kyit.zi ka do hyik pwoh pcat nyif li
@@ -1048,14 +1048,14 @@ zwik flam na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.ski wax.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.滑雪蜡.kyit.zi ka ryan li
 zi.kyit.zh-Latn-pinyin.kyit.zi byah zi.kyit.huá xuě là.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.ski wax.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.ski-wax.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Wax.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:15067339-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.wax used on the bottom of skis.kyit.zi ka do hyik pwoh pcat nyif li
 zwik hceit na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.ski jacket.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.ski parka.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.ski jacket.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.ski-jacket.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Clothing.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:04237449-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a parka to be worn while skiing.kyit.zi ka do hyik pwoh pcat nyif li
@@ -1070,26 +1070,26 @@ zi.kyit.id.kyit.zi byah zi.kyit.main ski lereng.kyit.zi ka ryan li
 zi.kyit.ru.kyit.zi byah zi.kyit.лыжа наклон.kyit.zi ka ryan li
 zi.kyit.tr.kyit.zi byah zi.kyit.kayak eğim.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.滑雪 坡.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.ski slope.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.ski-slope.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.SkiingFacility.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:09459348-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a snow-covered slope for skiing.kyit.zi ka do hyik pwoh pcat nyif li
 zwik hlaic na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.ski lodge.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.ski lodge.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.ski-lodge.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.TravelerAccommodation.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:04236799-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a hotel at a ski resort.kyit.zi ka do hyik pwoh pcat nyif li
 zwik krius na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.slalom.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.pole-slalom race.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.pole-slalom-race.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Racing.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Skiing.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:07478907-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a downhill race over a winding course defined by upright poles.kyit.zi ka do tyut pwoh pcat nyif li
 zwik myik na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.ski plane.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.ski plane.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.ski-plane.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Airplane.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:04237549-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.an airplane equipped with skis so it can land on a snowfield.kyit.zi ka do hyik pwoh pcat nyif li
@@ -1104,7 +1104,7 @@ zi.kyit.id.kyit.zi byah zi.kyit.main ski tiang.kyit.zi ka ryan li
 zi.kyit.ru.kyit.zi byah zi.kyit.лыжа столб.kyit.zi ka ryan li
 zi.kyit.tr.kyit.zi byah zi.kyit.kayak kutup.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.滑雪 极.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.ski pole.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.ski-pole.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Device.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:04237665-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a pole with metal points used as an aid in skiing.kyit.zi ka do hyik pwoh pcat nyif li
@@ -1135,7 +1135,7 @@ zi.kyit.en.kyit.zi byah zi.kyit.a vehicle resembling a bicycle but having skis i
 zwik tsos na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.ski race.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.skiing race.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.ski race.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.ski-race.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Racing.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Skiing.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:07478690-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
@@ -1205,7 +1205,7 @@ zi.kyit.en.kyit.zi byah zi.kyit.resident.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.居.kyit.zi ka ryan li
 zi.kyit.zh-Latn-pinyin.kyit.zi byah zi.kyit.jī.kyit.zi ka ryan li
 zi.kyit.zh-Latn-pinyin.kyit.zi byah zi.kyit.jū.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.long-term resident.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.long-term-resident.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.ResidentFn.kyit.zi ma zi.kyit.equivalent-to.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:10543112-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.someone who lives at a particular place for a prolonged period or who was born there.kyit.zi ka do hyik pwoh pcat nyif li
@@ -1229,13 +1229,13 @@ zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyi
 zi.kyit.en.kyit.zi byah zi.kyit.tenants of an estate considered as a group.kyit.zi ka do hyik pwoh pcat nyif li
 zwin cyen na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.town meeting.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.local town meeting.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.local-town-meeting.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Meeting.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:08329392-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a meeting of the inhabitants of a town.kyit.zi ka do hyik pwoh pcat nyif li
 zwin dxic na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.fijian.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.Fijian person.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.Fijian-person.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.EthnicGroup.kyit.zi ma zi.kyit.instance-of.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:09725305-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a native or inhabitant of Fiji.kyit.zi ka do hyik pwoh pcat nyif li
@@ -1276,13 +1276,13 @@ zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyi
 zi.kyit.en.kyit.zi byah zi.kyit.the transportation of people (as a family or colony) to a new settlement (as after an upheaval of some kind).kyit.zi ka do hyik pwoh pcat nyif li
 zwin groc na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.georgian.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.Georgian resident.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.Georgian-resident.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.EthnicGroup.kyit.zi ma zi.kyit.instance-of.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:09761774-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a native or resident of the American state of Georgia.kyit.zi ka do hyik pwoh pcat nyif li
 zwin hcas na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.home.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.residential home.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.residential-home.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Home.kyit.zi ma zi.kyit.equivalent-to.kyit.zi yu rwoc hl6n li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Region.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.home.kyit.zi ma zi.kyit.equivalent-to.kyit.zi yu rwoc hl6n li
@@ -1329,38 +1329,38 @@ zi.kyit.en.kyit.zi byah zi.kyit.domestic activities or life.kyit.zi ka do hyik p
 zwin hfauk na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.domestic llama.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.lama peruana.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.domestic llama.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.domestic-llama.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Llama.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:02440602-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.used in the Andes as a beast of burden and source of wool.kyit.zi ka do hyik pwoh pcat nyif li
 zwin hjif na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.nonresident.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.nonresident status.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.nonresident-status.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.inhabits.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.a:02132982-a.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.not living in a particular place or owned by permanent residents.kyit.zi ka do hyik pwoh pcat nyif li
 zwin hl6is na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.alsatian.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.阿尔萨斯人.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.Alsace native.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.Alsace-native.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.EthnicGroup.kyit.zi ma zi.kyit.instance-of.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:09805227-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a native or inhabitant of Alsace.kyit.zi ka do hyik pwoh pcat nyif li
 zwin hmaun na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.plains inhabitant.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.plains inhabitant.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.plains-inhabitant.kyit.zi ka nwuk ryan li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:10457465-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.an inhabitant of a plains region (especially the Great Plains of North America).kyit.zi ka do zron pwoh pcat nyif li
 zwin hmoik na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.muscovite.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.Moscow resident.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.Moscow-resident.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.RussianEthnicity.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:09748404-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a resident of Moscow.kyit.zi ka do hyik pwoh pcat nyif li
 zwin hnaus na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.cassite.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.kassite.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.Babylonian Kassite.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.Babylonian-Kassite.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.EthnicGroup.kyit.zi ma zi.kyit.instance-of.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:09661556-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a member of an ancient people who ruled Babylonia between 1600 and 1200 BC.kyit.zi ka do hyik pwoh pcat nyif li
@@ -1387,19 +1387,19 @@ zi.kyit.en.kyit.zi byah zi.kyit.alaska native.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.alaskan native.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.native alaskan.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.阿拉斯加州人.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.alaska native.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.alaska-native.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.EthnicGroup.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:09760405-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a member or descendant of any of the aboriginal peoples of Alaska.kyit.zi ka do hyik pwoh pcat nyif li
 zwin hsait na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.street.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.street resident.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.street-resident.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Group.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:08242347-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.people living or working on the same street.kyit.zi ka do hyik pwoh pcat nyif li
 zwin hsap na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.vacant.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.unoccupied position.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.unoccupied-position.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.occupiesPosition.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.s:01091666-s.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.without an occupant or incumbent.kyit.zi ka do hyik pwoh pcat nyif li
@@ -1443,25 +1443,25 @@ zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyi
 zi.kyit.en.kyit.zi byah zi.kyit.a member of a Kannada-speaking group of people living chiefly in Kanara in southern India.kyit.zi ka do hyik pwoh pcat nyif li
 zwin jwin na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.liver.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.local resident.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.local-resident.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.SocialRole.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:10287877-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.someone who lives in a place.kyit.zi ka do hyik pwoh pcat nyif li
 zwin kc6n na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.resident commissioner.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.resident commissioner.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.resident-commissioner.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Position.kyit.zi ma zi.kyit.instance-of.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:10543669-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.the representative of Puerto Rico in the United States House of Representatives.kyit.zi ka do hyik pwoh pcat nyif li
 zwin kcec na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.endemic.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.native-area plant.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.native-area-plant.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Plant.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:11551166-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a plant or animal that is native to a certain limited area.kyit.zi ka do hyik pwoh pcat nyif li
 zwin kl6t na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.coaster.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.coastal resident.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.coastal-resident.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Human.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:09952164-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a resident of a coastal area.kyit.zi ka do hyik pwoh pcat nyif li
@@ -1527,7 +1527,7 @@ zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyi
 zi.kyit.en.kyit.zi byah zi.kyit.a person who lives in the dales of northern England.kyit.zi ka do hyik pwoh pcat nyif li
 zwin klin na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.metropolitan.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.metropolitan resident.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.metropolitan-resident.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.SocialRole.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:10332804-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a person who lives in a metropolis.kyit.zi ka do hyik pwoh pcat nyif li
@@ -1538,7 +1538,7 @@ zi.kyit.en.kyit.zi byah zi.kyit.settle down.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.steady down.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.take root.kyit.zi ka ryan li
 zi.kyit.ia.kyit.zi byah zi.kyit.radicar.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.steady down.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.steady-down.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.IntentionalProcess.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.v:00416323-v.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.become settled or established and stable in one's residence or life style.kyit.zi ka do hyik pwoh pcat nyif li
@@ -1563,7 +1563,7 @@ zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyi
 zi.kyit.en.kyit.zi byah zi.kyit.a small native range horse.kyit.zi ka do hyik pwoh pcat nyif li
 zwin my6m na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.burmese.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.Myanmar native.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.Myanmar-native.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.EthnicGroup.kyit.zi ma zi.kyit.instance-of.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:09715143-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a native or inhabitant of Myanmar.kyit.zi ka do hyik pwoh pcat nyif li
@@ -1591,7 +1591,7 @@ zi.kyit.en.kyit.zi byah zi.kyit.any member of the peoples living in North or Sou
 zwin nwam na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.domestic animal.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.domesticated animal.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.domestic animal.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.domestic-animal.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Animal.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.DomesticAnimal.kyit.zi ma zi.kyit.equivalent-to.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:01320032-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
@@ -1642,7 +1642,7 @@ zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyi
 zi.kyit.en.kyit.zi byah zi.kyit.a resident of a particular state or group of states.kyit.zi ka do hyik pwoh pcat nyif li
 zwin plit na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.building.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.building occupants.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.building-occupants.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Group.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:07989688-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.the occupants of a building.kyit.zi ka do hyik pwoh pcat nyif li
@@ -1677,14 +1677,14 @@ zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyi
 zi.kyit.en.kyit.zi byah zi.kyit.any of the indigenous languages spoken in Papua New Guinea or New Britain or the Solomon Islands that are not Malayo-Polynesian languages.kyit.zi ka do hyik pwoh pcat nyif li
 zwin pyis na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.domestic prelate.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.domestic prelate.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.domestic-prelate.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Cleric.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:10044346-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.(Roman Catholic Church) a priest who is an honorary member of the papal household.kyit.zi ka do hyik pwoh pcat nyif li
 zwin qris na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.english.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.english people.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.english people.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.english-people.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.EthnicGroup.kyit.zi ma zi.kyit.instance-of.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:09752082-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.the people of England.kyit.zi ka do hyik pwoh pcat nyif li
@@ -1699,7 +1699,7 @@ zi.kyit.en.kyit.zi byah zi.kyit.a person who is voluntarily absent from home or 
 zwin syac na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.kiwi.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.new zealander.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.new zealander.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.new-zealander.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.EthnicGroup.kyit.zi ma zi.kyit.instance-of.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:09743947-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a native or inhabitant of New Zealand.kyit.zi ka do hyik pwoh pcat nyif li
@@ -1726,19 +1726,19 @@ zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyi
 zi.kyit.en.kyit.zi byah zi.kyit.the people living in a municipality smaller than a city.kyit.zi ka do hyik pwoh pcat nyif li
 zwin tlap na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.floor.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.floor occupants.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.floor-occupants.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Group.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:07993043-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.the occupants of a floor.kyit.zi ka do hyik pwoh pcat nyif li
 zwin tsap na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.rhode islander.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.rhode islander.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.rhode-islander.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.EthnicGroup.kyit.zi ma zi.kyit.instance-of.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:09764769-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a native or resident of Rhode Island.kyit.zi ka do hyik pwoh pcat nyif li
 zwin tsoin na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.tuscan.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.Tuscan resident.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.Tuscan-resident.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.EthnicGroup.kyit.zi ma zi.kyit.instance-of.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:09737092-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a resident of Tuscany.kyit.zi ka do hyik pwoh pcat nyif li
@@ -1752,7 +1752,7 @@ zi.kyit.en.kyit.zi byah zi.kyit.aborigine.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.australian aborigine.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.native australian.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.澳洲原住民.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.australian aborigine.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.australian-aborigine.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.EthnicGroup.kyit.zi ma zi.kyit.instance-of.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:09695957-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a member of the people living in Australia when Europeans arrived.kyit.zi ka do hyik pwoh pcat nyif li
@@ -1766,7 +1766,7 @@ zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyi
 zi.kyit.en.kyit.zi byah zi.kyit.(formerly) a native or inhabitant of the Levant.kyit.zi ka do hyik pwoh pcat nyif li
 zwin zlic na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.chilean.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.Chilean inhabitant.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.Chilean-inhabitant.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.EthnicGroup.kyit.zi ma zi.kyit.instance-of.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:09717382-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a native or inhabitant of Chile.kyit.zi ka do hyik pwoh pcat nyif li
@@ -1794,12 +1794,12 @@ zwit na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.talkative.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.詹.kyit.zi ka ryan li
 zi.kyit.zh-Latn-pinyin.kyit.zi byah zi.kyit.zhān.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.trivial talker.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.trivial-talker.kyit.zi ka nwuk ryan li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.s:02392645-s.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.full of trivial conversation.kyit.zi ka do zron pwoh pcat nyif li
 zwit hjen na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.yenta.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.talkative Yiddish woman.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.talkative-Yiddish-woman.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Woman.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:10822886-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.(Yiddish) a woman who talks too much.kyit.zi ka do hyik pwoh pcat nyif li
@@ -1886,26 +1886,26 @@ zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyi
 zi.kyit.en.kyit.zi byah zi.kyit.one of two or more atoms with the same atomic number but with different numbers of neutrons.kyit.zi ka do hyik pwoh pcat nyif li
 zwop hfin na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.abundance.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.isotopic abundance ratio.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.isotopic-abundance-ratio.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.RationalNumber.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:13842451-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.(physics) the ratio of the number of atoms of a specific isotope of an element to the total number of isotopes present.kyit.zi ka do hyik pwoh pcat nyif li
 zwop psin na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.heavy.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.heavy isotope.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.heavy-isotope.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.PureSubstance.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.a:01194770-a.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.(physics, chemistry) being or containing an isotope with greater than average atomic mass or weight.kyit.zi ka do hyik pwoh pcat nyif li
 zwum na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.zoom.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.rapid mover.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.rapid-mover.kyit.zi ka nwuk ryan li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.v:02059445-v.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.move along very quickly.kyit.zi ka do zron pwoh pcat nyif li
 zwum hziin na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.zoom in.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.专注.kyit.zi ka ryan li
 zi.kyit.zh-Latn-pinyin.kyit.zi byah zi.kyit.zhuān zhù.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.zoom in.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.zoom-in.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Seeing.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.v:02157683-v.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.examine closely.kyit.zi ka do hyik pwoh pcat nyif li

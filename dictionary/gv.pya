@@ -45,7 +45,7 @@ zi.kyit.ru.kyit.zi byah zi.kyit.грамматическая случая.kyit.z
 zi.kyit.tr.kyit.zi byah zi.kyit.dilbilgisi durum.kyit.zi ka ryan li
 zi.kyit.uk.kyit.zi byah zi.kyit.відмінку.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.语法情况.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.grammatical case.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.grammatical-case.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Phrase.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:06321935-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.nouns or pronouns or adjectives (often marked by inflection) related in some way to other words in a sentence.kyit.zi ka do hyik pwoh pcat nyif li
@@ -53,7 +53,7 @@ gvak tyik na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.case agreement.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.示例一致.kyit.zi ka ryan li
 zi.kyit.zh-Latn-pinyin.kyit.zi byah zi.kyit.shì lì yī zhì.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.case agreement.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.case-agreement.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Relation.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:13820068-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.agreement in grammatical case between words in the same construction.kyit.zi ka do hyik pwoh pcat nyif li
@@ -188,20 +188,20 @@ zi.kyit.en.kyit.zi byah zi.kyit.malignant neuroma.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.neurosarcoma.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.神经肉瘤.kyit.zi ka ryan li
 zi.kyit.zh-Latn-pinyin.kyit.zi byah zi.kyit.shén jīng ròu liú.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.malignant neuroma.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.malignant-neuroma.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.DiseaseOrSyndrome.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:14264882-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a malignant neoplasm of nerve tissue and fibrous tissue and connective tissue.kyit.zi ka do hyik pwoh pcat nyif li
 gvan hdik na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.catastrophic illness.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.重病.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.catastrophic illness.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.catastrophic-illness.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.DiseaseOrSyndrome.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:14089487-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.severe illness requiring prolonged hospitalization or recovery.kyit.zi ka do hyik pwoh pcat nyif li
 gvan hgak na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.cat.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.spiteful gossip woman.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.spiteful-gossip-woman.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Woman.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:09919605-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a spiteful woman gossip.kyit.zi ka do hyik pwoh pcat nyif li
@@ -210,7 +210,7 @@ zi.kyit.en.kyit.zi byah zi.kyit.malignant melanoma.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.melanoma.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.黑瘤.kyit.zi ka ryan li
 zi.kyit.zh-Latn-pinyin.kyit.zi byah zi.kyit.hēi liú.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.malignant melanoma.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.malignant-melanoma.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.DiseaseOrSyndrome.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:14276046-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.any of several malignant neoplasms (usually of the skin) consisting of melanocytes.kyit.zi ka do hyik pwoh pcat nyif li
@@ -253,7 +253,7 @@ zi.kyit.en.kyit.zi byah zi.kyit.the quality of being wicked.kyit.zi ka do hyik p
 zi.kyit.en.kyit.zi byah zi.kyit.in a malevolent manner.kyit.zi ka do tyut pwoh pcat nyif li
 gvan hrom na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.malevolent program.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.malevolent program.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.malevolent-program.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.ComputerProgram.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:06585196-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a computer program designed to have undesirable or harmful effects.kyit.zi ka do hyik pwoh pcat nyif li
@@ -263,7 +263,7 @@ zi.kyit.en.kyit.zi byah zi.kyit.malignant anemia.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.pernicious anaemia.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.pernicious anemia.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.恶性贫血.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.malignant anaemia.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.malignant-anaemia.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.DiseaseOrSyndrome.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:14190908-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a chronic progressive anemia of older adults.kyit.zi ka do hyik pwoh pcat nyif li
@@ -292,13 +292,13 @@ zi.kyit.en.kyit.zi byah zi.kyit.in a malign and evil manner.kyit.zi ka do zron p
 gvan praic na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.malignant hypertension.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.恶性高血压.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.malignant hypertension.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.malignant-hypertension.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.DiseaseOrSyndrome.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:14128573-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.severe hypertension that runs a rapid course and damages the inner linings of the blood vessels and the heart and spleen and kidneys and brain.kyit.zi ka do hyik pwoh pcat nyif li
 gvan twam na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.vexatious litigation.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.vexatious litigation.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.vexatious-litigation.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.LegalAction.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:01189720-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.litigation shown to have been instituted maliciously and without probable cause.kyit.zi ka do hyik pwoh pcat nyif li
@@ -335,7 +335,7 @@ zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyi
 zi.kyit.en.kyit.zi byah zi.kyit.a glass that has a stem and in which wine is served.kyit.zi ka do hyik pwoh pcat nyif li
 gvap gwak na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.wineglass heel.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.wineglass heel.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.wineglass-heel.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Clothing.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:04599546-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a heel on a woman's shoe in the shape of a wineglass.kyit.zi ka do hyik pwoh pcat nyif li
@@ -386,7 +386,7 @@ zi.kyit.en.kyit.zi byah zi.kyit.cockle bur.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.cockle burr.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.cocklebur.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.cockleburr.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.cockle bur.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.cockle-bur.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.FloweringPlant.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:12053608-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.any coarse weed of the genus Xanthium having spiny burrs.kyit.zi ka do hyik pwoh pcat nyif li
@@ -394,7 +394,7 @@ gvas fran na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.cycloloma atriplicifolium.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.tumbleweed.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.winged pigweed.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.cycloloma atriplicifolium.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.cycloloma-atriplicifolium.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.FloweringPlant.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:11853842-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.bushy annual weed of central North America having greenish flowers and winged seeds.kyit.zi ka do hyik pwoh pcat nyif li
@@ -408,13 +408,13 @@ gvas nwat na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.overgrown.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.蔓生.kyit.zi ka ryan li
 zi.kyit.zh-Latn-pinyin.kyit.zi byah zi.kyit.màn shēng.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.overgrown vegetation.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.overgrown-vegetation.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Plant.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.s:02584530-s.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.abounding in usually unwanted vegetation.kyit.zi ka do hyik pwoh pcat nyif li
 gvat na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.gravitation.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.gravitational force.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.gravitational-force.kyit.zi ka nwuk ryan li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:11484542-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.(physics) the force of attraction between all masses in the universe; especially the attraction of the earth's mass for bodies near its surface.kyit.zi ka do zron pwoh pcat nyif li
 gvat cyuk na tlat kwon ksuh
@@ -439,13 +439,13 @@ zi.kyit.en.kyit.zi byah zi.kyit.move due to the pull of gravitation.kyit.zi ka d
 gvat hqan na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.gravitational wave.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.gravity wave.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.gravitational wave.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.gravitational-wave.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Motion.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:07359475-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.(physics) a wave that is hypothesized to propagate gravity and to travel at the speed of light.kyit.zi ka do hyik pwoh pcat nyif li
 gvat pwic na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.capture.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.gravitational capture.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.gravitational-capture.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Process.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:13464040-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a process whereby a star or planet holds an object in its gravitational field.kyit.zi ka do hyik pwoh pcat nyif li
@@ -527,7 +527,7 @@ zi.kyit.en.kyit.zi byah zi.kyit.gutter.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.trough.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.檐槽.kyit.zi ka ryan li
 zi.kyit.zh-Latn-pinyin.kyit.zi byah zi.kyit.yán cáo.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.eave channel.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.eave-channel.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Device.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:03476596-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a channel along the eaves or on the roof.kyit.zi ka do hyik pwoh pcat nyif li
@@ -557,14 +557,14 @@ zi.kyit.en.kyit.zi byah zi.kyit.drip mold.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.drip mould.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.滴水槽.kyit.zi ka ryan li
 zi.kyit.zh-Latn-pinyin.kyit.zi byah zi.kyit.dī shuǐ cáo.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.drip mold.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.drip-mold.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Artifact.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:03246363-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.(architecture) a projection from a cornice or sill designed to protect the area below from rainwater (as over a window or doorway).kyit.zi ka do hyik pwoh pcat nyif li
 gven hruk na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.corbel.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.truss.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.triangular brick bracket.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.triangular-brick-bracket.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Clothing.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:03110118-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.(architecture) a triangular bracket of brick or stone (usually of slight extent).kyit.zi ka do hyik pwoh pcat nyif li
@@ -665,7 +665,7 @@ gvic brit na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.crimson.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.red.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.violent.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.bloody violence.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.bloody-violence.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.SubjectiveWeakNegativeAttribute.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.s:00249427-s.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.characterized by violence or bloodshed.kyit.zi ka do hyik pwoh pcat nyif li
@@ -673,7 +673,7 @@ gvic hziip na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.true vampire bat.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.vampire bat.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.吸血蝙蝠.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.true vampire bat.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.true-vampire-bat.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Carnivore.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:02153134-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.any of various tropical American bats of the family Desmodontidae that bite mammals and birds to feed on their blood.kyit.zi ka do hyik pwoh pcat nyif li
@@ -693,7 +693,7 @@ gvin na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.given.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.送.kyit.zi ka ryan li
 zi.kyit.zh-Latn-pinyin.kyit.zi byah zi.kyit.sòng.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.acknowledged supposition.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.acknowledged-supposition.kyit.zi ka nwuk ryan li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.s:00028393-s.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.acknowledged as a supposition.kyit.zi ka do zron pwoh pcat nyif li
 gvin hnim na tlat kwon ksuh
@@ -701,14 +701,14 @@ zi.kyit.en.kyit.zi byah zi.kyit.first name.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.forename.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.given name.kyit.zi ka ryan li
 zi.kyit.ia.kyit.zi byah zi.kyit.prenomine.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.first name.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.first-name.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Name.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.givenName.kyit.zi ma zi.kyit.equivalent-to.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:06348677-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.the name that precedes the surname.kyit.zi ka do tyut pwoh pcat nyif li
 gvip na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.unenviable.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.undesirable envy-proof state.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.undesirable-envy-proof-state.kyit.zi ka nwuk ryan li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.s:00737731-s.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.so undesirable as to be incapable of arousing envy.kyit.zi ka do zron pwoh pcat nyif li
 gvis na tlat kwon ksuh
@@ -734,25 +734,25 @@ gvit na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.persistence.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.毅.kyit.zi ka ryan li
 zi.kyit.zh-Latn-pinyin.kyit.zi byah zi.kyit.yì.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.continuous time period.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.continuous-time-period.kyit.zi ka nwuk ryan li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:05061281-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.the property of a continuous and connected period of time.kyit.zi ka do zron pwoh pcat nyif li
 gvit cwin na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.endurance riding.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.endurance riding.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.endurance-riding.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Motion.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:00300759-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.riding for long hours over long distances.kyit.zi ka do hyik pwoh pcat nyif li
 gvit glit na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.constancy.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.perceptual constancy.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.perceptual constancy.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.perceptual-constancy.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Proposition.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:05716765-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.(psychology) the tendency for perceived objects to give rise to very similar perceptual experiences in spite of wide variations in the conditions of observation.kyit.zi ka do hyik pwoh pcat nyif li
 gvit hron na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.fast dye.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.fast dye.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.fast-dye.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Coloring.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.v:00288954-v.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.dye with fast colors.kyit.zi ka do hyik pwoh pcat nyif li
@@ -766,7 +766,7 @@ gvit tsos na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.endurance contest.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.marathon.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.耐力的考验.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.endurance contest.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.endurance-contest.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.SubjectiveAssessmentAttribute.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:00799022-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.any long and arduous undertaking.kyit.zi ka do hyik pwoh pcat nyif li
@@ -812,7 +812,7 @@ zi.kyit.en.kyit.zi byah zi.kyit.bearcat.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.binturong.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.熊狸.kyit.zi ka ryan li
 zi.kyit.zh-Latn-pinyin.kyit.zi byah zi.kyit.xióng lí.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.arctictis bintourong.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.arctictis-bintourong.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Carnivore.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:02138755-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.arboreal civet of Asia having a long prehensile tail and shaggy black hair.kyit.zi ka do hyik pwoh pcat nyif li
@@ -829,7 +829,7 @@ gviut hpem na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.banded palm civet.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.hemigalus hardwickii.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.缟椰子猫.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.banded palm civet.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.banded-palm-civet.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Carnivore.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:02139954-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.an East Indian civet.kyit.zi ka do hyik pwoh pcat nyif li
@@ -851,7 +851,7 @@ zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyi
 zi.kyit.en.kyit.zi byah zi.kyit.large primitive cat-like carnivores inhabiting forests of Madagascar.kyit.zi ka do hyik pwoh pcat nyif li
 gvon na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.constriction.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.channel constriction.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.channel-constriction.kyit.zi ka nwuk ryan li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:13936007-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a narrowing that reduces the flow through a channel.kyit.zi ka do zron pwoh pcat nyif li
 gvon bwoin na tlat kwon ksuh
@@ -869,13 +869,13 @@ zi.kyit.en.kyit.zi byah zi.kyit.tighten one's belt.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.束紧腰带.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.节约度日.kyit.zi ka ryan li
 zi.kyit.zh-Latn-pinyin.kyit.zi byah zi.kyit.shù jǐn yāo dài.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.tighten one's belt.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.tighten-one's-belt.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Plan.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.v:02273549-v.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.live frugally and use less resources.kyit.zi ka do hyik pwoh pcat nyif li
 gvon cyuk na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.astringe.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.constricted state.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.constricted-state.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Decreasing.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.v:00305443-v.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.become constricted or compressed.kyit.zi ka do hyik pwoh pcat nyif li
@@ -899,14 +899,14 @@ zi.kyit.en.kyit.zi byah zi.kyit.any agent that causes a narrowing of an opening 
 gvon hliis na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.uterine contraction.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.子宫收缩.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.uterine contraction.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.uterine-contraction.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.OrganOrTissueProcess.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:00371266-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a rhythmic tightening in labor of the upper uterine musculature that contracts the size of the uterus and pushes the fetus toward the birth canal.kyit.zi ka do hyik pwoh pcat nyif li
 gvon hsaf na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.strangulate.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.strangulation.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.blood-flow constriction.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.blood-flow-constriction.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.OrganOrTissueProcess.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Process.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:00228131-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
@@ -915,13 +915,13 @@ zi.kyit.en.kyit.zi byah zi.kyit.(pathology) constriction of a body part so as to
 zi.kyit.en.kyit.zi byah zi.kyit.become constricted.kyit.zi ka do tyin pwoh pcat nyif li
 gvon htouk na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.tension.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.stretching action.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.stretching-action.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Increasing.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:00367501-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.the action of stretching something tight.kyit.zi ka do hyik pwoh pcat nyif li
 gvon nyap na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.coarctation.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.vessel coarctation.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.vessel-coarctation.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.OrganOrTissueProcess.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:05078354-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.(biology) a narrowing or constriction of a vessel or canal.kyit.zi ka do hyik pwoh pcat nyif li
@@ -939,7 +939,7 @@ zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyi
 zi.kyit.en.kyit.zi byah zi.kyit.seedpods that are constricted between the seeds and that break apart when mature into single-seeded segments.kyit.zi ka do hyik pwoh pcat nyif li
 gvon prun na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.deflationary spiral.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.deflationary spiral.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.deflationary-spiral.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.Decreasing.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:13520793-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.an episode of deflation in which prices and wages decrease at an increasing rate and currency gains in value.kyit.zi ka do hyik pwoh pcat nyif li
@@ -983,13 +983,13 @@ zi.kyit.tr.kyit.zi byah zi.kyit.concavo dışbükey.kyit.zi ka ryan li
 zi.kyit.uk.kyit.zi byah zi.kyit.увігнуто опукла.kyit.zi ka ryan li
 zi.kyit.zh.kyit.zi byah zi.kyit.凹凸.kyit.zi ka ryan li
 zi.kyit.zh-Latn-pinyin.kyit.zi byah zi.kyit.āo tū.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.concavo convex.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.concavo-convex.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.ShapeAttribute.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.s:00538636-s.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.concave on one side and convex on the other with the concavity being greater than the convexity.kyit.zi ka do hyik pwoh pcat nyif li
 gvun na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.galvanize.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.zinc coating.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.zinc-coating.kyit.zi ka nwuk ryan li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.v:01269459-v.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.cover with zinc.kyit.zi ka do zron pwoh pcat nyif li
 gvut na tlat kwon ksuh
@@ -1015,13 +1015,13 @@ zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyi
 zi.kyit.en.kyit.zi byah zi.kyit.a protein substance that remains when starch is removed from cereal grains; gives cohesiveness to dough.kyit.zi ka do hyik pwoh pcat nyif li
 gvut hmok na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.wheat gluten.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.wheat gluten.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.wheat-gluten.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.FruitOrVegetable.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:07586200-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.gluten prepared from wheat.kyit.zi ka do hyik pwoh pcat nyif li
 gvut hpup na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.gluten bread.kyit.zi ka ryan li
-zi.kyit.en.kyit.zi byah zi.kyit.gluten bread.kyit.zi ka nwuk ryan li
+zi.kyit.en.kyit.zi byah zi.kyit.gluten-bread.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.BreadOrBiscuit.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:07698697-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.bread made with gluten flour.kyit.zi ka do hyik pwoh pcat nyif li

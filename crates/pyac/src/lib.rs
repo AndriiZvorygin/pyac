@@ -9,11 +9,12 @@ pub mod front_matter;
 mod visual_aspect;
 pub mod semantic;
 pub mod sequential;
-pub mod simplify;
 pub mod pack_together;
 mod repositing;
 pub mod conceptual_category;
 pub mod mind_call;
+pub mod operation_registry;
+pub mod sentence_encode;
 
 pub use repositing::{PyacStorageSections, StorageSectionError, prepare_storage_sections};
 

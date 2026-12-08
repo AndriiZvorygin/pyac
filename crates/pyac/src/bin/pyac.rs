@@ -65,15 +65,6 @@ Search surfaces and definitions together to find likely compound parts:
 
   pyac dict search for en "computer address"
 
-Lower complete English sentence(s) to Pyac. The supported grammar covers simple
-clauses, object complements and subject-relative clauses introduced by “that”,
-noun phrases joined by “and”, and mapped prepositional cases. Ambiguous,
-unknown, and unsupported sentences are withheld as a whole. Omit the source
-language to use the system locale:
-
-  pyac lower from en text "the dog sees the cat." to file /tmp/result.pyac
-  pyac lower from text "the teacher knows that the dog sleeps." to file /tmp/result.pyac
-  pyac lower from en text "the dog that sees the cat sleeps." to file /tmp/result.pyac
 
 Add a compound with existing atoms and explicit source links and definitions.
 Repeat `form`, `link`, and `gloss` cases as needed:
@@ -147,9 +138,6 @@ fn run(args: &[String]) -> Result<bool, String> {
     }
     if args.first().is_some_and(|arg| arg.starts_with('-')) {
         return Err("only --help is an option; see `pyac --help`".to_owned());
-    }
-    if args.first().is_some_and(|command| command == "lower") {
-        return lower_sentences(args);
     }
     if args.first().is_some_and(|command| command == "run") {
         let result = run::run(args).map_err(|error| error.to_string())?;
@@ -295,72 +283,6 @@ fn run(args: &[String]) -> Result<bool, String> {
     Ok(true)
 }
 
-fn lower_sentences(args: &[String]) -> Result<bool, String> {
-    if args.get(1).map(String::as_str) != Some("from") {
-        return Err(
-            "use `pyac lower from [language] text \"sentence\" to file path`; see `pyac help`"
-                .to_owned(),
-        );
-    }
-    let mut cursor = 2;
-    let explicit_language = if args.get(cursor).map(String::as_str) == Some("text") {
-        None
-    } else {
-        let language = args
-            .get(cursor)
-            .ok_or_else(|| "the `from` case needs a source language or `text`".to_owned())?
-            .clone();
-        cursor += 1;
-        Some(language)
-    };
-    if args.get(cursor).map(String::as_str) != Some("text") {
-        return Err("the source uses the `text` case".to_owned());
-    }
-    cursor += 1;
-    let source = args
-        .get(cursor)
-        .ok_or_else(|| "the `text` case needs one quoted source string".to_owned())?
-        .clone();
-    cursor += 1;
-    if args.get(cursor).map(String::as_str) != Some("to")
-        || args.get(cursor + 1).map(String::as_str) != Some("file")
-    {
-        return Err("the output uses the `to file` case".to_owned());
-    }
-    let output_path = args
-        .get(cursor + 2)
-        .ok_or_else(|| "the `to file` case needs an output path".to_owned())?;
-    if cursor + 3 != args.len() {
-        return Err("unexpected words after the `to file` path".to_owned());
-    }
-
-    let path = dictionary_path()?;
-    let mut reader = DictionaryFileReader::open_with_index(&path)
-        .map_err(|error| format!("cannot open dictionary {}: {error}", path.display()))?;
-    let language =
-        explicit_language.unwrap_or_else(|| locale_language(&reader.metadata().languages));
-    if !reader
-        .metadata()
-        .languages
-        .iter()
-        .any(|available| available.eq_ignore_ascii_case(&language))
-    {
-        return Err(format!(
-            "dictionary has no `{language}` source-language forms"
-        ));
-    }
-    let lowered = pyac::simplify::lower_english_paragraph(&mut reader, &language, &source)
-        .map_err(|error| error.to_string())?;
-    std::fs::write(output_path, &lowered.bytes)
-        .map_err(|error| format!("cannot write {}: {error}", output_path))?;
-    println!(
-        "success: lowered {} complete sentence(s), {} bytes -> {}",
-        lowered.sentences.len(),
-        lowered.bytes.len(),
-        output_path
-    );
-    Ok(true)
-}
 
 fn spell_key(key: &[u16]) -> Result<String, String> {
     let mut spelling = String::new();
