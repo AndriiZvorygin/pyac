@@ -13,6 +13,7 @@ pub mod simplify;
 pub mod pack_together;
 mod repositing;
 pub mod conceptual_category;
+pub mod mind_call;
 
 pub use repositing::{PyacStorageSections, StorageSectionError, prepare_storage_sections};
 

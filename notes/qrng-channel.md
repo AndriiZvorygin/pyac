@@ -22,6 +22,37 @@ meditation mode and it needs nothing below.
 **Detection.** A claim that the stream deviated from what the source should
 produce. This is where the instrument applies.
 
+## Where the boundary sits
+
+The interpreter is pure. Nothing in the VLIW core reads entropy, and it must not:
+`crates/pyac-vliw-core` is `no_std` and deterministic, and there is no randomness
+anywhere in it.
+
+That split is expressed in the language, not in module layout. A ceremony
+definition declares its world with a verb modifier: `be ceremony def` is holy
+(pure); `be public ceremony def` may touch a host peripheral. See
+`notes/holy-and-public-ceremonies.md`.
+
+For this channel:
+
+```
+su name entropy ... be public ceremony def    draws; touches a device
+su name detect  ... be ceremony def           paired statistics; holy
+su name read    ... be ceremony def           reading; holy
+```
+
+Two consequences follow, and they are why the marker matters here rather than
+being a naming nicety:
+
+- **The drawing half is the only public definition.** Everything below it is
+  holy, so it is testable without a device and eligible for GPU dispatch.
+- **A pack containing `entropy` cannot be dispatched to a device**, because a
+  public root taints everything reachable from it. That follows from the call
+  graph, not from a runtime check at the device.
+
+The holy half also stays valid when a real source arrives: the statistics do not
+care whether a block came from a quantum device or a replay buffer.
+
 ## The instrument: paired-delta
 
 Two draws through the same pipeline, differenced. `subject` and `control` land
@@ -53,9 +84,10 @@ keeps:
 - autocorrelation at lags 1 through 16
 - spectral power, FFT over the ±1 sequence
 
-These carry over unchanged. They describe the *diff sequence*, not the word
-layer, so the word mapping does not alter them. The extractor is deterministic
-and versioned; changing it invalidates prior calibration.
+These carry over unchanged. They describe the *diff sequence*, not the concept
+layer, so the assignment does not alter them. The extractor is deterministic and
+versioned; changing it invalidates prior calibration. It is holy, so it can be
+dispatched to a device.
 
 Do not debias before taking the difference. Debiasing removes a mean shift, and
 the mean shift is what the channel is for. Keep the raw channel primary and the
@@ -87,11 +119,11 @@ and held-out split is a reasonable floor, not a law.
 
 Loss is a one-class objective or the likelihood of a calibrated density.
 
-**Note on the word layer.** Once concepts are being counted rather than bits
+**Note on the concept layer.** Once concepts are being counted rather than bits
 being differenced, the null is arithmetic — a fair draw gives each concept the
 probability the layout assigns it — and no net is needed for that test. The net
 is for the bit-level diff sequence. They are separate instruments for separate
-questions and neither replaces the other.
+questions and neither replaces the other. Both are holy.
 
 ## Calibration and gate
 
@@ -148,7 +180,7 @@ it is a layout lever rather than an encoding one.
 Only the protocol, not the machinery:
 
 - **Pre-registration checklist, run-labelling taxonomy, epistemic contract.**
-  Academic ceremony applied to an engineering instrument.
+  Publication protocol applied to an engineering instrument.
 - **"What must not be claimed."** Answered a question nobody asked.
 - **Letter mode over `{A..Z, space}` and logit-space salience.** Wrong
   granularity for a concept stream — 5 bits per draw instead of 16, and it puts

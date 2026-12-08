@@ -44,6 +44,12 @@ mod duplicate_groups;
 mod enforce_naming;
 #[path = "pyac_dictionary/audit_foreign_translations.rs"]
 mod audit_foreign_translations;
+#[path = "pyac_dictionary/translate_corpus.rs"]
+mod translate_corpus;
+#[path = "pyac_dictionary/apply_translations.rs"]
+mod apply_translations;
+#[path = "pyac_dictionary/verify_translations.rs"]
+mod verify_translations;
 
 fn usage() -> &'static str {
     "usage:\n  pyac-dictionary compile <source.pya|parts-directory> <volume.pyac>  # source in, volume out.\n  pyac-dictionary apportion <volume.pyac> <directory>  # volume out to glyph source files.\n  pyac-dictionary examine <volume.pyac>\n  pyac-dictionary surface <volume.pyac> <language> <surface>\n  pyac-dictionary surface-entries <volume.pyac> <language> <surface>\n  pyac-dictionary source <volume.pyac> <dataset> <release> <identifier>\n  pyac-dictionary source-entries <volume.pyac> <dataset> <release> <identifier>\n  pyac-dictionary relation <volume.pyac> <dataset> <release> <identifier> <relation>\n  pyac-dictionary definition-search <volume.pyac> <language> <query>\n  pyac-dictionary key <volume.pyac> <hnuc[,hnuc...]>\n  pyac-dictionary entry <volume.pyac> <hnuc[,hnuc...]>\n  pyac-dictionary decode <volume.pyac> [out.pya]  # the inverse of compile: the volume as glyph source text.\n  pyac-dictionary verify <volume.pyac>  # every canonical key must read back.\n  pyac-dictionary export <volume.pyac>  # every key with its English forms.\n  pyac-dictionary parity-probe  # emit CPU references for scalar, dependency, section, and vector/storage CUDA fixtures.\n  pyac-dictionary criterion <volume.pyac> <iterations> surface <language> <surface>\n  pyac-dictionary attach-unique-forms <catalog.pya> <dictionary-directory>  # migrate the English unique-forms catalog into the dictionary as `nwuk ryan` rows.\n  pyac-dictionary mark-unique-glosses <dictionary-directory>  # add `nwuk ryan` rows for entries with unique English glosses.\n  pyac-dictionary fix-unique-translations <dictionary-directory>  # ensure each entry has at most one unique translation.\n  pyac-dictionary replace-grammar-unique <dictionary-directory>  # replace unique translations with short grammatical terms for case markers.\n  pyac-dictionary fix-grammar-unique <dictionary-directory>  # update grammar terms to use short grammar words as unique translations.\n  pyac-dictionary fix-root-words <dictionary-directory>  # update root words to use their proper English translations.\n  pyac-dictionary fix-prepositions <dictionary-directory>  # update case markers to use English prepositions.\n  pyac-dictionary fix-unique-violations <dictionary-directory>  # analyze and report unique translation violations.\n  pyac-dictionary render-english <volume.pyac> [directory]  # render entries into readable English source, sharded by alphabet layer like the glyph portions.\n  pyac-dictionary lookup-entry <volume.pyac> <pyac-key>  # look up an entry by Pyac key and show its definition and translations.\n  pyac-dictionary duplicate-groups <dictionary-directory> [surface]  # list duplicate unique translations (with definitions), or check one surface before claiming it.\n  pyac-dictionary enforce-naming <volume.pyac>  # validate rust_handler function names against signature renderings."
@@ -162,6 +168,10 @@ fn execute(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
         "duplicate-groups" => duplicate_groups::duplicate_groups(args)?,
         "enforce-naming" => enforce_naming::enforce_naming(args)?,
         "audit-foreign-translations" => audit_foreign_translations::audit_foreign_translations(args)?,
+        "translate-corpus" => translate_corpus::translate_corpus(args)?,
+        "apply-translations" => apply_translations::apply_translations(args)?,
+        "verify-translations" => verify_translations::verify_translations(args)?,
+        "apply-verified" => verify_translations::apply_verified(args)?,
         _ => return Err(usage().into()),
     };
     let mut result = output;

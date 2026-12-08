@@ -42,6 +42,8 @@ mod sumo;
 mod wiktionary;
 #[path = "pyac_wordnet.rs"]
 mod wordnet;
+#[path = "pyac_run.rs"]
+mod run;
 
 const TUTORIAL: &str = r#"
 pyac dictionary lookup
@@ -148,6 +150,16 @@ fn run(args: &[String]) -> Result<bool, String> {
     }
     if args.first().is_some_and(|command| command == "lower") {
         return lower_sentences(args);
+    }
+    if args.first().is_some_and(|command| command == "run") {
+        let result = run::run(args).map_err(|error| error.to_string())?;
+        println!("{result}");
+        return Ok(true);
+    }
+    if args.first().is_some_and(|command| command == "test-mind") {
+        let result = run::test_mind(args).map_err(|error| error.to_string())?;
+        println!("{result}");
+        return Ok(true);
     }
     if args
         .first()
