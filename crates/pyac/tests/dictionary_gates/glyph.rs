@@ -35,7 +35,7 @@ fn compact_semantic_rows_round_trip_verbatim() {
         "lyin kwon na zi.kyit.reference.kyit.zi ka hwus li\n\
          lyin kwon na zi.kyit.fixture.kyit.zi ka ve 2 1 0 swih zi.kyit.fr.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/9.kyit.zi mwah hwus li\n\
          ca na tlat kwon ksuh\n\
-         zi.kyit.fr.kyit.zi swih zi.kyit.hello.kyit.zi ka ryan li\n\
+         zi.kyit.fr.kyit.zi byah zi.kyit.hello.kyit.zi ka ryan li\n\
          ve 1 {ca} ka tlat hfam li\n\
          prah\n"
     );
@@ -69,8 +69,8 @@ fn the_unique_translation_row_round_trips_verbatim() {
         "lyin kwon na zi.kyit.reference.kyit.zi ka hwus li\n",
         "lyin kwon na zi.kyit.fixture.kyit.zi ka ve 2 1 0 swih zi.kyit.en.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/9.kyit.zi mwah hwus li\n",
         "ca na tlat kwon ksuh\n",
-        "zi.kyit.en.kyit.zi swih zi.kyit.immune.kyit.zi ka ryan li\n",
-        "zi.kyit.en.kyit.zi swih zi.kyit.immune to a particular infection.kyit.zi ka nwuk ryan li\n",
+        "zi.kyit.en.kyit.zi byah zi.kyit.immune.kyit.zi ka ryan li\n",
+        "zi.kyit.en.kyit.zi byah zi.kyit.immune to a particular infection.kyit.zi ka nwuk ryan li\n",
         "prah\n",
     );
 
@@ -387,8 +387,8 @@ fn a_source_gloss_atindex_must_resolve_inside_its_entry() {
         "lyin kwon na zi.kyit.reference.kyit.zi ka hwus li\n",
         "lyin kwon na zi.kyit.fixture.kyit.zi ka ve 2 1 0 swih zi.kyit.en.kyit.zi so zi.kyit.NFC.kyit.zi ma zi.kyit.pyac-vliw-dictionary/9.kyit.zi mwah hwus li\n",
         "ca na tlat kwon ksuh\n",
-        "zi.kyit.wordnet.kyit.zi swih zi.kyit.release.kyit.zi so zi.kyit.n:1.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li\n",
-        "zi.kyit.en.kyit.zi swih zi.kyit.gloss.kyit.zi ka do hyik pwoh pcat nyif li\n",
+        "zi.kyit.wordnet.kyit.zi byah zi.kyit.release.kyit.zi so zi.kyit.n:1.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li\n",
+        "zi.kyit.en.kyit.zi byah zi.kyit.gloss.kyit.zi ka do hyik pwoh pcat nyif li\n",
         "prah\n",
     );
     let error = pyac::dictionary::parse_glyph_source(source)
