@@ -162,25 +162,40 @@ other lengths carry an explicit count.
 
 ## Unique translations: atoms vs compounds
 
-**Atoms carry the general sense; compounds carry the specific sense.** This is
-not a suggestion — it is the rule that keeps lookup unambiguous and prevents
-duplicate-entry drift.
+**Atoms carry the general sense; compounds carry the specific sense.** One
+concept-sense names one meaning. Two entries citing the same exact-sense is a
+duplicate entry, full stop.
 
-- A single atom (`hcas` = "house") gets the **broadest** unique translation
-  that fits its definition. Do not narrow an atom to a compound-specific sense.
-- A compound (`hbet dran` = "gambling-house management") gets the **specific**
-  unique translation for its particular meaning, even if one of its atoms has a
-  broader or overlapping gloss.
-- When two entries share a WordNet sense citation, that is a data error unless
-  one is built from the other (atom/compound). The `citations` gate enforces
-  this: unrelated collisions fail outright.
-- Before adding or editing an entry, check whether its intended unique
-  translation already belongs to another entry. If so, either choose a different
-  sense citation or merge the entries.
+### The algorithm for resolving citation conflicts
 
-This rule exists because repeated violations have required manual audit passes
-and caused compile failures when incorrect citations were removed without
-checking atindex references in definitions. Iron it in before touching vocabulary.
+When the `citations` gate reports two entries sharing a WordNet sense:
+
+1. **Identify which entry is the atom and which is the compound** (one's words
+   are a contiguous run inside the other's).
+2. **The atom keeps the citation.** It owns the general concept.
+3. **The compound loses the citation.** Its specific meaning is a different
+   concept. Either it has its own distinct WordNet sense (find and use it), or
+   it has no exact-sense link at all. Never let a compound claim its atom's
+   sense.
+4. **Unrelated collisions** (neither is built from the other) are always data
+   errors — fix by correcting or removing the wrong citation.
+
+### Worked examples
+
+| Atom | Compound | Shared Sense | Resolution |
+|------|----------|-------------|------------|
+| `dran` ("administration") | `dwat dran` ("medication administration") | n:00696243-n | Atom keeps; compound removes citation |
+| `hpuk` ("published written work") | `plun hpuk` ("blue book") | n:06422547-n | Atom keeps; compound removes citation |
+| `hcas` ("house") | `hbet dran` ("gambling-house management") | n:08398027-n | Unrelated collision — compound had wrong citation entirely; replaced with SUMO link |
+
+### Why this matters
+
+Repeated violations have required manual audit passes and caused compile
+failures when incorrect citations were removed without checking atindex
+references in definitions. Always check whether any definition references the
+source link by index before removing a citation row. If it does, replace the
+citation with an equivalent non-WordNet link (e.g., SUMO) rather than deleting
+the row outright.
 
 ## Traps that have already cost time
 
