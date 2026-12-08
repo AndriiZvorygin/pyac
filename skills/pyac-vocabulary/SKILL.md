@@ -160,6 +160,28 @@ other lengths carry an explicit count.
 `wo` emits no word and marks the next root as data, so key `na` is
 `wo na na` — key, then the closing `na`.
 
+## Unique translations: atoms vs compounds
+
+**Atoms carry the general sense; compounds carry the specific sense.** This is
+not a suggestion — it is the rule that keeps lookup unambiguous and prevents
+duplicate-entry drift.
+
+- A single atom (`hcas` = "house") gets the **broadest** unique translation
+  that fits its definition. Do not narrow an atom to a compound-specific sense.
+- A compound (`hbet dran` = "gambling-house management") gets the **specific**
+  unique translation for its particular meaning, even if one of its atoms has a
+  broader or overlapping gloss.
+- When two entries share a WordNet sense citation, that is a data error unless
+  one is built from the other (atom/compound). The `citations` gate enforces
+  this: unrelated collisions fail outright.
+- Before adding or editing an entry, check whether its intended unique
+  translation already belongs to another entry. If so, either choose a different
+  sense citation or merge the entries.
+
+This rule exists because repeated violations have required manual audit passes
+and caused compile failures when incorrect citations were removed without
+checking atindex references in definitions. Iron it in before touching vocabulary.
+
 ## Traps that have already cost time
 
 - **A payload word can look like a vocabulary word.** The codec is total over

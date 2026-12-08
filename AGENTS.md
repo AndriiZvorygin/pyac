@@ -272,6 +272,15 @@ but `decode … | head` is not — it fills the transcript with half a vocabular
 - **Do not widen the verb or crate surface without a parity target.** More code is
   not more capability.
 - **Do not let a file grow past 16 KB.** See "Keep every file under 16 KB".
+- **Do not give an atom a compound-specific unique translation.** Atoms carry
+  the general sense; compounds carry the specific one. If you are about to set a
+  unique translation on a single-word entry that narrows it to a particular
+  context, stop — that specificity belongs in a compound. The `citations` gate
+  enforces this: two unrelated entries citing the same WordNet sense is a data
+  error. Repeated violations have required manual audit passes and caused compile
+  failures when incorrect citations were removed without checking atindex
+  references. See `skills/pyac-vocabulary/SKILL.md` section "Unique translations:
+  atoms vs compounds" for the full rule.
 
 ## Keep every file under 16 KB
 
