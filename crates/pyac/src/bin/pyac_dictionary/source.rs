@@ -89,8 +89,8 @@ pub(super) fn apportion(args: &[String]) -> Result<Value, Box<dyn std::error::Er
     }))
 }
 
-pub(super) fn decode(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
-    // The inverse of `compile`: a volume back to glyph source text. With one
+pub(super) fn decode_to_glyph(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
+    // The inverse of `compile`: a volume back to glyph source text (the default decode form). With one
     // operand the source goes to stdout and the report to stderr; with an
     // output path the source is written there, so a large decode never
     // lands in a transcript. Glyph is the only form: the lossy `.en.pya`
@@ -112,7 +112,7 @@ pub(super) fn decode(args: &[String]) -> Result<Value, Box<dyn std::error::Error
         }
     }
     Ok(json!({
-        "command": "decode", "path": args[1],
+        "command": "decode-to-glyph", "path": args[1],
         "form": "pya",
         "output": args.get(2).cloned(),
         "entries": volume.entries.len(),
