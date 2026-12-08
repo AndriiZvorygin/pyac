@@ -1,6 +1,6 @@
 //! Parsed source to the encoder's model: the first half of `compile`.
 //!
-//! `parse_english` produces `DictionarySource`, a faithful view of what the text
+//! Glyph source is parsed into `DictionarySource`, a faithful view of what the text
 //! said. `encode_dictionary` takes `DictionaryVolume`, the model the wire format
 //! is written from. The two differ only in naming and in dropping the records'
 //! authored shape, so the conversion is mechanical — and because it is mechanical
