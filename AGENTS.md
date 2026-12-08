@@ -228,6 +228,11 @@ but `decode … | head` is not — it fills the transcript with half a vocabular
 - **Name identifiers in English.** Pyac spelling belongs in a doc comment. An
   operation argument is fully described by `case_type` (its noun class and case);
   do not add separate labels or explanations that repeat the signature clause.
+- **Function names must be at least a phrase describing what they do.** Single
+  verbs like `compile`, `decode`, `parse` are too generic. Use descriptive names
+  like `compile_from_glyph_source`, `decode_to_english`, `parse_glyph_pyac`.
+  The name should make the input/output or purpose clear without reading the
+  implementation.
 - **Every English word that names a vocabulary concept carries its Pyac compound
   at first use in the file.** One comment, next to where the word first appears:
 
