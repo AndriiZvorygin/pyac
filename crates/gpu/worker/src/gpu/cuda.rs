@@ -8,7 +8,7 @@ use pyac_vliw_core::{
     DEFAULT_PROGRAMLET_STEP_BUDGET, DependencyActionCompletion, DependencyActionExecutor,
     DependencyExecutionScratch, ERROR_DIVISION_BY_ZERO, ERROR_FLOAT_DOMAIN, ERROR_MALFORMED_PROGRAM,
     ERROR_MALFORMED_VECTOR,
-    ERROR_UNSUPPORTED_VECTOR, ERROR_VECTOR_WIDTH, ProgramletDependencyAction,
+    ERROR_UNSUPPORTED_PROGRAM, ERROR_UNSUPPORTED_VECTOR, ERROR_VECTOR_WIDTH, ProgramletDependencyAction,
     ProgramletDependencyActionResult, ProgramletF32Input, ProgramletF32Map, ProgramletF32Operation,
     ProgramletF64Input, ProgramletLaneExecutor, ProgramletStack, StorageView, WorkingStorageView,
     execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_worker_executors,
