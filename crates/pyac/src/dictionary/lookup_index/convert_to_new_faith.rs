@@ -62,7 +62,8 @@ pub fn encode_index_pack(
     let mut definitions = BTreeMap::<(String, String), BTreeSet<Vec<u16>>>::new();
     let mut operations = BTreeMap::<Vec<u16>, BTreeSet<Vec<u16>>>::new();
     for entry in entries {
-        for form in &entry.translation {
+        // Index both regular translations and unique translations.
+        for form in entry.translation.iter().chain(entry.unique_translation.iter()) {
             // Recompute from the editable surface. A user may change that text
             // without updating the cached normalized field in the same sentence.
             let normalized = normalize_surface(&form.language, &form.surface);
