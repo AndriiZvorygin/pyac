@@ -245,34 +245,34 @@ fn run(args: &[String]) -> Result<bool, String> {
         // Entry header: su <spelling> be word dictionary def
         println!("su {spelling} be word dictionary def");
 
-        // Lexical forms: as text "<lang>" ob text "<surface>" be translation ya
+        // Lexical forms: byah text "<lang>" ob text "<surface>" be translation ya
         for form in &entry.translation {
             println!(
-                "as text \"{}\" ob text \"{}\" be translation ya",
+                "byah text \"{}\" ob text \"{}\" be translation ya",
                 form.language, form.surface
             );
         }
 
-        // Unique translations: as text "<lang>" ob text "<surface>" be unique translation ya
+        // Unique translations: byah text "<lang>" ob text "<surface>" be unique translation ya
         for form in &entry.unique_translation {
             println!(
-                "as text \"{}\" ob text \"{}\" be unique translation ya",
+                "byah text \"{}\" ob text \"{}\" be unique translation ya",
                 form.language, form.surface
             );
         }
 
-        // Source links: as text "<dataset>" from text "<release>" to text "<identifier>" by text "<relation>" be series-link ya
+        // Source links: byah text "<dataset>" from text "<release>" to text "<identifier>" by text "<relation>" be series-link ya
         for link in &entry.source_links {
             println!(
-                "as text \"{}\" from text \"{}\" to text \"{}\" by text \"{}\" be series-link ya",
+                "byah text \"{}\" from text \"{}\" to text \"{}\" by text \"{}\" be series-link ya",
                 link.dataset, link.release, link.identifier, link.relation
             );
         }
 
-        // Definitions: as text "<lang>" ob text "<gloss>" index num <n> be definition ya
+        // Definitions: byah text "<lang>" ob text "<gloss>" index num <n> be definition ya
         for (i, gloss) in entry.source_glosses.iter().enumerate() {
             println!(
-                "as text \"{}\" ob text \"{}\" index num {} be definition ya",
+                "byah text \"{}\" ob text \"{}\" index num {} be definition ya",
                 gloss.language,
                 gloss.text,
                 i + 1
