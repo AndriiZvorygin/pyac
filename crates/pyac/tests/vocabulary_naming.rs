@@ -30,7 +30,7 @@ fn read(relative: &str) -> String {
 /// role word that happens to translate them.
 #[test]
 fn dictionary_words_are_named_for_their_meaning() {
-    let source = read("src/dictionary/words.rs");
+    let source = read("src/dictionary/spelling.rs");
     let expected = [
         ("0x30be", "WORD_NOUN_CLASS"),
         ("0x24de", "NOMINATIVE"),
@@ -57,12 +57,12 @@ fn dictionary_words_are_named_for_their_meaning() {
 #[test]
 fn the_english_role_names_are_gone() {
     for file in [
-        "src/dictionary/words.rs",
-        "src/dictionary/wire.rs",
-        "src/dictionary/reader.rs",
-        "src/dictionary/reader_codec.rs",
-        "src/dictionary/reader_index.rs",
-        "src/dictionary/volume_records.rs",
+        "src/dictionary/spelling.rs",
+        "src/dictionary/data_arrangement_format.rs",
+        "src/dictionary/lector.rs",
+        "src/dictionary/understandable_hearing.rs",
+        "src/dictionary/index_adjustment.rs",
+        "src/dictionary/legal_record.rs",
     ] {
         let source = read(file);
         for banned in [
@@ -94,7 +94,7 @@ fn the_english_role_names_are_gone() {
 #[test]
 fn identifiers_are_english_not_pya_spellings() {
     for file in [
-        "src/dictionary/words.rs",
+        "src/dictionary/spelling.rs",
         "src/evaluate.rs",
         "../pyac-vliw-core/src/semantics_runtime/iwsp_vector_ops.rs",
         "../pyac-vliw-core/src/semantics_runtime/programlet_vector_actions.rs",
@@ -134,7 +134,7 @@ fn identifiers_are_english_not_pya_spellings() {
 #[test]
 fn both_encodings_state_the_same_dispatch_identity() {
     for file in [
-        "src/dictionary/operation.rs",
+        "src/dictionary/operation_signature.rs",
         "../pyac-vliw-core/src/semantics_runtime/canonical_signature.rs",
     ] {
         let source = read(file);
@@ -151,7 +151,7 @@ fn both_encodings_state_the_same_dispatch_identity() {
 /// that from the mood. The dictionary side says it in words.
 #[test]
 fn the_argument_result_split_is_stated() {
-    let source = read("src/dictionary/operation.rs");
+    let source = read("src/dictionary/operation_signature.rs");
     assert!(
         source.contains("case-keyed") && source.contains("keyed by noun class only"),
         "operation.rs should say arguments are case-keyed inputs and results are noun-class-keyed outputs"
@@ -168,7 +168,7 @@ fn the_argument_result_split_is_stated() {
 /// authoritative and is wrong.
 #[test]
 fn documented_senses_are_the_ones_in_the_reference_volume() {
-    let source = read("src/dictionary/operation.rs");
+    let source = read("src/dictionary/operation_signature.rs");
     // (sense id, pya key, where it should be cited)
     let expected = [
         ("n:06367706-n", "tlas hrut", "parameter"),
@@ -190,7 +190,7 @@ fn documented_senses_are_the_ones_in_the_reference_volume() {
 /// duplicated label or description fields.
 #[test]
 fn operation_parameters_store_dispatch_data_only() {
-    let source = read("src/dictionary/operation.rs");
+    let source = read("src/dictionary/operation_signature.rs");
     assert!(
         !source.contains("tag_label") && !source.contains("descriptive_specification"),
         "operation parameters should not repeat data already present in the signature"
@@ -201,7 +201,7 @@ fn operation_parameters_store_dispatch_data_only() {
 /// field called `value_type` reads as a coarse scalar type and hides that.
 #[test]
 fn the_dispatch_discriminator_is_called_noun_class() {
-    let source = read("src/dictionary/operation.rs");
+    let source = read("src/dictionary/operation_signature.rs");
     assert!(
         !source.contains("pub value_type:"),
         "operation.rs says `value_type`; the field is a noun class and the dispatch discriminator"
@@ -226,11 +226,11 @@ fn vocabulary_words_cite_their_compound() {
     // (file, english word, Pyac compound)
     let expected = [
         ("src/dictionary/decode.rs", "read", "tyac"),
-        ("src/dictionary/render.rs", "decode", "hkom tyac"),
-        ("src/dictionary/pyac.rs", "decode", "hkom tyac"),
-        ("src/dictionary/pyac.rs", "word form", "tlat hfam"),
-        ("src/dictionary/source/document.rs", "parse", "drec tyif"),
-        ("src/dictionary/volume.rs", "encode", "kfon"),
+        ("src/dictionary/interpretation_of_thought.rs", "decode", "hkom tyac"),
+        ("src/dictionary/interpret.rs", "decode", "hkom tyac"),
+        ("src/dictionary/interpret.rs", "word form", "tlat hfam"),
+        ("src/dictionary/inspirational_source/ownership_document.rs", "parse", "drec tyif"),
+        ("src/dictionary/rule_book.rs", "encode", "kfon"),
         ("src/bin/pyac_dictionary/source.rs", "compile", "kcot hk6n"),
         (
             "src/bin/pyac_dictionary/source.rs",
@@ -250,26 +250,26 @@ fn vocabulary_words_cite_their_compound() {
         ("src/bin/pyac_dictionary/query.rs", "examine", "hzi7n"),
         ("src/bin/pyac_dictionary/query.rs", "export", "hfat sroc"),
         ("src/bin/pyac_dictionary/query.rs", "entry", "nyit lwat"),
-        ("src/dictionary/source/document.rs", "sort", "nyit"),
-        ("src/dictionary/model.rs", "word form", "tlat hfam"),
-        ("src/dictionary/model.rs", "link", "rwoc hl6n"),
-        ("src/dictionary/model.rs", "concept-sense", "kfen pcat"),
-        ("src/dictionary/words.rs", "word form", "tlat hfam"),
-        ("src/dictionary/words.rs", "identifier", "hdif tyec"),
-        ("src/dictionary/index_pack.rs", "index", "lwat txik"),
+        ("src/dictionary/inspirational_source/ownership_document.rs", "sort", "nyit"),
+        ("src/dictionary/visual_representation.rs", "word form", "tlat hfam"),
+        ("src/dictionary/visual_representation.rs", "link", "rwoc hl6n"),
+        ("src/dictionary/visual_representation.rs", "concept-sense", "kfen pcat"),
+        ("src/dictionary/spelling.rs", "word form", "tlat hfam"),
+        ("src/dictionary/spelling.rs", "identifier", "hdif tyec"),
+        ("src/dictionary/lookup_index.rs", "index", "lwat txik"),
         (
-            "src/dictionary/index_pack.rs",
+            "src/dictionary/lookup_index.rs",
             "computer address",
             "kyut hdiis",
         ),
         (
-            "src/dictionary/reader_entries.rs",
+            "src/dictionary/accounting_entry.rs",
             "identifier",
             "hdif tyec",
         ),
-        ("src/dictionary/reader_lookup.rs", "search", "tsoc fret"),
-        ("src/dictionary/reader_lookup.rs", "definition", "pcat nyif"),
-        ("src/dictionary/reader_lookup.rs", "link", "rwoc hl6n"),
+        ("src/dictionary/investigation_seeking_answers.rs", "search", "tsoc fret"),
+        ("src/dictionary/investigation_seeking_answers.rs", "definition", "pcat nyif"),
+        ("src/dictionary/investigation_seeking_answers.rs", "link", "rwoc hl6n"),
         ("src/bin/pyac_dictionary/query.rs", "search", "tsoc fret"),
         (
             "src/bin/pyac_dictionary/query.rs",
@@ -278,12 +278,12 @@ fn vocabulary_words_cite_their_compound() {
         ),
         ("src/bin/pyac_dictionary/query.rs", "link", "rwoc hl6n"),
         (
-            "src/dictionary/volume.rs",
+            "src/dictionary/rule_book.rs",
             "operation-signature",
             "nyak srim",
         ),
         (
-            "src/dictionary/operation.rs",
+            "src/dictionary/operation_signature.rs",
             "operation-result",
             "tlic ksik",
         ),
