@@ -64,8 +64,8 @@ pub(super) fn signature_words(
     signature: &OperationSignature,
 ) -> Result<Vec<u16>, DictionaryVolumeError> {
     let mut words = Vec::new();
-    append_sequence(&mut words, &signature.verb)?;
-    append_sequence(&mut words, &signature.mood)?;
+    add_sequence(&mut words, &signature.verb)?;
+    add_sequence(&mut words, &signature.mood)?;
     let count = u16::try_from(signature.arguments.len())
         .map_err(|_| DictionaryVolumeError::InvalidEntry("too many operation arguments"))?;
     words.push(count);
@@ -75,7 +75,7 @@ pub(super) fn signature_words(
     Ok(words)
 }
 
-fn append_sequence(output: &mut Vec<u16>, words: &[u16]) -> Result<(), DictionaryVolumeError> {
+fn add_sequence(output: &mut Vec<u16>, words: &[u16]) -> Result<(), DictionaryVolumeError> {
     output.push(u16::try_from(words.len()).map_err(|_| {
         DictionaryVolumeError::InvalidEntry("operation signature component exceeds 65535 words")
     })?);
@@ -87,8 +87,8 @@ fn append_argument_type(
     output: &mut Vec<u16>,
     key: &ArgumentSlot,
 ) -> Result<(), DictionaryVolumeError> {
-    append_sequence(output, &key.grammatical_case)?;
-    append_sequence(output, &key.noun_class)
+    add_sequence(output, &key.grammatical_case)?;
+    add_sequence(output, &key.noun_class)
 }
 
 pub(super) fn profile_records_v9(
