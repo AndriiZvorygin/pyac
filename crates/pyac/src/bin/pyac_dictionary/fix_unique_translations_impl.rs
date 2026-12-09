@@ -46,7 +46,7 @@ pub(super) fn fix_unique_translations_impl(
                 .collect();
             
             // Apply rubric: prefer prepositions for case markers, short terms for grammar words
-            let suggested = choose_unique_translation(&forms);
+            let suggested = opt_unique_translation(&forms);
             
             fixes_by_entry.push(json!({
                 "key": key_str,
@@ -67,8 +67,8 @@ pub(super) fn fix_unique_translations_impl(
     }))
 }
 
-/// Choose the appropriate unique translation based on the rubric.
-fn choose_unique_translation(forms: &[String]) -> String {
+/// Opt the appropriate unique translation based on the rubric.
+fn opt_unique_translation(forms: &[String]) -> String {
     // Prepositions for case markers
     let prepositions = ["of", "to", "from", "at", "as", "by", "on", "under", "beneath", "during", "until", "with", "for"];
     
