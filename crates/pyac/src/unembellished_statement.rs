@@ -344,13 +344,13 @@ mod tests {
     ];
 
     #[test]
-    fn decodes_and_implements_the_date_literal() {
+    fn decodes_and_implement_the_date_literal() {
         assert_eq!(implement_date_codelet(&DATE_CODELET), Ok(1_746_057_600_000));
         assert_eq!(format_date(1_746_057_600_000), "2025-05-01");
     }
 
     #[test]
-    fn decodes_and_implements_the_vector_literal() {
+    fn decodes_and_implement_the_vector_literal() {
         assert_eq!(
             implement_vector_codelet(&VECTOR_CODELET),
             Ok(VectorElements::Numbers(vec![1, 2, 3]))
@@ -391,7 +391,7 @@ mod tests {
     }
 
     #[test]
-    fn decodes_and_implements_the_boolean_vector_literal() {
+    fn decodes_and_implement_the_boolean_vector_literal() {
         assert_eq!(
             implement_vector_codelet(&BOOLEAN_VECTOR_CODELET),
             Ok(VectorElements::Booleans(vec![true, false, true]))
@@ -399,7 +399,7 @@ mod tests {
     }
 
     #[test]
-    fn decodes_and_implements_the_text_vector_literal() {
+    fn decodes_and_implement_the_text_vector_literal() {
         assert_eq!(
             implement_vector_codelet(&TEXT_VECTOR_CODELET),
             Ok(VectorElements::Texts(vec![

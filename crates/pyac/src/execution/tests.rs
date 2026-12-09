@@ -100,7 +100,7 @@ fn rejects_truncation() {
 }
 
 #[test]
-fn implements_numeric_codelets_after_pack_decode() {
+fn implement_numeric_codelets_after_pack_decode() {
     let mut subtract = ONE_PLUS;
     subtract[2] = 2;
     subtract[5] = 9;

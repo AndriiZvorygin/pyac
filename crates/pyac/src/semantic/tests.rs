@@ -11,7 +11,7 @@ mod tests {
     const ONE_PLUS: [u16; WORDS_PER_CODELET] = GOLDEN_NUMERIC_PLUS_CODELET;
 
     #[test]
-    fn decodes_and_implements_the_shared_fixture() {
+    fn decodes_and_implement_the_shared_fixture() {
         let instruction = decode_numeric_plus(&ONE_PLUS).expect("golden codelet is valid");
         assert_eq!(instruction.ob, 1);
         assert_eq!(instruction.to, 1);
@@ -53,7 +53,7 @@ mod tests {
     }
 
     #[test]
-    fn implements_the_other_proven_numeric_operators() {
+    fn implement_the_other_proven_numeric_operators() {
         assert_eq!(
             implement_numeric_arithmetic_codelet(&arithmetic_codelet(
                 NumericOperator::Subtract,
@@ -81,7 +81,7 @@ mod tests {
     }
 
     #[test]
-    fn implements_exponential_and_remainder_like_the_reference_backend() {
+    fn implement_exponential_and_remainder_like_the_reference_backend() {
         assert_eq!(
             implement_numeric_arithmetic_codelet(&arithmetic_codelet(
                 NumericOperator::Exponential,
@@ -126,7 +126,7 @@ mod tests {
     }
 
     #[test]
-    fn implements_the_legacy_invert_shape() {
+    fn implement_the_legacy_invert_shape() {
         assert_eq!(
             implement_numeric_invert_codelet(&invert_codelet(5, 0)),
             Ok(-5)
