@@ -58,20 +58,23 @@ follows, so it pays for itself.
   `/home/htaf/.nvm/versions/node/v24.22.1/lib/node_modules/@deepseek-ai/dsh/`;
   read it before choosing.
 
-## 2. Ground the remaining teacher prose
+## 2. Withdrawn — grounding prose was the wrong target
 
-Teacher prose that names a non-word teaches the student a wrong name. Several
-strata notes use words the dictionary does not carry.
+C3b governs **function names**, not English prose. Measured before dispatching:
+of the ordinary instruction words in the template (`measure`, `first`, `scope`,
+`accept`, `baseline`, `verdict`, `report`, `budget`, `success`, `failure`,
+`plan`, `write`, `script`), almost all are `surface-only`, and only `goal`,
+`task`, `environment`, `stop`, `valid` and `program` are grounded. Rewriting the
+prompt to use only grounded words would mutilate it — `measure` has no grounded
+replacement, and "take the first" would become something no reader understands.
 
-- **Goal.** Run `pyac-dictionary refine-name` over every word in
-  `notes/strata/task-template.md` and `notes/strata/complexity-task.md`, and
-  rewrite any ungrounded word. The prompt is the student's whole world; it should
-  not be teaching vocabulary the gate rejects.
-- **BASELINE:** `refine-name kwon <words>` per file.
-- **ACCEPT:** every content word in both files is grounded, and the files stay
-  under 4KB.
-- **Do not** change the tasks' meaning, and do not substitute a word that
-  changes what the student is being asked to do.
+The real constraint is narrower and already covered: a name the student puts in
+`.rs` code must be grounded, which C3b measures. Prose naming a concept the
+dictionary does not carry is not a defect; prose asserting a false fact about a
+word is, and that is what the refinery fixed (the teacher believed `record` and
+`source` were usable).
+
+Withdrawn rather than rewritten so the reasoning is not rediscovered.
 
 ## 3. Grade your own last run
 
