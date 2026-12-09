@@ -23,8 +23,11 @@ fn spell_word(word: u16) -> String {
     }
 }
 
-/// Spell a Pyac key (array of HNUCs) to space-separated string.
-fn spell_key(key: &[u16]) -> String {
+/// **spelling**, Pyac key `jlin` (Open English WordNet 2025
+/// `n:06364852-n`): *"forming words with letters according to the principles
+/// underlying accepted usage"*. Spells a Pyac key (array of HNUCs) to a
+/// space-separated string; a word that does not decode falls back to hex.
+fn key_spelling(key: &[u16]) -> String {
     key.iter()
         .map(|&w| spell_word(w))
         .collect::<Vec<_>>()
@@ -36,7 +39,7 @@ fn build_lookup(volume: &pyac::dictionary::DictionaryVolume) -> HashMap<String, 
     let mut lookup = HashMap::new();
     
     for entry in &volume.entries {
-        let pyac_spelling = spell_key(&entry.identifier);
+        let pyac_spelling = key_spelling(&entry.identifier);
         
         // Prefer unique_translation, fall back to first translation.
         let english = if let Some(unique) = entry.unique_translation.first() {
@@ -82,7 +85,7 @@ pub(super) fn enforce_naming(args: &[String]) -> Result<serde_json::Value, Box<d
                     violations.push(serde_json::json!({
                         "handler": handler,
                         "function_name": function_name,
-                        "entry_key": spell_key(&entry.identifier),
+                        "entry_key": key_spelling(&entry.identifier),
                         "error": error,
                     }));
                 }
