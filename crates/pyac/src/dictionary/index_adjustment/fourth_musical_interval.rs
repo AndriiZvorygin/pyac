@@ -5,7 +5,7 @@ use super::super::OperationSignatureKey;
 use super::super::lector::{DictionaryReadError, DictionarySection};
 use super::super::understandable_hearing::{
     RecordSubject, Sentence, expect_end, expect_word, read_codelet, read_sentence_v4,
-    take_record_subject, take_text, take_uint32, take_uint32_vector,
+    take_note_subject, take_text, take_uint32, take_uint32_vector,
 };
 use super::super::spelling::{ESSIVE, LOCATIVE, SOURCE};
 use std::io::{Read, Seek};
@@ -17,7 +17,7 @@ pub(crate) fn lookup_v4<R: Read + Seek>(
     section: &DictionarySection,
     lookup: DirectIndexLookup<'_>,
 ) -> Result<Vec<u32>, DictionaryReadError> {
-    Ok(lookup_v4_record(source, section, lookup)?
+    Ok(lookup_v4_note(source, section, lookup)?
         .map(|record| record.offsets)
         .unwrap_or_default())
 }
@@ -27,7 +27,7 @@ pub(crate) fn lookup_v4<R: Read + Seek>(
 /// already carries. Reading the offsets alone and then searching again for the
 /// successor costs a second full binary search over the index — that is what
 /// `location` used to do, 65,598 times in a full read-back.
-pub(crate) fn lookup_v4_record<R: Read + Seek>(
+pub(crate) fn lookup_v4_note<R: Read + Seek>(
     source: &mut R,
     section: &DictionarySection,
     lookup: DirectIndexLookup<'_>,
@@ -36,7 +36,7 @@ pub(crate) fn lookup_v4_record<R: Read + Seek>(
     let mut high = section.codelet_start + section.codelet_count;
     while low < high {
         let probe = low + (high - low) / 2;
-        let Some(record) = find_next_record(source, section, probe, high)? else {
+        let Some(record) = find_next_note(source, section, probe, high)? else {
             high = probe;
             continue;
         };
@@ -51,7 +51,7 @@ pub(crate) fn lookup_v4_record<R: Read + Seek>(
     let mut ordinal = low;
     while ordinal < high && ordinal < section_end {
         let sentence = read_sentence_v4(source, ordinal, section_end)?;
-        let record = parse_v4_record(&sentence, ordinal + sentence.consumed)?;
+        let record = parse_v4_note(&sentence, ordinal + sentence.consumed)?;
         match compare_lookup(&record.key, lookup) {
             std::cmp::Ordering::Less => ordinal = record.next,
             std::cmp::Ordering::Equal => return Ok(Some(record)),
@@ -72,7 +72,7 @@ pub(crate) fn canonical_row<R: Read + Seek>(
     key: &[u16],
     entries_end: u32,
 ) -> Result<Option<(u32, u32)>, DictionaryReadError> {
-    let Some(record) = lookup_v4_record(source, section, DirectIndexLookup::Canonical(key))? else {
+    let Some(record) = lookup_v4_note(source, section, DirectIndexLookup::Canonical(key))? else {
         return Ok(None);
     };
     let start = *record
@@ -82,7 +82,7 @@ pub(crate) fn canonical_row<R: Read + Seek>(
     let section_end = section.codelet_start + section.codelet_count;
     let end = if record.next < section_end {
         let sentence = read_sentence_v4(source, record.next, section_end)?;
-        let successor = parse_v4_record(&sentence, record.next + sentence.consumed)?;
+        let successor = parse_v4_note(&sentence, record.next + sentence.consumed)?;
         match successor.key {
             DirectIndexKey::Canonical(_) => *successor
                 .offsets
@@ -105,7 +105,7 @@ pub(crate) fn next_canonical_offset_after<R: Read + Seek>(
     while low < high {
         let probe = low + (high - low) / 2;
         let Some((record_start, record)) =
-            find_canonical_record_at_or_before(source, section, probe)?
+            find_canonical_note_at_or_before(source, section, probe)?
         else {
             high = probe;
             continue;
@@ -123,7 +123,7 @@ pub(crate) fn next_canonical_offset_after<R: Read + Seek>(
     let section_end = section.codelet_start + section.codelet_count;
     if low < section_end {
         let sentence = read_sentence_v4(source, low, section_end)?;
-        let record = parse_v4_record(&sentence, low + sentence.consumed)?;
+        let record = parse_v4_note(&sentence, low + sentence.consumed)?;
         let offset = match record.key {
             DirectIndexKey::Canonical(_) => record.offsets[0],
             _ => return Err(invalid("canonical index contains a noncanonical row")),
@@ -134,7 +134,7 @@ pub(crate) fn next_canonical_offset_after<R: Read + Seek>(
     }
     Ok(None)
 }
-pub(crate) fn find_canonical_record_at_or_before<R: Read + Seek>(
+pub(crate) fn find_canonical_note_at_or_before<R: Read + Seek>(
     source: &mut R,
     section: &DictionarySection,
     probe: u32,
@@ -148,13 +148,13 @@ pub(crate) fn find_canonical_record_at_or_before<R: Read + Seek>(
     }
     let section_end = section.codelet_start + section.codelet_count;
     let sentence = read_sentence_v4(source, start, section_end)?;
-    let record = parse_v4_record(&sentence, start + sentence.consumed)?;
+    let record = parse_v4_note(&sentence, start + sentence.consumed)?;
     if !matches!(record.key, DirectIndexKey::Canonical(_)) {
         return Err(invalid("canonical index contains a noncanonical row"));
     }
     Ok(Some((start, record)))
 }
-pub(crate) fn find_next_record<R: Read + Seek>(
+pub(crate) fn find_next_note<R: Read + Seek>(
     source: &mut R,
     section: &DictionarySection,
     probe: u32,
@@ -168,7 +168,7 @@ pub(crate) fn find_next_record<R: Read + Seek>(
         if starts_here {
             match read_sentence_v4(source, ordinal, section_end) {
                 Ok(sentence) => {
-                    if let Ok(record) = parse_v4_record(&sentence, ordinal + sentence.consumed) {
+                    if let Ok(record) = parse_v4_note(&sentence, ordinal + sentence.consumed) {
                         return Ok(Some(record));
                     }
                 }
@@ -182,13 +182,13 @@ pub(crate) fn find_next_record<R: Read + Seek>(
     }
     Ok(None)
 }
-pub(crate) fn parse_v4_record(
+pub(crate) fn parse_v4_note(
     sentence: &Sentence,
     next: u32,
 ) -> Result<DirectIndexRecord, DictionaryReadError> {
     let words = &sentence.words;
     let mut cursor = 0;
-    let subject = take_record_subject(sentence, &mut cursor)?;
+    let subject = take_note_subject(sentence, &mut cursor)?;
     let key = match subject {
         RecordSubject::Name(name) => {
             let offset = take_uint32(words, &mut cursor)?;

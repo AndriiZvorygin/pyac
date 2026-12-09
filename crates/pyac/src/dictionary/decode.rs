@@ -34,7 +34,7 @@ use unicode_normalization::UnicodeNormalization;
 
 #[path = "field_of_force.rs"]
 mod fields;
-use fields::{Field, is_record_sentence, read_fields};
+use fields::{Field, is_note_sentence, read_fields};
 
 /// What kind of field value a record spec expects at each position.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -242,7 +242,7 @@ pub(super) fn decode_dictionaryEntry(
         definition: None,
     };
     for sentence in sentences {
-        if !is_record_sentence(sentence) {
+        if !is_note_sentence(sentence) {
             return Err(fail(format!(
                 "entry row is not a typed data sentence: words={:04x?} boundaries={:?}",
                 sentence.words, sentence.boundaries

@@ -47,7 +47,7 @@ impl Field {
 /// The authored-definition shape this distinguishes is already unused by the
 /// reference volume — definitions are `la … ko` clauses inside a record — so the test
 /// only has to be sound for the records that exist.
-pub(super) fn is_record_sentence(sentence: &Sentence) -> bool {
+pub(super) fn is_note_sentence(sentence: &Sentence) -> bool {
     let Some(&last) = sentence.words.last() else {
         return false;
     };

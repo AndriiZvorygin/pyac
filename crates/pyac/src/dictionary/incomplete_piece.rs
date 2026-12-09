@@ -244,7 +244,7 @@ pub fn assemble_parts(files: &BTreeMap<String, String>) -> Result<String, PartsE
                     current = Some(key);
                 }
                 Some(LineShape::Record) => {
-                    addenda_record(&mut entries, &current, line, index + 1)?;
+                    addenda_note(&mut entries, &current, line, index + 1)?;
                 }
                 Some(LineShape::OperationSignature(_)) => {
                     // Operation signatures in shard files are handled by the operation
@@ -348,7 +348,7 @@ pub fn assemble_parts(files: &BTreeMap<String, String>) -> Result<String, PartsE
     Ok(output)
 }
 
-fn addenda_record(
+fn addenda_note(
     entries: &mut BTreeMap<String, String>,
     current: &Option<String>,
     line: &str,

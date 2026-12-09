@@ -21,7 +21,7 @@
 //! `wo` quotes what follows — the next grammar word, or the next run of roots — so
 //! a key that spells `na`, `wo`, `gi` or `li` needs no further escaping. Key `na` is
 //! `wo na na` (`wo` opens and quotes, the second `na` closes) and key `wo` is
-//! `wo wo na`. See `record_head`.
+//! `wo wo na`. See `note_head`.
 //!
 //! # Gate
 //!
@@ -73,7 +73,7 @@ fn word_spelling(word: u16) -> String {
 ///
 /// That is why a key spelling `na` is `wo na na` — the quote, the key, the closer —
 /// while a key spelling `pyac` is just `pyac na`.
-fn record_head(key: &[u16]) -> Result<String, DecodeError> {
+fn note_head(key: &[u16]) -> Result<String, DecodeError> {
     if key.is_empty() {
         return Err(DecodeError::EmptyKey);
     }
@@ -171,7 +171,7 @@ fn write_profile(
     metadata: &super::DictionaryMetadata,
     out: &mut String,
 ) -> Result<(), DecodeError> {
-    let head = record_head(&super::legal_record::PROFILE_SUBJECT)?;
+    let head = note_head(&super::legal_record::PROFILE_SUBJECT)?;
     let tail = format!("{} {}", word_spelling(TEXT_VERB), word_spelling(REALIS));
     let _ = writeln!(
         out,
@@ -202,7 +202,7 @@ fn write_profile(
 /// `tlat kwon` names the dictionary-entry record; its declaration owns the
 /// following ownerless, semantically typed rows until the next declaration.
 fn write_declaration(key: &[u16], out: &mut String) -> Result<(), DecodeError> {
-    let head = record_head(key)?;
+    let head = note_head(key)?;
     let _ = writeln!(
         out,
         "{head} {} {} {}",

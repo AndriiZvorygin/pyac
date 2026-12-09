@@ -43,7 +43,7 @@ use std::io::Cursor;
 use super::super::decode::decode_dictionaryEntry;
 use super::super::understandable_hearing::{
     RecordSubject, Sentence, expect_word, parse_marker, read_sentence, subject_end,
-    take_record_subject, take_text, take_vector,
+    take_note_subject, take_text, take_vector,
 };
 use super::super::rule_book::{DictionaryMetadata, DictionaryVolume, DictionaryVolumeError};
 use super::super::legal_record::{PROFILE_SUBJECT, PROFILE_VERSION_V8, PROFILE_VERSION_V9};
@@ -461,7 +461,7 @@ fn read_profile_metadata(words: &[u16], kind: String) -> Result<DictionaryMetada
 /// The key a declaration introduces.
 fn declaration_key(sentence: &Sentence) -> Result<Vec<u16>, GlyphError> {
     let mut cursor = 0;
-    match take_record_subject(sentence, &mut cursor) {
+    match take_note_subject(sentence, &mut cursor) {
         Ok(RecordSubject::Name(key))
             if sentence.words.get(cursor..)
                 == Some(&[DICTIONARY_ENTRY[0], DICTIONARY_ENTRY[1], DECLARATIVE][..]) =>

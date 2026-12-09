@@ -42,7 +42,7 @@ impl SumoCrosswalk {
             if !line.contains("crosswalkStatus") {
                 continue;
             }
-            let record = record_json(line).map_err(|detail| SumoError::InvalidRecord {
+            let record = note_json(line).map_err(|detail| SumoError::InvalidRecord {
                 line: line_number + 1,
                 detail,
             })?;
@@ -98,7 +98,7 @@ impl SumoCrosswalk {
     }
 }
 
-fn record_json(line: &str) -> Result<serde_json::Value, String> {
+fn note_json(line: &str) -> Result<serde_json::Value, String> {
     let marker = " ob text ";
     let start = line
         .find(marker)

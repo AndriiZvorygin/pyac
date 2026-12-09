@@ -23,7 +23,7 @@ pub(crate) fn subject_end(words: &[u16], expected: &[u16]) -> Result<usize, Dict
     }
     // `expected` is a fixed constant that never contains a structural marker, so
     // the value check is unambiguous here. Variable dict keys go through
-    // `take_record_subject`, which uses the boundary flags instead.
+    // `take_note_subject`, which uses the boundary flags instead.
     let case = start + expected.len();
     if words[case] != NOMINATIVE {
         return Err(DictionaryReadError::InvalidRecord(

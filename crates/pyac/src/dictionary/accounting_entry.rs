@@ -5,7 +5,7 @@
 
 use super::lector::{DictionaryFileReader, DictionaryReadError};
 use super::understandable_hearing::{
-    RecordSubject, read_sentence, read_sentence_v4, take_record_subject, take_text,
+    RecordSubject, read_sentence, read_sentence_v4, take_note_subject, take_text,
 };
 use super::rule_book::DictionaryVolumeEntry;
 use super::spelling::{
@@ -40,7 +40,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         while ordinal < end {
             let sentence = read_sentence_v4(&mut self.source, ordinal, end)?;
             let mut cursor = 0;
-            if let Ok(RecordSubject::Name(name)) = take_record_subject(&sentence, &mut cursor) {
+            if let Ok(RecordSubject::Name(name)) = take_note_subject(&sentence, &mut cursor) {
                 keys.push(name);
             }
             ordinal = ordinal
@@ -74,7 +74,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         while ordinal < end {
             let sentence = read_sentence_v4(&mut self.source, ordinal, end)?;
             let mut cursor = 0;
-            let subject = take_record_subject(&sentence, &mut cursor)?;
+            let subject = take_note_subject(&sentence, &mut cursor)?;
             if let RecordSubject::Name(name) = subject {
                 let offset = super::understandable_hearing::take_uint32(&sentence.words, &mut cursor)?;
                 if offset < entries.codelet_start || offset >= entries_end {
@@ -266,7 +266,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 .collect());
         }
 
-        use super::understandable_hearing::{take_record_subject, take_text};
+        use super::understandable_hearing::{take_note_subject, take_text};
         let Some(range) = self.location(key)? else {
             return Ok(Vec::new());
         };
@@ -280,7 +280,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             let words = &sentence.words;
             let mut cursor = 0;
             let is_ours = matches!(
-                take_record_subject(&sentence, &mut cursor),
+                take_note_subject(&sentence, &mut cursor),
                 Ok(RecordSubject::Name(ref name)) if name.as_slice() == key
             );
             if is_ours {
@@ -325,7 +325,7 @@ fn read_dictionaryEntry_identifier(
     sentence: &super::understandable_hearing::Sentence,
 ) -> Result<Option<Vec<u16>>, DictionaryReadError> {
     let mut cursor = 0;
-    let Ok(RecordSubject::Name(key)) = take_record_subject(sentence, &mut cursor) else {
+    let Ok(RecordSubject::Name(key)) = take_note_subject(sentence, &mut cursor) else {
         return Ok(None);
     };
     if sentence.words.get(cursor) != Some(&TEXT_QUOTE) {
@@ -351,7 +351,7 @@ pub(super) fn v8_declaration_key(
         return Ok(None);
     }
     let mut cursor = 0;
-    let RecordSubject::Name(key) = take_record_subject(sentence, &mut cursor)? else {
+    let RecordSubject::Name(key) = take_note_subject(sentence, &mut cursor)? else {
         return Err(DictionaryReadError::InvalidRecord(
             "v8 entry declaration subject is not a Pyac key",
         ));

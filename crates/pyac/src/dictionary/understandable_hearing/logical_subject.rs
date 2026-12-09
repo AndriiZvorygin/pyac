@@ -17,7 +17,7 @@ pub(crate) enum RecordSubject {
     Text(String),
     Uint16Vector(Vec<u16>),
 }
-pub(crate) fn take_record_subject(
+pub(crate) fn take_note_subject(
     sentence: &Sentence,
     cursor: &mut usize,
 ) -> Result<RecordSubject, DictionaryReadError> {

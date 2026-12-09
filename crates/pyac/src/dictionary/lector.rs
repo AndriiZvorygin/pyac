@@ -335,12 +335,12 @@ fn is_native_definition_row(sentence: &Sentence) -> bool {
 
 fn is_v4_dictionaryEntry_metadata(sentence: &Sentence, key: &[u16]) -> Result<bool, DictionaryReadError> {
     use super::understandable_hearing::{
-        RecordSubject, expect_end, expect_word, take_record_subject, take_text, take_vector,
+        RecordSubject, expect_end, expect_word, take_note_subject, take_text, take_vector,
     };
 
     let words = &sentence.words;
     let mut cursor = 0;
-    if take_record_subject(sentence, &mut cursor)? != RecordSubject::Name(key.to_vec()) {
+    if take_note_subject(sentence, &mut cursor)? != RecordSubject::Name(key.to_vec()) {
         return Ok(false);
     }
     let text_shapes: [&[u16]; 3] = [

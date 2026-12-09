@@ -20,7 +20,7 @@ pub(crate) use legal_record_sub::{
 };
 pub(crate) use constituent_part::{validate_sections, validate_sections_v4, validate_sections_v5};
 pub(crate) use musical_phrase::{Sentence, read_sentence, read_sentence_v4};
-pub(crate) use logical_subject::{RecordSubject, take_record_subject};
+pub(crate) use logical_subject::{RecordSubject, take_note_subject};
 pub(crate) use value_determination::{
     expect_end, expect_word, subject_end, take_text, take_uint32, take_uint32_vector, take_vector,
 };
