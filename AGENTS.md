@@ -4,6 +4,13 @@ Orientation for an agent working in this repository. Read this first. It exists
 so a session here stays focused on the Rust implementation and does not wander
 into the JavaScript project this was extracted from.
 
+**If you have not worked in this repo before, read
+[`notes/ORIENTATION.md`](notes/ORIENTATION.md) first.** It is 7 KB against this
+file's 25 KB and it front-loads the four traps that have actually cost sessions
+time here (hex keys, `lookup-entry` taking a Pyac key not a word, deleting glyph
+rows by line number, and `cargo fmt --all --check` being unusable). Come back to
+this file for the full authority map.
+
 ## What this repository is
 
 The **compiled core of a GI-OS** — a general-intelligence operating system — and
@@ -357,7 +364,7 @@ missing and lives in `pyash`, say so and stop rather than importing a subtree.
 The extraction is deliberate and narrow; keeping it narrow is the work.
 
 **For vocabulary and grammar questions**, use these sources in order:
-1. `pyac-dictionary lookup-entry kwon/reference.pyac <word>` — full entry with definition, unique translation, lexical forms, and source links
+1. `pyac-dictionary lookup-entry kwon/reference.pyac "<spelling>"` — full entry (a Pyac **spelling**, e.g. `"hkom tyac"`; an English word fails with `failed to parse Pyac key`) with definition, unique translation, lexical forms, and source links
 2. `pyac-dictionary surface-entries kwon/reference.pyac en "<term>"` — find entries by English gloss
 3. `kwon/*.pya` glyph source — the authored ground truth before compilation
 4. `docs/pyac-grammar-reference.md` — quick-reference for cases, type markers, and the compositional grid (derived from this repo's data)
