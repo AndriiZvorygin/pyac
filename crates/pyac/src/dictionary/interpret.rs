@@ -49,7 +49,8 @@ const VECTOR_WORD: u16 = 0x2ede;
 /// The kind root of a `zi` text frame, `kyit`.
 const TEXT_KIND: &str = "kyit";
 
-fn spell(word: u16) -> String {
+/// The Pya spelling of one word.
+fn word_spelling(word: u16) -> String {
     let mut buffer = [0u8; 8];
     match pyac_vliw_core::word_code::decode_tone_approximation(word, &mut buffer) {
         Ok(length) => String::from_utf8_lossy(&buffer[..length]).into_owned(),
@@ -86,13 +87,13 @@ fn record_head(key: &[u16]) -> Result<String, DecodeError> {
             out.push(' ');
         }
         if position == 0 && needs_quote(*word) {
-            out.push_str(&spell(WORD_NOUN_CLASS));
+            out.push_str(&word_spelling(WORD_NOUN_CLASS));
             out.push(' ');
         }
-        out.push_str(&spell(*word));
+        out.push_str(&word_spelling(*word));
     }
     out.push(' ');
-    out.push_str(&spell(NOMINATIVE));
+    out.push_str(&word_spelling(NOMINATIVE));
     Ok(out)
 }
 
@@ -126,7 +127,7 @@ fn frame(text: &str) -> String {
 }
 
 fn vector(lanes: &[u16]) -> String {
-    let mut out = format!("{} {}", spell(VECTOR_WORD), lanes.len());
+    let mut out = format!("{} {}", word_spelling(VECTOR_WORD), lanes.len());
     for lane in lanes {
         let _ = write!(out, " {lane}");
     }
@@ -152,7 +153,7 @@ pub fn decode_pyac_source(volume: &DictionaryVolume) -> Result<String, DecodeErr
     for entry in &volume.entries {
         out.push_str(&dictionaryEntry_base(entry)?);
     }
-    out.push_str(&format!("{}\n", spell(PARAGRAPH)));
+    out.push_str(&format!("{}\n", word_spelling(PARAGRAPH)));
     Ok(out)
 }
 
@@ -171,27 +172,27 @@ fn write_profile(
     out: &mut String,
 ) -> Result<(), DecodeError> {
     let head = record_head(&super::legal_record::PROFILE_SUBJECT)?;
-    let tail = format!("{} {}", spell(TEXT_VERB), spell(REALIS));
+    let tail = format!("{} {}", word_spelling(TEXT_VERB), word_spelling(REALIS));
     let _ = writeln!(
         out,
         "{head} {} {} {tail}",
         frame(&metadata.kind),
-        spell(ACCUSATIVE)
+        word_spelling(ACCUSATIVE)
     );
     let revision = [metadata.revision as u16, (metadata.revision >> 16) as u16];
     let _ = writeln!(
         out,
         "{head} {} {} {} {} {} {} {} {} {} {} {tail}",
         frame(&metadata.title),
-        spell(ACCUSATIVE),
+        word_spelling(ACCUSATIVE),
         vector(&revision),
-        spell(ESSIVE),
+        word_spelling(ESSIVE),
         frame(&metadata.languages.join(",")),
-        spell(SOURCE),
+        word_spelling(SOURCE),
         frame(&metadata.normalization_policy),
-        spell(DESTINATION),
+        word_spelling(DESTINATION),
         frame(PROFILE_VERSION_V9),
-        spell(COMITATIVE)
+        word_spelling(COMITATIVE)
     );
     Ok(())
 }
@@ -205,28 +206,28 @@ fn write_declaration(key: &[u16], out: &mut String) -> Result<(), DecodeError> {
     let _ = writeln!(
         out,
         "{head} {} {} {}",
-        spell(DICTIONARY_ENTRY[0]),
-        spell(DICTIONARY_ENTRY[1]),
-        spell(DECLARATIVE)
+        word_spelling(DICTIONARY_ENTRY[0]),
+        word_spelling(DICTIONARY_ENTRY[1]),
+        word_spelling(DECLARATIVE)
     );
     Ok(())
 }
 
 fn place_dictionaryEntry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), DecodeError> {
-    let tail = spell(REALIS);
+    let tail = word_spelling(REALIS);
     for form in &entry.translation {
         let verb = TRANSLATION
             .iter()
-            .map(|word| spell(*word))
+            .map(|word| word_spelling(*word))
             .collect::<Vec<_>>()
             .join(" ");
         let _ = writeln!(
             out,
             "{} {} {} {} {} {}",
             frame(&form.language),
-            spell(LANGUAGE),
+            word_spelling(LANGUAGE),
             frame(&form.surface),
-            spell(ACCUSATIVE),
+            word_spelling(ACCUSATIVE),
             verb,
             tail
         );
@@ -234,16 +235,16 @@ fn place_dictionaryEntry(entry: &DictionaryVolumeEntry, out: &mut String) -> Res
     for form in &entry.unique_translation {
         let verb = UNIQUE_TRANSLATION
             .iter()
-            .map(|word| spell(*word))
+            .map(|word| word_spelling(*word))
             .collect::<Vec<_>>()
             .join(" ");
         let _ = writeln!(
             out,
             "{} {} {} {} {} {}",
             frame(&form.language),
-            spell(LANGUAGE),
+            word_spelling(LANGUAGE),
             frame(&form.surface),
-            spell(ACCUSATIVE),
+            word_spelling(ACCUSATIVE),
             verb,
             tail
         );
@@ -256,9 +257,9 @@ fn place_dictionaryEntry(entry: &DictionaryVolumeEntry, out: &mut String) -> Res
             out,
             "{} {} {} {} {}",
             vector(word_form),
-            spell(ACCUSATIVE),
-            spell(WORD_FORM[0]),
-            spell(WORD_FORM[1]),
+            word_spelling(ACCUSATIVE),
+            word_spelling(WORD_FORM[0]),
+            word_spelling(WORD_FORM[1]),
             tail
         );
     }
@@ -267,15 +268,15 @@ fn place_dictionaryEntry(entry: &DictionaryVolumeEntry, out: &mut String) -> Res
             out,
             "{} {} {} {} {} {} {} {} {} {} {}",
             frame(&link.dataset),
-            spell(LANGUAGE),
+            word_spelling(LANGUAGE),
             frame(&link.release),
-            spell(SOURCE),
+            word_spelling(SOURCE),
             frame(&link.identifier),
-            spell(DESTINATION),
+            word_spelling(DESTINATION),
             frame(&link.relation),
-            spell(INSTRUMENTAL),
-            spell(SERIES_LINK[0]),
-            spell(SERIES_LINK[1]),
+            word_spelling(INSTRUMENTAL),
+            word_spelling(SERIES_LINK[0]),
+            word_spelling(SERIES_LINK[1]),
             tail
         );
     }
@@ -304,13 +305,13 @@ fn place_dictionaryEntry(entry: &DictionaryVolumeEntry, out: &mut String) -> Res
             out,
             "{} {} {} {} {} {} {} {} {}",
             frame(&gloss.language),
-            spell(LANGUAGE),
+            word_spelling(LANGUAGE),
             frame(&gloss.text),
-            spell(ACCUSATIVE),
+            word_spelling(ACCUSATIVE),
             signify_meaning::spell_number(index),
-            spell(SEQUENCE_WAY_CASE),
-            spell(DEFINITION[0]),
-            spell(DEFINITION[1]),
+            word_spelling(SEQUENCE_WAY_CASE),
+            word_spelling(DEFINITION[0]),
+            word_spelling(DEFINITION[1]),
             tail
         );
     }
@@ -319,9 +320,9 @@ fn place_dictionaryEntry(entry: &DictionaryVolumeEntry, out: &mut String) -> Res
             out,
             "{} {} {} {} {}",
             vector(task),
-            spell(COMITATIVE),
-            spell(TASK[0]),
-            spell(TASK[1]),
+            word_spelling(COMITATIVE),
+            word_spelling(TASK[0]),
+            word_spelling(TASK[1]),
             tail
         );
     }
@@ -330,9 +331,9 @@ fn place_dictionaryEntry(entry: &DictionaryVolumeEntry, out: &mut String) -> Res
             out,
             "{} {} {} {} {}",
             vector(reference),
-            spell(DESTINATION),
-            spell(SERIES_LINK[0]),
-            spell(SERIES_LINK[1]),
+            word_spelling(DESTINATION),
+            word_spelling(SERIES_LINK[0]),
+            word_spelling(SERIES_LINK[1]),
             tail
         );
     }
@@ -340,10 +341,10 @@ fn place_dictionaryEntry(entry: &DictionaryVolumeEntry, out: &mut String) -> Res
         let _ = writeln!(
             out,
             "wo {} {} {} {} {}",
-            spell(*grammatical_form),
-            spell(ACCUSATIVE),
-            spell(GRAMMATICAL_FORM[0]),
-            spell(GRAMMATICAL_FORM[1]),
+            word_spelling(*grammatical_form),
+            word_spelling(ACCUSATIVE),
+            word_spelling(GRAMMATICAL_FORM[0]),
+            word_spelling(GRAMMATICAL_FORM[1]),
             tail
         );
     }
@@ -356,26 +357,26 @@ fn place_dictionaryEntry(entry: &DictionaryVolumeEntry, out: &mut String) -> Res
             let _ = writeln!(
                 out,
                 "{} {} {} {} {} {} {} {} {}",
-                spell(DEPENDENT_CLAUSE),
+                word_spelling(DEPENDENT_CLAUSE),
                 body,
-                spell(CLAUSE_TAIL),
-                spell(SOURCE),
+                word_spelling(CLAUSE_TAIL),
+                word_spelling(SOURCE),
                 frame(handler),
-                spell(INSTRUMENTAL),
-                spell(OPERATION_SIGNATURE[0]),
-                spell(OPERATION_SIGNATURE[1]),
+                word_spelling(INSTRUMENTAL),
+                word_spelling(OPERATION_SIGNATURE[0]),
+                word_spelling(OPERATION_SIGNATURE[1]),
                 tail
             );
         } else {
             let _ = writeln!(
                 out,
                 "{} {} {} {} {} {} {}",
-                spell(DEPENDENT_CLAUSE),
+                word_spelling(DEPENDENT_CLAUSE),
                 body,
-                spell(CLAUSE_TAIL),
-                spell(SOURCE),
-                spell(OPERATION_SIGNATURE[0]),
-                spell(OPERATION_SIGNATURE[1]),
+                word_spelling(CLAUSE_TAIL),
+                word_spelling(SOURCE),
+                word_spelling(OPERATION_SIGNATURE[0]),
+                word_spelling(OPERATION_SIGNATURE[1]),
                 tail
             );
         }
@@ -390,12 +391,12 @@ fn place_dictionaryEntry(entry: &DictionaryVolumeEntry, out: &mut String) -> Res
         let _ = writeln!(
             out,
             "{} {} {} {} {} {} {}",
-            spell(DEPENDENT_CLAUSE),
+            word_spelling(DEPENDENT_CLAUSE),
             signify_meaning::sentence_spelling(definition),
-            spell(CLAUSE_TAIL),
-            spell(SOURCE),
-            spell(DEFINITION[0]),
-            spell(DEFINITION[1]),
+            word_spelling(CLAUSE_TAIL),
+            word_spelling(SOURCE),
+            word_spelling(DEFINITION[0]),
+            word_spelling(DEFINITION[1]),
             tail
         );
     }
@@ -437,7 +438,7 @@ pub fn signature_to_pyash_english(
     let mut parts = Vec::new();
     
     for word in &words {
-        let spelled = spell(*word);
+        let spelled = word_spelling(*word);
         if let Some(english) = lookup.get(&spelled) {
             parts.push(english.clone());
         } else {
@@ -467,7 +468,7 @@ pub fn validate_function_name_against_signature(
     let mut missing = Vec::new();
     
     for word in &words {
-        let spelled = spell(*word);
+        let spelled = word_spelling(*word);
         if let Some(english) = lookup.get(&spelled) {
             if !function_name.contains(english.as_str()) {
                 missing.push(format!("{english} (from Pyac `{spelled}`)"));
