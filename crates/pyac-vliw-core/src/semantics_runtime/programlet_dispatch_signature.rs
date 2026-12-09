@@ -192,7 +192,7 @@ mod tests {
 
     #[test]
     fn text_signature_type_matches_the_dictionary_spelling() {
-        let dictionary = include_str!("../../../../dictionary/tyac.pya");
+        let dictionary = include_str!("../../../../kwon/tyac.pya");
         let text_signature = dictionary
             .lines()
             .find(|line| {
@@ -212,7 +212,7 @@ mod tests {
 
     #[test]
     fn vector_signature_type_matches_the_dictionary_spelling() {
-        let dictionary = include_str!("../../../../dictionary/tyac.pya");
+        let dictionary = include_str!("../../../../kwon/tyac.pya");
         let vector_signature = dictionary
             .lines()
             .find(|line| {

@@ -349,7 +349,7 @@ fn an_operation_signature_with_arguments_and_results_round_trips() {
 
 #[test]
 fn tyac_text_read_signature_names_its_vector_type_and_rust_source() {
-    let source = include_str!("../../../dictionary/tyac.pya");
+    let source = include_str!("../../../kwon/tyac.pya");
     let rust_source =
         "crates/pyac-vliw-core/src/semantics_runtime/programlet_actions.rs::text_action_value";
     assert!(source.lines().any(|line| {
@@ -361,7 +361,7 @@ fn tyac_text_read_signature_names_its_vector_type_and_rust_source() {
 
 #[test]
 fn operation_vector_types_use_the_grammar_word_ve() {
-    let dictionary = std::fs::read_dir("../../dictionary").expect("dictionary source directory");
+    let dictionary = std::fs::read_dir("../../kwon").expect("dictionary source directory");
     for entry in dictionary {
         let path = entry.expect("dictionary entry").path();
         if path.extension().is_none_or(|extension| extension != "pya")
@@ -397,7 +397,7 @@ fn operation_vector_types_use_the_grammar_word_ve() {
 
 #[test]
 fn krot_result_types_follow_the_sliced_value_type() {
-    let source = include_str!("../../../dictionary/krot.pya");
+    let source = include_str!("../../../kwon/krot.pya");
     for line in source.lines().filter(|line| line.starts_with("la ")) {
         let words = line.split_whitespace().collect::<Vec<_>>();
         assert_ne!(words.get(1), Some(&"jric"), "{line}");
@@ -411,7 +411,7 @@ fn krot_result_types_follow_the_sliced_value_type() {
 
 #[test]
 fn operation_signatures_do_not_use_jric_as_a_type_word() {
-    for path in std::fs::read_dir("../../dictionary").expect("dictionary source directory") {
+    for path in std::fs::read_dir("../../kwon").expect("dictionary source directory") {
         let path = path.expect("dictionary entry").path();
         if path.extension().is_none_or(|extension| extension != "pya")
             || path

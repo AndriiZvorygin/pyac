@@ -60,7 +60,7 @@ fn test_agent_interface_resolves_verb() {
     
     let result = run_agent(r#"{"verb":"dictionary-entry", "language":"English"}"#, &volume);
     assert_eq!(result["status"], "success");
-    assert_eq!(result["unique_translation"], "dictionary entry");
+    assert_eq!(result["unique_translation"], "dictionary-entry");
 }
 
 #[test]
