@@ -63,3 +63,49 @@ answer and still requires a search.
 | `low` (`a2d4a2d1`) | 0.06M |
 
 Cheap, which is why the retry is worth doing.
+
+
+## Retest with full guidance
+
+After writing the five-step rename procedure into the task (C7 in the rubric), the
+same model was given a task that named the steps explicitly, including "one check
+is enough" and "if you are checking the same word twice you are stuck".
+
+| level | task | calls | edits | outcome |
+|---|---|---|---|---|
+| `off` | unguided | 59 | 0 | found `label`, re-checked it six times |
+| `low` | unguided | 23 | 0 | found `label`, renamed the definition, missed both call sites |
+| `off` | **guided** | 86 | 0 | checked `run` six times despite "one check is enough" |
+
+**Guidance did not fix it.** More explicit instructions made the run longer (59 to
+86 calls), not more productive. The instruction "if you are checking the same word
+twice, you are stuck" was followed zero times.
+
+## What this establishes
+
+1. **`reasoning: off` loops on this task shape at every guidance level.** Three
+   runs, 0 edits, 168 tool calls total. The loop is exact-repeat on a grounding
+   check, which is the pattern the sequence-guard is meant to catch.
+2. **The model does not act on an instruction about its own behaviour.** "One
+   check is enough" is a meta-instruction; it had no effect. A concrete next action
+   ("change the call site on line 863") does land — `agent-4` completed 59 commits
+   when given names and steps rather than rules.
+3. **`low` differs from `off` in kind, not just degree.** At 23 calls it got
+   further: it renamed the definition and left the call sites. That is a partial
+   execution, not a loop. It was stopped by the teacher before it could finish, so
+   whether it would have recovered is not known.
+
+## Not established
+
+- `high` and `xhigh` were never run. The comparison is `off` vs `low` only.
+- No level has completed this task unattended, so "which level completes more
+  often" is unanswered.
+- The teacher's stop messages are part of every run, so these are not clean
+  autonomous runs.
+
+## Consequence
+
+For this model the useful lever is not reasoning effort and not behavioural rules.
+It is a concrete next action at every step: a named target, a named file, a named
+line. `agent-4` produced 59 commits under that regime. Every run that had to choose
+its own target spent its budget choosing.
