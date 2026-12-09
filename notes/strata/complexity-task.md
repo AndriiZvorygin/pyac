@@ -36,16 +36,17 @@ cargo run --release -q --bin pyac-dictionary -- grounding kwon <word> [<word>...
 ```
 
 It answers grounded / un-grounded per word. A name you cannot build from
-grounded words is not ready. The first run of this task dropped the gate number
-from 650 to 671 by adding helpers named with `record`, `postings`, `relation`
-and `source`, none of which are grounded.
+grounded words is not ready. The first run of this task raised the gate count
+by adding helpers named with `record`, `postings`, `relation` and `source`, none
+of which are grounded.
 
 **Do not change:**
 - any public function's signature or name,
 - any behaviour: the tests are the specification, and if a test fails your
   change was not a simplification,
 - the naming gate's violation count (`cargo test --release -q --test naming_gate
-  -- --ignored` currently reports 650; do not raise it).
+  -- --ignored`). Take the count from the BASELINE command, not from this file:
+  a number written here goes stale as soon as anything else lands.
 
 **The judgement you have to make.** Which of the nested blocks in the target
 procedure is worth extracting, and which are inherent to the problem. Extracting

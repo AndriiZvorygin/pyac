@@ -119,6 +119,23 @@ fn is_stop_word(word: &str) -> bool {
 ///   (decode, english) must independently appear as a complete unique translation
 /// - Compound unique translations like "rendered-fat" do NOT make "render" valid,
 ///   because "render" is not itself a complete unique translation
+/// Whether a lowercased identifier word spells a hyphenated gloss.
+///
+/// A compound gloss is spelled CamelCase in an identifier, because underscore
+/// separates words and the hyphen joins them into one concept: `signify-meaning`
+/// is `signifyMeaning`, one word, not `signify_meaning`, which is two.
+///
+/// The lowercase form has lost the capital that marked the boundary, so the
+/// boundary is recovered from the vocabulary itself rather than guessed: each
+/// grounded gloss with a hyphen is collapsed and compared. A list of known
+/// prefixes would be a second, hand-maintained copy of the dictionary's compounds,
+/// and it would silently stop matching whenever vocabulary is added.
+fn spells_a_compound_gloss(word: &str, vocabulary: &BTreeSet<String>) -> bool {
+    vocabulary.iter().any(|gloss| {
+        gloss.contains('-') && gloss.replace('-', "") == word
+    })
+}
+
 fn check_function_name(name: &str, vocabulary: &BTreeSet<String>) -> Result<(), String> {
     // Skip test functions and standard Rust conventions.
     if name.starts_with("test_") || name == "main" {
@@ -140,8 +157,12 @@ fn check_function_name(name: &str, vocabulary: &BTreeSet<String>) -> Result<(), 
             continue;
         }
 
-        // Check if the word appears as a complete unique translation.
-        if !vocabulary.contains(&lower) {
+        // A compound gloss is spelled CamelCase in an identifier, because
+        // underscore separates words and the hyphen joins them into one concept:
+        // `signify-meaning` is `signifyMeaning`, one word, not `signify_meaning`.
+        // So the kebab form is what gets looked up, and a plain lowercase word
+        // has no capitals to convert and is unaffected.
+        if !vocabulary.contains(&lower) && !spells_a_compound_gloss(&lower, vocabulary) {
             ungrounded.push(word);
         }
     }
@@ -205,3 +226,56 @@ fn function_names_are_grounded_in_the_dictionary() {
 
 
 
+
+#[cfg(test)]
+mod compound_naming {
+    use super::*;
+
+    fn vocabulary() -> std::collections::BTreeSet<String> {
+        [
+            "signify-meaning".to_string(),
+            "key-signature".to_string(),
+            "word".to_string(),
+        ]
+        .into_iter()
+        .collect()
+    }
+
+    /// Underscore separates words and a hyphen joins them into one concept, so a
+    /// compound gloss is spelled CamelCase in an identifier: `signify-meaning` is
+    /// `signifyMeaning`, one word, not `signify_meaning`, which is two.
+    #[test]
+    fn a_camel_case_compound_is_one_word_and_grounds_against_its_hyphenated_gloss() {
+        assert!(
+            check_function_name("signifyMeaning", &vocabulary()).is_ok(),
+            "`signifyMeaning` is the compound gloss `signify-meaning` spelled as one word"
+        );
+        assert!(
+            check_function_name("keySignature", &vocabulary()).is_ok(),
+            "a two-part compound resolves to its gloss"
+        );
+    }
+
+    /// The old spelling must keep failing, or the rule is not a rule.
+    #[test]
+    fn splitting_a_compound_on_underscore_still_fails() {
+        assert!(
+            check_function_name("signify_meaning", &vocabulary()).is_err(),
+            "underscore separates words, so this asks for two binds: `signify` and \
+             `meaning`, and `meaning` alone is not a concept"
+        );
+    }
+
+    #[test]
+    fn a_plain_grounded_word_still_passes() {
+        assert!(check_function_name("word", &vocabulary()).is_ok());
+    }
+
+    #[test]
+    fn a_camel_case_word_that_is_not_a_gloss_still_fails() {
+        assert!(
+            check_function_name("renderEntry", &vocabulary()).is_err(),
+            "CamelCase must not become a way to smuggle ungrounded words in"
+        );
+    }
+}
