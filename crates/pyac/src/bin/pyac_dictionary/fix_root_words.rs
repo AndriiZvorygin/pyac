@@ -34,7 +34,7 @@ pub(super) fn fix_root_words(args: &[String]) -> Result<Value, Box<dyn std::erro
     // 2. Update unique translations for root words.
     let mut updated = 0usize;
     for entry in &mut volume.entries {
-        let key_str = key_to_string(&entry.identifier);
+        let key_str = key_to_spelling(&entry.identifier);
         
         // Check if this is a root word
         if let Some(proper_translation) = root_words.get(key_str.as_str()) {
@@ -65,8 +65,8 @@ pub(super) fn fix_root_words(args: &[String]) -> Result<Value, Box<dyn std::erro
     }))
 }
 
-/// Convert a key (slice of u16) to its string representation.
-fn key_to_string(key: &[u16]) -> String {
+/// Convert a key (slice of u16) to its Pyac spelling.
+fn key_to_spelling(key: &[u16]) -> String {
     key.iter()
         .map(|&word| {
             let mut buffer = [0u8; 8];
