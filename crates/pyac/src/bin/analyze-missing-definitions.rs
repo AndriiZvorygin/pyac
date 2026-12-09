@@ -46,7 +46,7 @@ fn spell_key(key: &[u16]) -> String {
     result
 }
 
-fn categorize_entry(entry: &pyac::dictionary::DictionaryVolumeEntry, spelled_key: &str) -> (String, String, Option<String>) {
+fn group_dictionaryEntry(entry: &pyac::dictionary::DictionaryVolumeEntry, spelled_key: &str) -> (String, String, Option<String>) {
     let word_count = entry.identifier.len();
     
     // Check lexical forms for categorization
@@ -117,7 +117,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         
         if !has_definition {
             let spelled_key = spell_key(&entry.identifier);
-            let (category, recommendation, suggested_citation) = categorize_entry(entry, &spelled_key);
+            let (category, recommendation, suggested_citation) = group_dictionaryEntry(entry, &spelled_key);
             
             let lexical_forms: Vec<String> = entry.translation.iter()
                 .filter(|f| f.language == "en")
