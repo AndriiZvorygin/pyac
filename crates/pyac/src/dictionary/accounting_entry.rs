@@ -113,7 +113,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             .map(|(key, _)| key))
     }
 
-    pub(super) fn next_entry_start_after(
+    pub(super) fn next_dictionaryEntry_begin_after(
         &mut self,
         wanted: u32,
     ) -> Result<Option<u32>, DictionaryReadError> {

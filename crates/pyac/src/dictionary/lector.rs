@@ -229,7 +229,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             ));
         }
         let next = if self.version_five || self.version_eight {
-            self.next_entry_start_after(offset)?.unwrap_or(entries_end)
+            self.next_dictionaryEntry_begin_after(offset)?.unwrap_or(entries_end)
         } else {
             let canonical = self.section("canonical-index")?;
             next_canonical_offset_after(&mut self.source, &canonical, offset)?
