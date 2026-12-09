@@ -7,6 +7,14 @@ either given or already grounded.
 Ordered by value per token: the first item removes teacher work on every run that
 follows, so it pays for itself.
 
+> **Status: attempted, failed, withdrawn as written.** The student made 239
+> identical tool calls reading DSH event declarations and spent 22.6M tokens
+> without touching the repository. The task gave it a 300 MB dependency checkout
+> to search and no accept signal until the very end, so it had no way to tell a
+> productive call from a futile one. If it is retried, it needs a self-check —
+> "if two consecutive calls read the same file, stop and report ABORTED" — and a
+> narrower entry point. Do not hand this to a student again as written.
+
 ## 1. Make the ratio report itself on completion
 
 `scripts/ratio.sh` exists but has to be remembered. Make it fire automatically.
