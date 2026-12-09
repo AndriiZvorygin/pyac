@@ -1,0 +1,72 @@
+# Task bank
+
+Tasks ready to hand to a student. Each is goal-shaped, has a measured accept
+predicate, and needs no vocabulary decision from the teacher — the word to use is
+either given or already grounded.
+
+Ordered by value per token: the first item removes teacher work on every run that
+follows, so it pays for itself.
+
+## 1. Make the ratio report itself on completion
+
+`scripts/ratio.sh` exists but has to be remembered. Make it fire automatically.
+
+- **Goal.** A student that finishes a task should not need to be asked for the
+  ratio. Find where the DSH harness delivers subagent completion notices, and
+  make the ratio lines appear in them — either by a hook on the subagent tool, a
+  wrapper the dispatch prompt calls, or an extension of the template's report
+  block.
+- **BASELINE:** `scripts/ratio.sh` prints the current figures (student 19.2M /
+  teacher 64.0M, 23:77 at the time of writing).
+- **ACCEPT:** trigger one subagent that does a trivial task, and the completion
+  notice contains both ratio lines without anyone running `scripts/ratio.sh`.
+  `cargo build --release --all-targets` succeeds.
+- **Judgement.** Whether to solve it in the harness, in the template, or in a
+  script. The harness is a checkout at
+  `/home/htaf/.nvm/versions/node/v24.22.1/lib/node_modules/@deepseek-ai/dsh/`;
+  read it before choosing.
+
+## 2. Ground the remaining teacher prose
+
+Teacher prose that names a non-word teaches the student a wrong name. Several
+strata notes use words the dictionary does not carry.
+
+- **Goal.** Run `pyac-dictionary refine-name` over every word in
+  `notes/strata/task-template.md` and `notes/strata/complexity-task.md`, and
+  rewrite any ungrounded word. The prompt is the student's whole world; it should
+  not be teaching vocabulary the gate rejects.
+- **BASELINE:** `refine-name kwon <words>` per file.
+- **ACCEPT:** every content word in both files is grounded, and the files stay
+  under 4KB.
+- **Do not** change the tasks' meaning, and do not substitute a word that
+  changes what the student is being asked to do.
+
+## 3. The smallest task, for the cost curve
+
+The cost curve has one point. It needs a trivial task to compare against.
+
+- **Goal.** Rename one grounded identifier in one file — for example a single
+  `fn take_word_line` helper. One file, one name, one call site.
+- **ACCEPT:** the rename is complete, `cargo build` passes, and the run reports
+  its own ratio.
+- **Why.** It sets the floor: how many tokens a student spends on a task with no
+  judgement in it at all. Any larger task's cost is only interpretable against
+  that floor.
+
+## 4. Reduce the next densest procedure
+
+`decode_index_pack` went 70 to 51. The next hardest in the crate:
+
+```
+cargo run --release -q -p pyac --bin pyac-complexity -- $(git ls-files 'crates/pyac/src/*.rs') | head -6
+```
+
+- **Goal.** Same shape as `complexity-task.md`, applied to the second entry on
+  that list.
+- **ACCEPT:** that procedure's `nest+branch` drops at least 25%, statement count
+  stays within 10%, suite is clean, and the naming gate does not rise above its
+  baseline (661).
+- **Note.** Check every new name with `refine-name` first. The grounded pool is
+  narrow — at the time of writing, `read take tell form word line part group
+  index` — so plan names around it rather than discovering the constraint after
+  writing them.
