@@ -860,9 +860,9 @@ pub(crate) fn section_scheduler_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CO
     for (name, value) in [(0xaa90, 1), (0xa86a, 2)] {
         let mut programlet = LOCAL_NUMBER_PROGRAMLET;
         programlet[2][2] = value;
-        codelets.push(marker(name, 0x5217));
+        codelets.push(label(name, 0x5217));
         codelets.extend(programlet);
-        codelets.push(marker(name, 0x4e27));
+        codelets.push(label(name, 0x4e27));
     }
     codelets
 }
