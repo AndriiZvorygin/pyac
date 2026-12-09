@@ -87,7 +87,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
-    let vector_lane_codelets = vector_lane_worker_probe_instructions();
+    let vector_lane_codelets = vector_lane_worker_probe_codelets();
     let vector_lane_pack_bytes = pyac::encode_pack(&vector_lane_codelets)?;
     let vector_lane_pack = pyac::decode_pack(&vector_lane_pack_bytes)?;
     let vector_lane_values = pyac::execute_pack(&vector_lane_pack)?;
@@ -108,7 +108,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
-    let vector_dependency_codelets = vector_dependency_probe_instructions();
+    let vector_dependency_codelets = vector_dependency_probe_codelets();
     let vector_dependency_pack_bytes = pyac::encode_pack(&vector_dependency_codelets)?;
     let vector_dependency_pack = pyac::decode_pack(&vector_dependency_pack_bytes)?;
     let vector_dependency_values = pyac::execute_pack(&vector_dependency_pack)?;
@@ -164,7 +164,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
-    let vector_f64_lane_codelets = vector_f64_lane_probe_instructions(2.0);
+    let vector_f64_lane_codelets = vector_f64_lane_probe_codelets(2.0);
     let vector_f64_lane_pack_bytes = pyac::encode_pack(&vector_f64_lane_codelets)?;
     let vector_f64_lane_pack = pyac::decode_pack(&vector_f64_lane_pack_bytes)?;
     let vector_f64_lane_values = pyac::execute_pack(&vector_f64_lane_pack)?;
@@ -185,7 +185,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
-    let vector_f64_divide_by_zero_codelets = vector_f64_lane_probe_instructions(0.0);
+    let vector_f64_divide_by_zero_codelets = vector_f64_lane_probe_codelets(0.0);
     let vector_f64_divide_by_zero_pack_bytes =
         pyac::encode_pack(&vector_f64_divide_by_zero_codelets)?;
     let vector_f64_divide_by_zero_pack = pyac::decode_pack(&vector_f64_divide_by_zero_pack_bytes)?;

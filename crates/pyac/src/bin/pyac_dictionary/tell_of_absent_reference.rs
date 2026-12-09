@@ -1,4 +1,4 @@
-//! Count entries that have no source link, source gloss, or internal form link.
+//! Tell of entries carrying no reference, quote, or internal form link.
 //!
 //! `count-entries-lacking-source-link <volume.pyac>` reports how many entries
 //! lack all three coverage mechanisms: external citations (source links), extracted
@@ -7,10 +7,10 @@
 //! describes, updated for the current `kwon/` layout.
 
 use super::*;
-use pyac::dictionary::{read_volume, DictionaryVolumeEntry};
+use pyac::dictionary::{DictionaryVolumeEntry, read_volume};
 use std::fs;
 
-pub(super) fn count_entries_lacking_source_link(
+pub(super) fn tell_of_absent_reference(
     args: &[String],
 ) -> Result<Value, Box<dyn std::error::Error>> {
     if args.len() != 2 {
@@ -26,13 +26,13 @@ pub(super) fn count_entries_lacking_source_link(
 
     let scan_start = Instant::now();
     let total_entries = volume.entries.len();
-    
+
     // Count entries with each coverage mechanism
     let mut at_least_one_source_link = 0;
     let mut at_least_one_source_gloss = 0;
     let mut at_least_one_word_form = 0;
     let mut at_least_one_grammatical_form = 0;
-    
+
     // Count entries lacking all coverage
     let mut lacking_all_coverage: Vec<&DictionaryVolumeEntry> = Vec::new();
 
@@ -42,10 +42,18 @@ pub(super) fn count_entries_lacking_source_link(
         let has_word_form = !entry.word_form.is_empty();
         let has_grammatical_form = !entry.grammatical_form.is_empty();
 
-        if has_source_link { at_least_one_source_link += 1; }
-        if has_source_gloss { at_least_one_source_gloss += 1; }
-        if has_word_form { at_least_one_word_form += 1; }
-        if has_grammatical_form { at_least_one_grammatical_form += 1; }
+        if has_source_link {
+            at_least_one_source_link += 1;
+        }
+        if has_source_gloss {
+            at_least_one_source_gloss += 1;
+        }
+        if has_word_form {
+            at_least_one_word_form += 1;
+        }
+        if has_grammatical_form {
+            at_least_one_grammatical_form += 1;
+        }
 
         // An entry is uncovered if it has none of these
         if !has_source_link && !has_source_gloss && !has_word_form && !has_grammatical_form {
@@ -60,11 +68,13 @@ pub(super) fn count_entries_lacking_source_link(
         .iter()
         .take(50)
         .map(|entry| {
-            let english_surfaces: Vec<String> = entry.translation.iter()
+            let english_surfaces: Vec<String> = entry
+                .translation
+                .iter()
                 .filter(|f| f.language == "en")
                 .map(|f| f.surface.clone())
                 .collect();
-            
+
             json!({
                 "key": entry.identifier,
                 "englishSurfaces": english_surfaces,
