@@ -163,7 +163,7 @@ pub(super) fn lookup_dictionaryEntry(args: &[String]) -> Result<Value, Box<dyn s
 }
 
 /// Spell a key as its Pyac spelling.
-fn spell_key(key: &[u16]) -> Result<String, Box<dyn std::error::Error>> {
+fn key_spelling(key: &[u16]) -> Result<String, Box<dyn std::error::Error>> {
     let mut result = String::new();
     for (i, &word) in key.iter().enumerate() {
         if i > 0 {
