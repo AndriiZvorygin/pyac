@@ -48,7 +48,26 @@ is_student_session() {
     zstdcat "$log" 2>/dev/null | grep -q -e "strata/task-template.md" -e "strata-task-template.md"
 }
 
-TEACHER_ID="${DSH_SESSION_ID:?DSH_SESSION_ID is not set}"
+# The teacher is the session that dispatched the students. A student running this
+# script has its own id in DSH_SESSION_ID, so taking it at face value makes the
+# student count itself as the teacher and report "100:0 ON TARGET" — which one
+# run did. Honour an explicit override, and detect the student case.
+TEACHER_ID="${STRATA_TEACHER_SESSION:-${DSH_SESSION_ID:?DSH_SESSION_ID is not set}}"
+
+# A session that has read the task template is a student, not the teacher.
+self_log=$(find "$HOME/.dsh/sessions" -maxdepth 3 -type f -path "*/$TEACHER_ID/session.v4.jsonl.zstd" 2>/dev/null | head -1)
+# The reliable signal: every dispatched session carries a `subagent/descriptor`
+# record with its provider and model. The teacher has none. Reading the template
+# is not the signal, because the teacher reads it too.
+if [ -n "$self_log" ] && zstdcat "$self_log" 2>/dev/null | head -20 | grep -q "subagent/descriptor"; then
+    cat <<'NOTE'
+ratio: this session is a student, so it cannot measure the teacher:student ratio.
+       The ratio is computed from the teacher's side. Report the numbers you have
+       (BASELINE, AFTER, CHANGED, VERDICT) and leave the ratio line to the teacher.
+
+NOTE
+    exit 0
+fi
 TEACHER_TOKENS=$(tokens_of "$TEACHER_ID")
 
 if [ $# -gt 0 ]; then
