@@ -60,7 +60,6 @@ semantically wrong) is confirmed in the Round-2 name-alignment pass, not here.
 | ungrounded word | grounded replacement(s) | single-word violations |
 |----------------|------------------------|-----------------------:|
 | `typed` | `specified` / `assigned` / `labeled` | 10 |
-| `parse` | `read` / `decode` | 9 |
 | `source` | `base` | 7 |
 | `pack` | `cluster` / `group` | 7 |
 | `signature` | `form` | 5 |
@@ -69,10 +68,35 @@ semantically wrong) is confirmed in the Round-2 name-alignment pass, not here.
 | `header` | `top` | 3 |
 | `volume` | `tome` | 3 |
 
+## Guards against oversimplification (collision of meaning)
+
+A bulk rename must not fold two distinct concepts into one word. `parse` → `read`
+was rejected: `read` is already the universal verb for `scan`/`render`/`parse`
+(entries above), so renaming `parse_*` → `read_*` would collapse "parsing" into
+"reading" and oversimplify the names. Before bulk-replacing word W → T:
+
+1. **Check T is not already a catch-all.** If T is the established target of
+   several other source words (e.g. `read`), do not add W to it. Find a more
+   specific grounded word for W.
+2. **Check for name collisions.** After the rename, no two functions in the same
+   scope may share a name, and the rename must not create a name that already
+   exists for a different operation. `cargo build --release --all-targets` catches
+   same-module duplicates; grep for the new name across the crate to catch
+   cross-module ones.
+3. **Try conjugations and the lemma before giving up.** A bare word may be
+   ungrounded while a related form is grounded. `parse` is ungrounded, but
+   `parser` is a complete unique translation (`pyac dict from en parser`,
+   Open English WordNet 2025 `n:06589545-n`, "a computer program that divides
+   code up into functional components"). When `grounding kwon <word>` says
+   un-grounded, try the noun/verb conjugations (`-er`, `-ing`, `-ed`, plural) and
+   search the entry's translations for the lemma. A grounded conjugation is a
+   legitimate replacement; a catch-all is not.
+
 Words with **no grounded replacement found** (vocabulary gaps — need a new
 dictionary entry or a gate skip, not a rename): `codelet`, `numeric`, `text`,
 `frame`, `relation`, `synsets`, `operation`, `offsets`, and the type names
-`u16` / `f32` / `float` / `float64`.
+`u16` / `f32` / `float` / `float64`. `parse` is NOT a gap — `parser` is grounded;
+use the conjugation/lemma route, not `read`.
 
 ## Words that are NOT grounded (do not use)
 
