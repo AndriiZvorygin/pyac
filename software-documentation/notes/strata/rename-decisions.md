@@ -57,16 +57,17 @@ grounded, so a bulk rename of one word in a multi-word name does not clear it
 unless the other words are also replaced. Fit (the "render trap": grounded but
 semantically wrong) is confirmed in the Round-2 name-alignment pass, not here.
 
-| ungrounded word | grounded replacement(s) | single-word violations |
-|----------------|------------------------|-----------------------:|
-| `typed` | `specified` / `assigned` / `labeled` | 10 |
-| `source` | `base` | 7 |
-| `pack` | `cluster` / `group` | 7 |
-| `signature` | `form` | 5 |
-| `sequence` | `order` | 4 |
-| `record` | `note` | 3 |
-| `header` | `top` | 3 |
-| `volume` | `tome` | 3 |
+| ungrounded word | grounded replacement(s) | tokens | verdict |
+|----------------|------------------------|-------:|---------|
+| `record` | `note` | 10 | **pick** — `note` has 0 existing uses; fits dictionary records/entries |
+| `source` | `base` | 16 | established for `entry_source`; stretch for glyph source |
+| `pack` | `cluster` / `group` | 23 | fit doubtful — a `PyacPack` is a codelet bundle |
+| `header` | `top` | 12 | fit doubtful — header is a `QuoteHeader` structure |
+| `sequence` | `order` | — | `order` already has 6 uses |
+| `signature` | ~~`form`~~ | 23 | **blocked** — `form` over-used (10); no clean replacement |
+| `volume` | `tome` | — | |
+| `typed` | `specified` | — | **done** (B1, `2378bad`) |
+| `decodes` | `decode` (lemma) | 10 | clean conjugation route; same concept, not a catch-all fold |
 
 ## Guards against oversimplification (collision of meaning)
 
@@ -77,7 +78,11 @@ was rejected: `read` is already the universal verb for `scan`/`render`/`parse`
 
 1. **Check T is not already a catch-all.** If T is the established target of
    several other source words (e.g. `read`), do not add W to it. Find a more
-   specific grounded word for W.
+   specific grounded word for W. Measured 2026-12-09 — existing `fn` uses of the
+   candidate target inside `crates/pyac/src`: `form` 10, `specified` 10, `order`
+   6, `group` 4, `base` 1, `note` 0, `top` 0, `cluster` 0, `assigned` 0,
+   `labeled` 0. Treat five or more as over-used and do not fold another concept
+   into it.
 2. **Check for name collisions.** After the rename, no two functions in the same
    scope may share a name, and the rename must not create a name that already
    exists for a different operation. `cargo build --release --all-targets` catches
