@@ -157,7 +157,7 @@ fn validate_metadata(metadata: &DictionaryMetadata) -> Result<(), DictionaryVolu
     Ok(())
 }
 
-fn canonicalize_entry(entry: &mut DictionaryVolumeEntry) {
+fn form_dictionaryEntry(entry: &mut DictionaryVolumeEntry) {
     entry.translation.sort_by(|left, right| {
         let left_normalized: String = left.surface.nfc().collect();
         let right_normalized: String = right.surface.nfc().collect();
@@ -275,7 +275,7 @@ fn encode_dictionary_parts(
     let mut metadata_copy = volume.metadata.clone();
     metadata_copy.languages.sort();
     let mut input_entries = volume.entries.clone();
-    input_entries.iter_mut().for_each(canonicalize_entry);
+    input_entries.iter_mut().for_each(form_dictionaryEntry);
     input_entries.sort_unstable_by(|left, right| left.identifier.cmp(&right.identifier));
     for entry in &input_entries {
         let mut exact_wordnet_senses = std::collections::BTreeMap::<
