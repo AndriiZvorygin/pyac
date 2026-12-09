@@ -62,7 +62,7 @@ pub fn parse_sequential(source: &str) -> Result<Sequential, SequentialParseError
             continue;
         }
 
-        let element = parse_entry(trimmed)
+        let element = read_dictionaryEntry(trimmed)
             .ok_or_else(|| SequentialParseError::InvalidEntry(line_num + 2, trimmed.to_string()))?;
 
         seq.push(element.payload);
@@ -72,7 +72,7 @@ pub fn parse_sequential(source: &str) -> Result<Sequential, SequentialParseError
 }
 
 /// Parse a single entry line.
-fn parse_entry(line: &str) -> Option<SequentialElement> {
+fn read_dictionaryEntry(line: &str) -> Option<SequentialElement> {
     // Format: ob <type> <value> from num <ordinal> be <type> ya
     // or:     ob text "..." from num N be text ya
     // or:     ob number N from num N be number ya
