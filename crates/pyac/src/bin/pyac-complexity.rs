@@ -65,7 +65,7 @@ impl ProcedureComplexity {
 
 /// Remove comments and string/char literals so a keyword inside text is not
 /// mistaken for control flow.
-fn take_word_line(line: &str) -> String {
+fn form_word_line(line: &str) -> String {
     let characters: Vec<char> = line.chars().collect();
     let mut out = String::with_capacity(line.len());
     let mut index = 0;
@@ -133,7 +133,7 @@ fn tell_of_word_line(body: &[String]) -> (usize, usize, usize) {
     };
 
     for raw in lines {
-        let line = take_word_line(raw);
+        let line = form_word_line(raw);
         let stripped = line.trim();
         if stripped.is_empty() {
             continue;
