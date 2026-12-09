@@ -135,7 +135,7 @@ fn edited_volume_rebuilds_its_companion_and_still_supports_key_reads_alone() {
 
     let mut volume_only =
         DictionaryFileReader::open(std::io::Cursor::new(edited)).expect("open without companion");
-    assert!(volume_only.read_entry(&[0xa96a, 0x6c22]).is_ok());
+    assert!(volume_only.read_dictionaryEntry(&[0xa96a, 0x6c22]).is_ok());
     assert!(matches!(
         volume_only.lookup_surface("fr", "vacciné"),
         Err(DictionaryReadError::MissingIndex)
