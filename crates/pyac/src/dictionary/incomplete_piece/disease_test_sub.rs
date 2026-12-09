@@ -21,7 +21,7 @@ fn shard_names_use_two_letter_prefixes() {
 }
 
 #[test]
-fn every_committed_entry_matches_its_shard_prefix() {
+fn every_committed_dictionaryEntry_order_group_prefix() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .ancestors()
         .nth(2)
