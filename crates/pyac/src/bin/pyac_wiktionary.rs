@@ -62,7 +62,7 @@ pub fn plan(
             .iter()
             .find(|link| link.dataset.eq_ignore_ascii_case(DATASET))
             .map(|link| (link.release.clone(), link.identifier.clone()));
-        if existing.is_none() && has_paired_gloss(entry) {
+        if existing.is_none() && paired_translation(entry) {
             continue;
         }
         let surfaces: Vec<String> = entry
@@ -373,7 +373,7 @@ fn encode_path_segment(value: &str) -> String {
     encoded
 }
 
-fn has_paired_gloss(entry: &DictionaryVolumeEntry) -> bool {
+fn paired_translation(entry: &DictionaryVolumeEntry) -> bool {
     entry.source_links.iter().any(|link| {
         entry.source_glosses.iter().any(|gloss| {
             gloss.dataset == link.dataset
