@@ -93,15 +93,15 @@ pub fn canonical_pyac_spelling(surface: &str) -> Option<String> {
     let trimmed = surface.trim();
     if !trimmed.is_empty() && !trimmed.contains(char::is_whitespace) {
         if let Ok(identity) = pyac_vliw_core::word_code::encode(trimmed) {
-            return Some(spell_words(&[identity]));
+            return Some(words_spelling(&[identity]));
         }
         if let Ok(identity) = pyac_vliw_core::word_code::encode_ipa(trimmed) {
-            return Some(spell_words(&[identity]));
+            return Some(words_spelling(&[identity]));
         }
     }
 
     if let Some(words) = encode_words(surface) {
-        return Some(spell_words(&words));
+        return Some(words_spelling(&words));
     }
 
     // The encoder rejected it, so a piece is an IPA reading. Lower each piece and
@@ -119,7 +119,7 @@ pub fn canonical_pyac_spelling(surface: &str) -> Option<String> {
         }
         lowered.push_str(std::str::from_utf8(&reading[..length]).ok()?);
     }
-    encode_words(&lowered).map(|words| spell_words(&words))
+    encode_words(&lowered).map(|words| words_spelling(&words))
 }
 
 /// The word identities the encoder produces for a spelling.
@@ -141,7 +141,7 @@ fn encode_words(surface: &str) -> Option<Vec<u16>> {
 }
 
 /// The canonical spelling of a run of word identities.
-fn spell_words(words: &[u16]) -> String {
+fn words_spelling(words: &[u16]) -> String {
     words
         .iter()
         .map(|word| {
