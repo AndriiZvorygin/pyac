@@ -1,4 +1,8 @@
 #![forbid(unsafe_code)]
+// A hyphenated dictionary gloss is one concept, spelled as one camelCase
+// word: `dictionary-entry` is `dictionaryEntry`. That is deliberate, so the
+// usual snake_case lint does not apply to it.
+#![allow(non_snake_case)]
 
 mod assimilative_intake;
 pub mod enumeration_book;

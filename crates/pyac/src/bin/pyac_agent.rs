@@ -1,3 +1,4 @@
+#![allow(non_snake_case)]
 //! Agent interface: JSON in, JSON out.
 //!
 //! This binary implements the agent front door for the Pyac dictionary. It accepts

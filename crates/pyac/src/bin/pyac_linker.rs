@@ -1,3 +1,4 @@
+#![allow(non_snake_case)]
 //! Add WordNet citations and their exact glosses where a dictionary entry has an
 //! English surface in Open English WordNet.
 //!
@@ -211,7 +212,7 @@ fn ancestors(graph: &WordNetGraph, identifier: &str) -> BTreeSet<String> {
 /// Score every candidate sense for one entry.
 ///
 /// Returns `None` when no surface resolves to a lemma at all.
-fn score_entry(
+fn amount_dictionaryEntry(
     graph: &WordNetGraph,
     sumo: Option<&SumoCrosswalk>,
     entry: &DictionaryVolumeEntry,
@@ -413,7 +414,7 @@ pub fn plan(
             report.no_surface += 1;
             continue;
         };
-        match score_entry(graph, sumo, entry, &known, &claimed, &spelling) {
+        match amount_dictionaryEntry(graph, sumo, entry, &known, &claimed, &spelling) {
             None => report.no_lemma += 1,
             Some(decision) if decision.chosen().is_some() => {
                 let chosen = decision.chosen().expect("guard checked the chosen sense");

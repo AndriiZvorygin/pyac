@@ -1,3 +1,4 @@
+#![allow(non_snake_case)]
 use pyac::dictionary::DictionaryFileReader;
 use std::fs::File;
 

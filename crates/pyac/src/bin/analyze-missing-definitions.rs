@@ -1,3 +1,4 @@
+#![allow(non_snake_case)]
 //! Comprehensive analysis of entries missing definitions, with categorization and recommendations.
 
 use pyac::dictionary::read_volume;
