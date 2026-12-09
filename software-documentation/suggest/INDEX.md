@@ -1,0 +1,16 @@
+# Suggestions Index
+
+Running log of articles, suggestions, and documents sorted through. Each entry links to its own doc in this folder.
+
+| Date | Title / Topic | Source | Status | Doc |
+|------|---------------|--------|--------|-----|
+| 2026-12-09 | Gemini 4 Neon + Local Qwen4-35B orchestrator/worker pattern (4x usage savings) | [X article @bebuu_ai](https://x.com/bebuu_ai/status/2129594519897460892) | sorted | [gemini4-neon-local-qwen4-worker.md](2026-12-09-gemini4-neon-local-qwen4-worker.md) |
+| 2026-12-09 | Comparison: bebuu pattern vs our DSH strata setup | [article](2026-12-09-gemini4-neon-local-qwen4-worker.md) + `~/pyac/pyac/software-documentation/notes/strata/teacher-handoff.md` | sorted | [compare-bebuu-vs-dsh-strata.md](2026-12-09-compare-bebuu-vs-dsh-strata.md) |
+
+## Status legend
+- `captured` — raw notes saved
+- `sorted` — categorized/summarized
+- `actioned` — decision made or change applied
+
+## Related folders
+- `../minds/` — LLM model profiles; suggest articles often feed stats into mind docs

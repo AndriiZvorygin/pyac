@@ -1,5 +1,5 @@
 #!/bin/sh
-# Score a strata run against notes/strata/rubric.md.
+# Score a strata run against software-documentation/notes/strata/rubric.md.
 #
 # Usage:
 #   scripts/check-run.sh <session-dir-or-id> [--append-baseline N] [--gate-baseline N]

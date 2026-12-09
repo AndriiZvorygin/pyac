@@ -296,7 +296,7 @@ where
 /// A ceremony definition is recognised by its mood (`MOOD_DEFINITION`), its verb,
 /// and the verb word(s). Holy ceremonies have a one-word verb `sric` (CEREMONY);
 /// public ceremonies have a two-word verb `hsik sric` (PUBLIC CEREMONY) that may
-/// touch the host. See `notes/holy-and-public-ceremonies.md`.
+/// touch the host. See `software-documentation/notes/holy-and-public-ceremonies.md`.
 pub(super) fn is_ceremony_definition(
     sentence: &ParsedSentence,
     tokens: &SentenceView<'_, impl VliwWord>,

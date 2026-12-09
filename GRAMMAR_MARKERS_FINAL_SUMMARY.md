@@ -42,9 +42,9 @@ All grammar markers now have usage explanations with documentation citations:
 - **NEW**: sequence_context_, quantity_context_, limit_context_
 
 ### Documentation Citations Used
-- `docs/27-pyash-vliw-isa.md` - for moods and cases
-- `docs/pyac-sentence-lowering.md` - for markers and particles
-- `docs/pyac-vliw-semantic-slices.md` - for contexts
+- `software-documentation/design-specification/27-pyash-vliw-isa.md` - for moods and cases
+- `software-documentation/design-specification/pyac-sentence-lowering.md` - for markers and particles
+- `software-documentation/design-specification/pyac-vliw-semantic-slices.md` - for contexts
 
 ## Current Dictionary State
 

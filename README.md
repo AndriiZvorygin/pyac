@@ -22,7 +22,10 @@ crates/gpu/cuda-kernel  PTX/CUDA kernel
 crates/gpu/worker       the GPU runtime service: wgpu + CUDA, HTTP execute API
 container/              the CUDA image build (cubin compiled at build time)
 dictionary/             the vocabulary: authored source, and how to build it
-docs/                   the normative specifications this code implements
+software-documentation/  all documentation: design-specification/ (the
+                         normative specs this code implements), notes/
+                         (design notes and handoffs), suggest/ (articles and
+                         suggestions), minds/ (model profiles)
 ```
 
 External dependencies, by crate:
@@ -90,7 +93,7 @@ lookup tutorial.
 
 The same CLI has a bounded English-to-Pyac sentence path. It emits a complete
 `.pyac` pack only when the full paragraph resolves; see
-[`docs/pyac-sentence-lowering.md`](docs/pyac-sentence-lowering.md) for the
+[`software-documentation/design-specification/pyac-sentence-lowering.md`](software-documentation/design-specification/pyac-sentence-lowering.md) for the
 supported grammar and refusal behavior:
 
 ```sh
@@ -115,7 +118,7 @@ remaining codelets are the payload. This crate executes sentences lowered into
 codelets: numbers, vectors, conditionals, programlets with routines and frames,
 storage sections, and the index-word dispatch that resolves a verb by its case
 and noun-class signature. Rust is the normative implementation — see
-`docs/parity-gate.md`.
+`software-documentation/design-specification/parity-gate.md`.
 
 ## Pyac spelling and pronunciation
 
@@ -127,7 +130,7 @@ and reads those fields back; it does not look up each word in a pronunciation
 table. The Rust word codec converts between HNUCs, glyph-default ASCII spellings,
 raw IPA, and historical `2`/`7` aliases. Glyph `.pya` source writes low/high
 tones as `u`/`i`; older `2`/`7` source remains accepted. See [the pronunciation
-guide](docs/pyac-pronunciation.md) for the correspondence table and format
+guide](software-documentation/design-specification/pyac-pronunciation.md) for the correspondence table and format
 boundary.
 
 ## Relation to `pyash`
@@ -136,7 +139,7 @@ boundary.
 from. It keeps the language, the applications, the agents, and the runtime. This
 repository is the compiled core: the ISA, its execution, and the vocabulary.
 
-The authority story is already settled in the extracted `docs/parity-gate.md`: the
+The authority story is already settled in the extracted `software-documentation/design-specification/parity-gate.md`: the
 JavaScript interpreter is **historical and out of scope**, and the Rust
 implementation is normative. This is not a fork of the reference implementation;
 it is the reference implementation, separated from the tree it grew in.

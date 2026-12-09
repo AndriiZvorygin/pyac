@@ -10,7 +10,7 @@ updated. Updating the worker does not rebuild or restart Housekeeper.
 The CUDA image runs the same Rust semantics core, including typed dispatch,
 from an offline-assembled `sm_86` cubin. The CUDA and Vulkan images are separate
 deployment paths; use the CUDA commands below for cubin changes. Host-specific
-verification history is recorded in `docs/rust-vliw-verification-ledger.md`.
+verification history is recorded in `software-documentation/design-specification/rust-vliw-verification-ledger.md`.
 Housekeeper uses the same `pyac-pack-execute` execution protocol for both
 backends. The CUDA image includes only the runtime, cubin, and build metadata:
 there is no PTX, compiler, or fallback to Vulkan or CPU.

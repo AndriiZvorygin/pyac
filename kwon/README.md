@@ -4,7 +4,7 @@ The Pyac spelling is the identity of each entry. This directory carries the
 authored glyph source and the compiled volume:
 
 The glyphs use an ASCII spelling with a defined phonemic reading (`c` is /ʃ/,
-for example). See [the pronunciation guide](../docs/pyac-pronunciation.md) for
+for example). See [the pronunciation guide](../software-documentation/design-specification/pyac-pronunciation.md) for
 the IPA correspondence and the distinction between pronunciation and the
 dictionary key.
 
@@ -146,5 +146,5 @@ The more specific **email address**, Pyac key `hmet hdiis`, is linked to SUMO
 The derived companion indexes definition tokens from source glosses and exact
 source-link relationships. It uses the same Pyac key identity as the volume;
 WordNet identifiers remain citations. See the dictionary format's
-[lookup-index rules](../docs/pyac-vliw-dictionary.md#4-lookup-indexes) for query
+[lookup-index rules](../software-documentation/design-specification/pyac-vliw-dictionary.md#4-lookup-indexes) for query
 normalization and the exact-match boundary.

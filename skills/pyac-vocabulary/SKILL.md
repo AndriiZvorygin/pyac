@@ -135,7 +135,7 @@ root. This is the legacy C `code_ACC_type` rule, reproduced in Rust as
 delegates to it. The trailing-underscore marker is a separate convention that
 marks an *English gloss* as a grammatical lexeme for linking; the shape rule
 classifies the *Pyac spelling* at the codec level. See
-`docs/27-pyash-vliw-isa.md` section 4.1.2.
+`software-documentation/design-specification/27-pyash-vliw-isa.md` section 4.1.2.
 
 ## Values
 
@@ -245,13 +245,13 @@ artifacts byte-for-byte before writing them.
 
 | question | file |
 |---|---|
-| the instruction set, word classes, quote framing | `docs/27-pyash-vliw-isa.md` |
-| the volume format, record kinds, indexes | `docs/pyac-vliw-dictionary.md` |
-| the pack + catalog pair | `docs/pyac-vliw-database.md` |
-| decoding and dispatch | `docs/pyash-vliw-decode-and-dispatch.md` |
+| the instruction set, word classes, quote framing | `software-documentation/design-specification/27-pyash-vliw-isa.md` |
+| the volume format, record kinds, indexes | `software-documentation/design-specification/pyac-vliw-dictionary.md` |
+| the pack + catalog pair | `software-documentation/design-specification/pyac-vliw-database.md` |
+| decoding and dispatch | `software-documentation/design-specification/pyash-vliw-decode-and-dispatch.md` |
 | where the vocabulary's evidence comes from | `dictionary/SOURCES.md` |
 | the word codec and glyph packing | `crates/pyac-vliw-core/src/semantics_runtime/word_code.rs` |
 | the record encoder | `crates/pyac/src/dictionary/wire.rs` |
 | the record decoder | `crates/pyac/src/dictionary/decode.rs` |
 | the tablet parser (glyph text → codelets) | `crates/pyac-vliw-core/src/semantics_runtime/text_encode.rs` |
-| Pyac grammar: cases, type markers, compositional case grid | `docs/pyac-grammar-reference.md` |
+| Pyac grammar: cases, type markers, compositional case grid | `software-documentation/design-specification/pyac-grammar-reference.md` |

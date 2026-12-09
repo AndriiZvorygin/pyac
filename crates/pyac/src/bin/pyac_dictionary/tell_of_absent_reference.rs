@@ -3,7 +3,7 @@
 //! `count-entries-lacking-source-link <volume.pyac>` reports how many entries
 //! lack all three coverage mechanisms: external citations (source links), extracted
 //! definitions (source glosses), and internal word-form relationships (word forms or
-//! grammatical forms). This is the audit that `notes/atom-citation-audit-2026-12-04.md`
+//! grammatical forms). This is the audit that `software-documentation/notes/atom-citation-audit-2026-12-04.md`
 //! describes, updated for the current `kwon/` layout.
 
 use super::*;

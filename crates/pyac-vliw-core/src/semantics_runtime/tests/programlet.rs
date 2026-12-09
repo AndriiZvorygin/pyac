@@ -380,7 +380,7 @@ fn rejects_incomplete_or_malformed_programlet_sentence_headers() {
 
 // Public ceremony recognition tests are pending: the sentence construction
 // pattern needs more investigation. The is_public_ceremony function is implemented
-// and exported; see notes/holy-and-public-ceremonies.md for the design.
+// and exported; see software-documentation/notes/holy-and-public-ceremonies.md for the design.
 
 #[path = "programlet_conditionals.rs"]
 mod conditionals;

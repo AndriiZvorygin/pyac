@@ -17,7 +17,7 @@ use std::path::Path;
 /// These are grammar markers, not vocabulary words — they don't need dictionary lookup.
 fn structural_marker_map() -> HashMap<&'static str, &'static str> {
     let mut map = HashMap::new();
-    // Case markers (from docs/pyac-grammar-reference.md)
+    // Case markers (from software-documentation/design-specification/pyac-grammar-reference.md)
     map.insert("su", "na");           // nominative_case_
     map.insert("ob", "ka");           // accusative_case_
     map.insert("as", "swih");         // essive

@@ -39,9 +39,9 @@ Successfully added usage explanations to approximately **75 grammar markers** th
 - time_context_, under_context_, space_context_, social_context_, state_context_
 
 ### Documentation Citations Used
-- `docs/27-pyash-vliw-isa.md` - for moods and cases
-- `docs/pyac-sentence-lowering.md` - for markers and particles
-- `docs/pyac-vliw-semantic-slices.md` - for contexts
+- `software-documentation/design-specification/27-pyash-vliw-isa.md` - for moods and cases
+- `software-documentation/design-specification/pyac-sentence-lowering.md` - for markers and particles
+- `software-documentation/design-specification/pyac-vliw-semantic-slices.md` - for contexts
 
 ## Current Dictionary State
 

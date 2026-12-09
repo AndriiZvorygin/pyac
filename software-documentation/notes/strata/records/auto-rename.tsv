@@ -1,0 +1,18 @@
+ts	level	run	before	after	status	commit	note
+2026-12-09T10:30:27-0500	xhigh	1	625	624	PASS	2dff40c	choose_unique_translation->opt_unique_translation calls~35 1.4Mtok
+2026-12-09T10:42:01-0500	high	2	624	623	PASS	ce07904	spell_key->key_spelling calls~25 3.9Mtok (abandoned iterate_in_order: no fit)
+2026-12-09T10:57:12-0500	xhigh	3	623	622	PASS	9d1867d	char_at->letter_at calls~45 2.3Mtok (student left dirty; already committed)
+2026-12-09T11:02:53-0500	high	4	622	621	PASS	cc88f10	key_to_string->key_to_spelling calls~20 1.0Mtok
+2026-12-09T11:11:45-0500	xhigh	5	621	620	PASS	1488078	spell_sentence->sentence_spelling calls~48 2.8Mtok
+2026-12-09T11:21:09-0500	high	6	620	619	PASS	5d66cf0	lookup_forms->lookup_spelling calls~28 0.9Mtok
+2026-12-09T11:34:50-0500	xhigh	7	619	618	PASS	ac2a0e8	spell->word_spelling calls~14 1.4Mtok
+2026-12-09T11:41:51-0500	high	8	618	617	PASS	de25c00	check_surface->tell_surface calls~23 1.1Mtok
+2026-12-09T11:45:56-0500	xhigh	9	617	616	PASS	77c06e2	spell_key->key_spelling calls~18 (analyze-missing-definitions.rs) 1.0Mtok
+2026-12-09T11:49:33-0500	high	10	616	615	PASS	43123b1	spell_key->key_spelling calls~22 (pyac.rs + pyac_curation.rs) 1.2Mtok
+2026-12-09T11:53:19-0500	xhigh	11	615	614	PASS	0f9970e	spell_key->key_spelling calls~35 (analyze-grammar-uniques.rs) 1.5Mtok
+2026-12-09T11:59:39-0500	high	12	614	613	PASS	4227cad	spell_key->key_spelling calls~40 (enforce_naming.rs) 2.8Mtok
+2026-12-09T12:03:35-0500	xhigh	13	613	612	PASS	10ea17e	spell_key->key_spelling calls~20 (list-missing-definitions.rs) 0.66Mtok
+2026-12-09T12:07:32-0500	high	14	612	611	PASS	90852e2	translate_corpus->interpret_corpus calls~30 (translate_corpus.rs) 1.3Mtok
+2026-12-09T12:19:07-0500	xhigh	15	611	610	PASS	74c9b5d	spell->word_spelling calls~30 (interpret.rs, 65 call sites) 2.1Mtok
+2026-12-09T12:24:21-0500	high	16	610	609	PASS	e839261	spell_word->word_spelling calls~17 (enforce_naming.rs) 0.8Mtok
+2026-12-09T12:36:30-0500	xhigh	17	609	608	PASS	0dea3fa	key_to_string->key_to_spelling calls~24 (fix_grammar_unique.rs) 1.1Mtok

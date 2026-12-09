@@ -5,7 +5,7 @@ so a session here stays focused on the Rust implementation and does not wander
 into the JavaScript project this was extracted from.
 
 **If you have not worked in this repo before, read
-[`notes/ORIENTATION.md`](notes/ORIENTATION.md) first.** It is 7 KB against this
+[`software-documentation/notes/ORIENTATION.md`](software-documentation/notes/ORIENTATION.md) first.** It is 7 KB against this
 file's 25 KB and it front-loads the four traps that have actually cost sessions
 time here (hex keys, `lookup-entry` taking a Pyac key not a word, deleting glyph
 rows by line number, and `cargo fmt --all --check` being unusable). Come back to
@@ -30,13 +30,13 @@ Rust only. There is no JavaScript here by design, and none should be added.
 
 Everything below follows from those three.
 
-**Critical for agent interfaces:** When working with JSON output or sentence representation, read [`docs/pyash-english-rendering.md`](docs/pyash-english-rendering.md) first. It defines the exact structure for representing Pyash English sentences in JSON — no invented fields like "forms" or "type": "ryan". Sentences use actual case markers (`as`, `ob`) as top-level keys, verbs map directly to noun classes, and mood is always separate.
+**Critical for agent interfaces:** When working with JSON output or sentence representation, read [`software-documentation/design-specification/pyash-english-rendering.md`](software-documentation/design-specification/pyash-english-rendering.md) first. It defines the exact structure for representing Pyash English sentences in JSON — no invented fields like "forms" or "type": "ryan". Sentences use actual case markers (`as`, `ob`) as top-level keys, verbs map directly to noun classes, and mood is always separate.
 
 ## The three rules
 
 ### 1. Rust is normative
 
-`docs/parity-gate.md` declares the authority map for the whole project: the Rust
+`software-documentation/design-specification/parity-gate.md` declares the authority map for the whole project: the Rust
 implementation is the reference, and the historical JavaScript interpreter is
 **out of scope and not a conformance target**. If you are comparing behaviour
 against a JavaScript file in the `pyash` checkout, stop — that comparison is
@@ -125,7 +125,10 @@ crates/gpu/cuda-kernel/   PTX/CUDA kernel. The proven device path.
 crates/gpu/worker/        GPU runtime service: HTTP execute API.
 container/                image builds. See `container/pyac-vliw-runtime/`.
 kwon/                   authored glyph source (.pya files).
-docs/                     the normative specifications this code implements.
+software-documentation/   all documentation: design-specification/ (the
+                          normative specs this code implements), notes/
+                          (design notes and handoffs), suggest/ (articles and
+                          suggestions), minds/ (model profiles and benchmarks).
 ```
 
 The shader and CUDA kernels are `exclude`d from the workspace, not members: they
@@ -183,16 +186,16 @@ never at service startup, and keep startup under 60 seconds.
 
 | question | document |
 |---|---|
-| the instruction set | `docs/27-pyash-vliw-isa.md` |
-| the volume format | `docs/pyac-vliw-dictionary.md` |
-| the pack + catalog pair | `docs/pyac-vliw-database.md` |
-| decoding and dispatch | `docs/pyash-vliw-decode-and-dispatch.md` |
-| which implementation is authoritative | `docs/parity-gate.md` |
+| the instruction set | `software-documentation/design-specification/27-pyash-vliw-isa.md` |
+| the volume format | `software-documentation/design-specification/pyac-vliw-dictionary.md` |
+| the pack + catalog pair | `software-documentation/design-specification/pyac-vliw-database.md` |
+| decoding and dispatch | `software-documentation/design-specification/pyash-vliw-decode-and-dispatch.md` |
+| which implementation is authoritative | `software-documentation/design-specification/parity-gate.md` |
 | where the vocabulary's evidence comes from | `kwon/SOURCES.md` |
 | how to work the vocabulary (for agents) | `skills/pyac-vocabulary/SKILL.md` |
 | how to build, deploy, measure, and roll back the CUDA worker | `skills/vliw-gpu-deployment/SKILL.md` |
-| what the GUARD self-improvement paper means here | `docs/guard-integration.md` |
-| Pyac grammar: cases, type markers, compositional case grid | `docs/pyac-grammar-reference.md` |
+| what the GUARD self-improvement paper means here | `software-documentation/design-specification/guard-integration.md` |
+| Pyac grammar: cases, type markers, compositional case grid | `software-documentation/design-specification/pyac-grammar-reference.md` |
 
 `skills/` is plain Markdown in the repository, not a plugin format. Read
 `skills/README.md` for the index; it works under any harness, or by hand.
@@ -266,7 +269,7 @@ but `decode … | head` is not — it fills the transcript with half a vocabular
   this repo's dictionary volume (`kwon/reference.pyac`) and glyph source
   (`kwon/*.pya`). Use `pyac-dictionary lookup-entry`, `surface-entries`,
   and the Rust tooling to resolve any question about a word or case. The
-  grammar reference at `docs/pyac-grammar-reference.md` is derived from this
+  grammar reference at `software-documentation/design-specification/pyac-grammar-reference.md` is derived from this
   repo's data and should be kept in sync when dictionary entries change.
 - **Do not add JavaScript.** Not a helper script, not a test harness. The point of
   the extraction is that the core is Rust and stays Rust.
@@ -367,7 +370,7 @@ The extraction is deliberate and narrow; keeping it narrow is the work.
 1. `pyac-dictionary lookup-entry kwon/reference.pyac "<spelling>"` — full entry (a Pyac **spelling**, e.g. `"hkom tyac"`; an English word fails with `failed to parse Pyac key`) with definition, unique translation, lexical forms, and source links
 2. `pyac-dictionary surface-entries kwon/reference.pyac en "<term>"` — find entries by English gloss
 3. `kwon/*.pya` glyph source — the authored ground truth before compilation
-4. `docs/pyac-grammar-reference.md` — quick-reference for cases, type markers, and the compositional grid (derived from this repo's data)
+4. `software-documentation/design-specification/pyac-grammar-reference.md` — quick-reference for cases, type markers, and the compositional grid (derived from this repo's data)
 
 Do not consult the `pyash` checkout for word identities, case names, or grammar
 data. This repo's dictionary volume is the source of truth; the sister repo is

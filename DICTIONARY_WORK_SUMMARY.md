@@ -66,9 +66,9 @@ Learned that definitions require source link citations:
 
 ### Grammar Markers (107 total)
 These can cite documentation files:
-- `docs/27-pyash-vliw-isa.md` - for moods and cases
-- `docs/pyac-sentence-lowering.md` - for markers and particles
-- `docs/pyac-vliw-semantic-slices.md` - for contexts
+- `software-documentation/design-specification/27-pyash-vliw-isa.md` - for moods and cases
+- `software-documentation/design-specification/pyac-sentence-lowering.md` - for markers and particles
+- `software-documentation/design-specification/pyac-vliw-semantic-slices.md` - for contexts
 
 Examples:
 - `hpim`: imperative_mood

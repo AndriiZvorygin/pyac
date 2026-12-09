@@ -33,7 +33,7 @@ pub(super) fn decode_to_english(
     // Prefer unique translations over lexical forms for grammar terms.
     let mut lookup: HashMap<String, String> = HashMap::new();
     for entry in &volume.entries {
-        let key_words = spell_key(&entry.identifier)?;
+        let key_words = key_spelling(&entry.identifier)?;
         if let Some(form) = entry.unique_translation.iter().find(|f| f.language == "en") {
             lookup.insert(key_words, form.surface.clone());
         } else if let Some(form) = entry.translation.iter().find(|f| f.language == "en") {
@@ -44,7 +44,7 @@ pub(super) fn decode_to_english(
     // Render every entry, grouped by the first two characters of its key.
     let mut shards: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
     for entry in &volume.entries {
-        let key_words = spell_key(&entry.identifier)?;
+        let key_words = key_spelling(&entry.identifier)?;
         let mut rendered = String::new();
         tell_dictionaryEntry_englishLanguage(entry, &lookup, &mut rendered)?;
         let prefix: String = key_words.chars().take(2).collect();
@@ -98,7 +98,7 @@ fn tell_dictionaryEntry_englishLanguage(
     lookup: &HashMap<String, String>,
     out: &mut String,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let key_words = spell_key(&entry.identifier)?;
+    let key_words = key_spelling(&entry.identifier)?;
 
     // Grammar markers are looked up in the dictionary.
     let na = lookup.get("na").map(|s| s.as_str()).unwrap_or("su");  // nominative case -> subject
@@ -182,8 +182,11 @@ fn tell_dictionaryEntry_englishLanguage(
     Ok(())
 }
 
-/// Spell a key as its Pyac spelling.
-fn spell_key(key: &[u16]) -> Result<String, String> {
+/// **spelling**, Pyac identifier `jlin` (Open English WordNet 2025
+/// `n:06364852-n`): *"forming words with letters according to the principles
+/// underlying accepted usage"*. Writes a Pyac identifier (array of u16 word
+/// codes) back to its spelling.
+fn key_spelling(key: &[u16]) -> Result<String, String> {
     let mut result = String::new();
     for (i, &word) in key.iter().enumerate() {
         if i > 0 {

@@ -67,23 +67,23 @@ fn group_dictionaryEntry(entry: &pyac::dictionary::DictionaryVolumeEntry, spelle
             if surface.contains("mood") {
                 categories.push("mood");
                 recommendation = "Add usage explanation citing ISA documentation".to_string();
-                suggested_citation = Some("docs/27-pyash-vliw-isa.md".to_string());
+                suggested_citation = Some("software-documentation/design-specification/27-pyash-vliw-isa.md".to_string());
             } else if surface.contains("case") {
                 categories.push("case");
                 recommendation = "Add usage explanation citing ISA documentation".to_string();
-                suggested_citation = Some("docs/27-pyash-vliw-isa.md".to_string());
+                suggested_citation = Some("software-documentation/design-specification/27-pyash-vliw-isa.md".to_string());
             } else if surface.contains("marker") || surface.contains("particle") {
                 categories.push("marker");
                 recommendation = "Add usage explanation citing grammar documentation".to_string();
-                suggested_citation = Some("docs/pyac-sentence-lowering.md".to_string());
+                suggested_citation = Some("software-documentation/design-specification/pyac-sentence-lowering.md".to_string());
             } else if surface.contains("context") {
                 categories.push("context");
                 recommendation = "Add usage explanation citing semantic slices documentation".to_string();
-                suggested_citation = Some("docs/pyac-vliw-semantic-slices.md".to_string());
+                suggested_citation = Some("software-documentation/design-specification/pyac-vliw-semantic-slices.md".to_string());
             } else if surface.contains("affix") {
                 categories.push("affix");
                 recommendation = "Add usage explanation citing morphology documentation".to_string();
-                suggested_citation = Some("docs/27-pyash-vliw-isa.md".to_string());
+                suggested_citation = Some("software-documentation/design-specification/27-pyash-vliw-isa.md".to_string());
             } else {
                 categories.push("lexical");
                 recommendation = "Needs external citation (Wiktionary, WordNet, etc.)".to_string();

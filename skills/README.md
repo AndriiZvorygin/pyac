@@ -20,5 +20,5 @@ tools use it for discovery. Nothing in the body depends on it.
 
 - `AGENTS.md` — orientation for this repository: the three rules, layout, the
   commands you will actually use, and the traps that have already cost time.
-- `docs/` — the normative specifications the code implements. Start with
-  `docs/27-pyash-vliw-isa.md`.
+- `software-documentation/design-specification/` — the normative specifications the code implements. Start with
+  `software-documentation/design-specification/27-pyash-vliw-isa.md`.
