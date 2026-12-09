@@ -14,8 +14,9 @@ use pyac::dictionary::{
 };
 use pyac_vliw_core::word_code;
 
-/// Spell a Pyac word (HNUC) to its string representation.
-fn spell_word(word: u16) -> String {
+/// The Pya spelling of one word (HNUC), as a string; a word that does not
+/// decode falls back to a hex literal.
+fn word_spelling(word: u16) -> String {
     let mut buffer = [0u8; 8];
     match word_code::decode_tone_approximation(word, &mut buffer) {
         Ok(length) => String::from_utf8_lossy(&buffer[..length]).into_owned(),
@@ -29,7 +30,7 @@ fn spell_word(word: u16) -> String {
 /// space-separated string; a word that does not decode falls back to hex.
 fn key_spelling(key: &[u16]) -> String {
     key.iter()
-        .map(|&w| spell_word(w))
+        .map(|&w| word_spelling(w))
         .collect::<Vec<_>>()
         .join(" ")
 }
