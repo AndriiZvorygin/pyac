@@ -211,7 +211,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         self.read_range(range)
     }
 
-    pub fn read_entry_at(
+    pub fn read_dictionaryEntry_at(
         &mut self,
         offset: u32,
     ) -> Result<Vec<[u16; WORDS_PER_CODELET]>, DictionaryReadError> {

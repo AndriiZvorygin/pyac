@@ -67,7 +67,7 @@ pub(super) fn surface_entries(args: &[String]) -> Result<Value, Box<dyn std::err
     .map(|offset| {
         Ok(json!({
             "offset": offset,
-            "codelets": reader.read_entry_at(*offset)?.iter().map(|codelet| codelet.to_vec()).collect::<Vec<_>>()
+            "codelets": reader.read_dictionaryEntry_at(*offset)?.iter().map(|codelet| codelet.to_vec()).collect::<Vec<_>>()
         }))
     })
     .collect::<Result<Vec<_>, pyac::dictionary::DictionaryReadError>>()?;
@@ -118,7 +118,7 @@ pub(super) fn source_entries(args: &[String]) -> Result<Value, Box<dyn std::erro
     .map(|offset| {
         Ok(json!({
             "offset": offset,
-            "codelets": reader.read_entry_at(*offset)?.iter().map(|codelet| codelet.to_vec()).collect::<Vec<_>>()
+            "codelets": reader.read_dictionaryEntry_at(*offset)?.iter().map(|codelet| codelet.to_vec()).collect::<Vec<_>>()
         }))
     })
     .collect::<Result<Vec<_>, pyac::dictionary::DictionaryReadError>>()?;
