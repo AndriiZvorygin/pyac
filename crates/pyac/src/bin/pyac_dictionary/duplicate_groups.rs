@@ -51,7 +51,7 @@ pub(super) fn duplicate_groups(
     }
 
     if args.len() == 3 {
-        return check_surface(&volume_path, &args[2], &unique_to_entries, &volume.entries);
+        return tell_surface(&volume_path, &args[2], &unique_to_entries, &volume.entries);
     }
 
     let mut groups: Vec<Value> = unique_to_entries
@@ -75,8 +75,9 @@ pub(super) fn duplicate_groups(
     }))
 }
 
-/// Report every claimant of one candidate surface, for a pre-assignment check.
-fn check_surface(
+/// **tell**, Pyac key `di`: *"a mood directing the hearer to act"*. Reports
+/// every claimant of one candidate surface, for a pre-assignment check.
+fn tell_surface(
     volume_path: &Path,
     surface: &str,
     unique_to_entries: &HashMap<String, Vec<&DictionaryVolumeEntry>>,
