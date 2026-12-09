@@ -49,10 +49,7 @@ fn function_names(source: &str) -> Vec<String> {
 
     while i < chars.len() {
         // Look for "fn " at a word boundary.
-        if chars[i] == 'f'
-            && chars.get(i + 1) == Some(&'n')
-            && chars.get(i + 2) == Some(&' ')
-        {
+        if chars[i] == 'f' && chars.get(i + 1) == Some(&'n') && chars.get(i + 2) == Some(&' ') {
             let prev_ok = i == 0 || !(chars[i - 1].is_alphanumeric() || chars[i - 1] == '_');
             if prev_ok {
                 let mut j = i + 3;
@@ -94,13 +91,13 @@ fn is_stop_word(word: &str) -> bool {
     const STOP_WORDS: &[&str] = &[
         // Grammatical connectives
         "a", "an", "the", "and", "or", "but", "in", "on", "at", "to", "of", "from", "by", "with",
-        "as", "is", "are", "was", "were", "be", "been", "being", "have", "has", "had", "do", "does",
-        "did", "will", "would", "could", "should", "may", "might", "can", "must", "shall",
+        "as", "is", "are", "was", "were", "be", "been", "being", "have", "has", "had", "do",
+        "does", "did", "will", "would", "could", "should", "may", "might", "can", "must", "shall",
         // Standard Rust/programming conventions
-        "new", "from", "into", "fmt", "main", "test", "len", "size", "count", "get", "set",
-        "add", "remove", "push", "pop", "clear", "contains", "is", "has", "can", "should",
-        "value", "values", "item", "items", "element", "elements", "index", "indices",
-        "key", "keys", "data", "info", "result", "results", "error", "errors", "ok",
+        "new", "from", "into", "fmt", "main", "test", "len", "size", "count", "get", "set", "add",
+        "remove", "push", "pop", "clear", "contains", "is", "has", "can", "should", "value",
+        "values", "item", "items", "element", "elements", "index", "indices", "key", "keys",
+        "data", "info", "result", "results", "error", "errors", "ok",
     ];
 
     STOP_WORDS.contains(&word)
@@ -119,12 +116,11 @@ fn is_stop_word(word: &str) -> bool {
 ///   (decode, english) must independently appear as a complete unique translation
 /// - Compound unique translations like "rendered-fat" do NOT make "render" valid,
 ///   because "render" is not itself a complete unique translation
-fn check_function_name(name: &str, vocabulary: &BTreeSet<String>) -> Result<(), String> {
-    // Skip test functions and standard Rust conventions.
-    if name.starts_with("test_") || name == "main" {
-        return Ok(());
-    }
-
+/// The content words of `name` that are not grounded in the vocabulary.
+///
+/// Split on `_`, skip short words and stop words, and check each part as a plain
+/// lowercase word or a CamelCase spelling of a hyphenated compound gloss.
+fn ungrounded_content_words(name: &str, vocabulary: &BTreeSet<String>) -> Vec<String> {
     let mut ungrounded = Vec::new();
 
     for word in name.split('_') {
@@ -145,10 +141,23 @@ fn check_function_name(name: &str, vocabulary: &BTreeSet<String>) -> Result<(), 
         // `signify-meaning` is `signifyMeaning`, one word, not `signify_meaning`.
         // So the kebab form is what gets looked up, and a plain lowercase word
         // has no capitals to convert and is unaffected.
-        if !vocabulary.contains(&lower) && !pyac::dictionary::spells_compound_gloss(&lower, vocabulary) {
-            ungrounded.push(word);
+        if !vocabulary.contains(&lower)
+            && !pyac::dictionary::spells_compound_gloss(&lower, vocabulary)
+        {
+            ungrounded.push(word.to_string());
         }
     }
+
+    ungrounded
+}
+
+fn check_function_name(name: &str, vocabulary: &BTreeSet<String>) -> Result<(), String> {
+    // Skip test functions and standard Rust conventions.
+    if name.starts_with("test_") || name == "main" {
+        return Ok(());
+    }
+
+    let ungrounded = ungrounded_content_words(name, vocabulary);
 
     if ungrounded.is_empty() {
         Ok(())
@@ -172,6 +181,7 @@ fn function_names_are_grounded_in_the_dictionary() {
 
     let mut violations = Vec::new();
     let mut checked = 0;
+    let mut ungrounded_tokens = 0;
 
     let mut source_files = Vec::new();
     rust_source_files(&src_root, &mut source_files);
@@ -187,16 +197,20 @@ fn function_names_are_grounded_in_the_dictionary() {
         for name in function_names(&source) {
             checked += 1;
             if let Err(error) = check_function_name(&name, &vocabulary) {
+                ungrounded_tokens += ungrounded_content_words(&name, &vocabulary).len();
                 violations.push(format!("{}: `{}` — {}", path.display(), name, error));
             }
         }
     }
 
-    // Report what was checked and what failed.
+    // Report what was checked and what failed. Both counts matter: the violation
+    // count is functions that still carry an ungrounded word, and the token count
+    // is the total ungrounded words across them, which is what a bulk rename moves.
     eprintln!(
-        "naming gate: checked {} function names, found {} violations",
+        "naming gate: checked {} function names, found {} violations ({} ungrounded word tokens)",
         checked,
-        violations.len()
+        violations.len(),
+        ungrounded_tokens
     );
 
     if !violations.is_empty() {
@@ -206,9 +220,6 @@ fn function_names_are_grounded_in_the_dictionary() {
         );
     }
 }
-
-
-
 
 #[cfg(test)]
 mod compound_naming {
