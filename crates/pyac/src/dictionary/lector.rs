@@ -186,7 +186,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 ordinal += consumed;
                 continue;
             }
-            if !is_v4_entry_metadata(&sentence, key)? {
+            if !is_v4_dictionaryEntry_metadata(&sentence, key)? {
                 definition_start = ordinal;
                 break;
             }
@@ -333,7 +333,7 @@ fn is_native_definition_row(sentence: &Sentence) -> bool {
         && words.contains(&CLAUSE_TAIL)
 }
 
-fn is_v4_entry_metadata(sentence: &Sentence, key: &[u16]) -> Result<bool, DictionaryReadError> {
+fn is_v4_dictionaryEntry_metadata(sentence: &Sentence, key: &[u16]) -> Result<bool, DictionaryReadError> {
     use super::understandable_hearing::{
         RecordSubject, expect_end, expect_word, take_record_subject, take_text, take_vector,
     };
