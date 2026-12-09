@@ -205,7 +205,7 @@ pub(super) fn read_volume_with_offsets<R: Read + Seek>(
             ));
         }
         let declaration_codelets = declaration.consumed as usize;
-        entries.push(decode_entry(
+        entries.push(decode_dictionaryEntry(
             key,
             &codelets[declaration_codelets..],
             &sentences[1..],
@@ -223,7 +223,7 @@ fn fail(message: String) -> DictionaryVolumeError {
 
 /// Decode the v8 block rows. A declaration supplies the owner; every row is an
 /// ownerless sentence whose final verb names its record type.
-pub(super) fn decode_entry(
+pub(super) fn decode_dictionaryEntry(
     key: &[u16],
     _codelets: &[[u16; WORDS_PER_CODELET]],
     sentences: &[Sentence],
@@ -564,7 +564,7 @@ mod operation_signature_tests {
         )
         .unwrap();
 
-        let entry = decode_entry(&[word("tyac")], &[], &[signature]).unwrap();
+        let entry = decode_dictionaryEntry(&[word("tyac")], &[], &[signature]).unwrap();
         assert_eq!(entry.operation_signatures.len(), 1);
         assert_eq!(
             entry.operation_signatures[0].results[0].noun_class,
@@ -582,7 +582,7 @@ mod operation_signature_tests {
         let (_, result) =
             super::super::inspirational_source::encode_line("zi.kyit.tyeh.kyit.zi swih tlic ksik li", 2).unwrap();
 
-        assert!(decode_entry(&[word("tyac")], &[], &[signature, result]).is_err());
+        assert!(decode_dictionaryEntry(&[word("tyac")], &[], &[signature, result]).is_err());
     }
 
     #[test]
@@ -619,7 +619,7 @@ mod operation_signature_tests {
         };
 
         assert!(
-            decode_entry(&[word("tyac")], &[], &[row]).is_err(),
+            decode_dictionaryEntry(&[word("tyac")], &[], &[row]).is_err(),
             "packed vector signature rows are no longer a dictionary representation"
         );
     }
@@ -658,7 +658,7 @@ mod operation_signature_tests {
             consumed: 0,
         };
 
-        let result = decode_entry(&[word("tyac")], &[], &[signature, argument]);
+        let result = decode_dictionaryEntry(&[word("tyac")], &[], &[signature, argument]);
         assert!(
             result.is_err(),
             "operation arguments belong in the signature clause, not separate rows: {result:?}"

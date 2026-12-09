@@ -243,7 +243,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 "entry declaration does not match its canonical computer address",
             ));
         }
-        Ok(Some(super::decode::decode_entry(key, &[], rows)?))
+        Ok(Some(super::decode::decode_dictionaryEntry(key, &[], rows)?))
     }
 
     /// Read language-tagged translation surfaces recorded for one entry and

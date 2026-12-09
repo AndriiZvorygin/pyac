@@ -31,7 +31,7 @@
 //!
 //! An ordinary rendered line is one sentence, but it can span several codelets: a
 //! text quote over fourteen units spills into continuation codelets whose word 0 is
-//! payload. `decode_entry` wants sentences, not codelets, so they are read back
+//! payload. `decode_dictionaryEntry` wants sentences, not codelets, so they are read back
 //! through the reader's own splitter rather than re-derived. Signature rows instead
 //! use their explicit type/case structure to build the same words and boundaries.
 
@@ -40,7 +40,7 @@
 
 use std::io::Cursor;
 
-use super::super::decode::decode_entry;
+use super::super::decode::decode_dictionaryEntry;
 use super::super::understandable_hearing::{
     RecordSubject, Sentence, expect_word, parse_marker, read_sentence, subject_end,
     take_record_subject, take_text, take_vector,
@@ -102,7 +102,7 @@ pub fn is_glyph_source(text: &str) -> bool {
 
 /// One entry's sentences, gathered between its declaration and the next.
 ///
-/// The codelets are kept beside the sentences because `decode_entry` takes both and
+/// The codelets are kept beside the sentences because `decode_dictionaryEntry` takes both and
 /// resolves a definition body by slicing the codelet run; dropping them would shift
 /// every span after the first definition.
 type EntryRun = (Vec<u16>, Vec<[u16; WORDS_PER_CODELET]>, Vec<Sentence>);
@@ -189,7 +189,7 @@ pub fn parse_glyph_source(text: &str) -> Result<DictionaryVolume, GlyphError> {
 
     let mut entries = Vec::with_capacity(runs.len());
     for (key, codelets, sentences) in &runs {
-        let entry = decode_entry(key, codelets, sentences)
+        let entry = decode_dictionaryEntry(key, codelets, sentences)
             .map_err(|error| GlyphError::Entry { line: 0, error })?;
         entries.push(entry);
     }
