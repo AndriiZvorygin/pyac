@@ -201,7 +201,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             .is_some_and(|range| !range.is_empty()))
     }
 
-    pub fn read_entry(
+    pub fn read_dictionaryEntry(
         &mut self,
         key: &[u16],
     ) -> Result<Vec<[u16; WORDS_PER_CODELET]>, DictionaryReadError> {

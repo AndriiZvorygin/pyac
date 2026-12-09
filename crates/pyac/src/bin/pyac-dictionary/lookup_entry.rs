@@ -17,7 +17,7 @@ pub fn lookup_entry(args: &[String]) -> Result<Value, Box<dyn std::error::Error>
     let key_words: Vec<u16> = decode_key(pyac_key)?;
     
     // Try to read the entry
-    match reader.read_entry(&key_words) {
+    match reader.read_dictionaryEntry(&key_words) {
         Ok(Some(entry)) => {
             let mut result = json!({
                 "command": "lookup-entry",

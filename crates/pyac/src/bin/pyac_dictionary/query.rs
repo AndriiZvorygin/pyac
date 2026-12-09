@@ -245,7 +245,7 @@ pub(super) fn key(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> 
     let open_ms = open_start.elapsed().as_secs_f64() * 1000.0;
     let read_start = Instant::now();
     let codelets = if command == "entry" {
-        reader.read_entry(&key)?
+        reader.read_dictionaryEntry(&key)?
     } else {
         reader.read_definition(&key)?
     };

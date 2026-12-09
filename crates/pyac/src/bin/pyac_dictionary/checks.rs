@@ -20,7 +20,7 @@ pub(super) fn verify(args: &[String]) -> Result<Value, Box<dyn std::error::Error
     let keys = reader.canonical_keys()?;
     let mut failures: Vec<String> = Vec::new();
     for key in &keys {
-        match reader.read_entry(key) {
+        match reader.read_dictionaryEntry(key) {
             Ok(codelets) if !codelets.is_empty() => {}
             Ok(_) => failures.push(format!("key {key:x?}: decoded as empty")),
             Err(error) => failures.push(format!("key {key:x?}: {error}")),
