@@ -185,7 +185,7 @@ pub(super) fn read_volume_with_offsets<R: Read + Seek>(
             .get(position + 1)
             .map_or(entries_end, |(_, next)| *next);
         let codelets = reader
-            .entry_codelets_at(*offset, next)
+            .read_dictionaryEntry_word_at(*offset, next)
             .map_err(|error| fail(error.to_string()))?;
         let sentences = reader
             .sentences_at(*offset..next)
