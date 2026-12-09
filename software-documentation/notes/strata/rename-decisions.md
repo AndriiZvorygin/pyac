@@ -59,16 +59,16 @@ semantically wrong) is confirmed in the Round-2 name-alignment pass, not here.
 
 | ungrounded word | grounded replacement(s) | tokens | verdict |
 |----------------|------------------------|-------:|---------|
-| `execute` | `implement` | 29 | **next** — grounded, 0 existing uses; documented computing sense "carry out a process or program, as on a computer or a machine" (OEWN v:02569242-v); `legal-execution` was the wrong-sense trap |
-| `record` | `note` | 10 | **pick** (B3 running) — `note` has 0 existing uses; fits dictionary records/entries |
-| `source` | `base` | 16 | established for `entry_source`; stretch for glyph source |
+| `execute` | `implement` | 29 | **done** (B5, `b559ddb`) — grounded, 0 existing uses; documented computing sense "carry out a process or program, as on a computer or a machine" (OEWN v:02569242-v); `legal-execution` was the wrong-sense trap |
+| `record` | `note` | 10 | **done** (B3, `69f6f9d`) — `note` has 0 existing uses; fits dictionary records/entries |
+| `source` | ~~`base`~~ | 16 | **rejected** — `base` is a render-trap: its entry senses are "(obsolete) low in height; short", "to lay the foundation of", "something from which other things extend; a foundation", "(numeration system) base". None is the source/provenance sense the `source_*` functions carry. No clean replacement found; needs a new dictionary entry or a gate skip, not a rename. |
 | `pack` | `cluster` / `group` | 23 | fit doubtful — a `PyacPack` is a codelet bundle |
 | `header` | `top` | 12 | fit doubtful — header is a `QuoteHeader` structure |
 | `sequence` | `order` | — | `order` already has 6 uses |
 | `signature` | ~~`form`~~ | 23 | **blocked** — `form` over-used (10); no clean replacement |
 | `volume` | `tome` | — | |
 | `typed` | `specified` | — | **done** (B1, `2378bad`) |
-| `decodes` | `decode` (lemma) | 10 | clean conjugation route; same concept, not a catch-all fold |
+| `decodes` | `decode` (lemma) | 10 | **next** — clean conjugation route; same concept, not a catch-all fold |
 
 ## Guards against oversimplification (collision of meaning)
 
