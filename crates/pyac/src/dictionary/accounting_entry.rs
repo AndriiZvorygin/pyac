@@ -28,7 +28,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 return Ok(index.canonical_keys());
             }
             return Ok(self
-                .scan_unindexed_entry_starts()?
+                .read_dictionaryEntry_without_index()?
                 .into_iter()
                 .map(|row| row.0)
                 .collect());
@@ -63,7 +63,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             if let Some(index) = &self.sidecar_index {
                 return Ok(index.canonical_rows());
             }
-            return self.scan_unindexed_entry_starts();
+            return self.read_dictionaryEntry_without_index();
         }
         let section = self.section("canonical-index")?;
         let entries = self.section("entries")?;
@@ -125,13 +125,13 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 .map(|row| row.1));
         }
         Ok(self
-            .scan_unindexed_entry_starts()?
+            .read_dictionaryEntry_without_index()?
             .into_iter()
             .map(|row| row.1)
             .find(|offset| *offset > wanted))
     }
 
-    fn scan_unindexed_entry_starts(&mut self) -> Result<Vec<(Vec<u16>, u32)>, DictionaryReadError> {
+    fn read_dictionaryEntry_without_index(&mut self) -> Result<Vec<(Vec<u16>, u32)>, DictionaryReadError> {
         let entries = self.section("entries")?;
         let end = entries.codelet_start + entries.codelet_count;
         let mut ordinal = entries.codelet_start;
