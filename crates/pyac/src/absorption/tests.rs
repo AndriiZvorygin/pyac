@@ -18,7 +18,7 @@ fn temporary_directory() -> std::path::PathBuf {
     ))
 }
 
-fn entry(key: Vec<u16>, surface: &str) -> DictionaryVolumeEntry {
+fn dictionaryEntry(key: Vec<u16>, surface: &str) -> DictionaryVolumeEntry {
     DictionaryVolumeEntry {
         identifier: key,
         translation: vec![LexicalForm {
@@ -57,9 +57,9 @@ fn reader() -> (std::path::PathBuf, DictionaryFileReader<fs::File>) {
             normalization_policy: "NFC".to_owned(),
         },
         entries: vec![
-            entry(address, "computer address"),
-            entry(first_lead, "lead"),
-            entry(second_lead, "lead"),
+            dictionaryEntry(address, "computer address"),
+            dictionaryEntry(first_lead, "lead"),
+            dictionaryEntry(second_lead, "lead"),
         ],
     };
     let (volume_bytes, index_bytes) =
