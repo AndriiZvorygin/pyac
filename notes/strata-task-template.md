@@ -3,6 +3,17 @@
 Give the model this file and nothing else. No greetings, no history, no hints.
 Do not tell it how. State what done means and let it write the program.
 
+## Environment
+
+`cargo` is not on PATH in this shell. It is at `$HOME/.cargo/bin/cargo`. Run this
+once at the start of the session:
+
+```sh
+export PATH="$HOME/.cargo/bin:$PATH"
+```
+
+A file-wide `find /` will not finish; scope any search to the repository.
+
 ## Rules
 
 1. **Measure first.** Run the BASELINE command and paste its number before
