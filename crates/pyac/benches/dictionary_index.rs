@@ -12,24 +12,24 @@ const LINEAR_QUERY_COUNT: usize = 100;
 fn main() {
     let entries = (0..ENTRY_COUNT)
         .map(|index| DictionaryEntry {
-            key: key_for(index).to_vec(),
+            identifier: key_for(index).to_vec(),
             codelet_start: index as u32,
             codelet_count: 1,
-            lexical_forms: vec![LexicalForm {
+            translation: vec![LexicalForm {
                 language: "en".into(),
                 surface: format!("term-{index:06}"),
                 normalized: format!("term-{index:06}"),
             }],
-            word_forms: Vec::new(),
+            word_form: Vec::new(),
             source_links: vec![SourceLink {
                 dataset: "wordnet".into(),
                 release: "2025".into(),
                 identifier: format!("n:{index:08}"),
                 relation: "same-sense".into(),
             }],
-            grammatical_forms: Vec::new(),
+            grammatical_form: Vec::new(),
             task_keys: Vec::new(),
-            references: Vec::new(),
+            reference: Vec::new(),
             operation_signatures: vec![OperationSignature {
                 verb: key_for(index).to_vec(),
                 mood: vec![600],
@@ -122,7 +122,7 @@ fn main() {
                 index
                     .entries()
                     .iter()
-                    .find(|entry| entry.key.as_slice() == key)
+                    .find(|entry| entry.identifier.as_slice() == key)
                     .is_some(),
             ) as usize
         })
@@ -135,7 +135,7 @@ fn main() {
         .map(|(_, surface, _, _)| {
             black_box(index.entries().iter().any(|entry| {
                 entry
-                    .lexical_forms
+                    .translation
                     .iter()
                     .any(|form| form.language == "en" && form.normalized == *surface)
             })) as usize
