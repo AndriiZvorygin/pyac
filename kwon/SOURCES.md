@@ -32,6 +32,7 @@ the word.
 | `wordnet` | Open English WordNet 2025 | Princeton WordNet licence (BSD-style) | sense id `n:06321935-n` |
 | `sumo` | SUMO concept links over the WordNet 3.0 mapping snapshot `f0c126842d098a312e390479b38ecfbac018f8ed` | IEEE (SUMO) | concept name, e.g. `ContentBearingObject` |
 | `wiktionary` | Wiktionary English, snapshot `en_all_nopic_2026-08` | CC BY-SA 4.0 | article name; the URL is derived (below) |
+| `cow` | Chinese Open Wordnet 1.1, joined to OEWN 2025 by ILI | CC BY-SA 4.0 | sense id `n:02154277-n` |
 | `pyash-curated` | definitions authored in this project | same as this repository | the Pyac spelling itself |
 
 ### Wiktionary citations resolve to a URL
