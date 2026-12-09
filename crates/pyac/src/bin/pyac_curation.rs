@@ -115,7 +115,7 @@ pub(super) fn search(args: &[String]) -> Result<bool, String> {
 /// **compound**, Pyac key `hnontcic` (Open English WordNet 2025
 /// `n:05878802-n`): *"a whole formed by a union of two or more elements or parts"*.
 pub(super) fn add_compound(args: &[String]) -> Result<bool, String> {
-    let request = AddCompound::parse(args)?;
+    let request = AddCompound::read(args)?;
     let volume_path = dictionary_path()?;
     let source_dir = volume_path
         .parent()
@@ -232,7 +232,7 @@ struct AddCompound {
 }
 
 impl AddCompound {
-    fn parse(args: &[String]) -> Result<Self, String> {
+    fn read(args: &[String]) -> Result<Self, String> {
         if args.len() < 9
             || args.get(0).map(String::as_str) != Some("dict")
             || args.get(1).map(String::as_str) != Some("add")

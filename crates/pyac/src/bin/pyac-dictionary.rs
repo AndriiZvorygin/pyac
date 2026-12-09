@@ -66,7 +66,7 @@ fn binary_bytes() -> io::Result<u64> {
     Ok(fs::metadata(env::current_exe()?)?.len())
 }
 
-fn parse_key(value: &str) -> Result<Vec<u16>, String> {
+fn read_key(value: &str) -> Result<Vec<u16>, String> {
     let key = value
         .split(',')
         .map(|word| {

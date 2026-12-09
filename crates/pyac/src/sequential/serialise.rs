@@ -4,7 +4,7 @@
 //! Pyac key: `rwoc slis`. Dictionary lookup: *the act of putting things in a
 //! sequential arrangement*.
 //!
-//! Parses and renders `.pya` files in the format:
+//! Reads and renders `.pya` files in the format:
 //! ```text
 //! su <name> be rwoc def
 //! ob text "hello" from num 1 be text ya
@@ -15,14 +15,14 @@
 use super::{Sequential, SequentialElement, SequentialPayload};
 use std::fmt::Write as _;
 
-/// Parse a sequential from glyph source text.
+/// Read a sequential from glyph source text.
 ///
 /// Expected format:
 /// - Header line: `su <name> be rwoc def`
 /// - Entry lines: `ob <type> "<value>" from num <ordinal> be <type> ya`
 ///   or for numbers: `ob number <N> from num <ordinal> be number ya`
 /// - Terminator: `prah`
-pub fn parse_sequential(source: &str) -> Result<Sequential, SequentialParseError> {
+pub fn read_sequential(source: &str) -> Result<Sequential, SequentialParseError> {
     let mut lines = source.lines();
 
     // Parse header

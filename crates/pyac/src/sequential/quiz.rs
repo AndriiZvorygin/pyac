@@ -123,7 +123,7 @@ ob number 42 from num 2 be number ya
 ob boolean true from num 3 be boolean ya
 prah";
 
-    let seq = parse_sequential(source).expect("parse");
+    let seq = read_sequential(source).expect("parse");
     assert_eq!(seq.name(), "my_data");
     assert_eq!(seq.len(), 3);
     assert_eq!(seq.get(1).unwrap().payload, SequentialPayload::Text("hello".into()));
@@ -157,7 +157,7 @@ fn file_roundtrip_is_byte_identical() {
     seq.push(SequentialPayload::Boolean(false));
 
     let rendered = render_sequential(&seq);
-    let parsed = parse_sequential(&rendered).expect("parse rendered");
+    let parsed = read_sequential(&rendered).expect("parse rendered");
     let re_rendered = render_sequential(&parsed);
 
     assert_eq!(rendered, re_rendered, "round-trip must be byte-identical");
@@ -169,7 +169,7 @@ fn parse_empty_sequential() {
 su empty_seq be rwoc def
 prah";
 
-    let seq = parse_sequential(source).expect("parse empty");
+    let seq = read_sequential(source).expect("parse empty");
     assert_eq!(seq.name(), "empty_seq");
     assert_eq!(seq.len(), 0);
 }
@@ -177,12 +177,12 @@ prah";
 #[test]
 fn parse_invalid_header_returns_error() {
     let source = "su bad be something def\nprah";
-    let result = parse_sequential(source);
+    let result = read_sequential(source);
     assert!(result.is_err());
 }
 
 #[test]
 fn parse_missing_header_returns_error() {
-    let result = parse_sequential("");
+    let result = read_sequential("");
     assert!(result.is_err());
 }

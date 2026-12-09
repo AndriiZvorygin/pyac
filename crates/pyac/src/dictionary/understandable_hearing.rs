@@ -16,7 +16,7 @@ mod value_determination;
 
 pub(crate) use top_position::{read_codelet, validate_header};
 pub(crate) use legal_record_sub::{
-    parse_location, parse_marker, parse_metadata, parse_toc, parse_toc_v4, take_number,
+    parse_location, parse_marker, read_metadata, parse_toc, parse_toc_v4, take_number,
 };
 pub(crate) use constituent_part::{validate_sections, validate_sections_v4, validate_sections_v5};
 pub(crate) use musical_phrase::{Sentence, read_sentence, read_sentence_v4};

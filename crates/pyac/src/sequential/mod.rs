@@ -9,7 +9,7 @@ mod computer_memory;
 mod quiz;
 mod serialise;
 
-pub use serialise::{SequentialParseError, parse_sequential, render_sequential};
+pub use serialise::{SequentialParseError, read_sequential, render_sequential};
 pub use computer_memory::Sequential;
 
 /// One entry in a sequential collection.

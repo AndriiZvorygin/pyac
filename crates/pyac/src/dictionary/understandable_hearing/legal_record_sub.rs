@@ -32,7 +32,7 @@ pub(crate) fn take_number(words: &[u16], cursor: &mut usize) -> Result<u16, Dict
     *cursor += 1;
     Ok(value)
 }
-pub(crate) fn parse_metadata(
+pub(crate) fn read_metadata(
     words: &[u16],
 ) -> Result<(DictionaryMetadata, usize, String, Option<u32>), DictionaryReadError> {
     let mut cursor = subject_end(words, &PROFILE_SUBJECT)?;
