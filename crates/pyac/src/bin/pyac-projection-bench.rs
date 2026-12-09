@@ -1517,7 +1517,7 @@ mod tests {
         let sequential = pyac::execute_pack_sequential(&pack).expect("sequential CPU result");
         let parallel =
             pyac::execute_pack_with_parallelism(&pack, 4).expect("four-worker CPU result");
-        let default = pyac::implement_pack(&pack).expect("default CPU result");
+        let default = pyac::execute_pack(&pack).expect("default CPU result");
 
         assert_eq!(parallel, sequential);
         assert_eq!(default, sequential);
