@@ -98,6 +98,24 @@ fn read_glyph_parts(dictionary_root: &Path) -> Result<BTreeMap<String, String>, 
     Ok(parts)
 }
 
+/// Whether a lowercased identifier word spells a hyphenated gloss.
+///
+/// `_` separates words and a hyphen joins them into one concept, so a compound
+/// gloss is written CamelCase in an identifier: `signify-meaning` is
+/// `signifyMeaning` — one word — not `signify_meaning`, which asks for two binds.
+/// The identifier has been lowercased by the time this is called, so the capital
+/// that marked the boundary is gone; the boundary is recovered from the vocabulary
+/// by collapsing each hyphenated gloss and comparing.
+///
+/// This lives here, beside the set, because two copies of this rule is exactly how
+/// `grounding` came to tell an agent that `englishLanguage` was illegal while the
+/// gate accepted it.
+pub fn spells_compound_gloss(word: &str, concept_words: &BTreeSet<String>) -> bool {
+    concept_words
+        .iter()
+        .any(|gloss| gloss.contains('-') && gloss.replace('-', "") == word)
+}
+
 /// Report whether each candidate is a complete unique translation.
 pub fn tell_concept_word_verdicts(
     concept_words: &BTreeSet<String>,
@@ -110,7 +128,10 @@ pub fn tell_concept_word_verdicts(
         if !reported.insert(normalized.clone()) {
             continue;
         }
-        let grounded = concept_words.contains(&normalized);
+        // A legal name is either a plain grounded word or a compound gloss
+        // spelled as one CamelCase word.
+        let grounded = concept_words.contains(&normalized)
+            || spells_compound_gloss(&normalized, concept_words);
         verdicts.push(ConceptWordVerdict {
             candidate: candidate.clone(),
             normalized,

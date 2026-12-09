@@ -55,5 +55,5 @@ pub use data_arrangement_format::{
 };
 pub use concept_word::{
     ConceptWordError, ConceptWordVerdict, concept_words_from_authored_source,
-    tell_concept_word_verdicts,
+    spells_compound_gloss, tell_concept_word_verdicts,
 };

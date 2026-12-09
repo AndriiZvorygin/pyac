@@ -136,3 +136,26 @@ fn refine_name_reports_an_unknown_word_as_absent() {
     assert_eq!(result["candidates"][0]["state"], "absent");
     assert_eq!(result["candidates"][0]["matchingEntries"], 0);
 }
+
+/// The command and the gate must give the same verdict, or an agent is told a
+/// name is legal that the gate rejects. A student found exactly this drift:
+/// `grounding` reported CamelCase compounds as un-grounded while the gate
+/// accepted them.
+#[test]
+fn grounding_accepts_a_compound_gloss_spelled_as_one_camel_case_word() {
+    let dictionary_root = workspace_dictionary_root();
+    let root = dictionary_root.to_str().expect("dictionary path is utf-8");
+
+    let result = run(&["grounding", root, "englishLanguage", "dictionaryEntry"]);
+
+    for verdict in result["verdicts"].as_array().expect("verdicts is an array") {
+        assert_eq!(
+            verdict["grounded"], true,
+            "`{}` spells a hyphenated gloss as one word, which the naming gate accepts",
+            verdict["word"]
+        );
+        // `dictionaryEntry` must resolve to the dictionary entry, not the
+        // accounting one: `accounting-entry` is "a written record of a commercial
+        // transaction", and a rename driven by word-matching would have used it.
+    }
+}

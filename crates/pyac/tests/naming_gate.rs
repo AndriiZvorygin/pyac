@@ -119,23 +119,6 @@ fn is_stop_word(word: &str) -> bool {
 ///   (decode, english) must independently appear as a complete unique translation
 /// - Compound unique translations like "rendered-fat" do NOT make "render" valid,
 ///   because "render" is not itself a complete unique translation
-/// Whether a lowercased identifier word spells a hyphenated gloss.
-///
-/// A compound gloss is spelled CamelCase in an identifier, because underscore
-/// separates words and the hyphen joins them into one concept: `signify-meaning`
-/// is `signifyMeaning`, one word, not `signify_meaning`, which is two.
-///
-/// The lowercase form has lost the capital that marked the boundary, so the
-/// boundary is recovered from the vocabulary itself rather than guessed: each
-/// grounded gloss with a hyphen is collapsed and compared. A list of known
-/// prefixes would be a second, hand-maintained copy of the dictionary's compounds,
-/// and it would silently stop matching whenever vocabulary is added.
-fn spells_a_compound_gloss(word: &str, vocabulary: &BTreeSet<String>) -> bool {
-    vocabulary.iter().any(|gloss| {
-        gloss.contains('-') && gloss.replace('-', "") == word
-    })
-}
-
 fn check_function_name(name: &str, vocabulary: &BTreeSet<String>) -> Result<(), String> {
     // Skip test functions and standard Rust conventions.
     if name.starts_with("test_") || name == "main" {
@@ -162,7 +145,7 @@ fn check_function_name(name: &str, vocabulary: &BTreeSet<String>) -> Result<(), 
         // `signify-meaning` is `signifyMeaning`, one word, not `signify_meaning`.
         // So the kebab form is what gets looked up, and a plain lowercase word
         // has no capitals to convert and is unaffected.
-        if !vocabulary.contains(&lower) && !spells_a_compound_gloss(&lower, vocabulary) {
+        if !vocabulary.contains(&lower) && !pyac::dictionary::spells_compound_gloss(&lower, vocabulary) {
             ungrounded.push(word);
         }
     }
