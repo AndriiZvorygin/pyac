@@ -9,11 +9,29 @@ follows, so it pays for itself.
 
 > **Status: attempted, failed, withdrawn as written.**
 >
-> The loop guard is not the gap. It fired — a repeat notice and a cycle-repeat
-> notice both appear in the student's log — and the student kept going for
-> another hundred calls. Measured with a deliberate test subagent that repeated
-> one command 8 times: the guard fires as configured. So a steering message
-> mid-loop does not break this model's loop; only stopping it from outside does. The student made 239
+> **Correction (from the human, who instrumented it).** Two different guards are
+> loaded: `sequence-guard` (`@local/dsh-sequence-guard`, the one that acts on
+> repeats) and `loop-guard` (`@mrweicodes/dsh-loop-guard`). The notices observed
+> in the student's log came from `sequence-guard` firing correctly.
+>
+> What does not work is its *recovery*. The restart's summarizer calls
+> `subagents.startActivation` with the guard's own agent object, and the subagent
+> service refuses it:
+>
+> ```
+> [sequence-guard] summarizer strata/qwen4-35b-a3b-ud-iq4-xs failed
+>   (subagent tree access requires the exact live caller); using the built-in summary
+> ```
+>
+> A second fault at 03:51: `handling failed for "bash": session "f4fe5fa5-..."
+> cannot append outside a SessionStore`. So the guard detects the loop, cannot
+> summarise the turn it is about to restart, and falls back.
+>
+> Therefore the earlier conclusion in this file — "a steering message does not
+> break this model's loop" — is **not established**. What is established is
+> narrower: the detection works, and the recovery path is broken. Do not hand a
+> student a "recover from the guard's warning" instruction until the caller
+> identity is fixed, because the recovery the warning promises does not happen. The student made 239
 > identical tool calls reading DSH event declarations and spent 22.6M tokens
 > without touching the repository. The task gave it a 300 MB dependency checkout
 > to search and no accept signal until the very end, so it had no way to tell a
