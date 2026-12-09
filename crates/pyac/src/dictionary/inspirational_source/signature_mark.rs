@@ -7,7 +7,7 @@ use super::error_slip::SourceError;
 use super::consciousness_entry::{ArgumentRecord, SignatureRecord};
 use super::economic_value::take_sequence;
 
-pub(super) fn parse_signature(words: &[u16], line: usize) -> Result<SignatureRecord, SourceError> {
+pub(super) fn signature_parser(words: &[u16], line: usize) -> Result<SignatureRecord, SourceError> {
     let mut cursor = 0usize;
     let unsupported = || SourceError::Unsupported {
         line,

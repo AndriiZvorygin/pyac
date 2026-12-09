@@ -431,7 +431,7 @@ fn sidecar_postings_frame_multiple_multiword_keys_across_codelets() {
         }
     }
     let source = pyac::dictionary::assemble_parts(&files).expect("assemble glyph source");
-    let source = pyac::dictionary::parse_glyph_source(&source).expect("parse glyph source");
+    let source = pyac::dictionary::glyph_source_parser(&source).expect("parse glyph source");
     let keys: Vec<Vec<u16>> = source
         .entries
         .iter()

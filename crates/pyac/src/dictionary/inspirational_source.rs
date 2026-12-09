@@ -46,7 +46,7 @@ mod economic_value;
 
 pub use error_slip::SourceError;
 pub(crate) use arbitrary_sign::encode_line;
-pub use arbitrary_sign::{GlyphError, is_glyph_source, parse_glyph_source, parse_glyph_pyac};
+pub use arbitrary_sign::{GlyphError, is_glyph_source, glyph_source_parser, glyph_pyac_parser};
 pub use consciousness_entry::{
     ArgumentRecord, DictionarySource, EntryRecord, LexicalFormRecord, ResultRecord,
     SignatureRecord, SourceGlossRecord, SourceLinkRecord, VolumeMetadataRecord,

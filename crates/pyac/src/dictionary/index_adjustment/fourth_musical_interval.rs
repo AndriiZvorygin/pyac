@@ -51,7 +51,7 @@ pub(crate) fn lookup_v4_note<R: Read + Seek>(
     let mut ordinal = low;
     while ordinal < high && ordinal < section_end {
         let sentence = read_sentence_v4(source, ordinal, section_end)?;
-        let record = parse_v4_note(&sentence, ordinal + sentence.consumed)?;
+        let record = v4_note_parser(&sentence, ordinal + sentence.consumed)?;
         match compare_lookup(&record.key, lookup) {
             std::cmp::Ordering::Less => ordinal = record.next,
             std::cmp::Ordering::Equal => return Ok(Some(record)),
@@ -82,7 +82,7 @@ pub(crate) fn canonical_row<R: Read + Seek>(
     let section_end = section.codelet_start + section.codelet_count;
     let end = if record.next < section_end {
         let sentence = read_sentence_v4(source, record.next, section_end)?;
-        let successor = parse_v4_note(&sentence, record.next + sentence.consumed)?;
+        let successor = v4_note_parser(&sentence, record.next + sentence.consumed)?;
         match successor.key {
             DirectIndexKey::Canonical(_) => *successor
                 .offsets
@@ -123,7 +123,7 @@ pub(crate) fn next_canonical_offset_after<R: Read + Seek>(
     let section_end = section.codelet_start + section.codelet_count;
     if low < section_end {
         let sentence = read_sentence_v4(source, low, section_end)?;
-        let record = parse_v4_note(&sentence, low + sentence.consumed)?;
+        let record = v4_note_parser(&sentence, low + sentence.consumed)?;
         let offset = match record.key {
             DirectIndexKey::Canonical(_) => record.offsets[0],
             _ => return Err(invalid("canonical index contains a noncanonical row")),
@@ -148,7 +148,7 @@ pub(crate) fn find_canonical_note_at_or_before<R: Read + Seek>(
     }
     let section_end = section.codelet_start + section.codelet_count;
     let sentence = read_sentence_v4(source, start, section_end)?;
-    let record = parse_v4_note(&sentence, start + sentence.consumed)?;
+    let record = v4_note_parser(&sentence, start + sentence.consumed)?;
     if !matches!(record.key, DirectIndexKey::Canonical(_)) {
         return Err(invalid("canonical index contains a noncanonical row"));
     }
@@ -168,7 +168,7 @@ pub(crate) fn find_next_note<R: Read + Seek>(
         if starts_here {
             match read_sentence_v4(source, ordinal, section_end) {
                 Ok(sentence) => {
-                    if let Ok(record) = parse_v4_note(&sentence, ordinal + sentence.consumed) {
+                    if let Ok(record) = v4_note_parser(&sentence, ordinal + sentence.consumed) {
                         return Ok(Some(record));
                     }
                 }
@@ -182,7 +182,7 @@ pub(crate) fn find_next_note<R: Read + Seek>(
     }
     Ok(None)
 }
-pub(crate) fn parse_v4_note(
+pub(crate) fn v4_note_parser(
     sentence: &Sentence,
     next: u32,
 ) -> Result<DirectIndexRecord, DictionaryReadError> {

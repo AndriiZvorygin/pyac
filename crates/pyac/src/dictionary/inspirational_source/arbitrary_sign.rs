@@ -19,8 +19,8 @@
 //! Three tests, in order:
 //!
 //! 1. The subject is the profile subject (`lyin kwon`) — a profile sentence. The
-//!    first is the kind marker, the second the metadata; `parse_marker` and
-//!    `parse_metadata` read them, because they are the same record shapes the
+//!    first is the kind marker, the second the metadata; `marker_parser` and
+//!    `metadata_parser` read them, because they are the same record shapes the
 //!    volume reader already handles.
 //! 2. The mood is `ksuh` (declarative) — an entry declaration, which opens an
 //!    entry and names its key.
@@ -42,7 +42,7 @@ use std::io::Cursor;
 
 use super::super::decode::decode_dictionaryEntry;
 use super::super::understandable_hearing::{
-    RecordSubject, Sentence, expect_word, parse_marker, read_sentence, subject_end,
+    RecordSubject, Sentence, expect_word, marker_parser, read_sentence, subject_end,
     take_note_subject, take_text, take_vector,
 };
 use super::super::rule_book::{DictionaryMetadata, DictionaryVolume, DictionaryVolumeError};
@@ -108,7 +108,7 @@ pub fn is_glyph_source(text: &str) -> bool {
 type EntryRun = (Vec<u16>, Vec<[u16; WORDS_PER_CODELET]>, Vec<Sentence>);
 
 /// Parse a glyph source into a volume.
-pub fn parse_glyph_source(text: &str) -> Result<DictionaryVolume, GlyphError> {
+pub fn glyph_source_parser(text: &str) -> Result<DictionaryVolume, GlyphError> {
 
     let mut kind: Option<String> = None;
     let mut metadata: Option<DictionaryMetadata> = None;
@@ -157,7 +157,7 @@ pub fn parse_glyph_source(text: &str) -> Result<DictionaryVolume, GlyphError> {
             // The marker is the one that comes first; the metadata follows it.
             if kind.is_none() {
                 kind = Some(
-                    parse_marker(&sentence.words)
+                    marker_parser(&sentence.words)
                         .map_err(|_| GlyphError::Shape("the kind marker is malformed"))?,
                 );
             } else {
@@ -197,9 +197,9 @@ pub fn parse_glyph_source(text: &str) -> Result<DictionaryVolume, GlyphError> {
     Ok(DictionaryVolume { metadata, entries })
 }
 
-/// Alias for parse_glyph_source with clearer naming.
-pub fn parse_glyph_pyac(text: &str) -> Result<DictionaryVolume, GlyphError> {
-    parse_glyph_source(text)
+/// Alias for glyph_source_parser with clearer naming.
+pub fn glyph_pyac_parser(text: &str) -> Result<DictionaryVolume, GlyphError> {
+    glyph_source_parser(text)
 }
 
 
@@ -329,7 +329,7 @@ fn signature_sentence(
     boundaries.push(true);
 
     if let Some(frame) = handler_frame {
-        let text = parse_text_frame(frame).ok_or_else(|| GlyphError::Encode {
+        let text = text_frame_parser(frame).ok_or_else(|| GlyphError::Encode {
             line: line_number,
             reason: "malformed Rust handler text frame in operation signature".into(),
         })?;
@@ -367,7 +367,7 @@ fn signature_sentence(
     ))
 }
 
-fn parse_text_frame(frame: &str) -> Option<String> {
+fn text_frame_parser(frame: &str) -> Option<String> {
     let payload = frame.strip_prefix("zi.kyit.")?.strip_suffix(".kyit.zi")?;
     Some(
         payload
@@ -408,7 +408,7 @@ fn is_profile_sentence(sentence: &Sentence) -> bool {
 ///
 /// The source carries four fields — title, revision, languages, policy — and omits
 /// the three the volume derives: the TOC length, the profile version, and the entry
-/// count. So this is not `parse_metadata`, which requires all seven; it reads the
+/// count. So this is not `metadata_parser`, which requires all seven; it reads the
 /// four and fills the derived ones from what the compiler already knows.
 ///
 /// The revision is a two-word uint32 vector, little end first, the same layout the
@@ -416,7 +416,7 @@ fn is_profile_sentence(sentence: &Sentence) -> bool {
 fn read_profile_metadata(words: &[u16], kind: String) -> Result<DictionaryMetadata, GlyphError> {
     let malformed = || GlyphError::Shape("the metadata record is malformed");
     // The profile subject is fixed, so `subject_end` can check it directly — the
-    // same call `parse_metadata` makes. No boundary bitmap is needed for a subject
+    // same call `metadata_parser` makes. No boundary bitmap is needed for a subject
     // that cannot contain a grammar word.
     let mut cursor =
         subject_end(words, &PROFILE_SUBJECT).map_err(|_| GlyphError::Shape("metadata: subject"))?;

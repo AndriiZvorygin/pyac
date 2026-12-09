@@ -6,7 +6,7 @@
 use std::ops::Range;
 
 use super::lector::{DictionaryFileReader, DictionaryReadError};
-use super::understandable_hearing::{Sentence, parse_location, read_sentence};
+use super::understandable_hearing::{Sentence, location_parser, read_sentence};
 use super::legal_record::{PROFILE_VERSION_V2, PROFILE_VERSION_V3};
 use std::io::{Read, Seek};
 
@@ -37,7 +37,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             let Sentence {
                 words, consumed, ..
             } = read_sentence(&mut self.source, ordinal, end)?;
-            let (candidate, entry, definition) = parse_location(&words)?;
+            let (candidate, entry, definition) = location_parser(&words)?;
             match candidate.as_slice().cmp(key) {
                 std::cmp::Ordering::Less => ordinal += consumed,
                 std::cmp::Ordering::Equal => return Ok(Some((entry, definition))),
@@ -57,7 +57,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             let Sentence {
                 words, consumed, ..
             } = read_sentence(&mut self.source, ordinal, end)?;
-            let (_, entry, _) = parse_location(&words)?;
+            let (_, entry, _) = location_parser(&words)?;
             if entry.start == offset {
                 return Ok(Some(entry));
             }
@@ -78,7 +78,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             let Sentence {
                 words, consumed, ..
             } = read_sentence(&mut self.source, ordinal, locations_end)?;
-            let (key, entry, definition) = parse_location(&words)?;
+            let (key, entry, definition) = location_parser(&words)?;
             if previous_key
                 .as_ref()
                 .is_some_and(|previous| previous >= &key)

@@ -58,7 +58,7 @@ pub fn concept_words_from_authored_source(
 ) -> Result<BTreeSet<String>, ConceptWordError> {
     let parts = read_glyph_parts(dictionary_root)?;
     let source = crate::dictionary::assemble_parts(&parts)?;
-    let volume = crate::dictionary::parse_glyph_source(&source)?;
+    let volume = crate::dictionary::glyph_source_parser(&source)?;
 
     let mut words = BTreeSet::new();
     for entry in &volume.entries {

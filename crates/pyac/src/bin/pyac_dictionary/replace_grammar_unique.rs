@@ -75,7 +75,7 @@ pub(super) fn replace_grammar_unique(
     
     // 1. Assemble and parse the current dictionary source.
     let source = assemble_parts_directory(dictionary_dir)?;
-    let mut volume = parse_glyph_source(&source)
+    let mut volume = glyph_source_parser(&source)
         .map_err(|error| io::Error::other(format!("parse glyph source: {error}")))?;
     
     // 2. Replace unique translations for grammar case markers.

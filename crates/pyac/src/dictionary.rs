@@ -44,7 +44,7 @@ pub use musical_inversion::{ReverseUniqueIndex, UniqueResolution};
 pub use inspirational_source::{
     ArgumentRecord, DictionarySource, EntryRecord, GlyphError, LexicalFormRecord, ResultRecord,
     SignatureRecord, SourceError, SourceGlossRecord, SourceLinkRecord, VolumeMetadataRecord,
-    is_glyph_source, parse_glyph_source, parse_glyph_pyac,
+    is_glyph_source, glyph_source_parser, glyph_pyac_parser,
 };
 pub use rule_book::{
     DictionaryMetadata, DictionaryVolume, DictionaryVolumeEntry, DictionaryVolumeError,

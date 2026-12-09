@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use pyac::dictionary::{
     DictionaryFileReader, DictionaryVolumeEntry, LexicalForm, SourceGloss, SourceLink,
     apportion_volume, assemble_parts, canonical_pyac_spelling, companion_index_path,
-    encode_dictionary_with_index, parse_glyph_source, shard_file_name,
+    encode_dictionary_with_index, glyph_source_parser, shard_file_name,
 };
 use unicode_normalization::UnicodeNormalization;
 
@@ -115,7 +115,7 @@ pub(super) fn search(args: &[String]) -> Result<bool, String> {
 /// **compound**, Pyac key `hnontcic` (Open English WordNet 2025
 /// `n:05878802-n`): *"a whole formed by a union of two or more elements or parts"*.
 pub(super) fn add_compound(args: &[String]) -> Result<bool, String> {
-    let request = AddCompound::parse(args)?;
+    let request = AddCompound::parser(args)?;
     let volume_path = dictionary_path()?;
     let source_dir = volume_path
         .parent()
@@ -130,7 +130,7 @@ pub(super) fn add_compound(args: &[String]) -> Result<bool, String> {
 
     let mut files = read_source_parts(source_dir)?;
     let authored = assemble_parts(&files).map_err(|error| error.to_string())?;
-    let mut volume = parse_glyph_source(&authored).map_err(|error| error.to_string())?;
+    let mut volume = glyph_source_parser(&authored).map_err(|error| error.to_string())?;
     let (current_bytes, _) = encode_dictionary_with_index(&volume)
         .map_err(|error| format!("current glyph source is invalid: {error}"))?;
     let published_bytes = fs::read(&volume_path)
@@ -193,7 +193,7 @@ pub(super) fn add_compound(args: &[String]) -> Result<bool, String> {
     let apportioned = apportion_volume(&volume).map_err(|error| error.to_string())?;
     files = apportioned.files.into_iter().collect();
     let rebuilt_source = assemble_parts(&files).map_err(|error| error.to_string())?;
-    let rebuilt_volume = parse_glyph_source(&rebuilt_source).map_err(|error| error.to_string())?;
+    let rebuilt_volume = glyph_source_parser(&rebuilt_source).map_err(|error| error.to_string())?;
     let (compiled_volume, compiled_index) = encode_dictionary_with_index(&rebuilt_volume)
         .map_err(|error| format!("generated glyph source is invalid: {error}"))?;
     if compiled_volume != expected_volume || compiled_index != expected_index {
@@ -232,7 +232,7 @@ struct AddCompound {
 }
 
 impl AddCompound {
-    fn parse(args: &[String]) -> Result<Self, String> {
+    fn parser(args: &[String]) -> Result<Self, String> {
         if args.len() < 9
             || args.get(0).map(String::as_str) != Some("dict")
             || args.get(1).map(String::as_str) != Some("add")
@@ -448,7 +448,7 @@ pub(super) fn link(args: &[String]) -> Result<bool, String> {
 
     let mut files = read_source_parts(&source_dir)?;
     let authored = assemble_parts(&files).map_err(|error| error.to_string())?;
-    let mut volume = parse_glyph_source(&authored).map_err(|error| error.to_string())?;
+    let mut volume = glyph_source_parser(&authored).map_err(|error| error.to_string())?;
     let (current_bytes, _) = encode_dictionary_with_index(&volume)
         .map_err(|error| format!("current glyph source is invalid: {error}"))?;
     let published = fs::read(&volume_path)
@@ -597,7 +597,7 @@ pub(super) fn link(args: &[String]) -> Result<bool, String> {
     let apportioned = apportion_volume(&volume).map_err(|error| error.to_string())?;
     files = apportioned.files.into_iter().collect();
     let rebuilt_source = assemble_parts(&files).map_err(|error| error.to_string())?;
-    let rebuilt_volume = parse_glyph_source(&rebuilt_source).map_err(|error| error.to_string())?;
+    let rebuilt_volume = glyph_source_parser(&rebuilt_source).map_err(|error| error.to_string())?;
     let (compiled_volume, compiled_index) = encode_dictionary_with_index(&rebuilt_volume)
         .map_err(|error| format!("generated glyph source is invalid: {error}"))?;
     if compiled_volume != expected_volume || compiled_index != expected_index {
@@ -699,7 +699,7 @@ pub(super) fn unlink(args: &[String]) -> Result<bool, String> {
 
     let mut files = read_source_parts(&source_dir)?;
     let authored = assemble_parts(&files).map_err(|error| error.to_string())?;
-    let mut volume = parse_glyph_source(&authored).map_err(|error| error.to_string())?;
+    let mut volume = glyph_source_parser(&authored).map_err(|error| error.to_string())?;
     let (current_bytes, _) = encode_dictionary_with_index(&volume)
         .map_err(|error| format!("current glyph source is invalid: {error}"))?;
     let published = fs::read(&volume_path)
@@ -757,7 +757,7 @@ pub(super) fn unlink(args: &[String]) -> Result<bool, String> {
     let apportioned = apportion_volume(&volume).map_err(|error| error.to_string())?;
     files = apportioned.files.into_iter().collect();
     let rebuilt_source = assemble_parts(&files).map_err(|error| error.to_string())?;
-    let rebuilt_volume = parse_glyph_source(&rebuilt_source).map_err(|error| error.to_string())?;
+    let rebuilt_volume = glyph_source_parser(&rebuilt_source).map_err(|error| error.to_string())?;
     let (compiled_volume, compiled_index) = encode_dictionary_with_index(&rebuilt_volume)
         .map_err(|error| format!("generated glyph source is invalid: {error}"))?;
     if compiled_volume != expected_volume || compiled_index != expected_index {
@@ -887,7 +887,7 @@ pub(super) fn cite(args: &[String]) -> Result<bool, String> {
 
     let mut files = read_source_parts(&source_dir)?;
     let authored = assemble_parts(&files).map_err(|error| error.to_string())?;
-    let mut volume = parse_glyph_source(&authored).map_err(|error| error.to_string())?;
+    let mut volume = glyph_source_parser(&authored).map_err(|error| error.to_string())?;
     let (current_bytes, _) = encode_dictionary_with_index(&volume)
         .map_err(|error| format!("current glyph source is invalid: {error}"))?;
     let published = fs::read(&volume_path)
@@ -947,7 +947,7 @@ pub(super) fn cite(args: &[String]) -> Result<bool, String> {
     let apportioned = apportion_volume(&volume).map_err(|error| error.to_string())?;
     files = apportioned.files.into_iter().collect();
     let rebuilt_source = assemble_parts(&files).map_err(|error| error.to_string())?;
-    let rebuilt_volume = parse_glyph_source(&rebuilt_source).map_err(|error| error.to_string())?;
+    let rebuilt_volume = glyph_source_parser(&rebuilt_source).map_err(|error| error.to_string())?;
     let (compiled_volume, compiled_index) = encode_dictionary_with_index(&rebuilt_volume)
         .map_err(|error| format!("generated glyph source is invalid: {error}"))?;
     if compiled_volume != expected_volume || compiled_index != expected_index {
@@ -1006,7 +1006,7 @@ fn link_wiktionary(args: &[String]) -> Result<bool, String> {
     }
     let mut files = read_source_parts(&source_dir)?;
     let authored = assemble_parts(&files).map_err(|error| error.to_string())?;
-    let mut volume = parse_glyph_source(&authored).map_err(|error| error.to_string())?;
+    let mut volume = glyph_source_parser(&authored).map_err(|error| error.to_string())?;
     let (current_bytes, _) = encode_dictionary_with_index(&volume)
         .map_err(|error| format!("current glyph source is invalid: {error}"))?;
     let published = fs::read(&volume_path)
@@ -1078,7 +1078,7 @@ fn link_wiktionary(args: &[String]) -> Result<bool, String> {
     let apportioned = apportion_volume(&volume).map_err(|error| error.to_string())?;
     files = apportioned.files.into_iter().collect();
     let rebuilt_source = assemble_parts(&files).map_err(|error| error.to_string())?;
-    let rebuilt_volume = parse_glyph_source(&rebuilt_source).map_err(|error| error.to_string())?;
+    let rebuilt_volume = glyph_source_parser(&rebuilt_source).map_err(|error| error.to_string())?;
     let (compiled_volume, compiled_index) = encode_dictionary_with_index(&rebuilt_volume)
         .map_err(|error| format!("generated glyph source is invalid: {error}"))?;
     if compiled_volume != expected_volume || compiled_index != expected_index {

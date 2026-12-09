@@ -22,7 +22,7 @@ pub mod sentence_encode;
 
 pub use repositing::{PyacStorageSections, StorageSectionError, prepare_storage_sections};
 
-pub use enumeration_book::{CatalogError, PyacCatalog, parse_catalog_pya};
+pub use enumeration_book::{CatalogError, PyacCatalog, catalog_pya_parser};
 pub use crate::evaluate::{IwspError, IwspEvaluator, IwspScore, MAX_IWSP_WIDTH, SealedIwspEvaluator};
 pub use unembellished_statement::{
     DateInstruction, VectorElements, VectorInstruction, decode_date, decode_quote_header,

@@ -130,7 +130,7 @@ pub(super) fn apply_verified(
 
     // 3. Assemble and parse the current dictionary source.
     let source = assemble_parts_directory(dictionary_dir)?;
-    let mut volume = parse_glyph_source(&source)
+    let mut volume = glyph_source_parser(&source)
         .map_err(|error| io::Error::other(format!("parse glyph source: {error}")))?;
 
     // 4. Apply verified translations.

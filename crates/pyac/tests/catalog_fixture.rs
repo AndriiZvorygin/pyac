@@ -1,13 +1,13 @@
 use pyac::{
     CatalogError, WORDS_PER_CODELET, decode_pack, encode_pack, execute_numeric_arithmetic_pack,
-    parse_catalog_pya,
+    catalog_pya_parser,
 };
 
 const CATALOG: &str = include_str!("fixture_catalog.en.pya");
 
 #[test]
 fn reads_the_parser_backed_catalog_fixture() {
-    let catalog = parse_catalog_pya(CATALOG).expect("catalog fixture is valid");
+    let catalog = catalog_pya_parser(CATALOG).expect("catalog fixture is valid");
 
     assert_eq!(catalog.format, "pyac-catalog-v1");
     assert_eq!(catalog.pack_format, "pyac-vliw-1");
@@ -21,7 +21,7 @@ fn reads_the_parser_backed_catalog_fixture() {
 
 #[test]
 fn executes_words_recovered_from_the_catalog_fixture() {
-    let catalog = parse_catalog_pya(CATALOG).expect("catalog fixture is valid");
+    let catalog = catalog_pya_parser(CATALOG).expect("catalog fixture is valid");
     let values = catalog.records[0]["words"]
         .as_array()
         .expect("record words are an array");
@@ -66,7 +66,7 @@ fn executes_the_corpus_numeric_pack_in_source_order() {
 #[test]
 fn rejects_noisy_catalog_rows_with_a_stable_error() {
     let noisy = CATALOG.replace("be codelet ya", "be codelet noise");
-    let error = parse_catalog_pya(&noisy).expect_err("noisy row must be rejected");
+    let error = catalog_pya_parser(&noisy).expect_err("noisy row must be rejected");
     assert!(matches!(error, CatalogError::InvalidSentence(_)));
     assert_eq!(error.code(), "invalid-catalog-sentence");
 }

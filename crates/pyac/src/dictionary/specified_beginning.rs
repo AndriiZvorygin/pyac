@@ -9,7 +9,7 @@
 use super::lookup_index::load_or_rebuild;
 use super::lector::{DictionaryFileReader, DictionaryReadError, DictionarySection, ProfileRecords};
 use super::understandable_hearing::{
-    Sentence, parse_marker, parse_metadata, parse_toc, parse_toc_v4, read_sentence,
+    Sentence, marker_parser, metadata_parser, toc_parser, toc_v4_parser, read_sentence,
     validate_header, validate_sections, validate_sections_v4, validate_sections_v5,
 };
 use super::legal_record::{
@@ -87,7 +87,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 let Sentence {
                     words, consumed, ..
                 } = read_sentence(&mut source, ordinal, count)?;
-                let section = parse_toc_v4(&words, index as u16, role).map_err(|error| {
+                let section = toc_v4_parser(&words, index as u16, role).map_err(|error| {
                     DictionaryReadError::Context(format!("TOC record {index}"), Box::new(error))
                 })?;
                 toc_sections.push(section.clone());
@@ -136,7 +136,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 let Sentence {
                     words, consumed, ..
                 } = read_sentence(&mut source, ordinal, count)?;
-                let section = parse_toc(&words).map_err(|error| {
+                let section = toc_parser(&words).map_err(|error| {
                     DictionaryReadError::Context(format!("TOC record for {role}"), Box::new(error))
                 })?;
                 if section.role != role {
@@ -198,7 +198,7 @@ fn read_profile_records<R: Read + Seek>(
         consumed: marker_count,
         ..
     } = read_sentence(source, 0, limit)?;
-    let kind = parse_marker(&marker)
+    let kind = marker_parser(&marker)
         .map_err(|error| DictionaryReadError::Context("profile marker".into(), Box::new(error)))?;
     let Sentence {
         words: metadata_words,
@@ -206,7 +206,7 @@ fn read_profile_records<R: Read + Seek>(
         ..
     } = read_sentence(source, marker_count, limit)?;
     let (metadata, toc_count, profile_version, metadata_entry_count) =
-        parse_metadata(&metadata_words).map_err(|error| {
+        metadata_parser(&metadata_words).map_err(|error| {
             DictionaryReadError::Context("profile metadata".into(), Box::new(error))
         })?;
     let version_four = profile_version == PROFILE_VERSION;

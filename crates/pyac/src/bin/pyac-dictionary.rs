@@ -7,7 +7,7 @@ use std::time::Instant;
 
 use pyac::dictionary::{
     DictionaryFileReader, assemble_parts, companion_index_path, encode_dictionary_with_index,
-    is_glyph_source, parse_glyph_source, read_volume,
+    is_glyph_source, glyph_source_parser, read_volume,
 };
 use serde_json::{Value, json};
 
@@ -66,7 +66,7 @@ fn binary_bytes() -> io::Result<u64> {
     Ok(fs::metadata(env::current_exe()?)?.len())
 }
 
-fn parse_key(value: &str) -> Result<Vec<u16>, String> {
+fn key_parser(value: &str) -> Result<Vec<u16>, String> {
     let key = value
         .split(',')
         .map(|word| {

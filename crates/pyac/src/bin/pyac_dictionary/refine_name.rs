@@ -27,7 +27,7 @@
 
 use super::*;
 use pyac::dictionary::{
-    DictionaryVolumeEntry, assemble_parts, concept_words_from_authored_source, parse_glyph_source,
+    DictionaryVolumeEntry, assemble_parts, concept_words_from_authored_source, glyph_source_parser,
 };
 use std::collections::BTreeMap;
 use std::fs;
@@ -104,7 +104,7 @@ pub(super) fn tell_name_evidence(args: &[String]) -> Result<Value, Box<dyn std::
         }
     }
     let source = assemble_parts(&parts)?;
-    let volume = parse_glyph_source(&source)?;
+    let volume = glyph_source_parser(&source)?;
 
     let mut evidence: Vec<WordEvidence> = Vec::new();
     for word in &candidates {

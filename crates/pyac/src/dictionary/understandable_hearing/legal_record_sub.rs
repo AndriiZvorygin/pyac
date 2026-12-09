@@ -17,7 +17,7 @@ use std::ops::Range;
 
 use super::value_determination::{expect_end, expect_word, subject_end, take_text, take_uint32, take_vector};
 
-pub(crate) fn parse_marker(words: &[u16]) -> Result<String, DictionaryReadError> {
+pub(crate) fn marker_parser(words: &[u16]) -> Result<String, DictionaryReadError> {
     let mut cursor = subject_end(words, &PROFILE_SUBJECT)?;
     let kind = take_text(words, &mut cursor)?;
     expect_word(words, &mut cursor, ACCUSATIVE)?;
@@ -32,7 +32,7 @@ pub(crate) fn take_number(words: &[u16], cursor: &mut usize) -> Result<u16, Dict
     *cursor += 1;
     Ok(value)
 }
-pub(crate) fn parse_metadata(
+pub(crate) fn metadata_parser(
     words: &[u16],
 ) -> Result<(DictionaryMetadata, usize, String, Option<u32>), DictionaryReadError> {
     let mut cursor = subject_end(words, &PROFILE_SUBJECT)?;
@@ -93,7 +93,7 @@ pub(crate) fn parse_metadata(
         dictionaryEntry_amount,
     ))
 }
-pub(crate) fn parse_toc_v4(
+pub(crate) fn toc_v4_parser(
     words: &[u16],
     expected_ordinal: u16,
     role: &str,
@@ -115,7 +115,7 @@ pub(crate) fn parse_toc_v4(
         codelet_count: range[2] as u32 | ((range[3] as u32) << 16),
     })
 }
-pub(crate) fn parse_toc(words: &[u16]) -> Result<DictionarySection, DictionaryReadError> {
+pub(crate) fn toc_parser(words: &[u16]) -> Result<DictionarySection, DictionaryReadError> {
     let mut cursor = subject_end(words, &CONTENTS_SUBJECT)?;
     let role = take_text(words, &mut cursor)?;
     expect_word(words, &mut cursor, ACCUSATIVE)?;
@@ -133,7 +133,7 @@ pub(crate) fn parse_toc(words: &[u16]) -> Result<DictionarySection, DictionaryRe
         codelet_count: range[2] as u32 | ((range[3] as u32) << 16),
     })
 }
-pub(crate) fn parse_location(
+pub(crate) fn location_parser(
     words: &[u16],
 ) -> Result<(Vec<u16>, Range<u32>, Range<u32>), DictionaryReadError> {
     let mut cursor = subject_end(words, &INDEX_SUBJECT)?;

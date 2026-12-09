@@ -47,7 +47,7 @@ pub(super) fn audit_foreign_translations(
 
     // 1. Assemble and parse the current dictionary source.
     let source = assemble_parts_directory(dictionary_dir)?;
-    let volume = parse_glyph_source(&source)
+    let volume = glyph_source_parser(&source)
         .map_err(|error| io::Error::other(format!("parse glyph source: {error}")))?;
 
     // 2. Build a map of entry key -> English surface for comparison.

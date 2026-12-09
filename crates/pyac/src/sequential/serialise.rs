@@ -22,7 +22,7 @@ use std::fmt::Write as _;
 /// - Entry lines: `ob <type> "<value>" from num <ordinal> be <type> ya`
 ///   or for numbers: `ob number <N> from num <ordinal> be number ya`
 /// - Terminator: `prah`
-pub fn parse_sequential(source: &str) -> Result<Sequential, SequentialParseError> {
+pub fn sequential_parser(source: &str) -> Result<Sequential, SequentialParseError> {
     let mut lines = source.lines();
 
     // Parse header

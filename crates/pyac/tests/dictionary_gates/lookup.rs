@@ -91,7 +91,7 @@ fn spaces_not_meaningful_in_pyac_keys() {
 fn lookup_entry_uses_proper_parsing() {
     // This test verifies that we have the necessary components for proper parsing.
     // The actual lookup-entry functionality is tested through integration tests
-    // or by verifying the parse_pyac_key function works correctly.
+    // or by verifying the pyac_key_parser function works correctly.
     
     // Verify first_word_length is available and works
     let test = b"abc";

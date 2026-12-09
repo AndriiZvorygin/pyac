@@ -76,7 +76,7 @@ pub fn volume() -> Option<&'static DictionaryVolume> {
                 }
             }
             Some(
-                pyac::dictionary::parse_glyph_source(source()?)
+                pyac::dictionary::glyph_source_parser(source()?)
                     .expect("committed glyph source must parse"),
             )
         })
@@ -87,7 +87,7 @@ pub fn compiled_source() -> Option<&'static [u8]> {
     static COMPILED: OnceLock<Option<Vec<u8>>> = OnceLock::new();
     COMPILED
         .get_or_init(|| {
-            let volume = pyac::dictionary::parse_glyph_source(source()?)
+            let volume = pyac::dictionary::glyph_source_parser(source()?)
                 .expect("committed glyph source must parse");
             Some(
                 pyac::dictionary::encode_dictionary(&volume)

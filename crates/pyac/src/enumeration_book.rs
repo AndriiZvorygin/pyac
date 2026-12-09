@@ -58,11 +58,11 @@ impl Display for CatalogError {
 
 impl std::error::Error for CatalogError {}
 
-fn parse_text(token: &str) -> Result<String, CatalogError> {
+fn text_parser(token: &str) -> Result<String, CatalogError> {
     serde_json::from_str(token).map_err(|error| CatalogError::InvalidJson(error.to_string()))
 }
 
-fn parse_sentence(line: &str) -> Result<(&str, &str), CatalogError> {
+fn sentence_parser(line: &str) -> Result<(&str, &str), CatalogError> {
     let rest = line.strip_prefix("su name ").ok_or_else(|| {
         CatalogError::InvalidSentence(format!("unsupported catalog sentence: {line}"))
     })?;
@@ -77,14 +77,14 @@ fn parse_sentence(line: &str) -> Result<(&str, &str), CatalogError> {
     Ok((name, body))
 }
 
-fn parse_metadata_value(body: &str, name: &str) -> Result<Value, CatalogError> {
+fn metadata_value_parser(body: &str, name: &str) -> Result<Value, CatalogError> {
     let value = body
         .strip_suffix(" be catalog metadata ya")
         .ok_or_else(|| {
             CatalogError::InvalidMetadata(format!("metadata row {name} has an invalid ending"))
         })?;
     if let Some(token) = value.strip_prefix("text ") {
-        return parse_text(token).map(Value::String);
+        return text_parser(token).map(Value::String);
     }
     if let Some(token) = value.strip_prefix("num ") {
         return token.parse::<u64>().map(Value::from).map_err(|error| {
@@ -113,7 +113,7 @@ fn required_number(metadata: &BTreeMap<String, Value>, name: &str) -> Result<u64
         .ok_or_else(|| CatalogError::MissingMetadata(name.to_owned()))
 }
 
-pub fn parse_catalog_pya(source: &str) -> Result<PyacCatalog, CatalogError> {
+pub fn catalog_pya_parser(source: &str) -> Result<PyacCatalog, CatalogError> {
     if source.is_empty() {
         return Err(CatalogError::InvalidSource);
     }
@@ -136,16 +136,16 @@ pub fn parse_catalog_pya(source: &str) -> Result<PyacCatalog, CatalogError> {
             has_header = true;
             continue;
         }
-        let (name, body) = parse_sentence(line)?;
+        let (name, body) = sentence_parser(line)?;
         if body.ends_with(" be catalog metadata ya") {
-            metadata.insert(name.to_owned(), parse_metadata_value(body, name)?);
+            metadata.insert(name.to_owned(), metadata_value_parser(body, name)?);
             continue;
         }
         if let Some(token) = body.strip_suffix(" be codelet ya") {
             let text_token = token
                 .strip_prefix("text ")
                 .ok_or_else(|| CatalogError::InvalidRow(name.to_owned()))?;
-            let record_text = parse_text(text_token)
+            let record_text = text_parser(text_token)
                 .map_err(|error| CatalogError::InvalidRow(error.to_string()))?;
             let record = serde_json::from_str(&record_text)
                 .map_err(|error| CatalogError::InvalidRow(error.to_string()))?;
