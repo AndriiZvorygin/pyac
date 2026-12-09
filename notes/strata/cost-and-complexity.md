@@ -73,3 +73,34 @@ the first. The honest form of the curve needs:
 3. a task at the next order of magnitude (a refactor across crates),
 
 with the teacher counted only for supervision on each, not for tool building.
+
+## The curve, now that there are two points
+
+Measured, both runs on the same model and the same template:
+
+| task | sites | tool calls | tokens |
+|---|---|---|---|
+| one identifier, one file (`take_word_line` → `form_word_line`) | 2 | 32 | 2.7M |
+| `append` → `addenda` across a crate | 166 | 124 | 5.8M |
+
+**2.1× the tokens for 83× the work.**
+
+That is the shape of the curve, and it is not linear — it is almost entirely
+fixed cost:
+
+- per-site cost falls from **1,350,000 tokens/site** on the small task to
+  **34,900 tokens/site** on the large one,
+- which implies roughly **2.6M tokens of fixed overhead** before any site is
+  touched.
+
+The overhead is the reading: the template, the task, the baselines, the files it
+must understand before it can act. The marginal site is nearly free.
+
+The consequence for the ratio is direct and uncomfortable: **small tasks cannot
+improve the teacher:student ratio.** A one-rename task costs the student 2.7M
+regardless, so batching many small tasks into one dispatch is cheaper than
+running them separately, and the largest tasks are the ones that pay.
+
+It also explains why `append` → `addenda` looked expensive at 5.8M. It is not
+expensive per unit of work; it paid one overhead and then did 166 sites for
+170k tokens beyond it.
