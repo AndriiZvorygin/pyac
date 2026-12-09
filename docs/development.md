@@ -12,7 +12,7 @@ cargo test --release
 # regenerate the volume, then run the gates against it
 cargo run --release --bin pyac-dictionary -- \
   compile dictionary dictionary/reference.pyac
-PYAC_REFERENCE_VOLUME=dictionary/reference.pyac cargo test --release
+PYAC_REFERENCE_VOLUME=kwon/reference.pyac cargo test --release
 ```
 
 `cargo test` alone is green without a volume — the dictionary gates skip. That is
@@ -124,8 +124,8 @@ cubin, and metadata. Keep service startup under 60 seconds; it must not compile.
 ```sh
 cargo fmt --check
 cargo test --release
-PYAC_REFERENCE_VOLUME=dictionary/reference.pyac cargo test --release
-cargo run --release --bin pyac-dictionary -- compile-from-glyph dictionary /tmp/v.pyac
+PYAC_REFERENCE_VOLUME=kwon/reference.pyac cargo test --release
+cargo run --release --bin pyac-dictionary -- compile-from-glyph kwon /tmp/v.pyac
 cmp /tmp/v.pyac dictionary/reference.pyac
 ```
 

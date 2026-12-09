@@ -27,7 +27,7 @@ establishes identity.
 The accepted-vocabulary source is the glyph file tree under `dictionary/`, with
 v9 profile metadata and semantically typed entry rows. Rust compiles it into
 `dictionary/reference.pyac` and writes the derived index to
-`dictionary/reference.idx.pyac`. The volume contains 64,616 entries. This
+`dictionary/reference.idx.pyac`. The volume contains 64,621 entries. This
 snapshot includes 7,084 promoted SUMO source links (5,658 `superclass-of` and
 1,426 `equivalent-to`). The previously documented 3,363-key regeneration gate
 described an older snapshot; the accepted source has since been regenerated.
@@ -500,7 +500,7 @@ After a volume edit, apportion it back into the source files:
 
 ```sh
 cargo run --release --bin pyac-dictionary -- apportion-to-glyph dictionary/reference.pyac dictionary
-cargo run --release --bin pyac-dictionary -- compile-from-glyph dictionary dictionary/reference.pyac
+cargo run --release --bin pyac-dictionary -- compile-from-glyph kwon kwon/reference.pyac
 cargo run --release --bin pyac-dictionary -- examine dictionary/reference.pyac
 cargo run --release --bin pyac-dictionary -- surface dictionary/reference.pyac fr "…"
 cargo run --release --bin pyac-dictionary -- source dictionary/reference.pyac wordnet "Open English WordNet 2025" n:07285306-n
@@ -563,7 +563,7 @@ that edited volume. Recompiling from the authored source replaces both artifacts
 
 | Command | Effect |
 | --- | --- |
-| `cargo run --release --bin pyac-dictionary -- compile-from-glyph dictionary dictionary/reference.pyac` | regenerate the volume and companion index |
+| `cargo run --release --bin pyac-dictionary -- compile-from-glyph kwon kwon/reference.pyac` | regenerate the volume and companion index |
 | `cargo run --release --bin pyac-dictionary -- verify dictionary/reference.pyac` | read every canonical key back from the volume |
 
 `verify` walks canonical keys and reads each entry by its own key, which is what

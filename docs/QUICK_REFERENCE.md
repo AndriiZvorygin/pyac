@@ -5,7 +5,7 @@
 ### Dictionary Operations
 ```bash
 # Compile source to volume
-cargo run --release --bin pyac-dictionary -- compile-from-glyph dictionary dictionary/reference.pyac
+cargo run --release --bin pyac-dictionary -- compile-from-glyph kwon kwon/reference.pyac
 
 # Verify volume integrity
 cargo run --release --bin pyac-dictionary -- verify dictionary/reference.pyac
@@ -27,7 +27,7 @@ cargo run --release --bin pyac-dictionary -- render-english dictionary/reference
 cargo test --release
 
 # Run dictionary gates (requires volume)
-PYAC_REFERENCE_VOLUME=dictionary/reference.pyac cargo test --release --test dictionary_gates
+PYAC_REFERENCE_VOLUME=kwon/reference.pyac cargo test --release --test dictionary_gates
 
 # Run specific test category
 cargo test --release --test dictionary_gates lookup  # Pyac parsing tests
@@ -98,7 +98,7 @@ English rendering follows: `<case-marker> <type> <value>`
 1. Check availability: `./target/release/pyac-dictionary duplicate-groups dictionary/ "term"`
 2. Find the entry in glyph source
 3. Update the `nwuk ryan li` line with new surface
-4. Compile: `cargo run --release --bin pyac-dictionary -- compile-from-glyph dictionary dictionary/reference.pyac`
+4. Compile: `cargo run --release --bin pyac-dictionary -- compile-from-glyph kwon kwon/reference.pyac`
 5. Run gates to verify
 
 ### Debugging Lookup Issues

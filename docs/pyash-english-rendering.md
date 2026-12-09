@@ -180,10 +180,10 @@ Changed `vi` (verb affix) unique from "verb-affx" to "be":
 To render the dictionary into Pyash English:
 
 ```bash
-cargo run --release --bin pyac-dictionary -- render-english dictionary/reference.pyac
+cargo run --release --bin pyac-dictionary -- render-english kwon/reference.pyac
 ```
 
-This outputs sharded files (`dictionary/en/en_01.pya` through `en_05.pya`) containing all 64,616 entries in readable Pyash English format.
+This outputs sharded files (`kwon/en/en_01.pya` through `en_05.pya`) containing all 64,621 entries in readable Pyash English format.
 
 ## Related Documentation
 

@@ -120,7 +120,7 @@ its output type followed by the essive case and `tlic ksik`.
 
 That key includes mood because the reference volume is the global view across
 all classes; the execution table is its `do`-only projection. The volume is
-`dictionary/reference.pyac`, built from the glyph source files in `dictionary/`.
+`kwon/reference.pyac`, built from the glyph source files in `kwon/`.
 An optional Rust source path on a signature row documents the matching
 implementation. It is not loaded by `interpret_group`; executable routing and
 the supported-shape checks remain in the Rust core.
@@ -153,7 +153,7 @@ exists for the first; the loop does not yet exist for the rest.
 
 Two scales that are easy to confuse:
 
-- the **lexical catalog** is the glyph source files in `dictionary/` and their
+- the **lexical catalog** is the glyph source files in `kwon/` and their
   compiled `reference.pyac`: the vocabulary reference, maintained in this repo,
   never hand-edited. It carries 64,593 keys and 85,553 English surfaces;
 - the **executable namespace** per programlet is bounded (64 routines, 8
