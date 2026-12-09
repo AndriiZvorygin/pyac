@@ -142,7 +142,7 @@ pub(crate) fn wide_float64_reduction_probe(
 
     let pack = pyac::encode_pack(&codelets)?;
     let decoded = pyac::decode_pack(&pack)?;
-    let output = pyac::execute_pack(&decoded)?;
+    let output = pyac::implement_pack(&decoded)?;
     if matches!(
         reduction,
         WideFloat64Reduction::MaximumIndex | WideFloat64Reduction::MinimumIndex
@@ -345,7 +345,7 @@ pub(crate) fn wide_float64_storage_extremum_probe(
 
     let pack = pyac::encode_pack(&codelets)?;
     let decoded = pyac::decode_pack(&pack)?;
-    let output = pyac::execute_pack(&decoded)?;
+    let output = pyac::implement_pack(&decoded)?;
     if return_index {
         let [PyacValue::Unsigned(index)] = output.as_slice() else {
             return Err(io::Error::other(format!(

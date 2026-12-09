@@ -60,6 +60,28 @@ Verify the whole identifier before you use it:
 cargo run --release -q --bin pyac-dictionary -- grounding kwon <the_whole_name>
 ```
 
+## Verify before you commit: does the name say what the function does?
+
+Grounding proves a word is **legal**. It does not prove it is **correct**. Two
+mistakes of this shape were made and caught:
+
+- `accounting-entry` for the `entry` family. Grounded, and means "a written record
+  of a commercial transaction". A dictionary entry is `dictionary-entry`.
+- `legal-execution` for the `execute` family. Grounded, and means carrying out a
+  court sentence. Running a program is `implement` ("carry out a process or
+  program, as on a computer or a machine", OEWN v:02569242-v).
+
+So before you commit a rename, answer these three questions in the commit message:
+
+1. **What does the function do?** One sentence, from reading its body and callers.
+2. **What does the dictionary say the new word means?** Quote the definition
+   `refine-name` printed.
+3. **Does the definition match item 1?** If it is close but not the same concept,
+   look for a better gloss before using it.
+
+If no grounded word matches, leave the function alone and report it. A grounded
+wrong name is worse than an ungrounded right one: it passes every check.
+
 ## How to find the right word
 
 ```
