@@ -60,7 +60,7 @@ for.
 | 0.4.1.9.8.1.2 | multi-word verbs | the VLIW verb encoding, including multi-HNUC operation signatures |
 | 0.4.1.9.8.7, .7.1 | prepositional translation | superseded by the compositional case grid: 12 contexts × 3 axes (`docs/pyac-grammar-reference.md`) |
 | 0.4.1.B | English grammar translation | `render-english`; the volume carries 18 languages |
-| 0.4.3.B | WordNet taxonomy of concepts | 64,618 entries with WordNet, SUMO, Wiktionary and curated citations (`notes/atom-citation-audit-2026-12-04.md`) |
+| 0.4.3.B | WordNet taxonomy of concepts | 64,621 entries with WordNet, SUMO, Wiktionary and curated citations (`notes/atom-citation-audit-2026-12-04.md`) |
 | 0.4.2.1 | UTF-8 / multibyte text | UTF-16 text quotes with surrogate-pair handling (`text_encode/literals.rs`) |
 | 0.4.1.8.E, 0.4.1.9.4.D | type checker, input types checked against code sentence | signature dispatch over typed case signatures; typed binding validation in dependency normalization `[ledger]` |
 | 0.4.1.9.9 | compile procedures to machine code | **exceeded the targets**: CUDA cubin, verified on RTX 3060 and RTX 3090 `[ledger]`. The roadmap named x86, AVR, ARM and Java bytecode; none of those exist here |
@@ -134,7 +134,7 @@ for.
 
 The engineering roadmap was substantially completed and in places exceeded, then
 the project changed shape: what was a language interpreter became a compiled
-VLIW core with GPU execution, and the vocabulary layer became a 64,618-entry
+VLIW core with GPU execution, and the vocabulary layer became a 64,621-entry
 cited dictionary. Items that assumed a runtime heap (books, shelves, free space,
 garbage collection, defragmentation) are not merely unimplemented — they are
 now inapplicable, because the design removed the heap.
@@ -155,13 +155,18 @@ this note has previously reported stale facts about it.
 
 ## Test state at the time of writing
 
-The suite is **mid-refactor and not fully green**. 51 test binaries pass; 8
-tests fail. The same 8 fail at `HEAD` without this note's changes (verified by
-stashing and re-running), so they are not introduced here.
+The suite is **green** with `PYAC_REFERENCE_VOLUME=kwon/reference.pyac`: 627 tests
+pass across 54 test binaries, 0 failures. Verified on 2026-12-09 at commit
+`c8db089`.
 
-This is expected rather than alarming: the repository is being moved into
-compliance with the dictionary, and these are the dictionary gates reacting to
-that move. They are listed for orientation, not as a defect report:
+One gate is marked `#[ignore]`: `crates/pyac/tests/naming_gate.rs`, which checks
+that every content word in a Rust function name appears as a complete unique
+translation in the dictionary. It reports 670 violations and is ignored rather than
+deleted because reducing that count requires careful vocabulary selection (Task 3 of
+the overnight plan), not a mechanical fix. The gate remains in place as a measured
+target.
+
+The 8 tests listed at the old baseline (`aa6ec6e`, 2026-12-07) now all pass:
 
 ```
 a_gloss_indexes_the_canonical_source_link_order
@@ -174,11 +179,5 @@ pyac_cli_uses_case_labeled_queries_and_system_locale
 pyac_lookup_follows_mirrored_grammar_forms_to_canonical_citations
 ```
 
-The first failure to surface is `InvalidEntry("v8 row verb and field cases do
-not describe a supported record")` from `crates/pyac/src/dictionary/decode.rs:288`,
-where a v8 row is matched against `DESIGN_SPECIFICATIONS`. At least one of the
-failing tests uses an inline fixture rather than the published volume, so the
-gates are asserting a row shape the refactor is still converging on.
-
-The core suite (`cargo test -p pyac-vliw-core`) is green at 225 tests: the
-runtime is not what is moving.
+The core suite (`cargo test -p pyac-vliw-core`) remains green: the runtime is not
+what is moving.
