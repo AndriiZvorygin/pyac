@@ -81,7 +81,11 @@ or record the move explicitly. Not yet resolved.
 does **not** yet use the deterministic complexity metric (D14) as the complexity
 axis, and it has one data point, so there is no curve yet.
 
-## D14 — Record teacher tokens too; expect roughly 80:20 · done
+## D14 — Record teacher tokens too; expect roughly 80:20 · done — **the primary metric**
+
+See `ratio.md`. Measured 28.6 : 71.4 all-in (12.5 : 87.5 for the successful run
+alone). 64% of student spend produced nothing usable. The human said the ratio is
+the thing to optimize now; the others follow.
 
 `cost-curve.sh` reports `student:teacher` and reads the bell curve in both
 directions: ≥75% student-dominated is healthy; <60% means the teacher is solving
@@ -118,7 +122,11 @@ lower complexity. This is the balance in D19 — low cost and low complexity
 together are the target, and neither alone is. Needs a comparison procedure
 before it can be applied.
 
-## D19 — Balance: cost against complexity · open
+## D19 — Balance: cost against complexity · deferred
+
+**Deprioritized by the human: "right now the most important metric is the ratio
+between teacher and student, we can optimize for others afterward."** D16–D18 are
+scaffolding for this; D14 is the live objective.
 
 The human's framing: "it's like a balance that we are looking for." Cheap and
 complex and expensive and simple are both bad. The deliverable is the frontier —

@@ -10,6 +10,10 @@ autobins = false
 path = "src/lib.rs"
 
 [[bin]]
+name = "pyac-complexity"
+path = "src/bin/pyac-complexity.rs"
+
+[[bin]]
 name = "pyac-dictionary"
 path = "src/bin/pyac-dictionary.rs"
 
