@@ -167,7 +167,7 @@ pub fn wordnet_reference(entry: &DictionaryVolumeEntry) -> bool {
 }
 
 /// The English surfaces WordNet can actually resolve.
-fn lookup_surfaces(entry: &DictionaryVolumeEntry) -> Vec<String> {
+fn lookup_surface(entry: &DictionaryVolumeEntry) -> Vec<String> {
     entry
         .translation
         .iter()
@@ -219,7 +219,7 @@ fn score_entry(
     claimed: &BTreeSet<String>,
     spelling: &str,
 ) -> Option<Decision> {
-    if lookup_surfaces(entry).is_empty() {
+    if lookup_surface(entry).is_empty() {
         return None;
     }
 
@@ -405,7 +405,7 @@ pub fn plan(
             report.grammar_skipped += 1;
             continue;
         }
-        if lookup_surfaces(entry).is_empty() {
+        if lookup_surface(entry).is_empty() {
             report.no_surface += 1;
             continue;
         }
