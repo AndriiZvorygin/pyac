@@ -59,7 +59,7 @@ pub(crate) fn wide_float64_reduction_probe(
         }
     }
 
-    fn typed_name(kind: &[u16], root: u16) -> Vec<u16> {
+    fn specified_name(kind: &[u16], root: u16) -> Vec<u16> {
         let mut field = kind.to_vec();
         field.extend([NAME_MARKER, root]);
         field
@@ -76,14 +76,14 @@ pub(crate) fn wide_float64_reduction_probe(
         &[FLOAT_CLASS]
     };
     let mut definition = vec![NAME, ROUTINE[0], ROUTINE[1], NOMINATIVE];
-    definition.extend(typed_name(&vector_type, INPUT));
+    definition.extend(specified_name(&vector_type, INPUT));
     definition.push(SOURCE);
-    definition.extend(typed_name(output_type, OUTPUT));
+    definition.extend(specified_name(output_type, OUTPUT));
     definition.extend([DESTINATION, CEREMONY, DEFINITION]);
     addenda_sentence(&mut codelets, &definition);
 
     let mut sum = vec![NAME, INPUT, SOURCE];
-    sum.extend(typed_name(output_type, OUTPUT));
+    sum.extend(specified_name(output_type, OUTPUT));
     sum.push(DESTINATION);
     match reduction {
         WideFloat64Reduction::Sum => sum.push(SUM),
@@ -136,7 +136,7 @@ pub(crate) fn wide_float64_reduction_probe(
         ]);
     }
     quote.push(SOURCE);
-    quote.extend(typed_name(output_type, OUTPUT));
+    quote.extend(specified_name(output_type, OUTPUT));
     quote.extend([DESTINATION, ROUTINE[0], ROUTINE[1], DEONTIC]);
     addenda_sentence(&mut codelets, &quote);
 
@@ -273,7 +273,7 @@ pub(crate) fn wide_float64_storage_extremum_probe(
         tokens.extend_from_slice(values);
     }
 
-    fn typed_name(kind: &[u16], root: u16) -> Vec<u16> {
+    fn specified_name(kind: &[u16], root: u16) -> Vec<u16> {
         let mut field = kind.to_vec();
         field.extend([NAME, root]);
         field
@@ -293,14 +293,14 @@ pub(crate) fn wide_float64_storage_extremum_probe(
         &[FLOAT][..]
     };
     let mut definition = vec![NAME, ROUTINE[0], ROUTINE[1], NOMINATIVE];
-    definition.extend(typed_name(&vector_type, INPUT));
+    definition.extend(specified_name(&vector_type, INPUT));
     definition.push(SOURCE);
-    definition.extend(typed_name(output_type, OUTPUT));
+    definition.extend(specified_name(output_type, OUTPUT));
     definition.extend([DESTINATION, CEREMONY, DEFINITION]);
     addenda_sentence(&mut codelets, &definition);
 
     let mut reduce = vec![NAME, INPUT, SOURCE];
-    reduce.extend(typed_name(output_type, OUTPUT));
+    reduce.extend(specified_name(output_type, OUTPUT));
     reduce.extend([DESTINATION, MINIMUM_FIRST, MINIMUM_SECOND, DEONTIC]);
     addenda_sentence(&mut codelets, &reduce);
     addenda_sentence(&mut codelets, &[NAME, OUTPUT, NOMINATIVE, RETURN]);
@@ -311,9 +311,9 @@ pub(crate) fn wide_float64_storage_extremum_probe(
         ],
     );
 
-    let mut invocation = typed_name(&vector_type, INPUT);
+    let mut invocation = specified_name(&vector_type, INPUT);
     invocation.push(SOURCE);
-    invocation.extend(typed_name(output_type, OUTPUT));
+    invocation.extend(specified_name(output_type, OUTPUT));
     invocation.extend([DESTINATION, ROUTINE[0], ROUTINE[1], DEONTIC]);
     addenda_sentence(&mut codelets, &invocation);
 

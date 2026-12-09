@@ -653,7 +653,7 @@ pub(crate) fn wide_elementwise_storage_probe()
         }
     }
 
-    fn typed_name(kind: &[u16], root: u16) -> Vec<u16> {
+    fn specified_name(kind: &[u16], root: u16) -> Vec<u16> {
         let mut field = kind.to_vec();
         field.extend([NAME_MARKER, root]);
         field
@@ -715,14 +715,14 @@ pub(crate) fn wide_elementwise_storage_probe()
     }
     let mut codelets = Vec::new();
     let mut definition = vec![NAME, ROUTINE_FIRST, ROUTINE_SECOND, NOMINATIVE];
-    definition.extend(typed_name(&vector_type, INPUT));
+    definition.extend(specified_name(&vector_type, INPUT));
     definition.push(SOURCE);
-    definition.extend(typed_name(&vector_type, output_roots[6]));
+    definition.extend(specified_name(&vector_type, output_roots[6]));
     definition.extend([DESTINATION, CEREMONY, DEFINITION]);
     addenda_sentence(&mut codelets, &definition);
 
     for root in output_roots {
-        let mut output_storage = typed_name(&vector_type, root);
+        let mut output_storage = specified_name(&vector_type, root);
         output_storage.extend([
             NOMINATIVE,
             NUMBER_QUOTE,
@@ -742,17 +742,17 @@ pub(crate) fn wide_elementwise_storage_probe()
         let mut action = vec![NAME, source_root, SOURCE];
         let verb: &[u16] = match index {
             0 => {
-                action.extend(typed_name(&vector_type, INPUT));
+                action.extend(specified_name(&vector_type, INPUT));
                 action.push(COMITATIVE);
                 &[PLUS]
             }
             1 => {
-                action.extend(typed_name(&vector_type, INPUT));
+                action.extend(specified_name(&vector_type, INPUT));
                 action.push(COMITATIVE);
                 &MAXIMUM
             }
             2 => {
-                action.extend(typed_name(&vector_type, INPUT));
+                action.extend(specified_name(&vector_type, INPUT));
                 action.push(COMITATIVE);
                 &MINIMUM
             }
@@ -772,7 +772,7 @@ pub(crate) fn wide_elementwise_storage_probe()
             }
             _ => &[EXPONENTIAL],
         };
-        action.extend(typed_name(&vector_type, output_root));
+        action.extend(specified_name(&vector_type, output_root));
         action.push(DESTINATION);
         action.extend_from_slice(verb);
         action.push(DEONTIC);
@@ -791,9 +791,9 @@ pub(crate) fn wide_elementwise_storage_probe()
         ],
     );
 
-    let mut invocation = typed_name(&vector_type, INPUT);
+    let mut invocation = specified_name(&vector_type, INPUT);
     invocation.push(SOURCE);
-    invocation.extend(typed_name(&vector_type, output_roots[6]));
+    invocation.extend(specified_name(&vector_type, output_roots[6]));
     invocation.extend([DESTINATION, ROUTINE_FIRST, ROUTINE_SECOND, DEONTIC]);
     addenda_sentence(&mut codelets, &invocation);
 
@@ -874,7 +874,7 @@ pub(crate) fn wide_counted_sum_probe() -> Result<(Vec<u8>, Value), Box<dyn std::
         }
     }
 
-    fn typed_name(kind: &[u16], root: u16) -> Vec<u16> {
+    fn specified_name(kind: &[u16], root: u16) -> Vec<u16> {
         let mut field = kind.to_vec();
         field.extend([NAME_MARKER, root]);
         field
@@ -883,14 +883,14 @@ pub(crate) fn wide_counted_sum_probe() -> Result<(Vec<u8>, Value), Box<dyn std::
     let vector_type = [FLOAT_CLASS, FLOAT32_WIDTH, VECTOR];
     let mut codelets = Vec::new();
     let mut definition = vec![NAME, ROUTINE[0], ROUTINE[1], NOMINATIVE];
-    definition.extend(typed_name(&vector_type, INPUT));
+    definition.extend(specified_name(&vector_type, INPUT));
     definition.push(SOURCE);
-    definition.extend(typed_name(&[FLOAT_CLASS], OUTPUT));
+    definition.extend(specified_name(&[FLOAT_CLASS], OUTPUT));
     definition.extend([DESTINATION, CEREMONY, DEFINITION]);
     addenda_sentence(&mut codelets, &definition);
 
     let mut sum = vec![NAME, INPUT, SOURCE];
-    sum.extend(typed_name(&[FLOAT_CLASS], OUTPUT));
+    sum.extend(specified_name(&[FLOAT_CLASS], OUTPUT));
     sum.extend([DESTINATION, SUM, DEONTIC]);
     addenda_sentence(&mut codelets, &sum);
     addenda_sentence(&mut codelets, &[NAME, OUTPUT, NOMINATIVE, RETURN]);
@@ -908,7 +908,7 @@ pub(crate) fn wide_counted_sum_probe() -> Result<(Vec<u8>, Value), Box<dyn std::
         quote.extend([bits as u16, (bits >> 16) as u16]);
     }
     quote.push(SOURCE);
-    quote.extend(typed_name(&[FLOAT_CLASS], OUTPUT));
+    quote.extend(specified_name(&[FLOAT_CLASS], OUTPUT));
     quote.extend([DESTINATION, ROUTINE[0], ROUTINE[1], DEONTIC]);
     addenda_sentence(&mut codelets, &quote);
 

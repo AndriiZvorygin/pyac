@@ -74,7 +74,7 @@ pub(crate) fn vector_dependency_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CO
         }
     }
 
-    fn typed_vector(name: u16) -> [u16; 4] {
+    fn specified_vector(name: u16) -> [u16; 4] {
         [VECTOR, FLOAT, NAME, name]
     }
 
@@ -96,11 +96,11 @@ pub(crate) fn vector_dependency_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CO
 
     let mut codelets = Vec::new();
     let mut definition = vec![NAME, ROUTINE_FIRST, ROUTINE_SECOND, NOMINATIVE];
-    definition.extend(typed_vector(LEFT));
+    definition.extend(specified_vector(LEFT));
     definition.push(SOURCE);
-    definition.extend(typed_vector(RIGHT));
+    definition.extend(specified_vector(RIGHT));
     definition.push(COMITATIVE);
-    definition.extend(typed_vector(ANSWER));
+    definition.extend(specified_vector(ANSWER));
     definition.extend([DESTINATION, CEREMONY, DEFINITION]);
     addenda_sentence(&mut codelets, &definition);
 
@@ -133,9 +133,9 @@ pub(crate) fn vector_dependency_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CO
     }
 
     let mut add = vec![NAME, LEFT, SOURCE];
-    add.extend(typed_vector(RIGHT));
+    add.extend(specified_vector(RIGHT));
     add.push(COMITATIVE);
-    add.extend(typed_vector(SUM));
+    add.extend(specified_vector(SUM));
     add.extend([DESTINATION, PLUS, DEONTIC]);
     addenda_sentence(&mut codelets, &add);
 
@@ -149,15 +149,15 @@ pub(crate) fn vector_dependency_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CO
         (scalar >> 16) as u16,
     ];
     multiply.push(COMITATIVE);
-    multiply.extend(typed_vector(PRODUCT));
+    multiply.extend(specified_vector(PRODUCT));
     multiply.extend([DESTINATION, MULTIPLY, DEONTIC]);
     addenda_sentence(&mut codelets, &multiply);
 
     for (output, verb) in [(MAXIMUM, MAXIMUM_FIRST), (MINIMUM, MINIMUM_FIRST)] {
         let mut action = vec![NAME, LEFT, SOURCE];
-        action.extend(typed_vector(RIGHT));
+        action.extend(specified_vector(RIGHT));
         action.push(COMITATIVE);
-        action.extend(typed_vector(output));
+        action.extend(specified_vector(output));
         action.extend([DESTINATION, verb, BOUNDARY, DEONTIC]);
         addenda_sentence(&mut codelets, &action);
     }
@@ -173,20 +173,20 @@ pub(crate) fn vector_dependency_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CO
             (scalar >> 16) as u16,
         ];
         action.push(COMITATIVE);
-        action.extend(typed_vector(output));
+        action.extend(specified_vector(output));
         action.extend([DESTINATION, verb, DEONTIC]);
         addenda_sentence(&mut codelets, &action);
     }
 
     let mut exponential = vec![NAME, LEFT, SOURCE];
-    exponential.extend(typed_vector(EXPONENTIALS));
+    exponential.extend(specified_vector(EXPONENTIALS));
     exponential.extend([DESTINATION, EXPONENTIAL, DEONTIC]);
     addenda_sentence(&mut codelets, &exponential);
 
     let mut combine = vec![NAME, SUM, SOURCE];
-    combine.extend(typed_vector(MAXIMUM));
+    combine.extend(specified_vector(MAXIMUM));
     combine.push(COMITATIVE);
-    combine.extend(typed_vector(ANSWER));
+    combine.extend(specified_vector(ANSWER));
     combine.extend([DESTINATION, PLUS, DEONTIC]);
     addenda_sentence(&mut codelets, &combine);
 
@@ -209,7 +209,7 @@ pub(crate) fn vector_dependency_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CO
     invocation.push(SOURCE);
     invocation.extend(f32_quote(&right));
     invocation.push(COMITATIVE);
-    invocation.extend(typed_vector(ANSWER));
+    invocation.extend(specified_vector(ANSWER));
     invocation.extend([DESTINATION, ROUTINE_FIRST, ROUTINE_SECOND, DEONTIC]);
     addenda_sentence(&mut codelets, &invocation);
     codelets
@@ -269,7 +269,7 @@ pub(crate) fn vector_lane_worker_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_C
         }
     }
 
-    fn typed_vector(name: u16) -> [u16; 4] {
+    fn specified_vector(name: u16) -> [u16; 4] {
         [VECTOR, FLOAT, NAME, name]
     }
 
@@ -292,32 +292,32 @@ pub(crate) fn vector_lane_worker_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_C
 
     let mut codelets = Vec::new();
     let mut definition = vec![NAME, ROUTINE_FIRST, ROUTINE_SECOND, NOMINATIVE];
-    definition.extend(typed_vector(LEFT));
+    definition.extend(specified_vector(LEFT));
     definition.push(SOURCE);
-    definition.extend(typed_vector(RIGHT));
+    definition.extend(specified_vector(RIGHT));
     definition.push(COMITATIVE);
-    definition.extend(typed_vector(OUTPUT));
+    definition.extend(specified_vector(OUTPUT));
     definition.extend([DESTINATION, CEREMONY, DEFINITION]);
     addenda_sentence(&mut codelets, &definition);
 
     let mut add = vec![NAME, LEFT, SOURCE];
-    add.extend(typed_vector(RIGHT));
+    add.extend(specified_vector(RIGHT));
     add.push(COMITATIVE);
-    add.extend(typed_vector(OUTPUT));
+    add.extend(specified_vector(OUTPUT));
     add.extend([DESTINATION, PLUS, DEONTIC]);
     addenda_sentence(&mut codelets, &add);
 
     let mut maximum = vec![NAME, OUTPUT, SOURCE];
-    maximum.extend(typed_vector(RIGHT));
+    maximum.extend(specified_vector(RIGHT));
     maximum.push(COMITATIVE);
-    maximum.extend(typed_vector(OUTPUT));
+    maximum.extend(specified_vector(OUTPUT));
     maximum.extend([DESTINATION, MAXIMUM_FIRST, MAXIMUM_SECOND, DEONTIC]);
     addenda_sentence(&mut codelets, &maximum);
 
     let mut minimum = vec![NAME, LEFT, SOURCE];
-    minimum.extend(typed_vector(RIGHT));
+    minimum.extend(specified_vector(RIGHT));
     minimum.push(COMITATIVE);
-    minimum.extend(typed_vector(OUTPUT));
+    minimum.extend(specified_vector(OUTPUT));
     minimum.extend([DESTINATION, MINIMUM_FIRST, MINIMUM_SECOND, DEONTIC]);
     addenda_sentence(&mut codelets, &minimum);
 
@@ -331,7 +331,7 @@ pub(crate) fn vector_lane_worker_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_C
         (scalar >> 16) as u16,
     ];
     multiply.push(COMITATIVE);
-    multiply.extend(typed_vector(OUTPUT));
+    multiply.extend(specified_vector(OUTPUT));
     multiply.extend([DESTINATION, MULTIPLY, DEONTIC]);
     addenda_sentence(&mut codelets, &multiply);
 
@@ -345,7 +345,7 @@ pub(crate) fn vector_lane_worker_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_C
         (scalar >> 16) as u16,
     ];
     subtract.push(COMITATIVE);
-    subtract.extend(typed_vector(OUTPUT));
+    subtract.extend(specified_vector(OUTPUT));
     subtract.extend([DESTINATION, SUBTRACT, DEONTIC]);
     addenda_sentence(&mut codelets, &subtract);
 
@@ -359,12 +359,12 @@ pub(crate) fn vector_lane_worker_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_C
         (scalar >> 16) as u16,
     ];
     divide.push(COMITATIVE);
-    divide.extend(typed_vector(OUTPUT));
+    divide.extend(specified_vector(OUTPUT));
     divide.extend([DESTINATION, DIVIDE, DEONTIC]);
     addenda_sentence(&mut codelets, &divide);
 
     let mut exponential = vec![NAME, OUTPUT, SOURCE];
-    exponential.extend(typed_vector(OUTPUT));
+    exponential.extend(specified_vector(OUTPUT));
     exponential.extend([DESTINATION, EXPONENTIAL, DEONTIC]);
     addenda_sentence(&mut codelets, &exponential);
 
@@ -391,7 +391,7 @@ pub(crate) fn vector_lane_worker_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_C
     invocation.push(SOURCE);
     invocation.extend(f32_quote(&right));
     invocation.push(COMITATIVE);
-    invocation.extend(typed_vector(OUTPUT));
+    invocation.extend(specified_vector(OUTPUT));
     invocation.extend([DESTINATION, ROUTINE_FIRST, ROUTINE_SECOND, DEONTIC]);
     addenda_sentence(&mut codelets, &invocation);
     codelets
@@ -451,7 +451,7 @@ pub(crate) fn vector_f64_lane_probe_codelets(divisor: f64) -> Vec<[u16; pyac::WO
         }
     }
 
-    fn typed_vector(name: u16) -> [u16; 4] {
+    fn specified_vector(name: u16) -> [u16; 4] {
         [VECTOR, FLOAT, NAME, name]
     }
 
@@ -479,32 +479,32 @@ pub(crate) fn vector_f64_lane_probe_codelets(divisor: f64) -> Vec<[u16; pyac::WO
 
     let mut codelets = Vec::new();
     let mut definition = vec![NAME, ROUTINE_FIRST, ROUTINE_SECOND, NOMINATIVE];
-    definition.extend(typed_vector(LEFT));
+    definition.extend(specified_vector(LEFT));
     definition.push(SOURCE);
-    definition.extend(typed_vector(RIGHT));
+    definition.extend(specified_vector(RIGHT));
     definition.push(COMITATIVE);
-    definition.extend(typed_vector(OUTPUT));
+    definition.extend(specified_vector(OUTPUT));
     definition.extend([DESTINATION, CEREMONY, DEFINITION]);
     addenda_sentence(&mut codelets, &definition);
 
     let mut add = vec![NAME, LEFT, SOURCE];
-    add.extend(typed_vector(RIGHT));
+    add.extend(specified_vector(RIGHT));
     add.push(COMITATIVE);
-    add.extend(typed_vector(OUTPUT));
+    add.extend(specified_vector(OUTPUT));
     add.extend([DESTINATION, PLUS, DEONTIC]);
     addenda_sentence(&mut codelets, &add);
 
     let mut maximum = vec![NAME, OUTPUT, SOURCE];
-    maximum.extend(typed_vector(RIGHT));
+    maximum.extend(specified_vector(RIGHT));
     maximum.push(COMITATIVE);
-    maximum.extend(typed_vector(OUTPUT));
+    maximum.extend(specified_vector(OUTPUT));
     maximum.extend([DESTINATION, MAXIMUM_FIRST, MAXIMUM_SECOND, DEONTIC]);
     addenda_sentence(&mut codelets, &maximum);
 
     let mut minimum = vec![NAME, LEFT, SOURCE];
-    minimum.extend(typed_vector(RIGHT));
+    minimum.extend(specified_vector(RIGHT));
     minimum.push(COMITATIVE);
-    minimum.extend(typed_vector(OUTPUT));
+    minimum.extend(specified_vector(OUTPUT));
     minimum.extend([DESTINATION, MINIMUM_FIRST, MINIMUM_SECOND, DEONTIC]);
     addenda_sentence(&mut codelets, &minimum);
 
@@ -521,13 +521,13 @@ pub(crate) fn vector_f64_lane_probe_codelets(divisor: f64) -> Vec<[u16; pyac::WO
             (bits >> 48) as u16,
             COMITATIVE,
         ];
-        action.extend(typed_vector(OUTPUT));
+        action.extend(specified_vector(OUTPUT));
         action.extend([DESTINATION, verb, DEONTIC]);
         addenda_sentence(&mut codelets, &action);
     }
 
     let mut exponential = vec![NAME, OUTPUT, SOURCE];
-    exponential.extend(typed_vector(OUTPUT));
+    exponential.extend(specified_vector(OUTPUT));
     exponential.extend([DESTINATION, EXPONENTIAL, DEONTIC]);
     addenda_sentence(&mut codelets, &exponential);
 
@@ -548,7 +548,7 @@ pub(crate) fn vector_f64_lane_probe_codelets(divisor: f64) -> Vec<[u16; pyac::WO
     invocation.push(SOURCE);
     invocation.extend(f64_quote(&[2.5, 1.0, -0.125, -8.0]));
     invocation.push(COMITATIVE);
-    invocation.extend(typed_vector(OUTPUT));
+    invocation.extend(specified_vector(OUTPUT));
     invocation.extend([DESTINATION, ROUTINE_FIRST, ROUTINE_SECOND, DEONTIC]);
     addenda_sentence(&mut codelets, &invocation);
     codelets
@@ -621,7 +621,7 @@ pub(crate) fn extremum_storage_probe(
         }
     }
 
-    fn typed_name(kind: &[u16], root: u16) -> Vec<u16> {
+    fn specified_name(kind: &[u16], root: u16) -> Vec<u16> {
         let mut field = kind.to_vec();
         field.extend([NAME_MARKER, root]);
         field
@@ -674,14 +674,14 @@ pub(crate) fn extremum_storage_probe(
     let mut codelets = Vec::new();
     let vector_type = [FLOAT_CLASS, FLOAT32_WIDTH, VECTOR];
     let mut definition = vec![NAME, ROUTINE_FIRST, ROUTINE_SECOND, NOMINATIVE];
-    definition.extend(typed_name(&vector_type, INPUT));
+    definition.extend(specified_name(&vector_type, INPUT));
     definition.push(SOURCE);
-    definition.extend(typed_name(&[output_type], RESULT));
+    definition.extend(specified_name(&[output_type], RESULT));
     definition.extend([DESTINATION, CEREMONY, DEFINITION]);
     addenda_sentence(&mut codelets, &definition);
 
     let mut extremum = vec![NAME, INPUT, SOURCE];
-    extremum.extend(typed_name(&[output_type], RESULT));
+    extremum.extend(specified_name(&[output_type], RESULT));
     extremum.extend([DESTINATION, verb[0], verb[1], DEONTIC]);
     addenda_sentence(&mut codelets, &extremum);
     addenda_sentence(&mut codelets, &[NAME, RESULT, NOMINATIVE, RETURN]);
@@ -697,9 +697,9 @@ pub(crate) fn extremum_storage_probe(
         ],
     );
 
-    let mut invocation = typed_name(&vector_type, INPUT);
+    let mut invocation = specified_name(&vector_type, INPUT);
     invocation.push(SOURCE);
-    invocation.extend(typed_name(&[output_type], RESULT));
+    invocation.extend(specified_name(&[output_type], RESULT));
     invocation.extend([DESTINATION, ROUTINE_FIRST, ROUTINE_SECOND, DEONTIC]);
     addenda_sentence(&mut codelets, &invocation);
 
@@ -768,7 +768,7 @@ pub(crate) fn extremum_probe_codelets(
         }
     }
 
-    fn typed_name(kind: &[u16], root: u16) -> Vec<u16> {
+    fn specified_name(kind: &[u16], root: u16) -> Vec<u16> {
         let mut result = kind.to_vec();
         result.extend([NAME_MARKER, root]);
         result
@@ -776,14 +776,14 @@ pub(crate) fn extremum_probe_codelets(
 
     let mut codelets = Vec::new();
     let mut definition = vec![NAME, ROUTINE_FIRST, ROUTINE_SECOND, NOMINATIVE];
-    definition.extend(typed_name(&[VECTOR, FLOAT], INPUT));
+    definition.extend(specified_name(&[VECTOR, FLOAT], INPUT));
     definition.push(SOURCE);
-    definition.extend(typed_name(&[output_type], RESULT));
+    definition.extend(specified_name(&[output_type], RESULT));
     definition.extend([DESTINATION, CEREMONY, DEFINITION]);
     addenda_sentence(&mut codelets, &definition);
 
     let mut extremum = vec![NAME, INPUT, SOURCE];
-    extremum.extend(typed_name(&[output_type], RESULT));
+    extremum.extend(specified_name(&[output_type], RESULT));
     extremum.extend([DESTINATION, verb[0], verb[1], DEONTIC]);
     addenda_sentence(&mut codelets, &extremum);
     addenda_sentence(&mut codelets, &[NAME, RESULT, NOMINATIVE, RETURN]);
@@ -811,7 +811,7 @@ pub(crate) fn extremum_probe_codelets(
         quote.extend([bits as u16, (bits >> 16) as u16]);
     }
     quote.push(SOURCE);
-    quote.extend(typed_name(&[output_type], RESULT));
+    quote.extend(specified_name(&[output_type], RESULT));
     quote.extend([DESTINATION, ROUTINE_FIRST, ROUTINE_SECOND, DEONTIC]);
     addenda_sentence(&mut codelets, &quote);
     codelets

@@ -1167,11 +1167,11 @@ fn addenda_projection_program(codelets: &mut Vec<[u16; CODELET_WORDS]>) {
     let mut definition = vec![NAME_TYPE];
     definition.extend(ROUTINE_NAME);
     definition.push(NOMINATIVE);
-    definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[u32::from(INPUT_NAME)]));
+    definition.extend(specified_name(&FLOAT32_VECTOR_TYPE, &[u32::from(INPUT_NAME)]));
     definition.push(SOURCE);
-    definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[u32::from(WEIGHTS_NAME)]));
+    definition.extend(specified_name(&FLOAT32_VECTOR_TYPE, &[u32::from(WEIGHTS_NAME)]));
     definition.push(INSTRUMENTAL);
-    definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[u32::from(OUTPUT_NAME)]));
+    definition.extend(specified_name(&FLOAT32_VECTOR_TYPE, &[u32::from(OUTPUT_NAME)]));
     definition.extend([DESTINATION, CEREMONY, DEFINITION_MOOD]);
     addenda_auto_sentence(codelets, &definition);
 
@@ -1219,7 +1219,7 @@ fn addenda_projection_program(codelets: &mut Vec<[u16; CODELET_WORDS]>) {
         WIDTH as u32,
         TO_INDEX,
     ];
-    invocation.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[u32::from(OUTPUT_NAME)]));
+    invocation.extend(specified_name(&FLOAT32_VECTOR_TYPE, &[u32::from(OUTPUT_NAME)]));
     invocation.push(DESTINATION);
     invocation.extend(ROUTINE_NAME);
     invocation.push(DEONTIC);
@@ -1233,11 +1233,11 @@ fn addenda_rowwise_matrix_product_program(
     let mut definition = vec![NAME_TYPE];
     definition.extend(ROUTINE_NAME);
     definition.push(NOMINATIVE);
-    definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[u32::from(INPUT_NAME)]));
+    definition.extend(specified_name(&FLOAT32_VECTOR_TYPE, &[u32::from(INPUT_NAME)]));
     definition.push(SOURCE);
-    definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[u32::from(WEIGHTS_NAME)]));
+    definition.extend(specified_name(&FLOAT32_VECTOR_TYPE, &[u32::from(WEIGHTS_NAME)]));
     definition.extend([INSTRUMENTAL, NUMBER_QUOTE, 0, SEQUENCE_WAY]);
-    definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[u32::from(OUTPUT_NAME)]));
+    definition.extend(specified_name(&FLOAT32_VECTOR_TYPE, &[u32::from(OUTPUT_NAME)]));
     definition.extend([DESTINATION, CEREMONY, DEFINITION_MOOD]);
     addenda_auto_sentence(codelets, &definition);
 
@@ -1295,14 +1295,14 @@ fn addenda_rowwise_matrix_product_program(
         WIDTH as u32,
         TO_INDEX,
     ];
-    invocation.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[u32::from(OUTPUT_NAME)]));
+    invocation.extend(specified_name(&FLOAT32_VECTOR_TYPE, &[u32::from(OUTPUT_NAME)]));
     invocation.push(DESTINATION);
     invocation.extend(ROUTINE_NAME);
     invocation.push(DEONTIC);
     addenda_auto_sentence(codelets, &invocation);
 }
 
-fn typed_name(kind: &[u32], name: &[u32]) -> Vec<u32> {
+fn specified_name(kind: &[u32], name: &[u32]) -> Vec<u32> {
     let mut field = kind.to_vec();
     field.push(NAME_TYPE);
     field.extend_from_slice(name);
@@ -1310,7 +1310,7 @@ fn typed_name(kind: &[u32], name: &[u32]) -> Vec<u32> {
 }
 
 fn addenda_mutable_output_vector(codelets: &mut Vec<[u16; CODELET_WORDS]>, name: u32, length: u32) {
-    let mut tokens = typed_name(&FLOAT32_VECTOR_TYPE, &[name]);
+    let mut tokens = specified_name(&FLOAT32_VECTOR_TYPE, &[name]);
     tokens.push(NOMINATIVE);
     tokens.extend([NUMBER_QUOTE, length]);
     tokens.extend([INSTRUMENTAL, VARIABLE, REALIS]);
