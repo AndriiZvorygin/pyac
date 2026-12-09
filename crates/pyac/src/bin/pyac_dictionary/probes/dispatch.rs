@@ -612,7 +612,7 @@ pub(crate) fn wide_elementwise_storage_probe()
     const MINIMUM: [u16; 2] = [0xeb44, 0xa831];
     const LANES: usize = 65_535;
 
-    fn append_sentence(codelets: &mut Vec<[u16; WORDS]>, tokens: &[u16]) {
+    fn addenda_sentence(codelets: &mut Vec<[u16; WORDS]>, tokens: &[u16]) {
         let boundaries = tokens
             .iter()
             .enumerate()
@@ -655,7 +655,7 @@ pub(crate) fn wide_elementwise_storage_probe()
         field
     }
 
-    fn append_u16_vector(tokens: &mut Vec<u16>, values: &[u16]) {
+    fn addenda_u16_vector(tokens: &mut Vec<u16>, values: &[u16]) {
         let thickness = match values.len() {
             2 => 1,
             3 => 7,
@@ -671,7 +671,7 @@ pub(crate) fn wide_elementwise_storage_probe()
         tokens.extend_from_slice(values);
     }
 
-    fn append_storage_section(codelets: &mut Vec<[u16; WORDS]>, values: &[f32]) {
+    fn addenda_storage_section(codelets: &mut Vec<[u16; WORDS]>, values: &[f32]) {
         let byte_length = values.len() * 4;
         let mut locator = "wide-exponential-input.bin"
             .encode_utf16()
@@ -679,14 +679,14 @@ pub(crate) fn wide_elementwise_storage_probe()
         let mut metadata = vec![NAME, INPUT, NOMINATIVE, TEXT_QUOTE, locator.len() as u16];
         metadata.append(&mut locator);
         metadata.push(SOURCE);
-        append_u16_vector(
+        addenda_u16_vector(
             &mut metadata,
             &[byte_length as u16, (byte_length >> 16) as u16],
         );
         metadata.extend([INSTRUMENTAL, FLOAT_CLASS, FLOAT32_WIDTH, ESSIVE]);
-        append_u16_vector(&mut metadata, &[values.len() as u16]);
+        addenda_u16_vector(&mut metadata, &[values.len() as u16]);
         metadata.extend([COMITATIVE, STORAGE_PART, STORAGE_MODULE, DEFINITION]);
-        append_sentence(codelets, &metadata);
+        addenda_sentence(codelets, &metadata);
 
         let mut bytes = Vec::with_capacity(byte_length);
         for value in values {
@@ -715,7 +715,7 @@ pub(crate) fn wide_elementwise_storage_probe()
     definition.push(SOURCE);
     definition.extend(typed_name(&vector_type, output_roots[6]));
     definition.extend([DESTINATION, CEREMONY, DEFINITION]);
-    append_sentence(&mut codelets, &definition);
+    addenda_sentence(&mut codelets, &definition);
 
     for root in output_roots {
         let mut output_storage = typed_name(&vector_type, root);
@@ -727,7 +727,7 @@ pub(crate) fn wide_elementwise_storage_probe()
             VARIABLE,
             REALIS,
         ]);
-        append_sentence(&mut codelets, &output_storage);
+        addenda_sentence(&mut codelets, &output_storage);
     }
     for (index, output_root) in output_roots.iter().copied().enumerate() {
         let source_root = if index == 0 {
@@ -772,10 +772,10 @@ pub(crate) fn wide_elementwise_storage_probe()
         action.push(DESTINATION);
         action.extend_from_slice(verb);
         action.push(DEONTIC);
-        append_sentence(&mut codelets, &action);
+        addenda_sentence(&mut codelets, &action);
     }
-    append_sentence(&mut codelets, &[NAME, output_roots[6], NOMINATIVE, RETURN]);
-    append_sentence(
+    addenda_sentence(&mut codelets, &[NAME, output_roots[6], NOMINATIVE, RETURN]);
+    addenda_sentence(
         &mut codelets,
         &[
             NAME,
@@ -791,12 +791,12 @@ pub(crate) fn wide_elementwise_storage_probe()
     invocation.push(SOURCE);
     invocation.extend(typed_name(&vector_type, output_roots[6]));
     invocation.extend([DESTINATION, ROUTINE_FIRST, ROUTINE_SECOND, DEONTIC]);
-    append_sentence(&mut codelets, &invocation);
+    addenda_sentence(&mut codelets, &invocation);
 
     let values = (0..LANES)
         .map(|index| (index % 17) as f32 / 4.0 - 2.0)
         .collect::<Vec<_>>();
-    append_storage_section(&mut codelets, &values);
+    addenda_storage_section(&mut codelets, &values);
 
     let pack = pyac::encode_pack(&codelets)?;
     let decoded = pyac::decode_pack(&pack)?;
@@ -846,7 +846,7 @@ pub(crate) fn wide_counted_sum_probe() -> Result<(Vec<u8>, Value), Box<dyn std::
     const OUTPUT: u16 = 0x4930;
     const LANES: usize = 65_535;
 
-    fn append_sentence(codelets: &mut Vec<[u16; WORDS]>, tokens: &[u16]) {
+    fn addenda_sentence(codelets: &mut Vec<[u16; WORDS]>, tokens: &[u16]) {
         let boundaries = [
             NOMINATIVE,
             SOURCE,
@@ -883,14 +883,14 @@ pub(crate) fn wide_counted_sum_probe() -> Result<(Vec<u8>, Value), Box<dyn std::
     definition.push(SOURCE);
     definition.extend(typed_name(&[FLOAT_CLASS], OUTPUT));
     definition.extend([DESTINATION, CEREMONY, DEFINITION]);
-    append_sentence(&mut codelets, &definition);
+    addenda_sentence(&mut codelets, &definition);
 
     let mut sum = vec![NAME, INPUT, SOURCE];
     sum.extend(typed_name(&[FLOAT_CLASS], OUTPUT));
     sum.extend([DESTINATION, SUM, DEONTIC]);
-    append_sentence(&mut codelets, &sum);
-    append_sentence(&mut codelets, &[NAME, OUTPUT, NOMINATIVE, RETURN]);
-    append_sentence(
+    addenda_sentence(&mut codelets, &sum);
+    addenda_sentence(&mut codelets, &[NAME, OUTPUT, NOMINATIVE, RETURN]);
+    addenda_sentence(
         &mut codelets,
         &[
             NAME, ROUTINE[0], ROUTINE[1], NOMINATIVE, CEREMONY, PARAGRAPH,
@@ -906,7 +906,7 @@ pub(crate) fn wide_counted_sum_probe() -> Result<(Vec<u8>, Value), Box<dyn std::
     quote.push(SOURCE);
     quote.extend(typed_name(&[FLOAT_CLASS], OUTPUT));
     quote.extend([DESTINATION, ROUTINE[0], ROUTINE[1], DEONTIC]);
-    append_sentence(&mut codelets, &quote);
+    addenda_sentence(&mut codelets, &quote);
 
     let pack = pyac::encode_pack(&codelets)?;
     let decoded = pyac::decode_pack(&pack)?;

@@ -35,7 +35,7 @@ pub(crate) fn wide_float64_reduction_probe(
     const OUTPUT: u16 = 0x4930;
     const LANES: usize = 65_535;
 
-    fn append_sentence(codelets: &mut Vec<[u16; WORDS]>, tokens: &[u16]) {
+    fn addenda_sentence(codelets: &mut Vec<[u16; WORDS]>, tokens: &[u16]) {
         let boundaries = [
             NOMINATIVE,
             SOURCE,
@@ -80,7 +80,7 @@ pub(crate) fn wide_float64_reduction_probe(
     definition.push(SOURCE);
     definition.extend(typed_name(output_type, OUTPUT));
     definition.extend([DESTINATION, CEREMONY, DEFINITION]);
-    append_sentence(&mut codelets, &definition);
+    addenda_sentence(&mut codelets, &definition);
 
     let mut sum = vec![NAME, INPUT, SOURCE];
     sum.extend(typed_name(output_type, OUTPUT));
@@ -95,9 +95,9 @@ pub(crate) fn wide_float64_reduction_probe(
         }
     }
     sum.push(DEONTIC);
-    append_sentence(&mut codelets, &sum);
-    append_sentence(&mut codelets, &[NAME, OUTPUT, NOMINATIVE, RETURN]);
-    append_sentence(
+    addenda_sentence(&mut codelets, &sum);
+    addenda_sentence(&mut codelets, &[NAME, OUTPUT, NOMINATIVE, RETURN]);
+    addenda_sentence(
         &mut codelets,
         &[
             NAME, ROUTINE[0], ROUTINE[1], NOMINATIVE, CEREMONY, PARAGRAPH,
@@ -138,7 +138,7 @@ pub(crate) fn wide_float64_reduction_probe(
     quote.push(SOURCE);
     quote.extend(typed_name(output_type, OUTPUT));
     quote.extend([DESTINATION, ROUTINE[0], ROUTINE[1], DEONTIC]);
-    append_sentence(&mut codelets, &quote);
+    addenda_sentence(&mut codelets, &quote);
 
     let pack = pyac::encode_pack(&codelets)?;
     let decoded = pyac::decode_pack(&pack)?;
@@ -230,7 +230,7 @@ pub(crate) fn wide_float64_storage_extremum_probe(
     const MINIMUM_SECOND: u16 = 0xa831;
     const LANES: usize = 65_535;
 
-    fn append_sentence(codelets: &mut Vec<[u16; WORDS]>, tokens: &[u16]) {
+    fn addenda_sentence(codelets: &mut Vec<[u16; WORDS]>, tokens: &[u16]) {
         let boundaries = [
             NOMINATIVE,
             SOURCE,
@@ -257,7 +257,7 @@ pub(crate) fn wide_float64_storage_extremum_probe(
         }
     }
 
-    fn append_u16_vector(tokens: &mut Vec<u16>, values: &[u16]) {
+    fn addenda_u16_vector(tokens: &mut Vec<u16>, values: &[u16]) {
         let thickness = match values.len() {
             2 => 1,
             3 => 7,
@@ -297,14 +297,14 @@ pub(crate) fn wide_float64_storage_extremum_probe(
     definition.push(SOURCE);
     definition.extend(typed_name(output_type, OUTPUT));
     definition.extend([DESTINATION, CEREMONY, DEFINITION]);
-    append_sentence(&mut codelets, &definition);
+    addenda_sentence(&mut codelets, &definition);
 
     let mut reduce = vec![NAME, INPUT, SOURCE];
     reduce.extend(typed_name(output_type, OUTPUT));
     reduce.extend([DESTINATION, MINIMUM_FIRST, MINIMUM_SECOND, DEONTIC]);
-    append_sentence(&mut codelets, &reduce);
-    append_sentence(&mut codelets, &[NAME, OUTPUT, NOMINATIVE, RETURN]);
-    append_sentence(
+    addenda_sentence(&mut codelets, &reduce);
+    addenda_sentence(&mut codelets, &[NAME, OUTPUT, NOMINATIVE, RETURN]);
+    addenda_sentence(
         &mut codelets,
         &[
             NAME, ROUTINE[0], ROUTINE[1], NOMINATIVE, CEREMONY, PARAGRAPH,
@@ -315,21 +315,21 @@ pub(crate) fn wide_float64_storage_extremum_probe(
     invocation.push(SOURCE);
     invocation.extend(typed_name(output_type, OUTPUT));
     invocation.extend([DESTINATION, ROUTINE[0], ROUTINE[1], DEONTIC]);
-    append_sentence(&mut codelets, &invocation);
+    addenda_sentence(&mut codelets, &invocation);
 
     let byte_length = values.len() * 8;
     let mut locator = "float64-extremum.bin".encode_utf16().collect::<Vec<_>>();
     let mut metadata = vec![NAME, INPUT, NOMINATIVE, TEXT_QUOTE, locator.len() as u16];
     metadata.append(&mut locator);
     metadata.push(SOURCE);
-    append_u16_vector(
+    addenda_u16_vector(
         &mut metadata,
         &[byte_length as u16, (byte_length >> 16) as u16],
     );
     metadata.extend([INSTRUMENTAL, FLOAT_CLASS, FLOAT64_WIDTH, ESSIVE]);
-    append_u16_vector(&mut metadata, &[LANES as u16]);
+    addenda_u16_vector(&mut metadata, &[LANES as u16]);
     metadata.extend([COMITATIVE, STORAGE_PART, STORAGE_MODULE, DEFINITION]);
-    append_sentence(&mut codelets, &metadata);
+    addenda_sentence(&mut codelets, &metadata);
 
     let mut bytes = Vec::with_capacity(byte_length);
     for value in &values {

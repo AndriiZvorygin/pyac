@@ -56,7 +56,7 @@ pub(super) fn search(args: &[String]) -> Result<bool, String> {
     let mut exact = reader
         .lookup_surface(&language, &query)
         .map_err(|error| error.to_string())?;
-    append_unique(
+    addenda_unique(
         &mut exact,
         reader
             .search_definitions(&language, &query)
@@ -84,7 +84,7 @@ pub(super) fn search(args: &[String]) -> Result<bool, String> {
         let mut candidates = reader
             .lookup_surface(&language, &component)
             .map_err(|error| error.to_string())?;
-        append_unique(
+        addenda_unique(
             &mut candidates,
             reader
                 .search_definitions(&language, &component)
@@ -1147,7 +1147,7 @@ fn atomic_write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     result
 }
 
-fn append_unique(into: &mut Vec<u32>, extra: Vec<u32>) {
+fn addenda_unique(into: &mut Vec<u32>, extra: Vec<u32>) {
     let mut seen = into.iter().copied().collect::<HashSet<_>>();
     into.extend(extra.into_iter().filter(|offset| seen.insert(*offset)));
 }

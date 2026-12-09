@@ -91,7 +91,7 @@ pub fn decode_index_pack(bytes: &[u8]) -> Result<SidecarIndex, DictionaryReadErr
                                 )?;
                                 expect_word(&sentence.words, &mut cursor, LOCATIVE)?;
                                 expect_end(&sentence.words, &mut cursor)?;
-                                append_definition_term(&mut index, tag, first, keys)?;
+                                addenda_definition_term(&mut index, tag, first, keys)?;
                             }
                             Some(SOURCE) => {
                                 let release = second;
@@ -110,7 +110,7 @@ pub fn decode_index_pack(bytes: &[u8]) -> Result<SidecarIndex, DictionaryReadErr
                                     )?;
                                     expect_word(&sentence.words, &mut cursor, LOCATIVE)?;
                                     expect_end(&sentence.words, &mut cursor)?;
-                                    append_relation(
+                                    addenda_relation(
                                         &mut index, tag, first, release, relation, keys,
                                     )?;
                                 } else {
@@ -125,7 +125,7 @@ pub fn decode_index_pack(bytes: &[u8]) -> Result<SidecarIndex, DictionaryReadErr
                                     )?;
                                     expect_word(&sentence.words, &mut cursor, LOCATIVE)?;
                                     expect_end(&sentence.words, &mut cursor)?;
-                                    append_source(&mut index, tag, first, release, keys)?;
+                                    addenda_source(&mut index, tag, first, release, keys)?;
                                 }
                             }
                             _ => return Err(invalid("unknown text sidecar record")),
@@ -139,7 +139,7 @@ pub fn decode_index_pack(bytes: &[u8]) -> Result<SidecarIndex, DictionaryReadErr
                             take_key_postings_at(&sentence.words, &mut cursor, "surface postings")?;
                         expect_word(&sentence.words, &mut cursor, LOCATIVE)?;
                         expect_end(&sentence.words, &mut cursor)?;
-                        append_surface(&mut index, tag, first, keys)?;
+                        addenda_surface(&mut index, tag, first, keys)?;
                     }
                 }
             }
@@ -171,7 +171,7 @@ pub fn decode_index_pack(bytes: &[u8]) -> Result<SidecarIndex, DictionaryReadErr
                     take_key_postings_at(&sentence.words, &mut cursor, "operation postings")?;
                 expect_word(&sentence.words, &mut cursor, LOCATIVE)?;
                 expect_end(&sentence.words, &mut cursor)?;
-                append_operation(&mut index, signature, keys)?;
+                addenda_operation(&mut index, signature, keys)?;
             }
         }
         ordinal = next;
@@ -228,7 +228,7 @@ fn take_key_postings_at(
         .map_err(|error| DictionaryReadError::Context(context.into(), Box::new(error)))
 }
 
-fn append_surface(
+fn addenda_surface(
     index: &mut SidecarIndex,
     surface: String,
     language: String,
@@ -243,7 +243,7 @@ fn append_surface(
         Some(previous)
             if previous.surface == record.surface && previous.language == record.language =>
         {
-            append_keys(&mut previous.keys, record.keys)
+            addenda_keys(&mut previous.keys, record.keys)
         }
         Some(previous)
             if (&previous.surface, &previous.language) >= (&record.surface, &record.language) =>
@@ -257,7 +257,7 @@ fn append_surface(
     }
 }
 
-fn append_source(
+fn addenda_source(
     index: &mut SidecarIndex,
     identifier: String,
     dataset: String,
@@ -275,7 +275,7 @@ fn append_source(
             if (&previous.identifier, &previous.dataset, &previous.release)
                 == (&record.identifier, &record.dataset, &record.release) =>
         {
-            append_keys(&mut previous.keys, record.keys)
+            addenda_keys(&mut previous.keys, record.keys)
         }
         Some(previous)
             if (&previous.identifier, &previous.dataset, &previous.release)
@@ -290,7 +290,7 @@ fn append_source(
     }
 }
 
-fn append_relation(
+fn addenda_relation(
     index: &mut SidecarIndex,
     identifier: String,
     dataset: String,
@@ -319,7 +319,7 @@ fn append_relation(
                 record.relation.as_str(),
             ) =>
         {
-            append_keys(&mut previous.keys, record.keys)
+            addenda_keys(&mut previous.keys, record.keys)
         }
         Some(previous)
             if (
@@ -343,7 +343,7 @@ fn append_relation(
     }
 }
 
-fn append_definition_term(
+fn addenda_definition_term(
     index: &mut SidecarIndex,
     term: String,
     language: String,
@@ -356,7 +356,7 @@ fn append_definition_term(
     };
     match index.definition_terms.last_mut() {
         Some(previous) if previous.term == record.term && previous.language == record.language => {
-            append_keys(&mut previous.keys, record.keys)
+            addenda_keys(&mut previous.keys, record.keys)
         }
         Some(previous)
             if (&previous.term, &previous.language) >= (&record.term, &record.language) =>
@@ -370,7 +370,7 @@ fn append_definition_term(
     }
 }
 
-fn append_operation(
+fn addenda_operation(
     index: &mut SidecarIndex,
     signature: Vec<u16>,
     keys: Vec<Vec<u16>>,
@@ -378,7 +378,7 @@ fn append_operation(
     let record = OperationRecord { signature, keys };
     match index.operations.last_mut() {
         Some(previous) if previous.signature == record.signature => {
-            append_keys(&mut previous.keys, record.keys)
+            addenda_keys(&mut previous.keys, record.keys)
         }
         Some(previous) if previous.signature >= record.signature => {
             Err(invalid("operation sidecar rows are not sorted"))
@@ -390,7 +390,7 @@ fn append_operation(
     }
 }
 
-fn append_keys(
+fn addenda_keys(
     destination: &mut Vec<Vec<u16>>,
     values: Vec<Vec<u16>>,
 ) -> Result<(), DictionaryReadError> {

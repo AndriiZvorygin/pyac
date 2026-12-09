@@ -228,7 +228,7 @@ fn vector_quote(width: usize) -> Option<u32> {
     }
 }
 
-fn append_group(
+fn addenda_group(
     codelets: &mut Vec<[u16; WORDS_PER_CODELET]>,
     tokens: &[u32],
     boundaries: &[usize],
@@ -254,7 +254,7 @@ fn append_group(
     Some(())
 }
 
-fn append_vector(
+fn addenda_vector(
     codelets: &mut Vec<[u16; WORDS_PER_CODELET]>,
     name: u32,
     values: &[u32],
@@ -265,13 +265,13 @@ fn append_vector(
     }
     let accusative = tokens.len();
     tokens.extend([ACCUSATIVE, REALIS]);
-    append_group(codelets, &tokens, &[1, accusative, accusative + 1])
+    addenda_group(codelets, &tokens, &[1, accusative, accusative + 1])
 }
 
 fn build_judge_pack(predictions: &[u32], reference: &[u32]) -> Option<PyacPack> {
     let mut codelets = Vec::new();
-    append_vector(&mut codelets, PREDICTION, predictions)?;
-    append_vector(&mut codelets, ANSWER, reference)?;
+    addenda_vector(&mut codelets, PREDICTION, predictions)?;
+    addenda_vector(&mut codelets, ANSWER, reference)?;
     // `gi <prediction> ka | do gi <count> ma | gi <answer> yu | pluk tlas tu`.
     // The destination carries one class tag (`do`) and one `gi`, because it is a
     // typed number held under a name.
@@ -290,6 +290,6 @@ fn build_judge_pack(predictions: &[u32], reference: &[u32]) -> Option<PyacPack> 
         WORTH,
         DEONTIC,
     ];
-    append_group(&mut codelets, &sentence, &[2, 6, 9, 12])?;
+    addenda_group(&mut codelets, &sentence, &[2, 6, 9, 12])?;
     decode_pack(&encode_pack(&codelets).ok()?).ok()
 }

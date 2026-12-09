@@ -87,7 +87,7 @@ fn encode_value(
 ) -> Result<(), DictionaryWireError> {
     match value {
         Value::Text(text) => {
-            append_text(text, words, raw)?;
+            addenda_text(text, words, raw)?;
         }
         Value::Uint16(value) => words.extend([NUMBER_QUOTE, *value]),
         Value::Uint32(value) => words.extend([UINT32_QUOTE, *value as u16, (*value >> 16) as u16]),
@@ -179,7 +179,7 @@ fn encode_sentence_with_layout(
             words.extend(name.iter().copied());
         }
         Subject::Text(text) => {
-            append_text(text, &mut words, &mut raw)?;
+            addenda_text(text, &mut words, &mut raw)?;
         }
         Subject::Uint16Vector(values) => {
             if values.is_empty() {
@@ -215,7 +215,7 @@ fn encode_sentence_with_layout(
     pack_words(&words, &boundaries, &raw, indexed_raw_quotes)
 }
 
-fn append_text(
+fn addenda_text(
     text: &str,
     words: &mut Vec<u16>,
     raw: &mut Vec<RawText>,

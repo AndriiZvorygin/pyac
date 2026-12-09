@@ -70,7 +70,7 @@ pub(super) fn signature_words(
         .map_err(|_| DictionaryVolumeError::InvalidEntry("too many operation arguments"))?;
     words.push(count);
     for argument in &signature.arguments {
-        append_argument_type(&mut words, &argument.case_type)?;
+        addenda_argument_type(&mut words, &argument.case_type)?;
     }
     Ok(words)
 }
@@ -83,7 +83,7 @@ fn add_sequence(output: &mut Vec<u16>, words: &[u16]) -> Result<(), DictionaryVo
     Ok(())
 }
 
-fn append_argument_type(
+fn addenda_argument_type(
     output: &mut Vec<u16>,
     key: &ArgumentSlot,
 ) -> Result<(), DictionaryVolumeError> {

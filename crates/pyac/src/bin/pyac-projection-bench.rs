@@ -1043,15 +1043,15 @@ fn projection_pack() -> Result<Vec<u8>, Box<dyn Error>> {
         .collect::<Vec<_>>();
 
     let mut codelets = Vec::with_capacity(81_000);
-    append_projection_program(&mut codelets);
-    append_storage_section(
+    addenda_projection_program(&mut codelets);
+    addenda_storage_section(
         &mut codelets,
         INPUT_NAME,
         &input,
         &[WIDTH as u16],
         "input.bin",
     )?;
-    append_storage_section(
+    addenda_storage_section(
         &mut codelets,
         WEIGHTS_NAME,
         &matrix,
@@ -1072,15 +1072,15 @@ fn rowwise_matrix_product_pack_for_row(selected_row: usize) -> Result<Vec<u8>, B
     let (left, right_transposed) = rowwise_matrix_product_inputs();
 
     let mut codelets = Vec::with_capacity(160_000);
-    append_rowwise_matrix_product_program(&mut codelets, selected_row);
-    append_storage_section(
+    addenda_rowwise_matrix_product_program(&mut codelets, selected_row);
+    addenda_storage_section(
         &mut codelets,
         INPUT_NAME,
         &left,
         &[WIDTH as u16, WIDTH as u16],
         "input.bin",
     )?;
-    append_storage_section(
+    addenda_storage_section(
         &mut codelets,
         WEIGHTS_NAME,
         &right_transposed,
@@ -1109,7 +1109,7 @@ fn rowwise_matrix_product_batch_pack(
         // carries ordering; these labels are internal identifiers only.
         section_label = pyac_vliw_core::word_code::next_legal_root(section_label)
             .ok_or("matrix sweep section labels exhausted the root sequence")?;
-        append_auto_sentence(
+        addenda_auto_sentence(
             &mut codelets,
             &[
                 NAME_TYPE,
@@ -1120,8 +1120,8 @@ fn rowwise_matrix_product_batch_pack(
                 DEFINITION_MOOD,
             ],
         );
-        append_rowwise_matrix_product_program(&mut codelets, row);
-        append_auto_sentence(
+        addenda_rowwise_matrix_product_program(&mut codelets, row);
+        addenda_auto_sentence(
             &mut codelets,
             &[
                 NAME_TYPE,
@@ -1133,14 +1133,14 @@ fn rowwise_matrix_product_batch_pack(
             ],
         );
     }
-    append_storage_section(
+    addenda_storage_section(
         &mut codelets,
         INPUT_NAME,
         &left,
         &[WIDTH as u16, WIDTH as u16],
         "input.bin",
     )?;
-    append_storage_section(
+    addenda_storage_section(
         &mut codelets,
         WEIGHTS_NAME,
         &right_transposed,
@@ -1163,7 +1163,7 @@ fn rowwise_matrix_product_inputs() -> (Vec<f32>, Vec<f32>) {
     (left, right_transposed)
 }
 
-fn append_projection_program(codelets: &mut Vec<[u16; CODELET_WORDS]>) {
+fn addenda_projection_program(codelets: &mut Vec<[u16; CODELET_WORDS]>) {
     let mut definition = vec![NAME_TYPE];
     definition.extend(ROUTINE_NAME);
     definition.push(NOMINATIVE);
@@ -1173,10 +1173,10 @@ fn append_projection_program(codelets: &mut Vec<[u16; CODELET_WORDS]>) {
     definition.push(INSTRUMENTAL);
     definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[u32::from(OUTPUT_NAME)]));
     definition.extend([DESTINATION, CEREMONY, DEFINITION_MOOD]);
-    append_auto_sentence(codelets, &definition);
+    addenda_auto_sentence(codelets, &definition);
 
-    append_mutable_output_vector(codelets, u32::from(OUTPUT_NAME), WIDTH as u32);
-    append_sentence(
+    addenda_mutable_output_vector(codelets, u32::from(OUTPUT_NAME), WIDTH as u32);
+    addenda_sentence(
         codelets,
         &[
             NAME_TYPE,
@@ -1200,11 +1200,11 @@ fn append_projection_program(codelets: &mut Vec<[u16; CODELET_WORDS]>) {
         ],
         &[2, 5, 11, 14, 17],
     );
-    append_auto_sentence(
+    addenda_auto_sentence(
         codelets,
         &[NAME_TYPE, u32::from(OUTPUT_NAME), NOMINATIVE, RETURN_MOOD],
     );
-    append_auto_sentence(codelets, &[PARAGRAPH_MOOD]);
+    addenda_auto_sentence(codelets, &[PARAGRAPH_MOOD]);
     let mut invocation = vec![
         NAME_TYPE,
         u32::from(INPUT_NAME),
@@ -1223,10 +1223,10 @@ fn append_projection_program(codelets: &mut Vec<[u16; CODELET_WORDS]>) {
     invocation.push(DESTINATION);
     invocation.extend(ROUTINE_NAME);
     invocation.push(DEONTIC);
-    append_auto_sentence(codelets, &invocation);
+    addenda_auto_sentence(codelets, &invocation);
 }
 
-fn append_rowwise_matrix_product_program(
+fn addenda_rowwise_matrix_product_program(
     codelets: &mut Vec<[u16; CODELET_WORDS]>,
     selected_row: usize,
 ) {
@@ -1239,10 +1239,10 @@ fn append_rowwise_matrix_product_program(
     definition.extend([INSTRUMENTAL, NUMBER_QUOTE, 0, SEQUENCE_WAY]);
     definition.extend(typed_name(&FLOAT32_VECTOR_TYPE, &[u32::from(OUTPUT_NAME)]));
     definition.extend([DESTINATION, CEREMONY, DEFINITION_MOOD]);
-    append_auto_sentence(codelets, &definition);
+    addenda_auto_sentence(codelets, &definition);
 
-    append_mutable_output_vector(codelets, u32::from(OUTPUT_NAME), WIDTH as u32);
-    append_sentence(
+    addenda_mutable_output_vector(codelets, u32::from(OUTPUT_NAME), WIDTH as u32);
+    addenda_sentence(
         codelets,
         &[
             NAME_TYPE,
@@ -1272,11 +1272,11 @@ fn append_rowwise_matrix_product_program(
         ],
         &[2, 5, 11, 14, 20, 23],
     );
-    append_auto_sentence(
+    addenda_auto_sentence(
         codelets,
         &[NAME_TYPE, u32::from(OUTPUT_NAME), NOMINATIVE, RETURN_MOOD],
     );
-    append_auto_sentence(codelets, &[PARAGRAPH_MOOD]);
+    addenda_auto_sentence(codelets, &[PARAGRAPH_MOOD]);
 
     let mut invocation = vec![
         NAME_TYPE,
@@ -1299,7 +1299,7 @@ fn append_rowwise_matrix_product_program(
     invocation.push(DESTINATION);
     invocation.extend(ROUTINE_NAME);
     invocation.push(DEONTIC);
-    append_auto_sentence(codelets, &invocation);
+    addenda_auto_sentence(codelets, &invocation);
 }
 
 fn typed_name(kind: &[u32], name: &[u32]) -> Vec<u32> {
@@ -1309,15 +1309,15 @@ fn typed_name(kind: &[u32], name: &[u32]) -> Vec<u32> {
     field
 }
 
-fn append_mutable_output_vector(codelets: &mut Vec<[u16; CODELET_WORDS]>, name: u32, length: u32) {
+fn addenda_mutable_output_vector(codelets: &mut Vec<[u16; CODELET_WORDS]>, name: u32, length: u32) {
     let mut tokens = typed_name(&FLOAT32_VECTOR_TYPE, &[name]);
     tokens.push(NOMINATIVE);
     tokens.extend([NUMBER_QUOTE, length]);
     tokens.extend([INSTRUMENTAL, VARIABLE, REALIS]);
-    append_auto_sentence(codelets, &tokens);
+    addenda_auto_sentence(codelets, &tokens);
 }
 
-fn append_auto_sentence(codelets: &mut Vec<[u16; CODELET_WORDS]>, tokens: &[u32]) {
+fn addenda_auto_sentence(codelets: &mut Vec<[u16; CODELET_WORDS]>, tokens: &[u32]) {
     let boundaries = tokens
         .iter()
         .enumerate()
@@ -1344,10 +1344,10 @@ fn append_auto_sentence(codelets: &mut Vec<[u16; CODELET_WORDS]>, tokens: &[u32]
         })
         .map(|(index, _)| index)
         .collect::<Vec<_>>();
-    append_sentence(codelets, tokens, &boundaries);
+    addenda_sentence(codelets, tokens, &boundaries);
 }
 
-fn append_sentence(codelets: &mut Vec<[u16; CODELET_WORDS]>, tokens: &[u32], boundaries: &[usize]) {
+fn addenda_sentence(codelets: &mut Vec<[u16; CODELET_WORDS]>, tokens: &[u32], boundaries: &[usize]) {
     for (chunk_index, chunk) in tokens.chunks(PAYLOAD_WORDS).enumerate() {
         let final_codelet = (chunk_index + 1) * PAYLOAD_WORDS >= tokens.len();
         let mut codelet = [0u16; CODELET_WORDS];
@@ -1370,7 +1370,7 @@ fn append_sentence(codelets: &mut Vec<[u16; CODELET_WORDS]>, tokens: &[u32], bou
 /// codelet and continue in raw codelets — that is the layout `text_encode`
 /// writes and `collect_sentence` requires — so this cannot be a plain 15-token
 /// chunk once the locator is long.
-fn append_storage_section(
+fn addenda_storage_section(
     codelets: &mut Vec<[u16; CODELET_WORDS]>,
     name: u16,
     values: &[f32],
@@ -1506,7 +1506,7 @@ fn push_u16_vector(tokens: &mut Vec<u32>, values: &[u16]) {
 #[cfg(test)]
 mod tests {
     use super::{
-        PARAGRAPH_MOOD, WIDTH, append_projection_program, decode_pack, projection_pack,
+        PARAGRAPH_MOOD, WIDTH, addenda_projection_program, decode_pack, projection_pack,
         rowwise_matrix_product_batch_pack, rowwise_matrix_product_pack,
     };
 
@@ -1526,7 +1526,7 @@ mod tests {
     #[test]
     fn projection_routine_uses_bare_paragraph_close() {
         let mut codelets = Vec::new();
-        append_projection_program(&mut codelets);
+        addenda_projection_program(&mut codelets);
         let close = codelets
             .iter()
             .find(|codelet| codelet[1..].contains(&(PARAGRAPH_MOOD as u16)))
