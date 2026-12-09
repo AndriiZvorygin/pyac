@@ -1,7 +1,7 @@
 use super::*;
 use pyac::dictionary::{DictionaryMetadata, LexicalForm};
 
-fn entry(key: u16) -> DictionaryVolumeEntry {
+fn dictionaryEntry(key: u16) -> DictionaryVolumeEntry {
     DictionaryVolumeEntry {
         identifier: vec![key],
         translation: vec![LexicalForm {
@@ -51,7 +51,7 @@ fn one_link_plan_cannot_assign_one_sense_to_two_entries() {
         },
         // Input order is deliberately reversed. The lexicographically first key is
         // the stable owner when two entries claim the same exact sense.
-        entries: vec![entry(2), entry(1)],
+        entries: vec![dictionaryEntry(2), dictionaryEntry(1)],
     };
     let report = plan(&volume, &graph, None, |key| {
         Ok(match key[0] {
