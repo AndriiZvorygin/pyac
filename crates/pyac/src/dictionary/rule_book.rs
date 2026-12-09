@@ -4,7 +4,7 @@
 use std::fmt::{Display, Formatter};
 
 use super::operation_signature::OperationSignature;
-use super::legal_record::{encode_entry_v9, profile_records_v9};
+use super::legal_record::{encode_dictionaryEntry_v9, profile_records_v9};
 use super::{DictionaryIndex, DictionaryIndexError, LexicalForm, SourceGloss, SourceLink};
 use crate::{PyacError, WORDS_PER_CODELET, encode_pack};
 use unicode_normalization::UnicodeNormalization;
@@ -368,7 +368,7 @@ fn encode_dictionary_parts(
     // Encode each entry once; the sidecar rows use the resulting starts.
     let mut encoded_entries = input_entries
         .iter()
-        .map(encode_entry_v9)
+        .map(encode_dictionaryEntry_v9)
         .collect::<Result<Vec<_>, _>>()?;
     let entries_start = marker.len() + metadata.len();
     let mut actual_entries = Vec::with_capacity(encoded_entries.len());

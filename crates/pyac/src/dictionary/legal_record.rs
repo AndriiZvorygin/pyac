@@ -113,7 +113,7 @@ pub(super) fn profile_records_v9(
     Ok((marker, metadata_record))
 }
 
-pub(super) fn encode_entry_v9(
+pub(super) fn encode_dictionaryEntry_v9(
     entry: &DictionaryVolumeEntry,
 ) -> Result<EncodedEntry, DictionaryVolumeError> {
     if entry.identifier.is_empty() {
