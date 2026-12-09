@@ -175,7 +175,7 @@ fn execute(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
         "duplicate-groups" => duplicate_groups::duplicate_groups(args)?,
         "enforce-naming" => enforce_naming::enforce_naming(args)?,
         "audit-foreign-translations" => audit_foreign_translations::audit_foreign_translations(args)?,
-        "translate-corpus" => translate_corpus::translate_corpus(args)?,
+        "translate-corpus" => translate_corpus::interpret_corpus(args)?,
         "apply-translations" => apply_translations::apply_translations(args)?,
         "verify-translations" => verify_translations::verify_translations(args)?,
         "apply-verified" => verify_translations::apply_verified(args)?,

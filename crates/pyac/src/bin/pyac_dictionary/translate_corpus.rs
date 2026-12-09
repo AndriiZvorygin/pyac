@@ -46,7 +46,7 @@ pub struct TranslationEntry {
 /// **translate corpus**: read `audit-foreign-translations` JSON from stdin or
 /// a file, translate each unique (word, language) pair through Ollama, and
 /// write the results as a JSON mapping file for `apply-translations`.
-pub(super) fn translate_corpus(
+pub(super) fn interpret_corpus(
     args: &[String],
 ) -> Result<Value, Box<dyn std::error::Error>> {
     // usage: translate-corpus <audit-report.json> <output-mapping.json> [model]
