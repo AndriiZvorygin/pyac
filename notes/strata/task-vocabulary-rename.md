@@ -38,9 +38,27 @@ it. Do not invent or copy those numbers.
 
 ## The naming rule
 
-`_` separates words. A hyphen joins words into one concept, so a compound gloss
-is written CamelCase: `signify-meaning` is `signifyMeaning` — one word — not
-`signify_meaning`, which asks for two binds.
+`_` separates words. A hyphen joins words into one concept, so a compound gloss is
+written camelCase as ONE word, and it can sit beside other words joined by `_`:
+
+```
+compile_dictionaryEntry_from_englishLanguage
+   ^         ^                 ^     ^
+   part      part (compound)  part  part (compound)
+```
+
+Each `_`-separated part must be grounded on its own. A part grounded as a plain
+word is fine (`addenda`, `read`, `from`). A part that is a hyphenated gloss is
+written as one camelCase word (`dictionary-entry` → `dictionaryEntry`,
+`english-language` → `englishLanguage`, `code-compiler` → `codeCompiler`).
+Splitting a compound with `_` is wrong: `read_dictionary_entry` fails because
+`entry` alone grounds nothing.
+
+Verify the whole identifier before you use it:
+
+```
+cargo run --release -q --bin pyac-dictionary -- grounding kwon <the_whole_name>
+```
 
 ## How to find the right word
 
