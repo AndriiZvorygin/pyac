@@ -55,7 +55,27 @@ strata notes use words the dictionary does not carry.
 - **Do not** change the tasks' meaning, and do not substitute a word that
   changes what the student is being asked to do.
 
-## 3. The smallest task, for the cost curve
+## 3. Grade your own last run
+
+Every run so far has been scored by the teacher, which is most of the teacher's
+remaining spend. `scripts/check-run.sh` already does it mechanically.
+
+- **Goal.** Read `notes/strata/rubric.md`, then score the run whose session id
+  you are given, using `scripts/check-run.sh <session>` plus whatever the rubric
+  requires that the script leaves to a reader. Write `notes/strata/records/NNN-<task>.md`
+  with the score, the per-criterion verdicts, and the raw numbers.
+- **BASELINE:** `scripts/check-run.sh <session>` before you write anything.
+- **ACCEPT:** the record names a verdict for all six criteria and C3b, and every
+  number in it was printed by a command you ran. A record that copies a number
+  from the task description instead of measuring it is a FAIL — that is the
+  failure the rubric's C6 exists to catch, and grading is not an exemption from
+  it.
+- **Judgement.** Which criteria the script can settle alone and which need you to
+  read the diff. Do not mark a criterion PASS because the script was silent.
+- **Self-check.** If you make three identical tool calls, stop and report
+  ABORTED. The guard will warn you; do not ignore it.
+
+## 4. The smallest task, for the cost curve
 
 The cost curve has one point. It needs a trivial task to compare against.
 
@@ -67,7 +87,7 @@ The cost curve has one point. It needs a trivial task to compare against.
   judgement in it at all. Any larger task's cost is only interpretable against
   that floor.
 
-## 4. Reduce the next densest procedure
+## 5. Reduce the next densest procedure
 
 `decode_index_pack` went 70 to 51. The next hardest in the crate:
 
