@@ -29,7 +29,7 @@ pub(super) fn compile_from_glyph(args: &[String]) -> Result<Value, Box<dyn std::
     let volume = parse_glyph_source(&text)
         .map_err(|error| io::Error::other(format!("{error}")))?;
     let parse_ms = parse_started.elapsed().as_secs_f64() * 1000.0;
-    let entry_count = volume.entries.len();
+    let dictionaryEntry_amount = volume.entries.len();
     let encode_started = Instant::now();
     let (encoded, indexed) = encode_dictionary_with_index(&volume)?;
     let encode_ms = encode_started.elapsed().as_secs_f64() * 1000.0;
@@ -41,7 +41,7 @@ pub(super) fn compile_from_glyph(args: &[String]) -> Result<Value, Box<dyn std::
     let write_ms = write_started.elapsed().as_secs_f64() * 1000.0;
     Ok(json!({
         "command": "compile-from-glyph", "source": args[1], "path": args[2],
-        "entries": entry_count, "volumeBytes": encoded.len(),
+        "entries": dictionaryEntry_amount, "volumeBytes": encoded.len(),
         "indexPath": index_path, "indexBytes": indexed.len(),
         "codeletCount": encoded.len().saturating_sub(32) / 32,
         "sourceBytes": text.len(),

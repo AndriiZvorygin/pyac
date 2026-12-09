@@ -43,9 +43,9 @@ pub(crate) fn validate_sections_v4(
     sections: &[DictionarySection],
     toc_end: u32,
     pack_count: u32,
-    entry_count: u32,
+    dictionaryEntry_amount: u32,
 ) -> Result<(), DictionaryReadError> {
-    if sections.len() != TOC_ROLES_V4.len() || entry_count == 0 {
+    if sections.len() != TOC_ROLES_V4.len() || dictionaryEntry_amount == 0 {
         return Err(DictionaryReadError::InvalidRecord(
             "v4 section count or dictionary entry count is invalid",
         ));
@@ -73,10 +73,10 @@ pub(crate) fn validate_sections_v5(
     sections: &[DictionarySection],
     toc_end: u32,
     pack_count: u32,
-    entry_count: u32,
+    dictionaryEntry_amount: u32,
 ) -> Result<(), DictionaryReadError> {
     if sections.len() != 1
-        || entry_count == 0
+        || dictionaryEntry_amount == 0
         || sections[0].role != "entries"
         || sections[0].codelet_start != toc_end
         || sections[0].codelet_count == 0

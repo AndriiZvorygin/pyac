@@ -112,7 +112,7 @@ pub struct DictionaryFileReader<R> {
     pub(super) profile_version: String,
     pub(super) metadata: DictionaryMetadata,
     pub(super) sections: Vec<DictionarySection>,
-    pub(super) entry_count: usize,
+    pub(super) dictionaryEntry_amount: usize,
     pub(super) version_four: bool,
     pub(super) version_five: bool,
     pub(super) version_eight: bool,
@@ -133,8 +133,8 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         self.codelet_count
     }
 
-    pub fn entry_count(&self) -> usize {
-        self.entry_count
+    pub fn dictionaryEntry_amount(&self) -> usize {
+        self.dictionaryEntry_amount
     }
 
     pub fn read_section(

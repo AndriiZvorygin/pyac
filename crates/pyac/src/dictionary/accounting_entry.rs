@@ -20,7 +20,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     /// Every canonical key the volume indexes, in index order.
     ///
     /// A verification pass needs this to check that each advertised entry is
-    /// actually readable; `entry_count` alone cannot tell a corrupt record from
+    /// actually readable; `dictionaryEntry_amount` alone cannot tell a corrupt record from
     /// a missing one.
     pub fn canonical_keys(&mut self) -> Result<Vec<Vec<u16>>, DictionaryReadError> {
         if self.version_five || self.version_eight {
@@ -68,7 +68,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         let section = self.section("canonical-index")?;
         let entries = self.section("entries")?;
         let entries_end = entries.codelet_start + entries.codelet_count;
-        let mut rows = Vec::with_capacity(self.entry_count);
+        let mut rows = Vec::with_capacity(self.dictionaryEntry_amount);
         let mut ordinal = section.codelet_start;
         let end = section.codelet_start + section.codelet_count;
         while ordinal < end {
@@ -135,7 +135,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         let entries = self.section("entries")?;
         let end = entries.codelet_start + entries.codelet_count;
         let mut ordinal = entries.codelet_start;
-        let mut rows = Vec::with_capacity(self.entry_count);
+        let mut rows = Vec::with_capacity(self.dictionaryEntry_amount);
         while ordinal < end {
             let sentence = read_sentence(&mut self.source, ordinal, end)?;
             let key = if self.version_eight {
@@ -158,7 +158,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 .ok_or(DictionaryReadError::InvalidRecord("entry ordinal overflow"))?;
         }
         if rows.is_empty()
-            || (self.version_five && rows.len() != self.entry_count)
+            || (self.version_five && rows.len() != self.dictionaryEntry_amount)
             || rows
                 .first()
                 .is_none_or(|row| row.1 != entries.codelet_start)

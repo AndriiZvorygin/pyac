@@ -56,7 +56,7 @@ fn valid_for<R: std::io::Read + std::io::Seek>(
         return false;
     };
     if index.schema != INDEX_SCHEMA
-        || index.canonical.len() != reader.entry_count()
+        || index.canonical.len() != reader.dictionaryEntry_amount()
         || index
             .canonical
             .first()

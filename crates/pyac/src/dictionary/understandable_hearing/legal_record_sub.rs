@@ -53,7 +53,7 @@ pub(crate) fn parse_metadata(
         .collect::<Vec<_>>();
     let normalization_policy = take_text(words, &mut cursor)?;
     expect_word(words, &mut cursor, DESTINATION)?;
-    let (toc_count, profile_version, entry_count) = if words.get(cursor) == Some(&TEXT_QUOTE) {
+    let (toc_count, profile_version, dictionaryEntry_amount) = if words.get(cursor) == Some(&TEXT_QUOTE) {
         let version = take_text(words, &mut cursor)?;
         expect_word(words, &mut cursor, COMITATIVE)?;
         (0, version, None)
@@ -62,7 +62,7 @@ pub(crate) fn parse_metadata(
         expect_word(words, &mut cursor, INSTRUMENTAL)?;
         let profile_version = take_text(words, &mut cursor)?;
         expect_word(words, &mut cursor, COMITATIVE)?;
-        let entry_count =
+        let dictionaryEntry_amount =
             if profile_version == PROFILE_VERSION || profile_version == PROFILE_VERSION_V5 {
                 let value = take_uint32(words, &mut cursor)?;
                 expect_word(words, &mut cursor, LOCATIVE)?;
@@ -70,7 +70,7 @@ pub(crate) fn parse_metadata(
             } else {
                 None
             };
-        (toc_count, profile_version, entry_count)
+        (toc_count, profile_version, dictionaryEntry_amount)
     };
     expect_end(words, &mut cursor)?;
     if (profile_version != PROFILE_VERSION_V8 && profile_version != PROFILE_VERSION_V9)
@@ -90,7 +90,7 @@ pub(crate) fn parse_metadata(
         },
         toc_count,
         profile_version,
-        entry_count,
+        dictionaryEntry_amount,
     ))
 }
 pub(crate) fn parse_toc_v4(

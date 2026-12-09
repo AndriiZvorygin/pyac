@@ -30,7 +30,7 @@ pub(super) fn verify(args: &[String]) -> Result<Value, Box<dyn std::error::Error
     let verified = keys.len();
     Ok(json!({
         "command": "verify", "path": path,
-        "entries": reader.entry_count(), "keys": verified,
+        "entries": reader.dictionaryEntry_amount(), "keys": verified,
         "failures": failures, "ok": failures.is_empty(),
         "volumeBytes": size, "openMs": open_ms, "verifyNs": verify_ns
     }))
@@ -70,7 +70,7 @@ pub(super) fn criterion(args: &[String]) -> Result<Value, Box<dyn std::error::Er
         "iterations": iterations, "warmupIterations": 5,
         "matchesPerIteration": match_count / iterations as usize,
         "volumeBytes": size, "codeletCount": reader.codelet_count(),
-        "entryCount": reader.entry_count(),
+        "entryCount": reader.dictionaryEntry_amount(),
         "openMs": open_ms, "lookupTotalNs": lookup_ns,
         "lookupMeanNs": lookup_ns / u128::from(iterations),
         "lookupsPerSecond": (iterations as f64 * 1_000_000_000.0)

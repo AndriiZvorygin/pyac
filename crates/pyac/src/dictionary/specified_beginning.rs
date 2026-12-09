@@ -157,16 +157,16 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             profile_version,
             metadata,
             sections,
-            entry_count: metadata_entry_count.unwrap_or(0) as usize,
+            dictionaryEntry_amount: metadata_entry_count.unwrap_or(0) as usize,
             version_four,
             version_five,
             version_eight,
             sidecar_index: None,
         };
         if reader.version_eight {
-            reader.entry_count = reader.canonical_keys_with_offsets()?.len();
+            reader.dictionaryEntry_amount = reader.canonical_keys_with_offsets()?.len();
         } else if !reader.version_four && !reader.version_five {
-            reader.entry_count = reader.validate_legacy_entries().map_err(|error| {
+            reader.dictionaryEntry_amount = reader.validate_legacy_entries().map_err(|error| {
                 DictionaryReadError::Context("entry-location index".into(), Box::new(error))
             })?;
         }
