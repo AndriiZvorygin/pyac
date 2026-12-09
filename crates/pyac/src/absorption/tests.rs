@@ -88,7 +88,7 @@ fn exact_surface_resolution_returns_the_unique_pyac_key() {
 }
 
 #[test]
-fn ambiguous_surface_resolution_keeps_distinct_entry_keys() {
+fn many_surface_choice_keep_distinct_dictionaryEntry() {
     let (directory, mut reader) = reader();
     let resolution = resolve_surface(&mut reader, "en", "lead").expect("resolve ambiguous form");
     assert_eq!(
