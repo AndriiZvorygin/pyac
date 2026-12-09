@@ -98,10 +98,20 @@ was rejected: `read` is already the universal verb for `scan`/`render`/`parse`
    legitimate replacement; a catch-all is not.
 
 Words with **no grounded replacement found** (vocabulary gaps — need a new
-dictionary entry or a gate skip, not a rename): `codelet`, `numeric`, `text`,
-`frame`, `relation`, `synsets`, `operation`, `offsets`, and the type names
-`u16` / `f32` / `float` / `float64`. `parse` is NOT a gap — `parser` is grounded;
-use the conjugation/lemma route, not `read`.
+dictionary entry or a gate skip, not a rename): `codelet`, `frame`, `relation`,
+`synsets`, `operation`, `offsets`, and the type names `u16` / `f32` / `float` /
+`float64`. Conjugation/lemma probe 2026-12-09 (`grounding kwon <form>`):
+
+- `execute` (29 tokens): `execution`, `executes`, `executed` all un-grounded —
+  genuine gap, no grounded verb or noun form.
+- `probe` (20): `probes`, `probing` un-grounded — genuine gap.
+- `parse` (16): only `parser` is grounded; `parse`, `parsing`, `parsed` are all
+  un-grounded. There is no grounded *verb* for parsing, so `parse_*` functions
+  have no clean replacement; `parser` is a noun and does not fit a verb name.
+- `numeric` (17): `numeral` IS grounded, but it is a noun while `numeric` is an
+  adjective — candidate only if the fit holds function by function.
+- `text` (16): `textual` IS grounded, but it is an adjective while `text` is a
+  noun — candidate only if the fit holds function by function.
 
 ## Words that are NOT grounded (do not use)
 
