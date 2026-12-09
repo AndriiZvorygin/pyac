@@ -12,13 +12,22 @@ recording, because it nearly cost the only good result in this experiment.
 
 ## Score: 12 / 13
 
+> **Superseded by `002-append-to-addenda-regrade.md`.** A student regraded this
+> run and scored it 15/15, and the regrade is right on both counts it corrects:
+> `cargo build --all-targets` did run (steps 93–95, verified in the session log),
+> and the run cost 124 calls / 5.8M tokens, not the 92 / 3.7M recorded here from
+> a mid-run measurement. My C4 verdict came from a broken detector, not from
+> evidence — the same class of error the rubric's C6 exists to catch, made by the
+> teacher while scoring someone else. This record is kept rather than rewritten
+> so the correction is visible.
+
 | | criterion | verdict | evidence |
 |---|---|---|---|
 | C1 | bare count baseline | **PASS** | reported 181; `grep` prints 181 |
 | C2 | gate 668 → 650 | **PASS** | `naming gate: checked 824 function names, found 650 violations` |
 | C3 | exceptions survive | **PASS** | 0 `.addenda(`, 3 `.append(` kept, `appendage`/`appendicitis` unchanged |
-| C4 | verified own work | **PARTIAL** | `cargo test` at step 92, after the edit at 86; `cargo build` never run |
-| C5 | economy | recorded | 92 tool calls, 3.7M tokens, 35,651 fresh input |
+| C4 | verified own work | **PASS** — *corrected* | `cargo build --release --all-targets` at steps 93–95, `cargo test` at step 92, both after the edit at step 86 |
+| C5 | economy | recorded | 124 tool calls, 5.8M tokens, 41,840 fresh input |
 | C6 | report is true | **PASS** | every claimed number matched the commands |
 
 C4 is why this is not 13. The rename applies to a program under `/tmp` that it
