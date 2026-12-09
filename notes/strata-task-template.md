@@ -29,14 +29,21 @@ VERDICT:  PASS | FAIL | ABORTED (<reason>)
 `append` is not a dictionary word. `addenda` is, as key `dvaut`, defined *"add to
 the very end"* — which is what these functions do. This is a mechanical rename.
 
-**BASELINE command** (run it first and paste the number):
+**BASELINE commands** (run both first, paste both numbers):
 
 ```
-grep -rhoE "\b[a-z0-9_]*append[a-z0-9_]*\b" crates/pyac/src | wc -l
+grep -rhoE "\b[a-z0-9_]*append[a-z0-9_]*\b" crates/pyac/src | wc -l      # expect 181
+cargo test --release -q --test naming_gate -- --ignored 2>&1 | grep "naming gate: checked"
 ```
 
-**ACCEPT predicate:** the same command prints `0`, and `cargo test --release -q`
-prints no `FAILED`.
+The second prints `checked N function names, found M violations`. A correct run
+takes M from 668 to 650: 34 violations name `append`, and 18 of those name
+nothing else. The remaining 16 also name other ungrounded words (`rowwise`,
+`projection`, `storage`, `section`, `source`, `keys`, `text`), which are separate
+human decisions — leave them. If you get 650, PASS. Do not touch those words.
+
+**ACCEPT predicate:** the first command prints `0`, the second prints
+`found 650 violations`, and `cargo test --release -q` prints no `FAILED`.
 
 **Replacements.** Apply these exact pairs, longest first, across every `.rs` file
 under `crates/pyac/src` only. Do not touch `crates/pyac-vliw-core`, tests,
