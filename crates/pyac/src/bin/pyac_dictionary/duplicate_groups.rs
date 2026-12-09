@@ -60,7 +60,7 @@ pub(super) fn duplicate_groups(
         .map(|(surface, entries)| {
             serde_json::json!({
                 "surface": surface,
-                "claimants": entries.iter().map(entry_summary).collect::<Vec<_>>(),
+                "claimants": entries.iter().map(tell_dictionaryEntry).collect::<Vec<_>>(),
             })
         })
         .collect();
@@ -99,14 +99,14 @@ fn check_surface(
         "surface": surface,
         "availableAsUnique": unique_claimants.is_empty(),
         "uniqueClaimantCount": unique_claimants.len(),
-        "uniqueClaimants": unique_claimants.iter().map(entry_summary).collect::<Vec<_>>(),
+        "uniqueClaimants": unique_claimants.iter().map(tell_dictionaryEntry).collect::<Vec<_>>(),
         "lexicalUserCount": lexical_users.len(),
-        "lexicalUsers": lexical_users.iter().map(entry_summary).collect::<Vec<_>>(),
+        "lexicalUsers": lexical_users.iter().map(tell_dictionaryEntry).collect::<Vec<_>>(),
     }))
 }
 
 /// One entry as it should appear in a review listing.
-fn entry_summary(entry: &&DictionaryVolumeEntry) -> Value {
+fn tell_dictionaryEntry(entry: &&DictionaryVolumeEntry) -> Value {
     let key = spell_entry_key(&entry.identifier).unwrap_or_else(|_| "?".to_string());
     let lexical: Vec<String> = entry
         .translation
