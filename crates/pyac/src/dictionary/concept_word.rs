@@ -3,7 +3,10 @@
 //! **grounding**, Pyac key `hze2t` (the profile file, `kwon/hze2t.pya`): the set
 //! this module builds is the one the naming gate reads. A word is grounded when
 //! it is a *complete* unique translation: the dictionary's canonical English
-//! gloss for a concept. It is ungrounded when the word appears only inside a
+//! gloss for a concept, carried by a `nwuk ryan li` row. A plain `ryan li` row is
+//! an ordinary translation and does not ground anything. The `ka` before them in
+//! the glyph source belongs to the value phrase; the verb phrase and mood are
+//! `nwuk ryan li`. It is ungrounded when the word appears only inside a
 //! longer gloss, or is one *component* of a compound.
 //!
 //! **examine**, Pyac key `hzi7n`: *"consider in detail and subject to analysis"*.

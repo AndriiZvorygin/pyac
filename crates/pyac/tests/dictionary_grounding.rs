@@ -93,3 +93,46 @@ fn grounding_rejects_a_call_with_no_candidate_words() {
         "a grounding call with no words must fail rather than print an empty verdict"
     );
 }
+
+/// The refinery answers what the author actually needs: not just "illegal", but
+/// "here is the entry that carries the concept you meant".
+#[test]
+fn refine_name_separates_a_concept_the_dictionary_carries_from_a_legal_word() {
+    let dictionary_root = workspace_dictionary_root();
+    let root = dictionary_root.to_str().expect("dictionary path is utf-8");
+
+    let result = run(&["refine-name", root, "record", "metadata"]);
+
+    assert_eq!(result["command"], "refine-name");
+    let candidates = result["candidates"].as_array().expect("candidates is an array");
+    assert_eq!(candidates.len(), 2);
+
+    // `record` names a concept but is not a complete unique translation.
+    assert_eq!(candidates[0]["word"], "record");
+    assert_eq!(candidates[0]["state"], "surface-only");
+    assert_eq!(candidates[0]["legalInFunctionName"], false);
+    assert!(
+        candidates[0]["matchingEntries"].as_u64().unwrap_or(0) > 0,
+        "`record` must report the entries that carry it, so the author sees the concept exists"
+    );
+
+    // `metadata` is a legal name and carries its evidence.
+    assert_eq!(candidates[1]["state"], "grounded");
+    assert_eq!(candidates[1]["legalInFunctionName"], true);
+    let evidence = candidates[1]["evidence"].as_array().expect("evidence is an array");
+    assert!(
+        !evidence.is_empty(),
+        "a grounded word must come with the entry that grounds it"
+    );
+}
+
+#[test]
+fn refine_name_reports_an_unknown_word_as_absent() {
+    let dictionary_root = workspace_dictionary_root();
+    let root = dictionary_root.to_str().expect("dictionary path is utf-8");
+
+    let result = run(&["refine-name", root, "zzznotaword"]);
+
+    assert_eq!(result["candidates"][0]["state"], "absent");
+    assert_eq!(result["candidates"][0]["matchingEntries"], 0);
+}

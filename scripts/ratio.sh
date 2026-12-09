@@ -1,0 +1,108 @@
+#!/bin/sh
+# Print the current teacher:student ratio and the target, for a subagent
+# completion notice.
+#
+# The human's standing request: every student completion should report the ratio
+# automatically, without having to ask for it.
+#
+# Usage:
+#   scripts/ratio.sh                 # every student session in this project
+#   scripts/ratio.sh <session-id>...  # specific students only
+#
+# Teacher is this session ($DSH_SESSION_ID). Students are the named sessions, or
+# by default every OTHER session under this project — which includes failed
+# dispatches, because a run that spent 8M and committed nothing is part of the
+# ratio.
+#
+# Exit 0 always: this is a report.
+
+set -eu
+cd "$(dirname "$0")/.."
+
+TARGET_STUDENT=80
+TARGET_TEACHER=20
+
+# Total tokens for one session, or 0 if it is not a student run.
+#
+# "Every other session in the project" is wrong: this project's directory also
+# holds older, unrelated sessions that dwarf every strata run (800M and 581M in
+# the two worst cases), and including them reports a 97:3 ratio that is pure
+# accounting error. A student is a session whose log contains the template read —
+# the one thing every dispatch does and no other session does.
+tokens_of() {
+    scripts/measure-session.sh "$1" 2>/dev/null | python3 -c '
+import re, sys
+total = 0
+for line in sys.stdin:
+    if line.startswith("tokens") and "=" in line:
+        total = sum(int(n.replace(",", "")) for n in re.findall(r"[\d,]+", line.split("=", 1)[1]))
+print(total)
+'
+}
+
+is_student_session() {
+    log=$(find "$HOME/.dsh/sessions" -maxdepth 3 -type f -path "*/$1/session.v4.jsonl.zstd" 2>/dev/null | head -1)
+    [ -n "$log" ] || return 1
+    # Either location: the template lived at notes/strata-task-template.md before
+    # it moved into notes/strata/, and older runs read it from there.
+    zstdcat "$log" 2>/dev/null | grep -q -e "strata/task-template.md" -e "strata-task-template.md"
+}
+
+TEACHER_ID="${DSH_SESSION_ID:?DSH_SESSION_ID is not set}"
+TEACHER_TOKENS=$(tokens_of "$TEACHER_ID")
+
+if [ $# -gt 0 ]; then
+    STUDENTS="$*"
+else
+    STUDENTS=""
+    for candidate in $(scripts/measure-session.sh --list 2>/dev/null | awk '{print $1}'); do
+        [ "$candidate" = "$TEACHER_ID" ] && continue
+        is_student_session "$candidate" && STUDENTS="$STUDENTS $candidate"
+    done
+fi
+
+STUDENT_TOKENS=0
+STUDENT_COUNT=0
+for student in $STUDENTS; do
+    amount=$(tokens_of "$student")
+    STUDENT_TOKENS=$((STUDENT_TOKENS + amount))
+    STUDENT_COUNT=$((STUDENT_COUNT + 1))
+done
+
+TOTAL=$((TEACHER_TOKENS + STUDENT_TOKENS))
+
+if [ "$TOTAL" -eq 0 ]; then
+    echo "ratio: no tokens recorded"
+    exit 0
+fi
+
+python3 - "$STUDENT_TOKENS" "$TEACHER_TOKENS" "$STUDENT_COUNT" "$TARGET_STUDENT" "$TARGET_TEACHER" <<'PY'
+import sys
+
+student, teacher, count, target_student, target_teacher = (
+    int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]),
+    int(sys.argv[4]), int(sys.argv[5]),
+)
+total = student + teacher
+student_share = student * 100.0 / total
+teacher_share = 100.0 - student_share
+
+def human(n):
+    return f"{n/1e6:.1f}M" if n >= 1e6 else f"{n/1e3:.0f}k"
+
+print(f"student:teacher  {student_share:.0f}:{teacher_share:.0f}   "
+      f"target {target_student}:{target_teacher}   "
+      f"({human(student)} student across {count} run(s) / {human(teacher)} teacher)")
+
+gap = target_student - student_share
+if gap <= 0:
+    print("                 ON TARGET — the student is doing the work.")
+elif gap <= 15:
+    print(f"                 close — student share is {gap:.0f} points below target")
+elif gap <= 40:
+    print(f"                 off target — student share is {gap:.0f} points below; "
+          "the teacher is doing work that belongs to the student")
+else:
+    print(f"                 INVERTED — student share is {gap:.0f} points below target; "
+          "this is the teacher solving it")
+PY

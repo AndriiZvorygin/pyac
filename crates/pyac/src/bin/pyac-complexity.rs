@@ -58,14 +58,14 @@ struct ProcedureComplexity {
 
 impl ProcedureComplexity {
     /// The composite score: nesting weighted, branches added flat.
-    fn composite(&self) -> usize {
+    fn tell_of_part(&self) -> usize {
         NESTING_PENALTY * self.nesting_depth + self.branches
     }
 }
 
 /// Remove comments and string/char literals so a keyword inside text is not
 /// mistaken for control flow.
-fn strip_noise(line: &str) -> String {
+fn take_word_line(line: &str) -> String {
     let characters: Vec<char> = line.chars().collect();
     let mut out = String::with_capacity(line.len());
     let mut index = 0;
@@ -120,7 +120,7 @@ fn words(line: &str) -> Vec<String> {
 /// the line's own `{` — and under-counted wherever a line both closes and opens
 /// (`.ok_or_else(|| {`, a closure on a line that also ends one). Counting the
 /// characters in order has no such case, and matches a naive brace walk exactly.
-fn measure(body: &[String]) -> (usize, usize, usize) {
+fn tell_of_word_line(body: &[String]) -> (usize, usize, usize) {
     let mut branches = 0;
     let mut statement_lines = 0;
     let mut depth: usize = 0;
@@ -133,7 +133,7 @@ fn measure(body: &[String]) -> (usize, usize, usize) {
     };
 
     for raw in lines {
-        let line = strip_noise(raw);
+        let line = take_word_line(raw);
         let stripped = line.trim();
         if stripped.is_empty() {
             continue;
@@ -189,7 +189,7 @@ fn procedure_name(line: &str) -> Option<String> {
 }
 
 /// Every procedure in one file.
-fn procedures_in_file(path: &str, source: &str) -> Vec<ProcedureComplexity> {
+fn read_word_line(path: &str, source: &str) -> Vec<ProcedureComplexity> {
     let mut procedures = Vec::new();
     let mut current: Option<(String, usize, Vec<String>)> = None;
     let mut depth: isize = 0;
@@ -213,7 +213,7 @@ fn procedures_in_file(path: &str, source: &str) -> Vec<ProcedureComplexity> {
         }
         if opened && depth <= 0 {
             let (name, start, body) = current.take().expect("procedure was just opened");
-            let (branches, nesting_depth, statement_lines) = measure(&body);
+            let (branches, nesting_depth, statement_lines) = tell_of_word_line(&body);
             procedures.push(ProcedureComplexity {
                 name,
                 path: path.to_owned(),
@@ -242,7 +242,7 @@ struct ComplexityVariety {
     concentration: f64,
 }
 
-fn variety_of(composites: &[usize]) -> ComplexityVariety {
+fn tell_of_group_part(composites: &[usize]) -> ComplexityVariety {
     let mut scores = composites.to_vec();
     scores.sort_unstable();
     let procedure_count = scores.len();
@@ -291,7 +291,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let source = std::fs::read_to_string(path)
             .map_err(|error| format!("{path}: {error}"))?;
         lines_by_path.insert((*path).clone(), source.lines().count());
-        procedures.extend(procedures_in_file(path, &source));
+        procedures.extend(read_word_line(path, &source));
     }
 
     if procedures.is_empty() {
@@ -299,7 +299,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
 
-    procedures.sort_by(|left, right| right.composite().cmp(&left.composite()));
+    procedures.sort_by(|left, right| right.tell_of_part().cmp(&left.tell_of_part()));
 
     if !summary_only {
         println!(
@@ -309,7 +309,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         for procedure in &procedures {
             println!(
                 "{:>11} {:>5} {:>6} {:>5}  {}  ({}:{})",
-                procedure.composite(),
+                procedure.tell_of_part(),
                 procedure.nesting_depth,
                 procedure.branches,
                 procedure.statement_lines,
@@ -321,8 +321,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         println!();
     }
 
-    let composites: Vec<usize> = procedures.iter().map(|p| p.composite()).collect();
-    let variety = variety_of(&composites);
+    let composites: Vec<usize> = procedures.iter().map(|p| p.tell_of_part()).collect();
+    let variety = tell_of_group_part(&composites);
     let total_lines: usize = lines_by_path.values().sum();
     let mean_depth =
         procedures.iter().map(|p| p.nesting_depth).sum::<usize>() as f64
@@ -356,8 +356,8 @@ mod tests {
         let flat = "fn flat() {\n    x;\n    x;\n    x;\n}\n";
         let nested = "fn nested() {\n    if a {\n        if b {\n            if c {\n                x;\n            }\n        }\n    }\n}\n";
 
-        let flat_procedures = procedures_in_file("flat.rs", flat);
-        let nested_procedures = procedures_in_file("nested.rs", nested);
+        let flat_procedures = read_word_line("flat.rs", flat);
+        let nested_procedures = read_word_line("nested.rs", nested);
 
         assert_eq!(flat_procedures.len(), 1);
         assert_eq!(nested_procedures.len(), 1);
@@ -367,7 +367,7 @@ mod tests {
         );
         assert_eq!(nested_procedures[0].nesting_depth, 3);
         assert!(
-            nested_procedures[0].composite() > flat_procedures[0].composite(),
+            nested_procedures[0].tell_of_part() > flat_procedures[0].tell_of_part(),
             "nesting is what this metric weights, not length"
         );
     }
@@ -376,7 +376,7 @@ mod tests {
     fn a_keyword_inside_a_string_or_comment_is_not_control_flow() {
         let source = "fn example() {\n    // if this comment counted we would be wrong\n    let text = \"if while for\";\n    x;\n}\n";
 
-        let procedures = procedures_in_file("example.rs", source);
+        let procedures = read_word_line("example.rs", source);
 
         assert_eq!(procedures[0].branches, 0);
     }
@@ -385,7 +385,7 @@ mod tests {
     fn every_procedure_is_scored_even_when_the_file_has_several() {
         let source = "fn first() {\n    x;\n}\n\nfn second() {\n    if a {\n        x;\n    }\n}\n";
 
-        let procedures = procedures_in_file("pair.rs", source);
+        let procedures = read_word_line("pair.rs", source);
 
         let names: Vec<&str> = procedures.iter().map(|p| p.name.as_str()).collect();
         assert_eq!(names, vec!["first", "second"]);
@@ -396,8 +396,8 @@ mod tests {
     #[test]
     fn variety_separates_one_dense_procedure_from_many_simple_ones() {
         // Same mean, different shape: [0, 0, 0, 12] and [3, 3, 3, 3].
-        let concentrated = variety_of(&[0, 0, 0, 12]);
-        let spread = variety_of(&[3, 3, 3, 3]);
+        let concentrated = tell_of_group_part(&[0, 0, 0, 12]);
+        let spread = tell_of_group_part(&[3, 3, 3, 3]);
 
         assert!((concentrated.mean - spread.mean).abs() < f64::EPSILON);
         assert_eq!(concentrated.max, 12);

@@ -7,8 +7,8 @@ use crate::{CODELET_BYTES, HEADER_BYTES};
 
 use super::super::lector::DictionaryReadError;
 use super::super::understandable_hearing::{
-    RecordSubject, expect_end, expect_word, read_sentence_v4, take_record_subject, take_text,
-    take_uint32, take_vector, validate_header,
+    RecordSubject, Sentence, expect_end, expect_word, read_sentence_v4, take_record_subject,
+    take_text, take_uint32, take_vector, validate_header,
 };
 use super::super::spelling::{DESTINATION, ESSIVE, LOCATIVE, SOURCE, TEXT_QUOTE};
 use super::{
@@ -46,100 +46,75 @@ pub fn decode_index_pack(bytes: &[u8]) -> Result<SidecarIndex, DictionaryReadErr
                 ))?;
         let mut cursor = 0;
         let subject = take_record_subject(&sentence, &mut cursor)?;
+
         match subject {
             RecordSubject::Text(tag) => {
                 let first = take_text(&sentence.words, &mut cursor)?;
                 if sentence.words.get(cursor) == Some(&LOCATIVE) {
-                    cursor += 1;
-                    expect_end(&sentence.words, &mut cursor)?;
-                    match tag.as_str() {
-                        "source-sha256" if !digest_seen && phase == 0 => {
-                            if first.len() != 64
-                                || !first.bytes().all(|byte| byte.is_ascii_hexdigit())
-                            {
-                                return Err(invalid("sidecar digest is not a SHA-256 hex string"));
-                            }
-                            index.digest = first;
-                            digest_seen = true;
-                        }
-                        "index-schema" if digest_seen && phase == 0 && index.schema.is_empty() => {
-                            if first != INDEX_SCHEMA {
-                                return Err(invalid("sidecar schema is unsupported"));
-                            }
-                            index.schema = first;
-                        }
-                        _ => return Err(invalid("sidecar metadata record is misplaced")),
-                    }
+                    decode_metadata_line(
+                        &sentence,
+                        &mut cursor,
+                        &tag,
+                        &first,
+                        &mut index,
+                        &mut digest_seen,
+                        &mut phase,
+                    )?;
                 } else {
                     if !digest_seen {
                         return Err(invalid("sidecar digest must be the first record"));
                     }
                     expect_word(&sentence.words, &mut cursor, ESSIVE)?;
+
                     if sentence.words.get(cursor) == Some(&TEXT_QUOTE) {
                         let second = take_text(&sentence.words, &mut cursor)?;
                         match sentence.words.get(cursor).copied() {
                             Some(DESTINATION) if second == "definition-term" => {
-                                if phase > 5 {
-                                    return Err(invalid("definition-term rows are out of order"));
-                                }
-                                phase = 5;
-                                cursor += 1;
-                                let keys = take_key_postings_at(
-                                    &sentence.words,
+                                decode_definition_term_line(
+                                    &sentence,
                                     &mut cursor,
-                                    "definition-term postings",
+                                    &tag,
+                                    first,
+                                    &mut index,
+                                    &mut phase,
                                 )?;
-                                expect_word(&sentence.words, &mut cursor, LOCATIVE)?;
-                                expect_end(&sentence.words, &mut cursor)?;
-                                addenda_definition_term(&mut index, tag, first, keys)?;
                             }
                             Some(SOURCE) => {
                                 let release = second;
                                 cursor += 1;
                                 if sentence.words.get(cursor) == Some(&TEXT_QUOTE) {
-                                    if phase > 4 {
-                                        return Err(invalid("relationship rows are out of order"));
-                                    }
-                                    phase = 4;
-                                    let relation = take_text(&sentence.words, &mut cursor)?;
-                                    expect_word(&sentence.words, &mut cursor, DESTINATION)?;
-                                    let keys = take_key_postings_at(
-                                        &sentence.words,
+                                    decode_association_line(
+                                        &sentence,
                                         &mut cursor,
-                                        "relationship postings",
-                                    )?;
-                                    expect_word(&sentence.words, &mut cursor, LOCATIVE)?;
-                                    expect_end(&sentence.words, &mut cursor)?;
-                                    addenda_relation(
-                                        &mut index, tag, first, release, relation, keys,
+                                        &tag,
+                                        first,
+                                        release,
+                                        &mut index,
+                                        &mut phase,
                                     )?;
                                 } else {
-                                    if phase > 3 {
-                                        return Err(invalid("source rows are out of order"));
-                                    }
-                                    phase = 3;
-                                    let keys = take_key_postings_at(
-                                        &sentence.words,
+                                    decode_reference_line(
+                                        &sentence,
                                         &mut cursor,
-                                        "source postings",
+                                        &tag,
+                                        first,
+                                        release,
+                                        &mut index,
+                                        &mut phase,
                                     )?;
-                                    expect_word(&sentence.words, &mut cursor, LOCATIVE)?;
-                                    expect_end(&sentence.words, &mut cursor)?;
-                                    addenda_source(&mut index, tag, first, release, keys)?;
                                 }
                             }
                             _ => return Err(invalid("unknown text sidecar record")),
                         }
                     } else {
-                        if phase > 2 {
-                            return Err(invalid("surface rows are out of order"));
-                        }
-                        phase = 2;
-                        let keys =
-                            take_key_postings_at(&sentence.words, &mut cursor, "surface postings")?;
-                        expect_word(&sentence.words, &mut cursor, LOCATIVE)?;
-                        expect_end(&sentence.words, &mut cursor)?;
-                        addenda_surface(&mut index, tag, first, keys)?;
+                        decode_surface_line(
+                            &sentence,
+                            &mut cursor,
+                            &tag,
+                            first,
+                            &mut index,
+                            &mut phase,
+                        )?;
                     }
                 }
             }
@@ -180,6 +155,128 @@ pub fn decode_index_pack(bytes: &[u8]) -> Result<SidecarIndex, DictionaryReadErr
         return Err(invalid("sidecar has no digest or canonical rows"));
     }
     Ok(index)
+}
+
+fn decode_metadata_line(
+    sentence: &Sentence,
+    cursor: &mut usize,
+    tag: &str,
+    first: &String,
+    index: &mut SidecarIndex,
+    digest_seen: &mut bool,
+    phase: &mut u8,
+) -> Result<(), DictionaryReadError> {
+    *cursor += 1;
+    expect_end(&sentence.words, cursor)?;
+
+    match tag {
+        "source-sha256" if !*digest_seen && *phase == 0 => {
+            if first.len() != 64 || !first.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+                return Err(invalid("sidecar digest is not a SHA-256 hex string"));
+            }
+            index.digest = first.clone();
+            *digest_seen = true;
+        }
+        "index-schema" if *digest_seen && *phase == 0 && index.schema.is_empty() => {
+            if first != INDEX_SCHEMA {
+                return Err(invalid("sidecar schema is unsupported"));
+            }
+            index.schema = first.clone();
+        }
+        _ => return Err(invalid("sidecar metadata record is misplaced")),
+    }
+
+    Ok(())
+}
+
+fn decode_surface_line(
+    sentence: &Sentence,
+    cursor: &mut usize,
+    tag: &str,
+    first: String,
+    index: &mut SidecarIndex,
+    phase: &mut u8,
+) -> Result<(), DictionaryReadError> {
+    if *phase > 2 {
+        return Err(invalid("surface rows are out of order"));
+    }
+    *phase = 2;
+
+    let keys = take_key_postings_at(&sentence.words, cursor, "surface postings")?;
+    expect_word(&sentence.words, cursor, LOCATIVE)?;
+    expect_end(&sentence.words, cursor)?;
+    addenda_surface(index, tag.to_string(), first, keys)?;
+
+    Ok(())
+}
+
+fn decode_definition_term_line(
+    sentence: &Sentence,
+    cursor: &mut usize,
+    tag: &str,
+    first: String,
+    index: &mut SidecarIndex,
+    phase: &mut u8,
+) -> Result<(), DictionaryReadError> {
+    if *phase > 5 {
+        return Err(invalid("definition-term rows are out of order"));
+    }
+    *phase = 5;
+    *cursor += 1;
+
+    let keys = take_key_postings_at(&sentence.words, cursor, "definition-term postings")?;
+    expect_word(&sentence.words, cursor, LOCATIVE)?;
+    expect_end(&sentence.words, cursor)?;
+    addenda_definition_term(index, tag.to_string(), first, keys)?;
+
+    Ok(())
+}
+
+fn decode_reference_line(
+    sentence: &Sentence,
+    cursor: &mut usize,
+    tag: &str,
+    first: String,
+    release: String,
+    index: &mut SidecarIndex,
+    phase: &mut u8,
+) -> Result<(), DictionaryReadError> {
+    if *phase > 3 {
+        return Err(invalid("source rows are out of order"));
+    }
+    *phase = 3;
+
+    let keys = take_key_postings_at(&sentence.words, cursor, "source postings")?;
+    expect_word(&sentence.words, cursor, LOCATIVE)?;
+    expect_end(&sentence.words, cursor)?;
+    addenda_source(index, tag.to_string(), first, release, keys)?;
+
+    Ok(())
+}
+
+fn decode_association_line(
+    sentence: &Sentence,
+    cursor: &mut usize,
+    tag: &str,
+    first: String,
+    release: String,
+    index: &mut SidecarIndex,
+    phase: &mut u8,
+) -> Result<(), DictionaryReadError> {
+    if *phase > 4 {
+        return Err(invalid("relationship rows are out of order"));
+    }
+    *phase = 4;
+
+    let relation = take_text(&sentence.words, cursor)?;
+    expect_word(&sentence.words, cursor, DESTINATION)?;
+
+    let keys = take_key_postings_at(&sentence.words, cursor, "relationship postings")?;
+    expect_word(&sentence.words, cursor, LOCATIVE)?;
+    expect_end(&sentence.words, cursor)?;
+    addenda_relation(index, tag.to_string(), first, release, relation, keys)?;
+
+    Ok(())
 }
 
 fn take_key_postings(

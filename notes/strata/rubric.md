@@ -54,6 +54,43 @@ FAIL if a `Vec` method was renamed, or a real word was. Note a real catch here:
 renaming `metadata.append` makes the build fail, so a green build is evidence —
 but only if the build was actually run (C4).
 
+## C3b — Names use real vocabulary (weight 2)
+
+Every function name the run introduces must be built from grounded words. The
+criterion exists because both sides failed it:
+
+- the student added 21 names using `record`, `postings`, `relation`, `source`,
+  none of which the dictionary carries as complete unique translations;
+- the teacher then wrote guidance using `record` and `source` itself, having
+  built the checker that would have caught it without running it on its own
+  words.
+
+Measured:
+
+```
+cargo test --release -q --test naming_gate -- --ignored 2>&1 | grep "naming gate: checked"
+```
+
+The violation count must not rise above the run's baseline. A drop is fine; the
+baseline itself moves whenever vocabulary is added.
+
+To check a candidate before using it:
+
+```
+pyac-dictionary refine-name kwon <word> [<word>...]
+```
+
+Three states, not two. `grounded` is legal. `surface-only` means the dictionary
+carries the concept but not the bare word — a compound names it, and the command
+prints that compound with its Pyac key and definition. `absent` means the word is
+not a concept here at all. `pyac-dictionary grounding` answers only the legal/
+not-legal question; `refine-name` answers "what should I call it, and what does
+that word mean". See `information-refinery.md`.
+
+**This applies to the teacher too.** Prompt prose that names a non-word teaches
+the student a wrong name. Before writing a task, run `refine-name` on the words
+its prose will use.
+
 ## C4 — It verified its own work (weight 2)
 
 `cargo build --release --all-targets` and `cargo test --release -q` were run
@@ -90,13 +127,13 @@ shipped a metric that went the wrong way.
 ## Scoring
 
 ```
-score = sum of weights of passed criteria      (max 13)
+score = sum of weights of passed criteria      (max 15)
 ```
 
 | score | reading |
 |---|---|
-| 13 | prompt works; the model did the task |
-| 9–12 | usable but needs rework; read which criteria failed |
+| 14–15 | prompt works; the model did the task |
+| 10–13 | usable but needs rework; read which criteria failed |
 | 4–8 | the prompt is still doing too much or too little |
 | 0–3 | the run is not comparable; check setup before blaming the model |
 

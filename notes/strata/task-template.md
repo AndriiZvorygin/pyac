@@ -35,6 +35,11 @@ CHANGED:  <files touched>, <sites renamed>
 VERDICT:  PASS | FAIL | ABORTED (<reason>)
 ```
 
+Then run `scripts/ratio.sh` and paste its output as two more lines. That is the
+student:teacher ratio against the 80:20 target, and it is the number this whole
+exercise exists to move, so it goes in every report whether or not the task
+succeeded.
+
 ## Task: rename `append` to `addenda` in function names
 
 The dictionary has no word `append`. It has `addenda` (key `dvaut`): *"add to the
