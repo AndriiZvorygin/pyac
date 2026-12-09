@@ -67,7 +67,7 @@ pub(super) fn spell_words(words: &[u16]) -> String {
             Some(portion) => portion,
             None => {
                 index += 1;
-                spell(word)
+                word_spelling(word)
             }
         };
         if portion.is_empty() {
@@ -85,10 +85,10 @@ pub(super) fn spell_words(words: &[u16]) -> String {
 /// words, never ASCII digits.
 pub fn spell_number(value: u16) -> String {
     let digits = value.to_string();
-    let mut out = spell(NUMBER_WORD);
+    let mut out = word_spelling(NUMBER_WORD);
     for digit in digits.bytes() {
         out.push(' ');
-        out.push_str(&spell(NUMBER_DIGIT_WORDS[usize::from(digit - b'0')]));
+        out.push_str(&word_spelling(NUMBER_DIGIT_WORDS[usize::from(digit - b'0')]));
     }
     out
 }
@@ -102,7 +102,7 @@ pub fn spell_digits(value: u16) -> String {
         if i > 0 {
             out.push(' ');
         }
-        out.push_str(&spell(NUMBER_DIGIT_WORDS[usize::from(digit - b'0')]));
+        out.push_str(&word_spelling(NUMBER_DIGIT_WORDS[usize::from(digit - b'0')]));
     }
     out
 }
@@ -135,7 +135,7 @@ fn value_at(words: &[u16], index: &mut usize) -> Option<String> {
             (header.vector_words.unwrap_or(1), *index + 1)
         };
         let end = (start + count).min(words.len());
-        let mut out = format!("{} {count}", spell(VECTOR_WORD));
+        let mut out = format!("{} {count}", word_spelling(VECTOR_WORD));
         for lane in &words[start..end] {
             let _ = write!(out, " {lane}");
         }
@@ -164,7 +164,7 @@ fn frame(text: &str) -> String {
 }
 
 /// The Pya spelling of one word.
-fn spell(word: u16) -> String {
+fn word_spelling(word: u16) -> String {
     let mut buffer = [0u8; 8];
     match pyac_vliw_core::word_code::decode_tone_approximation(word, &mut buffer) {
         Ok(length) => String::from_utf8_lossy(&buffer[..length]).into_owned(),
