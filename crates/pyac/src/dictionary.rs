@@ -22,6 +22,7 @@ mod legal_record;
 mod vehicle_window;
 mod data_arrangement_format;
 mod spelling;
+mod concept_word;
 
 pub use code_compiler::source_to_volume;
 pub use decode::read_volume;
@@ -51,4 +52,8 @@ pub use rule_book::{
 };
 pub use data_arrangement_format::{
     DictionaryWireError, Field as DictionaryField, Value as DictionaryValue, encode_text_sentence,
+};
+pub use concept_word::{
+    ConceptWordError, ConceptWordVerdict, concept_words_from_authored_source,
+    tell_concept_word_verdicts,
 };

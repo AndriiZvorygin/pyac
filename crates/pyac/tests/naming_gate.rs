@@ -20,11 +20,11 @@ use std::path::{Path, PathBuf};
 /// content words must appear here as **complete unique translations**, not as
 /// components of compounds.
 ///
-/// Using unique translations (not all translations) catches cases like `render`:
-/// the word exists in the dictionary with 11 senses about fat, but its *unique*
-/// translations are compounds like "rendered-fat" or "interpretation-of-thought" —
-/// never the standalone word "render". By not splitting on hyphens, the gate
-/// correctly rejects "render" as a function name component.
+/// The set itself lives in the library, `pyac::dictionary`, so the
+/// `pyac-dictionary grounding` command an agent reads and this gate read the same
+/// data by the same rules. Two similar-looking implementations would drift, and
+/// the drift would be invisible: the agent would be told a name is legal and the
+/// gate would reject it.
 fn dictionary_concept_words() -> BTreeSet<String> {
     let crate_root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let workspace_root = crate_root
@@ -33,41 +33,8 @@ fn dictionary_concept_words() -> BTreeSet<String> {
         .expect("workspace root");
     let dictionary_root = workspace_root.join("kwon");
 
-    let mut parts = BTreeMap::new();
-    for entry in fs::read_dir(&dictionary_root).expect("read dictionary source directory") {
-        let path = entry.expect("read dictionary source entry").path();
-        if path.extension().is_some_and(|extension| extension == "pya") {
-            let name = path
-                .file_name()
-                .expect("dictionary source has a filename")
-                .to_string_lossy()
-                .into_owned();
-            let contents = fs::read_to_string(&path).expect("read dictionary glyph source");
-            parts.insert(name, contents);
-        }
-    }
-
-    let source = pyac::dictionary::assemble_parts(&parts).expect("assemble authored dictionary");
-    let volume = pyac::dictionary::parse_glyph_source(&source).expect("parse authored dictionary");
-
-    let mut words = BTreeSet::new();
-    for entry in &volume.entries {
-        // Only collect from unique translations, not regular translations.
-        // Treat each unique translation as a complete concept, not split into words.
-        for form in &entry.unique_translation {
-            // Normalize to lowercase but keep the full surface (including hyphens).
-            let normalized = form.surface.to_ascii_lowercase();
-            words.insert(normalized.clone());
-            
-            // Also add space-separated versions for multi-word unique translations.
-            // This handles cases like "cause to become" as a complete concept.
-            if normalized.contains(' ') {
-                words.insert(normalized);
-            }
-        }
-    }
-
-    words
+    pyac::dictionary::concept_words_from_authored_source(&dictionary_root)
+        .expect("build the concept-word set from the authored dictionary")
 }
 
 /// Extract function names from Rust source text.
