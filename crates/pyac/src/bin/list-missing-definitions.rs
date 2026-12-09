@@ -3,7 +3,7 @@
 use pyac::dictionary::read_volume;
 use std::fs;
 
-fn spell_key(key: &[u16]) -> String {
+fn key_spelling(key: &[u16]) -> String {
     let mut result = String::new();
     for (i, &word) in key.iter().enumerate() {
         if i > 0 {
@@ -59,7 +59,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     
     println!("=== ATOMS WITHOUT DEFINITIONS ({}) ===", atoms_without_definitions.len());
     for (i, key) in atoms_without_definitions.iter().enumerate().take(100) {
-        println!("{}. {}", i + 1, spell_key(key));
+        println!("{}. {}", i + 1, key_spelling(key));
     }
     if atoms_without_definitions.len() > 100 {
         println!("... and {} more atoms", atoms_without_definitions.len() - 100);
@@ -67,7 +67,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     
     println!("\n=== COMPOUNDS WITHOUT DEFINITIONS ({}) ===", compounds_without_definitions.len());
     for (i, key) in compounds_without_definitions.iter().enumerate().take(50) {
-        println!("{}. {}", i + 1, spell_key(key));
+        println!("{}. {}", i + 1, key_spelling(key));
     }
     if compounds_without_definitions.len() > 50 {
         println!("... and {} more compounds", compounds_without_definitions.len() - 50);
