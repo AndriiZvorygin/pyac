@@ -26,24 +26,24 @@ pub use enumeration_book::{CatalogError, PyacCatalog, catalog_pya_parser};
 pub use crate::evaluate::{IwspError, IwspEvaluator, IwspScore, MAX_IWSP_WIDTH, SealedIwspEvaluator};
 pub use unembellished_statement::{
     DateInstruction, VectorElements, VectorInstruction, decode_date, decode_quote_header,
-    decode_vector, execute_date, execute_date_codelet, execute_vector, execute_vector_codelet,
+    decode_vector, implement_date, implement_date_codelet, implement_vector, implement_vector_codelet,
     format_date, index_word,
 };
 pub use crate::visual_aspect::{PyacPackView, decode_pack_view};
 mod execution;
 
-pub use execution::pack::{execute_pack, execute_pack_sequential, execute_pack_with_parallelism};
-pub use execution::formal_event::execute_shared_programlet;
+pub use execution::pack::{implement_pack, implement_pack_sequential, implement_pack_with_parallelism};
+pub use execution::formal_event::implement_shared_programlet;
 pub use execution::formal_event::programlet_error;
 pub use semantic::{
     ConditionalNumberInstruction, GOLDEN_NUMERIC_PLUS_CODELET, NumericArithmeticInstruction,
     NumericInvertInstruction, NumericOperandCase, NumericOperator, NumericPlusInstruction,
     NumericVectorArithmeticInstruction, NumericVectorOperand, SemanticError,
     decode_conditional_number, decode_numeric_arithmetic, decode_numeric_invert,
-    decode_numeric_plus, decode_numeric_vector_arithmetic, execute_conditional_number,
-    execute_conditional_number_codelets, execute_numeric_arithmetic,
-    execute_numeric_arithmetic_codelet, execute_numeric_invert, execute_numeric_invert_codelet,
-    execute_numeric_plus, execute_numeric_plus_codelet, execute_numeric_vector_arithmetic,
+    decode_numeric_plus, decode_numeric_vector_arithmetic, implement_conditional_number,
+    implement_conditional_number_codelets, implement_numeric_arithmetic,
+    implement_numeric_arithmetic_codelet, implement_numeric_invert, implement_numeric_invert_codelet,
+    implement_numeric_plus, implement_numeric_plus_codelet, implement_numeric_vector_arithmetic,
 };
 
 use std::fmt::{Display, Formatter};
@@ -124,7 +124,7 @@ pub struct PackExecutionError {
 }
 
 /// A section result; `section_index` is its source ordinal, while vector order
-/// from `execute_pack_sections` records completion order.
+/// from `implement_pack_sections` records completion order.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PyacSectionResult {
     pub section_index: usize,
@@ -132,7 +132,7 @@ pub struct PyacSectionResult {
     pub value: PyacValue,
 }
 
-fn map_independent_sections<T, F>(section_count: usize, worker_count: usize, execute: F) -> Vec<T>
+fn map_independent_sections<T, F>(section_count: usize, worker_count: usize, implement: F) -> Vec<T>
 where
     T: Send,
     F: Fn(usize) -> T + Sync,
@@ -142,7 +142,7 @@ where
     }
     let worker_count = worker_count.max(1).min(section_count);
     if worker_count == 1 {
-        return (0..section_count).map(execute).collect();
+        return (0..section_count).map(implement).collect();
     }
 
     let next_section = std::sync::atomic::AtomicUsize::new(0);
@@ -150,7 +150,7 @@ where
     std::thread::scope(|scope| {
         for _ in 0..worker_count {
             let sender = sender.clone();
-            let execute = &execute;
+            let implement = &implement;
             let next_section = &next_section;
             scope.spawn(move || {
                 loop {
@@ -159,7 +159,7 @@ where
                     if section_index >= section_count {
                         break;
                     }
-                    if sender.send(execute(section_index)).is_err() {
+                    if sender.send(implement(section_index)).is_err() {
                         break;
                     }
                 }
@@ -307,22 +307,22 @@ pub fn decode_pack(bytes: &[u8]) -> Result<PyacPack, PyacError> {
     })
 }
 
-pub fn execute_numeric_arithmetic_pack(
+pub fn implement_numeric_arithmetic_pack(
     pack: &PyacPack,
 ) -> Result<Vec<u64>, NumericPackExecutionError> {
     pack.codelets
         .iter()
         .enumerate()
         .map(|(index, codelet)| {
-            execute_numeric_arithmetic_codelet(codelet)
+            implement_numeric_arithmetic_codelet(codelet)
                 .map_err(|source| NumericPackExecutionError { index, source })
         })
         .collect()
 }
 
-/// Executes independent named sections across available CPU threads.
+/// Implements independent named sections across available CPU threads.
 /// Results are returned in completion order and retain their source ordinals.
-pub fn execute_pack_sections(
+pub fn implement_pack_sections(
     pack: &PyacPack,
 ) -> Result<Vec<PyacSectionResult>, PackExecutionError> {
     let prepared_storage =
@@ -340,10 +340,10 @@ pub fn execute_pack_sections(
     let worker_count = std::thread::available_parallelism()
         .map(|count| count.get())
         .unwrap_or(1);
-    execute_pack_sections_with_storage(&words, codelet_count, repositing, worker_count)
+    implement_pack_sections_with_storage(&words, codelet_count, repositing, worker_count)
 }
 
-pub(crate) fn execute_pack_sections_with_storage(
+pub(crate) fn implement_pack_sections_with_storage(
     words: &[impl pyac_vliw_core::VliwWord + Sync],
     codelet_count: usize,
     repositing: pyac_vliw_core::StorageView<'_>,
@@ -378,7 +378,7 @@ pub(crate) fn execute_pack_sections_with_storage(
     map_independent_sections(section_count, section_worker_count, |section_index| {
         let section = sections[section_index];
         let start = section.codelet_start as usize;
-        let value = execution::formal_event::execute_shared_programlet_with_parallelism(
+        let value = execution::formal_event::implement_shared_programlet_with_parallelism(
             words,
             start,
             section.codelet_count as usize,

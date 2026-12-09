@@ -1,6 +1,6 @@
 use std::io::{self, Read, Write};
 
-use pyac::{PyacPack, PyacValue, VectorElements, decode_pack, execute_pack};
+use pyac::{PyacPack, PyacValue, VectorElements, decode_pack, implement_pack};
 use serde_json::{Value, json};
 
 fn value_json(value: PyacValue) -> Value {
@@ -102,7 +102,7 @@ fn run() -> Result<(), String> {
             .filter(|end| *end <= input.len())
             .ok_or("truncated PyAC frame payload")?;
         let pack = decode_pack(&input[cursor..end]).map_err(|error| error.to_string())?;
-        let values = execute_pack(&pack).map_err(|error| {
+        let values = implement_pack(&pack).map_err(|error| {
             let diagnostic = programlet_diagnostic(&pack).unwrap_or_default();
             format!("{error}{diagnostic}")
         })?;

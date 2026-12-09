@@ -1,6 +1,6 @@
 //! Pyac VLIW source fixtures for the sentence-lowering bootstrap.
 
-use pyac::{PyacValue, WORDS_PER_CODELET, decode_pack, encode_pack, execute_pack};
+use pyac::{PyacValue, WORDS_PER_CODELET, decode_pack, encode_pack, implement_pack};
 use pyac_vliw_core::text_encode::encode_sentence;
 
 fn append_sentence(source: &str, codelets: &mut Vec<[u16; WORDS_PER_CODELET]>) {
@@ -105,7 +105,7 @@ fn vliw_program_reads_a_character_lane_from_the_supplied_text_vector() {
         let bytes = encode_pack(&codelets).expect("VLIW input pack encodes");
         let pack = decode_pack(&bytes).expect("VLIW input pack decodes");
 
-        let result = execute_pack(&pack).expect("the VLIW program executes");
+        let result = implement_pack(&pack).expect("the VLIW program executes");
 
         assert_eq!(result, [PyacValue::Float32(expected.to_bits())]);
     }

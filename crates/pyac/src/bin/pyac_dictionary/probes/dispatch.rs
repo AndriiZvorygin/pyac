@@ -1,4 +1,4 @@
-//! Whole-pack probes: build a pack, execute it, report its values as JSON.
+//! Whole-pack probes: build a pack, implement it, report its values as JSON.
 
 use std::io;
 
@@ -19,7 +19,7 @@ pub(crate) fn comparisonBasis() -> Result<Value, Box<dyn std::error::Error>> {
 pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
     let pack_bytes = pyac::encode_pack(&[pyac::GOLDEN_NUMERIC_PLUS_CODELET])?;
     let pack = pyac::decode_pack(&pack_bytes)?;
-    let values = pyac::execute_pack(&pack)?;
+    let values = pyac::implement_pack(&pack)?;
     let [pyac::PyacValue::Unsigned(value)] = values.as_slice() else {
         return Err(io::Error::other(format!(
             "CPU parity probe returned unexpected values: {values:?}"
@@ -34,9 +34,9 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
     let dependency_codelets = dependency_scheduler_probe_codelets();
     let dependency_pack_bytes = pyac::encode_pack(&dependency_codelets)?;
     let dependency_pack = pyac::decode_pack(&dependency_pack_bytes)?;
-    let dependency_values = pyac::execute_pack(&dependency_pack)?;
-    let dependency_parallel_values = pyac::execute_pack_with_parallelism(&dependency_pack, 4)?;
-    let dependency_sequential_values = pyac::execute_pack_sequential(&dependency_pack)?;
+    let dependency_values = pyac::implement_pack(&dependency_pack)?;
+    let dependency_parallel_values = pyac::implement_pack_with_parallelism(&dependency_pack, 4)?;
+    let dependency_sequential_values = pyac::implement_pack_sequential(&dependency_pack)?;
     if dependency_values != dependency_parallel_values
         || dependency_parallel_values != dependency_sequential_values
     {
@@ -65,7 +65,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
     let sections_codelets = section_scheduler_probe_codelets();
     let sections_pack_bytes = pyac::encode_pack(&sections_codelets)?;
     let sections_pack = pyac::decode_pack(&sections_pack_bytes)?;
-    let section_records = pyac::execute_pack_sections(&sections_pack)?;
+    let section_records = pyac::implement_pack_sections(&sections_pack)?;
     if section_records.len() != 2 {
         return Err(io::Error::other(format!(
             "CPU section parity probe returned {} sections, expected 2",
@@ -94,7 +94,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
     let vector_lane_codelets = vector_lane_worker_probe_codelets();
     let vector_lane_pack_bytes = pyac::encode_pack(&vector_lane_codelets)?;
     let vector_lane_pack = pyac::decode_pack(&vector_lane_pack_bytes)?;
-    let vector_lane_values = pyac::execute_pack(&vector_lane_pack)?;
+    let vector_lane_values = pyac::implement_pack(&vector_lane_pack)?;
     let [pyac::PyacValue::Vector(pyac::unembellished_statement::VectorElements::Float32(lanes))] =
         vector_lane_values.as_slice()
     else {
@@ -115,11 +115,11 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
     let vector_dependency_codelets = vector_dependency_probe_codelets();
     let vector_dependency_pack_bytes = pyac::encode_pack(&vector_dependency_codelets)?;
     let vector_dependency_pack = pyac::decode_pack(&vector_dependency_pack_bytes)?;
-    let vector_dependency_values = pyac::execute_pack(&vector_dependency_pack)?;
+    let vector_dependency_values = pyac::implement_pack(&vector_dependency_pack)?;
     let vector_dependency_parallel_values =
-        pyac::execute_pack_with_parallelism(&vector_dependency_pack, 4)?;
+        pyac::implement_pack_with_parallelism(&vector_dependency_pack, 4)?;
     let vector_dependency_sequential_values =
-        pyac::execute_pack_sequential(&vector_dependency_pack)?;
+        pyac::implement_pack_sequential(&vector_dependency_pack)?;
     if vector_dependency_values != vector_dependency_parallel_values
         || vector_dependency_parallel_values != vector_dependency_sequential_values
     {
@@ -160,7 +160,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
             .collect::<Vec<_>>()
     });
     let (vector_dependency_waves, vector_dependency_actions) =
-        execute_vector_dependency_probe_scheduled(
+        implement_vector_dependency_probe_scheduled(
             &vector_dependency_pack,
             vector_dependency_lanes,
         )?;
@@ -171,7 +171,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
     let vector_f64_lane_codelets = vector_f64_lane_probe_codelets(2.0);
     let vector_f64_lane_pack_bytes = pyac::encode_pack(&vector_f64_lane_codelets)?;
     let vector_f64_lane_pack = pyac::decode_pack(&vector_f64_lane_pack_bytes)?;
-    let vector_f64_lane_values = pyac::execute_pack(&vector_f64_lane_pack)?;
+    let vector_f64_lane_values = pyac::implement_pack(&vector_f64_lane_pack)?;
     let [pyac::PyacValue::Vector(pyac::unembellished_statement::VectorElements::Float64(lanes))] =
         vector_f64_lane_values.as_slice()
     else {
@@ -193,7 +193,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
     let vector_f64_divide_by_zero_pack_bytes =
         pyac::encode_pack(&vector_f64_divide_by_zero_codelets)?;
     let vector_f64_divide_by_zero_pack = pyac::decode_pack(&vector_f64_divide_by_zero_pack_bytes)?;
-    let vector_f64_divide_by_zero_message = pyac::execute_pack(&vector_f64_divide_by_zero_pack)
+    let vector_f64_divide_by_zero_message = pyac::implement_pack(&vector_f64_divide_by_zero_pack)
         .expect_err("float64 vector division by zero must fail")
         .to_string();
     if !vector_f64_divide_by_zero_message.contains("dvis zron") {
@@ -215,7 +215,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
     let maximum_index_pack = pyac::decode_pack(&maximum_index_pack_bytes).map_err(|error| {
         io::Error::other(format!("maximum-index pack decoding failed: {error}"))
     })?;
-    let maximum_index_values = pyac::execute_pack(&maximum_index_pack).map_err(|error| {
+    let maximum_index_values = pyac::implement_pack(&maximum_index_pack).map_err(|error| {
         io::Error::other(format!("maximum-index CPU execution failed: {error}"))
     })?;
     let [pyac::PyacValue::Unsigned(maximum_index)] = maximum_index_values.as_slice() else {
@@ -241,7 +241,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
     let maximum_value_pack = pyac::decode_pack(&maximum_value_pack_bytes).map_err(|error| {
         io::Error::other(format!("maximum-value pack decoding failed: {error}"))
     })?;
-    let maximum_value_values = pyac::execute_pack(&maximum_value_pack).map_err(|error| {
+    let maximum_value_values = pyac::implement_pack(&maximum_value_pack).map_err(|error| {
         io::Error::other(format!("maximum-value CPU execution failed: {error}"))
     })?;
     let [pyac::PyacValue::Float32(maximum_bits)] = maximum_value_values.as_slice() else {
@@ -268,7 +268,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
     let minimum_index_pack = pyac::decode_pack(&minimum_index_pack_bytes).map_err(|error| {
         io::Error::other(format!("minimum-index pack decoding failed: {error}"))
     })?;
-    let minimum_index_values = pyac::execute_pack(&minimum_index_pack).map_err(|error| {
+    let minimum_index_values = pyac::implement_pack(&minimum_index_pack).map_err(|error| {
         io::Error::other(format!("minimum-index CPU execution failed: {error}"))
     })?;
     let [pyac::PyacValue::Unsigned(minimum_index)] = minimum_index_values.as_slice() else {
@@ -294,7 +294,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
     let minimum_value_pack = pyac::decode_pack(&minimum_value_pack_bytes).map_err(|error| {
         io::Error::other(format!("minimum-value pack decoding failed: {error}"))
     })?;
-    let minimum_value_values = pyac::execute_pack(&minimum_value_pack).map_err(|error| {
+    let minimum_value_values = pyac::implement_pack(&minimum_value_pack).map_err(|error| {
         io::Error::other(format!("minimum-value CPU execution failed: {error}"))
     })?;
     let [pyac::PyacValue::Float32(minimum_bits)] = minimum_value_values.as_slice() else {
@@ -455,7 +455,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
     Ok(probe)
 }
 
-pub(crate) fn execute_vector_dependency_probe_scheduled(
+pub(crate) fn implement_vector_dependency_probe_scheduled(
     pack: &pyac::PyacPack,
     sequential_values: &[u32],
 ) -> Result<(usize, usize), Box<dyn std::error::Error>> {
@@ -804,7 +804,7 @@ pub(crate) fn wide_elementwise_storage_probe()
 
     let pack = pyac::encode_pack(&codelets)?;
     let decoded = pyac::decode_pack(&pack)?;
-    let output = pyac::execute_pack(&decoded)?;
+    let output = pyac::implement_pack(&decoded)?;
     let [PyacValue::Vector(pyac::unembellished_statement::VectorElements::Float32(lanes))] = output.as_slice()
     else {
         return Err(io::Error::other(format!(
@@ -914,7 +914,7 @@ pub(crate) fn wide_counted_sum_probe() -> Result<(Vec<u8>, Value), Box<dyn std::
 
     let pack = pyac::encode_pack(&codelets)?;
     let decoded = pyac::decode_pack(&pack)?;
-    let output = pyac::execute_pack(&decoded)?;
+    let output = pyac::implement_pack(&decoded)?;
     let [PyacValue::Float32(value)] = output.as_slice() else {
         return Err(io::Error::other(format!(
             "CPU wide sum probe returned unexpected values: {output:?}"

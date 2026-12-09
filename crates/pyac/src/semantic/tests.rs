@@ -11,11 +11,11 @@ mod tests {
     const ONE_PLUS: [u16; WORDS_PER_CODELET] = GOLDEN_NUMERIC_PLUS_CODELET;
 
     #[test]
-    fn decodes_and_executes_the_shared_fixture() {
+    fn decodes_and_implements_the_shared_fixture() {
         let instruction = decode_numeric_plus(&ONE_PLUS).expect("golden codelet is valid");
         assert_eq!(instruction.ob, 1);
         assert_eq!(instruction.to, 1);
-        assert_eq!(execute_numeric_plus_codelet(&ONE_PLUS), Ok(2));
+        assert_eq!(implement_numeric_plus_codelet(&ONE_PLUS), Ok(2));
     }
 
     #[test]
@@ -23,7 +23,7 @@ mod tests {
         let mut saturated = ONE_PLUS;
         saturated[2] = u16::MAX;
         saturated[5] = 1;
-        assert_eq!(execute_numeric_plus_codelet(&saturated), Ok(u16::MAX));
+        assert_eq!(implement_numeric_plus_codelet(&saturated), Ok(u16::MAX));
 
         let mut noisy = ONE_PLUS;
         noisy[9] = 1;
@@ -53,9 +53,9 @@ mod tests {
     }
 
     #[test]
-    fn executes_the_other_proven_numeric_operators() {
+    fn implements_the_other_proven_numeric_operators() {
         assert_eq!(
-            execute_numeric_arithmetic_codelet(&arithmetic_codelet(
+            implement_numeric_arithmetic_codelet(&arithmetic_codelet(
                 NumericOperator::Subtract,
                 2,
                 9
@@ -63,7 +63,7 @@ mod tests {
             Ok(0)
         );
         assert_eq!(
-            execute_numeric_arithmetic_codelet(&arithmetic_codelet(
+            implement_numeric_arithmetic_codelet(&arithmetic_codelet(
                 NumericOperator::Multiply,
                 u16::MAX,
                 u16::MAX
@@ -71,19 +71,19 @@ mod tests {
             Ok(4_294_836_225)
         );
         assert_eq!(
-            execute_numeric_arithmetic_codelet(&arithmetic_codelet(NumericOperator::Divide, 5, 2)),
+            implement_numeric_arithmetic_codelet(&arithmetic_codelet(NumericOperator::Divide, 5, 2)),
             Ok(2)
         );
         assert_eq!(
-            execute_numeric_arithmetic_codelet(&arithmetic_codelet(NumericOperator::Xor, 7, 3)),
+            implement_numeric_arithmetic_codelet(&arithmetic_codelet(NumericOperator::Xor, 7, 3)),
             Ok(4)
         );
     }
 
     #[test]
-    fn executes_exponential_and_remainder_like_the_reference_backend() {
+    fn implements_exponential_and_remainder_like_the_reference_backend() {
         assert_eq!(
-            execute_numeric_arithmetic_codelet(&arithmetic_codelet(
+            implement_numeric_arithmetic_codelet(&arithmetic_codelet(
                 NumericOperator::Exponential,
                 2,
                 10
@@ -91,7 +91,7 @@ mod tests {
             Ok(1024)
         );
         assert_eq!(
-            execute_numeric_arithmetic_codelet(&arithmetic_codelet(
+            implement_numeric_arithmetic_codelet(&arithmetic_codelet(
                 NumericOperator::Exponential,
                 2,
                 20
@@ -99,7 +99,7 @@ mod tests {
             Ok(u64::from(u16::MAX))
         );
         assert_eq!(
-            execute_numeric_arithmetic_codelet(&arithmetic_codelet(NumericOperator::Remains, 9, 4)),
+            implement_numeric_arithmetic_codelet(&arithmetic_codelet(NumericOperator::Remains, 9, 4)),
             Ok(1)
         );
     }
@@ -126,13 +126,13 @@ mod tests {
     }
 
     #[test]
-    fn executes_the_legacy_invert_shape() {
+    fn implements_the_legacy_invert_shape() {
         assert_eq!(
-            execute_numeric_invert_codelet(&invert_codelet(5, 0)),
+            implement_numeric_invert_codelet(&invert_codelet(5, 0)),
             Ok(-5)
         );
         assert_eq!(
-            execute_numeric_invert_codelet(&invert_codelet(5, 9)).expect_err("only a zero bound"),
+            implement_numeric_invert_codelet(&invert_codelet(5, 9)).expect_err("only a zero bound"),
             SemanticError::UnsupportedBound { actual: 9 }
         );
     }
@@ -148,13 +148,13 @@ mod tests {
 
         let divide_by_zero = arithmetic_codelet(NumericOperator::Divide, 8, 0);
         assert_eq!(
-            execute_numeric_arithmetic_codelet(&divide_by_zero).expect_err("division by zero"),
+            implement_numeric_arithmetic_codelet(&divide_by_zero).expect_err("division by zero"),
             SemanticError::DivisionByZero
         );
 
         let remainder_by_zero = arithmetic_codelet(NumericOperator::Remains, 9, 0);
         assert_eq!(
-            execute_numeric_arithmetic_codelet(&remainder_by_zero).expect_err("division by zero"),
+            implement_numeric_arithmetic_codelet(&remainder_by_zero).expect_err("division by zero"),
             SemanticError::DivisionByZero
         );
     }

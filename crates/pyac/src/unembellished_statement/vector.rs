@@ -131,12 +131,12 @@ pub fn decode_vector(words: &[u16; WORDS_PER_CODELET]) -> Result<VectorInstructi
     Ok(VectorInstruction { elements })
 }
 
-pub fn execute_vector(instruction: &VectorInstruction) -> VectorElements {
+pub fn implement_vector(instruction: &VectorInstruction) -> VectorElements {
     instruction.elements.clone()
 }
 
-pub fn execute_vector_codelet(
+pub fn implement_vector_codelet(
     words: &[u16; WORDS_PER_CODELET],
 ) -> Result<VectorElements, SemanticError> {
-    Ok(execute_vector(&decode_vector(words)?))
+    Ok(implement_vector(&decode_vector(words)?))
 }

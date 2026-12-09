@@ -1,6 +1,6 @@
 //! Pack execution: bounded loops, the loop supervisor, and nested frames.
 
-use pyac::{PyacValue, WORDS_PER_CODELET, decode_pack, encode_pack, execute_pack};
+use pyac::{PyacValue, WORDS_PER_CODELET, decode_pack, encode_pack, implement_pack};
 
 use super::fixtures::*;
 
@@ -197,7 +197,7 @@ fn explicit_fromindex_return_updates_loop_supervisor_state() {
 
     assert_eq!(result.error, 0, "{result:?}");
     assert_eq!(result.values[0], 2, "cursor 2 returns the loop to bound 5");
-    assert_eq!(execute_pack(&pack), Ok(vec![PyacValue::Unsigned(2)]));
+    assert_eq!(implement_pack(&pack), Ok(vec![PyacValue::Unsigned(2)]));
 }
 
 #[test]
@@ -227,7 +227,7 @@ fn nested_bounded_loops_keep_independent_frame_cursors() {
         result.values[0], 9,
         "three inner iterations per outer iteration"
     );
-    assert_eq!(execute_pack(&pack), Ok(vec![PyacValue::Unsigned(9)]));
+    assert_eq!(implement_pack(&pack), Ok(vec![PyacValue::Unsigned(9)]));
 
     // The outer invocation is the last codelet; its `toindex` value is slot 9.
     // `fromindex 1 toindex 300` is 299 outer iterations, three inner each.

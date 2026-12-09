@@ -1,7 +1,7 @@
 //! Numeric and conditional semantics: what a codelet computes.
 //!
 //! A decoder reads a codelet's words into an instruction; an executor runs that
-//! instruction. Keeping decode separate from execute is what would let another
+//! instruction. Keeping decode separate from implement is what would let another
 //! destination share the decoding and differ only in how the arithmetic is
 //! performed — that is why the two are distinct steps even though the CPU
 //! interpreter is currently the only destination.
@@ -9,7 +9,7 @@
 //! - `words`        — the HNUC words the decoders compare against
 //! - `types`        — the decoded instruction shapes
 //! - `errors`       — `SemanticError`
-//! - `arithmetic`   — scalar decode and execute
+//! - `arithmetic`   — scalar decode and implement
 //! - `vectors`      — elementwise vector arithmetic
 //! - `conditionals` — comparison and arm selection
 
@@ -28,12 +28,12 @@ mod word_form;
 
 pub use arithmetic::{
     decode_numeric_arithmetic, decode_numeric_invert, decode_numeric_plus,
-    execute_numeric_arithmetic, execute_numeric_arithmetic_codelet, execute_numeric_codelet,
-    execute_numeric_invert, execute_numeric_invert_codelet, execute_numeric_plus,
-    execute_numeric_plus_codelet,
+    implement_numeric_arithmetic, implement_numeric_arithmetic_codelet, implement_numeric_codelet,
+    implement_numeric_invert, implement_numeric_invert_codelet, implement_numeric_plus,
+    implement_numeric_plus_codelet,
 };
 pub use conditional::{
-    decode_conditional_number, execute_conditional_number, execute_conditional_number_codelets,
+    decode_conditional_number, implement_conditional_number, implement_conditional_number_codelets,
 };
 pub use misapprehension::SemanticError;
 pub use kind::{
@@ -41,7 +41,7 @@ pub use kind::{
     NumericInvertInstruction, NumericOperandCase, NumericOperator, NumericPlusInstruction,
     NumericVectorArithmeticInstruction, NumericVectorOperand,
 };
-pub use variable_quantity::{decode_numeric_vector_arithmetic, execute_numeric_vector_arithmetic};
+pub use variable_quantity::{decode_numeric_vector_arithmetic, implement_numeric_vector_arithmetic};
 pub use word_form::GOLDEN_NUMERIC_PLUS_CODELET;
 
 #[cfg(test)]

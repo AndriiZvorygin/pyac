@@ -2,7 +2,7 @@
 
 use pyac::{
     PyacValue, SemanticError, VectorElements, WORDS_PER_CODELET, decode_pack, encode_pack,
-    execute_pack, index_word,
+    implement_pack, index_word,
 };
 
 fn vector_arithmetic(elements: &[u16], operand: u16, operator: u16) -> [u16; WORDS_PER_CODELET] {
@@ -84,7 +84,7 @@ fn vector_arithmetic_executes_inline_quotes_and_preserves_element_width() {
     let pack = decode_pack(&bytes).expect("vector pack decodes");
 
     assert_eq!(
-        execute_pack(&pack),
+        implement_pack(&pack),
         Ok(vec![
             PyacValue::Vector(VectorElements::Numbers(vec![3, 4, 5, 6])),
             PyacValue::Vector(VectorElements::Numbers(vec![u16::MAX, 5])),
@@ -98,7 +98,7 @@ fn vector_arithmetic_executes_inline_quotes_and_preserves_element_width() {
 fn vector_arithmetic_division_by_zero_reports_its_pack_index() {
     let divide = vector_arithmetic(&[8, 9], 0, 0x8893);
     let bytes = encode_pack(&[divide]).expect("vector pack fits");
-    let error = execute_pack(&decode_pack(&bytes).expect("vector pack decodes"))
+    let error = implement_pack(&decode_pack(&bytes).expect("vector pack decodes"))
         .expect_err("vector division by zero fails");
     assert_eq!(error.index, 0);
     assert_eq!(error.source, SemanticError::DivisionByZero);
@@ -116,7 +116,7 @@ fn vector_vector_arithmetic_executes_existing_cases_elementwise() {
     let pack = decode_pack(&bytes).expect("vector-vector pack decodes");
 
     assert_eq!(
-        execute_pack(&pack),
+        implement_pack(&pack),
         Ok(vec![
             PyacValue::Vector(VectorElements::Numbers(vec![6, 8, 10, 12])),
             PyacValue::Vector(VectorElements::Numbers32(vec![15, 24])),
@@ -130,7 +130,7 @@ fn vector_vector_arithmetic_executes_existing_cases_elementwise() {
 fn vector_vector_arithmetic_rejects_different_widths() {
     let mismatch = vector_vector_arithmetic(&[1, 2], &[3, 4, 5], 0x8a64, 0x243e);
     let bytes = encode_pack(&[mismatch]).expect("mismatch codelet fits the pack");
-    let error = execute_pack(&decode_pack(&bytes).expect("pack decodes"))
+    let error = implement_pack(&decode_pack(&bytes).expect("pack decodes"))
         .expect_err("unequal vector widths must fail");
     assert_eq!(error.index, 0);
     assert_eq!(

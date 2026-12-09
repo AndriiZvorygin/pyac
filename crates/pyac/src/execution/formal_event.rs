@@ -6,14 +6,14 @@
 use crate::semantic::SemanticError;
 use crate::{PackExecutionError, PyacValue, VectorElements};
 
-pub fn execute_shared_programlet(
+pub fn implement_shared_programlet(
     words: &[impl pyac_vliw_core::VliwWord + Sync],
     base_codelet: usize,
     codelet_count: usize,
     error_index: usize,
     storage: &pyac_vliw_core::StorageView<'_>,
 ) -> Result<PyacValue, PackExecutionError> {
-    execute_shared_programlet_with_parallelism(
+    implement_shared_programlet_with_parallelism(
         words,
         base_codelet,
         codelet_count,
@@ -23,7 +23,7 @@ pub fn execute_shared_programlet(
     )
 }
 
-pub fn execute_shared_programlet_with_parallelism(
+pub fn implement_shared_programlet_with_parallelism(
     words: &[impl pyac_vliw_core::VliwWord + Sync],
     base_codelet: usize,
     codelet_count: usize,
@@ -82,7 +82,7 @@ pub fn execute_shared_programlet_with_parallelism(
             .flatten()
         };
         if let Some(plan) = plan
-            && let Some(value) = execute_parallel_projection_loop(
+            && let Some(value) = implement_parallel_projection_loop(
                 words,
                 base_codelet,
                 codelet_count,
@@ -244,7 +244,7 @@ struct CpuProjectionWorkerResult {
     lane_values: Vec<(usize, u32)>,
 }
 
-fn execute_parallel_projection_loop(
+fn implement_parallel_projection_loop(
     words: &[impl pyac_vliw_core::VliwWord + Sync],
     base_codelet: usize,
     codelet_count: usize,

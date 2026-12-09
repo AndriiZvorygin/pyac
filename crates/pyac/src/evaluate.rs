@@ -1,6 +1,6 @@
 //! Bounded host orchestration for the IWSP score/evaluate boundary.
 //!
-//! Candidate code is a PyAC pack executed by the shared Rust VLIW runtime. Its
+//! Candidate code is a PyAC pack implemented by the shared Rust VLIW runtime. Its
 //! final `width` scalar float32 results are predictions. Reference values stay
 //! in this trusted evaluator and are passed to the existing Pyash `pluk tlas`
 //! operation only after candidate execution has finished.
@@ -10,7 +10,7 @@
 
 use crate::{
     PackExecutionError, PyacPack, PyacValue, WORDS_PER_CODELET, decode_pack, encode_pack,
-    execute_pack,
+    implement_pack,
 };
 
 pub const MAX_IWSP_WIDTH: usize = pyac_vliw_core::MAX_VECTOR_LANES;
@@ -163,7 +163,7 @@ fn reference_bits(values: &[f32]) -> Result<Vec<u32>, IwspError> {
 }
 
 fn score_pack(candidate: &PyacPack, reference: &[u32]) -> Result<IwspScore, IwspError> {
-    let outputs = execute_pack(candidate).map_err(IwspError::CandidateExecution)?;
+    let outputs = implement_pack(candidate).map_err(IwspError::CandidateExecution)?;
     let start =
         outputs
             .len()
@@ -206,7 +206,7 @@ fn score_predictions(predictions: &[f32], reference: &[u32]) -> Result<IwspScore
 
 fn score_prediction_bits(predictions: &[u32], reference: &[u32]) -> Result<IwspScore, IwspError> {
     let judge = build_judge_pack(predictions, reference).ok_or(IwspError::JudgePack)?;
-    let results = execute_pack(&judge).map_err(IwspError::JudgeExecution)?;
+    let results = implement_pack(&judge).map_err(IwspError::JudgeExecution)?;
     match results.last() {
         Some(PyacValue::Unsigned(correct)) => Ok(IwspScore {
             correct: *correct as u32,

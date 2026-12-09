@@ -1,6 +1,6 @@
 //! Pack execution: literal and arithmetic codelets through the shared pack runtime.
 
-use pyac::{PyacValue, VectorElements, WORDS_PER_CODELET, decode_pack, encode_pack, execute_pack};
+use pyac::{PyacValue, VectorElements, WORDS_PER_CODELET, decode_pack, encode_pack, implement_pack};
 
 use super::fixtures::*;
 
@@ -53,7 +53,7 @@ fn executes_mixed_supported_codelet_families_in_pack_order() {
     let pack = decode_pack(&bytes).expect("pack decodes");
 
     assert_eq!(
-        execute_pack(&pack),
+        implement_pack(&pack),
         Ok(vec![
             PyacValue::Unsigned(2),
             PyacValue::Signed(-5),
@@ -80,7 +80,7 @@ fn executes_f32_quotes_and_arithmetic_through_the_shared_pack_runtime() {
         decode_pack(&encode_pack(&codelets).expect("f32 pack fits")).expect("f32 pack decodes");
 
     assert_eq!(
-        execute_pack(&pack),
+        implement_pack(&pack),
         Ok(cases
             .iter()
             .map(|(_, _, _, result)| PyacValue::Float32(result.to_bits()))
@@ -90,7 +90,7 @@ fn executes_f32_quotes_and_arithmetic_through_the_shared_pack_runtime() {
     let literal_pack = decode_pack(&encode_pack(&[FLOAT_LITERAL]).expect("literal pack fits"))
         .expect("literal pack decodes");
     assert_eq!(
-        execute_pack(&literal_pack),
+        implement_pack(&literal_pack),
         Ok(vec![PyacValue::Float32(1.25f32.to_bits())])
     );
 }
@@ -140,7 +140,7 @@ fn executes_float32_and_float64_vectors_through_the_shared_pack_runtime() {
             .expect("float vector pack decodes");
 
     assert_eq!(
-        execute_pack(&pack),
+        implement_pack(&pack),
         Ok(vec![
             PyacValue::Vector(VectorElements::Float32(f32_values.to_vec())),
             PyacValue::Vector(VectorElements::Float64(f64_values.to_vec())),
@@ -165,7 +165,7 @@ fn executes_fixed16_quotes_and_arithmetic_through_the_shared_pack_runtime() {
     let pack = decode_pack(&encode_pack(&codelets).expect("fixed16 pack fits"))
         .expect("fixed16 pack decodes");
     assert_eq!(
-        execute_pack(&pack),
+        implement_pack(&pack),
         Ok(vec![
             PyacValue::Fixed16(34_992),
             PyacValue::Fixed16(11_664),
@@ -179,7 +179,7 @@ fn executes_fixed16_quotes_and_arithmetic_through_the_shared_pack_runtime() {
     ];
     let pack = decode_pack(&encode_pack(&[literal]).expect("literal pack fits"))
         .expect("literal pack decodes");
-    assert_eq!(execute_pack(&pack), Ok(vec![PyacValue::Fixed16(5_832)]));
+    assert_eq!(implement_pack(&pack), Ok(vec![PyacValue::Fixed16(5_832)]));
 }
 
 #[test]
@@ -192,12 +192,12 @@ fn shared_pack_runtime_reports_fixed16_range_errors() {
     };
     let overflow = decode_pack(&encode_pack(&[arithmetic(u16::MAX, 1, 0x8a64)]).unwrap()).unwrap();
     assert_eq!(
-        execute_pack(&overflow).unwrap_err().code(),
+        implement_pack(&overflow).unwrap_err().code(),
         "fixed16-domain"
     );
     let underflow = decode_pack(&encode_pack(&[arithmetic(0, 1, 0xabd2)]).unwrap()).unwrap();
     assert_eq!(
-        execute_pack(&underflow).unwrap_err().code(),
+        implement_pack(&underflow).unwrap_err().code(),
         "fixed16-domain"
     );
 }
@@ -208,12 +208,12 @@ fn shared_pack_runtime_rejects_non_finite_f32_values_and_results() {
         0x0031, 0xd01d, 0, 0x7f80, 0x245e, 0x217e, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     ];
     let pack = decode_pack(&encode_pack(&[infinity]).expect("pack fits")).expect("pack decodes");
-    let error = execute_pack(&pack).expect_err("infinity is rejected");
+    let error = implement_pack(&pack).expect_err("infinity is rejected");
     assert_eq!(error.code(), "non-finite-float");
 
     let overflow = float_arithmetic(f32::MAX, 2.0, 0xec90);
     let pack = decode_pack(&encode_pack(&[overflow]).expect("pack fits")).expect("pack decodes");
-    let error = execute_pack(&pack).expect_err("overflow is rejected");
+    let error = implement_pack(&pack).expect_err("overflow is rejected");
     assert_eq!(error.code(), "non-finite-float");
 }
 
@@ -237,5 +237,5 @@ fn executes_canonical_numeric_local_declaration_write_and_return() {
         "each invocation starts with a fresh local frame"
     );
 
-    assert_eq!(execute_pack(&pack), Ok(vec![PyacValue::Unsigned(1)]));
+    assert_eq!(implement_pack(&pack), Ok(vec![PyacValue::Unsigned(1)]));
 }

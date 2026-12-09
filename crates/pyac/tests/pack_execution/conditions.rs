@@ -1,6 +1,6 @@
 //! Pack execution: source-level conditionals lowered to pack codelets.
 
-use pyac::{PyacValue, WORDS_PER_CODELET, decode_pack, encode_pack, execute_pack};
+use pyac::{PyacValue, WORDS_PER_CODELET, decode_pack, encode_pack, implement_pack};
 
 use super::fixtures::*;
 
@@ -28,7 +28,7 @@ const TINY_BOOLEAN_BRANCH: [[u16; WORDS_PER_CODELET]; 2] = [
 fn executes_a_pyash_equal_conditional_and_selects_one_numeric_arm() {
     let equal_pack = encode_pack(&EQUALS_BRANCH).expect("conditional pack fits");
     assert_eq!(
-        execute_pack(&decode_pack(&equal_pack).expect("conditional pack decodes")),
+        implement_pack(&decode_pack(&equal_pack).expect("conditional pack decodes")),
         Ok(vec![PyacValue::Unsigned(7)])
     );
 
@@ -36,7 +36,7 @@ fn executes_a_pyash_equal_conditional_and_selects_one_numeric_arm() {
     unequal[0][5] = 4;
     let unequal_pack = encode_pack(&unequal).expect("conditional pack fits");
     assert_eq!(
-        execute_pack(&decode_pack(&unequal_pack).expect("conditional pack decodes")),
+        implement_pack(&decode_pack(&unequal_pack).expect("conditional pack decodes")),
         Ok(vec![PyacValue::Unsigned(9)])
     );
 
@@ -44,7 +44,7 @@ fn executes_a_pyash_equal_conditional_and_selects_one_numeric_arm() {
     followed_by_plus.push(PLUS);
     let mixed_pack = encode_pack(&followed_by_plus).expect("mixed pack fits");
     assert_eq!(
-        execute_pack(&decode_pack(&mixed_pack).expect("mixed pack decodes")),
+        implement_pack(&decode_pack(&mixed_pack).expect("mixed pack decodes")),
         Ok(vec![PyacValue::Unsigned(7), PyacValue::Unsigned(2)])
     );
 }
@@ -52,13 +52,13 @@ fn executes_a_pyash_equal_conditional_and_selects_one_numeric_arm() {
 #[test]
 fn executes_a_pyash_comparison_branch_with_boolean_results() {
     let bytes = encode_pack(&TINY_BOOLEAN_BRANCH).expect("boolean branch pack fits");
-    let result = execute_pack(&decode_pack(&bytes).expect("boolean branch pack decodes"));
+    let result = implement_pack(&decode_pack(&bytes).expect("boolean branch pack decodes"));
     assert_eq!(result, Ok(vec![PyacValue::Boolean(true)]));
 
     let mut false_branch = TINY_BOOLEAN_BRANCH;
     false_branch[0][2] = 7;
     let bytes = encode_pack(&false_branch).expect("false boolean branch pack fits");
-    let result = execute_pack(&decode_pack(&bytes).expect("false boolean branch pack decodes"));
+    let result = implement_pack(&decode_pack(&bytes).expect("false boolean branch pack decodes"));
     assert_eq!(result, Ok(vec![PyacValue::Boolean(false)]));
 }
 
@@ -67,7 +67,7 @@ fn conditional_pack_rejects_an_unimplemented_predicate_shape() {
     let mut unsupported = EQUALS_BRANCH;
     unsupported[0][7] = 0x8a64;
     let bytes = encode_pack(&unsupported).expect("pack fits");
-    let error = execute_pack(&decode_pack(&bytes).expect("pack decodes"))
+    let error = implement_pack(&decode_pack(&bytes).expect("pack decodes"))
         .expect_err("arithmetic is not a conditional predicate");
 
     assert_eq!(error.index, 0);
@@ -97,15 +97,15 @@ fn boolean_composition_executes_nested_boolean_facts() {
 
     let not_pack = decode_pack(&encode_pack(&[not_truth]).expect("not pack encodes"))
         .expect("not pack decodes");
-    assert_eq!(execute_pack(&not_pack), Ok(vec![PyacValue::Boolean(false)]));
+    assert_eq!(implement_pack(&not_pack), Ok(vec![PyacValue::Boolean(false)]));
 
     let and_pack = decode_pack(&encode_pack(&and_truth_lie).expect("and pack encodes"))
         .expect("and pack decodes");
-    assert_eq!(execute_pack(&and_pack), Ok(vec![PyacValue::Boolean(false)]));
+    assert_eq!(implement_pack(&and_pack), Ok(vec![PyacValue::Boolean(false)]));
 
     let or_pack = decode_pack(&encode_pack(&or_lie_truth).expect("or pack encodes"))
         .expect("or pack decodes");
-    assert_eq!(execute_pack(&or_pack), Ok(vec![PyacValue::Boolean(true)]));
+    assert_eq!(implement_pack(&or_pack), Ok(vec![PyacValue::Boolean(true)]));
 }
 
 #[test]
@@ -124,7 +124,7 @@ fn literal_comparisons_execute_as_boolean_pack_results() {
     for (codelet, expected) in [(equally, true), (tiny, true), (not_unequal, true)] {
         let bytes = encode_pack(&[codelet]).expect("comparison pack encodes");
         let pack = decode_pack(&bytes).expect("comparison pack decodes");
-        assert_eq!(execute_pack(&pack), Ok(vec![PyacValue::Boolean(expected)]));
+        assert_eq!(implement_pack(&pack), Ok(vec![PyacValue::Boolean(expected)]));
     }
 }
 
@@ -145,7 +145,7 @@ fn combined_boolean_sentences_keep_codelet_boundaries() {
     let pack = decode_pack(&bytes).expect("combined pack decodes");
 
     assert_eq!(
-        execute_pack(&pack),
+        implement_pack(&pack),
         Ok(vec![
             PyacValue::Boolean(false),
             PyacValue::Boolean(true),

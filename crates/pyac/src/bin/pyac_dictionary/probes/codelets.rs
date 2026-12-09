@@ -713,7 +713,7 @@ pub(crate) fn extremum_storage_probe(
 
     let pack = pyac::encode_pack(&codelets)?;
     let decoded = pyac::decode_pack(&pack)?;
-    let expected = pyac::execute_pack(&decoded)?;
+    let expected = pyac::implement_pack(&decoded)?;
     Ok((pack, expected))
 }
 
@@ -1164,7 +1164,7 @@ pub(crate) fn return_layout_failure_pack_hex(
     } else {
         "pret hwit"
     };
-    let message = execute_scheduled_probe(&pack)?;
+    let message = implement_scheduled_probe(&pack)?;
     if !message.contains(expected) {
         return Err(io::Error::other(format!(
             "CPU return-layout probe expected {expected}, got {message}"
@@ -1177,7 +1177,7 @@ pub(crate) fn return_layout_failure_pack_hex(
         .collect())
 }
 
-pub(crate) fn execute_scheduled_probe(
+pub(crate) fn implement_scheduled_probe(
     pack: &pyac::PyacPack,
 ) -> Result<String, Box<dyn std::error::Error>> {
     let words = pack.codelets.as_flattened();

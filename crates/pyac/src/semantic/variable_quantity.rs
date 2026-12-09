@@ -3,7 +3,7 @@
 //! Named after `hnuc prif` ("variable quantity", unique translation).
 //! Pyac key: `hnuc prif`. Dictionary lookup: *a quantity that can assume any of a set of values*.
 
-use super::arithmetic::{execute_numeric_pair, expect};
+use super::arithmetic::{implement_numeric_pair, expect};
 use super::misapprehension::*;
 use super::kind::*;
 use super::word_form::*;
@@ -137,7 +137,7 @@ pub fn decode_numeric_vector_arithmetic(
         operand_case,
     })
 }
-pub fn execute_numeric_vector_arithmetic(
+pub fn implement_numeric_vector_arithmetic(
     instruction: &NumericVectorArithmeticInstruction,
 ) -> Result<VectorElements, SemanticError> {
     if let NumericVectorOperand::Vector(values) = &instruction.operand {
@@ -157,7 +157,7 @@ pub fn execute_numeric_vector_arithmetic(
                 NumericVectorOperand::Scalar(value) => *value,
                 NumericVectorOperand::Vector(values) => values[index],
             };
-            execute_numeric_pair(instruction.operator, *left, right)
+            implement_numeric_pair(instruction.operator, *left, right)
         })
         .collect::<Result<Vec<_>, _>>()?;
     if instruction.operator == NumericOperator::Multiply {

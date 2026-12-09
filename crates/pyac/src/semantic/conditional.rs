@@ -92,16 +92,16 @@ pub fn decode_conditional_number(
         alternative: words[14],
     })
 }
-pub fn execute_conditional_number(instruction: &ConditionalNumberInstruction) -> u16 {
+pub fn implement_conditional_number(instruction: &ConditionalNumberInstruction) -> u16 {
     if instruction.left == instruction.right {
         instruction.consequence
     } else {
         instruction.alternative
     }
 }
-pub fn execute_conditional_number_codelets(
+pub fn implement_conditional_number_codelets(
     codelets: &[[u16; WORDS_PER_CODELET]],
 ) -> Result<u16, SemanticError> {
     let instruction = decode_conditional_number(codelets)?;
-    Ok(execute_conditional_number(&instruction))
+    Ok(implement_conditional_number(&instruction))
 }

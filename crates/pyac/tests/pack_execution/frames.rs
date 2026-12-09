@@ -1,8 +1,8 @@
 //! Pack execution: ceremony calls, local frames, and case-argument passing.
 
 use pyac::{
-    PyacValue, VectorElements, WORDS_PER_CODELET, decode_pack, encode_pack, execute_pack,
-    execute_pack_sections,
+    PyacValue, VectorElements, WORDS_PER_CODELET, decode_pack, encode_pack, implement_pack,
+    implement_pack_sections,
 };
 
 use super::fixtures::*;
@@ -141,7 +141,7 @@ fn executes_nested_ceremony_calls_with_isolated_local_frames() {
     );
     assert_eq!(result.error, 0, "{result:?}");
 
-    assert_eq!(execute_pack(&pack), Ok(vec![PyacValue::Unsigned(1)]));
+    assert_eq!(implement_pack(&pack), Ok(vec![PyacValue::Unsigned(1)]));
 }
 
 #[test]
@@ -154,7 +154,7 @@ fn passes_typed_case_arguments_through_nested_programlet_frames() {
     );
     assert_eq!(result.error, 0, "{result:?}");
     assert_eq!(result.values[0], 7);
-    assert_eq!(execute_pack(&pack), Ok(vec![PyacValue::Unsigned(7)]));
+    assert_eq!(implement_pack(&pack), Ok(vec![PyacValue::Unsigned(7)]));
 }
 
 #[test]
@@ -167,7 +167,7 @@ fn forwards_a_case_argument_from_one_programlet_to_a_nested_call() {
     );
     assert_eq!(result.error, 0, "{result:?}");
     assert_eq!(result.values[0], 7);
-    assert_eq!(execute_pack(&pack), Ok(vec![PyacValue::Unsigned(7)]));
+    assert_eq!(implement_pack(&pack), Ok(vec![PyacValue::Unsigned(7)]));
 
     let mut local_genitive_argument = FORWARDED_CASE_ARGUMENT_PROGRAMLET;
     local_genitive_argument[7] = [
@@ -220,7 +220,7 @@ fn executes_independent_named_programlet_sections_and_preserves_hnuc_labels() {
     let bytes = encode_pack(&codelets).expect("sectioned pack encodes");
     let pack = decode_pack(&bytes).expect("sectioned pack decodes");
 
-    let sections = execute_pack_sections(&pack).expect("CPU shared runtime executes sections");
+    let sections = implement_pack_sections(&pack).expect("CPU shared runtime executes sections");
     assert_eq!(sections.len(), 2);
     let sections_by_index = sections
         .iter()
@@ -241,7 +241,7 @@ fn executes_independent_named_programlet_sections_and_preserves_hnuc_labels() {
         PyacValue::Unsigned(2)
     );
     assert_eq!(
-        execute_pack(&pack),
+        implement_pack(&pack),
         Ok(vec![PyacValue::Unsigned(1), PyacValue::Unsigned(2)])
     );
 }
@@ -262,7 +262,7 @@ fn pluk_tlas_counts_exact_matches_from_named_float32_vectors_in_a_pack() {
     let pack = decode_pack(&bytes).expect("evaluator pack decodes");
 
     assert_eq!(
-        execute_pack(&pack),
+        implement_pack(&pack),
         Ok(vec![
             PyacValue::Vector(VectorElements::Float32(vec![
                 1.0f32.to_bits(),

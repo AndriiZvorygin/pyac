@@ -3,35 +3,35 @@
 //! A pack is either flat or split into programlet sections. Both shapes go through
 //! the same per-codelet dispatch; only the framing differs.
 
-use super::formal_event::execute_shared_programlet_with_parallelism;
+use super::formal_event::implement_shared_programlet_with_parallelism;
 use crate::semantic::SemanticError;
 use crate::{
-    PackExecutionError, PyacPack, PyacValue, VectorElements, execute_date_codelet,
-    execute_pack_sections_with_storage, execute_vector_codelet, prepare_storage_sections,
+    PackExecutionError, PyacPack, PyacValue, VectorElements, implement_date_codelet,
+    implement_pack_sections_with_storage, implement_vector_codelet, prepare_storage_sections,
 };
 
-pub fn execute_pack(pack: &PyacPack) -> Result<Vec<PyacValue>, PackExecutionError> {
+pub fn implement_pack(pack: &PyacPack) -> Result<Vec<PyacValue>, PackExecutionError> {
     let worker_count = std::thread::available_parallelism()
         .map(|count| count.get())
         .unwrap_or(1);
-    execute_pack_with_parallelism(pack, worker_count)
+    implement_pack_with_parallelism(pack, worker_count)
 }
 
-/// Execute a pack without host parallelism. This is the source-order reference
+/// Implement a pack without host parallelism. This is the source-order reference
 /// for comparing the host programlet parallel paths.
-pub fn execute_pack_sequential(pack: &PyacPack) -> Result<Vec<PyacValue>, PackExecutionError> {
-    execute_pack_with_parallelism(pack, 1)
+pub fn implement_pack_sequential(pack: &PyacPack) -> Result<Vec<PyacValue>, PackExecutionError> {
+    implement_pack_with_parallelism(pack, 1)
 }
 
-/// Execute certified programlet loops and dependency waves with at most
+/// Implement certified programlet loops and dependency waves with at most
 /// `worker_count` host workers. Unsupported or opaque forms retain interpreter
 /// execution.
-pub fn execute_pack_with_parallelism(
+pub fn implement_pack_with_parallelism(
     pack: &PyacPack,
     worker_count: usize,
 ) -> Result<Vec<PyacValue>, PackExecutionError> {
     use crate::semantic::{
-        NumericCodeletValue, execute_conditional_number_codelets, execute_numeric_codelet,
+        NumericCodeletValue, implement_conditional_number_codelets, implement_numeric_codelet,
     };
 
     let prepared_storage =
@@ -48,7 +48,7 @@ pub fn execute_pack_with_parallelism(
         &prepared_storage.payload,
     );
     if pyac_vliw_core::has_programlet_section_header(&words, codelet_count) {
-        let mut sections = execute_pack_sections_with_storage(
+        let mut sections = implement_pack_sections_with_storage(
             &words,
             codelet_count,
             storage,
@@ -56,12 +56,12 @@ pub fn execute_pack_with_parallelism(
         )?;
         // This compatibility API drops section identity, so retain its
         // historical source-order result contract. Callers that need actual
-        // completion order should use execute_pack_sections instead.
+        // completion order should use implement_pack_sections instead.
         sections.sort_by_key(|section| section.section_index);
         return Ok(sections.into_iter().map(|section| section.value).collect());
     }
     if pyac_vliw_core::is_numeric_programlet(&words, codelet_count) {
-        return execute_shared_programlet_with_parallelism(
+        return implement_shared_programlet_with_parallelism(
             &words,
             0,
             codelet_count,
@@ -164,7 +164,7 @@ pub fn execute_pack_with_parallelism(
         let group = &executable_codelets[start..=index];
         if group.len() > 1 {
             values.push(
-                execute_conditional_number_codelets(group)
+                implement_conditional_number_codelets(group)
                     .map(|value| PyacValue::Unsigned(u64::from(value)))
                     .map_err(|source| PackExecutionError {
                         index: start,
@@ -173,7 +173,7 @@ pub fn execute_pack_with_parallelism(
             );
         } else {
             let codelet = &group[0];
-            if let Some(result) = execute_numeric_codelet(codelet) {
+            if let Some(result) = implement_numeric_codelet(codelet) {
                 values.push(
                     result
                         .map(|value| match value {
@@ -186,9 +186,9 @@ pub fn execute_pack_with_parallelism(
                             source,
                         })?,
                 );
-            } else if let Ok(value) = execute_date_codelet(codelet) {
+            } else if let Ok(value) = implement_date_codelet(codelet) {
                 values.push(PyacValue::DateEpochMs(value));
-            } else if let Ok(value) = execute_vector_codelet(codelet) {
+            } else if let Ok(value) = implement_vector_codelet(codelet) {
                 values.push(PyacValue::Vector(value));
             } else {
                 return Err(PackExecutionError {

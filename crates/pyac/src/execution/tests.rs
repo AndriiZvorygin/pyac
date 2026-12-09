@@ -100,7 +100,7 @@ fn rejects_truncation() {
 }
 
 #[test]
-fn executes_numeric_codelets_after_pack_decode() {
+fn implements_numeric_codelets_after_pack_decode() {
     let mut subtract = ONE_PLUS;
     subtract[2] = 2;
     subtract[5] = 9;
@@ -108,7 +108,7 @@ fn executes_numeric_codelets_after_pack_decode() {
     let bytes = encode_pack(&[ONE_PLUS, subtract]).expect("fixtures fit");
     let pack = decode_pack(&bytes).expect("valid pack");
 
-    assert_eq!(execute_numeric_arithmetic_pack(&pack), Ok(vec![2, 0]));
+    assert_eq!(implement_numeric_arithmetic_pack(&pack), Ok(vec![2, 0]));
 }
 
 #[test]
@@ -117,7 +117,7 @@ fn preserves_the_failed_codelet_index() {
     malformed[7] = 0x1234;
     let bytes = encode_pack(&[ONE_PLUS, malformed]).expect("fixtures fit");
     let pack = decode_pack(&bytes).expect("valid pack");
-    let error = execute_numeric_arithmetic_pack(&pack).expect_err("unknown operator");
+    let error = implement_numeric_arithmetic_pack(&pack).expect_err("unknown operator");
 
     assert_eq!(error.index, 1);
     assert_eq!(error.code(), "unsupported-operator");

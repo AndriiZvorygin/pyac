@@ -1,6 +1,6 @@
-//! Execute Pyash source files.
+//! Implement Pyash source files.
 //!
-//! This module provides the `pyac run` command for executing Pyash sentences,
+//! This module provides the `pyac run` command for implementing Pyash sentences,
 //! including ceremony definitions and invocations.
 
 use std::fs;
@@ -10,7 +10,7 @@ use serde_json::{Value, json};
 
 /// Run a Pyash source file.
 ///
-/// **run**: parse and execute a Pyash source file containing sentences and
+/// **run**: parse and implement a Pyash source file containing sentences and
 /// ceremony definitions. Outputs execution results as JSON.
 pub fn run(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     if args.len() != 2 {

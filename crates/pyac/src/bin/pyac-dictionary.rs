@@ -142,7 +142,7 @@ fn open_reader(path: &Path) -> Result<DictionaryFileReader<File>, Box<dyn std::e
     Ok(DictionaryFileReader::open_with_index(path)?)
 }
 
-fn execute(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
+fn implement(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     let binary_size = binary_bytes()?;
     let whole_start = Instant::now();
     let command = args.first().map(String::as_str).unwrap_or("");
@@ -196,7 +196,7 @@ fn execute(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
 }
 
 fn main() {
-    match execute(&env::args().skip(1).collect::<Vec<_>>()) {
+    match implement(&env::args().skip(1).collect::<Vec<_>>()) {
         Ok(result) => {
             // `verify` reports its verdict in the body, so its exit status has to
             // carry the same answer for a shell or CI step to act on it.
