@@ -55,7 +55,7 @@ fn parse_pyac_key(text: &str) -> Result<Vec<u16>, Box<dyn std::error::Error>> {
     Ok(words)
 }
 
-pub(super) fn lookup_entry(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
+pub(super) fn lookup_dictionaryEntry(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     if args.len() != 3 {
         return Err(usage().into());
     }

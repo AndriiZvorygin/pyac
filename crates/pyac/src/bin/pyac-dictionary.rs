@@ -36,8 +36,8 @@ mod fix_root_words;
 mod fix_prepositions;
 #[path = "pyac_dictionary/fix_unique_violations.rs"]
 mod fix_unique_violations;
-#[path = "pyac_dictionary/lookup_entry.rs"]
-mod lookup_entry;
+#[path = "pyac_dictionary/lookup_dictionaryEntry.rs"]
+mod lookup_dictionaryEntry;
 #[path = "pyac_dictionary/duplicate_groups.rs"]
 mod duplicate_groups;
 #[path = "pyac_dictionary/enforce_naming.rs"]
@@ -170,7 +170,7 @@ fn execute(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
         "fix-prepositions" => fix_prepositions::fix_prepositions(args)?,
         "fix-unique-violations" => fix_unique_violations::fix_unique_violations(args)?,
         "decode-to-english" => decode_to_english::decode_to_english(args)?,
-        "lookup-entry" => lookup_entry::lookup_entry(args)?,
+        "lookup-entry" => lookup_dictionaryEntry::lookup_dictionaryEntry(args)?,
         "duplicate-groups" => duplicate_groups::duplicate_groups(args)?,
         "enforce-naming" => enforce_naming::enforce_naming(args)?,
         "audit-foreign-translations" => audit_foreign_translations::audit_foreign_translations(args)?,

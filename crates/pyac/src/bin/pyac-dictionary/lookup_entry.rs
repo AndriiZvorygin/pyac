@@ -3,7 +3,7 @@ use pyac::word_codec::{decode_key, decode_definition};
 use serde_json::{Value, json};
 use std::fs::File;
 
-pub fn lookup_entry(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
+pub fn lookup_dictionaryEntry(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     if args.len() < 3 {
         return Err("usage: pyac-dictionary lookup-entry <volume.pyac> <pyac-key>".into());
     }
