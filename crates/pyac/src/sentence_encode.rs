@@ -135,7 +135,7 @@ pub fn encode_program_from_english(
         match reverse_index.resolve(&word) {
             UniqueResolution::Unique(key) => {
                 // Convert key (u16 array) back to glyph spelling.
-                let spelling = spell_key(&key)?;
+                let spelling = key_spelling(&key)?;
                 glyph_words.push(spelling);
             }
             UniqueResolution::Ambiguous(keys) => {
@@ -166,8 +166,11 @@ pub fn encode_program_from_english(
         .map_err(|e| EncodeFromEnglishError::GlyphEncodeError(format!("{:?}", e)))
 }
 
-/// Spell a Pyac key (array of u16 word codes) back to its glyph representation.
-fn spell_key(key: &[u16]) -> Result<String, EncodeFromEnglishError> {
+/// **spelling**, Pyac key `jlin` (Open English WordNet 2025
+/// `n:06364852-n`): *"forming words with letters according to the principles
+/// underlying accepted usage"*. Writes a Pyac key (array of u16 word codes) back
+/// to its glyph representation.
+fn key_spelling(key: &[u16]) -> Result<String, EncodeFromEnglishError> {
     let mut result = String::new();
     for (i, &word) in key.iter().enumerate() {
         if i > 0 {
@@ -191,7 +194,7 @@ mod tests {
         // This is a placeholder test; actual testing requires a dictionary volume.
         // For now, just verify the function signature compiles.
         let key = vec![0x6863, 0x616e]; // Example: "hcan"
-        let result = spell_key(&key);
+        let result = key_spelling(&key);
         assert!(result.is_ok() || result.is_err()); // Just checking it doesn't panic
     }
 }
