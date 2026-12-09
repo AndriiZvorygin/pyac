@@ -50,7 +50,7 @@ fn encodes_the_shared_one_plus_one_fixture() {
 }
 
 #[test]
-fn decodes_little_endian_codelets_and_round_trips() {
+fn decode_little_endian_codelets_and_round_trips() {
     let bytes = encode_pack(&[ONE_PLUS, [0; WORDS_PER_CODELET]]).expect("fixtures fit");
     let decoded = decode_pack(&bytes).expect("valid pack");
     assert_eq!(decoded.codelets, vec![ONE_PLUS, [0; WORDS_PER_CODELET]]);

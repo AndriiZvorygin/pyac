@@ -92,7 +92,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn borrowed_view_exposes_original_payload_and_decodes_words() {
+    fn borrowed_view_exposes_original_payload_and_decode_words() {
         let codelets = [[0x1234u16; WORDS_PER_CODELET], [0x5678; WORDS_PER_CODELET]];
         let bytes = encode_pack(&codelets).expect("pack encodes");
         let view = decode_pack_view(&bytes).expect("pack view validates");

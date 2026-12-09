@@ -11,7 +11,7 @@ mod tests {
     const ONE_PLUS: [u16; WORDS_PER_CODELET] = GOLDEN_NUMERIC_PLUS_CODELET;
 
     #[test]
-    fn decodes_and_implement_the_shared_fixture() {
+    fn decode_and_implement_the_shared_fixture() {
         let instruction = decode_numeric_plus(&ONE_PLUS).expect("golden codelet is valid");
         assert_eq!(instruction.ob, 1);
         assert_eq!(instruction.to, 1);

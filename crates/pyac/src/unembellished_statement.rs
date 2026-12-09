@@ -344,13 +344,13 @@ mod tests {
     ];
 
     #[test]
-    fn decodes_and_implement_the_date_literal() {
+    fn decode_and_implement_the_date_literal() {
         assert_eq!(implement_date_codelet(&DATE_CODELET), Ok(1_746_057_600_000));
         assert_eq!(format_date(1_746_057_600_000), "2025-05-01");
     }
 
     #[test]
-    fn decodes_and_implement_the_vector_literal() {
+    fn decode_and_implement_the_vector_literal() {
         assert_eq!(
             implement_vector_codelet(&VECTOR_CODELET),
             Ok(VectorElements::Numbers(vec![1, 2, 3]))
@@ -358,7 +358,7 @@ mod tests {
     }
 
     #[test]
-    fn decodes_ieee_float_vectors_in_little_endian_word_order() {
+    fn decode_ieee_float_vectors_in_little_endian_word_order() {
         let f32_vector: [u16; WORDS_PER_CODELET] = [
             0x00c1, 0xd11d, 0x0000, 0x3fa0, 0x0000, 0xbf00, 0x245e, 0x217e, 0, 0, 0, 0, 0, 0, 0, 0,
         ];
@@ -391,7 +391,7 @@ mod tests {
     }
 
     #[test]
-    fn decodes_and_implement_the_boolean_vector_literal() {
+    fn decode_and_implement_the_boolean_vector_literal() {
         assert_eq!(
             implement_vector_codelet(&BOOLEAN_VECTOR_CODELET),
             Ok(VectorElements::Booleans(vec![true, false, true]))
@@ -399,7 +399,7 @@ mod tests {
     }
 
     #[test]
-    fn decodes_and_implement_the_text_vector_literal() {
+    fn decode_and_implement_the_text_vector_literal() {
         assert_eq!(
             implement_vector_codelet(&TEXT_VECTOR_CODELET),
             Ok(VectorElements::Texts(vec![
@@ -410,7 +410,7 @@ mod tests {
     }
 
     #[test]
-    fn decodes_the_explicit_length_vector_literal() {
+    fn decode_the_explicit_length_vector_literal() {
         let explicit: [u16; WORDS_PER_CODELET] = [
             0x0301, 0x8e1d, 0x0005, 0x0001, 0x0002, 0x0003, 0x0004, 0x0005, 0x245e, 0x217e, 0, 0,
             0, 0, 0, 0,
@@ -422,7 +422,7 @@ mod tests {
     }
 
     #[test]
-    fn decodes_a_vector_whose_element_looks_like_a_case_word() {
+    fn decode_a_vector_whose_element_looks_like_a_case_word() {
         let tricky: [u16; WORDS_PER_CODELET] = [
             0x0061, 0x8f1d, 0x24de, 0x245e, 0x217e, 0x245e, 0x217e, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         ];
