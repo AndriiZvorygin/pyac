@@ -63,7 +63,7 @@ semantically wrong) is confirmed in the Round-2 name-alignment pass, not here.
 | `record` | `note` | 10 | **done** (B3, `69f6f9d`) — `note` has 0 existing uses; fits dictionary records/entries |
 | `source` | ~~`base`~~ | 16 | **rejected** — `base` is a render-trap: its entry senses are "(obsolete) low in height; short", "to lay the foundation of", "something from which other things extend; a foundation", "(numeration system) base". None is the source/provenance sense the `source_*` functions carry. No clean replacement found; needs a new dictionary entry or a gate skip, not a rename. |
 | `pack` | `cluster` / `group` | 23 | **done** (B8, `6c51ba5`) — 14 renamed, 9 skipped (byte/value/hex packers, not codelet groups); `cluster` = "grouping of similar things" fits codelet bundles; gate 578→575 |
-| `header` | `top` | 12 | fit doubtful — header is a `QuoteHeader` structure |
+| `header` | `top` | 12 | **rejected** (B9 render-trap) — all 13 header funcs are front-matter metadata (`hyif hwus`), header rows, or QuoteHeader descriptors; none fits "top"; needs a dictionary entry or gate skip |
 | `sequence` | `order` | — | `order` already has 6 uses |
 | `signature` | ~~`form`~~ | 23 | **blocked** — `form` over-used (10); no clean replacement |
 | `volume` | `tome` | — | |
