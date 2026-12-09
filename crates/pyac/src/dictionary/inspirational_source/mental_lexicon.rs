@@ -19,7 +19,10 @@ pub(super) enum ClauseValue {
 pub(super) const CASES: [&str; 10] = [
     "su", "ob", "as", "from", "to", "by", "with", "at", "be", "name",
 ];
-pub(super) fn char_at(chars: &[char], position: usize) -> Option<char> {
+/// **letter**, Pyac key `prih` (Wiktionary `en_all_nopic_2026-08`, exact term
+/// *letter*): *"a symbol in an alphabet"*. Returns the letter at `position` in
+/// `chars`, or `None` when `position` is past the end.
+pub(super) fn letter_at(chars: &[char], position: usize) -> Option<char> {
     chars.get(position).copied()
 }
 /// Take a whole `zi.<kind>. <payload> .<kind>.zi` frame starting at `position`.
@@ -34,10 +37,10 @@ pub(super) fn take_zi_frame(chars: &[char], position: usize) -> Option<(String, 
     let mut index = position + literal.len();
     // The kind root runs to the next dot.
     let kind_start = index;
-    while char_at(chars, index).is_some_and(|c| c != '.') {
+    while letter_at(chars, index).is_some_and(|c| c != '.') {
         index += 1;
     }
-    if char_at(chars, index) != Some('.') || index == kind_start {
+    if letter_at(chars, index) != Some('.') || index == kind_start {
         return None;
     }
     let kind: String = chars[kind_start..index].iter().collect();
@@ -133,7 +136,7 @@ pub(super) fn parse_line(
             continue;
         }
         // A `zi.<kind>.` frame runs to `.<kind>.zi`, spaces included.
-        if current.is_empty() && char_at(&chars, position) == Some('z') {
+        if current.is_empty() && letter_at(&chars, position) == Some('z') {
             if let Some((frame, end)) = take_zi_frame(&chars, position) {
                 tokens.push(frame);
                 position = end;
