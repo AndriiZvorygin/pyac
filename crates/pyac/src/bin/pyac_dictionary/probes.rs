@@ -15,4 +15,4 @@ mod dispatch;
 #[path = "probes/float64.rs"]
 mod float64;
 
-pub(crate) use dispatch::probe;
+pub(crate) use dispatch::comparisonBasis;

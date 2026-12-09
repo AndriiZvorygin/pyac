@@ -8,7 +8,11 @@ use serde_json::{Value, json};
 use super::codelets::*;
 use super::float64::*;
 
-pub(crate) fn probe() -> Result<Value, Box<dyn std::error::Error>> {
+/// **comparison-basis**, Pyac key `rwun` (Open English WordNet 2025
+/// `n:07275291-n`): *"a basis for comparison; a reference point against which
+/// other things can be evaluated"*. The whole-pack entry point: the CPU values
+/// and pack hex that `parity.sh` evaluates device output against.
+pub(crate) fn comparisonBasis() -> Result<Value, Box<dyn std::error::Error>> {
     parity_probe()
 }
 

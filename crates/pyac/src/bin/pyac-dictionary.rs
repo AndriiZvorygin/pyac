@@ -158,7 +158,7 @@ fn execute(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
         "relation" => query::relation(args)?,
         "definition-search" => query::definition_search(args)?,
         "key" | "entry" => query::key(args)?,
-        "parity-probe" => probes::probe()?,
+        "parity-probe" => probes::comparisonBasis()?,
         "export" => query::export(args)?,
         "verify" => checks::verify(args)?,
         "criterion" => checks::criterion(args)?,
