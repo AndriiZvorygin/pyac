@@ -59,7 +59,8 @@ semantically wrong) is confirmed in the Round-2 name-alignment pass, not here.
 
 | ungrounded word | grounded replacement(s) | tokens | verdict |
 |----------------|------------------------|-------:|---------|
-| `record` | `note` | 10 | **pick** — `note` has 0 existing uses; fits dictionary records/entries |
+| `execute` | `implement` | 29 | **next** — grounded, 0 existing uses; documented computing sense "carry out a process or program, as on a computer or a machine" (OEWN v:02569242-v); `legal-execution` was the wrong-sense trap |
+| `record` | `note` | 10 | **pick** (B3 running) — `note` has 0 existing uses; fits dictionary records/entries |
 | `source` | `base` | 16 | established for `entry_source`; stretch for glyph source |
 | `pack` | `cluster` / `group` | 23 | fit doubtful — a `PyacPack` is a codelet bundle |
 | `header` | `top` | 12 | fit doubtful — header is a `QuoteHeader` structure |
@@ -102,8 +103,6 @@ dictionary entry or a gate skip, not a rename): `codelet`, `frame`, `relation`,
 `synsets`, `operation`, `offsets`, and the type names `u16` / `f32` / `float` /
 `float64`. Conjugation/lemma probe 2026-12-09 (`grounding kwon <form>`):
 
-- `execute` (29 tokens): `execution`, `executes`, `executed` all un-grounded —
-  genuine gap, no grounded verb or noun form.
 - `probe` (20): `probes`, `probing` un-grounded — genuine gap.
 - `parse` (16): only `parser` is grounded; `parse`, `parsing`, `parsed` are all
   un-grounded. There is no grounded *verb* for parsing, so `parse_*` functions
