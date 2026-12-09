@@ -22,3 +22,4 @@ ts	level	run	before	after	status	commit	note
 2026-12-09T13:56:37-0500	bulk-xhigh	B1	605	595	PASS	2378bda	typed->specified 10 funcs/89 occurrences (float64,codelets,dispatch,projection-bench) ~1.0Mtok 36 calls
 2026-12-09T15:07:52-0500	bulk-xhigh	B3	595	592	PASS	69f6f9d	record->note 9 funcs/14 files (skip record_dependency_waves verb; plural records out of scope: notes ungrounded) ~2.2Mtok ~30 calls
 2026-12-09T15:38:26-0500	bulk-xhigh	B4	592	582	PASS	2e6d058	parse->parser 25 funcs/45 files (reordered X_parser noun phrases; 2 clause-form tests in place; no render traps) ~1.9Mtok ~30 calls
+2026-12-09T15:59:49-0500	bulk-xhigh	B5	582	580	PASS	b559ddb	execute->implement 36 funcs/31 files (skip execute_wave x2: DependencyActionExecutor trait impls in pyac-vliw-core; 9 implements-stem test fns still flagged - gate vocabulary carries singular implement only, no lemma) ~2.4Mtok ~38 calls
