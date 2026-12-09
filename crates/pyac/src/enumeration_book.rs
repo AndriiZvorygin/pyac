@@ -62,7 +62,7 @@ fn parse_text(token: &str) -> Result<String, CatalogError> {
     serde_json::from_str(token).map_err(|error| CatalogError::InvalidJson(error.to_string()))
 }
 
-fn read_sentence(line: &str) -> Result<(&str, &str), CatalogError> {
+fn parse_sentence(line: &str) -> Result<(&str, &str), CatalogError> {
     let rest = line.strip_prefix("su name ").ok_or_else(|| {
         CatalogError::InvalidSentence(format!("unsupported catalog sentence: {line}"))
     })?;
@@ -77,7 +77,7 @@ fn read_sentence(line: &str) -> Result<(&str, &str), CatalogError> {
     Ok((name, body))
 }
 
-fn read_metadata_value(body: &str, name: &str) -> Result<Value, CatalogError> {
+fn parse_metadata_value(body: &str, name: &str) -> Result<Value, CatalogError> {
     let value = body
         .strip_suffix(" be catalog metadata ya")
         .ok_or_else(|| {
@@ -136,9 +136,9 @@ pub fn parse_catalog_pya(source: &str) -> Result<PyacCatalog, CatalogError> {
             has_header = true;
             continue;
         }
-        let (name, body) = read_sentence(line)?;
+        let (name, body) = parse_sentence(line)?;
         if body.ends_with(" be catalog metadata ya") {
-            metadata.insert(name.to_owned(), read_metadata_value(body, name)?);
+            metadata.insert(name.to_owned(), parse_metadata_value(body, name)?);
             continue;
         }
         if let Some(token) = body.strip_suffix(" be codelet ya") {

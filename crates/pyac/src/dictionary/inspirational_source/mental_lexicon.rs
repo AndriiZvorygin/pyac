@@ -4,7 +4,7 @@
 //! Pyac key: `hmas kwon`. Dictionary lookup: *the vocabulary stored in memory*.
 
 use super::error_slip::SourceError;
-use super::economic_value::read_value;
+use super::economic_value::parse_value;
 use std::collections::HashMap;
 
 /// One clause: the case word and the single value that follows it.
@@ -91,7 +91,7 @@ pub(super) fn unescape_frame(frame: &str, line: usize) -> Result<String, SourceE
 /// The source writes each case word immediately before its value, so a clause
 /// runs from a case word to the next one. Quoted text is skipped, so a value that
 /// contains a word like `from` is never mistaken for a case.
-pub(super) fn read_line(
+pub(super) fn parse_line(
     line: &str,
     line_number: usize,
 ) -> Result<HashMap<&'static str, ClauseValue>, SourceError> {
@@ -175,7 +175,7 @@ pub(super) fn read_line(
         let Some(value) = tokens.get(index) else {
             return Err(unsupported());
         };
-        let (parsed, consumed) = read_value(value, &tokens, index, *case, line_number)?;
+        let (parsed, consumed) = parse_value(value, &tokens, index, *case, line_number)?;
         clauses.insert(*case, parsed);
         index += consumed;
     }

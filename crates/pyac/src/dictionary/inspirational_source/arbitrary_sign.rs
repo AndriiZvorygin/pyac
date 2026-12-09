@@ -20,7 +20,7 @@
 //!
 //! 1. The subject is the profile subject (`lyin kwon`) — a profile sentence. The
 //!    first is the kind marker, the second the metadata; `parse_marker` and
-//!    `read_metadata` read them, because they are the same record shapes the
+//!    `parse_metadata` read them, because they are the same record shapes the
 //!    volume reader already handles.
 //! 2. The mood is `ksuh` (declarative) — an entry declaration, which opens an
 //!    entry and names its key.
@@ -408,7 +408,7 @@ fn is_profile_sentence(sentence: &Sentence) -> bool {
 ///
 /// The source carries four fields — title, revision, languages, policy — and omits
 /// the three the volume derives: the TOC length, the profile version, and the entry
-/// count. So this is not `read_metadata`, which requires all seven; it reads the
+/// count. So this is not `parse_metadata`, which requires all seven; it reads the
 /// four and fills the derived ones from what the compiler already knows.
 ///
 /// The revision is a two-word uint32 vector, little end first, the same layout the
@@ -416,7 +416,7 @@ fn is_profile_sentence(sentence: &Sentence) -> bool {
 fn read_profile_metadata(words: &[u16], kind: String) -> Result<DictionaryMetadata, GlyphError> {
     let malformed = || GlyphError::Shape("the metadata record is malformed");
     // The profile subject is fixed, so `subject_end` can check it directly — the
-    // same call `read_metadata` makes. No boundary bitmap is needed for a subject
+    // same call `parse_metadata` makes. No boundary bitmap is needed for a subject
     // that cannot contain a grammar word.
     let mut cursor =
         subject_end(words, &PROFILE_SUBJECT).map_err(|_| GlyphError::Shape("metadata: subject"))?;

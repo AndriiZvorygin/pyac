@@ -238,7 +238,7 @@ pub(super) fn key(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> 
         return Err(usage().into());
     }
     let path = Path::new(&args[1]);
-    let key = read_key(&args[2]).map_err(io::Error::other)?;
+    let key = parse_key(&args[2]).map_err(io::Error::other)?;
     let size = fs::metadata(path)?.len();
     let open_start = Instant::now();
     let mut reader = open_reader(path)?;

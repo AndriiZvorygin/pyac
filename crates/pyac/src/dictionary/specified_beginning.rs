@@ -9,7 +9,7 @@
 use super::lookup_index::load_or_rebuild;
 use super::lector::{DictionaryFileReader, DictionaryReadError, DictionarySection, ProfileRecords};
 use super::understandable_hearing::{
-    Sentence, parse_marker, read_metadata, parse_toc, parse_toc_v4, read_sentence,
+    Sentence, parse_marker, parse_metadata, parse_toc, parse_toc_v4, read_sentence,
     validate_header, validate_sections, validate_sections_v4, validate_sections_v5,
 };
 use super::legal_record::{
@@ -206,7 +206,7 @@ fn read_profile_records<R: Read + Seek>(
         ..
     } = read_sentence(source, marker_count, limit)?;
     let (metadata, toc_count, profile_version, metadata_entry_count) =
-        read_metadata(&metadata_words).map_err(|error| {
+        parse_metadata(&metadata_words).map_err(|error| {
             DictionaryReadError::Context("profile metadata".into(), Box::new(error))
         })?;
     let version_four = profile_version == PROFILE_VERSION;

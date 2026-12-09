@@ -6,8 +6,8 @@
 use super::error_slip::SourceError;
 use super::mental_lexicon::{CASES, ClauseValue, unescape_frame};
 
-/// Read one clause value starting at `index`, returning how many tokens it used.
-pub(super) fn read_value(
+/// Parse one clause value starting at `index`, returning how many tokens it used.
+pub(super) fn parse_value(
     token: &str,
     tokens: &[String],
     index: usize,
@@ -58,7 +58,7 @@ pub(super) fn read_value(
                         line,
                         text: token.to_owned(),
                     })?;
-                let parsed = read_vector_word(raw).ok_or_else(|| SourceError::Unsupported {
+                let parsed = parse_vector_word(raw).ok_or_else(|| SourceError::Unsupported {
                     line,
                     text: raw.to_owned(),
                 })?;
@@ -95,7 +95,7 @@ pub(super) fn read_value(
 /// ten thousand five hundred and ninety, not an oversized hex literal. A `0x`
 /// prefix or a value too large for decimal is read as hex, matching the
 /// JavaScript parser this replaces.
-pub(super) fn read_vector_word(word: &str) -> Option<u16> {
+pub(super) fn parse_vector_word(word: &str) -> Option<u16> {
     let trimmed = word.trim();
     if let Some(hex) = trimmed
         .strip_prefix("0x")
