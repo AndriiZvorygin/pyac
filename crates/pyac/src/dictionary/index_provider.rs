@@ -43,7 +43,7 @@ impl DictionaryIndex {
             }
         }
         for entry in &entries {
-            validate_entry(entry, pack_codelets)?;
+            order_dictionaryEntry(entry, pack_codelets)?;
         }
         entries.sort_unstable_by(|left, right| left.identifier.cmp(&right.identifier));
         for pair in entries.windows(2) {
@@ -368,7 +368,7 @@ impl DictionaryIndex {
     }
 }
 
-fn validate_entry(
+fn order_dictionaryEntry(
     entry: &DictionaryEntry,
     pack_codelets: usize,
 ) -> Result<(), DictionaryIndexError> {
