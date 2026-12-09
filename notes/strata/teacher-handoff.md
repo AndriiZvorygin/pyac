@@ -1,0 +1,152 @@
+# Teacher handoff — strata vocabulary rename loop
+
+This note is the handoff for the "teacher" (the DSH session orchestrating work).
+There is no separate teacher worker process. The teacher is a Glyph Cluster DSH
+session that dispatches `strata` student subagents, verifies their output, logs
+it, and keeps going. The student does the renames; the teacher does not edit
+`.rs` vocabulary names except a two-line unblock.
+
+## Goal (source of truth)
+
+- DSH goal: `goal-3e3d04ec-eff7-4e5b-9186-dcb0ca62d250` (armed). Read with
+  `get_goal`; rearm with `update_goal action=resume` after session
+  resume/fork/disarm. The goal text carries the standing rules.
+- Objective: rename ungrounded function/variable names in `crates/pyac/src` so
+  they align with the dictionary, while moving toward an 80:20 student:teacher
+  token ratio. Do not invent vocabulary (human decision).
+
+## Where state lives
+
+| what | where |
+|---|---|
+| goal | DSH goal `goal-3e3d04ec-eff7-4e5b-9186-dcb0ca62d250` |
+| this handoff | `notes/strata/teacher-handoff.md` |
+| run log (TSV) | `notes/strata/records/auto-rename.tsv` |
+| task prompt given to students | `/tmp/strata-rename-task.md` (regenerate if missing; canonical guidance in `notes/strata/task-vocabulary-rename.md`) |
+| rename rule / rubric | `notes/strata/task-vocabulary-rename.md`, `notes/strata/rubric.md`, `notes/strata/task-template.md` |
+| optional shell loop (NOT used) | `scripts/strata-rename-loop.sh` — dry-run only reference; do not use as the driver |
+| ratio measurement | `scripts/ratio.sh` |
+| session measurement | `scripts/measure-session.sh <session-id>` |
+| commit cost report | `scripts/commit-costs.sh` |
+| student model profile | `~/.dsh/profiles/strata-iq4xs/cordis.patch.yml` (provider `strata`, model `qwen4-35b-a3b-ud-iq4-xs`, reasoning efforts `off/low/high/xhigh`) |
+| model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
+| session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
+
+## Current state (as of 2026-12-09, run 6 complete)
+
+- branch: `dev-vocab`
+- HEAD: `5d66cf0 Rename lookup_forms to lookup_spelling` (gate 620→619)
+- naming gate: `found 619 violations` (`cargo test --release -q --test naming_gate -- --ignored`)
+- clean worktree except untracked: `notes/strata/records/auto-rename.tsv`, `scripts/strata-rename-loop.sh`
+- run 7 dispatched: `rename-xhigh-7` (strata, xhigh), in flight when this note was written.
+
+Recent measured runs (see TSV for the log):
+
+| run | level | dur | calls | tokens | rename | gate |
+|---:|---|---:|---:|---:|---|---:|
+| 1 | xhigh | 5.7 min | ~35 | 1.4M | `choose_unique_translation->opt_unique_translation` | 625->624 |
+| 2 | high | 11.1 min | ~25 | 3.9M | `spell_key->key_spelling` | 624->623 |
+| 3 | xhigh | 11.5 min | ~45 | 2.3M | `char_at->letter_at` | 623->622 |
+| 4 | high | 5.1 min | ~20 | 1.0M | `key_to_string->key_spelling` | 622->621 |
+| 5 | xhigh | 8.4 min | ~48 | 2.8M | `spell_sentence->sentence_spelling` | 621->620 |
+| 6 | high | 7.6 min | ~28 | 0.9M | `lookup_forms->lookup_spelling` | 620->619 |
+
+Averages (n=3 each): xhigh 8.5 min / 2.17M tok; high 7.9 min / 1.93M tok. No
+meaningful separation yet (variance dominated by target difficulty). Both
+complete reliably; `off` loops (do not use).
+
+## How to run the loop (teacher procedure)
+
+Drive via DSH `subagent` (NOT a raw shell loop). Reason: dsh/sequence/loop
+guards matter for this model. The raw `scripts/strata-rename-loop.sh` was
+aborted for this reason; keep it as reference only.
+
+Per run:
+
+1. **Preflight (clean tree, model up).**
+   - `git status --porcelain` (know what is dirty; only the TSV/script should be untracked).
+   - `curl -sf http://127.0.0.1:8081/v1/models | ...` confirms strata loaded.
+   - `export PATH="$HOME/.cargo/bin:$PATH"` for cargo.
+   - Baseline gate: `cargo test --release -q --test naming_gate -- --ignored 2>&1 | grep -oE 'found [0-9]+ violations' | tail -1`.
+
+2. **Dispatch one student** (alternate `xhigh` / `high`; start xhigh).
+   Use `subagent` with:
+   - `provider: "strata"`, `model: "qwen4-35b-a3b-ud-iq4-xs"`, `reasoning_effort: "xhigh"` or `"high"`
+   - `name`: `rename-<level>-<n>`
+   - prompt: tell it to read `/tmp/strata-rename-task.md` and complete it in
+     `/home/htaf/pyac/pyac` (branch dev-vocab), with the rules (one function,
+     full rename, build, commit with its own trailers, no repeated candidate
+     check, report DOES/DEF/FIT).
+
+3. **Wait, don't poll busy-loop.** `wait_agent` in ~10-minute slices (runs take
+   ~6-15 min). If it times out, check progress (`scripts/measure-session.sh`,
+   `git log --oneline -1`, gate, `git status`) and wait again. Do not duplicate
+   work.
+
+4. **Verify (teacher is the oracle, not the model).**
+   - `git log --oneline -2` / `git show --stat` — exactly the intended rename commit?
+   - `git status --porcelain` — clean? (run 3 left a dirty tree but the commit
+     existed; confirm the diff is the same rename before taking any action.)
+   - gate: `cargo test --release -q --test naming_gate -- --ignored ...` must be
+     strictly lower than baseline.
+   - build: `cargo build --release --all-targets` (when in doubt / before
+     declaring success).
+   - confirm commit message carries DOES/DEF/FIT and the student trailers.
+
+5. **On failure / no-gain / dirty-broken:**
+   - if dirty but build passes and gate improved and diff is only the rename:
+     commit it yourself only if needed (prefer student commits); record what happened.
+   - if build broken or gate not improved: `git reset --hard <pre-run-head>`
+     (tracked files). Do NOT discard unrelated untracked work.
+   - log status FAIL/DIRTY-RESET/BUILD-RESET/NOGAIN-RESET.
+
+6. **Log** one TSV row to `notes/strata/records/auto-rename.tsv`:
+   `ts  level  run  before  after  status  commit  note`.
+
+7. **Stop condition:** 3 consecutive non-improving runs, or gate == 0, or human
+   asks to stop. Otherwise dispatch next run (alternate level).
+
+## Student task requirements (must hold)
+
+- One function per run, one commit.
+- Rename = definition + every call site + build passes. No missed sites.
+- Check a candidate with `refine-name`/`grounding`; ONE check per candidate.
+- Grounded AND definition matches what the function does (the "render" trap:
+  legal but wrong concept is a failure). If no fit after 5 candidates, report
+  FAILED — do not guess.
+- Commit message must include `DOES:`, `DEF:`, `FIT:` and `Naming gate: before -> after`.
+- Student trailers: `Co-authored-by: qwen4-35b-a3b-ud-iq4-xs` and `harness: deepseek 0.2.2-rc.5` (the hook appends `tokens-used:`).
+
+## Teacher commit format (this session)
+
+- `Co-authored-by: stealth/glyph-cluster:free`
+- `harness: deepseek 0.2.2-rc.5`
+- `tokens-used:` appended by the repo hook.
+- No `Signed-off-by:` (DeepSeek harness convention in this repo).
+
+## Known risks / rules
+
+- **Do not use `git add -A` while a student may be working** — it can sweep
+  half-finished edits (this broke the build twice earlier). Stage specific files.
+- **Sequence-guard recovery is broken** in this DSH build (detects loops but
+  recovery errors). Break loops by messaging the student / killing the run.
+- **Do not invent vocabulary.** `parse/codelet/numeric/...` families often lack a
+  grounded concept; the task tells the student to skip/report. A grounded-but-wrong
+  word is worse than an ungrounded one.
+- **`cargo` is not on PATH** by default: `export PATH="$HOME/.cargo/bin:$PATH"`.
+- **Never** revert `13dbc2c`. Never discard uncommitted user work.
+- Rust is normative; rename rule: `_` separates words, a hyphenated gloss inside
+  a word becomes one camelCase part (`dictionary-entry` -> `dictionaryEntry`).
+- Before committing substantive code changes, run the six gates from
+  `notes/ORIENTATION.md` as applicable (suite with real volume, glyph->volume
+  byte identity, volume->glyph apportion, `cargo build --release --all-targets`,
+  `git diff --check`, rustfmt on edited files only — never `cargo fmt --all --check`).
+
+## Quick resume checklist
+
+1. `git status --porcelain && git log --oneline -3`
+2. `export PATH="$HOME/.cargo/bin:$PATH" && cargo test --release -q --test naming_gate -- --ignored 2>&1 | grep -oE 'found [0-9]+ violations' | tail -1`
+3. `tail notes/strata/records/auto-rename.tsv`
+4. `get_goal` / `update_goal ... resume` if disarmed.
+5. confirm strata up (`curl http://127.0.0.1:8081/v1/models`); warm via Housekeeper if not.
+6. dispatch next alternating run (xhigh/high) per procedure above.
