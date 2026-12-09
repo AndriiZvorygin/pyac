@@ -24,7 +24,11 @@ struct AnalysisReport {
     entries: Vec<EntryAnalysis>,
 }
 
-fn spell_key(key: &[u16]) -> String {
+/// **spelling**, Pyac key `jlin` (Open English WordNet 2025
+/// `n:06364852-n`): *"forming words with letters according to the principles
+/// underlying accepted usage"*. Writes a Pyac key (array of u16 word codes)
+/// back to its spelling; a word that does not decode becomes `<code>`.
+fn key_spelling(key: &[u16]) -> String {
     let mut result = String::new();
     for (i, &word) in key.iter().enumerate() {
         if i > 0 {
@@ -117,7 +121,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         });
         
         if !has_definition {
-            let spelled_key = spell_key(&entry.identifier);
+            let spelled_key = key_spelling(&entry.identifier);
             let (category, recommendation, suggested_citation) = group_dictionaryEntry(entry, &spelled_key);
             
             let lexical_forms: Vec<String> = entry.translation.iter()
