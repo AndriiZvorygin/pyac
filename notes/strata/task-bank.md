@@ -102,8 +102,10 @@ The cost curve has one point. It needs a trivial task to compare against.
 
 - **Goal.** Rename one grounded identifier in one file — for example a single
   `fn take_word_line` helper. One file, one name, one call site.
-- **ACCEPT:** the rename is complete, `cargo build` passes, and the run reports
-  its own ratio.
+- **ACCEPT:** the rename is complete everywhere it occurs, `cargo build --release
+  --all-targets` passes, and the naming gate does not rise. A student cannot
+  measure the teacher:student ratio — it is computed from the teacher's side —
+  so that line belongs to the teacher, not to this report.
 - **Why.** It sets the floor: how many tokens a student spends on a task with no
   judgement in it at all. Any larger task's cost is only interpretable against
   that floor.
