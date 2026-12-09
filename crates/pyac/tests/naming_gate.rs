@@ -262,3 +262,30 @@ mod compound_naming {
         );
     }
 }
+
+#[cfg(test)]
+mod composite_naming {
+    use super::*;
+
+    fn vocabulary() -> std::collections::BTreeSet<String> {
+        [
+            "dictionary-entry".to_string(),
+            "addenda".to_string(),
+            "read".to_string(),
+        ]
+        .into_iter()
+        .collect()
+    }
+
+    /// `_` separates words; a hyphenated gloss inside one of those words is
+    /// spelled camelCase. `addenda_dictionaryEntry` asks for two binds: the plain
+    /// grounded `addenda`, and the compound `dictionary-entry`.
+    #[test]
+    fn a_plain_word_joined_to_a_camel_case_compound_grounds() {
+        assert!(
+            check_function_name("addenda_dictionaryEntry", &vocabulary()).is_ok(),
+            "the parts are `addenda` (grounded) and `dictionaryEntry` (the compound \
+             `dictionary-entry` spelled as one word)"
+        );
+    }
+}

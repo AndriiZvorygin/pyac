@@ -159,3 +159,29 @@ fn grounding_accepts_a_compound_gloss_spelled_as_one_camel_case_word() {
         // transaction", and a rename driven by word-matching would have used it.
     }
 }
+
+/// An identifier splits on `_` and each part is checked separately. A part may be
+/// a plain grounded word or a camelCase compound gloss, so
+/// `addenda_dictionaryEntry` is legal — `addenda` plus `dictionary-entry` — while
+/// `read_entry` is not, because `entry` alone grounds nothing.
+#[test]
+fn grounding_splits_an_identifier_on_underscore_and_checks_each_part() {
+    let dictionary_root = workspace_dictionary_root();
+    let root = dictionary_root.to_str().expect("dictionary path is utf-8");
+
+    let result = run(&[
+        "grounding",
+        root,
+        "addenda_dictionaryEntry",
+        "read_dictionaryEntry",
+        "read_entry",
+    ]);
+
+    let verdicts = result["verdicts"].as_array().expect("verdicts is an array");
+    assert_eq!(verdicts[0]["grounded"], true, "addenda + dictionary-entry");
+    assert_eq!(verdicts[1]["grounded"], true, "read + dictionary-entry");
+    assert_eq!(
+        verdicts[2]["grounded"], false,
+        "`entry` alone is surface-only, so `read_entry` must not ground"
+    );
+}

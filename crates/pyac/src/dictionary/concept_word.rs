@@ -116,7 +116,21 @@ pub fn spells_compound_gloss(word: &str, concept_words: &BTreeSet<String>) -> bo
         .any(|gloss| gloss.contains('-') && gloss.replace('-', "") == word)
 }
 
-/// Report whether each candidate is a complete unique translation.
+/// Whether one underscore-separated part of an identifier is grounded.
+///
+/// `_` separates words. A hyphenated gloss inside one of those words is spelled
+/// camelCase, so `addenda_dictionaryEntry` asks for two binds: `addenda`, a plain
+/// grounded word, and `dictionaryEntry`, which is the gloss `dictionary-entry`
+/// written as one word. A part is legal if it is either.
+pub fn is_legal_name_component(word: &str, concept_words: &BTreeSet<String>) -> bool {
+    concept_words.contains(word) || spells_compound_gloss(word, concept_words)
+}
+
+/// Report whether each candidate is grounded.
+///
+/// A candidate may be a whole identifier: `read_dictionaryEntry` is split on `_`
+/// and every part checked, exactly as the naming gate does it. A single word
+/// behaves as before.
 pub fn tell_concept_word_verdicts(
     concept_words: &BTreeSet<String>,
     candidates: &[String],
@@ -128,10 +142,18 @@ pub fn tell_concept_word_verdicts(
         if !reported.insert(normalized.clone()) {
             continue;
         }
-        // A legal name is either a plain grounded word or a compound gloss
-        // spelled as one CamelCase word.
-        let grounded = concept_words.contains(&normalized)
-            || spells_compound_gloss(&normalized, concept_words);
+        // Split on `_` exactly as the naming gate does, and check each part. The
+        // part is lowercased inside the check, which is where a camelCase
+        // compound like `dictionaryEntry` becomes `dictionaryentry` and matches
+        // its gloss `dictionary-entry`. Lowercasing the whole candidate first
+        // would erase the boundary before it could be used.
+        let grounded = candidate
+            .split('_')
+            .filter(|part| !part.is_empty())
+            .all(|part| {
+                let lower = part.to_ascii_lowercase();
+                lower.len() < 3 || is_legal_name_component(&lower, concept_words)
+            });
         verdicts.push(ConceptWordVerdict {
             candidate: candidate.clone(),
             normalized,
