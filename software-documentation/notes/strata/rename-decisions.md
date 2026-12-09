@@ -68,7 +68,7 @@ semantically wrong) is confirmed in the Round-2 name-alignment pass, not here.
 | `signature` | ~~`form`~~ | 23 | **blocked** — `form` over-used (10); no clean replacement |
 | `volume` | `tome` | — | |
 | `typed` | `specified` | — | **done** (B1, `2378bad`) |
-| `decodes` | `decode` (lemma) | 10 | **next** — clean conjugation route; same concept, not a catch-all fold |
+| `decodes` | `decode` (lemma) | 10 | **done** (B7, `6f27180`) — 10 funcs; exact grounded singular (no inflection); no collisions; gate 580→578 |
 
 ## Guards against oversimplification (collision of meaning)
 
