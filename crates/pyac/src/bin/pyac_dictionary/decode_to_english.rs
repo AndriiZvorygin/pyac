@@ -46,7 +46,7 @@ pub(super) fn decode_to_english(
     for entry in &volume.entries {
         let key_words = spell_key(&entry.identifier)?;
         let mut rendered = String::new();
-        render_entry(entry, &lookup, &mut rendered)?;
+        read_dictionaryEntry(entry, &lookup, &mut rendered)?;
         let prefix: String = key_words.chars().take(2).collect();
         shards
             .entry(prefix)
@@ -93,7 +93,7 @@ pub(super) fn decode_to_english(
 /// Translates Pyac grammar markers to English by looking them up in the
 /// dictionary. No punctuation except quotation marks. No whitespace reliance.
 /// Speakable language.
-fn render_entry(
+fn read_dictionaryEntry(
     entry: &pyac::dictionary::DictionaryVolumeEntry,
     lookup: &HashMap<String, String>,
     out: &mut String,
