@@ -7,7 +7,13 @@ either given or already grounded.
 Ordered by value per token: the first item removes teacher work on every run that
 follows, so it pays for itself.
 
-> **Status: attempted, failed, withdrawn as written.** The student made 239
+> **Status: attempted, failed, withdrawn as written.**
+>
+> The loop guard is not the gap. It fired — a repeat notice and a cycle-repeat
+> notice both appear in the student's log — and the student kept going for
+> another hundred calls. Measured with a deliberate test subagent that repeated
+> one command 8 times: the guard fires as configured. So a steering message
+> mid-loop does not break this model's loop; only stopping it from outside does. The student made 239
 > identical tool calls reading DSH event declarations and spent 22.6M tokens
 > without touching the repository. The task gave it a 300 MB dependency checkout
 > to search and no accept signal until the very end, so it had no way to tell a
