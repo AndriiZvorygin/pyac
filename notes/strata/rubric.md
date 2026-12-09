@@ -166,3 +166,34 @@ not that it is the simplest correct answer.
 
 When these exist they become criteria here, with weights, measured the same way as
 C1–C6: by a command.
+
+## C7 — The task says what the work is (weight 3)
+
+Checked **before dispatch**, not after. A task that names a goal and a check, but
+not the physical steps the work consists of, produces a survey loop: the model can
+perform the check, sees it pass, has no next step, and checks again.
+
+Earned the hard way. Two runs on the same rename task made 31 and 59 tool calls
+with zero edits. Both had found a correct grounded word. Neither knew that a
+rename is "change the definition, change every call site, build, commit" — so the
+only action available to them was another check.
+
+A task must state, in concrete terms:
+
+- **what the change physically is** — which lines, which files, in what order;
+- **how to find every occurrence**, not just how to verify a decision;
+- **what "done" looks like as a command output** — the gate number, the build
+  result;
+- **when to stop** — a count of attempts after which the model reports instead of
+  continuing.
+
+It must **not** state which word to use when that is the judgement, or which
+blocks to extract. The line is: steps yes, decisions no.
+
+| | |
+|---|---|
+| FAIL | "Rename `f32_quote` to a grounded name. Check with `grounding`." |
+| PASS | The same, plus: find every occurrence, change the definition, change the call sites, build, commit; after five failed candidates, report. |
+
+This is the criterion most likely to be failed by the teacher rather than the
+student, and it is scored against the task file, not the run.

@@ -847,7 +847,9 @@ pub(crate) fn section_scheduler_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CO
         ],
     ];
 
-    fn marker(name: u16, mood: u16) -> [u16; WORDS_PER_CODELET] {
+    /// **label**, Pyac compound `tyec dlut` (*"a brief description given for
+    /// purposes of identification"*): the name-marker codelet for a section.
+    fn label(name: u16, mood: u16) -> [u16; WORDS_PER_CODELET] {
         let mut codelet = [0; WORDS_PER_CODELET];
         codelet[0] = 0x0049;
         codelet[1..7].copy_from_slice(&[0x225e, name, 0x24de, 0xec01, 0x6a84, mood]);

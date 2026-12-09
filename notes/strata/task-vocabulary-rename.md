@@ -95,20 +95,40 @@ mistake that nearly cost 22 needless renames was choosing `accountingEntry` for
 commercial transaction". The dictionary entry is `dictionary-entry`: "the entry
 in a dictionary of information about a word". Same word, different concept.
 
-## Procedure for one family
+## What a rename is
 
-1. Run the gate, get the violation list for that word.
-2. Use `refine-name` to find which concept that word is being used for. If you
-   cannot tell, rename one function whose body makes the meaning obvious, build,
-   and see whether it reads correctly.
-3. Write a program that renames the function and its call sites together, in one
-   file at a time.
-4. Build. If the compiler complains, the program was wrong — fix it, do not
-   revert the whole family.
-5. Run the gate and the suite. If both improve, commit that family.
+A rename is five concrete changes, not one. Say this to yourself before you start,
+because a model that only knows how to *check* a word will check it forever:
 
-Do not spend more than five tool calls deciding what a word means. Rename one,
-build, and let the compiler and the tests answer.
+1. **Find every occurrence.** `grep -rn "old_name" crates/pyac/src` — the
+   definition and every call site. There is usually more than one site.
+2. **Change the definition.** The `fn old_name(` line.
+3. **Change every call site.** The same word wherever it is called. Not methods on
+   other types — only this function.
+4. **Build.** `cargo build --release --all-targets`. A missed call site is a
+   compile error naming the old function. That error is your checklist.
+5. **Commit.** Only when the build passes.
+
+If a file is named after the function, rename the file too.
+
+## Procedure for one function
+
+1. `grep -rn "fn <name>" crates/pyac/src` — find it, read it, note what it returns.
+2. `refine-name kwon <the-word-that-fails>` — read the definition it prints.
+3. Pick the grounded word whose definition matches step 1. **One** check is
+   enough; if `grounding` says grounded and the definition matches, stop checking.
+4. Do the five changes above.
+5. Commit.
+
+**If you find yourself checking the same word twice, you are stuck. Rename it or
+leave it and move on.**
+
+## When there is no grounded word
+
+Some concepts have none — floating point has no grounded term at all. If no
+grounded word describes what the function does, leave that function and report it.
+Do not use a grounded word that means something else, and do not keep searching
+after five candidates have failed.
 
 Do not rename a method call on a standard type (`map.entry(...)` is Rust's), a
 module path, or a filename. Only your own function names and their call sites.
