@@ -6,7 +6,7 @@
 /// The Pyac compound an error identity is spelled with, when the runtime knows
 /// one. A trace that says `dlek hwot` saves a reader a hex lookup; the number is
 /// still printed beside it, because the number is what a wire trace carries.
-fn error_identity_name(identity: u32) -> &'static str {
+fn error_name(identity: u32) -> &'static str {
     match pyac_vliw_core::error_identity::ErrorIdentity::from_identity(identity) {
         Some(known) => known.name(),
         None => "unrecognized",
@@ -182,7 +182,7 @@ impl std::fmt::Display for SemanticError {
             Self::MalformedProgramletAt { identity } => write!(
                 formatter,
                 "the canonical Pyash programlet is malformed (`{}`, {identity:08x})",
-                error_identity_name(*identity),
+                error_name(*identity),
             ),
             Self::MalformedProgramletUnavailable => formatter.write_str(
                 "the canonical Pyash programlet is missing a required field (`pxon hwot`)",
