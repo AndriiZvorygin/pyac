@@ -49,6 +49,31 @@ and to see what patterns are already working.
    `code-compiler` → `codeCompiler`, `english-language` → `englishLanguage`.
    Split on `_` first, then check each part.
 
+## Bulk-replacement candidates (verified grounded 2026-12-09)
+
+These replacement words pass `grounding`. They are candidates for bulk rename.
+**Caveat:** a violation only clears when *every* `_`-separated word in the name is
+grounded, so a bulk rename of one word in a multi-word name does not clear it
+unless the other words are also replaced. Fit (the "render trap": grounded but
+semantically wrong) is confirmed in the Round-2 name-alignment pass, not here.
+
+| ungrounded word | grounded replacement(s) | single-word violations |
+|----------------|------------------------|-----------------------:|
+| `typed` | `specified` / `assigned` / `labeled` | 10 |
+| `parse` | `read` / `decode` | 9 |
+| `source` | `base` | 7 |
+| `pack` | `cluster` / `group` | 7 |
+| `signature` | `form` | 5 |
+| `sequence` | `order` | 4 |
+| `record` | `note` | 3 |
+| `header` | `top` | 3 |
+| `volume` | `tome` | 3 |
+
+Words with **no grounded replacement found** (vocabulary gaps — need a new
+dictionary entry or a gate skip, not a rename): `codelet`, `numeric`, `text`,
+`frame`, `relation`, `synsets`, `operation`, `offsets`, and the type names
+`u16` / `f32` / `float` / `float64`.
+
 ## Words that are NOT grounded (do not use)
 
 These words failed `grounding` checks in multiple runs and have no dictionary
