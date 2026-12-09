@@ -39,7 +39,7 @@ const TEXT_KIND: &str = "kyit";
 /// and the reader's `expect_end` requires exactly that pair. A definition body is
 /// likewise a complete sentence, so the clause it renders into carries its own
 /// verb and mood before `ko`.
-pub(super) fn spell_sentence(codelets: &[[u16; WORDS_PER_CODELET]]) -> String {
+pub(super) fn sentence_spelling(codelets: &[[u16; WORDS_PER_CODELET]]) -> String {
     let words = sentence_words(codelets);
     spell_words(&words)
 }

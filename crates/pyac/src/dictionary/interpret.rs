@@ -391,7 +391,7 @@ fn place_dictionaryEntry(entry: &DictionaryVolumeEntry, out: &mut String) -> Res
             out,
             "{} {} {} {} {} {} {}",
             spell(DEPENDENT_CLAUSE),
-            signify_meaning::spell_sentence(definition),
+            signify_meaning::sentence_spelling(definition),
             spell(CLAUSE_TAIL),
             spell(SOURCE),
             spell(DEFINITION[0]),
