@@ -12,7 +12,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     
     for (key, _offset) in keys_with_offsets {
         // Read the entry data
-        if let Some(entry) = reader.entry_data_for_key(&key)? {
+        if let Some(entry) = reader.dictionaryEntry_data_for_key(&key)? {
             // Check if entry has unique forms (English only)
             let has_unique = entry.unique_translation.iter().any(|uf| uf.language == "en");
             

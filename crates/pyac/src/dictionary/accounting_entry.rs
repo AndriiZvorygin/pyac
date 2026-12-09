@@ -220,7 +220,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
 
     /// Read one **concept-sense**, Pyac key `kfen pcat` (Open English WordNet
     /// 2025 `n:06614825-n`), with its lexical forms and linked source glosses.
-    pub fn entry_data_for_key(
+    pub fn dictionaryEntry_data_for_key(
         &mut self,
         key: &[u16],
     ) -> Result<Option<DictionaryVolumeEntry>, DictionaryReadError> {
@@ -254,7 +254,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         wanted_language: &str,
     ) -> Result<Vec<String>, DictionaryReadError> {
         if self.version_eight {
-            let Some(entry) = self.entry_data_for_key(key)? else {
+            let Some(entry) = self.dictionaryEntry_data_for_key(key)? else {
                 return Ok(Vec::new());
             };
             let mut seen = std::collections::HashSet::new();

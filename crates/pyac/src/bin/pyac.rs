@@ -238,7 +238,7 @@ fn run(args: &[String]) -> Result<bool, String> {
 
         let spelling = spell_key(&key)?;
         let entry = reader
-            .entry_data_for_key(&key)
+            .dictionaryEntry_data_for_key(&key)
             .map_err(|error| error.to_string())?
             .ok_or_else(|| "lookup result has no entry data".to_owned())?;
 
