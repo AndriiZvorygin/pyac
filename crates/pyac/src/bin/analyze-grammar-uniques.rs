@@ -44,7 +44,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut already_short = 0;
 
     for entry in &volume.entries {
-        let key = spell_key(&entry.identifier)?;
+        let key = key_spelling(&entry.identifier)?;
         
         // Classify by glyph shape.
         let class = classify(key.as_bytes()).ok();
@@ -107,7 +107,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-fn spell_key(key: &[u16]) -> Result<String, String> {
+/// **spelling**, Pyac key `jlin` (Open English WordNet 2025
+/// `n:06364852-n`): *"forming words with letters according to the principles
+/// underlying accepted usage"*. Writes a Pyac key (array of u16 word codes)
+/// back to its spelling; a word that does not decode is an error.
+fn key_spelling(key: &[u16]) -> Result<String, String> {
     let mut result = String::new();
     for (i, &word) in key.iter().enumerate() {
         if i > 0 {
