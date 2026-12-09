@@ -159,7 +159,7 @@ pub fn decode_pyac_source(volume: &DictionaryVolume) -> Result<String, DecodeErr
 pub(super) fn dictionaryEntry_base(entry: &DictionaryVolumeEntry) -> Result<String, DecodeError> {
     let mut out = String::new();
     write_declaration(&entry.identifier, &mut out)?;
-    write_entry(entry, &mut out)?;
+    place_dictionaryEntry(entry, &mut out)?;
     Ok(out)
 }
 
@@ -212,7 +212,7 @@ fn write_declaration(key: &[u16], out: &mut String) -> Result<(), DecodeError> {
     Ok(())
 }
 
-fn write_entry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), DecodeError> {
+fn place_dictionaryEntry(entry: &DictionaryVolumeEntry, out: &mut String) -> Result<(), DecodeError> {
     let tail = spell(REALIS);
     for form in &entry.translation {
         let verb = TRANSLATION
