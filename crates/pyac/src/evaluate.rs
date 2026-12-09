@@ -10,7 +10,7 @@
 
 use crate::{
     PackExecutionError, PyacPack, PyacValue, WORDS_PER_CODELET, decode_pack, encode_pack,
-    implement_pack,
+    implement_cluster,
 };
 
 pub const MAX_IWSP_WIDTH: usize = pyac_vliw_core::MAX_VECTOR_LANES;
@@ -120,7 +120,7 @@ impl IwspEvaluator {
 
     /// Scores the candidate's final `width` scalar outputs against visible data.
     pub fn score_visible(&self, candidate: &PyacPack) -> Result<IwspScore, IwspError> {
-        score_pack(candidate, &self.visible_reference)
+        score_cluster(candidate, &self.visible_reference)
     }
 
     /// Scores predictions produced by any conforming PyAC execution target.
@@ -140,7 +140,7 @@ impl SealedIwspEvaluator {
     /// Evaluates one sealed candidate. The evaluator is consumed, so this API
     /// cannot be queried repeatedly to tune against held-out labels.
     pub fn evaluate(self, candidate: &PyacPack) -> Result<IwspScore, IwspError> {
-        score_pack(candidate, &self.held_out_reference)
+        score_cluster(candidate, &self.held_out_reference)
     }
 
     /// Evaluates predictions from a sealed candidate on the held-out split.
@@ -162,8 +162,8 @@ fn reference_bits(values: &[f32]) -> Result<Vec<u32>, IwspError> {
         .collect()
 }
 
-fn score_pack(candidate: &PyacPack, reference: &[u32]) -> Result<IwspScore, IwspError> {
-    let outputs = implement_pack(candidate).map_err(IwspError::CandidateExecution)?;
+fn score_cluster(candidate: &PyacPack, reference: &[u32]) -> Result<IwspScore, IwspError> {
+    let outputs = implement_cluster(candidate).map_err(IwspError::CandidateExecution)?;
     let start =
         outputs
             .len()
@@ -205,8 +205,8 @@ fn score_predictions(predictions: &[f32], reference: &[u32]) -> Result<IwspScore
 }
 
 fn score_prediction_bits(predictions: &[u32], reference: &[u32]) -> Result<IwspScore, IwspError> {
-    let judge = build_judge_pack(predictions, reference).ok_or(IwspError::JudgePack)?;
-    let results = implement_pack(&judge).map_err(IwspError::JudgeExecution)?;
+    let judge = build_judge_cluster(predictions, reference).ok_or(IwspError::JudgePack)?;
+    let results = implement_cluster(&judge).map_err(IwspError::JudgeExecution)?;
     match results.last() {
         Some(PyacValue::Unsigned(correct)) => Ok(IwspScore {
             correct: *correct as u32,
@@ -268,7 +268,7 @@ fn addenda_vector(
     addenda_group(codelets, &tokens, &[1, accusative, accusative + 1])
 }
 
-fn build_judge_pack(predictions: &[u32], reference: &[u32]) -> Option<PyacPack> {
+fn build_judge_cluster(predictions: &[u32], reference: &[u32]) -> Option<PyacPack> {
     let mut codelets = Vec::new();
     addenda_vector(&mut codelets, PREDICTION, predictions)?;
     addenda_vector(&mut codelets, ANSWER, reference)?;

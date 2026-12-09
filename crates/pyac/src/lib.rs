@@ -32,7 +32,7 @@ pub use unembellished_statement::{
 pub use crate::visual_aspect::{PyacPackView, decode_pack_view};
 mod execution;
 
-pub use execution::pack::{implement_pack, implement_pack_sequential, implement_pack_with_parallelism};
+pub use execution::pack::{implement_cluster, implement_cluster_sequential, implement_cluster_with_parallelism};
 pub use execution::formal_event::implement_shared_programlet;
 pub use execution::formal_event::programlet_error;
 pub use semantic::{
@@ -124,7 +124,7 @@ pub struct PackExecutionError {
 }
 
 /// A section result; `section_index` is its source ordinal, while vector order
-/// from `implement_pack_sections` records completion order.
+/// from `implement_cluster_sections` records completion order.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PyacSectionResult {
     pub section_index: usize,
@@ -307,7 +307,7 @@ pub fn decode_pack(bytes: &[u8]) -> Result<PyacPack, PyacError> {
     })
 }
 
-pub fn implement_numeric_arithmetic_pack(
+pub fn implement_numeric_arithmetic_cluster(
     pack: &PyacPack,
 ) -> Result<Vec<u64>, NumericPackExecutionError> {
     pack.codelets
@@ -322,7 +322,7 @@ pub fn implement_numeric_arithmetic_pack(
 
 /// Implements independent named sections across available CPU threads.
 /// Results are returned in completion order and retain their source ordinals.
-pub fn implement_pack_sections(
+pub fn implement_cluster_sections(
     pack: &PyacPack,
 ) -> Result<Vec<PyacSectionResult>, PackExecutionError> {
     let prepared_storage =
@@ -340,10 +340,10 @@ pub fn implement_pack_sections(
     let worker_count = std::thread::available_parallelism()
         .map(|count| count.get())
         .unwrap_or(1);
-    implement_pack_sections_with_storage(&words, codelet_count, repositing, worker_count)
+    implement_cluster_sections_with_storage(&words, codelet_count, repositing, worker_count)
 }
 
-pub(crate) fn implement_pack_sections_with_storage(
+pub(crate) fn implement_cluster_sections_with_storage(
     words: &[impl pyac_vliw_core::VliwWord + Sync],
     codelet_count: usize,
     repositing: pyac_vliw_core::StorageView<'_>,

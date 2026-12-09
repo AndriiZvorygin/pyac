@@ -1,6 +1,6 @@
 //! Pack execution: signed arithmetic across frames, and error indices.
 
-use pyac::{PyacValue, SemanticError, WORDS_PER_CODELET, decode_pack, encode_pack, implement_pack};
+use pyac::{PyacValue, SemanticError, WORDS_PER_CODELET, decode_pack, encode_pack, implement_cluster};
 
 use super::fixtures::*;
 
@@ -174,7 +174,7 @@ fn preserves_signed_numeric_values_through_programlet_calls_and_returns() {
 
     let bytes = encode_pack(&SIGNED_INVERT_PROGRAMLET).expect("signed programlet pack fits");
     assert_eq!(
-        implement_pack(&decode_pack(&bytes).expect("signed pack decodes")),
+        implement_cluster(&decode_pack(&bytes).expect("signed pack decodes")),
         Ok(vec![PyacValue::Signed(-5)])
     );
 }
@@ -190,7 +190,7 @@ fn executes_chained_programlet_arithmetic_operators_and_preserves_intermediates(
 
     let bytes = encode_pack(&NUMERIC_OPERATOR_PROGRAMLET).expect("operator programlet pack fits");
     assert_eq!(
-        implement_pack(&decode_pack(&bytes).expect("operator pack decodes")),
+        implement_cluster(&decode_pack(&bytes).expect("operator pack decodes")),
         Ok(vec![PyacValue::Unsigned(7)])
     );
 }
@@ -207,7 +207,7 @@ fn propagates_signed_results_through_nested_programlet_frames() {
 
     let bytes = encode_pack(&NESTED_SIGNED_PROGRAMLET).expect("nested signed pack fits");
     assert_eq!(
-        implement_pack(&decode_pack(&bytes).expect("nested signed pack decodes")),
+        implement_cluster(&decode_pack(&bytes).expect("nested signed pack decodes")),
         Ok(vec![PyacValue::Signed(-5)])
     );
 }
@@ -230,7 +230,7 @@ fn mixed_pack_failure_reports_the_original_codelet_index() {
     let bytes = encode_pack(&[PLUS, [0; WORDS_PER_CODELET]]).expect("pack fits");
     let pack = decode_pack(&bytes).expect("pack decodes");
 
-    let error = implement_pack(&pack).expect_err("unknown codelet is unsupported");
+    let error = implement_cluster(&pack).expect_err("unknown codelet is unsupported");
     assert_eq!(error.index, 1);
     assert_eq!(error.source, SemanticError::UnsupportedCodelet);
     assert_eq!(error.code(), "unsupported-codelet");
@@ -244,7 +244,7 @@ fn mixed_pack_preserves_semantic_errors_with_their_codelet_index() {
     let bytes = encode_pack(&[PLUS, divide_by_zero]).expect("pack fits");
     let pack = decode_pack(&bytes).expect("pack decodes");
 
-    let error = implement_pack(&pack).expect_err("division by zero fails");
+    let error = implement_cluster(&pack).expect_err("division by zero fails");
     assert_eq!(error.index, 1);
     assert_eq!(error.source, SemanticError::DivisionByZero);
 }

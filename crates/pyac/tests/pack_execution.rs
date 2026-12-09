@@ -1,6 +1,6 @@
 //! Pack execution: the shared runtime over lowered codelets.
 //!
-//! A pack is a flat stream of codelets; these gates drive `implement_pack` and the
+//! A pack is a flat stream of codelets; these gates drive `implement_cluster` and the
 //! numeric programlet runtime over hand-lowered fixtures. Each fixture is the exact
 //! codelet sequence the compiler produces for a small Pyash program, so a change
 //! that alters lowering, frame handling, or the supervisor shows up as a wrong

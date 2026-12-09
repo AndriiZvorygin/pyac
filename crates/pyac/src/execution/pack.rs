@@ -7,26 +7,26 @@ use super::formal_event::implement_shared_programlet_with_parallelism;
 use crate::semantic::SemanticError;
 use crate::{
     PackExecutionError, PyacPack, PyacValue, VectorElements, implement_date_codelet,
-    implement_pack_sections_with_storage, implement_vector_codelet, prepare_storage_sections,
+    implement_cluster_sections_with_storage, implement_vector_codelet, prepare_storage_sections,
 };
 
-pub fn implement_pack(pack: &PyacPack) -> Result<Vec<PyacValue>, PackExecutionError> {
+pub fn implement_cluster(pack: &PyacPack) -> Result<Vec<PyacValue>, PackExecutionError> {
     let worker_count = std::thread::available_parallelism()
         .map(|count| count.get())
         .unwrap_or(1);
-    implement_pack_with_parallelism(pack, worker_count)
+    implement_cluster_with_parallelism(pack, worker_count)
 }
 
-/// Implement a pack without host parallelism. This is the source-order reference
+/// Implement a cluster without host parallelism. This is the source-order reference
 /// for comparing the host programlet parallel paths.
-pub fn implement_pack_sequential(pack: &PyacPack) -> Result<Vec<PyacValue>, PackExecutionError> {
-    implement_pack_with_parallelism(pack, 1)
+pub fn implement_cluster_sequential(pack: &PyacPack) -> Result<Vec<PyacValue>, PackExecutionError> {
+    implement_cluster_with_parallelism(pack, 1)
 }
 
 /// Implement certified programlet loops and dependency waves with at most
 /// `worker_count` host workers. Unsupported or opaque forms retain interpreter
 /// execution.
-pub fn implement_pack_with_parallelism(
+pub fn implement_cluster_with_parallelism(
     pack: &PyacPack,
     worker_count: usize,
 ) -> Result<Vec<PyacValue>, PackExecutionError> {
@@ -48,7 +48,7 @@ pub fn implement_pack_with_parallelism(
         &prepared_storage.payload,
     );
     if pyac_vliw_core::has_programlet_section_header(&words, codelet_count) {
-        let mut sections = implement_pack_sections_with_storage(
+        let mut sections = implement_cluster_sections_with_storage(
             &words,
             codelet_count,
             storage,
@@ -56,7 +56,7 @@ pub fn implement_pack_with_parallelism(
         )?;
         // This compatibility API drops section identity, so retain its
         // historical source-order result contract. Callers that need actual
-        // completion order should use implement_pack_sections instead.
+        // completion order should use implement_cluster_sections instead.
         sections.sort_by_key(|section| section.section_index);
         return Ok(sections.into_iter().map(|section| section.value).collect());
     }

@@ -713,7 +713,7 @@ pub(crate) fn extremum_storage_probe(
 
     let pack = pyac::encode_pack(&codelets)?;
     let decoded = pyac::decode_pack(&pack)?;
-    let expected = pyac::implement_pack(&decoded)?;
+    let expected = pyac::implement_cluster(&decoded)?;
     Ok((pack, expected))
 }
 

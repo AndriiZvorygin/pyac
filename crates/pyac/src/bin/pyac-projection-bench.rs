@@ -12,8 +12,8 @@ use std::path::Path;
 use std::time::Instant;
 
 use pyac::{
-    PyacValue, VectorElements, decode_pack, encode_pack, implement_pack_sequential,
-    implement_pack_with_parallelism,
+    PyacValue, VectorElements, decode_pack, encode_pack, implement_cluster_sequential,
+    implement_cluster_with_parallelism,
 };
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -433,13 +433,13 @@ fn legacy_wrap_payload(payload: &[u8]) -> Result<Vec<u8>, Box<dyn Error>> {
 
 fn prepare(directory: &Path) -> Result<(), Box<dyn Error>> {
     fs::create_dir_all(directory)?;
-    let pack_bytes = projection_pack()?;
+    let pack_bytes = projection_cluster()?;
     let pack = decode_pack(&pack_bytes)?;
     let cpu_worker_count = std::thread::available_parallelism()
         .map(|count| count.get())
         .unwrap_or(1);
-    let warmup = float_results(&implement_pack_sequential(&pack)?)?;
-    let parallel_warmup = float_results(&implement_pack_with_parallelism(&pack, cpu_worker_count)?)?;
+    let warmup = float_results(&implement_cluster_sequential(&pack)?)?;
+    let parallel_warmup = float_results(&implement_cluster_with_parallelism(&pack, cpu_worker_count)?)?;
     if parallel_warmup != warmup {
         return Err("parallel CPU projection differs from sequential reference".into());
     }
@@ -547,13 +547,13 @@ fn prepare(directory: &Path) -> Result<(), Box<dyn Error>> {
 
 fn prepare_rowwise(directory: &Path) -> Result<(), Box<dyn Error>> {
     fs::create_dir_all(directory)?;
-    let pack_bytes = rowwise_matrix_product_pack()?;
+    let pack_bytes = rowwise_matrix_product_cluster()?;
     let pack = decode_pack(&pack_bytes)?;
     let cpu_worker_count = std::thread::available_parallelism()
         .map(|count| count.get())
         .unwrap_or(1);
-    let expected = float_results(&implement_pack_sequential(&pack)?)?;
-    let parallel = float_results(&implement_pack_with_parallelism(&pack, cpu_worker_count)?)?;
+    let expected = float_results(&implement_cluster_sequential(&pack)?)?;
+    let parallel = float_results(&implement_cluster_with_parallelism(&pack, cpu_worker_count)?)?;
     if parallel != expected {
         return Err("parallel CPU row product differs from sequential reference".into());
     }
@@ -562,14 +562,14 @@ fn prepare_rowwise(directory: &Path) -> Result<(), Box<dyn Error>> {
     let mut parallel_samples = Vec::with_capacity(7);
     for _ in 0..7 {
         let started = Instant::now();
-        let actual = float_results(&implement_pack_sequential(&pack)?)?;
+        let actual = float_results(&implement_cluster_sequential(&pack)?)?;
         sequential_samples.push(started.elapsed().as_secs_f64() * 1000.0);
         if actual != expected {
             return Err("sequential CPU row product changed between samples".into());
         }
 
         let started = Instant::now();
-        let actual = float_results(&implement_pack_with_parallelism(&pack, cpu_worker_count)?)?;
+        let actual = float_results(&implement_cluster_with_parallelism(&pack, cpu_worker_count)?)?;
         parallel_samples.push(started.elapsed().as_secs_f64() * 1000.0);
         if actual != expected {
             return Err("parallel CPU row product differs from sequential reference".into());
@@ -612,13 +612,13 @@ fn prepare_sweep(directory: &Path, rows: usize) -> Result<(), Box<dyn Error>> {
         return Err(format!("sweep rows must be in 1..={WIDTH}").into());
     }
     fs::create_dir_all(directory)?;
-    let pack_bytes = rowwise_matrix_product_batch_pack(0, rows)?;
+    let pack_bytes = rowwise_matrix_product_batch_cluster(0, rows)?;
     let pack = decode_pack(&pack_bytes)?;
-    let expected = matrix_result_bits(&implement_pack_sequential(&pack)?)?;
+    let expected = matrix_result_bits(&implement_cluster_sequential(&pack)?)?;
     let cpu_worker_count = std::thread::available_parallelism()
         .map(|count| count.get().min(rows))
         .unwrap_or(1);
-    let parallel = implement_pack_with_parallelism(&pack, cpu_worker_count)?;
+    let parallel = implement_cluster_with_parallelism(&pack, cpu_worker_count)?;
     if matrix_result_bits(&parallel)? != expected {
         return Err("parallel CPU matrix sweep differs from sequential output".into());
     }
@@ -680,9 +680,9 @@ fn time_sweep(
 ) -> Result<f64, Box<dyn Error>> {
     let started = Instant::now();
     let values = if worker_count == 1 {
-        implement_pack_sequential(pack)?
+        implement_cluster_sequential(pack)?
     } else {
-        implement_pack_with_parallelism(pack, worker_count)?
+        implement_cluster_with_parallelism(pack, worker_count)?
     };
     let elapsed_ms = started.elapsed().as_secs_f64() * 1000.0;
     if matrix_result_bits(&values)? != expected {
@@ -730,9 +730,9 @@ fn time_projection(
 ) -> Result<f64, Box<dyn Error>> {
     let started = Instant::now();
     let result = if worker_count == 1 {
-        implement_pack_sequential(pack)?
+        implement_cluster_sequential(pack)?
     } else {
-        implement_pack_with_parallelism(pack, worker_count)?
+        implement_cluster_with_parallelism(pack, worker_count)?
     };
     let elapsed_ms = started.elapsed().as_secs_f64() * 1000.0;
     let actual = float_results(&result)?;
@@ -1034,7 +1034,7 @@ fn float_results(values: &[PyacValue]) -> Result<Vec<f64>, Box<dyn Error>> {
         .collect())
 }
 
-fn projection_pack() -> Result<Vec<u8>, Box<dyn Error>> {
+fn projection_cluster() -> Result<Vec<u8>, Box<dyn Error>> {
     let input = (0..WIDTH)
         .map(|lane| (lane % 11) as f32 / 13.0 - 0.25)
         .collect::<Vec<_>>();
@@ -1061,11 +1061,11 @@ fn projection_pack() -> Result<Vec<u8>, Box<dyn Error>> {
     Ok(encode_pack(&codelets)?)
 }
 
-fn rowwise_matrix_product_pack() -> Result<Vec<u8>, Box<dyn Error>> {
-    rowwise_matrix_product_pack_for_row(WIDTH / 2)
+fn rowwise_matrix_product_cluster() -> Result<Vec<u8>, Box<dyn Error>> {
+    rowwise_matrix_product_cluster_for_row(WIDTH / 2)
 }
 
-fn rowwise_matrix_product_pack_for_row(selected_row: usize) -> Result<Vec<u8>, Box<dyn Error>> {
+fn rowwise_matrix_product_cluster_for_row(selected_row: usize) -> Result<Vec<u8>, Box<dyn Error>> {
     if selected_row >= WIDTH {
         return Err(format!("row {selected_row} is outside the {WIDTH}-row matrix").into());
     }
@@ -1093,7 +1093,7 @@ fn rowwise_matrix_product_pack_for_row(selected_row: usize) -> Result<Vec<u8>, B
     Ok(encode_pack(&codelets)?)
 }
 
-fn rowwise_matrix_product_batch_pack(
+fn rowwise_matrix_product_batch_cluster(
     row_start: usize,
     row_count: usize,
 ) -> Result<Vec<u8>, Box<dyn Error>> {
@@ -1506,18 +1506,18 @@ fn push_u16_vector(tokens: &mut Vec<u32>, values: &[u16]) {
 #[cfg(test)]
 mod tests {
     use super::{
-        PARAGRAPH_MOOD, WIDTH, addenda_projection_program, decode_pack, projection_pack,
-        rowwise_matrix_product_batch_pack, rowwise_matrix_product_pack,
+        PARAGRAPH_MOOD, WIDTH, addenda_projection_program, decode_pack, projection_cluster,
+        rowwise_matrix_product_batch_cluster, rowwise_matrix_product_cluster,
     };
 
     #[test]
     fn host_parallel_projection_matches_the_sequential_reference() {
-        let pack = decode_pack(&projection_pack().expect("projection pack"))
+        let pack = decode_pack(&projection_cluster().expect("projection pack"))
             .expect("valid projection pack");
-        let sequential = pyac::implement_pack_sequential(&pack).expect("sequential CPU result");
+        let sequential = pyac::implement_cluster_sequential(&pack).expect("sequential CPU result");
         let parallel =
-            pyac::implement_pack_with_parallelism(&pack, 4).expect("four-worker CPU result");
-        let default = pyac::implement_pack(&pack).expect("default CPU result");
+            pyac::implement_cluster_with_parallelism(&pack, 4).expect("four-worker CPU result");
+        let default = pyac::implement_cluster(&pack).expect("default CPU result");
 
         assert_eq!(parallel, sequential);
         assert_eq!(default, sequential);
@@ -1538,11 +1538,11 @@ mod tests {
 
     #[test]
     fn rowwise_matrix_product_matches_sequential_and_parallel_cpu_execution() {
-        let pack = decode_pack(&rowwise_matrix_product_pack().expect("rowwise matrix pack"))
+        let pack = decode_pack(&rowwise_matrix_product_cluster().expect("rowwise matrix pack"))
             .expect("valid rowwise matrix pack");
-        let sequential = pyac::implement_pack_sequential(&pack).expect("sequential CPU result");
+        let sequential = pyac::implement_cluster_sequential(&pack).expect("sequential CPU result");
         let parallel =
-            pyac::implement_pack_with_parallelism(&pack, 4).expect("four-worker CPU result");
+            pyac::implement_cluster_with_parallelism(&pack, 4).expect("four-worker CPU result");
 
         assert_eq!(parallel, sequential);
         let values = super::float_results(&sequential).expect("float32 output row");
@@ -1550,9 +1550,9 @@ mod tests {
     }
 
     #[test]
-    fn matrix_sweep_packet_supports_more_than_64_rows_in_one_pack() {
+    fn matrix_sweep_packet_supports_more_than_64_rows_in_one_cluster() {
         const TEST_ROWS: usize = 72;
-        let bytes = rowwise_matrix_product_batch_pack(0, TEST_ROWS).expect("72-row sweep pack");
+        let bytes = rowwise_matrix_product_batch_cluster(0, TEST_ROWS).expect("72-row sweep pack");
         let pack = decode_pack(&bytes).expect("valid sectioned matrix sweep batch");
         let executable_codelet_count = pyac::prepare_storage_sections(&pack.codelets)
             .expect("matrix sweep storage sections")
@@ -1568,9 +1568,9 @@ mod tests {
         )
         .expect("scan all section headers");
         assert_eq!(scan_count, TEST_ROWS);
-        let sequential = pyac::implement_pack_sequential(&pack).expect("sequential CPU result");
+        let sequential = pyac::implement_cluster_sequential(&pack).expect("sequential CPU result");
         let parallel =
-            pyac::implement_pack_with_parallelism(&pack, 2).expect("two-worker CPU result");
+            pyac::implement_cluster_with_parallelism(&pack, 2).expect("two-worker CPU result");
 
         assert_eq!(parallel, sequential);
         let rows = super::matrix_result_bits(&sequential).expect("float32 result rows");
@@ -1580,10 +1580,10 @@ mod tests {
         assert_ne!(rows[0], rows[1]);
 
         let single_pack = decode_pack(
-            &super::rowwise_matrix_product_pack_for_row(0).expect("row zero matrix pack"),
+            &super::rowwise_matrix_product_cluster_for_row(0).expect("row zero matrix pack"),
         )
         .expect("valid row zero matrix pack");
-        let single = pyac::implement_pack_sequential(&single_pack).expect("row zero CPU result");
+        let single = pyac::implement_cluster_sequential(&single_pack).expect("row zero CPU result");
         assert_eq!(
             super::matrix_result_bits(&single).expect("row zero output"),
             [rows[0].clone()]

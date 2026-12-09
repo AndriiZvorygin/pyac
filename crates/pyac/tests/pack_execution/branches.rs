@@ -1,6 +1,6 @@
 //! Pack execution: conditionals, boolean locals, and branch selection.
 
-use pyac::{PyacValue, WORDS_PER_CODELET, decode_pack, encode_pack, implement_pack};
+use pyac::{PyacValue, WORDS_PER_CODELET, decode_pack, encode_pack, implement_cluster};
 
 use super::fixtures::*;
 
@@ -247,7 +247,7 @@ fn initializes_mutates_and_returns_a_boolean_local() {
     assert_eq!(result.error, 0, "{result:?}");
     assert_eq!(result.value_kind, pyac_vliw_core::VALUE_BOOLEAN);
     assert_eq!(result.values[0], 0);
-    assert_eq!(implement_pack(&pack), Ok(vec![PyacValue::Boolean(false)]));
+    assert_eq!(implement_cluster(&pack), Ok(vec![PyacValue::Boolean(false)]));
 }
 
 #[test]
@@ -277,7 +277,7 @@ fn binds_boolean_case_arguments_to_typed_this_local_declarations() {
     assert_eq!(result.error, 0, "{result:?}");
     assert_eq!(result.value_kind, pyac_vliw_core::VALUE_BOOLEAN);
     assert_eq!(result.values[0], 1);
-    assert_eq!(implement_pack(&pack), Ok(vec![PyacValue::Boolean(true)]));
+    assert_eq!(implement_cluster(&pack), Ok(vec![PyacValue::Boolean(true)]));
 }
 
 #[test]
@@ -313,7 +313,7 @@ fn composes_local_comparison_leaves_in_programlet_branches() {
     let bytes = encode_pack(&BOOLEAN_LOCAL_COMPARISON_BRANCH_PROGRAMLET)
         .expect("boolean comparison branch pack fits");
     let pack = decode_pack(&bytes).expect("boolean comparison branch pack decodes");
-    assert_eq!(implement_pack(&pack), Ok(vec![PyacValue::Unsigned(1)]));
+    assert_eq!(implement_cluster(&pack), Ok(vec![PyacValue::Unsigned(1)]));
 
     let mut false_branch = BOOLEAN_LOCAL_COMPARISON_BRANCH_PROGRAMLET;
     false_branch[7][2] = 2;
@@ -322,7 +322,7 @@ fn composes_local_comparison_leaves_in_programlet_branches() {
     assert_eq!(direct_false.values[0], 2);
     let bytes = encode_pack(&false_branch).expect("false branch pack fits");
     let pack = decode_pack(&bytes).expect("false branch pack decodes");
-    assert_eq!(implement_pack(&pack), Ok(vec![PyacValue::Unsigned(2)]));
+    assert_eq!(implement_cluster(&pack), Ok(vec![PyacValue::Unsigned(2)]));
 }
 
 #[test]
@@ -364,7 +364,7 @@ fn preserves_boolean_types_through_branch_calls_and_returns() {
 
     let bytes = encode_pack(&BOOLEAN_CALL_PROGRAMLET).expect("bool programlet pack fits");
     assert_eq!(
-        implement_pack(&decode_pack(&bytes).expect("bool pack decodes")),
+        implement_cluster(&decode_pack(&bytes).expect("bool pack decodes")),
         Ok(vec![PyacValue::Boolean(true)])
     );
 
