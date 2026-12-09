@@ -119,7 +119,7 @@ pub(super) fn encode_dictionaryEntry_v9(
     if entry.identifier.is_empty() {
         return Err(DictionaryVolumeError::InvalidEntry("key must be non-empty"));
     }
-    let source = super::interpret::entry_source(entry).map_err(|error| {
+    let source = super::interpret::dictionaryEntry_base(entry).map_err(|error| {
         DictionaryVolumeError::InvalidEntry(Box::leak(error.to_string().into_boxed_str()))
     })?;
     let mut output = Vec::new();

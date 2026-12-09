@@ -150,13 +150,13 @@ pub fn decode_pyac_source(volume: &DictionaryVolume) -> Result<String, DecodeErr
     let mut out = String::new();
     write_profile(&volume.metadata, &mut out)?;
     for entry in &volume.entries {
-        out.push_str(&entry_source(entry)?);
+        out.push_str(&dictionaryEntry_base(entry)?);
     }
     out.push_str(&format!("{}\n", spell(PARAGRAPH)));
     Ok(out)
 }
 
-pub(super) fn entry_source(entry: &DictionaryVolumeEntry) -> Result<String, DecodeError> {
+pub(super) fn dictionaryEntry_base(entry: &DictionaryVolumeEntry) -> Result<String, DecodeError> {
     let mut out = String::new();
     write_declaration(&entry.identifier, &mut out)?;
     write_entry(entry, &mut out)?;
