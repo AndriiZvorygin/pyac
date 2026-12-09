@@ -141,7 +141,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             let key = if self.version_eight {
                 v8_declaration_key(&sentence)?
             } else {
-                entry_marker_key(&sentence)?
+                read_dictionaryEntry_identifier(&sentence)?
             };
             if let Some(key) = key {
                 if rows.last().is_some_and(|(previous, previous_offset)| {
@@ -321,7 +321,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     }
 }
 
-fn entry_marker_key(
+fn read_dictionaryEntry_identifier(
     sentence: &super::understandable_hearing::Sentence,
 ) -> Result<Option<Vec<u16>>, DictionaryReadError> {
     let mut cursor = 0;
