@@ -112,7 +112,7 @@ impl WordNetGraph {
     pub fn synsets_for_surface(&self, surface: &str) -> Vec<&Synset> {
         let mut found: Vec<&Synset> = Vec::new();
         let mut seen = std::collections::BTreeSet::new();
-        for candidate in lookup_forms(surface) {
+        for candidate in lookup_spelling(surface) {
             let Some(ids) = self.lemmas.get(&candidate) else {
                 continue;
             };
@@ -155,7 +155,7 @@ impl WordNetGraph {
 }
 
 /// The spellings to try for one dictionary surface, in priority order.
-fn lookup_forms(surface: &str) -> Vec<String> {
+fn lookup_spelling(surface: &str) -> Vec<String> {
     let mut forms = Vec::with_capacity(4);
     let mut push = |form: String| {
         if !forms.contains(&form) {
