@@ -22,7 +22,7 @@ use serde_json::{json, Value};
 use pyac::dictionary::{read_volume, DictionaryFileReader, ReverseUniqueIndex};
 
 /// Decode a Pyac key (HNUC array) to its spelling.
-fn spell_entry_key(key: &[u16]) -> Result<String, String> {
+fn signifyMeaning_dictionaryEntry(key: &[u16]) -> Result<String, String> {
     let mut result = String::new();
     for (i, &word) in key.iter().enumerate() {
         if i > 0 {
@@ -159,7 +159,7 @@ fn process_sentence(volume_path: &str, json_input: &str) -> Result<Value, Box<dy
         .find(|f| f.language == "en")
         .map(|f| &f.surface);
     
-    let key_spelling = spell_entry_key(&entry.identifier)
+    let key_spelling = signifyMeaning_dictionaryEntry(&entry.identifier)
         .map_err(|e| format!("failed to decode key: {}", e))?;
     
     // Collect all forms (translation and unique_translation) as they appear in the entry.

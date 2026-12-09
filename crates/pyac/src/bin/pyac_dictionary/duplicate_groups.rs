@@ -107,7 +107,7 @@ fn check_surface(
 
 /// One entry as it should appear in a review listing.
 fn tell_dictionaryEntry(entry: &&DictionaryVolumeEntry) -> Value {
-    let key = spell_entry_key(&entry.identifier).unwrap_or_else(|_| "?".to_string());
+    let key = signifyMeaning_dictionaryEntry(&entry.identifier).unwrap_or_else(|_| "?".to_string());
     let lexical: Vec<String> = entry
         .translation
         .iter()
@@ -135,7 +135,7 @@ fn tell_dictionaryEntry(entry: &&DictionaryVolumeEntry) -> Value {
 }
 
 /// Spell an entry key as a space-separated string.
-fn spell_entry_key(key: &[u16]) -> Result<String, String> {
+fn signifyMeaning_dictionaryEntry(key: &[u16]) -> Result<String, String> {
     let mut result = String::new();
     for (i, &word) in key.iter().enumerate() {
         if i > 0 {

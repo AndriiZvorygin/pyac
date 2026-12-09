@@ -49,7 +49,7 @@ pub(super) fn apply_unique_violations(
     let mut unique_to_entries: HashMap<String, Vec<String>> = HashMap::new();
     for entry in &volume.entries {
         if let Some(unique_form) = entry.unique_translation.first() {
-            let key_str = spell_entry_key(&entry.identifier)?;
+            let key_str = signifyMeaning_dictionaryEntry(&entry.identifier)?;
             unique_to_entries
                 .entry(unique_form.surface.clone())
                 .or_default()
@@ -90,7 +90,7 @@ pub(super) fn apply_unique_violations(
 }
 
 /// Spell an entry key as a space-separated string.
-fn spell_entry_key(key: &[u16]) -> Result<String, String> {
+fn signifyMeaning_dictionaryEntry(key: &[u16]) -> Result<String, String> {
     let mut result = String::new();
     for (i, &word) in key.iter().enumerate() {
         if i > 0 {

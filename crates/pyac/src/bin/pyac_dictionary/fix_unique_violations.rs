@@ -50,7 +50,7 @@ fn analyze_violations(args: &[String]) -> Result<Value, Box<dyn std::error::Erro
     let mut multiple_unique = Vec::new();
     for entry in &volume.entries {
         if entry.unique_translation.len() > 1 {
-            let key_str = spell_entry_key(&entry.identifier)?;
+            let key_str = signifyMeaning_dictionaryEntry(&entry.identifier)?;
             let forms: Vec<String> = entry.unique_translation.iter()
                 .map(|f| f.surface.clone())
                 .collect();
@@ -65,7 +65,7 @@ fn analyze_violations(args: &[String]) -> Result<Value, Box<dyn std::error::Erro
     let mut unique_to_entries: HashMap<String, Vec<String>> = HashMap::new();
     for entry in &volume.entries {
         if let Some(unique_form) = entry.unique_translation.first() {
-            let key_str = spell_entry_key(&entry.identifier)?;
+            let key_str = signifyMeaning_dictionaryEntry(&entry.identifier)?;
             unique_to_entries
                 .entry(unique_form.surface.clone())
                 .or_default()
@@ -87,7 +87,7 @@ fn analyze_violations(args: &[String]) -> Result<Value, Box<dyn std::error::Erro
     let mut without_unique = Vec::new();
     for entry in &volume.entries {
         if entry.unique_translation.is_empty() {
-            let key_str = spell_entry_key(&entry.identifier)?;
+            let key_str = signifyMeaning_dictionaryEntry(&entry.identifier)?;
             let lexical: Vec<String> = entry.translation.iter()
                 .filter(|f| f.language == "en")
                 .map(|f| f.surface.clone())
@@ -114,7 +114,7 @@ fn analyze_violations(args: &[String]) -> Result<Value, Box<dyn std::error::Erro
 }
 
 /// Spell an entry key as a space-separated string.
-fn spell_entry_key(key: &[u16]) -> Result<String, String> {
+fn signifyMeaning_dictionaryEntry(key: &[u16]) -> Result<String, String> {
     let mut result = String::new();
     for (i, &word) in key.iter().enumerate() {
         if i > 0 {

@@ -40,7 +40,7 @@ pub(super) fn fix_unique_translations_impl(
     // Find entries with multiple unique translations
     for entry in &volume.entries {
         if entry.unique_translation.len() > 1 {
-            let key_str = spell_entry_key(&entry.identifier)?;
+            let key_str = signifyMeaning_dictionaryEntry(&entry.identifier)?;
             let forms: Vec<String> = entry.unique_translation.iter()
                 .map(|f| f.surface.clone())
                 .collect();
@@ -96,7 +96,7 @@ fn choose_unique_translation(forms: &[String]) -> String {
 }
 
 /// Spell an entry key as a space-separated string.
-fn spell_entry_key(key: &[u16]) -> Result<String, String> {
+fn signifyMeaning_dictionaryEntry(key: &[u16]) -> Result<String, String> {
     let mut result = String::new();
     for (i, &word) in key.iter().enumerate() {
         if i > 0 {
