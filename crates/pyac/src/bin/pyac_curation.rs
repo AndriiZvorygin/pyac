@@ -11,7 +11,7 @@ use pyac::dictionary::{
 };
 use unicode_normalization::UnicodeNormalization;
 
-use super::{dictionary_path, locale_language, spell_key};
+use super::{dictionary_path, locale_language, key_spelling};
 
 const MAX_COMPONENT_CANDIDATES: usize = 8;
 const MAX_PHRASE_CANDIDATES: usize = 20;
@@ -149,7 +149,7 @@ pub(super) fn add_compound(args: &[String]) -> Result<bool, String> {
     }
     for word in &request.key {
         if !volume.entries.iter().any(|entry| entry.identifier == [*word]) {
-            let atom = spell_key(&[*word])?;
+            let atom = key_spelling(&[*word])?;
             return Err(format!(
                 "compound part {atom} has no canonical dictionary entry"
             ));
@@ -258,7 +258,7 @@ impl AddCompound {
                     .map_err(|error| format!("invalid Pyac atom {atom:?}: {error:?}"))
             })
             .collect::<Result<Vec<_>, _>>()?;
-        let spelling = spell_key(&key)?;
+        let spelling = key_spelling(&key)?;
         let mut request = Self {
             spelling,
             key,
@@ -460,7 +460,7 @@ pub(super) fn link(args: &[String]) -> Result<bool, String> {
         );
     }
 
-    let report = super::linker::plan(&volume, &graph, sumo.as_ref(), spell_key);
+    let report = super::linker::plan(&volume, &graph, sumo.as_ref(), key_spelling);
     let mut entries_with_source_gloss = 0usize;
     let mut entries_without_source_gloss = 0usize;
     let mut unpaired_sources = BTreeMap::<String, usize>::new();
@@ -1018,7 +1018,7 @@ fn link_wiktionary(args: &[String]) -> Result<bool, String> {
         );
     }
 
-    let report = super::wiktionary::plan(&volume, spell_key, only.as_deref())?;
+    let report = super::wiktionary::plan(&volume, key_spelling, only.as_deref())?;
     println!(
         "Wiktionary {}: {} articles with English definitions; {} entries had no article; {} had no English form.",
         "en_all_nopic_2026-08",
@@ -1168,7 +1168,7 @@ fn print_candidates(
             .canonical_key_at_offset(*offset)
             .map_err(|error| error.to_string())?
             .ok_or_else(|| "search result has no Pyac key".to_owned())?;
-        let spelling = spell_key(&key)?;
+        let spelling = key_spelling(&key)?;
         let entry = reader
             .dictionaryEntry_data_for_key(&key)
             .map_err(|error| error.to_string())?

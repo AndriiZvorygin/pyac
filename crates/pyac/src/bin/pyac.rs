@@ -237,7 +237,7 @@ fn run(args: &[String]) -> Result<bool, String> {
             .map_err(|error| error.to_string())?
             .ok_or_else(|| "lookup result has no canonical computer address".to_owned())?;
 
-        let spelling = spell_key(&key)?;
+        let spelling = key_spelling(&key)?;
         let entry = reader
             .dictionaryEntry_data_for_key(&key)
             .map_err(|error| error.to_string())?
@@ -285,7 +285,7 @@ fn run(args: &[String]) -> Result<bool, String> {
 }
 
 
-fn spell_key(key: &[u16]) -> Result<String, String> {
+fn key_spelling(key: &[u16]) -> Result<String, String> {
     let mut spelling = String::new();
     for (position, word) in key.iter().enumerate() {
         let mut buffer = [0u8; 5];
