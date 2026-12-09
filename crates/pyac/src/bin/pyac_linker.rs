@@ -159,7 +159,7 @@ pub fn is_grammar(entry: &DictionaryVolumeEntry) -> bool {
 }
 
 /// Whether an entry already cites WordNet.
-pub fn has_wordnet_link(entry: &DictionaryVolumeEntry) -> bool {
+pub fn wordnet_reference(entry: &DictionaryVolumeEntry) -> bool {
     entry
         .source_links
         .iter()
@@ -398,7 +398,7 @@ pub fn plan(
             report.already_covered += 1;
             continue;
         }
-        if has_wordnet_link(entry) {
+        if wordnet_reference(entry) {
             report.already_linked += 1;
         }
         if is_grammar(entry) {
