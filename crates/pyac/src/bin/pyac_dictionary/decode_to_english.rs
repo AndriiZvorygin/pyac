@@ -30,16 +30,7 @@ pub(super) fn decode_to_english(
     let volume = read_volume(&file)?;
 
     // Build lookup table: Pyac word -> English unique translation.
-    // Prefer unique translations over lexical forms for grammar terms.
-    let mut lookup: HashMap<String, String> = HashMap::new();
-    for entry in &volume.entries {
-        let key_words = key_spelling(&entry.identifier)?;
-        if let Some(form) = entry.unique_translation.iter().find(|f| f.language == "en") {
-            lookup.insert(key_words, form.surface.clone());
-        } else if let Some(form) = entry.translation.iter().find(|f| f.language == "en") {
-            lookup.insert(key_words, form.surface.clone());
-        }
-    }
+    let lookup = translation_lookup(&volume)?;
 
     // Render every entry, grouped by the first two characters of its key.
     let mut shards: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
@@ -88,12 +79,33 @@ pub(super) fn decode_to_english(
     }))
 }
 
+/// The table the entry renderer consults for grammar markers: every entry's
+/// key spelling mapped to its English handle — the unique translation when it
+/// has one, otherwise the plain translation.
+///
+/// **translation**, Pyac key `ryan` (the `ryan` row; the unique handle is
+/// `nwuk ryan`): a surface in another language carried for one entry.
+pub(super) fn translation_lookup(
+    volume: &pyac::dictionary::DictionaryVolume,
+) -> Result<HashMap<String, String>, String> {
+    let mut lookup: HashMap<String, String> = HashMap::new();
+    for entry in &volume.entries {
+        let key_words = key_spelling(&entry.identifier)?;
+        if let Some(form) = entry.unique_translation.iter().find(|f| f.language == "en") {
+            lookup.insert(key_words, form.surface.clone());
+        } else if let Some(form) = entry.translation.iter().find(|f| f.language == "en") {
+            lookup.insert(key_words, form.surface.clone());
+        }
+    }
+    Ok(lookup)
+}
+
 /// Decode a single entry into 1:1 English.
 ///
 /// Translates Pyac grammar markers to English by looking them up in the
 /// dictionary. No punctuation except quotation marks. No whitespace reliance.
 /// Speakable language.
-fn tell_dictionaryEntry_englishLanguage(
+pub(super) fn tell_dictionaryEntry_englishLanguage(
     entry: &pyac::dictionary::DictionaryVolumeEntry,
     lookup: &HashMap<String, String>,
     out: &mut String,

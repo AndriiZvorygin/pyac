@@ -51,7 +51,17 @@ pub(super) fn surface(args: &[String]) -> Result<Value, Box<dyn std::error::Erro
     }))
 }
 
-pub(super) fn surface_entries(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
+/// Find entries whose lexical surface matches `surface` in the given
+/// language, and return each match as readable text — the entry's spelling,
+/// translations, unique translations, source links, and glosses — in place
+/// of raw codelet bytes.
+///
+/// **search**, Pyac key `tsoc fret` (Open English WordNet 2025
+/// `v:01318273-v`): *"try to locate or discover, or try to establish the
+/// existence of"*.
+/// **dictionary entry**, Pyac key `tlat kwon`: the record one Pyac spelling
+/// owns in the volume, named by the declaration that opens its rows.
+pub(super) fn search_dictionaryEntry(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 4) {
         return Err(usage().into());
     }
@@ -62,18 +72,44 @@ pub(super) fn surface_entries(args: &[String]) -> Result<Value, Box<dyn std::err
     let open_ms = open_start.elapsed().as_secs_f64() * 1000.0;
     let lookup_start = Instant::now();
     let offsets = reader.lookup_surface(&args[2], &args[3])?;
-    let matches = offsets
-    .iter()
-    .map(|offset| {
-        Ok(json!({
-            "offset": offset,
-            "codelets": reader.read_dictionaryEntry_at(*offset)?.iter().map(|codelet| codelet.to_vec()).collect::<Vec<_>>()
-        }))
-    })
-    .collect::<Result<Vec<_>, pyac::dictionary::DictionaryReadError>>()?;
+    // A posting resolves to readable text through its canonical key: the volume
+    // is read once, and each offset finds the entry that carries it. An empty
+    // result skips the read.
+    let matches = if offsets.is_empty() {
+        Vec::new()
+    } else {
+        let volume = read_volume(fs::File::open(path)?)?;
+        let lookup = super::decode_to_english::translation_lookup(&volume)?;
+        offsets
+            .iter()
+            .map(|offset| {
+                let key = reader.canonical_key_at_offset(*offset)?.ok_or(
+                    pyac::dictionary::DictionaryReadError::InvalidRecord(
+                        "lookup posting has no canonical key",
+                    ),
+                )?;
+                let entry = volume
+                    .entries
+                    .iter()
+                    .find(|entry| entry.identifier == key)
+                    .ok_or(pyac::dictionary::DictionaryReadError::MissingEntry(
+                        key.clone(),
+                    ))?;
+                let mut text = String::new();
+                super::decode_to_english::tell_dictionaryEntry_englishLanguage(
+                    entry, &lookup, &mut text,
+                )?;
+                Ok(json!({
+                    "offset": offset,
+                    "key": key,
+                    "text": text,
+                }))
+            })
+            .collect::<Result<Vec<_>, Box<dyn std::error::Error>>>()?
+    };
     let lookup_ns = lookup_start.elapsed().as_nanos();
     Ok(json!({
-        "command": "surface-entries", "path": path, "language": args[2], "surface": args[3],
+        "command": "search-dictionaryEntry", "path": path, "language": args[2], "surface": args[3],
         "matches": matches, "volumeBytes": size, "openMs": open_ms,
         "lookupNs": lookup_ns
     }))

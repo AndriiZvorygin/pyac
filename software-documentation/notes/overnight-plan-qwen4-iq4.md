@@ -247,9 +247,9 @@ Rules for this task:
 
   If `key` returns `"codelets":[]` or `"hasDefinition":false`, the entry did not
   resolve — check your hex conversion before concluding anything.
-- **`surface-entries … en <word>` finds English surfaces.** Use it to check
+- **`search-dictionaryEntry … en <word>` finds English surfaces.** Use it to check
   whether a candidate word is already an entry's translation
-  (`~/.cargo/bin/cargo run --release --bin pyac-dictionary -- surface-entries
+  (`~/.cargo/bin/cargo run --release --bin pyac-dictionary -- search-dictionaryEntry
   kwon/reference.pyac en wing`). It answers "does this word exist", not
   "what does this word mean".
 - The gate does not split compound uniques. `rendered-fat` does not license

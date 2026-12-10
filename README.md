@@ -56,7 +56,7 @@ cargo run --release --bin pyac-dictionary -- \
   compile dictionary dictionary/reference.pyac
 
 # what the volume says about a word
-cargo run --release --bin pyac-dictionary -- surface-entries \
+cargo run --release --bin pyac-dictionary -- search-dictionaryEntry \
   dictionary/reference.pyac en "noun class"
 
 # apportion the volume back into the committed source layout

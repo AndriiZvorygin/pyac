@@ -80,7 +80,7 @@ $CARGO run --release --bin pyac-dictionary -- \
 
 # find entries by English surface
 $CARGO run --release --bin pyac-dictionary -- \
-  surface-entries kwon/reference.pyac en wing
+  search-dictionaryEntry kwon/reference.pyac en wing
 
 # find entries by definition text
 $CARGO run --release --bin pyac-dictionary -- \

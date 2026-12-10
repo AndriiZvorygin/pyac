@@ -5,7 +5,7 @@
 //! same set the naming gate builds (`pyac::dictionary::concept_words_from_authored_source`).
 //!
 //! It exists because the obvious workflow is wrong. A gloss search —
-//! `surface-entries` or `definition-search` — returns a hit for any word that
+//! `search-dictionaryEntry` or `definition-search` — returns a hit for any word that
 //! appears anywhere in a translation, including inside a longer compound. An
 //! agent that asks "does the dictionary know `render`?" is told yes, eleven times,
 //! and every one of those hits is a compound about fat. The gate rejects the name.

@@ -53,7 +53,7 @@ cargo run --release --bin pyac-dictionary -- verify  /tmp/v.pyac
 cargo run --release --bin pyac-dictionary -- apportion-to-glyph dictionary/reference.pyac dictionary
 
 # what the volume says
-cargo run --release --bin pyac-dictionary -- surface-entries dictionary/reference.pyac fr "…"
+cargo run --release --bin pyac-dictionary -- search-dictionaryEntry dictionary/reference.pyac fr "…"
 cargo run --release --bin pyac-dictionary -- entry   dictionary/reference.pyac 0x253e
 
 # the volume back to source, and back again: both byte-identical

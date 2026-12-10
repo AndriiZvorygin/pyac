@@ -514,15 +514,26 @@ fn compiled_cli_examines_looks_up_and_measures_a_volume() {
     assert!(inspected["openMs"].as_f64().is_some());
 
     let surface = run(&["surface", volume_arg, "fr", "dictionnaire"]);
-    let surface_entries = run(&["surface-entries", volume_arg, "fr", "dictionnaire"]);
-    let offset = surface_entries["matches"][0]["offset"].clone();
+    let searched = run(&[
+        "search-dictionaryEntry",
+        volume_arg,
+        "fr",
+        "dictionnaire",
+    ]);
+    let offset = searched["matches"][0]["offset"].clone();
     assert_eq!(surface["matches"], serde_json::json!([offset]));
-    assert!(
-        !surface_entries["matches"][0]["codelets"]
-            .as_array()
-            .unwrap()
-            .is_empty()
+    assert_eq!(
+        searched["matches"][0]["key"],
+        serde_json::json!([0xa96a, 0x6c22])
     );
+    let text = searched["matches"][0]["text"]
+        .as_str()
+        .expect("the search returns each entry as readable text, not codelet bytes");
+    assert!(
+        text.contains("dictionnaire"),
+        "the readable text carries the entry's own surface: {text}"
+    );
+    assert!(searched["matches"][0]["text"].as_array().is_none());
     assert!(surface["lookupNs"].as_u64().is_some());
 
     let source = run(&[

@@ -146,7 +146,7 @@ cargo test --release                       # green with no volume present
 cargo run --release --bin pyac-dictionary -- compile-from-glyph kwon /tmp/v.pyac
 cargo run --release --bin pyac-dictionary -- verify  /tmp/v.pyac
 cargo run --release --bin pyac-dictionary -- decode-to-glyph  /tmp/v.pyac /tmp/v.pya
-cargo run --release --bin pyac-dictionary -- surface-entries /tmp/v.pyac en "signature"
+cargo run --release --bin pyac-dictionary -- search-dictionaryEntry /tmp/v.pyac en "signature"
 
 # regenerate glyph files from a live volume edit
 cargo run --release --bin pyac-dictionary -- apportion-to-glyph /tmp/v.pyac kwon
@@ -267,7 +267,7 @@ but `decode … | head` is not — it fills the transcript with half a vocabular
   sibling, not a dependency. If something is missing here, add it here. The
   authoritative source for vocabulary, grammar cases, and word identities is
   this repo's dictionary volume (`kwon/reference.pyac`) and glyph source
-  (`kwon/*.pya`). Use `pyac-dictionary lookup-entry`, `surface-entries`,
+  (`kwon/*.pya`). Use `pyac-dictionary lookup-entry`, `search-dictionaryEntry`,
   and the Rust tooling to resolve any question about a word or case. The
   grammar reference at `software-documentation/design-specification/pyac-grammar-reference.md` is derived from this
   repo's data and should be kept in sync when dictionary entries change.
@@ -368,7 +368,7 @@ The extraction is deliberate and narrow; keeping it narrow is the work.
 
 **For vocabulary and grammar questions**, use these sources in order:
 1. `pyac-dictionary lookup-entry kwon/reference.pyac "<spelling>"` — full entry (a Pyac **spelling**, e.g. `"hkom tyac"`; an English word fails with `failed to parse Pyac key`) with definition, unique translation, lexical forms, and source links
-2. `pyac-dictionary surface-entries kwon/reference.pyac en "<term>"` — find entries by English gloss
+2. `pyac-dictionary search-dictionaryEntry kwon/reference.pyac en "<term>"` — find entries by English gloss
 3. `kwon/*.pya` glyph source — the authored ground truth before compilation
 4. `software-documentation/design-specification/pyac-grammar-reference.md` — quick-reference for cases, type markers, and the compositional grid (derived from this repo's data)
 
