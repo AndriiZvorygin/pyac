@@ -109,7 +109,7 @@ impl WordNetGraph {
     /// WordNet writes a multi-word lemma with a space or a hyphen, while the
     /// dictionary stores one with an underscore, so both are tried. The lookup is
     /// case-insensitive: WordNet keeps proper nouns capitalised.
-    pub fn synsets_for_surface(&self, surface: &str) -> Vec<&Synset> {
+    pub fn synset_for_surface(&self, surface: &str) -> Vec<&Synset> {
         let mut found: Vec<&Synset> = Vec::new();
         let mut seen = std::collections::BTreeSet::new();
         for candidate in lookup_spelling(surface) {

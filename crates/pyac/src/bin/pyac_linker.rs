@@ -236,7 +236,7 @@ fn amount_dictionaryEntry(
         .filter(|form| form.language.eq_ignore_ascii_case("en"))
         .enumerate()
     {
-        let hits = graph.synsets_for_surface(&form.surface);
+        let hits = graph.synset_for_surface(&form.surface);
         if !hits.is_empty() {
             resolved_any = true;
         }
@@ -254,11 +254,11 @@ fn amount_dictionaryEntry(
                 .and_modify(|best| *best = (*best).min(order))
                 .or_insert(order);
         }
-        if graph.synsets_for_surface(&form.surface).is_empty() {
+        if graph.synset_for_surface(&form.surface).is_empty() {
             let Some(sumo) = sumo else {
                 continue;
             };
-            let hits = sumo.synsets_for_surface(&form.surface);
+            let hits = sumo.synset_for_surface(&form.surface);
             for (sense_index, target) in hits.into_iter().enumerate() {
                 let Some(synset) = graph.synset(target) else {
                     continue;
@@ -356,7 +356,7 @@ fn amount_dictionaryEntry(
 ///
 /// Sense ids can change between releases, so an id from another WordNet generation is
 /// not an anchor in this graph.
-fn known_synsets(volume: &DictionaryVolume) -> BTreeSet<String> {
+fn known_synset(volume: &DictionaryVolume) -> BTreeSet<String> {
     let mut known = BTreeSet::new();
     for entry in &volume.entries {
         for link in &entry.source_links {
@@ -387,7 +387,7 @@ pub fn plan(
     sumo: Option<&SumoCrosswalk>,
     spelling_of: impl Fn(&[u16]) -> Result<String, String>,
 ) -> LinkReport {
-    let known = known_synsets(volume);
+    let known = known_synset(volume);
     let mut claimed = known.clone();
     let mut report = LinkReport::default();
     // Lexicographic Pyac-key order makes shared-sense ownership stable across row order.

@@ -83,7 +83,7 @@ impl SumoCrosswalk {
         })
     }
 
-    pub fn synsets_for_surface(&self, surface: &str) -> Vec<&str> {
+    pub fn synset_for_surface(&self, surface: &str) -> Vec<&str> {
         let mut found = BTreeSet::new();
         for form in lookup_forms(surface) {
             if let Some(targets) = self.lemmas.get(&form) {
