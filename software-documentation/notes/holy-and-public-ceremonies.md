@@ -126,3 +126,6 @@ That note currently expresses the split as Rust module layout, which is a weaker
 statement than this one. Once the marker exists, the instrument's pure half
 should be holy ceremonies rather than merely pure functions in a module named
 purity.
+
+The QRNG/Ouija scope note (`software-documentation/notes/qrng-ouija-scope.md`)
+collects this rule together with the instrument and the substrate premise.

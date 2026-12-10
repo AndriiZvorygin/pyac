@@ -6,6 +6,9 @@ Status: design note, 2026-12-07. Revises the earlier reading of the GPT-drafted
 The previous draft had good machinery wrapped in a parapsychology pre-registration
 protocol. This note keeps the machinery and drops the protocol.
 
+The full entropy-and-steering scope (the channel, the Ouija-loop output side, and
+the substrate premise) is captured in `software-documentation/notes/qrng-ouija-scope.md`.
+
 ## What the channel is
 
 One draw is one concept. 64,618 concepts fit in a uint16 with 918 spare slots.
