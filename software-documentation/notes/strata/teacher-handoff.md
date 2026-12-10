@@ -32,11 +32,26 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-10 06:05)
+## Current state (as of 2026-12-10 08:00)
 
 - branch: `dev-vocab`
-- naming gate: `found 561 violations` / 1053 ungrounded tokens (teacher-verified
-  after C17; `cargo test --release -q --test naming_gate -- --ignored`)
+- naming gate: `found 555 violations` (teacher-verified after C19; `cargo test
+  --release -q --test naming_gate -- --ignored`)
+- **Mechanism pivot (user direction, 2026-12-10):** stop re-pointing dictionary
+  entries to ground words. The student's job is now to **rename code identifiers
+  to the relevant existing unique translation** — query the concept, read the
+  candidate unique translations + definitions, pick the one whose definition
+  matches the code's sense, rename to it (hyphenated compound → camelCase). No
+  dictionary edits, no coinage. If no existing unique translation fits the code's
+  sense, report BLOCKED (vocabulary gap → human decision). C19 was the last
+  re-point run; its verdict stands on its own merits (clean attested promotion).
+- **Discovery tool:** `scripts/dict-view.sh <concept>` prints, per matching
+  entry, the Pyac spelling (declaration line), its unique translation, and its
+  definition(s) — the filtered view the student picks from. It is a thin
+  presentation filter over `pyac-dictionary search-dictionaryEntry`; all
+  dictionary logic stays in Rust. (Open option, pending user decision: a
+  structured-JSON output mode using the case-marker/verb/mood labels defined in
+  `pyash-english-rendering.md`, instead of rendered sentences.)
 - **C17 verdict: BLOCKED with evidence** — `legacy` is a genuine vocabulary gap:
   the only entry carrying it is `hlen dlip` (unique *bequest*, "(law) a gift of
   personal property by will"), a render trap for the code's technological
@@ -53,7 +68,16 @@ it, and keeps going. The student does the renames; the teacher does not edit
   computer-readable form"). That was the only one of the nine `file` names whose
   sole ungrounded token was `file`; the other eight carry shard/operation/speech/
   lemma/identical/scored/even.
-- **C19 in flight:** grounding `section` (task `/tmp/strata-bulk-task-c19.md`).
+- **C19 verdict: PASS, gate 560 → 555** (commit `fd6268a`, teacher-signed;
+  pre-sign-off `b37942c`). Grounded bare `section` by re-pointing `pfun myoc`'s
+  unique translation (`constituent-part` → `section`) — an **attested** promotion
+  (the entry already carried `section` + `segment` as plain lexical forms), not a
+  coinage; definition "one of several parts or pieces that fit with others to
+  constitute a whole object" fits the code's storage/document-section sense; the
+  wrong-sense candidate `myoc pfun` ("written or musical") was rejected as a
+  render trap. Cleared `read_section`, `section`, `addenda_storage_section` ×3
+  (`section_range` / `section_scheduler_probe_codelets` stay blocked by
+  `range`/`codelets`). Glyph byte-identity + apportion round trips pass.
 - **Dispatch selection is now by reachable payoff, not site count.** Reachable
   payoff = the names where the word is the *sole* ungrounded token — the
   violations that actually clear if the word is grounded or renamed away.
@@ -72,7 +96,7 @@ it, and keeps going. The student does the renames; the teacher does not edit
   - **Gate-vocabulary issues, not vocabulary gaps:** `u16` 5, `float` 3,
     `uint32` 2, `f32` 2 (type tokens), `pyac` 4 (project name) — these need a
     gate exception or a dictionary decision, not grounding.
-  - **Untried, unblocked:** `section` 5 (C19) — the last big one.
+  - **Worked:** `section` 5 (C19, grounded) — the last big untried word is done.
   - **Reachable=1 tail** (each clears exactly one name): `type`
     (`addenda_argument_type`), `find` (`find_next_note`), `fix`
     (`fix_grammar_unique`), `shard` (`shard_prefix`), `window`, `seek`, `compare`
@@ -189,16 +213,17 @@ teaching is not improving; it is only spending tokens.
 
 ## Vocabulary discovery — start from what the dictionary knows
 
-Do not guess a word. First ask what the dictionary already grounds for the
-concept. The discovery move:
+Do not guess a word. First ask what the dictionary already carries for the
+concept. The discovery move (this repo has no `pyac dict from en`; the wrapper
+below is the equivalent, a thin filter over the normative Rust tooling):
 
-    pyac dict from en <concept> | grep -i 'uniq\|defin'
+    scripts/dict-view.sh <concept>
 
-This renders the entries touched by the concept and shows each one's
-unique-translation and definition lines, so you can see which senses are actually
-grounded and what they mean. Read the definitions, not the surfaces: a word that
-surfaces is not necessarily grounded, and a grounded word may mean something else
-(the render trap).
+This prints, per matching entry, the Pyac spelling (declaration line), its
+unique translation, and its definition(s) — so you can see which senses are
+actually grounded and what they mean. Read the definitions, not the surfaces: a
+word that surfaces is not necessarily grounded, and a grounded word may mean
+something else (the render trap).
 
 Worked example: searching `search` shows the entry `byah` already carries the
 unique translation `lookup` — "an operation that determines whether one or more of
@@ -237,6 +262,24 @@ C18 added two more:
   renamed to `computerFile` (`kyut hfas`, *computer-file*). The gate accepts one
   grounded part — but the compound's definition must match the function's sense
   (the render trap applies to compounds too).
+
+C19 added the pivot that supersedes the re-point path:
+
+- **C19 was the last re-point.** It grounded `section` by promoting `pfun myoc`'s
+  already-attested `section` translation into the unique slot — clean (attested,
+  sense-fit, wrong-sense `myoc pfun` rejected as a render trap), gate 560→555.
+- **Mechanism pivot (user direction):** stop re-pointing dictionary entries. From
+  C20 on, a student **renames code identifiers to the relevant existing unique
+  translation**: query the concept → read the candidate unique translations +
+  definitions → pick the one whose definition matches the code's sense → rename to
+  it (hyphenated compound → camelCase). No dictionary edits, no coinage. If no
+  existing unique translation fits the code's sense, report BLOCKED (vocabulary
+  gap → human decision). The re-point rules above are kept as context for reading
+  the run log, not as a path to use.
+- **The discovery view is the student's primary tool.** `scripts/dict-view.sh
+  <concept>` shows each matching entry's spelling, unique translation, and
+  definitions. Pick the rename target by definition (sense), never by surface
+  similarity.
 
 ## Teacher sign-off (the teacher adds this when verifying a student commit)
 
