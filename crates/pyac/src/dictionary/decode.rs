@@ -365,13 +365,13 @@ pub(super) fn decode_dictionaryEntry(
             if let Field::Clause(_, words, boundaries) = &fields[0] {
                 entry
                     .operation_signatures
-                    .push(decode_signature_sentence(words, boundaries)?);
+                    .push(decode_signatureMark_sentence(words, boundaries)?);
             }
         } else if verb == OPERATION_SIGNATURE && fields.len() == 2 {
             if let (Field::Clause(_, words, boundaries), Field::Text(_, handler)) =
                 (&fields[0], &fields[1])
             {
-                let mut signature = decode_signature_sentence(words, boundaries)?;
+                let mut signature = decode_signatureMark_sentence(words, boundaries)?;
                 signature.rust_handler = Some(handler.clone());
                 entry.operation_signatures.push(signature);
             }
@@ -382,7 +382,7 @@ pub(super) fn decode_dictionaryEntry(
 
 /// Read the dispatch sentence itself: typed inputs with case suffixes, optional
 /// output noun classes in essive under `tlic ksik`, then the verb and mood.
-pub(super) fn decode_signature_sentence(
+pub(super) fn decode_signatureMark_sentence(
     words: &[u16],
     boundaries: &[bool],
 ) -> Result<super::operation_signature::OperationSignature, DictionaryVolumeError> {
@@ -507,7 +507,7 @@ mod operation_signature_tests {
         ];
         let boundaries = [false; 5];
 
-        let signature = decode_signature_sentence(&words, &boundaries).unwrap();
+        let signature = decode_signatureMark_sentence(&words, &boundaries).unwrap();
         assert_eq!(signature.arguments.len(), 1);
         assert_eq!(
             signature.arguments[0].case_type.noun_class,
@@ -529,7 +529,7 @@ mod operation_signature_tests {
         let boundaries = [false; 5];
 
         assert!(matches!(
-            decode_signature_sentence(&words, &boundaries),
+            decode_signatureMark_sentence(&words, &boundaries),
             Err(DictionaryVolumeError::InvalidEntry(reason))
                 if reason == "operation signature name tag must follow its type words"
         ));
@@ -548,7 +548,7 @@ mod operation_signature_tests {
         ];
         let boundaries = [false, true, false, false, false, true];
 
-        let signature = decode_signature_sentence(&words, &boundaries).unwrap();
+        let signature = decode_signatureMark_sentence(&words, &boundaries).unwrap();
         assert!(signature.arguments.is_empty());
         assert_eq!(signature.results.len(), 1);
         assert_eq!(signature.results[0].noun_class, [word("bluh")]);

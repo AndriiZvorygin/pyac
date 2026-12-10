@@ -89,7 +89,7 @@ pub(crate) fn lookup_legacy_operation<R: Read + Seek>(
         let key = take_vector(words, &mut cursor)?;
         expect_word(words, &mut cursor, DESTINATION)?;
         expect_end(words, &mut cursor)?;
-        if &decode_signature(&dispatch)? == lookup {
+        if &decode_signatureMark(&dispatch)? == lookup {
             matches.push(key);
         }
         Ok(())
@@ -134,7 +134,7 @@ pub(crate) fn expect_text(
     }
     Ok(())
 }
-pub(crate) fn decode_signature(
+pub(crate) fn decode_signatureMark(
     words: &[u16],
 ) -> Result<OperationSignatureKey, DictionaryReadError> {
     let mut cursor = 0;

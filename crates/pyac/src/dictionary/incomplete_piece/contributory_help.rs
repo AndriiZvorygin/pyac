@@ -34,7 +34,7 @@ pub(super) fn line_shape(line: &str) -> Option<LineShape> {
     if ends_with_verb(words, &OPERATION_SIGNATURE) {
         if words.first() == Some(&DEPENDENT_CLAUSE) {
             let close = words.iter().rposition(|word| *word == CLAUSE_TAIL)?;
-            let signature = crate::dictionary::decode::decode_signature_sentence(
+            let signature = crate::dictionary::decode::decode_signatureMark_sentence(
                 words.get(1..close)?,
                 sentence.boundaries.get(1..close)?,
             )

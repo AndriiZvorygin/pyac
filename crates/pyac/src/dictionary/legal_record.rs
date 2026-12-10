@@ -60,7 +60,7 @@ fn vector_field(case: u16, value: &[u16]) -> Field<'_> {
     }
 }
 
-pub(super) fn signature_words(
+pub(super) fn signatureMark_words(
     signature: &OperationSignature,
 ) -> Result<Vec<u16>, DictionaryVolumeError> {
     let mut words = Vec::new();

@@ -50,7 +50,7 @@ pub fn signature_to_pyash_english(
 ```
 
 This function:
-1. Builds the signature sentence words using `signature_sentence_words`
+1. Builds the signature sentence words using `signatureMark_sentence_words`
 2. Looks up each Pyac word in the dictionary
 3. Replaces it with its English translation (or keeps the Pyac spelling if not found)
 4. Joins the parts with spaces

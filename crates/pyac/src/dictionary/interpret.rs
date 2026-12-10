@@ -352,7 +352,7 @@ fn place_dictionaryEntry(entry: &DictionaryVolumeEntry, out: &mut String) -> Res
         // The operation signature is the actual Pyash sentence, nested as the
         // source of this dispatch-table row. Result noun classes use their essive
         // marker in the same clause, before the operation verb.
-        let body = spell_words(&signature_sentence_words(signature))?;
+        let body = spell_words(&signatureMark_sentence_words(signature))?;
         if let Some(handler) = &signature.rust_handler {
             let _ = writeln!(
                 out,
@@ -403,7 +403,7 @@ fn place_dictionaryEntry(entry: &DictionaryVolumeEntry, out: &mut String) -> Res
     Ok(())
 }
 
-fn signature_sentence_words(signature: &super::operation_signature::OperationSignature) -> Vec<u16> {
+fn signatureMark_sentence_words(signature: &super::operation_signature::OperationSignature) -> Vec<u16> {
     let mut words = Vec::new();
     for argument in &signature.arguments {
         // Signature position identifies the type directly. Preserve its words
@@ -424,7 +424,7 @@ fn signature_sentence_words(signature: &super::operation_signature::OperationSig
 /// Render an operation signature as a Pyash English name.
 ///
 /// The name is the word-level translation of the signature sentence: each Pyac
-/// word in `signature_sentence_words` is looked up and replaced with its English
+/// word in `signatureMark_sentence_words` is looked up and replaced with its English
 /// equivalent. This produces a readable identifier that says what the operation
 /// does, including its argument cases and noun classes, verb, and mood.
 ///
@@ -434,7 +434,7 @@ pub fn signature_to_pyash_english(
     signature: &super::operation_signature::OperationSignature,
     lookup: &std::collections::HashMap<String, String>,
 ) -> String {
-    let words = signature_sentence_words(signature);
+    let words = signatureMark_sentence_words(signature);
     let mut parts = Vec::new();
     
     for word in &words {
@@ -464,7 +464,7 @@ pub fn validate_function_name_against_signature(
     
     // Check that the function name contains the key components.
     // The name should include at least the verb and mood translations.
-    let words = signature_sentence_words(signature);
+    let words = signatureMark_sentence_words(signature);
     let mut missing = Vec::new();
     
     for word in &words {
@@ -521,7 +521,7 @@ mod operation_signature_tests {
         };
 
         assert_eq!(
-            spell_words(&signature_sentence_words(&signature)).unwrap(),
+            spell_words(&signatureMark_sentence_words(&signature)).unwrap(),
             "bluh swih tlic ksik tyac tu"
         );
     }

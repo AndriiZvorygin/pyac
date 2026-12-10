@@ -214,7 +214,7 @@ pub(crate) fn encode_line(
     let tokens = line.split_whitespace().collect::<Vec<_>>();
     if let Some((clause_end, handler_frame)) = operation_signature_parts(&tokens) {
         let (sentence, raw_text) =
-            signature_sentence(&tokens, clause_end, handler_frame, line_number)?;
+            signatureMark_sentence(&tokens, clause_end, handler_frame, line_number)?;
         let boundaries = sentence
             .boundaries
             .iter()
@@ -288,7 +288,7 @@ fn is_text_frame(token: &str) -> bool {
 /// Build a dictionary signature record from its literal Pyac words. This keeps
 /// signature types one-to-one with the source instead of routing them through the
 /// sentence parser's quote and literal shortcuts.
-fn signature_sentence(
+fn signatureMark_sentence(
     tokens: &[&str],
     clause_end: usize,
     handler_frame: Option<&str>,

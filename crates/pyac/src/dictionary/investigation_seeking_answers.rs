@@ -209,7 +209,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 results: Vec::new(),
                 rust_handler: None,
             };
-            let signature = super::legal_record::signature_words(&signature)
+            let signature = super::legal_record::signatureMark_words(&signature)
                 .map_err(DictionaryReadError::Volume)?;
             return index
                 .operation_keys(&signature)
