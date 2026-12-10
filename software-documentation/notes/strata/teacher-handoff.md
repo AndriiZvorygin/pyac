@@ -32,10 +32,10 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-10 08:00)
+## Current state (as of 2026-12-10 10:45)
 
 - branch: `dev-vocab`
-- naming gate: `found 555 violations` (teacher-verified after C19; `cargo test
+- naming gate: `found 546 violations` (teacher-verified after C20; `cargo test
   --release -q --test naming_gate -- --ignored`)
 - **Mechanism pivot (user direction, 2026-12-10):** stop re-pointing dictionary
   entries to ground words. The student's job is now to **rename code identifiers
@@ -78,15 +78,39 @@ it, and keeps going. The student does the renames; the teacher does not edit
   render trap. Cleared `read_section`, `section`, `addenda_storage_section` ×3
   (`section_range` / `section_scheduler_probe_codelets` stay blocked by
   `range`/`codelets`). Glyph byte-identity + apportion round trips pass.
+- **C20 verdict: PASS, gate 555 → 546** (commit `cfcc4ab`, teacher-signed;
+  pre-sign-off `0ff44f9`).
+  First run under the rename pivot. The nine `source` names (each carrying
+  `source` as its *sole* ungrounded token) renamed to `informationSource` via
+  the grounded compound `hpok hsoun` (*information-source*, "a document (or
+  organization) from which information is obtained"). The nine span **two
+  senses** — entry source-citation (`source`, `lookup_source`,
+  `lookup_source_relation`, `source_keys`, `by_source`, `addenda_source`) and
+  glyph source text (`is_glyph_source`, `glyph_source_parser`,
+  `read_source_parts`) — and the compound fits both: an entry's cited corpus
+  document, and the authored `.pya` document a volume is compiled from.
+  Teacher-verified: gate 546; pure rename (35 files, 80 insertions / 80
+  deletions); dispatch + `"source"`/`"source-entries"` CLI strings preserved;
+  suite clean but for the pre-existing "di" failure; the
+  `is_glyph_informationSource` unused-import warning is pre-existing (present
+  at `be92762`), not introduced. **The teacher's pre-dispatch call was BLOCKED
+  — wrong.** The student's per-name fit check found the compound fit the
+  teacher's bare-word search missed; see the C20 lessons below.
 - **Dispatch selection is now by reachable payoff, not site count.** Reachable
   payoff = the names where the word is the *sole* ungrounded token — the
   violations that actually clear if the word is grounded or renamed away.
   Recomputed at gate 560 from the gate output (`— ungrounded words:` lines;
   full ranking in `/tmp/gate-violations-c18.txt`):
-  - **Genuine gaps (C15 closest-candidate search, no candidate):** `source` 9,
-    `codelet` 8, `numeric` 8, `text` 7, `signature` 6, `sequence` 4,
-    `operation` 3, `frame` 3, `offsets` 3 — need new dictionary entries or gate
-    exceptions (human decision). `legacy` (C17) joins this list.
+  - **Worked via rename (C20):** `source` 9 — renamed to `informationSource`
+    (grounded compound `hpok hsoun`). The C15 "genuine gap" label meant *no bare
+    re-point candidate*; a grounded hyphenated compound can still fit the sense,
+    so re-check any "gap" under the rename path before writing it off.
+  - **Genuine gaps (no fitting sense; discovery 2026-12-10):** `codelet` 8
+    (project-specific term), `numeric` 8 (no entry carries it), `text` 7 (only
+    the `text_` quirk), `signature` 6 (project term), `sequence` 4 (senses are
+    chronological/musical/logical), `operation` 3, `frame` 3, `offsets` 3 — need
+    new dictionary entries or gate exceptions (human decision). `legacy` (C17)
+    joins this list.
   - **Rejected/explored, path-1 dead:** `pack` 7 (C7: no path-1 candidate; the
     survivors are byte-packers — rename path doubtful), `code` 6 (C8), `header`
     3 (B9 render trap), `sections`/`number`/`volume`/`date` 3, `verify`/`string`/
@@ -101,10 +125,13 @@ it, and keeps going. The student does the renames; the teacher does not edit
     (`addenda_argument_type`), `find` (`find_next_note`), `fix`
     (`fix_grammar_unique`), `shard` (`shard_prefix`), `window`, `seek`, `compare`
     (`compare_lookup`). Small wins, not campaigns; dispatch after `section`.
-- **Endgame note:** path-1 grounding is saturated for common words. After
-  `section` and the reachable=1 tail, what remains is gaps (above), rejected
-  words, and gate-vocabulary tokens — i.e. human decisions (new entries, gate
-  exceptions, or accepted violations), not more dispatches.
+- **Endgame note (revised by C20):** path-1 *re-point* grounding is saturated
+  for common words, but the rename path (grounded compounds) reopens words the
+  re-point search called gaps — C20 renamed all nine `source` names via
+  *information-source*. Still genuinely stuck: project-specific terms
+  (`codelet`, `signature`), words with no fitting entry (`numeric`), and
+  gate-vocabulary tokens (`u16`, `float`, `pyac`) — those remain human
+  decisions (new entries, gate exceptions, or accepted violations).
 - The loop has moved past single-function renames. It is now (a) vocabulary
   grounding via C-series **closest-candidate searches** and (b) dictionary-tool
   repair. The run log is `records/auto-rename.tsv` (committed). Read
@@ -280,6 +307,31 @@ C19 added the pivot that supersedes the re-point path:
   <concept>` shows each matching entry's spelling, unique translation, and
   definitions. Pick the rename target by definition (sense), never by surface
   similarity.
+
+C20 added the first rename-pivot verdict — and a correction to the gap list:
+
+- **The rename path reaches words the re-point path called gaps.** C20 renamed
+  all nine `source` names to the grounded compound `informationSource`
+  (*information-source*), gate 555→546. The C15 "genuine gap" label meant "no
+  *bare* re-point candidate" — but a grounded hyphenated compound can fit the
+  sense where the bare word cannot. Before writing a word off as a gap, check
+  whether a compound's definition fits (same render-trap discipline).
+- **Do not pre-judge BLOCKED.** The teacher's pre-dispatch read was "source is a
+  gap, expect BLOCKED"; the student's per-name fit check found that
+  *information-source* legitimately covers both senses the nine names use (entry
+  citation *and* glyph source text), which the teacher's surface-level search
+  missed. Give the student the word + the discovery tool + the render-trap rule
+  and let the rigorous fit check decide — the teacher's pessimism is not evidence.
+- **A word whose names span multiple senses needs the senses spelled out.** The
+  nine `source` names split into entry-citation and glyph-source-text; the task
+  file was refreshed with that split before dispatch so the student could pin
+  each name's sense. Describe the senses (fix the misread) but never pre-answer
+  the fit.
+- **Focused rename shape beats rustfmt churn.** The student kept C18's
+  focused-rename shape rather than reformatting: rustfmt on the edited files
+  recurred into submodules and produced ~900 lines of unrelated drift (the repo
+  already carries 161 >100-char lines at HEAD). Consistent with ORIENTATION trap
+  #4 — do not reformat the tree to satisfy a rename.
 
 ## Teacher sign-off (the teacher adds this when verifying a student commit)
 
