@@ -61,7 +61,9 @@ pub(super) fn surface(args: &[String]) -> Result<Value, Box<dyn std::error::Erro
 /// existence of"*.
 /// **dictionary entry**, Pyac key `tlat kwon`: the record one Pyac spelling
 /// owns in the volume, named by the declaration that opens its rows.
-pub(super) fn search_dictionaryEntry(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
+pub(super) fn locateAttempt_dictionaryEntry(
+    args: &[String],
+) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 4) {
         return Err(usage().into());
     }
@@ -174,7 +176,9 @@ pub(super) fn source_entries(args: &[String]) -> Result<Value, Box<dyn std::erro
 /// **definition**, Pyac key `pcat nyif` (Open English WordNet 2025
 /// `n:06757091-n`): *"a concise explanation of the meaning of a word or
 /// phrase or symbol"*.
-pub(super) fn definition_search(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
+pub(super) fn definition_locateAttempt(
+    args: &[String],
+) -> Result<Value, Box<dyn std::error::Error>> {
     if args.len() != 4 {
         return Err(usage().into());
     }
@@ -184,7 +188,7 @@ pub(super) fn definition_search(args: &[String]) -> Result<Value, Box<dyn std::e
     let mut reader = open_reader(path)?;
     let open_ms = open_start.elapsed().as_secs_f64() * 1000.0;
     let lookup_start = Instant::now();
-    let offsets = reader.search_definitions(&args[2], &args[3])?;
+    let offsets = reader.locateAttempt_definitions(&args[2], &args[3])?;
     let matches = keyed_hits(&mut reader, &offsets)?;
     let lookup_ns = lookup_start.elapsed().as_nanos();
     Ok(json!({
@@ -207,7 +211,8 @@ pub(super) fn relation(args: &[String]) -> Result<Value, Box<dyn std::error::Err
     let mut reader = open_reader(path)?;
     let open_ms = open_start.elapsed().as_secs_f64() * 1000.0;
     let lookup_start = Instant::now();
-    let offsets = reader.lookup_informationSource_relation(&args[2], &args[3], &args[4], &args[5])?;
+    let offsets =
+        reader.lookup_informationSource_relation(&args[2], &args[3], &args[4], &args[5])?;
     let matches = keyed_hits(&mut reader, &offsets)?;
     let lookup_ns = lookup_start.elapsed().as_nanos();
     Ok(json!({

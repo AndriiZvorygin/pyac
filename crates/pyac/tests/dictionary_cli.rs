@@ -160,13 +160,13 @@ fn definition_terms_and_source_relations_have_exact_index_lookups() {
         .expect("lookup surface");
     assert_eq!(
         reader
-            .search_definitions("fr", "ENTRÉE utilisée!")
+            .locateAttempt_definitions("fr", "ENTRÉE utilisée!")
             .expect("search linked definitions"),
         expected
     );
     assert!(
         reader
-            .search_definitions("fr", "entrée absente")
+            .locateAttempt_definitions("fr", "entrée absente")
             .expect("search with a missing term")
             .is_empty()
     );

@@ -155,7 +155,7 @@ fn run(args: &[String]) -> Result<bool, String> {
         .is_some_and(|command| matches!(command.as_str(), "dict" | "dictionary"))
     {
         match args.get(1).map(String::as_str) {
-            Some("search") => return curation::search(args),
+            Some("search") => return curation::locateAttempt(args),
             Some("add") => return curation::add_compound(args),
             Some("link") => return curation::link(args),
             Some("unlink") => return curation::unlink(args),

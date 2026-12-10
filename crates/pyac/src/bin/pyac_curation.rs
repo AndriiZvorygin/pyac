@@ -20,7 +20,7 @@ const MAX_PHRASE_CANDIDATES: usize = 20;
 ///
 /// **search**, Pyac key `tsoc fret` (Open English WordNet 2025
 /// `v:01318273-v`): *"try to locate or discover"*.
-pub(super) fn search(args: &[String]) -> Result<bool, String> {
+pub(super) fn locateAttempt(args: &[String]) -> Result<bool, String> {
     if args.len() < 4 || args.get(1).map(String::as_str) != Some("search") || args[2] != "for" {
         return Err("use `pyac dict search for <language> <phrase>`; see `pyac help`".to_owned());
     }
@@ -60,7 +60,7 @@ pub(super) fn search(args: &[String]) -> Result<bool, String> {
     addenda_unique(
         &mut exact,
         reader
-            .search_definitions(&language, &query)
+            .locateAttempt_definitions(&language, &query)
             .map_err(|error| error.to_string())?,
     );
 
@@ -88,7 +88,7 @@ pub(super) fn search(args: &[String]) -> Result<bool, String> {
         addenda_unique(
             &mut candidates,
             reader
-                .search_definitions(&language, &component)
+                .locateAttempt_definitions(&language, &component)
                 .map_err(|error| error.to_string())?,
         );
         if candidates.is_empty() {
