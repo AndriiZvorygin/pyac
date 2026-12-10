@@ -115,14 +115,13 @@ Per run:
   legal but wrong concept is a failure). If no fit after 5 candidates, report
   FAILED — do not guess.
 - Commit message must include `DOES:`, `DEF:`, `FIT:` and `Naming gate: before -> after`.
-- Student trailers: `Co-authored-by: qwen4-35b-a3b-ud-iq4-xs` and `harness: deepseek 0.2.2-rc.5` (the hook appends `tokens-used:`).
+- Student trailers: `Co-authored-by: <student model id>` and `harness: deepseek 0.2.2-rc.5`. The hook appends `tokens-used:` with the student's own tokens. The student does **not** write `Signed-off-by:` — that line belongs to the teacher.
 
-## Teacher commit format (this session)
+## Teacher sign-off (the teacher adds this when verifying a student commit)
 
-- `Co-authored-by: stealth/glyph-cluster:free`
-- `harness: deepseek 0.2.2-rc.5`
-- `tokens-used:` appended by the repo hook.
-- No `Signed-off-by:` (DeepSeek harness convention in this repo).
+- `Signed-off-by: <teacher model id>` — the supervising session signs off on the work.
+- `teacher-tokens: <teacher tokens>` — the supervising session's token cost, so the teacher:student split is readable from git history.
+- The teacher adds these two trailers by amending the student's commit (`scripts/teacher-signoff.sh`). A commit made with no teacher carries only `Co-authored-by:`.
 
 ## Known risks / rules
 

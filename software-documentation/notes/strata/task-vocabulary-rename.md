@@ -28,13 +28,15 @@ of each is visible.
 You commit. Put these trailers on every commit, with your real numbers:
 
 ```
-Signed-off-by: <your model id>
+Co-authored-by: <your model id>
 harness: deepseek
 ```
 
 The prepare-commit-msg hook reads your own session and appends
 `tokens-used:` automatically, so each commit records what the student spent on
-it. Do not invent or copy those numbers.
+it. Do not invent or copy those numbers. Do **not** write `Signed-off-by:` or
+`teacher-tokens:` — those are the teacher's lines, added when the teacher signs
+off on your commit.
 
 ## The naming rule
 

@@ -69,4 +69,7 @@ mistake — so use the build and the numbers to check your own decision.
 
 Report which occurrences you left and why.
 
-Commit on `dev-vocab` with your four report lines verbatim. Do not amend.
+Commit on `dev-vocab` with your four report lines verbatim. Do not amend your own
+commit: the teacher signs off on it afterwards by amending it to add
+`Signed-off-by:` and `teacher-tokens:`, and an amend of yours would collide with
+that. Write your trailers (`Co-authored-by:` and `harness:`) and stop there.

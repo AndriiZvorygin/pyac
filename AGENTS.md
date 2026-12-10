@@ -423,8 +423,19 @@ harness: deepseek <version, e.g. 0.2.2-rc.5>
 tokens-used: <total> total = <in> in / <out> out / <cache-read> cache-read
 ```
 
-No `Signed-off-by:` on DeepSeek harness commits; the `Co-authored-by:` and
-`harness:` trailers carry the attribution.
+`Co-authored-by:` names the model that **wrote** the code. When a teacher session
+supervises a student's work, the teacher signs off by amending the commit with two
+more trailers:
+
+```
+Signed-off-by: <teacher model id>
+teacher-tokens: <total> total = <in> in / <out> out / <cache-read> cache-read
+```
+
+A commit made with **no teacher** carries only `Co-authored-by:` — the
+`Signed-off-by:` and `teacher-tokens:` lines appear only when a teacher session
+actually supervised the run. The `teacher-tokens:` trailer is what makes the
+teacher:student split readable from git history, not just from session logs.
 
 **Pi harness:**
 ```
