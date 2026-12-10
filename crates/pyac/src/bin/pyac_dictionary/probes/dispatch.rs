@@ -65,7 +65,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
     let sections_codelets = section_scheduler_probe_codelets();
     let sections_pack_bytes = pyac::encode_pack(&sections_codelets)?;
     let sections_pack = pyac::decode_pack(&sections_pack_bytes)?;
-    let section_records = pyac::implement_cluster_sections(&sections_pack)?;
+    let section_records = pyac::implement_cluster_section(&sections_pack)?;
     if section_records.len() != 2 {
         return Err(io::Error::other(format!(
             "CPU section parity probe returned {} sections, expected 2",

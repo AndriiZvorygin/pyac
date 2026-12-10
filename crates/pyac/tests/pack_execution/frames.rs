@@ -2,7 +2,7 @@
 
 use pyac::{
     PyacValue, VectorElements, WORDS_PER_CODELET, decode_pack, encode_pack, implement_cluster,
-    implement_cluster_sections,
+    implement_cluster_section,
 };
 
 use super::fixtures::*;
@@ -220,7 +220,7 @@ fn executes_independent_named_programlet_sections_and_preserves_hnuc_labels() {
     let bytes = encode_pack(&codelets).expect("sectioned pack encodes");
     let pack = decode_pack(&bytes).expect("sectioned pack decodes");
 
-    let sections = implement_cluster_sections(&pack).expect("CPU shared runtime executes sections");
+    let sections = implement_cluster_section(&pack).expect("CPU shared runtime executes sections");
     assert_eq!(sections.len(), 2);
     let sections_by_index = sections
         .iter()

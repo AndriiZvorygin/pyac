@@ -130,7 +130,7 @@ pub struct PackExecutionError {
 }
 
 /// A section result; `section_index` is its source ordinal, while vector order
-/// from `implement_cluster_sections` records completion order.
+/// from `implement_cluster_section` records completion order.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PyacSectionResult {
     pub section_index: usize,
@@ -328,7 +328,7 @@ pub fn implement_numericalQuantity_arithmetic_cluster(
 
 /// Implements independent named sections across available CPU threads.
 /// Results are returned in completion order and retain their source ordinals.
-pub fn implement_cluster_sections(
+pub fn implement_cluster_section(
     pack: &PyacPack,
 ) -> Result<Vec<PyacSectionResult>, PackExecutionError> {
     let prepared_storage =
@@ -346,10 +346,10 @@ pub fn implement_cluster_sections(
     let worker_count = std::thread::available_parallelism()
         .map(|count| count.get())
         .unwrap_or(1);
-    implement_cluster_sections_with_storage(&words, codelet_count, repositing, worker_count)
+    implement_cluster_section_with_storage(&words, codelet_count, repositing, worker_count)
 }
 
-pub(crate) fn implement_cluster_sections_with_storage(
+pub(crate) fn implement_cluster_section_with_storage(
     words: &[impl pyac_vliw_core::VliwWord + Sync],
     codelet_count: usize,
     repositing: pyac_vliw_core::StorageView<'_>,

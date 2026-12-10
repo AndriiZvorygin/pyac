@@ -7,7 +7,7 @@ use super::formal_event::implement_shared_programlet_with_parallelism;
 use crate::semantic::SemanticError;
 use crate::{
     PackExecutionError, PyacPack, PyacValue, VectorElements,
-    implement_cluster_sections_with_storage, implement_date_codelet, implement_vector_codelet,
+    implement_cluster_section_with_storage, implement_date_codelet, implement_vector_codelet,
     prepare_storage_sections,
 };
 
@@ -50,7 +50,7 @@ pub fn implement_cluster_with_parallelism(
         &prepared_storage.payload,
     );
     if pyac_vliw_core::has_programlet_section_header(&words, codelet_count) {
-        let mut sections = implement_cluster_sections_with_storage(
+        let mut sections = implement_cluster_section_with_storage(
             &words,
             codelet_count,
             storage,
@@ -58,7 +58,7 @@ pub fn implement_cluster_with_parallelism(
         )?;
         // This compatibility API drops section identity, so retain its
         // historical source-order result contract. Callers that need actual
-        // completion order should use implement_cluster_sections instead.
+        // completion order should use implement_cluster_section instead.
         sections.sort_by_key(|section| section.section_index);
         return Ok(sections.into_iter().map(|section| section.value).collect());
     }
