@@ -32,13 +32,16 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-09, run 6 complete)
+## Current state (as of 2026-12-10)
 
 - branch: `dev-vocab`
-- HEAD: `5d66cf0 Rename lookup_forms to lookup_spelling` (gate 620→619)
-- naming gate: `found 619 violations` (`cargo test --release -q --test naming_gate -- --ignored`)
-- clean worktree except untracked: `software-documentation/notes/strata/records/auto-rename.tsv`, `scripts/strata-rename-loop.sh`
-- run 7 dispatched: `rename-xhigh-7` (strata, xhigh), in flight when this note was written.
+- HEAD: `f71bb44 Rename surface-entries to search-dictionaryEntry and decode its matches`
+- naming gate: `found 561 violations` (`cargo test --release -q --test naming_gate -- --ignored`)
+- clean worktree except untracked: `scripts/strata-rename-loop.sh`
+- The loop has moved past single-function renames. It is now (a) vocabulary
+  grounding via C-series **closest-candidate searches** and (b) dictionary-tool
+  repair. The run log is `records/auto-rename.tsv` (committed). Read
+  "Vocabulary discovery" below before dispatching any grounding run.
 
 Recent measured runs (see TSV for the log):
 
@@ -117,11 +120,40 @@ Per run:
 - Commit message must include `DOES:`, `DEF:`, `FIT:` and `Naming gate: before -> after`.
 - Student trailers: `Co-authored-by: <student model id>` and `harness: deepseek 0.2.2-rc.5`. The hook appends `tokens-used:` with the student's own tokens. The student does **not** write `Signed-off-by:` — that line belongs to the teacher.
 
+## Vocabulary discovery — start from what the dictionary knows
+
+Do not guess a word. First ask what the dictionary already grounds for the
+concept. The discovery move:
+
+    pyac dict from en <concept> | grep -i 'uniq\|defin'
+
+This renders the entries touched by the concept and shows each one's
+unique-translation and definition lines, so you can see which senses are actually
+grounded and what they mean. Read the definitions, not the surfaces: a word that
+surfaces is not necessarily grounded, and a grounded word may mean something else
+(the render trap).
+
+Worked example: searching `search` shows the entry `byah` already carries the
+unique translation `lookup` — "an operation that determines whether one or more of
+a set of items has a specified property." That is a grounded synonym for the
+search sense, while bare `search` is ungrounded (it only appears inside longer
+compounds). Finding this before naming avoids a wasted dispatch.
+
+Verify any candidate with `grounding` (the gate's own criterion) before using it.
+`search-dictionaryEntry` finds entries by English gloss; `lookup-entry` resolves a
+Pyac spelling to its full entry.
+
 ## Teacher sign-off (the teacher adds this when verifying a student commit)
 
 - `Signed-off-by: <teacher model id>` — the supervising session signs off on the work.
 - `teacher-tokens: <teacher tokens>` — the supervising session's token cost, so the teacher:student split is readable from git history.
 - The teacher adds these two trailers by amending the student's commit (`scripts/teacher-signoff.sh`). A commit made with no teacher carries only `Co-authored-by:`.
+- **Docs-current rule:** before signing off any commit, this handoff must reflect
+  current teaching best practice. If practice has moved — a new grounding path, a
+  new trap, a changed procedure — update this file in the same breath. A stale
+  handoff is a defect, not a footnote. This covers the teacher's teaching layer
+  only; the regular API documentation (AGENTS.md, README, skills/) is the
+  student's responsibility.
 
 ## Known risks / rules
 
