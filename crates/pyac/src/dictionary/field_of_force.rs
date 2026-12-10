@@ -8,7 +8,7 @@ use super::super::spelling::{
     CLAUSE_TAIL, DEPENDENT_CLAUSE, MOODS, NUMBER_QUOTE, TEXT_QUOTE, WORD_NOUN_CLASS,
 };
 use super::super::understandable_hearing::{
-    Sentence, take_numericalQuantity, take_text, take_uint32, take_vector,
+    Sentence, take_numericalQuantity, take_textualMatter, take_uint32, take_vector,
 };
 
 fn fail(message: String) -> DictionaryVolumeError {
@@ -169,7 +169,7 @@ fn read_value(sentence: &Sentence, cursor: &mut usize) -> Result<Value, Dictiona
     // with sort 4 and two-byte scalars; anything else is a plain uint32 quote.
     // Deciding from the header keeps the readers as the only validators.
     if header == TEXT_QUOTE {
-        return take_text(words, cursor)
+        return take_textualMatter(words, cursor)
             .map(Value::Text)
             .map_err(|error| fail(error.to_string()));
     }

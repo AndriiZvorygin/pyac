@@ -87,7 +87,7 @@ fn encode_value(
 ) -> Result<(), DictionaryWireError> {
     match value {
         Value::Text(text) => {
-            addenda_text(text, words, raw)?;
+            addenda_textualMatter(text, words, raw)?;
         }
         Value::Uint16(value) => words.extend([NUMBER_QUOTE, *value]),
         Value::Uint32(value) => words.extend([UINT32_QUOTE, *value as u16, (*value >> 16) as u16]),
@@ -179,7 +179,7 @@ fn encode_sentence_with_layout(
             words.extend(name.iter().copied());
         }
         Subject::Text(text) => {
-            addenda_text(text, &mut words, &mut raw)?;
+            addenda_textualMatter(text, &mut words, &mut raw)?;
         }
         Subject::Uint16Vector(values) => {
             if values.is_empty() {
@@ -215,7 +215,7 @@ fn encode_sentence_with_layout(
     pack_words(&words, &boundaries, &raw, indexed_raw_quotes)
 }
 
-fn addenda_text(
+fn addenda_textualMatter(
     text: &str,
     words: &mut Vec<u16>,
     raw: &mut Vec<RawText>,
@@ -418,9 +418,12 @@ mod tests {
         .expect("encode copula index row");
         let bytes = crate::encode_pack(&sentence).expect("pack index row");
         let mut source = std::io::Cursor::new(bytes);
-        let parsed =
-            super::super::understandable_hearing::read_sentence_v4(&mut source, 0, sentence.len() as u32)
-                .expect("read index row");
+        let parsed = super::super::understandable_hearing::read_sentence_v4(
+            &mut source,
+            0,
+            sentence.len() as u32,
+        )
+        .expect("read index row");
         assert_eq!(parsed.words.last(), Some(&REALIS));
         assert!(!parsed.words.contains(&TEXT_VERB));
     }

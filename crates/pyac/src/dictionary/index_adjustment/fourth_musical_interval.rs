@@ -3,11 +3,11 @@
 
 use super::super::OperationSignatureKey;
 use super::super::lector::{DictionaryReadError, DictionarySection};
+use super::super::spelling::{ESSIVE, LOCATIVE, SOURCE};
 use super::super::understandable_hearing::{
     RecordSubject, Sentence, expect_end, expect_word, read_codelet, read_sentence_v4,
-    take_note_subject, take_text, take_uint32, take_uint32_vector,
+    take_note_subject, take_textualMatter, take_uint32, take_uint32_vector,
 };
-use super::super::spelling::{ESSIVE, LOCATIVE, SOURCE};
 use std::io::{Read, Seek};
 
 use super::type_classification::{DirectIndexKey, DirectIndexLookup, DirectIndexRecord};
@@ -196,10 +196,10 @@ pub(crate) fn v4_note_parser(
             DirectIndexKey::Canonical(name).with_offsets(vec![offset], next)
         }
         RecordSubject::Text(surface) => {
-            let first = take_text(words, &mut cursor)?;
+            let first = take_textualMatter(words, &mut cursor)?;
             expect_word(words, &mut cursor, ESSIVE)?;
             let (key, offsets) = if words.get(cursor).copied() == Some(0x0e1d) {
-                let release = take_text(words, &mut cursor)?;
+                let release = take_textualMatter(words, &mut cursor)?;
                 expect_word(words, &mut cursor, SOURCE)?;
                 let dataset = first;
                 let offsets = take_offsets(words, &mut cursor)?;

@@ -37,7 +37,7 @@ fn is_letter_quote(word: u16) -> bool {
     decode_quote_header(word).is_some_and(|header| header.sort == LETTER_SORT_DENOTE)
 }
 
-fn region_text(words: &[u16; WORDS_PER_CODELET], region: &LiteralRegion) -> String {
+fn region_textualMatter(words: &[u16; WORDS_PER_CODELET], region: &LiteralRegion) -> String {
     let units = words[region.payload_start..region.payload_start + region.payload_length].to_vec();
     String::from_utf16_lossy(&units)
 }
@@ -116,7 +116,7 @@ pub fn decode_vector(words: &[u16; WORDS_PER_CODELET]) -> Result<VectorInstructi
                         actual: region.header.sort,
                     });
                 }
-                texts.push(region_text(words, region));
+                texts.push(region_textualMatter(words, region));
             }
             VectorElements::Texts(texts)
         }

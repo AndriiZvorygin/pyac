@@ -16,12 +16,12 @@ use super::super::spelling::{
 use std::ops::Range;
 
 use super::value_determination::{
-    expect_end, expect_word, subject_end, take_text, take_uint32, take_vector,
+    expect_end, expect_word, subject_end, take_textualMatter, take_uint32, take_vector,
 };
 
 pub(crate) fn marker_parser(words: &[u16]) -> Result<String, DictionaryReadError> {
     let mut cursor = subject_end(words, &PROFILE_SUBJECT)?;
-    let kind = take_text(words, &mut cursor)?;
+    let kind = take_textualMatter(words, &mut cursor)?;
     expect_word(words, &mut cursor, ACCUSATIVE)?;
     expect_end(words, &mut cursor)?;
     Ok(kind)
@@ -41,7 +41,7 @@ pub(crate) fn metadata_parser(
     words: &[u16],
 ) -> Result<(DictionaryMetadata, usize, String, Option<u32>), DictionaryReadError> {
     let mut cursor = subject_end(words, &PROFILE_SUBJECT)?;
-    let title = take_text(words, &mut cursor)?;
+    let title = take_textualMatter(words, &mut cursor)?;
     expect_word(words, &mut cursor, ACCUSATIVE)?;
     let revision_words = take_vector(words, &mut cursor)?;
     if revision_words.len() != 2 {
@@ -50,23 +50,23 @@ pub(crate) fn metadata_parser(
         ));
     }
     expect_word(words, &mut cursor, ESSIVE)?;
-    let language_text = take_text(words, &mut cursor)?;
+    let language_text = take_textualMatter(words, &mut cursor)?;
     expect_word(words, &mut cursor, SOURCE)?;
     let languages = language_text
         .split(',')
         .map(str::to_owned)
         .collect::<Vec<_>>();
-    let normalization_policy = take_text(words, &mut cursor)?;
+    let normalization_policy = take_textualMatter(words, &mut cursor)?;
     expect_word(words, &mut cursor, DESTINATION)?;
     let (toc_count, profile_version, dictionaryEntry_amount) =
         if words.get(cursor) == Some(&TEXT_QUOTE) {
-            let version = take_text(words, &mut cursor)?;
+            let version = take_textualMatter(words, &mut cursor)?;
             expect_word(words, &mut cursor, COMITATIVE)?;
             (0, version, None)
         } else {
             let toc_count = take_numericalQuantity(words, &mut cursor)? as usize;
             expect_word(words, &mut cursor, INSTRUMENTAL)?;
-            let profile_version = take_text(words, &mut cursor)?;
+            let profile_version = take_textualMatter(words, &mut cursor)?;
             expect_word(words, &mut cursor, COMITATIVE)?;
             let dictionaryEntry_amount =
                 if profile_version == PROFILE_VERSION || profile_version == PROFILE_VERSION_V5 {
@@ -123,7 +123,7 @@ pub(crate) fn toc_v4_parser(
 }
 pub(crate) fn toc_parser(words: &[u16]) -> Result<DictionarySection, DictionaryReadError> {
     let mut cursor = subject_end(words, &CONTENTS_SUBJECT)?;
-    let role = take_text(words, &mut cursor)?;
+    let role = take_textualMatter(words, &mut cursor)?;
     expect_word(words, &mut cursor, ACCUSATIVE)?;
     let range = take_vector(words, &mut cursor)?;
     expect_word(words, &mut cursor, SOURCE)?;
@@ -143,7 +143,7 @@ pub(crate) fn location_parser(
     words: &[u16],
 ) -> Result<(Vec<u16>, Range<u32>, Range<u32>), DictionaryReadError> {
     let mut cursor = subject_end(words, &INDEX_SUBJECT)?;
-    if take_text(words, &mut cursor)? != "entry-location" {
+    if take_textualMatter(words, &mut cursor)? != "entry-location" {
         return Err(DictionaryReadError::InvalidRecord(
             "expected an entry-location posting",
         ));

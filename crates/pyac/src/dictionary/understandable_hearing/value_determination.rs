@@ -32,7 +32,10 @@ pub(crate) fn subject_end(words: &[u16], expected: &[u16]) -> Result<usize, Dict
     }
     Ok(case + 1)
 }
-pub(crate) fn take_text(words: &[u16], cursor: &mut usize) -> Result<String, DictionaryReadError> {
+pub(crate) fn take_textualMatter(
+    words: &[u16],
+    cursor: &mut usize,
+) -> Result<String, DictionaryReadError> {
     if words.get(*cursor) != Some(&TEXT_QUOTE) {
         return Err(DictionaryReadError::InvalidRecord(
             "expected a typed text quote",

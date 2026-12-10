@@ -41,15 +41,15 @@
 use std::io::Cursor;
 
 use super::super::decode::decode_dictionaryEntry;
-use super::super::understandable_hearing::{
-    RecordSubject, Sentence, expect_word, marker_parser, read_sentence, subject_end,
-    take_note_subject, take_text, take_vector,
-};
-use super::super::rule_book::{DictionaryMetadata, DictionaryVolume, DictionaryVolumeError};
 use super::super::legal_record::{PROFILE_SUBJECT, PROFILE_VERSION_V8, PROFILE_VERSION_V9};
+use super::super::rule_book::{DictionaryMetadata, DictionaryVolume, DictionaryVolumeError};
 use super::super::spelling::{
     ACCUSATIVE, CLAUSE_TAIL, COMITATIVE, DECLARATIVE, DEPENDENT_CLAUSE, DICTIONARY_ENTRY, ESSIVE,
     INSTRUMENTAL, MOODS, OPERATION_SIGNATURE, REALIS, SOURCE, TEXT_QUOTE,
+};
+use super::super::understandable_hearing::{
+    RecordSubject, Sentence, expect_word, marker_parser, read_sentence, subject_end,
+    take_note_subject, take_textualMatter, take_vector,
 };
 use crate::WORDS_PER_CODELET;
 
@@ -109,7 +109,6 @@ type EntryRun = (Vec<u16>, Vec<[u16; WORDS_PER_CODELET]>, Vec<Sentence>);
 
 /// Parse a glyph source into a volume.
 pub fn glyph_informationSource_parser(text: &str) -> Result<DictionaryVolume, GlyphError> {
-
     let mut kind: Option<String> = None;
     let mut metadata: Option<DictionaryMetadata> = None;
     let mut runs: Vec<EntryRun> = Vec::new();
@@ -202,7 +201,6 @@ pub fn glyph_pyac_parser(text: &str) -> Result<DictionaryVolume, GlyphError> {
     glyph_informationSource_parser(text)
 }
 
-
 /// Encode one glyph line and return its sentence representation.
 ///
 /// Ordinary rows use the shared sentence encoder and reader. Signature rows use a
@@ -221,12 +219,15 @@ pub(crate) fn encode_line(
             .enumerate()
             .filter_map(|(index, boundary)| boundary.then_some(index + 1))
             .collect::<Vec<_>>();
-        let codelets =
-            super::super::data_arrangement_format::pack_sentence_words(&sentence.words, &boundaries, &raw_text)
-                .map_err(|error| GlyphError::Encode {
-                    line: line_number,
-                    reason: error.to_string(),
-                })?;
+        let codelets = super::super::data_arrangement_format::pack_sentence_words(
+            &sentence.words,
+            &boundaries,
+            &raw_text,
+        )
+        .map_err(|error| GlyphError::Encode {
+            line: line_number,
+            reason: error.to_string(),
+        })?;
         return Ok((codelets, sentence));
     }
 
@@ -421,7 +422,8 @@ fn read_profile_metadata(words: &[u16], kind: String) -> Result<DictionaryMetada
     let mut cursor =
         subject_end(words, &PROFILE_SUBJECT).map_err(|_| GlyphError::Shape("metadata: subject"))?;
 
-    let title = take_text(words, &mut cursor).map_err(|_| GlyphError::Shape("metadata: title"))?;
+    let title =
+        take_textualMatter(words, &mut cursor).map_err(|_| GlyphError::Shape("metadata: title"))?;
     expect_word(words, &mut cursor, ACCUSATIVE)
         .map_err(|_| GlyphError::Shape("metadata: title case"))?;
     let revision_words =
@@ -430,15 +432,15 @@ fn read_profile_metadata(words: &[u16], kind: String) -> Result<DictionaryMetada
         | (u32::from(revision_words.get(1).copied().unwrap_or(0)) << 16);
     expect_word(words, &mut cursor, ESSIVE)
         .map_err(|_| GlyphError::Shape("metadata: revision case"))?;
-    let language_text =
-        take_text(words, &mut cursor).map_err(|_| GlyphError::Shape("metadata: languages"))?;
+    let language_text = take_textualMatter(words, &mut cursor)
+        .map_err(|_| GlyphError::Shape("metadata: languages"))?;
     expect_word(words, &mut cursor, SOURCE)
         .map_err(|_| GlyphError::Shape("metadata: languages case"))?;
-    let normalization_policy =
-        take_text(words, &mut cursor).map_err(|_| GlyphError::Shape("metadata: policy"))?;
+    let normalization_policy = take_textualMatter(words, &mut cursor)
+        .map_err(|_| GlyphError::Shape("metadata: policy"))?;
     expect_word(words, &mut cursor, super::super::spelling::DESTINATION)
         .map_err(|_| GlyphError::Shape("metadata: policy case"))?;
-    let version = take_text(words, &mut cursor)
+    let version = take_textualMatter(words, &mut cursor)
         .map_err(|_| GlyphError::Shape("metadata: profile version"))?;
     expect_word(words, &mut cursor, COMITATIVE)
         .map_err(|_| GlyphError::Shape("metadata: profile version case"))?;

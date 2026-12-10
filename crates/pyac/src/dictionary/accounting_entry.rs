@@ -4,13 +4,13 @@
 //! Pyac key: `hkun syak`. Dictionary lookup: *an item recorded in an account book*.
 
 use super::lector::{DictionaryFileReader, DictionaryReadError};
-use super::understandable_hearing::{
-    RecordSubject, read_sentence, read_sentence_v4, take_note_subject, take_text,
-};
 use super::rule_book::DictionaryVolumeEntry;
 use super::spelling::{
     COMITATIVE, DECLARATIVE, DESTINATION, DICTIONARY_ENTRY, ESSIVE, INSTRUMENTAL, REALIS, SOURCE,
     TEXT_QUOTE,
+};
+use super::understandable_hearing::{
+    RecordSubject, read_sentence, read_sentence_v4, take_note_subject, take_textualMatter,
 };
 
 use crate::WORDS_PER_CODELET;
@@ -76,7 +76,8 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             let mut cursor = 0;
             let subject = take_note_subject(&sentence, &mut cursor)?;
             if let RecordSubject::Name(name) = subject {
-                let offset = super::understandable_hearing::take_uint32(&sentence.words, &mut cursor)?;
+                let offset =
+                    super::understandable_hearing::take_uint32(&sentence.words, &mut cursor)?;
                 if offset < entries.codelet_start || offset >= entries_end {
                     return Err(DictionaryReadError::InvalidRecord(
                         "canonical index points outside the entries section",
@@ -131,7 +132,9 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             .find(|offset| *offset > wanted))
     }
 
-    fn read_dictionaryEntry_without_index(&mut self) -> Result<Vec<(Vec<u16>, u32)>, DictionaryReadError> {
+    fn read_dictionaryEntry_without_index(
+        &mut self,
+    ) -> Result<Vec<(Vec<u16>, u32)>, DictionaryReadError> {
         let entries = self.section("entries")?;
         let end = entries.codelet_start + entries.codelet_count;
         let mut ordinal = entries.codelet_start;
@@ -266,7 +269,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 .collect());
         }
 
-        use super::understandable_hearing::{take_note_subject, take_text};
+        use super::understandable_hearing::{take_note_subject, take_textualMatter};
         let Some(range) = self.location(key)? else {
             return Ok(Vec::new());
         };
@@ -301,10 +304,10 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                     .collect();
                 if cases == [ESSIVE, SOURCE, DESTINATION] {
                     let mut probe = cursor;
-                    if let Ok(language) = take_text(words, &mut probe) {
+                    if let Ok(language) = take_textualMatter(words, &mut probe) {
                         if language == wanted_language && words.get(probe) == Some(&ESSIVE) {
                             probe += 1;
-                            if let Ok(surface) = take_text(words, &mut probe) {
+                            if let Ok(surface) = take_textualMatter(words, &mut probe) {
                                 if seen.insert(surface.clone()) {
                                     forms.push(surface);
                                 }
@@ -331,7 +334,7 @@ fn read_dictionaryEntry_identifier(
     if sentence.words.get(cursor) != Some(&TEXT_QUOTE) {
         return Ok(None);
     }
-    let Ok(label) = take_text(&sentence.words, &mut cursor) else {
+    let Ok(label) = take_textualMatter(&sentence.words, &mut cursor) else {
         return Ok(None);
     };
     if label != "entry"

@@ -2,11 +2,11 @@
 //! Pyac key: `cris twam`. Dictionary lookup: *the process of inheriting a position or title*.
 
 use super::super::lector::{DictionaryReadError, DictionarySection};
-use super::super::understandable_hearing::{
-    expect_end, expect_word, read_sentence, subject_end, take_text, take_vector,
-};
 use super::super::legal_record::INDEX_SUBJECT;
 use super::super::spelling::{ACCUSATIVE, COMITATIVE, DESTINATION, ESSIVE, INSTRUMENTAL, SOURCE};
+use super::super::understandable_hearing::{
+    expect_end, expect_word, read_sentence, subject_end, take_textualMatter, take_vector,
+};
 use super::super::{ArgumentSlot, OperationSignatureKey};
 use std::io::{Read, Seek};
 use unicode_normalization::UnicodeNormalization;
@@ -23,9 +23,9 @@ pub(crate) fn lookup_legacy_surface<R: Read + Seek>(
     for_each_sentence(source, section, limit, |_, words| {
         let mut cursor = index_subject(words)?;
         expect_text(words, &mut cursor, ACCUSATIVE, "language-surface")?;
-        let candidate_language = take_text(words, &mut cursor)?;
+        let candidate_language = take_textualMatter(words, &mut cursor)?;
         expect_word(words, &mut cursor, ESSIVE)?;
-        let candidate_surface = take_text(words, &mut cursor)?;
+        let candidate_surface = take_textualMatter(words, &mut cursor)?;
         expect_word(words, &mut cursor, SOURCE)?;
         let key = take_vector(words, &mut cursor)?;
         expect_word(words, &mut cursor, DESTINATION)?;
@@ -51,15 +51,15 @@ pub(crate) fn lookup_legacy_source<R: Read + Seek>(
     for_each_sentence(source, section, limit, |_, words| {
         let mut cursor = index_subject(words)?;
         expect_text(words, &mut cursor, ACCUSATIVE, "external-source")?;
-        let candidate_dataset = take_text(words, &mut cursor)?;
+        let candidate_dataset = take_textualMatter(words, &mut cursor)?;
         expect_word(words, &mut cursor, ESSIVE)?;
-        let candidate_release = take_text(words, &mut cursor)?;
+        let candidate_release = take_textualMatter(words, &mut cursor)?;
         expect_word(words, &mut cursor, SOURCE)?;
-        let candidate_identifier = take_text(words, &mut cursor)?;
+        let candidate_identifier = take_textualMatter(words, &mut cursor)?;
         expect_word(words, &mut cursor, DESTINATION)?;
         let key = take_vector(words, &mut cursor)?;
         expect_word(words, &mut cursor, INSTRUMENTAL)?;
-        let _relation = take_text(words, &mut cursor)?;
+        let _relation = take_textualMatter(words, &mut cursor)?;
         expect_word(words, &mut cursor, COMITATIVE)?;
         expect_end(words, &mut cursor)?;
         if candidate_dataset == dataset
@@ -127,7 +127,7 @@ pub(crate) fn expect_text(
     case: u16,
     expected: &str,
 ) -> Result<(), DictionaryReadError> {
-    let actual = take_text(words, cursor)?;
+    let actual = take_textualMatter(words, cursor)?;
     expect_word(words, cursor, case)?;
     if actual != expected {
         return Err(invalid("index record has an unexpected record kind"));

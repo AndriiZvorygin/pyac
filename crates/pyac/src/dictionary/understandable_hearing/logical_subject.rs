@@ -9,7 +9,7 @@ use crate::unembellished_statement::decode_quote_header;
 
 use super::musical_phrase::Sentence;
 
-use super::value_determination::{expect_word, take_text, take_vector};
+use super::value_determination::{expect_word, take_textualMatter, take_vector};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum RecordSubject {
@@ -66,7 +66,7 @@ pub(crate) fn take_note_subject(
             Ok(RecordSubject::Name(words[start..end].to_vec()))
         }
         Some(TEXT_QUOTE) => {
-            let value = take_text(words, cursor)?;
+            let value = take_textualMatter(words, cursor)?;
             expect_word(words, cursor, NOMINATIVE)?;
             Ok(RecordSubject::Text(value))
         }

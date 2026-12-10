@@ -1,15 +1,15 @@
 //! Named after `hrak drac` ("lector", unique translation).
 //! Pyac key: `hrak drac`. Dictionary lookup: *a person who reads*.
 
-use super::lookup_index::SidecarIndex;
-use super::understandable_hearing::{Sentence, read_codelet, read_sentence, read_sentence_v4};
 use super::index_adjustment::next_canonical_offset_after;
+use super::lookup_index::SidecarIndex;
 use super::rule_book::{DictionaryMetadata, DictionaryVolumeError};
-use super::vehicle_window::Window;
 use super::spelling::{
     CLAUSE_TAIL, COMITATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION, ESSIVE, INSTRUMENTAL,
     REALIS, SOURCE,
 };
+use super::understandable_hearing::{Sentence, read_codelet, read_sentence, read_sentence_v4};
+use super::vehicle_window::Window;
 use crate::{PyacError, WORDS_PER_CODELET};
 use std::io::{Read, Seek};
 use std::ops::Range;
@@ -229,7 +229,8 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             ));
         }
         let next = if self.version_five || self.version_eight {
-            self.next_dictionaryEntry_begin_after(offset)?.unwrap_or(entries_end)
+            self.next_dictionaryEntry_begin_after(offset)?
+                .unwrap_or(entries_end)
         } else {
             let canonical = self.section("canonical-index")?;
             next_canonical_offset_after(&mut self.source, &canonical, offset)?
@@ -257,9 +258,10 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             };
             let words = super::decode::native_definition_words(sentence)?;
             let text = super::signify_meaning::spell_words(words);
-            let (codelets, _) = super::inspirational_source::encode_line(&text, 1).map_err(|_| {
-                DictionaryReadError::InvalidRecord("v8 definition cannot be re-encoded")
-            })?;
+            let (codelets, _) =
+                super::inspirational_source::encode_line(&text, 1).map_err(|_| {
+                    DictionaryReadError::InvalidRecord("v8 definition cannot be re-encoded")
+                })?;
             return Ok(codelets);
         }
         self.read_range(range)
@@ -333,9 +335,12 @@ fn is_native_definition_row(sentence: &Sentence) -> bool {
         && words.contains(&CLAUSE_TAIL)
 }
 
-fn is_v4_dictionaryEntry_metadata(sentence: &Sentence, key: &[u16]) -> Result<bool, DictionaryReadError> {
+fn is_v4_dictionaryEntry_metadata(
+    sentence: &Sentence,
+    key: &[u16],
+) -> Result<bool, DictionaryReadError> {
     use super::understandable_hearing::{
-        RecordSubject, expect_end, expect_word, take_note_subject, take_text, take_vector,
+        RecordSubject, expect_end, expect_word, take_note_subject, take_textualMatter, take_vector,
     };
 
     let words = &sentence.words;
@@ -351,7 +356,7 @@ fn is_v4_dictionaryEntry_metadata(sentence: &Sentence, key: &[u16]) -> Result<bo
     for cases in text_shapes {
         let mut position = cursor;
         let matched = cases.iter().all(|case| {
-            take_text(words, &mut position).is_ok()
+            take_textualMatter(words, &mut position).is_ok()
                 && expect_word(words, &mut position, *case).is_ok()
         });
         if matched && expect_end(words, &mut position).is_ok() {
@@ -383,9 +388,9 @@ fn is_v4_dictionaryEntry_metadata(sentence: &Sentence, key: &[u16]) -> Result<bo
         let mut position = cursor;
         if take_vector(words, &mut position).is_ok()
             && expect_word(words, &mut position, cases[0]).is_ok()
-            && take_text(words, &mut position).is_ok()
+            && take_textualMatter(words, &mut position).is_ok()
             && expect_word(words, &mut position, cases[1]).is_ok()
-            && take_text(words, &mut position).is_ok()
+            && take_textualMatter(words, &mut position).is_ok()
             && expect_word(words, &mut position, cases[2]).is_ok()
             && expect_end(words, &mut position).is_ok()
         {

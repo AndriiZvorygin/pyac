@@ -212,11 +212,11 @@ fn authenticate_pack(
         false,
     );
     push(&mut tokens, &mut boundaries, NOMINATIVE, true); // su: username
-    push_text(&mut tokens, &mut boundaries, username)?;
+    push_textualMatter(&mut tokens, &mut boundaries, username)?;
     push(&mut tokens, &mut boundaries, ACCUSATIVE, true); // ob: host
-    push_text(&mut tokens, &mut boundaries, host_id)?;
+    push_textualMatter(&mut tokens, &mut boundaries, host_id)?;
     push(&mut tokens, &mut boundaries, SOURCE, true); // from: handle
-    push_text(&mut tokens, &mut boundaries, handle_id)?;
+    push_textualMatter(&mut tokens, &mut boundaries, handle_id)?;
     push(&mut tokens, &mut boundaries, DESTINATION, true); // to: nonce
     push_auth_u16_vector(&mut tokens, &mut boundaries, &nonce_words(&nonce));
     push(&mut tokens, &mut boundaries, LOCATIVE, true); // at: HMAC
@@ -332,7 +332,7 @@ fn push(tokens: &mut Vec<u16>, boundaries: &mut Vec<bool>, word: u32, boundary: 
     boundaries.push(boundary);
 }
 
-fn push_text(
+fn push_textualMatter(
     tokens: &mut Vec<u16>,
     boundaries: &mut Vec<bool>,
     text: &str,
@@ -439,7 +439,10 @@ fn prepare(directory: &Path) -> Result<(), Box<dyn Error>> {
         .map(|count| count.get())
         .unwrap_or(1);
     let warmup = float_results(&implement_cluster_sequential(&pack)?)?;
-    let parallel_warmup = float_results(&implement_cluster_with_parallelism(&pack, cpu_worker_count)?)?;
+    let parallel_warmup = float_results(&implement_cluster_with_parallelism(
+        &pack,
+        cpu_worker_count,
+    )?)?;
     if parallel_warmup != warmup {
         return Err("parallel CPU projection differs from sequential reference".into());
     }
@@ -553,7 +556,10 @@ fn prepare_rowwise(directory: &Path) -> Result<(), Box<dyn Error>> {
         .map(|count| count.get())
         .unwrap_or(1);
     let expected = float_results(&implement_cluster_sequential(&pack)?)?;
-    let parallel = float_results(&implement_cluster_with_parallelism(&pack, cpu_worker_count)?)?;
+    let parallel = float_results(&implement_cluster_with_parallelism(
+        &pack,
+        cpu_worker_count,
+    )?)?;
     if parallel != expected {
         return Err("parallel CPU row product differs from sequential reference".into());
     }
@@ -569,7 +575,10 @@ fn prepare_rowwise(directory: &Path) -> Result<(), Box<dyn Error>> {
         }
 
         let started = Instant::now();
-        let actual = float_results(&implement_cluster_with_parallelism(&pack, cpu_worker_count)?)?;
+        let actual = float_results(&implement_cluster_with_parallelism(
+            &pack,
+            cpu_worker_count,
+        )?)?;
         parallel_samples.push(started.elapsed().as_secs_f64() * 1000.0);
         if actual != expected {
             return Err("parallel CPU row product differs from sequential reference".into());
@@ -1167,11 +1176,20 @@ fn addenda_projection_program(codelets: &mut Vec<[u16; CODELET_WORDS]>) {
     let mut definition = vec![NAME_TYPE];
     definition.extend(ROUTINE_NAME);
     definition.push(NOMINATIVE);
-    definition.extend(specified_name(&FLOAT32_VECTOR_TYPE, &[u32::from(INPUT_NAME)]));
+    definition.extend(specified_name(
+        &FLOAT32_VECTOR_TYPE,
+        &[u32::from(INPUT_NAME)],
+    ));
     definition.push(SOURCE);
-    definition.extend(specified_name(&FLOAT32_VECTOR_TYPE, &[u32::from(WEIGHTS_NAME)]));
+    definition.extend(specified_name(
+        &FLOAT32_VECTOR_TYPE,
+        &[u32::from(WEIGHTS_NAME)],
+    ));
     definition.push(INSTRUMENTAL);
-    definition.extend(specified_name(&FLOAT32_VECTOR_TYPE, &[u32::from(OUTPUT_NAME)]));
+    definition.extend(specified_name(
+        &FLOAT32_VECTOR_TYPE,
+        &[u32::from(OUTPUT_NAME)],
+    ));
     definition.extend([DESTINATION, CEREMONY, DEFINITION_MOOD]);
     addenda_auto_sentence(codelets, &definition);
 
@@ -1219,7 +1237,10 @@ fn addenda_projection_program(codelets: &mut Vec<[u16; CODELET_WORDS]>) {
         WIDTH as u32,
         TO_INDEX,
     ];
-    invocation.extend(specified_name(&FLOAT32_VECTOR_TYPE, &[u32::from(OUTPUT_NAME)]));
+    invocation.extend(specified_name(
+        &FLOAT32_VECTOR_TYPE,
+        &[u32::from(OUTPUT_NAME)],
+    ));
     invocation.push(DESTINATION);
     invocation.extend(ROUTINE_NAME);
     invocation.push(DEONTIC);
@@ -1233,11 +1254,20 @@ fn addenda_rowwise_matrix_product_program(
     let mut definition = vec![NAME_TYPE];
     definition.extend(ROUTINE_NAME);
     definition.push(NOMINATIVE);
-    definition.extend(specified_name(&FLOAT32_VECTOR_TYPE, &[u32::from(INPUT_NAME)]));
+    definition.extend(specified_name(
+        &FLOAT32_VECTOR_TYPE,
+        &[u32::from(INPUT_NAME)],
+    ));
     definition.push(SOURCE);
-    definition.extend(specified_name(&FLOAT32_VECTOR_TYPE, &[u32::from(WEIGHTS_NAME)]));
+    definition.extend(specified_name(
+        &FLOAT32_VECTOR_TYPE,
+        &[u32::from(WEIGHTS_NAME)],
+    ));
     definition.extend([INSTRUMENTAL, NUMBER_QUOTE, 0, SEQUENCE_WAY]);
-    definition.extend(specified_name(&FLOAT32_VECTOR_TYPE, &[u32::from(OUTPUT_NAME)]));
+    definition.extend(specified_name(
+        &FLOAT32_VECTOR_TYPE,
+        &[u32::from(OUTPUT_NAME)],
+    ));
     definition.extend([DESTINATION, CEREMONY, DEFINITION_MOOD]);
     addenda_auto_sentence(codelets, &definition);
 
@@ -1295,7 +1325,10 @@ fn addenda_rowwise_matrix_product_program(
         WIDTH as u32,
         TO_INDEX,
     ];
-    invocation.extend(specified_name(&FLOAT32_VECTOR_TYPE, &[u32::from(OUTPUT_NAME)]));
+    invocation.extend(specified_name(
+        &FLOAT32_VECTOR_TYPE,
+        &[u32::from(OUTPUT_NAME)],
+    ));
     invocation.push(DESTINATION);
     invocation.extend(ROUTINE_NAME);
     invocation.push(DEONTIC);
@@ -1347,7 +1380,11 @@ fn addenda_auto_sentence(codelets: &mut Vec<[u16; CODELET_WORDS]>, tokens: &[u32
     addenda_sentence(codelets, tokens, &boundaries);
 }
 
-fn addenda_sentence(codelets: &mut Vec<[u16; CODELET_WORDS]>, tokens: &[u32], boundaries: &[usize]) {
+fn addenda_sentence(
+    codelets: &mut Vec<[u16; CODELET_WORDS]>,
+    tokens: &[u32],
+    boundaries: &[usize],
+) {
     for (chunk_index, chunk) in tokens.chunks(PAYLOAD_WORDS).enumerate() {
         let final_codelet = (chunk_index + 1) * PAYLOAD_WORDS >= tokens.len();
         let mut codelet = [0u16; CODELET_WORDS];
