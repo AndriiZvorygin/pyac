@@ -43,9 +43,14 @@ print(total)
 is_student_session() {
     log=$(find "$HOME/.dsh/sessions" -maxdepth 3 -type f -path "*/$1/session.v4.jsonl.zstd" 2>/dev/null | head -1)
     [ -n "$log" ] || return 1
-    # Either location: the template lived at notes/strata-task-template.md before
-    # it moved into notes/strata/, and older runs read it from there.
-    zstdcat "$log" 2>/dev/null | grep -q -e "strata/task-template.md" -e "strata-task-template.md"
+    # Two signals, either of which marks a dispatched student:
+    #  - the task-template read. The template lived at notes/strata-task-template.md
+    #    before it moved into notes/strata/, and older runs read it from there.
+    #  - a subagent/descriptor record. Every dispatch carries one and the teacher
+    #    does not. The template check alone silently missed every run dispatched
+    #    with a standalone /tmp task file, because such a file never names the
+    #    template — which is why the student count froze while C4-C7 ran.
+    zstdcat "$log" 2>/dev/null | grep -q -e "strata/task-template.md" -e "strata-task-template.md" -e "subagent/descriptor"
 }
 
 # The teacher is the session that dispatched the students. A student running this
