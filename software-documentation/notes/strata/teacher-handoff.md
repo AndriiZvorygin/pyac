@@ -35,9 +35,10 @@ it, and keeps going. The student does the renames; the teacher does not edit
 ## Current state (as of 2026-12-10)
 
 - branch: `dev-vocab`
-- HEAD: `f71bb44 Rename surface-entries to search-dictionaryEntry and decode its matches`
+- HEAD: `aa45dbe Refresh teacher handoff: current state, discovery process, docs-current sign-off rule`
 - naming gate: `found 561 violations` (`cargo test --release -q --test naming_gate -- --ignored`)
-- clean worktree except untracked: `scripts/strata-rename-loop.sh`
+- **C17 in flight:** student grounding `legacy` (task `/tmp/strata-bulk-task-c17.md`);
+  this handoff carries the RSI-teacher edits and is committed alongside.
 - The loop has moved past single-function renames. It is now (a) vocabulary
   grounding via C-series **closest-candidate searches** and (b) dictionary-tool
   repair. The run log is `records/auto-rename.tsv` (committed). Read
@@ -72,7 +73,8 @@ Per run:
    - `export PATH="$HOME/.cargo/bin:$PATH"` for cargo.
    - Baseline gate: `cargo test --release -q --test naming_gate -- --ignored 2>&1 | grep -oE 'found [0-9]+ violations' | tail -1`.
 
-2. **Dispatch one student** (alternate `xhigh` / `high`; start xhigh).
+2. **Refresh the task file, then dispatch one student** (alternate `xhigh` /
+   `high`; start xhigh). Refresh first per "Recursive self-improvement" below.
    Use `subagent` with:
    - `provider: "strata"`, `model: "qwen4-35b-a3b-ud-iq4-xs"`, `reasoning_effort: "xhigh"` or `"high"`
    - `name`: `rename-<level>-<n>`
@@ -108,6 +110,29 @@ Per run:
 
 7. **Stop condition:** 3 consecutive non-improving runs, or gate == 0, or human
    asks to stop. Otherwise dispatch next run (alternate level).
+
+## Recursive self-improvement — the teacher's core job
+
+The teacher's job is not only to dispatch and verify; it is to **learn how to
+teach better**. Every dispatch is an experiment and the loop must close:
+dispatch → measure → learn → re-teach. Two practices are mandatory.
+
+1. **Refresh the task file before every dispatch.** Before sending a student,
+   re-read the task file and the last run's report and commit. If the last run hit
+   a trap, burned a redundant check, or misread a rule, edit the task file so the
+   next student does not repeat it. The task file is a living teaching artifact,
+   not a fixed prompt — never hand a student a prompt you already know is stale.
+
+2. **Keep A/B analysis running.** Never dispatch without a comparison in mind.
+   Vary one thing at a time — reasoning effort (`high` vs `xhigh`), a task-file
+   variant (a teaching present vs absent), or the grounding path — and record the
+   outcome in the run log: gate delta, tokens, retries, and any mistake. Across
+   runs this shows which teaching actually lowers the gate per token. The TSV is
+   the scoreboard; the reasoning-effort averages above are the first data points.
+
+Fold each lesson back into the task file and this handoff in the same breath as
+the sign-off (the docs-current rule below). A teacher that does not update its
+teaching is not improving; it is only spending tokens.
 
 ## Student task requirements (must hold)
 
