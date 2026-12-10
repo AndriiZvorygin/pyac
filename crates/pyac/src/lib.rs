@@ -43,12 +43,13 @@ pub use semantic::{
     ConditionalNumberInstruction, GOLDEN_NUMERIC_PLUS_CODELET, NumericArithmeticInstruction,
     NumericInvertInstruction, NumericOperandCase, NumericOperator, NumericPlusInstruction,
     NumericVectorArithmeticInstruction, NumericVectorOperand, SemanticError,
-    decode_conditional_numericalQuantity, decode_numeric_arithmetic, decode_numeric_invert,
-    decode_numeric_plus, decode_numeric_vector_arithmetic, implement_conditional_numericalQuantity,
-    implement_conditional_numericalQuantity_codelets, implement_numeric_arithmetic,
-    implement_numeric_arithmetic_codelet, implement_numeric_invert,
-    implement_numeric_invert_codelet, implement_numeric_plus, implement_numeric_plus_codelet,
-    implement_numeric_vector_arithmetic,
+    decode_conditional_numericalQuantity, decode_numericalQuantity_arithmetic,
+    decode_numericalQuantity_invert, decode_numericalQuantity_plus,
+    decode_numericalQuantity_vector_arithmetic, implement_conditional_numericalQuantity,
+    implement_conditional_numericalQuantity_codelets, implement_numericalQuantity_arithmetic,
+    implement_numericalQuantity_arithmetic_codelet, implement_numericalQuantity_invert,
+    implement_numericalQuantity_invert_codelet, implement_numericalQuantity_plus,
+    implement_numericalQuantity_plus_codelet, implement_numericalQuantity_vector_arithmetic,
 };
 
 use std::fmt::{Display, Formatter};
@@ -312,14 +313,14 @@ pub fn decode_pack(bytes: &[u8]) -> Result<PyacPack, PyacError> {
     })
 }
 
-pub fn implement_numeric_arithmetic_cluster(
+pub fn implement_numericalQuantity_arithmetic_cluster(
     pack: &PyacPack,
 ) -> Result<Vec<u64>, NumericPackExecutionError> {
     pack.codelets
         .iter()
         .enumerate()
         .map(|(index, codelet)| {
-            implement_numeric_arithmetic_codelet(codelet)
+            implement_numericalQuantity_arithmetic_codelet(codelet)
                 .map_err(|source| NumericPackExecutionError { index, source })
         })
         .collect()

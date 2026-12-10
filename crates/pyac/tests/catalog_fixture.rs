@@ -1,6 +1,6 @@
 use pyac::{
-    CatalogError, WORDS_PER_CODELET, decode_pack, encode_pack, implement_numeric_arithmetic_cluster,
-    catalog_pya_parser,
+    CatalogError, WORDS_PER_CODELET, catalog_pya_parser, decode_pack, encode_pack,
+    implement_numericalQuantity_arithmetic_cluster,
 };
 
 const CATALOG: &str = include_str!("fixture_catalog.en.pya");
@@ -36,7 +36,10 @@ fn executes_words_recovered_from_the_catalog_fixture() {
 
     let bytes = encode_pack(&[words]).expect("catalog codelet fits");
     let pack = decode_pack(&bytes).expect("encoded catalog codelet is valid");
-    assert_eq!(implement_numeric_arithmetic_cluster(&pack), Ok(vec![2]));
+    assert_eq!(
+        implement_numericalQuantity_arithmetic_cluster(&pack),
+        Ok(vec![2])
+    );
 }
 
 #[test]
@@ -58,7 +61,7 @@ fn executes_the_corpus_numeric_pack_in_source_order() {
     let pack = decode_pack(&bytes).expect("corpus numeric pack is valid");
 
     assert_eq!(
-        implement_numeric_arithmetic_cluster(&pack),
+        implement_numericalQuantity_arithmetic_cluster(&pack),
         Ok(vec![2, 5, 12, 4, 4])
     );
 }

@@ -27,10 +27,11 @@ mod variable_quantity;
 mod word_form;
 
 pub use arithmetic::{
-    decode_numeric_arithmetic, decode_numeric_invert, decode_numeric_plus,
-    implement_numeric_arithmetic, implement_numeric_arithmetic_codelet, implement_numeric_codelet,
-    implement_numeric_invert, implement_numeric_invert_codelet, implement_numeric_plus,
-    implement_numeric_plus_codelet,
+    decode_numericalQuantity_arithmetic, decode_numericalQuantity_invert,
+    decode_numericalQuantity_plus, implement_numericalQuantity_arithmetic,
+    implement_numericalQuantity_arithmetic_codelet, implement_numericalQuantity_codelet,
+    implement_numericalQuantity_invert, implement_numericalQuantity_invert_codelet,
+    implement_numericalQuantity_plus, implement_numericalQuantity_plus_codelet,
 };
 pub use conditional::{
     decode_conditional_numericalQuantity, implement_conditional_numericalQuantity,
@@ -43,7 +44,7 @@ pub use kind::{
 };
 pub use misapprehension::SemanticError;
 pub use variable_quantity::{
-    decode_numeric_vector_arithmetic, implement_numeric_vector_arithmetic,
+    decode_numericalQuantity_vector_arithmetic, implement_numericalQuantity_vector_arithmetic,
 };
 pub use word_form::GOLDEN_NUMERIC_PLUS_CODELET;
 

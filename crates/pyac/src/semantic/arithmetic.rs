@@ -3,11 +3,11 @@
 //! Named after `kfik hgut` ("arithmetic", unique translation).
 //! Pyac key: `kfik hgut`. Dictionary lookup: *the branch of pure mathematics dealing with the theory of numerical calculations*.
 
-use super::misapprehension::*;
 use super::kind::*;
+use super::misapprehension::*;
 use super::variable_quantity::{
-    decode_numeric_vector_arithmetic, implement_numeric_vector_arithmetic,
-    looks_like_numeric_vector_arithmetic,
+    decode_numericalQuantity_vector_arithmetic, implement_numericalQuantity_vector_arithmetic,
+    looks_like_numericalQuantity_vector_arithmetic,
 };
 use super::word_form::*;
 use crate::WORDS_PER_CODELET;
@@ -28,10 +28,10 @@ pub(super) fn expect(
         })
     }
 }
-pub fn decode_numeric_plus(
+pub fn decode_numericalQuantity_plus(
     words: &[u16; WORDS_PER_CODELET],
 ) -> Result<NumericPlusInstruction, SemanticError> {
-    let instruction = decode_numeric_arithmetic(words)?;
+    let instruction = decode_numericalQuantity_arithmetic(words)?;
     if instruction.operator != NumericOperator::Plus {
         return Err(SemanticError::UnsupportedOperator {
             actual: instruction.operator.word(),
@@ -45,7 +45,7 @@ pub fn decode_numeric_plus(
         to: instruction.operand,
     })
 }
-pub fn decode_numeric_arithmetic(
+pub fn decode_numericalQuantity_arithmetic(
     words: &[u16; WORDS_PER_CODELET],
 ) -> Result<NumericArithmeticInstruction, SemanticError> {
     expect(words, 0, HEAD)?;
@@ -89,15 +89,15 @@ fn saturating_power(base: u16, exponent: u16) -> u64 {
     }
     result.min(u64::from(u16::MAX))
 }
-pub fn implement_numeric_plus(instruction: &NumericPlusInstruction) -> u16 {
+pub fn implement_numericalQuantity_plus(instruction: &NumericPlusInstruction) -> u16 {
     instruction.ob.saturating_add(instruction.to)
 }
-pub fn implement_numeric_arithmetic(
+pub fn implement_numericalQuantity_arithmetic(
     instruction: &NumericArithmeticInstruction,
 ) -> Result<u64, SemanticError> {
-    implement_numeric_pair(instruction.operator, instruction.ob, instruction.operand)
+    implement_numericalQuantity_pair(instruction.operator, instruction.ob, instruction.operand)
 }
-pub(super) fn implement_numeric_pair(
+pub(super) fn implement_numericalQuantity_pair(
     operator: NumericOperator,
     left: u16,
     right: u16,
@@ -122,7 +122,7 @@ pub(super) fn implement_numeric_pair(
         }
     }
 }
-pub fn decode_numeric_invert(
+pub fn decode_numericalQuantity_invert(
     words: &[u16; WORDS_PER_CODELET],
 ) -> Result<NumericInvertInstruction, SemanticError> {
     expect(words, 0, HEAD)?;
@@ -146,46 +146,51 @@ pub fn decode_numeric_invert(
     }
     Ok(NumericInvertInstruction { ob: words[2] })
 }
-pub fn implement_numeric_invert(instruction: &NumericInvertInstruction) -> i64 {
+pub fn implement_numericalQuantity_invert(instruction: &NumericInvertInstruction) -> i64 {
     -i64::from(instruction.ob)
 }
-pub fn implement_numeric_plus_codelet(
+pub fn implement_numericalQuantity_plus_codelet(
     words: &[u16; WORDS_PER_CODELET],
 ) -> Result<u16, SemanticError> {
-    let instruction = decode_numeric_plus(words)?;
-    Ok(implement_numeric_plus(&instruction))
+    let instruction = decode_numericalQuantity_plus(words)?;
+    Ok(implement_numericalQuantity_plus(&instruction))
 }
-pub fn implement_numeric_arithmetic_codelet(
+pub fn implement_numericalQuantity_arithmetic_codelet(
     words: &[u16; WORDS_PER_CODELET],
 ) -> Result<u64, SemanticError> {
-    let instruction = decode_numeric_arithmetic(words)?;
-    implement_numeric_arithmetic(&instruction)
+    let instruction = decode_numericalQuantity_arithmetic(words)?;
+    implement_numericalQuantity_arithmetic(&instruction)
 }
-pub fn implement_numeric_invert_codelet(
+pub fn implement_numericalQuantity_invert_codelet(
     words: &[u16; WORDS_PER_CODELET],
 ) -> Result<i64, SemanticError> {
-    let instruction = decode_numeric_invert(words)?;
-    Ok(implement_numeric_invert(&instruction))
+    let instruction = decode_numericalQuantity_invert(words)?;
+    Ok(implement_numericalQuantity_invert(&instruction))
 }
-pub fn implement_numeric_codelet(
+pub fn implement_numericalQuantity_codelet(
     words: &[u16; WORDS_PER_CODELET],
 ) -> Option<Result<NumericCodeletValue, SemanticError>> {
-    if looks_like_numeric_vector_arithmetic(words) {
+    if looks_like_numericalQuantity_vector_arithmetic(words) {
         return Some(
-            decode_numeric_vector_arithmetic(words)
-                .and_then(|instruction| implement_numeric_vector_arithmetic(&instruction))
+            decode_numericalQuantity_vector_arithmetic(words)
+                .and_then(|instruction| implement_numericalQuantity_vector_arithmetic(&instruction))
                 .map(NumericCodeletValue::Vector),
         );
     }
     if words[7] == INVERT || words[6] == DATIVE_CASE {
-        return Some(implement_numeric_invert_codelet(words).map(NumericCodeletValue::Signed));
+        return Some(
+            implement_numericalQuantity_invert_codelet(words).map(NumericCodeletValue::Signed),
+        );
     }
     if words[1] == NUMBER_QUOTE
         && words[3] == ACCUSATIVE_CASE
         && words[4] == NUMBER_QUOTE
         && words[8] == DEONTIC_MOOD
     {
-        return Some(implement_numeric_arithmetic_codelet(words).map(NumericCodeletValue::Unsigned));
+        return Some(
+            implement_numericalQuantity_arithmetic_codelet(words)
+                .map(NumericCodeletValue::Unsigned),
+        );
     }
     None
 }

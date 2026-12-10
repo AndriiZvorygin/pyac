@@ -33,7 +33,7 @@ pub fn implement_cluster_with_parallelism(
 ) -> Result<Vec<PyacValue>, PackExecutionError> {
     use crate::semantic::{
         NumericCodeletValue, implement_conditional_numericalQuantity_codelets,
-        implement_numeric_codelet,
+        implement_numericalQuantity_codelet,
     };
 
     let prepared_storage =
@@ -175,7 +175,7 @@ pub fn implement_cluster_with_parallelism(
             );
         } else {
             let codelet = &group[0];
-            if let Some(result) = implement_numeric_codelet(codelet) {
+            if let Some(result) = implement_numericalQuantity_codelet(codelet) {
                 values.push(
                     result
                         .map(|value| match value {

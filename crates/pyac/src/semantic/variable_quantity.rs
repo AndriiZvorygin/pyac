@@ -3,16 +3,16 @@
 //! Named after `hnuc prif` ("variable quantity", unique translation).
 //! Pyac key: `hnuc prif`. Dictionary lookup: *a quantity that can assume any of a set of values*.
 
-use super::arithmetic::{implement_numeric_pair, expect};
-use super::misapprehension::*;
+use super::arithmetic::{expect, implement_numericalQuantity_pair};
 use super::kind::*;
+use super::misapprehension::*;
 use super::word_form::*;
 use crate::unembellished_statement::{UINT_SORT_DENOTE, decode_quote_header, index_word};
 use crate::{VectorElements, WORDS_PER_CODELET};
 
 /// Decode elementwise arithmetic over established unsigned vector quotes.
 /// The right operand may be a scalar or a same-width vector quote.
-pub fn decode_numeric_vector_arithmetic(
+pub fn decode_numericalQuantity_vector_arithmetic(
     words: &[u16; WORDS_PER_CODELET],
 ) -> Result<NumericVectorArithmeticInstruction, SemanticError> {
     let header = decode_quote_header(words[1]).ok_or(SemanticError::UnsupportedCodelet)?;
@@ -137,7 +137,7 @@ pub fn decode_numeric_vector_arithmetic(
         operand_case,
     })
 }
-pub fn implement_numeric_vector_arithmetic(
+pub fn implement_numericalQuantity_vector_arithmetic(
     instruction: &NumericVectorArithmeticInstruction,
 ) -> Result<VectorElements, SemanticError> {
     if let NumericVectorOperand::Vector(values) = &instruction.operand {
@@ -157,7 +157,7 @@ pub fn implement_numeric_vector_arithmetic(
                 NumericVectorOperand::Scalar(value) => *value,
                 NumericVectorOperand::Vector(values) => values[index],
             };
-            implement_numeric_pair(instruction.operator, *left, right)
+            implement_numericalQuantity_pair(instruction.operator, *left, right)
         })
         .collect::<Result<Vec<_>, _>>()?;
     if instruction.operator == NumericOperator::Multiply {
@@ -170,7 +170,9 @@ pub fn implement_numeric_vector_arithmetic(
         ))
     }
 }
-pub(super) fn looks_like_numeric_vector_arithmetic(words: &[u16; WORDS_PER_CODELET]) -> bool {
+pub(super) fn looks_like_numericalQuantity_vector_arithmetic(
+    words: &[u16; WORDS_PER_CODELET],
+) -> bool {
     let Some(header) = decode_quote_header(words[1]) else {
         return false;
     };
