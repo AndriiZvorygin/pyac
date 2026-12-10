@@ -98,12 +98,51 @@ was rejected: `read` is already the universal verb for `scan`/`render`/`parse`
    search the entry's translations for the lemma. A grounded conjugation is a
    legitimate replacement; a catch-all is not.
 
+## Grounding rules (learned from C1 and C2)
+
+Two rules govern adding a word to the vocabulary. Both were learned the hard way.
+
+1. **A compound may only be built from root words, never grammar words.** The
+   gate splits an identifier on `_` and matches each part, so a compound can look
+   like a legal name — but a grammar part makes the entry invalid. Root-vs-grammar
+   is decidable from the entry itself: grammar entries carry an explicit
+   `(grammar)` definition prefix and a grammatical unique translation.
+
+   | atom | definition | unique translation | kind |
+   |------|-----------|--------------------|------|
+   | `cyoh` | `"(grammar) A word form expressing smallness…"` | `diminut` | **grammar — not compound-eligible** |
+   | `cyon` | `"very small"` | `bantam` | root (adjective) |
+   | `hkom` | `"a coding system used for transmitting messages requiring brevity or secrecy"` | `code-system` | root (noun) |
+
+   C1 built `hkom cyoh` (*code* + *diminutive*). It passed the gate (575→567) and
+   was then reverted (`24a5a28`, reverted by `ac67a36`): the compound was
+   grammatically invalid. **If every candidate compound component is a grammar
+   word, do not build the compound.**
+
+2. **No coinage. Every grounded English word must be attested.** A word absent
+   from Wiktionary (or Wikipedia, etc.) is not one we may invent — there are
+   enough real English words that something close enough in meaning exists. If a
+   concept has no attested name, find an attested synonym rather than minting one.
+
+Two grounding paths, both now demonstrated:
+
+- **Re-point an existing entry's unique translation.** No new word and no
+  compound, so neither rule above bites. This is what C2 did for `probe`: the
+  entry `trop hxaf` ("examine physically with or as if with a probe") took
+  `probe` as its unique translation, and the 20 `probe`-bearing function names
+  became grounded (1110→1090 ungrounded tokens). Commit `8c721d1`.
+- **Author a root-word compound** anchored on an attested external definition.
+  That is the path `codelet` would need, and it is blocked on attestation.
+
 Words with **no grounded replacement found** (vocabulary gaps — need a new
 dictionary entry or a gate skip, not a rename): `codelet`, `frame`, `relation`,
 `synsets`, `operation`, `offsets`, and the type names `u16` / `f32` / `float` /
 `float64`. Conjugation/lemma probe 2026-12-09 (`grounding kwon <form>`):
 
-- `probe` (20): `probes`, `probing` un-grounded — genuine gap.
+- `probe` (20): **grounded 2026-12-09** (C2, `8c721d1`) by re-pointing the
+  existing entry `trop hxaf`. `probes` and `probing` remain un-grounded — the
+  gate does exact word matching with no lemma handling, so inflections stay
+  ungrounded.
 - `parse` (16): only `parser` is grounded; `parse`, `parsing`, `parsed` are all
   un-grounded. There is no grounded *verb* for parsing, so `parse_*` functions
   have no clean replacement; `parser` is a noun and does not fit a verb name.
@@ -112,13 +151,31 @@ dictionary entry or a gate skip, not a rename): `codelet`, `frame`, `relation`,
 - `text` (16): `textual` IS grounded, but it is an adjective while `text` is a
   noun — candidate only if the fit holds function by function.
 
+**`codelet` is blocked, not merely missing.** Wiktionary and Wikipedia both 404
+for it, so under the no-coinage rule it needs an attested synonym. Measured
+against the ISA's own description (`27-pyash-vliw-isa.md:190-193`: "sixteen
+16-bit words … an encoding unit, not a bundle of parallel operations"), the
+criteria are *fixed-width, indivisible, a container/unit, holds an encoded
+payload*. That rules candidates in and out:
+
+- `frame`, `cell`, `unit` — fit the criteria; closest real-English candidates.
+- `bundle`, `packet` — **ruled out**: both carry a "set of parallel things"
+  reading the spec explicitly rejects.
+- `snippet`, `fragment` — **ruled out**: they imply partial content where a
+  codelet is whole.
+
+Needs a human decision, including whether the ISA's own term `codelet` (used
+throughout `27-pyash-vliw-isa.md` and `crates/pyac-vliw-core/`) stays as an
+ungrounded domain term with a gate skip, or is renamed to the attested synonym
+everywhere.
+
 ## Words that are NOT grounded (do not use)
 
 These words failed `grounding` checks in multiple runs and have no dictionary
 concept:
 
 - `parse`, `codelet`, `numeric`, `pack`, `execute`, `source`, `storage`, `text`,
-  `canonical`, `wide`, `typed`, `probe`, `signature` (bare forms)
+  `canonical`, `wide`, `typed`, `signature` (bare forms)
 - `char`, `character`, `symbol`, `mark`, `sign`, `token` (bare forms)
 - `float`, `value`, `number`, `vector` (in some contexts)
 - `follow`, `tour` (grounded but wrong concept for iteration)
