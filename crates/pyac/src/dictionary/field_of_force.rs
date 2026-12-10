@@ -3,10 +3,12 @@
 //! Named after `vrek flit` ("field of force", unique translation).
 //! Pyac key: `vrek flit`. Dictionary lookup: *a region in which a force is exerted*.
 
-use super::super::understandable_hearing::{Sentence, take_number, take_text, take_uint32, take_vector};
 use super::super::rule_book::DictionaryVolumeError;
 use super::super::spelling::{
     CLAUSE_TAIL, DEPENDENT_CLAUSE, MOODS, NUMBER_QUOTE, TEXT_QUOTE, WORD_NOUN_CLASS,
+};
+use super::super::understandable_hearing::{
+    Sentence, take_numericalQuantity, take_text, take_uint32, take_vector,
 };
 
 fn fail(message: String) -> DictionaryVolumeError {
@@ -172,7 +174,7 @@ fn read_value(sentence: &Sentence, cursor: &mut usize) -> Result<Value, Dictiona
             .map_err(|error| fail(error.to_string()));
     }
     if header == NUMBER_QUOTE {
-        return take_number(words, cursor)
+        return take_numericalQuantity(words, cursor)
             .map(Value::Number)
             .map_err(|error| fail(error.to_string()));
     }

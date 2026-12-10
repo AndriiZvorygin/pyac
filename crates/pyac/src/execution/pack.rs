@@ -6,8 +6,9 @@
 use super::formal_event::implement_shared_programlet_with_parallelism;
 use crate::semantic::SemanticError;
 use crate::{
-    PackExecutionError, PyacPack, PyacValue, VectorElements, implement_date_codelet,
-    implement_cluster_sections_with_storage, implement_vector_codelet, prepare_storage_sections,
+    PackExecutionError, PyacPack, PyacValue, VectorElements,
+    implement_cluster_sections_with_storage, implement_date_codelet, implement_vector_codelet,
+    prepare_storage_sections,
 };
 
 pub fn implement_cluster(pack: &PyacPack) -> Result<Vec<PyacValue>, PackExecutionError> {
@@ -31,7 +32,8 @@ pub fn implement_cluster_with_parallelism(
     worker_count: usize,
 ) -> Result<Vec<PyacValue>, PackExecutionError> {
     use crate::semantic::{
-        NumericCodeletValue, implement_conditional_number_codelets, implement_numeric_codelet,
+        NumericCodeletValue, implement_conditional_numericalQuantity_codelets,
+        implement_numeric_codelet,
     };
 
     let prepared_storage =
@@ -164,7 +166,7 @@ pub fn implement_cluster_with_parallelism(
         let group = &executable_codelets[start..=index];
         if group.len() > 1 {
             values.push(
-                implement_conditional_number_codelets(group)
+                implement_conditional_numericalQuantity_codelets(group)
                     .map(|value| PyacValue::Unsigned(u64::from(value)))
                     .map_err(|source| PackExecutionError {
                         index: start,

@@ -3,15 +3,15 @@
 //! Named after `gyot` ("conditional", unique translation).
 //! Pyac key: `gyot`. Dictionary lookup: *qualified by reservations*.
 
-use super::misapprehension::*;
 use super::kind::*;
+use super::misapprehension::*;
 use super::word_form::*;
 use crate::WORDS_PER_CODELET;
 
 /// Decode a Pyash conditional with an inline numeric equality test and two
 /// inline numeric-literal arms. The input vectors are one completion-marked
 /// sentence group, as emitted by the reference VLIW sentence encoder.
-pub fn decode_conditional_number(
+pub fn decode_conditional_numericalQuantity(
     codelets: &[[u16; WORDS_PER_CODELET]],
 ) -> Result<ConditionalNumberInstruction, SemanticError> {
     if codelets.len() < 2
@@ -92,16 +92,16 @@ pub fn decode_conditional_number(
         alternative: words[14],
     })
 }
-pub fn implement_conditional_number(instruction: &ConditionalNumberInstruction) -> u16 {
+pub fn implement_conditional_numericalQuantity(instruction: &ConditionalNumberInstruction) -> u16 {
     if instruction.left == instruction.right {
         instruction.consequence
     } else {
         instruction.alternative
     }
 }
-pub fn implement_conditional_number_codelets(
+pub fn implement_conditional_numericalQuantity_codelets(
     codelets: &[[u16; WORDS_PER_CODELET]],
 ) -> Result<u16, SemanticError> {
-    let instruction = decode_conditional_number(codelets)?;
-    Ok(implement_conditional_number(&instruction))
+    let instruction = decode_conditional_numericalQuantity(codelets)?;
+    Ok(implement_conditional_numericalQuantity(&instruction))
 }

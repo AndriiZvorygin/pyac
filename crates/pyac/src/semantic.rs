@@ -17,10 +17,10 @@
 mod arithmetic;
 #[path = "semantic/conditional.rs"]
 mod conditional;
-#[path = "semantic/misapprehension.rs"]
-mod misapprehension;
 #[path = "semantic/kind.rs"]
 mod kind;
+#[path = "semantic/misapprehension.rs"]
+mod misapprehension;
 #[path = "semantic/variable_quantity.rs"]
 mod variable_quantity;
 #[path = "semantic/word_form.rs"]
@@ -33,15 +33,18 @@ pub use arithmetic::{
     implement_numeric_plus_codelet,
 };
 pub use conditional::{
-    decode_conditional_number, implement_conditional_number, implement_conditional_number_codelets,
+    decode_conditional_numericalQuantity, implement_conditional_numericalQuantity,
+    implement_conditional_numericalQuantity_codelets,
 };
-pub use misapprehension::SemanticError;
 pub use kind::{
     ConditionalNumberInstruction, NumericArithmeticInstruction, NumericCodeletValue,
     NumericInvertInstruction, NumericOperandCase, NumericOperator, NumericPlusInstruction,
     NumericVectorArithmeticInstruction, NumericVectorOperand,
 };
-pub use variable_quantity::{decode_numeric_vector_arithmetic, implement_numeric_vector_arithmetic};
+pub use misapprehension::SemanticError;
+pub use variable_quantity::{
+    decode_numeric_vector_arithmetic, implement_numeric_vector_arithmetic,
+};
 pub use word_form::GOLDEN_NUMERIC_PLUS_CODELET;
 
 #[cfg(test)]

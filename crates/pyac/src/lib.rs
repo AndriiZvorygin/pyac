@@ -5,45 +5,50 @@
 #![allow(non_snake_case)]
 
 mod assimilative_intake;
-pub mod enumeration_book;
-pub mod dictionary;
-pub mod evaluate;
-pub mod unembellished_statement;
-pub mod front_matter;
-mod visual_aspect;
-pub mod semantic;
-pub mod sequential;
-pub mod pack_together;
-mod repositing;
 pub mod conceptual_category;
+pub mod dictionary;
+pub mod enumeration_book;
+pub mod evaluate;
+pub mod front_matter;
 pub mod mind_call;
 pub mod operation_registry;
+pub mod pack_together;
+mod repositing;
+pub mod semantic;
 pub mod sentence_encode;
+pub mod sequential;
+pub mod unembellished_statement;
+mod visual_aspect;
 
 pub use repositing::{PyacStorageSections, StorageSectionError, prepare_storage_sections};
 
-pub use enumeration_book::{CatalogError, PyacCatalog, catalog_pya_parser};
-pub use crate::evaluate::{IwspError, IwspEvaluator, IwspScore, MAX_IWSP_WIDTH, SealedIwspEvaluator};
-pub use unembellished_statement::{
-    DateInstruction, VectorElements, VectorInstruction, decode_date, decode_quote_header,
-    decode_vector, implement_date, implement_date_codelet, implement_vector, implement_vector_codelet,
-    format_date, index_word,
+pub use crate::evaluate::{
+    IwspError, IwspEvaluator, IwspScore, MAX_IWSP_WIDTH, SealedIwspEvaluator,
 };
 pub use crate::visual_aspect::{PyacPackView, decode_pack_view};
+pub use enumeration_book::{CatalogError, PyacCatalog, catalog_pya_parser};
+pub use unembellished_statement::{
+    DateInstruction, VectorElements, VectorInstruction, decode_date, decode_quote_header,
+    decode_vector, format_date, implement_date, implement_date_codelet, implement_vector,
+    implement_vector_codelet, index_word,
+};
 mod execution;
 
-pub use execution::pack::{implement_cluster, implement_cluster_sequential, implement_cluster_with_parallelism};
 pub use execution::formal_event::implement_shared_programlet;
 pub use execution::formal_event::programlet_error;
+pub use execution::pack::{
+    implement_cluster, implement_cluster_sequential, implement_cluster_with_parallelism,
+};
 pub use semantic::{
     ConditionalNumberInstruction, GOLDEN_NUMERIC_PLUS_CODELET, NumericArithmeticInstruction,
     NumericInvertInstruction, NumericOperandCase, NumericOperator, NumericPlusInstruction,
     NumericVectorArithmeticInstruction, NumericVectorOperand, SemanticError,
-    decode_conditional_number, decode_numeric_arithmetic, decode_numeric_invert,
-    decode_numeric_plus, decode_numeric_vector_arithmetic, implement_conditional_number,
-    implement_conditional_number_codelets, implement_numeric_arithmetic,
-    implement_numeric_arithmetic_codelet, implement_numeric_invert, implement_numeric_invert_codelet,
-    implement_numeric_plus, implement_numeric_plus_codelet, implement_numeric_vector_arithmetic,
+    decode_conditional_numericalQuantity, decode_numeric_arithmetic, decode_numeric_invert,
+    decode_numeric_plus, decode_numeric_vector_arithmetic, implement_conditional_numericalQuantity,
+    implement_conditional_numericalQuantity_codelets, implement_numeric_arithmetic,
+    implement_numeric_arithmetic_codelet, implement_numeric_invert,
+    implement_numeric_invert_codelet, implement_numeric_plus, implement_numeric_plus_codelet,
+    implement_numeric_vector_arithmetic,
 };
 
 use std::fmt::{Display, Formatter};

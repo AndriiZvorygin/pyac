@@ -4,18 +4,20 @@
 //! Pyac key: `crun dwut`. Dictionary lookup: *an official document recording legal proceedings*.
 
 use super::super::lector::{DictionaryReadError, DictionarySection};
-use super::super::rule_book::DictionaryMetadata;
 use super::super::legal_record::{
     CONTENTS_SUBJECT, INDEX_SUBJECT, PROFILE_SUBJECT, PROFILE_VERSION, PROFILE_VERSION_V5,
     PROFILE_VERSION_V8, PROFILE_VERSION_V9,
 };
+use super::super::rule_book::DictionaryMetadata;
 use super::super::spelling::{
     ACCUSATIVE, COMITATIVE, DESTINATION, ESSIVE, INSTRUMENTAL, LOCATIVE, NUMBER_QUOTE, SOURCE,
     TEXT_QUOTE,
 };
 use std::ops::Range;
 
-use super::value_determination::{expect_end, expect_word, subject_end, take_text, take_uint32, take_vector};
+use super::value_determination::{
+    expect_end, expect_word, subject_end, take_text, take_uint32, take_vector,
+};
 
 pub(crate) fn marker_parser(words: &[u16]) -> Result<String, DictionaryReadError> {
     let mut cursor = subject_end(words, &PROFILE_SUBJECT)?;
@@ -24,7 +26,10 @@ pub(crate) fn marker_parser(words: &[u16]) -> Result<String, DictionaryReadError
     expect_end(words, &mut cursor)?;
     Ok(kind)
 }
-pub(crate) fn take_number(words: &[u16], cursor: &mut usize) -> Result<u16, DictionaryReadError> {
+pub(crate) fn take_numericalQuantity(
+    words: &[u16],
+    cursor: &mut usize,
+) -> Result<u16, DictionaryReadError> {
     expect_word(words, cursor, NUMBER_QUOTE)?;
     let value = *words
         .get(*cursor)
@@ -53,25 +58,26 @@ pub(crate) fn metadata_parser(
         .collect::<Vec<_>>();
     let normalization_policy = take_text(words, &mut cursor)?;
     expect_word(words, &mut cursor, DESTINATION)?;
-    let (toc_count, profile_version, dictionaryEntry_amount) = if words.get(cursor) == Some(&TEXT_QUOTE) {
-        let version = take_text(words, &mut cursor)?;
-        expect_word(words, &mut cursor, COMITATIVE)?;
-        (0, version, None)
-    } else {
-        let toc_count = take_number(words, &mut cursor)? as usize;
-        expect_word(words, &mut cursor, INSTRUMENTAL)?;
-        let profile_version = take_text(words, &mut cursor)?;
-        expect_word(words, &mut cursor, COMITATIVE)?;
-        let dictionaryEntry_amount =
-            if profile_version == PROFILE_VERSION || profile_version == PROFILE_VERSION_V5 {
-                let value = take_uint32(words, &mut cursor)?;
-                expect_word(words, &mut cursor, LOCATIVE)?;
-                Some(value)
-            } else {
-                None
-            };
-        (toc_count, profile_version, dictionaryEntry_amount)
-    };
+    let (toc_count, profile_version, dictionaryEntry_amount) =
+        if words.get(cursor) == Some(&TEXT_QUOTE) {
+            let version = take_text(words, &mut cursor)?;
+            expect_word(words, &mut cursor, COMITATIVE)?;
+            (0, version, None)
+        } else {
+            let toc_count = take_numericalQuantity(words, &mut cursor)? as usize;
+            expect_word(words, &mut cursor, INSTRUMENTAL)?;
+            let profile_version = take_text(words, &mut cursor)?;
+            expect_word(words, &mut cursor, COMITATIVE)?;
+            let dictionaryEntry_amount =
+                if profile_version == PROFILE_VERSION || profile_version == PROFILE_VERSION_V5 {
+                    let value = take_uint32(words, &mut cursor)?;
+                    expect_word(words, &mut cursor, LOCATIVE)?;
+                    Some(value)
+                } else {
+                    None
+                };
+            (toc_count, profile_version, dictionaryEntry_amount)
+        };
     expect_end(words, &mut cursor)?;
     if (profile_version != PROFILE_VERSION_V8 && profile_version != PROFILE_VERSION_V9)
         || languages.iter().any(String::is_empty)
@@ -99,7 +105,7 @@ pub(crate) fn toc_v4_parser(
     role: &str,
 ) -> Result<DictionarySection, DictionaryReadError> {
     let mut cursor = subject_end(words, &CONTENTS_SUBJECT)?;
-    let ordinal = take_number(words, &mut cursor)?;
+    let ordinal = take_numericalQuantity(words, &mut cursor)?;
     expect_word(words, &mut cursor, ACCUSATIVE)?;
     let range = take_vector(words, &mut cursor)?;
     expect_word(words, &mut cursor, SOURCE)?;
