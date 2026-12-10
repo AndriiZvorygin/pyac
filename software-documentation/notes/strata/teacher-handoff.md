@@ -43,14 +43,44 @@ it, and keeps going. The student does the renames; the teacher does not edit
   old-format sense; the inheritance family carries no `legacy` (re-point would
   coin); `previous`/`foregoing` are weak renames; payoff capped at 1 violation.
   No edit, no commit; logged PASS (C15 precedent).
-- **C18 in flight:** student grounding `file` (9 gate-scoped names; task
-  `/tmp/strata-bulk-task-c18.md`).
-- **Tail-word queue** (teacher-verified ungrounded; site counts from the C6 map
-  `/tmp/c6_map_full.tsv`): `legacy` 10 (C17, blocked) → `file` 9 (C18) →
-  `type` 6 → `find` 6 → `fix` 6 → `shard` 5 → `window` 4 → `seek` 4 →
-  `compare` 4. One word per dispatch, in site-count order; drop any word a run
-  grounds or blocks. When the queue empties, re-derive from the would-clear
-  table (`/tmp/c7_would_clear_final.tsv`) minus grounded/rejected words.
+- **C18 verdict: PASS, gate 561 → 560** (commit `266d1ef`, teacher-signed;
+  pre-sign-off hash was `1e36882`).
+  `file` could not be grounded — the entries attesting it are wrong senses
+  (`hfas` file-plane tool, `hlas hfas` indian-file, `prec hfas` file-smooth) and
+  re-pointing `kyut hfas` to bare `file` would coin — so the student took the
+  rename path: `read_synset_file` → `read_synset_computerFile` via the grounded
+  compound `kyut hfas` (*computer-file*, "(computer science) a file maintained in
+  computer-readable form"). That was the only one of the nine `file` names whose
+  sole ungrounded token was `file`; the other eight carry shard/operation/speech/
+  lemma/identical/scored/even.
+- **C19 in flight:** grounding `section` (task `/tmp/strata-bulk-task-c19.md`).
+- **Dispatch selection is now by reachable payoff, not site count.** Reachable
+  payoff = the names where the word is the *sole* ungrounded token — the
+  violations that actually clear if the word is grounded or renamed away.
+  Recomputed at gate 560 from the gate output (`— ungrounded words:` lines;
+  full ranking in `/tmp/gate-violations-c18.txt`):
+  - **Genuine gaps (C15 closest-candidate search, no candidate):** `source` 9,
+    `codelet` 8, `numeric` 8, `text` 7, `signature` 6, `sequence` 4,
+    `operation` 3, `frame` 3, `offsets` 3 — need new dictionary entries or gate
+    exceptions (human decision). `legacy` (C17) joins this list.
+  - **Rejected/explored, path-1 dead:** `pack` 7 (C7: no path-1 candidate; the
+    survivors are byte-packers — rename path doubtful), `code` 6 (C8), `header`
+    3 (B9 render trap), `sections`/`number`/`volume`/`date` 3, `verify`/`string`/
+    `location`/`search` 3 (C9/C11), `canonical` 2, `validate` 2, `write` 2,
+    `profile` 2, `range` 2, `root` 2, and the rest of the C11 would-clear=2
+    list (each 2).
+  - **Gate-vocabulary issues, not vocabulary gaps:** `u16` 5, `float` 3,
+    `uint32` 2, `f32` 2 (type tokens), `pyac` 4 (project name) — these need a
+    gate exception or a dictionary decision, not grounding.
+  - **Untried, unblocked:** `section` 5 (C19) — the last big one.
+  - **Reachable=1 tail** (each clears exactly one name): `type`
+    (`addenda_argument_type`), `find` (`find_next_note`), `fix`
+    (`fix_grammar_unique`), `shard` (`shard_prefix`), `window`, `seek`, `compare`
+    (`compare_lookup`). Small wins, not campaigns; dispatch after `section`.
+- **Endgame note:** path-1 grounding is saturated for common words. After
+  `section` and the reachable=1 tail, what remains is gaps (above), rejected
+  words, and gate-vocabulary tokens — i.e. human decisions (new entries, gate
+  exceptions, or accepted violations), not more dispatches.
 - The loop has moved past single-function renames. It is now (a) vocabulary
   grounding via C-series **closest-candidate searches** and (b) dictionary-tool
   repair. The run log is `records/auto-rename.tsv` (committed). Read
@@ -194,6 +224,19 @@ Two rules C17 taught the hard way:
   is not binding — a focused run may find what the bulk pass missed — but the
   student should get that context up front instead of re-deriving precedent
   mid-run.
+
+C18 added two more:
+
+- **Compute reachable payoff before choosing the word.** A name clears only when
+  *every* `_`-separated part is grounded, so working word W clears only the
+  names where W is the *sole* ungrounded token. Site counts mislead: `file` had
+  9 names but 1 reachable; `legacy` had 10 and 1. Rank candidates by reachable
+  payoff, recomputed each run from the gate's `— ungrounded words:` lines.
+- **A grounded compound is a legitimate rename target.** When the bare word
+  cannot be grounded, a hyphenated compound that fits the sense works: C18
+  renamed to `computerFile` (`kyut hfas`, *computer-file*). The gate accepts one
+  grounded part — but the compound's definition must match the function's sense
+  (the render trap applies to compounds too).
 
 ## Teacher sign-off (the teacher adds this when verifying a student commit)
 
