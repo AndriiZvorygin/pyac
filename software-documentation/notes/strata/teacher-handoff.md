@@ -32,10 +32,10 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-10 13:02)
+## Current state (as of 2026-12-10 13:24)
 
 - branch: `dev-vocab`
-- naming gate: `found 533 violations` (teacher-verified after C23; `cargo test
+- naming gate: `found 525 violations` (teacher-verified after C24; `cargo test
   --release -q --test naming_gate -- --ignored`)
 - **Mechanism pivot (user direction, 2026-12-10):** stop re-pointing dictionary
   entries to ground words. The student's job is now to **rename code identifiers
@@ -99,6 +99,7 @@ it, and keeps going. The student does the renames; the teacher does not edit
 - **C21 verdict: PASS, CONFOUNDED, gate 546 → 543** (commit `0bcf68b`, teacher-signed). Teacher-dictated `number` — a pre-autonomy dispatch, **excluded from the A/B word-choice comparison**. `number` → `numericalQuantity` via `tyus hnuc` (*numerical-quantity*, "a quantity expressed as a number"). Teacher pre-called BLOCKED — wrong again; the student found the fit. 6.1M student / 3.8M teacher.
 - **C22 verdict: PASS, gate 543 → 537** (commit `ecfe24b`, teacher-signed). **First student-selected run** (post-autonomy-correction; A/B-countable). The student chose `signature` itself, re-ran `dict-view.sh` on `codelet`, `numeric`, `text`, `pack`, `code`, `sequence`, `operation`, `frame` (none ruled out unverified), rejected `nyak srim` (*operation-signature*) as a render trap, and renamed the six sole-token `signature` names to `signatureMark` via `srim` (*signature-mark*, "the parameter types of a method"). Validates the autonomy correction. 4.0M student / 1.2M teacher.
 - **C23 verdict: PASS, gate 537 → 533** (commit `9cc09b2`, teacher-signed). Student chose `text` and renamed the four fitting sole-token names to `textualMatter` via `hwus tlat` (*textual-matter*, "the words of something written"); left `text_parser` / `encode_text_sentence` / `decode_and_implement_the_text_vector_literal` under the render-trap rule (variant label / serialized data, not written content). **The student located *textual-matter* by gloss/family search — the teacher's literal-term `dict-view.sh text` sweep had missed it** (its glosses hold no bare `text`), correcting the gap list below. 6.3M student / 336.5k teacher.
+- **C24 verdict: PASS, gate 533 → 525** (commit `127c3f4`, teacher-signed). Student chose `numeric` and renamed 17 names to `numericalQuantity` via `tyus hnuc` (*numerical-quantity*); the 8 sole-token names cleared, 9 remain blocked on their other tokens. **Oracle check:** the entry carries both the nominal definition C21 used for `number` and the adjectival definition ("of or denoted by an integer") C24 used for `numeric` — one entry, two attested senses, not a stretch. Student hit the rustfmt submodule-recursion trap and restored the 31 unrelated files before committing; 0 `kwon/` edits. 5.4M student / 388k teacher.
 - **Dispatch selection is now by reachable payoff, not site count.** Reachable
   payoff = the names where the word is the *sole* ungrounded token — the
   violations that actually clear if the word is grounded or renamed away.
