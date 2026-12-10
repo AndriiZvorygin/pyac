@@ -32,10 +32,10 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-10 14:19)
+## Current state (as of 2026-12-10 15:31)
 
 - branch: `dev-vocab`
-- naming gate: `found 519 violations` (teacher-verified after C26; `cargo test
+- naming gate: `found 515 violations` (teacher-verified after C27; `cargo test
   --release -q --test naming_gate -- --ignored`)
 - **Mechanism pivot (user direction, 2026-12-10):** stop re-pointing dictionary
   entries to ground words. The student's job is now to **rename code identifiers
@@ -102,6 +102,7 @@ it, and keeps going. The student does the renames; the teacher does not edit
 - **C24 verdict: PASS, gate 533 → 525** (commit `127c3f4`, teacher-signed). Student chose `numeric` and renamed 17 names to `numericalQuantity` via `tyus hnuc` (*numerical-quantity*); the 8 sole-token names cleared, 9 remain blocked on their other tokens. **Oracle check:** the entry carries both the nominal definition C21 used for `number` and the adjectival definition ("of or denoted by an integer") C24 used for `numeric` — one entry, two attested senses, not a stretch. Student hit the rustfmt submodule-recursion trap and restored the 31 unrelated files before committing; 0 `kwon/` edits. 5.4M student / 388k teacher.
 - **C25 verdict: PASS, gate 525 → 522** (commit `f069677`, teacher-signed). Student chose `search` and renamed 4 identifiers to `locateAttempt` via `tsoc fret` (*locate-attempt*, "try to locate or discover, or try to establish the existence of"); the 3 sole-token names cleared. **CLI contract preserved:** user-facing command strings (`search-dictionaryEntry`, `definition-search`) unchanged, with the dispatch arm mapping them to the renamed functions. The rename aligned the identifiers with the `tsoc fret` citation the doc comments already carried — fixing a pre-existing search-vs-locate-attempt mismatch rather than creating one. 5.2M student / 592.7k teacher.
 - **C26 verdict: PASS, gate 522 → 519** (commit `dc2dc76`, teacher-signed). Student chose `synsets` and renamed 3 names to `synset` via `mr6t ksus` (*synset*, "a set of one or more synonyms"). **Novel move — plural → singular:** the gate matches complete unique translations exactly, so the plural `synsets` was ungrounded while the singular `synset` is grounded (already used by passing names `bare_synset_id`, `synset`, `synset_count`, `read_synset_computerFile` — teacher-verified). Student rejected `codelet` (no entry), `pack`/`code`/`u16`/`sequence`/`section`/`volume`/`range`/`date`/`verify`/`operation`/`offsets`/`header` with evidence. 3 files, 0 `kwon/` edits. 2.6M student / 426.8k teacher.
+- **C27 verdict: PASS, gate 519 → 515** (commit `a6f1600`, teacher-signed). Student chose `sequence` and renamed 4 names to `linearSequence` via `hkom jrac` (*linear-sequence*, "a linear sequence (as of characters, words, proteins, etc.)"). **Key discovery — gloss search beat the surface:** C26 had ruled `sequence` out on the *chronological-sequence*/*logical-sequence* senses, but those came from a literal `sequence` surface search. This student went past the surface and found *linear-sequence* by gloss search. Teacher-verified: `dict-view.sh sequence` returns only chronological/logical/melodic and does **not** return `hkom jrac`, because that entry's lexical surface is `string` — the third literal-surface blind spot after C23's *textual-matter*. Tooling note: the `grounding` CLI flags `add_linearSequence` (it checks the stop word `add`), but the naming gate skips `add` (STOP_WORDS, naming_gate.rs:97) and accepts it — the gate is the metric. 5 files, 0 `kwon/` edits. 3.8M student / 1.2M teacher.
 - **Dispatch selection is now by reachable payoff, not site count.** Reachable
   payoff = the names where the word is the *sole* ungrounded token — the
   violations that actually clear if the word is grounded or renamed away.
