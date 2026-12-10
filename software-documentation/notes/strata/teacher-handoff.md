@@ -22,7 +22,7 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | goal | DSH goal `goal-3e3d04ec-eff7-4e5b-9186-dcb0ca62d250` |
 | this handoff | `software-documentation/notes/strata/teacher-handoff.md` |
 | run log (TSV) | `software-documentation/notes/strata/records/auto-rename.tsv` |
-| task prompt given to students | `/tmp/strata-bulk-task-<run>.md` — fresh per dispatch, refreshed before every run; canonical guidance in `software-documentation/notes/strata/task-vocabulary-rename.md` |
+| task prompt given to students | `software-documentation/notes/strata/task-vocabulary-rename.md` — the in-repo duty file, refreshed with lessons before every dispatch; its git history is the version record (no `/tmp` copy, so a reboot cannot lose the task) |
 | rename rule / rubric | `software-documentation/notes/strata/task-vocabulary-rename.md`, `software-documentation/notes/strata/rubric.md`, `software-documentation/notes/strata/task-template.md` |
 | optional shell loop (NOT used) | `scripts/strata-rename-loop.sh` — dry-run only reference; do not use as the driver |
 | ratio measurement | `scripts/ratio.sh` |
@@ -194,10 +194,10 @@ Per run:
    Use `subagent` with:
    - `provider: "strata"`, `model: "qwen4-35b-a3b-ud-iq4-xs"`, `reasoning_effort: "xhigh"` or `"high"`
    - `name`: `rename-<level>-<n>`
-   - prompt: tell it to read `/tmp/strata-rename-task.md` and complete it in
-     `/home/htaf/pyac/pyac` (branch dev-vocab), with the rules (one function,
-     full rename, build, commit with its own trailers, no repeated candidate
-     check, report DOES/DEF/FIT).
+   - prompt: tell it to read the in-repo duty file
+     `software-documentation/notes/strata/task-vocabulary-rename.md` and complete it
+     in `/home/htaf/pyac/pyac` (branch dev-vocab), with the rules (choose one word,
+     full rename, build, commit with its own trailers, report CHOICE/DOES/DEF/FIT).
 
 3. **Wait, don't poll busy-loop.** `wait_agent` in ~10-minute slices (runs take
    ~6-15 min). If it times out, check progress (`scripts/measure-session.sh`,

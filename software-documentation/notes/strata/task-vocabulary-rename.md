@@ -1,138 +1,133 @@
-# Task: align function names with the dictionary
+# Task: lower the naming gate (you choose the word)
 
-The dictionary defines every concept with a unique translation. Function names in
-`crates/pyac/src` use English words it does not carry, so the naming gate reports
-853 names checked and 661 violations. Reduce that number.
+*Canonical duty file for the naming-gate RSI loop. The teacher refreshes this file
+with lessons before every dispatch; its git history is the record of which version
+each run used. Students are dispatched by reading this file **in the repo** — no
+`/tmp` copy, so a reboot cannot lose the task.*
 
-**BASELINE** (first, paste both numbers):
+You are the student. The teacher verifies and signs off; you do the work.
+Repo: `/home/htaf/pyac/pyac` (Rust normative; `pyac` crate; `#![no_std]` core).
+
+The naming gate scans `crates/pyac/src` and reports function/variable names whose
+`_`-separated parts are **not grounded** in the dictionary. Measure your own
+baseline ONCE at the start (paste the real line); re-run the gate only after you
+make an edit — do not re-measure an unchanged baseline.
 
 ```
 export PATH="$HOME/.cargo/bin:$PATH"
-cargo test --release -q --test naming_gate -- --ignored 2>&1 | grep "naming gate: checked"
+cargo test --release -q --test naming_gate -- --ignored 2>&1 | grep -oE 'found [0-9]+ violations' | tail -1
 ```
 
-**ACCEPT:** the violation count is at least 20 lower than the baseline,
-`cargo build --release --all-targets` succeeds, and `cargo test --release -q`
-prints no `FAILED`.
+## The word is YOUR choice
 
-## Work in small commits, and make them yourself
+The teacher is **not** assigning you a word. Choosing which word to work on is
+part of the job, and your choice + your reasoning are measured. So:
 
-Rename **one word family at a time** and commit each separately. A family is the
-ungrounded word plus every function containing it. Start with the most frequent:
-`entry` 32, `execute` 29, `parse` 26, `signature` 23, `spell` 22.
+1. Run the gate and read the violations. Each violation names an identifier and
+   lists its ungrounded `_`-separated parts.
+2. Pick **one** ungrounded word to work on. You decide which — weigh, for
+   example, how many identifiers a word appears in (a word that is the *sole*
+   ungrounded token in several names clears all of them at once) against whether
+   the dictionary plausibly carries a translation for its sense. **Never rule a
+   word out without checking it** — run `dict-view.sh <word>` first.
+3. State your chosen word and *why* in your final report (the CHOICE section).
 
-Do not batch many families into one commit. Each successful family is one commit,
-so a later mistake can be reverted without losing the good ones, and so the cost
-of each is visible.
+## The mechanism: NO re-pointing
 
-You commit. Put these trailers on every commit, with your real numbers:
+You do **not** edit the dictionary, the glyph source (`kwon/*.pya`), or the
+volume. Your job is to **rename code identifiers to the relevant existing unique
+translation**: query the concept, read the candidate unique translations + their
+definitions, pick the one whose definition matches the code's sense, and rename
+the identifier to it (a hyphenated unique translation becomes ONE camelCase
+part). If no existing unique translation fits the code's sense, report a
+**BLOCKED** verdict with evidence — that is an acceptable outcome. Do not force a
+change to show progress; a grounded-but-wrong name is a FAILURE, not a pass.
 
-```
-Co-authored-by: <your model id>
-harness: deepseek
-```
-
-The prepare-commit-msg hook reads your own session and appends
-`tokens-used:` automatically, so each commit records what the student spent on
-it. Do not invent or copy those numbers. Do **not** write `Signed-off-by:` or
-`teacher-tokens:` — those are the teacher's lines, added when the teacher signs
-off on your commit.
-
-## The naming rule
-
-`_` separates words. A hyphen joins words into one concept, so a compound gloss is
-written camelCase as ONE word, and it can sit beside other words joined by `_`:
+## Discovery
 
 ```
-compile_dictionaryEntry_from_englishLanguage
-   ^         ^                 ^     ^
-   part      part (compound)  part  part (compound)
+scripts/dict-view.sh <your-word>
 ```
 
-Each `_`-separated part must be grounded on its own. A part grounded as a plain
-word is fine (`addenda`, `read`, `from`). A part that is a hyphenated gloss is
-written as one camelCase word (`dictionary-entry` → `dictionaryEntry`,
-`english-language` → `englishLanguage`, `code-compiler` → `codeCompiler`).
-Splitting a compound with `_` is wrong: `read_dictionary_entry` fails because
-`entry` alone grounds nothing.
+This prints, per matching entry: the Pyac spelling (declaration line), its unique
+translation, and its definition(s). Read the **definitions**, not the surfaces: a
+word that surfaces is not necessarily the right sense.
 
-Verify the whole identifier before you use it:
+**Search glosses and families, not just the literal token.** Three runs proved the
+literal-term view has blind spots:
 
-```
-cargo run --release -q --bin pyac-dictionary -- grounding kwon <the_whole_name>
-```
+- C23: *textual-matter* was found for `text` only by gloss/family search — the
+  entry's glosses hold no bare `text`, so `dict-view.sh text` missed it.
+- C27: *linear-sequence* never surfaced under `dict-view.sh sequence`, because that
+  entry's lexical surface is `string`, not `sequence`.
+- C21: *numerical-quantity* came from the `-quantity` family, not from `number`.
 
-## Verify before you commit: does the name say what the function does?
+So when a word looks dead, widen the search (related terms, families, glosses)
+before ruling it out. **Never call a word ungrounded without running `dict-view.sh`
+on it** — words that read as project-specific or internal can still carry grounded
+translations, and words that look general may carry none.
 
-Grounding proves a word is **legal**. It does not prove it is **correct**. Two
-mistakes of this shape were made and caught:
+## The naming rule and the render-trap rule
 
-- `accounting-entry` for the `entry` family. Grounded, and means "a written record
-  of a commercial transaction". A dictionary entry is `dictionary-entry`.
-- `legal-execution` for the `execute` family. Grounded, and means carrying out a
-  court sentence. Running a program is `implement` ("carry out a process or
-  program, as on a computer or a machine", OEWN v:02569242-v).
+`_` separates words; a hyphen joins them into ONE concept, written camelCase.
+Every `_`-separated part must be grounded on its own. A grounded hyphenated unique
+translation becomes one camelCase part (`informationSource` in C20) — the gate
+accepts it as a single grounded part.
 
-So before you commit a rename, answer these three questions in the commit message:
+**Render-trap rule (critical):** a candidate unique translation must be grounded
+AND its definition must match what the code actually does. Read the affected
+identifiers (bodies + doc comments) to pin down the sense before judging any
+candidate. Do NOT rename to a word whose definition narrows or shifts the meaning —
+that is a render trap. If nothing fits, report BLOCKED.
 
-1. **What does the function do?** One sentence, from reading its body and callers.
-2. **What does the dictionary say the new word means?** Quote the definition
-   `refine-name` printed.
-3. **Does the definition match item 1?** If it is close but not the same concept,
-   look for a better gloss before using it.
+**Plural → singular is a valid tactic** when the sense fits: the gate matches
+complete unique translations exactly, so a plural may be ungrounded while the
+singular is grounded (C26 renamed `synsets` → `synset`). Use it only when the
+singular does not misrepresent the code.
 
-If no grounded word matches, leave the function alone and report it. A grounded
-wrong name is worse than an ungrounded right one: it passes every check.
+## Your job
 
-## How to find the right word
+1. Measure the baseline once.
+2. Read the gate violations; **choose one word** to work on (your decision).
+3. `scripts/dict-view.sh <word>` — read the candidates' definitions. Widen the
+   search (families/glosses) if the literal term looks dead.
+4. Read the affected code names to pin down the sense.
+5. Decide:
+   - **If** some existing unique translation's definition fits cleanly: rename the
+     token in the affected name(s) to that word's camelCase form, update every call
+     site, and run the gates below.
+   - **If not**: report a **BLOCKED** verdict with evidence — list the closest
+     candidates you checked and why each fails. No edit, no commit.
 
-```
-cargo run --release -q --bin pyac-dictionary -- refine-name kwon <word>...
-```
+## Gates before you commit (only if you renamed)
 
-It prints `grounded`, `surface-only`, or `absent`, and for each it prints the
-Pyac key, unique translation, and **definition**. Read the definition. The
-mistake that nearly cost 22 needless renames was choosing `accountingEntry` for
-"entry" — the dictionary's `accounting-entry` is "a written record of a
-commercial transaction". The dictionary entry is `dictionary-entry`: "the entry
-in a dictionary of information about a word". Same word, different concept.
+At minimum: `cargo build --release --all-targets` (exit 0), `cargo test --release
+-q` (no NEW failures — the pre-existing
+`vocabulary_naming::cited_concept_senses_resolve...` "di" failure is present on a
+clean tree; leave it), `git diff --check` (clean), rustfmt on the files you edited
+only (never `cargo fmt --all --check`; beware submodule recursion — a focused rename
+should not reformat the tree), and a naming-gate re-run showing the drop.
 
-## What a rename is
+**Tooling note:** the `grounding` CLI is NOT the metric — it flags some names the
+gate accepts (it checks stop words like `add` that the gate skips; see STOP_WORDS in
+`crates/pyac/tests/naming_gate.rs`). The **naming gate is the metric.** Trust the
+gate's count, not the `grounding` CLI's verdict.
 
-A rename is five concrete changes, not one. Say this to yourself before you start,
-because a model that only knows how to *check* a word will check it forever:
+## Commit and report
 
-1. **Find every occurrence.** `grep -rn "old_name" crates/pyac/src` — the
-   definition and every call site. There is usually more than one site.
-2. **Change the definition.** The `fn old_name(` line.
-3. **Change every call site.** The same word wherever it is called. Not methods on
-   other types — only this function.
-4. **Build.** `cargo build --release --all-targets`. A missed call site is a
-   compile error naming the old function. That error is your checklist.
-5. **Commit.** Only when the build passes.
+Commit with trailers `Co-authored-by: <your model id>` and `harness: deepseek` (the
+prepare-commit-msg hook appends `tokens-used:`). Do **not** write `Signed-off-by:`
+or `teacher-tokens:` — those are the teacher's. Stage specific files — never
+`git add -A`. Leave the helper scripts `scripts/strata-rename-loop.sh` and
+`scripts/dict-view.sh` alone (not yours to modify).
 
-If a file is named after the function, rename the file too.
+Your final message must state:
 
-## Procedure for one function
-
-1. `grep -rn "fn <name>" crates/pyac/src` — find it, read it, note what it returns.
-2. `refine-name kwon <the-word-that-fails>` — read the definition it prints.
-3. Pick the grounded word whose definition matches step 1. **One** check is
-   enough; if `grounding` says grounded and the definition matches, stop checking.
-4. Do the five changes above.
-5. Commit.
-
-**If you find yourself checking the same word twice, you are stuck. Rename it or
-leave it and move on.**
-
-## When there is no grounded word
-
-Some concepts have none — floating point has no grounded term at all. If no
-grounded word describes what the function does, leave that function and report it.
-Do not use a grounded word that means something else, and do not keep searching
-after five candidates have failed.
-
-Do not rename a method call on a standard type (`map.entry(...)` is Rust's), a
-module path, or a filename. Only your own function names and their call sites.
-
-Report which families you completed and which you left, and why.
+- **CHOICE** — which word you picked and why (this is measured; do not skip it).
+- **DOES** — what you changed (which names renamed to which unique translation), or
+  the BLOCKED verdict.
+- **DEF** — for each unique translation you relied on (or considered and rejected):
+  its Pyac identifier spelling, its unique translation, and its definition. Never a
+  numeric key or id.
+- **FIT/GATE** — why each name fits (or why nothing fits), and the gate count
+  before/after.
