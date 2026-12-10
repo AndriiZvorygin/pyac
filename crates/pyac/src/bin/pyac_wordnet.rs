@@ -93,7 +93,7 @@ impl WordNetGraph {
                 saw_lemma_index = true;
                 read_lemma_file(&path, &mut lemmas)?;
             } else if is_part_of_speech_file(name).is_some() {
-                read_synset_file(&path, &mut synsets)?;
+                read_synset_computerFile(&path, &mut synsets)?;
             }
         }
 
@@ -232,7 +232,7 @@ fn read_lemma_file(
 /// not from the file it was read in. Both `a`djective heads and `s`atellite
 /// adjectives live in `adj.*.json`, so the file cannot tell them apart, while the
 /// volume cites them differently and the suffix does.
-fn read_synset_file(
+fn read_synset_computerFile(
     path: &Path,
     synsets: &mut BTreeMap<String, Synset>,
 ) -> Result<(), WordNetError> {
