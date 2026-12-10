@@ -7,6 +7,8 @@ Running log of articles, suggestions, and documents sorted through. Each entry l
 | 2026-12-09 | Gemini 4 Neon + Local Qwen4-35B orchestrator/worker pattern (4x usage savings) | [X article @bebuu_ai](https://x.com/bebuu_ai/status/2129594519897460892) | sorted | [gemini4-neon-local-qwen4-worker.md](2026-12-09-gemini4-neon-local-qwen4-worker.md) |
 | 2026-12-09 | Comparison: bebuu pattern vs our DSH strata setup | [article](2026-12-09-gemini4-neon-local-qwen4-worker.md) + `~/pyac/pyac/software-documentation/notes/strata/teacher-handoff.md` | sorted | [compare-bebuu-vs-dsh-strata.md](2026-12-09-compare-bebuu-vs-dsh-strata.md) |
 | 2026-12-10 | Mixture-of-Depths Attention (MoDA) — fact-check of the "10x smarter" post | [X post @CrazyShyyt](https://x.com/CrazyShyyt/status/2130921550362849720) + [arXiv 2603.15619](https://arxiv.org/abs/2603.15619) | sorted | [2026-12-10-moda-mixture-of-depths-attention.md](2026-12-10-moda-mixture-of-depths-attention.md) |
+| 2026-12-10 | Qwen-SVG "multimodal revolution" — unverifiable claim, no corroborating source | [X post @heRiverYY](https://x.com/heRiverYY/status/2130983155314413882) | sorted (unverified) | [2026-12-10-qwen-svg-unverified.md](2026-12-10-qwen-svg-unverified.md) |
+| 2026-12-10 | Induced emotion & LLM decision-making (IGT) — real study, overstated framing | [X post @HowToPrompt__](https://x.com/HowToPrompt__/status/2130956936279687297) + [arXiv 2607.12631](https://arxiv.org/abs/2607.12631) | sorted | [2026-12-10-induced-emotion-llm-decision.md](2026-12-10-induced-emotion-llm-decision.md) |
 
 ## Status legend
 - `captured` — raw notes saved
