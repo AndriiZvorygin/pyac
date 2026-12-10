@@ -157,12 +157,12 @@ fn external_lookup_is_qualified_by_dataset_and_release() {
     let index = DictionaryIndex::new(2, vec![first, second]).expect("valid index");
 
     let matches: Vec<_> = index
-        .by_source("wordnet", "3.0", "n:06300823")
+        .by_informationSource("wordnet", "3.0", "n:06300823")
         .map(|(entry, link)| (entry.identifier.as_slice(), link.release.as_str()))
         .collect();
     assert_eq!(matches, [(&[21][..], "3.0")]);
-    assert_eq!(index.by_source("wordnet", "3.1", "n:06300823").count(), 1);
-    assert_eq!(index.by_source("sumo", "3.0", "n:06300823").count(), 0);
+    assert_eq!(index.by_informationSource("wordnet", "3.1", "n:06300823").count(), 1);
+    assert_eq!(index.by_informationSource("sumo", "3.0", "n:06300823").count(), 0);
 }
 
 #[test]

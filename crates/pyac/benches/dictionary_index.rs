@@ -93,7 +93,7 @@ fn main() {
         .map(|(_, _, identifier, _)| {
             black_box(
                 index
-                    .by_source(
+                    .by_informationSource(
                         black_box("wordnet"),
                         black_box("2025"),
                         black_box(identifier),

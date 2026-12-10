@@ -275,7 +275,7 @@ impl SidecarIndex {
             .map(|position| self.surfaces[position].keys.as_slice())
     }
 
-    pub(super) fn source_keys(
+    pub(super) fn informationSource_keys(
         &self,
         dataset: &str,
         release: &str,

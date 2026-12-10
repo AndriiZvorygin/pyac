@@ -7,7 +7,7 @@ use std::time::Instant;
 
 use pyac::dictionary::{
     DictionaryFileReader, assemble_parts, companion_index_path, encode_dictionary_with_index,
-    is_glyph_source, glyph_source_parser, read_volume,
+    is_glyph_informationSource, glyph_informationSource_parser, read_volume,
 };
 use serde_json::{Value, json};
 
@@ -153,7 +153,7 @@ fn implement(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
         "examine" => query::examine(args)?,
         "surface" => query::surface(args)?,
         "search-dictionaryEntry" => query::search_dictionaryEntry(args)?,
-        "source" => query::source(args)?,
+        "source" => query::informationSource(args)?,
         "source-entries" => query::source_entries(args)?,
         "relation" => query::relation(args)?,
         "definition-search" => query::definition_search(args)?,

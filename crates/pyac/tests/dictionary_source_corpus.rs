@@ -10,7 +10,7 @@
 use pyac::dictionary::{
     ArgumentSlot, DictionaryMetadata, DictionaryVolume, DictionaryVolumeEntry, LexicalForm,
     OperationParameter, OperationResult, OperationSignature, SourceGloss, SourceLink,
-    decode_pyac_source, encode_dictionary, encode_text_sentence, glyph_source_parser,
+    decode_pyac_source, encode_dictionary, encode_text_sentence, glyph_informationSource_parser,
 };
 
 const KEY: [u16; 2] = [0xa96a, 0x6c22]; // tlat kwon
@@ -70,7 +70,7 @@ fn round_trips(name: &str, volume: DictionaryVolume) {
     let bytes = encode_dictionary(&volume).expect("the case encodes");
 
     let glyph = decode_pyac_source(&volume).expect("renders glyph Pyac");
-    let reparsed = glyph_source_parser(&glyph)
+    let reparsed = glyph_informationSource_parser(&glyph)
         .unwrap_or_else(|error| panic!("{name}: glyph source does not parse: {error}\n{glyph}"));
     let again = encode_dictionary(&reparsed).expect("glyph Pyac re-encodes");
     assert_eq!(again, bytes, "{name}: glyph round-trip differs");
@@ -117,11 +117,11 @@ fn glyph_source_uses_u_and_i_tone_spellings_and_reparses_them() {
 
     let source = decode_pyac_source(&volume(entry.clone())).expect("render glyph source");
     assert!(source.contains("tyout tyoit na tlat kwon ksuh"));
-    let parsed = glyph_source_parser(&source).expect("parse new glyph tone spelling");
+    let parsed = glyph_informationSource_parser(&source).expect("parse new glyph tone spelling");
     assert_eq!(parsed.entries[0].identifier, entry.identifier);
 
     let historical = source.replace("tyout tyoit na", "tyo2t tyo7t na");
-    let parsed = glyph_source_parser(&historical).expect("parse historical tone spellings");
+    let parsed = glyph_informationSource_parser(&historical).expect("parse historical tone spellings");
     assert_eq!(parsed.entries[0].identifier, entry.identifier);
 }
 
@@ -339,7 +339,7 @@ fn an_operation_signature_with_arguments_and_results_round_trips() {
     assert!(source.contains("gi swih tlic ksik plus li"));
     assert!(!source.contains("zi.kyit.gi.kyit.zi swih tlic ksik li"));
     assert!(!source.contains("yu nyak srim li\nve"));
-    let reparsed = glyph_source_parser(&source).expect("parse rendered signature");
+    let reparsed = glyph_informationSource_parser(&source).expect("parse rendered signature");
     assert_eq!(
         reparsed.entries[0].operation_signatures[0], expected_signature,
         "glyph signature words decode to the same dispatch types and cases"

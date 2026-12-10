@@ -249,7 +249,7 @@ fn decode_reference_line(
     let keys = take_key_postings_at(&sentence.words, cursor, "source postings")?;
     expect_word(&sentence.words, cursor, LOCATIVE)?;
     expect_end(&sentence.words, cursor)?;
-    addenda_source(index, tag.to_string(), first, release, keys)?;
+    addenda_informationSource(index, tag.to_string(), first, release, keys)?;
 
     Ok(())
 }
@@ -354,7 +354,7 @@ fn addenda_surface(
     }
 }
 
-fn addenda_source(
+fn addenda_informationSource(
     index: &mut SidecarIndex,
     identifier: String,
     dataset: String,

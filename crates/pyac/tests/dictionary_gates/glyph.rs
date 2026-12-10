@@ -21,7 +21,7 @@ fn rendering_and_parsing_reproduces_every_entry() {
     );
     assert!(text.contains("zi.kyit."), "text values must be zi frames");
 
-    let reparsed = pyac::dictionary::glyph_source_parser(&text).expect("parse every glyph line");
+    let reparsed = pyac::dictionary::glyph_informationSource_parser(&text).expect("parse every glyph line");
     assert_eq!(
         reparsed, *model,
         "every rendered entry and record must survive glyph parsing"
@@ -40,7 +40,7 @@ fn compact_semantic_rows_round_trip_verbatim() {
          prah\n"
     );
 
-    let volume = pyac::dictionary::glyph_source_parser(&source).expect("parse compact source");
+    let volume = pyac::dictionary::glyph_informationSource_parser(&source).expect("parse compact source");
     let rendered = pyac::dictionary::decode_pyac_source(&volume).expect("render compact source");
     assert_eq!(
         rendered, source,
@@ -74,7 +74,7 @@ fn the_unique_translation_row_round_trips_verbatim() {
         "prah\n",
     );
 
-    let volume = pyac::dictionary::glyph_source_parser(source).expect("parse unique-translation");
+    let volume = pyac::dictionary::glyph_informationSource_parser(source).expect("parse unique-translation");
     assert_eq!(
         volume.entries.len(),
         1,
@@ -131,7 +131,7 @@ fn word_and_grammatical_forms_are_reciprocal_pyac_links() {
         ),
         hnuc = hnuc,
     );
-    let parsed = pyac::dictionary::glyph_source_parser(&source)
+    let parsed = pyac::dictionary::glyph_informationSource_parser(&source)
         .expect("word and grammatical-form links use accusative targets");
     assert_eq!(parsed.entries[0].word_form, vec![vec![hnuc]]);
     assert_eq!(parsed.entries[1].grammatical_form, vec![do_word]);
@@ -361,7 +361,7 @@ fn glyph_source_rejects_prior_profile_versions() {
          prah\n"
     );
     assert!(
-        pyac::dictionary::glyph_source_parser(&source).is_err(),
+        pyac::dictionary::glyph_informationSource_parser(&source).is_err(),
         "source from a prior profile version must be rejected"
     );
 }
@@ -376,7 +376,7 @@ fn translation_surface_uses_accusative_value_case() {
         "prah\n",
     );
     assert!(
-        pyac::dictionary::glyph_source_parser(source).is_err(),
+        pyac::dictionary::glyph_informationSource_parser(source).is_err(),
         "a translation surface is an accusative value, not a source"
     );
 }
@@ -391,7 +391,7 @@ fn a_source_gloss_atindex_must_resolve_inside_its_entry() {
         "zi.kyit.en.kyit.zi byah zi.kyit.gloss.kyit.zi ka do hyik pwoh pcat nyif li\n",
         "prah\n",
     );
-    let error = pyac::dictionary::glyph_source_parser(source)
+    let error = pyac::dictionary::glyph_informationSource_parser(source)
         .expect_err("index one is outside the single-row source list");
     assert!(error.to_string().contains("atindex does not resolve"));
 }
@@ -406,7 +406,7 @@ fn the_retired_component_vector_row_is_rejected() {
         "prah\n",
     );
     assert!(
-        pyac::dictionary::glyph_source_parser(source).is_err(),
+        pyac::dictionary::glyph_informationSource_parser(source).is_err(),
         "v8 does not reconstruct component metadata from hxik pfun rows"
     );
 }
@@ -416,7 +416,7 @@ fn the_retired_component_vector_row_is_rejected() {
 ///
 /// This is the gate that makes "glyph is the standard source form" true rather
 /// than aspirational. It exercises the whole loop — `decode_pyac_source` writes the
-/// text, `glyph_source_parser` reads it back, `encode_dictionary` rebuilds the bytes
+/// text, `glyph_informationSource_parser` reads it back, `encode_dictionary` rebuilds the bytes
 /// — and it is the only test that needs all three.
 #[test]
 fn the_glyph_source_recompiles_to_the_published_volume() {
@@ -425,7 +425,7 @@ fn the_glyph_source_recompiles_to_the_published_volume() {
     };
 
     let text = pyac::dictionary::decode_pyac_source(model).expect("render pyac");
-    let reparsed = pyac::dictionary::glyph_source_parser(&text).expect("parse the glyph source");
+    let reparsed = pyac::dictionary::glyph_informationSource_parser(&text).expect("parse the glyph source");
     assert_eq!(
         reparsed.entries.len(),
         model.entries.len(),

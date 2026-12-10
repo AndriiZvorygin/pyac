@@ -115,7 +115,7 @@ pub(super) fn search_dictionaryEntry(args: &[String]) -> Result<Value, Box<dyn s
     }))
 }
 
-pub(super) fn source(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
+pub(super) fn informationSource(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 5) {
         return Err(usage().into());
     }
@@ -125,7 +125,7 @@ pub(super) fn source(args: &[String]) -> Result<Value, Box<dyn std::error::Error
     let mut reader = open_reader(path)?;
     let open_ms = open_start.elapsed().as_secs_f64() * 1000.0;
     let lookup_start = Instant::now();
-    let matches = reader.lookup_source(&args[2], &args[3], &args[4])?;
+    let matches = reader.lookup_informationSource(&args[2], &args[3], &args[4])?;
     let lookup_ns = lookup_start.elapsed().as_nanos();
     let matches = matches
         .iter()
@@ -148,7 +148,7 @@ pub(super) fn source_entries(args: &[String]) -> Result<Value, Box<dyn std::erro
     let mut reader = open_reader(path)?;
     let open_ms = open_start.elapsed().as_secs_f64() * 1000.0;
     let lookup_start = Instant::now();
-    let source_matches = reader.lookup_source(&args[2], &args[3], &args[4])?;
+    let source_matches = reader.lookup_informationSource(&args[2], &args[3], &args[4])?;
     let matches = source_matches
     .iter()
     .map(|offset| {
@@ -207,7 +207,7 @@ pub(super) fn relation(args: &[String]) -> Result<Value, Box<dyn std::error::Err
     let mut reader = open_reader(path)?;
     let open_ms = open_start.elapsed().as_secs_f64() * 1000.0;
     let lookup_start = Instant::now();
-    let offsets = reader.lookup_source_relation(&args[2], &args[3], &args[4], &args[5])?;
+    let offsets = reader.lookup_informationSource_relation(&args[2], &args[3], &args[4], &args[5])?;
     let matches = keyed_hits(&mut reader, &offsets)?;
     let lookup_ns = lookup_start.elapsed().as_nanos();
     Ok(json!({

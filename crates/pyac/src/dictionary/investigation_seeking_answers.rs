@@ -97,7 +97,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         )?;
         self.offsets_for_legacy_keys(&keys)
     }
-    pub fn lookup_source(
+    pub fn lookup_informationSource(
         &mut self,
         dataset: &str,
         release: &str,
@@ -109,7 +109,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 .as_ref()
                 .ok_or(DictionaryReadError::MissingIndex)?;
             return index
-                .source_keys(dataset, release, identifier)
+                .informationSource_keys(dataset, release, identifier)
                 .map_or(Ok(Vec::new()), |keys| index.offsets_for_keys(keys));
         }
         if self.version_four {
@@ -169,7 +169,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     /// `n:13814904-n`): *"the means of connection between things linked in
     /// series"*. The dataset, release, identifier, and relation all match
     /// exactly; no ontology closure or relation inference is performed.
-    pub fn lookup_source_relation(
+    pub fn lookup_informationSource_relation(
         &mut self,
         dataset: &str,
         release: &str,

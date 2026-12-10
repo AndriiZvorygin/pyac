@@ -172,13 +172,13 @@ fn definition_terms_and_source_relations_have_exact_index_lookups() {
     );
     assert_eq!(
         reader
-            .lookup_source_relation("wordnet", "OEWN 2025", "n:06311813-n", "exact-sense")
+            .lookup_informationSource_relation("wordnet", "OEWN 2025", "n:06311813-n", "exact-sense")
             .expect("lookup exact relationship"),
         expected
     );
     assert!(
         reader
-            .lookup_source_relation("wordnet", "OEWN 2025", "n:06311813-n", "subsumed-by")
+            .lookup_informationSource_relation("wordnet", "OEWN 2025", "n:06311813-n", "subsumed-by")
             .expect("lookup different relationship")
             .is_empty()
     );
@@ -431,7 +431,7 @@ fn sidecar_postings_frame_multiple_multiword_keys_across_codelets() {
         }
     }
     let source = pyac::dictionary::assemble_parts(&files).expect("assemble glyph source");
-    let source = pyac::dictionary::glyph_source_parser(&source).expect("parse glyph source");
+    let source = pyac::dictionary::glyph_informationSource_parser(&source).expect("parse glyph source");
     let keys: Vec<Vec<u16>> = source
         .entries
         .iter()

@@ -89,7 +89,7 @@ impl std::error::Error for GlyphError {}
 /// Glyph sentences do not have a fixed first word: `wo` is needed only when a key
 /// spelling would otherwise be read as grammar. Testing for `wo` would therefore
 /// misread ordinary entries whose keys do not need the quote.
-pub fn is_glyph_source(text: &str) -> bool {
+pub fn is_glyph_informationSource(text: &str) -> bool {
     match text
         .lines()
         .find(|line| !line.trim().is_empty())
@@ -108,7 +108,7 @@ pub fn is_glyph_source(text: &str) -> bool {
 type EntryRun = (Vec<u16>, Vec<[u16; WORDS_PER_CODELET]>, Vec<Sentence>);
 
 /// Parse a glyph source into a volume.
-pub fn glyph_source_parser(text: &str) -> Result<DictionaryVolume, GlyphError> {
+pub fn glyph_informationSource_parser(text: &str) -> Result<DictionaryVolume, GlyphError> {
 
     let mut kind: Option<String> = None;
     let mut metadata: Option<DictionaryMetadata> = None;
@@ -197,9 +197,9 @@ pub fn glyph_source_parser(text: &str) -> Result<DictionaryVolume, GlyphError> {
     Ok(DictionaryVolume { metadata, entries })
 }
 
-/// Alias for glyph_source_parser with clearer naming.
+/// Alias for glyph_informationSource_parser with clearer naming.
 pub fn glyph_pyac_parser(text: &str) -> Result<DictionaryVolume, GlyphError> {
-    glyph_source_parser(text)
+    glyph_informationSource_parser(text)
 }
 
 

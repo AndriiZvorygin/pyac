@@ -382,7 +382,7 @@ fn cited_concept_senses_resolve_to_external_source_links_and_glosses() {
         }
     }
     let source = pyac::dictionary::assemble_parts(&parts).expect("assemble authored dictionary");
-    let volume = pyac::dictionary::glyph_source_parser(&source).expect("parse authored dictionary");
+    let volume = pyac::dictionary::glyph_informationSource_parser(&source).expect("parse authored dictionary");
     let known = volume
         .entries
         .iter()

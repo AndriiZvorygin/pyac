@@ -126,7 +126,7 @@ pub(super) fn attach_unique_forms(
 
     // 2. Assemble and parse the current dictionary source.
     let source = assemble_parts_directory(dictionary_dir)?;
-    let mut volume = glyph_source_parser(&source)
+    let mut volume = glyph_informationSource_parser(&source)
         .map_err(|error| io::Error::other(format!("parse glyph source: {error}")))?;
 
     // 3. Build a key → entry index so the join is O(1) per row.

@@ -33,7 +33,7 @@ fn operation_files_reassemble_under_their_owning_entries() {
     };
     let files: BTreeMap<String, String> = parts.files.iter().cloned().collect();
     let source = assemble_parts(&files).expect("the glyph parts assemble");
-    let assembled = pyac::dictionary::glyph_source_parser(&source)
+    let assembled = pyac::dictionary::glyph_informationSource_parser(&source)
         .expect("dispatch lines attach to their declared entry");
     let expected_signatures: usize = expected
         .entries

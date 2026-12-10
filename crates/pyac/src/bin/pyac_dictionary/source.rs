@@ -26,7 +26,7 @@ pub(super) fn compile_from_glyph(args: &[String]) -> Result<Value, Box<dyn std::
     // The two source forms differ in their first token: the glyph form heads every
     // sentence with `wo`, the English form with `su name`. `compile` takes a path,
     // so the form has to be recognised from the text rather than a flag.
-    let volume = glyph_source_parser(&text)
+    let volume = glyph_informationSource_parser(&text)
         .map_err(|error| io::Error::other(format!("{error}")))?;
     let parse_ms = parse_started.elapsed().as_secs_f64() * 1000.0;
     let dictionaryEntry_amount = volume.entries.len();

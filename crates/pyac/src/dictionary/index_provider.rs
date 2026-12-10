@@ -289,7 +289,7 @@ impl DictionaryIndex {
             })
     }
 
-    pub fn by_source(
+    pub fn by_informationSource(
         &self,
         dataset: &str,
         release: &str,

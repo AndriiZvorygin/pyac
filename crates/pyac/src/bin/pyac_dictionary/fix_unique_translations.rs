@@ -21,7 +21,7 @@ pub(super) fn fix_unique_translations(
 
     // 1. Assemble and parse the current dictionary source.
     let source = assemble_parts_directory(dictionary_dir)?;
-    let mut volume = glyph_source_parser(&source)
+    let mut volume = glyph_informationSource_parser(&source)
         .map_err(|error| io::Error::other(format!("parse glyph source: {error}")))?;
 
     // 2. Fix entries with multiple unique translations.
