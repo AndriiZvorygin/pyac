@@ -22,7 +22,7 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | goal | DSH goal `goal-3e3d04ec-eff7-4e5b-9186-dcb0ca62d250` |
 | this handoff | `software-documentation/notes/strata/teacher-handoff.md` |
 | run log (TSV) | `software-documentation/notes/strata/records/auto-rename.tsv` |
-| task prompt given to students | `/tmp/strata-rename-task.md` (regenerate if missing; canonical guidance in `software-documentation/notes/strata/task-vocabulary-rename.md`) |
+| task prompt given to students | `/tmp/strata-bulk-task-<run>.md` — fresh per dispatch, refreshed before every run; canonical guidance in `software-documentation/notes/strata/task-vocabulary-rename.md` |
 | rename rule / rubric | `software-documentation/notes/strata/task-vocabulary-rename.md`, `software-documentation/notes/strata/rubric.md`, `software-documentation/notes/strata/task-template.md` |
 | optional shell loop (NOT used) | `scripts/strata-rename-loop.sh` — dry-run only reference; do not use as the driver |
 | ratio measurement | `scripts/ratio.sh` |
@@ -32,13 +32,25 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-10)
+## Current state (as of 2026-12-10 06:05)
 
 - branch: `dev-vocab`
-- HEAD: `aa45dbe Refresh teacher handoff: current state, discovery process, docs-current sign-off rule`
-- naming gate: `found 561 violations` (`cargo test --release -q --test naming_gate -- --ignored`)
-- **C17 in flight:** student grounding `legacy` (task `/tmp/strata-bulk-task-c17.md`);
-  this handoff carries the RSI-teacher edits and is committed alongside.
+- naming gate: `found 561 violations` / 1053 ungrounded tokens (teacher-verified
+  after C17; `cargo test --release -q --test naming_gate -- --ignored`)
+- **C17 verdict: BLOCKED with evidence** — `legacy` is a genuine vocabulary gap:
+  the only entry carrying it is `hlen dlip` (unique *bequest*, "(law) a gift of
+  personal property by will"), a render trap for the code's technological
+  old-format sense; the inheritance family carries no `legacy` (re-point would
+  coin); `previous`/`foregoing` are weak renames; payoff capped at 1 violation.
+  No edit, no commit; logged PASS (C15 precedent).
+- **C18 in flight:** student grounding `file` (9 gate-scoped names; task
+  `/tmp/strata-bulk-task-c18.md`).
+- **Tail-word queue** (teacher-verified ungrounded; site counts from the C6 map
+  `/tmp/c6_map_full.tsv`): `legacy` 10 (C17, blocked) → `file` 9 (C18) →
+  `type` 6 → `find` 6 → `fix` 6 → `shard` 5 → `window` 4 → `seek` 4 →
+  `compare` 4. One word per dispatch, in site-count order; drop any word a run
+  grounds or blocks. When the queue empties, re-derive from the would-clear
+  table (`/tmp/c7_would_clear_final.tsv`) minus grounded/rejected words.
 - The loop has moved past single-function renames. It is now (a) vocabulary
   grounding via C-series **closest-candidate searches** and (b) dictionary-tool
   repair. The run log is `records/auto-rename.tsv` (committed). Read
@@ -168,6 +180,21 @@ Verify any candidate with `grounding` (the gate's own criterion) before using it
 `search-dictionaryEntry` finds entries by English gloss; `lookup-entry` resolves a
 Pyac spelling to its full entry.
 
+Two rules C17 taught the hard way:
+
+- **Re-pointing only promotes an already-attested translation** into the unique
+  slot. If no entry carries the target word as a translation, re-pointing one of
+  its sense-neighbours would *coin* an assignment — forbidden. The word must
+  already appear as a lexical form/translation of the entry you re-point
+  (C17: the inheritance family `hcic hfat`/`hsun vret`/`ryas vret`/`cris twam`
+  carries no `legacy`, so none could be re-pointed to it).
+- **Read the run log before dispatching, and tell the student what is known.**
+  `records/auto-rename.tsv` records earlier rejections (C6 rejected `legacy`
+  without detail; C17 confirmed the block with evidence). A prior bulk rejection
+  is not binding — a focused run may find what the bulk pass missed — but the
+  student should get that context up front instead of re-deriving precedent
+  mid-run.
+
 ## Teacher sign-off (the teacher adds this when verifying a student commit)
 
 - `Signed-off-by: <teacher model id>` — the supervising session signs off on the work.
@@ -190,6 +217,8 @@ Pyac spelling to its full entry.
   grounded concept; the task tells the student to skip/report. A grounded-but-wrong
   word is worse than an ungrounded one.
 - **`cargo` is not on PATH** by default: `export PATH="$HOME/.cargo/bin:$PATH"`.
+- **Measure the gate baseline once per run**, at the start; re-run it only after
+  an edit. C17 re-measured the unchanged baseline three times and burned minutes.
 - **Never** revert `13dbc2c`. Never discard uncommitted user work.
 - Rust is normative; rename rule: `_` separates words, a hyphenated gloss inside
   a word becomes one camelCase part (`dictionary-entry` -> `dictionaryEntry`).
