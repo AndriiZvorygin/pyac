@@ -32,10 +32,10 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-10 12:40)
+## Current state (as of 2026-12-10 13:02)
 
 - branch: `dev-vocab`
-- naming gate: `found 537 violations` (teacher-verified after C22; `cargo test
+- naming gate: `found 533 violations` (teacher-verified after C23; `cargo test
   --release -q --test naming_gate -- --ignored`)
 - **Mechanism pivot (user direction, 2026-12-10):** stop re-pointing dictionary
   entries to ground words. The student's job is now to **rename code identifiers
@@ -98,6 +98,7 @@ it, and keeps going. The student does the renames; the teacher does not edit
   teacher's bare-word search missed; see the C20 lessons below.
 - **C21 verdict: PASS, CONFOUNDED, gate 546 → 543** (commit `0bcf68b`, teacher-signed). Teacher-dictated `number` — a pre-autonomy dispatch, **excluded from the A/B word-choice comparison**. `number` → `numericalQuantity` via `tyus hnuc` (*numerical-quantity*, "a quantity expressed as a number"). Teacher pre-called BLOCKED — wrong again; the student found the fit. 6.1M student / 3.8M teacher.
 - **C22 verdict: PASS, gate 543 → 537** (commit `ecfe24b`, teacher-signed). **First student-selected run** (post-autonomy-correction; A/B-countable). The student chose `signature` itself, re-ran `dict-view.sh` on `codelet`, `numeric`, `text`, `pack`, `code`, `sequence`, `operation`, `frame` (none ruled out unverified), rejected `nyak srim` (*operation-signature*) as a render trap, and renamed the six sole-token `signature` names to `signatureMark` via `srim` (*signature-mark*, "the parameter types of a method"). Validates the autonomy correction. 4.0M student / 1.2M teacher.
+- **C23 verdict: PASS, gate 537 → 533** (commit `9cc09b2`, teacher-signed). Student chose `text` and renamed the four fitting sole-token names to `textualMatter` via `hwus tlat` (*textual-matter*, "the words of something written"); left `text_parser` / `encode_text_sentence` / `decode_and_implement_the_text_vector_literal` under the render-trap rule (variant label / serialized data, not written content). **The student located *textual-matter* by gloss/family search — the teacher's literal-term `dict-view.sh text` sweep had missed it** (its glosses hold no bare `text`), correcting the gap list below. 6.3M student / 336.5k teacher.
 - **Dispatch selection is now by reachable payoff, not site count.** Reachable
   payoff = the names where the word is the *sole* ungrounded token — the
   violations that actually clear if the word is grounded or renamed away.
@@ -112,12 +113,17 @@ it, and keeps going. The student does the renames; the teacher does not edit
     the old "genuine gaps" list that genuinely carry no entry.
   - **Wrongly labelled gaps — they DO carry entries (checked 2026-12-10):**
     `signature` 6 (*signature-mark*, "the parameter types of a method";
-    *operation-signature*), `text` 7 (*school-text*, *Bible-passage*, `text_`),
+    *operation-signature*), `text` 7 (**textual-matter** `hwus tlat` — the C23
+    fit, found by gloss search the literal-term sweep missed; also *school-text*,
+    *Bible-passage*, `text_`),
     `sequence` 4 (*chronological-sequence*, *logical-sequence*), `operation` 3
     (*mathematical-operation*, *functioning*), `frame` 3 (*normative-frame*,
     *stylistic-formulation*), `legacy` (*bequest*). Every one was written off on
     surface resemblance with no lookup performed.
     **Rule: never call a word ungrounded without running `dict-view.sh` on it.**
+    **And a literal-term view can still miss compounds whose glosses do not
+    contain the term** — C23 found *textual-matter* for `text` only by searching
+    the gloss/family, not the surface. Search families, not just the token.
   - **Rejected/explored, path-1 dead:** `pack` 7 (C7: no path-1 candidate; the
     survivors are byte-packers — rename path doubtful), `code` 6 (C8), `header`
     3 (B9 render trap), `sections`/`number`/`volume`/`date` 3, `verify`/`string`/
