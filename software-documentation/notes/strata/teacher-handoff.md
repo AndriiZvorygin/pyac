@@ -105,18 +105,26 @@ it, and keeps going. The student does the renames; the teacher does not edit
     (grounded compound `hpok hsoun`). The C15 "genuine gap" label meant *no bare
     re-point candidate*; a grounded hyphenated compound can still fit the sense,
     so re-check any "gap" under the rename path before writing it off.
-  - **Genuine gaps (no fitting sense; discovery 2026-12-10):** `codelet` 8
-    (project-specific term), `numeric` 8 (no entry carries it), `text` 7 (only
-    the `text_` quirk), `signature` 6 (project term), `sequence` 4 (senses are
-    chronological/musical/logical), `operation` 3, `frame` 3, `offsets` 3 — need
-    new dictionary entries or gate exceptions (human decision). `legacy` (C17)
-    joins this list.
+  - **Verified gaps — `dict-view.sh` returns no entry at all:** `codelet` 8,
+    `numeric` 8, `offsets` 3. Checked 2026-12-10; these are the only words on
+    the old "genuine gaps" list that genuinely carry no entry.
+  - **Wrongly labelled gaps — they DO carry entries (checked 2026-12-10):**
+    `signature` 6 (*signature-mark*, "the parameter types of a method";
+    *operation-signature*), `text` 7 (*school-text*, *Bible-passage*, `text_`),
+    `sequence` 4 (*chronological-sequence*, *logical-sequence*), `operation` 3
+    (*mathematical-operation*, *functioning*), `frame` 3 (*normative-frame*,
+    *stylistic-formulation*), `legacy` (*bequest*). Every one was written off on
+    surface resemblance with no lookup performed.
+    **Rule: never call a word ungrounded without running `dict-view.sh` on it.**
   - **Rejected/explored, path-1 dead:** `pack` 7 (C7: no path-1 candidate; the
     survivors are byte-packers — rename path doubtful), `code` 6 (C8), `header`
     3 (B9 render trap), `sections`/`number`/`volume`/`date` 3, `verify`/`string`/
     `location`/`search` 3 (C9/C11), `canonical` 2, `validate` 2, `write` 2,
     `profile` 2, `range` 2, `root` 2, and the rest of the C11 would-clear=2
-    list (each 2).
+    list (each 2). **Correction:** "path-1 dead" is not the same as "ungrounded"
+    — `code` carries *code-system* and *set-of-rules*, `pack` carries
+    *cigarette-pack* and *hunting-pack*, so both have rename candidates despite
+    the old label.
   - **Gate-vocabulary issues, not vocabulary gaps:** `u16` 5, `float` 3,
     `uint32` 2, `f32` 2 (type tokens), `pyac` 4 (project name) — these need a
     gate exception or a dictionary decision, not grounding.
@@ -125,13 +133,16 @@ it, and keeps going. The student does the renames; the teacher does not edit
     (`addenda_argument_type`), `find` (`find_next_note`), `fix`
     (`fix_grammar_unique`), `shard` (`shard_prefix`), `window`, `seek`, `compare`
     (`compare_lookup`). Small wins, not campaigns; dispatch after `section`.
-- **Endgame note (revised by C20):** path-1 *re-point* grounding is saturated
-  for common words, but the rename path (grounded compounds) reopens words the
-  re-point search called gaps — C20 renamed all nine `source` names via
-  *information-source*. Still genuinely stuck: project-specific terms
-  (`codelet`, `signature`), words with no fitting entry (`numeric`), and
-  gate-vocabulary tokens (`u16`, `float`, `pyac`) — those remain human
-  decisions (new entries, gate exceptions, or accepted violations).
+- **Endgame note (revised 2026-12-10 — the "near the floor" claim is WITHDRAWN):**
+  path-1 *re-point* grounding is saturated for common words, but the rename path
+  (grounded compounds) reopens words the re-point search called gaps — C20
+  renamed all nine `source` names via *information-source*. I had gone further
+  and claimed the remainder was project-specific terms plus gate vocabulary
+  needing human decisions. That was wrong. A dictionary sweep found entries for
+  `signature`, `text`, `sequence`, `operation`, `frame`, `code`, `pack`, and
+  `legacy`. Only `codelet`, `numeric`, and `offsets` genuinely carry no entry.
+  The loop is **not** near its automated floor; the "gap" list was an artifact of
+  never looking the words up.
 - The loop has moved past single-function renames. It is now (a) vocabulary
   grounding via C-series **closest-candidate searches** and (b) dictionary-tool
   repair. The run log is `records/auto-rename.tsv` (committed). Read
@@ -332,6 +343,16 @@ C20 added the first rename-pivot verdict — and a correction to the gap list:
   recurred into submodules and produced ~900 lines of unrelated drift (the repo
   already carries 161 >100-char lines at HEAD). Consistent with ORIENTATION trap
   #4 — do not reformat the tree to satisfy a rename.
+
+Correction added 2026-12-10 (after the `signature` miss):
+
+- **Never assert a word is ungrounded without running `dict-view.sh` on it.** The
+  teacher labelled words "project-specific" or "genuine gaps" from surface
+  resemblance — `signature`, `text`, `sequence`, `operation`, `frame`, `code`,
+  `pack`, `legacy` — and one dictionary sweep found entries for every one except
+  `codelet`, `numeric`, and `offsets`. The "near the floor" endgame claim was
+  built on those unchecked labels and is withdrawn. Groundability is a fact to
+  look up, not a judgment to make.
 
 ## Teacher sign-off (the teacher adds this when verifying a student commit)
 
