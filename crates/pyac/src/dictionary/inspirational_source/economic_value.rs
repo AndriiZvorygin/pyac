@@ -108,7 +108,7 @@ pub(super) fn vector_word_parser(word: &str) -> Option<u16> {
     }
     u16::from_str_radix(trimmed, 16).ok()
 }
-pub(super) fn take_sequence(words: &[u16], cursor: &mut usize) -> Option<Vec<u16>> {
+pub(super) fn take_linearSequence(words: &[u16], cursor: &mut usize) -> Option<Vec<u16>> {
     let count = *words.get(*cursor)? as usize;
     *cursor += 1;
     let end = cursor.checked_add(count)?;

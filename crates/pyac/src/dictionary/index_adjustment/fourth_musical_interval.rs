@@ -270,16 +270,16 @@ pub(crate) fn compare_lookup(
 }
 pub(crate) fn operation_key_words(key: &OperationSignatureKey) -> Vec<u16> {
     let mut words = Vec::new();
-    add_sequence(&mut words, key.verb());
-    add_sequence(&mut words, key.mood());
+    add_linearSequence(&mut words, key.verb());
+    add_linearSequence(&mut words, key.mood());
     words.push(key.arguments().len() as u16);
     for argument in key.arguments() {
-        add_sequence(&mut words, &argument.grammatical_case);
-        add_sequence(&mut words, &argument.noun_class);
+        add_linearSequence(&mut words, &argument.grammatical_case);
+        add_linearSequence(&mut words, &argument.noun_class);
     }
     words
 }
-pub(crate) fn add_sequence(output: &mut Vec<u16>, sequence: &[u16]) {
+pub(crate) fn add_linearSequence(output: &mut Vec<u16>, sequence: &[u16]) {
     output.push(sequence.len() as u16);
     output.extend(sequence);
 }

@@ -138,8 +138,8 @@ pub(crate) fn decode_signatureMark(
     words: &[u16],
 ) -> Result<OperationSignatureKey, DictionaryReadError> {
     let mut cursor = 0;
-    let verb = take_sequence(words, &mut cursor)?;
-    let mood = take_sequence(words, &mut cursor)?;
+    let verb = take_linearSequence(words, &mut cursor)?;
+    let mood = take_linearSequence(words, &mut cursor)?;
     let count = *words
         .get(cursor)
         .ok_or_else(|| invalid("operation signature has no argument count"))?
@@ -147,8 +147,8 @@ pub(crate) fn decode_signatureMark(
     cursor += 1;
     let mut arguments = Vec::with_capacity(count);
     for _ in 0..count {
-        let grammatical_case = take_sequence(words, &mut cursor)?;
-        let noun_class = take_sequence(words, &mut cursor)?;
+        let grammatical_case = take_linearSequence(words, &mut cursor)?;
+        let noun_class = take_linearSequence(words, &mut cursor)?;
         if grammatical_case.is_empty() || noun_class.is_empty() {
             return Err(invalid("operation argument type is empty"));
         }
@@ -162,7 +162,7 @@ pub(crate) fn decode_signatureMark(
     }
     Ok(OperationSignatureKey::new(verb, mood, arguments))
 }
-pub(crate) fn take_sequence(
+pub(crate) fn take_linearSequence(
     words: &[u16],
     cursor: &mut usize,
 ) -> Result<Vec<u16>, DictionaryReadError> {
