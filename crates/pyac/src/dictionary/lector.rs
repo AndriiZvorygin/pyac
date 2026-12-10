@@ -257,7 +257,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 return Ok(Vec::new());
             };
             let words = super::decode::native_definition_words(sentence)?;
-            let text = super::signify_meaning::spell_words(words);
+            let text = super::signify_meaning::words_spelling(words);
             let (codelets, _) =
                 super::inspirational_source::encode_line(&text, 1).map_err(|_| {
                     DictionaryReadError::InvalidRecord("v8 definition cannot be re-encoded")

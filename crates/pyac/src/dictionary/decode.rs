@@ -255,7 +255,7 @@ pub(super) fn decode_dictionaryEntry(
                 ));
             }
             let body_words = native_definition_words(sentence)?;
-            let body_text = super::signify_meaning::spell_words(body_words);
+            let body_text = super::signify_meaning::words_spelling(body_words);
             let (body, _) = super::inspirational_source::encode_line(&body_text, 0)
                 .map_err(|error| fail(error.to_string()))?;
             entry.definition = Some(body);

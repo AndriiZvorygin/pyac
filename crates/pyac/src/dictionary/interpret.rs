@@ -352,7 +352,7 @@ fn place_dictionaryEntry(entry: &DictionaryVolumeEntry, out: &mut String) -> Res
         // The operation signature is the actual Pyash sentence, nested as the
         // source of this dispatch-table row. Result noun classes use their essive
         // marker in the same clause, before the operation verb.
-        let body = spell_words(&signatureMark_sentence_words(signature))?;
+        let body = words_spelling(&signatureMark_sentence_words(signature))?;
         if let Some(handler) = &signature.rust_handler {
             let _ = writeln!(
                 out,
@@ -486,7 +486,7 @@ pub fn validate_function_name_against_signature(
     }
 }
 
-fn spell_words(words: &[u16]) -> Result<String, DecodeError> {
+fn words_spelling(words: &[u16]) -> Result<String, DecodeError> {
     if words.is_empty() {
         return Err(DecodeError::EmptyKey);
     }
@@ -521,7 +521,7 @@ mod operation_signature_tests {
         };
 
         assert_eq!(
-            spell_words(&signatureMark_sentence_words(&signature)).unwrap(),
+            words_spelling(&signatureMark_sentence_words(&signature)).unwrap(),
             "bluh swih tlic ksik tyac tu"
         );
     }

@@ -41,7 +41,7 @@ const TEXT_KIND: &str = "kyit";
 /// verb and mood before `ko`.
 pub(super) fn sentence_spelling(codelets: &[[u16; WORDS_PER_CODELET]]) -> String {
     let words = sentence_words(codelets);
-    spell_words(&words)
+    words_spelling(&words)
 }
 
 /// The words of one sentence, read through the volume reader's own splitter.
@@ -58,7 +58,7 @@ fn sentence_words(codelets: &[[u16; WORDS_PER_CODELET]]) -> Vec<u16> {
 }
 
 /// Spell a word list, framing typed values and spelling everything else.
-pub(super) fn spell_words(words: &[u16]) -> String {
+pub(super) fn words_spelling(words: &[u16]) -> String {
     let mut out = String::new();
     let mut index = 0usize;
     while index < words.len() {
