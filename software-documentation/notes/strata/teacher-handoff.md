@@ -32,11 +32,22 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 02:05)
+## Current state (as of 2026-12-11 02:40)
 
 - branch: `dev-vocab`
-- naming gate: `found 445 violations` (teacher-verified after C49; `cargo test
+- naming gate: `found 443 violations` (teacher-verified after C50; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C50: PASS, gate 445 -> 443** (commit `214a328`, signed off; pre-sign-off
+  `8d6a182`). **First doc-comment-companion run.** Student chose `entries`
+  (plural carriers) -> `dictionaryEntry` via `tlat kwon` (*dictionary-entry*),
+  completing the existing `dictionaryEntry` convention (C47) + plural->singular
+  (C26). Re-checked prior rejections (canonical/invert/compare/frame/write/
+  offsets) with dict-view evidence. Applied the new doc-comment companion
+  section (re-read the duty file mid-run): added grounding doc comments to the 4
+  renamed functions; the `tlat kwon` citation was already cited in query.rs, so
+  the `cited_concept_senses` failure did NOT shift (still ["di"]). Caught four
+  bench call sites via `--all-targets`. Left `entries_with_englishLanguage` and
+  the numeral-'two' test alone (per-site). 10.1M student / 624.5k teacher.
 - **C49: PASS, gate 447 -> 445** (commit `bb105ae`, signed off; pre-sign-off
   `6174eb4`). Student chose `text` (12 occurrences, 3 sole-token names) ->
   `textualMatter` via `su hwus tlat` (*textual-matter*, "the words of something
@@ -205,7 +216,8 @@ it, and keeps going. The student does the renames; the teacher does not edit
 - **A/B (effort arms, clean student-selected runs):** high — C31 −2/2.7M
   (1.35M tok per violation), C33 −3/4.0M (1.33M), C36 −2/6.3M (3.15M), C38
   −3/4.8M (1.60M), C40 −3/4.6M (1.53M), C42 −2/5.8M (2.90M), C44 −3/7.3M
-  (2.43M), C46 −1/5.5M (5.50M), C48 −2/7.5M (3.75M); xhigh — C32 −3/3.8M
+  (2.43M), C46 −1/5.5M (5.50M), C48 −2/7.5M (3.75M), C50 −2/10.1M (5.05M);
+  xhigh — C32 −3/3.8M
   (1.27M), C35 −3/5.2M (1.73M), C37 −14/10.1M (0.72M), C39 −4/7.3M (1.83M),
   C41 −4/5.2M (1.30M), C43 −4/7.2M (1.80M), C45 −2/5.5M (2.75M), C47
   −3/5.0M (1.67M), C49 −2/5.6M (2.80M). Tokens-per-violation is dominated by

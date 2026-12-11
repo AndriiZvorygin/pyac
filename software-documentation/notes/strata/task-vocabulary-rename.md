@@ -145,6 +145,26 @@ singular does not misrepresent the code.
    - **If not**: report a **BLOCKED** verdict with evidence — list the closest
      candidates you checked and why each fails. No edit, no commit.
 
+## Doc comments: the rename's companion
+
+Alongside the rename, make sure the functions you touch carry a proper doc
+comment per `software-documentation/design-specification/vocabulary-doc-comments.md`:
+a one-sentence description of what the function does, plus the Pyac identifier
+and definition where it implements a vocabulary concept. The doc comment is the
+grounding evidence for the rename — they reinforce each other.
+
+Scope: only the functions your rename touches. Test helpers and private
+implementation details are exempt. Do not audit the whole crate.
+
+On citations: the one-sentence description is always safe to add. A Pyac
+citation is expected for this companion work, but adding one can shift the
+pre-existing `cited_concept_senses` audit failure. That test is already broken,
+so a shifted signature is not a new defect — add the citation, note the shift in
+your report, and let the teacher re-verify. To avoid a shift, prefer a Pyac key
+already cited elsewhere in the tree — those pass the external-link check (C50's
+`tlat kwon` was already in query.rs). (Plain renames differ: there, prefer
+leaving the known failure undisturbed.)
+
 ## Gates before you commit (only if you renamed)
 
 At minimum: `cargo build --release --all-targets` (exit 0), `cargo test --release
