@@ -27,11 +27,11 @@ mod variable_quantity;
 mod word_form;
 
 pub use arithmetic::{
-    decode_numericalQuantity_arithmetic, decode_numericalQuantity_invert,
-    decode_numericalQuantity_plus, implement_numericalQuantity_arithmetic,
-    implement_numericalQuantity_arithmetic_constituentUnit,
-    implement_numericalQuantity_constituentUnit, implement_numericalQuantity_invert,
-    implement_numericalQuantity_invert_constituentUnit, implement_numericalQuantity_plus,
+    decode_numericalQuantity_additiveInverse, decode_numericalQuantity_arithmetic,
+    decode_numericalQuantity_plus, implement_numericalQuantity_additiveInverse,
+    implement_numericalQuantity_additiveInverse_constituentUnit,
+    implement_numericalQuantity_arithmetic, implement_numericalQuantity_arithmetic_constituentUnit,
+    implement_numericalQuantity_constituentUnit, implement_numericalQuantity_plus,
     implement_numericalQuantity_plus_constituentUnit,
 };
 pub use conditional::{

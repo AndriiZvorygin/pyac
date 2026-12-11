@@ -127,7 +127,7 @@ mod tests {
         );
     }
 
-    fn invert_constituentUnit(ob: u16, bound: u16) -> [u16; WORDS_PER_CODELET] {
+    fn additiveInverse_constituentUnit(ob: u16, bound: u16) -> [u16; WORDS_PER_CODELET] {
         [
             HEAD,
             NUMBER_QUOTE,
@@ -149,14 +149,18 @@ mod tests {
     }
 
     #[test]
-    fn implement_the_legacy_invert_shape() {
+    fn implement_the_legacy_additiveInverse_shape() {
         assert_eq!(
-            implement_numericalQuantity_invert_constituentUnit(&invert_constituentUnit(5, 0)),
+            implement_numericalQuantity_additiveInverse_constituentUnit(
+                &additiveInverse_constituentUnit(5, 0)
+            ),
             Ok(-5)
         );
         assert_eq!(
-            implement_numericalQuantity_invert_constituentUnit(&invert_constituentUnit(5, 9))
-                .expect_err("only a zero bound"),
+            implement_numericalQuantity_additiveInverse_constituentUnit(
+                &additiveInverse_constituentUnit(5, 9)
+            )
+            .expect_err("only a zero bound"),
             SemanticError::UnsupportedBound { actual: 9 }
         );
     }

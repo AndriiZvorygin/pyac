@@ -125,7 +125,11 @@ pub(super) fn implement_numericalQuantity_pair(
         }
     }
 }
-pub fn decode_numericalQuantity_invert(
+/// **additive-inverse**, Pyac key `qrat hcen` (Open English WordNet 2025
+/// `n:13865200-n`): *"(mathematics) one of a pair of numbers whose sum is
+/// zero"*. Decodes the additive-inverse codelet, confirming the fixed zero
+/// bound and the deontic mood, and returns the quantity it inverts.
+pub fn decode_numericalQuantity_additiveInverse(
     words: &[u16; WORDS_PER_CODELET],
 ) -> Result<NumericInvertInstruction, SemanticError> {
     validityConfirmation(words, 0, HEAD)?;
@@ -149,7 +153,11 @@ pub fn decode_numericalQuantity_invert(
     }
     Ok(NumericInvertInstruction { ob: words[2] })
 }
-pub fn implement_numericalQuantity_invert(instruction: &NumericInvertInstruction) -> i64 {
+/// **additive-inverse**, Pyac key `qrat hcen` (Open English WordNet 2025
+/// `n:13865200-n`): *"(mathematics) one of a pair of numbers whose sum is
+/// zero"*. Negates the decoded quantity, returning the number that sums with
+/// it to zero.
+pub fn implement_numericalQuantity_additiveInverse(instruction: &NumericInvertInstruction) -> i64 {
     -i64::from(instruction.ob)
 }
 pub fn implement_numericalQuantity_plus_constituentUnit(
@@ -164,11 +172,15 @@ pub fn implement_numericalQuantity_arithmetic_constituentUnit(
     let instruction = decode_numericalQuantity_arithmetic(words)?;
     implement_numericalQuantity_arithmetic(&instruction)
 }
-pub fn implement_numericalQuantity_invert_constituentUnit(
+/// **additive-inverse**, Pyac key `qrat hcen` (Open English WordNet 2025
+/// `n:13865200-n`): *"(mathematics) one of a pair of numbers whose sum is
+/// zero"*. Decodes and runs the additive-inverse codelet as one constituent
+/// unit, returning the signed result.
+pub fn implement_numericalQuantity_additiveInverse_constituentUnit(
     words: &[u16; WORDS_PER_CODELET],
 ) -> Result<i64, SemanticError> {
-    let instruction = decode_numericalQuantity_invert(words)?;
-    Ok(implement_numericalQuantity_invert(&instruction))
+    let instruction = decode_numericalQuantity_additiveInverse(words)?;
+    Ok(implement_numericalQuantity_additiveInverse(&instruction))
 }
 pub fn implement_numericalQuantity_constituentUnit(
     words: &[u16; WORDS_PER_CODELET],
@@ -182,7 +194,7 @@ pub fn implement_numericalQuantity_constituentUnit(
     }
     if words[7] == INVERT || words[6] == DATIVE_CASE {
         return Some(
-            implement_numericalQuantity_invert_constituentUnit(words)
+            implement_numericalQuantity_additiveInverse_constituentUnit(words)
                 .map(NumericCodeletValue::Signed),
         );
     }
