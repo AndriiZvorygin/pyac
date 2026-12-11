@@ -159,7 +159,7 @@ fn implement(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
         "definition-search" => query::definition_locateAttempt(args)?,
         "key" | "entry" => query::key(args)?,
         "parity-probe" => probes::comparisonBasis()?,
-        "export" => query::export(args)?,
+        "export" => query::dataExport(args)?,
         "verify" => checks::validityConfirmation(args)?,
         "criterion" => checks::criterion(args)?,
         "attach-unique-forms" => unique_forms::attach_unique_forms(args)?,

@@ -242,10 +242,10 @@ fn keyed_hits(
 
 /// List every key with its English forms.
 ///
-/// **export**, Pyac key `hfat sroc` (`pyash dict from pyac "hfat sroc"`):
+/// **data-export**, Pyac key `hfat sroc` (`pyash dict from pyac "hfat sroc"`):
 /// *"transfer (electronic data) out of a database or document in a format that can
 /// be used by other programs"*.
-pub(super) fn export(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
+pub(super) fn dataExport(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 2) {
         return Err(usage().into());
     }
