@@ -101,7 +101,7 @@ fn process_sentence(volume_path: &str, json_input: &str) -> Result<Value, Box<dy
     let verb_key = match language.to_lowercase().as_str() {
         "english" => {
             // First try the reverse index (unique translations).
-            match reverse_index.resolve(verb_value) {
+            match reverse_index.locateAttempt(verb_value) {
                 pyac::dictionary::UniqueResolution::Unique(key) => key,
                 pyac::dictionary::UniqueResolution::Ambiguous(keys) => {
                     return Ok(json!({

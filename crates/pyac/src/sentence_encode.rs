@@ -132,7 +132,7 @@ pub fn encode_program_from_englishLanguage(
         }
         
         // Resolve English word to Pyac key via unique translations.
-        match reverse_index.resolve(&word) {
+        match reverse_index.locateAttempt(&word) {
             UniqueResolution::Unique(key) => {
                 // Convert key (u16 array) back to glyph spelling.
                 let spelling = key_spelling(&key)?;

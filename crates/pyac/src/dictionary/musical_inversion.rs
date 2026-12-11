@@ -8,7 +8,7 @@
 //! only if exactly one entry carries it as its unique translation.*
 //!
 //! A surface no entry carries, or one several entries carry, is not a legal
-//! label; [`ReverseUniqueIndex::resolve`] reports which case applies.
+//! label; [`ReverseUniqueIndex::locateAttempt`] reports which case applies.
 
 //! Named after `grut` ("musical inversion", unique translation).
 //! Pyac key: `grut`. Dictionary lookup: *the reversal of a series of notes*.
@@ -53,8 +53,11 @@ impl ReverseUniqueIndex {
         Self { by_surface }
     }
 
-    /// Resolve one surface to the key(s) that claim it as a unique translation.
-    pub fn resolve(&self, surface: &str) -> UniqueResolution {
+    /// **locate-attempt**, Pyac key `tsoc fret` (Open English WordNet 2025
+    /// `v:01318273-v`): *"try to locate or discover, or try to establish the
+    /// existence of"*. Resolve one surface to the key(s) that claim it as a
+    /// unique translation.
+    pub fn locateAttempt(&self, surface: &str) -> UniqueResolution {
         let normalized = normalise_surface("en", surface);
         match self.by_surface.get(&normalized) {
             None => UniqueResolution::Absent,
@@ -65,7 +68,7 @@ impl ReverseUniqueIndex {
 
     /// A label is legal only when it resolves to exactly one key.
     pub fn is_legal_label(&self, surface: &str) -> bool {
-        matches!(self.resolve(surface), UniqueResolution::Unique(_))
+        matches!(self.locateAttempt(surface), UniqueResolution::Unique(_))
     }
 }
 
@@ -114,7 +117,7 @@ mod tests {
         let vol = dictionary(vec![dictionaryEntry(&[0x1234], "testword")]);
         let index = ReverseUniqueIndex::build(&vol);
         assert_eq!(
-            index.resolve("testword"),
+            index.locateAttempt("testword"),
             UniqueResolution::Unique(vec![0x1234])
         );
     }
@@ -126,7 +129,7 @@ mod tests {
             dictionaryEntry(&[0x2222], "shared"),
         ]);
         let index = ReverseUniqueIndex::build(&vol);
-        match index.resolve("shared") {
+        match index.locateAttempt("shared") {
             UniqueResolution::Ambiguous(keys) => assert_eq!(keys.len(), 2),
             other => panic!("expected Ambiguous, got {other:?}"),
         }
@@ -136,7 +139,7 @@ mod tests {
     fn absent_surface_is_rejected() {
         let vol = dictionary(vec![dictionaryEntry(&[0x1234], "testword")]);
         let index = ReverseUniqueIndex::build(&vol);
-        assert_eq!(index.resolve("nonexistent"), UniqueResolution::Absent);
+        assert_eq!(index.locateAttempt("nonexistent"), UniqueResolution::Absent);
     }
 
     #[test]
@@ -157,7 +160,7 @@ mod tests {
         let vol = dictionary(vec![dictionaryEntry(&[0x4321], "test word")]);
         let index = ReverseUniqueIndex::build(&vol);
         assert_eq!(
-            index.resolve("test-word"),
+            index.locateAttempt("test-word"),
             UniqueResolution::Unique(vec![0x4321])
         );
     }

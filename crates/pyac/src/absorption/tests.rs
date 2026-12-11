@@ -1,7 +1,7 @@
 use std::fs;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use super::{SurfaceResolution, resolve_longest_phrases, resolve_surface};
+use super::{SurfaceResolution, locateAttempt_longest_phrases, locateAttempt_surface};
 use crate::dictionary::{
     DictionaryFileReader, DictionaryMetadata, DictionaryVolume, DictionaryVolumeEntry, LexicalForm,
     companion_index_path, encode_dictionary_with_index,
@@ -74,7 +74,7 @@ fn reader() -> (std::path::PathBuf, DictionaryFileReader<fs::File>) {
 fn exact_surface_resolution_returns_the_unique_pyac_key() {
     let (directory, mut reader) = reader();
     let resolution =
-        resolve_surface(&mut reader, "en", "computer address").expect("resolve exact form");
+        locateAttempt_surface(&mut reader, "en", "computer address").expect("resolve exact form");
     assert_eq!(
         resolution,
         SurfaceResolution::Unique {
@@ -90,7 +90,8 @@ fn exact_surface_resolution_returns_the_unique_pyac_key() {
 #[test]
 fn many_surface_choice_keep_distinct_dictionaryEntry() {
     let (directory, mut reader) = reader();
-    let resolution = resolve_surface(&mut reader, "en", "lead").expect("resolve ambiguous form");
+    let resolution =
+        locateAttempt_surface(&mut reader, "en", "lead").expect("resolve ambiguous form");
     assert_eq!(
         resolution,
         SurfaceResolution::Ambiguous {
@@ -106,7 +107,8 @@ fn many_surface_choice_keep_distinct_dictionaryEntry() {
 #[test]
 fn missing_surface_resolution_is_explicitly_unknown() {
     let (directory, mut reader) = reader();
-    let resolution = resolve_surface(&mut reader, "en", "unlisted").expect("resolve missing form");
+    let resolution =
+        locateAttempt_surface(&mut reader, "en", "unlisted").expect("resolve missing form");
     assert_eq!(resolution, SurfaceResolution::Unknown);
     fs::remove_dir_all(directory).expect("remove temp directory");
 }
@@ -114,7 +116,7 @@ fn missing_surface_resolution_is_explicitly_unknown() {
 #[test]
 fn longest_exact_compound_wins_over_shorter_unknown_words() {
     let (directory, mut reader) = reader();
-    let matches = resolve_longest_phrases(&mut reader, "en", &["computer", "address"])
+    let matches = locateAttempt_longest_phrases(&mut reader, "en", &["computer", "address"])
         .expect("resolve phrase sequence");
     assert_eq!(matches.len(), 1);
     assert_eq!(matches[0].token_range, 0..2);
@@ -133,8 +135,8 @@ fn longest_exact_compound_wins_over_shorter_unknown_words() {
 #[test]
 fn an_ambiguous_longest_phrase_is_not_replaced_by_a_shorter_guess() {
     let (directory, mut reader) = reader();
-    let matches =
-        resolve_longest_phrases(&mut reader, "en", &["lead"]).expect("resolve phrase sequence");
+    let matches = locateAttempt_longest_phrases(&mut reader, "en", &["lead"])
+        .expect("resolve phrase sequence");
     assert_eq!(matches.len(), 1);
     assert_eq!(matches[0].token_range, 0..1);
     assert!(matches!(

@@ -44,11 +44,14 @@ pub struct SurfaceMatch {
     pub resolution: SurfaceResolution,
 }
 
-/// Resolve one language-qualified form to its distinct canonical dictionary keys.
+/// **locate-attempt**, Pyac key `tsoc fret` (Open English WordNet 2025
+/// `v:01318273-v`): *"try to locate or discover, or try to establish the
+/// existence of"*. Resolve one language-qualified form to its distinct
+/// canonical dictionary keys.
 ///
 /// Lookup normalization is owned by the dictionary index. Keys are sorted so the
 /// result is deterministic even if the index's offset order changes.
-pub fn resolve_surface<R: Read + Seek>(
+pub fn locateAttempt_surface<R: Read + Seek>(
     reader: &mut DictionaryFileReader<R>,
     language: &str,
     surface: &str,
@@ -77,13 +80,16 @@ pub fn resolve_surface<R: Read + Seek>(
     })
 }
 
-/// Resolve a token sequence with longest exact dictionary forms first.
+/// **locate-attempt**, Pyac key `tsoc fret` (Open English WordNet 2025
+/// `v:01318273-v`): *"try to locate or discover, or try to establish the
+/// existence of"*. Resolve a token sequence with longest exact dictionary
+/// forms first.
 ///
 /// The caller supplies tokens from one phrase region, already split at sentence
 /// and punctuation boundaries. An ambiguous longest match is retained as
 /// ambiguous; it is never replaced with a shorter match that happens to be unique.
 #[cfg(test)]
-pub fn resolve_longest_phrases<R: Read + Seek>(
+pub fn locateAttempt_longest_phrases<R: Read + Seek>(
     reader: &mut DictionaryFileReader<R>,
     language: &str,
     tokens: &[&str],
@@ -95,7 +101,7 @@ pub fn resolve_longest_phrases<R: Read + Seek>(
         let mut single_word = SurfaceResolution::Unknown;
         for end in (start + 1..=tokens.len()).rev() {
             let surface = tokens[start..end].join(" ");
-            let resolution = resolve_surface(reader, language, &surface)?;
+            let resolution = locateAttempt_surface(reader, language, &surface)?;
             if end == start + 1 {
                 single_word = resolution.clone();
             }
