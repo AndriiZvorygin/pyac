@@ -82,6 +82,15 @@ the re-pointing path, but the rename mechanism found the repo's own
 `key_to_spelling` precedent (C42) — re-evaluate a rejected word under the current
 mechanism before accepting the rejection.
 
+**BLOCKED verdicts are legitimate findings.** C71 chose `pack` (7 sole carriers,
+highest-leverage ungrounded word on the board) and reported BLOCKED after ~25 family
+sweeps confirmed every candidate is a physical container/animal/group sense or a
+different computing sense. B8 already grounded the codelet-group sense as `cluster`;
+the remaining byte/value/hex packers have no fitting unique translation. This is not
+a miss — it is a real vocabulary gap finding. When high-leverage words are saturated,
+report BLOCKED with evidence rather than forcing a render trap. The duty file's
+explicit branch: "If nothing fits, report BLOCKED."
+
 **The code's doc comments may already cite the word.** C25, C38, and C41 each
 found the affected code's doc comment already carrying the dictionary citation
 for the sense — `front_matter.rs` names `hyif hwus` (*front-matter*). Grep the
