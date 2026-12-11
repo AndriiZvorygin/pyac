@@ -32,11 +32,23 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-10 17:59)
+## Current state (as of 2026-12-10 20:12)
 
 - branch: `dev-vocab`
-- naming gate: `found 511 violations` (teacher-verified after C29; `cargo test
+- naming gate: `found 503 violations` (teacher-verified after C31; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C31: PASS, gate 505 -> 503** (commit `618f88b`, signed off). Student chose
+  `sentences` on its own — the highest-leverage clean candidate — renaming
+  `DictionaryFileReader::sentences_at`/`_in` to `sentence_at`/`_in` + 4 call
+  sites via `su djes` (*sentence*), plural->singular per C26 precedent. First
+  clean completed `high`-arm run (2.7M student / 431.2k teacher). Rejected
+  section/definition/window/invert with evidence.
+- **C30: orphaned landing, gate 511 -> 505** (commit `858425d`, teacher-landed,
+  not a completed student run). The first `high`-effort A/B arm was interrupted
+  by a DSH restart before it could commit; the tree carried an uncommitted
+  `code()` -> `label()` rename of the error-type accessors + call sites, with
+  `label` grounded via the Pyac compound `tyec dlut`. Teacher-verified and
+  landed.
 - **C29: PASS, gate 513 -> 511** (commit `59029a6`, signed off). Student chose
   `spell` on its own — renamed the last two sole-token `spell_words` defs to
   `words_spelling` (interpret.rs, signify_meaning.rs + call sites), completing the
@@ -208,6 +220,12 @@ Per run:
    Use `subagent` with:
    - `provider: "strata"`, `model: "qwen4-35b-a3b-ud-iq4-xs"`, `reasoning_effort: "xhigh"` or `"high"`
    - `name`: `rename-<level>-<n>`
+   - **Pass all three route fields together, every time.** `reasoning_effort`
+     requires both `provider` and `model`; giving `reasoning_effort` while
+     omitting `model` is rejected with "child LLM `reasoning_effort` requires
+     both `provider` and `model`; supply both or omit all three fields". C31's
+     first dispatch failed this way (provider + effort given, model omitted).
+     Give all three, or omit all three for child defaults.
    - prompt: tell it to read the in-repo duty file
      `software-documentation/notes/strata/task-vocabulary-rename.md` and complete it
      in `/home/htaf/pyac/pyac` (branch dev-vocab), with the rules (choose one word,
