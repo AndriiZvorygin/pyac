@@ -32,11 +32,27 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 03:35)
+## Current state (as of 2026-12-11 05:36)
 
 - branch: `dev-vocab`
-- naming gate: `found 438 violations` (teacher-verified after C52; `cargo test
+- naming gate: `found 436 violations` (teacher-verified after C55; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C55: PASS, gate 438 -> 436** (commit `bef6e14`, signed off; pre-sign-off
+  `1d12b60`). Student chose `resolve` (2 sole-token carriers + 1 same-sense) ->
+  `locateAttempt` via `tsoc fret` (*locate-attempt*), completing C25's existing
+  `locateAttempt*` convention (gate-passing `locateAttempt*` identifiers already
+  in query.rs / pyac_curation.rs / investigation_seeking_answers.rs). The literal
+  `dict-view resolve` view is blind (discussion-conclusion / solution-finder /
+  decision senses — the C23/C27 gloss-vs-surface lesson); the locate family is
+  the fit. Renamed `resolve_surface`, `ReverseUniqueIndex::resolve`,
+  `resolve_longest_phrases` + all call sites; added `tsoc fret` grounding doc
+  comments (key already cited 4x in tree, audit failure stayed ["di"]).
+  Rejected pack/offsets/invert/frame/canonical/compare/legacy with dict-view
+  evidence. 5 files +33/-22. 7.7M student / 1.2M teacher.
+- **C53 / C54: ORPHANED** (no data points). Both subagents were killed before
+  committing (DSH-reload orphan pattern); a 20-minute backup heartbeat
+  (`schedule-50dc556d`, recurring) now re-dispatches an orphan within 20 minutes
+  instead of letting the loop stall across goal rounds.
 - **C52: PASS, gate 441 -> 438** (commit `7086e62`, signed off; pre-sign-off
   `02d2e39`). Student chose `expect` (3 sole-token violations + 2 same-sense
   carriers) -> `validityConfirmation` via `syan hpot` (*validity-confirmation*),
