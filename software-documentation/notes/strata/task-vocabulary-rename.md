@@ -94,7 +94,11 @@ codebase already uses it for a *different* sense. Before renaming, grep for the
 target word as an existing identifier: C36 rejected `section` because a grounded
 `section(role)` reader already exists (`lector.rs`) — renaming the toc parsers to
 `section_parser` would have collided two concepts under one name. Grounded-but-
-colliding is as much a render trap as grounded-but-wrong.
+colliding is as much a render trap as grounded-but-wrong. The check is
+**per-site, not per-word**: C40 renamed three `sections` carriers but left the
+one `lector.rs` accessor where singular would collide with `section(role)` —
+judge each rename site against the identifiers it would share a namespace with,
+and exclude only the colliding site.
 
 **One token, multiple senses (C38):** an ungrounded token can carry different
 senses in different parts of the code. Rename each sense to its own fitting

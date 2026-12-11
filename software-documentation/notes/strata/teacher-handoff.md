@@ -32,11 +32,22 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-10 23:05)
+## Current state (as of 2026-12-10 23:20)
 
 - branch: `dev-vocab`
-- naming gate: `found 471 violations` (teacher-verified after C39; `cargo test
+- naming gate: `found 468 violations` (teacher-verified after C40; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C40: PASS, gate 471 -> 468** (commit `29c004e`, signed off; pre-sign-off
+  `a2be54b`). Student chose `sections` (4 sole-token carriers) via plural->
+  singular to `section` (`pfun myoc`). Key judgment: re-examined C36/C38/C39's
+  exclusion and found the collision was sense-specific — it renamed the three
+  TOC-validation names (`validityConfirmation_sections[_v4/_v5]`,
+  `prepare_storage_sections`, `map_independent_sections`) but **left the
+  `lector.rs` `sections()` accessor**, where singular would collide with the
+  grounded `section(role)` method. Re-checked entry/canonical/compare/mood/
+  usage/plan/profile/offsets/location/argument/form/definition with family
+  sweeps, all rejected with evidence. 11 files, +27/−29. 4.6M student /
+  346.4k teacher.
 - **C39: PASS, gate 475 -> 471** (commit `d9f51af`, signed off; pre-sign-off
   `c99bb72`). Student chose `range` (4 sole-token names) after ranking every
   ungrounded token by reachable payoff and dropping the un-workable ones on
@@ -99,10 +110,11 @@ it, and keeps going. The student does the renames; the teacher does not edit
   (C35) — unlike C28/C30, where orphans left uncommitted renames to verify-and-land.
 - **A/B (effort arms, clean student-selected runs):** high — C31 −2/2.7M
   (1.35M tok per violation), C33 −3/4.0M (1.33M), C36 −2/6.3M (3.15M), C38
-  −3/4.8M (1.60M); xhigh — C32 −3/3.8M (1.27M), C35 −3/5.2M (1.73M), C37
-  −14/10.1M (0.72M), C39 −4/7.3M (1.83M). Tokens-per-violation is dominated by
-  payoff size (the ~2.6M fixed overhead amortized over N cleared names), so it
-  measures word choice more than effort arm. Keep alternating; do not over-read.
+  −3/4.8M (1.60M), C40 −3/4.6M (1.53M); xhigh — C32 −3/3.8M (1.27M), C35
+  −3/5.2M (1.73M), C37 −14/10.1M (0.72M), C39 −4/7.3M (1.83M). Tokens-per-
+  violation is dominated by payoff size (the ~2.6M fixed overhead amortized over
+  N cleared names), so it measures word choice more than effort arm. Keep
+  alternating; do not over-read.
 - **C33: PASS, gate 500 -> 497** (commit `87f0a7e`, signed off). Student chose
   `signature` on its own — 18 names carry it, 3 as the sole ungrounded token —
   grounding it as `signatureMark` via `srim` (*signature-mark*). The codebase
