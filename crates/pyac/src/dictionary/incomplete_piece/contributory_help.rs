@@ -57,7 +57,11 @@ fn ends_with_verb(words: &[u16], verb: &[u16]) -> bool {
         && words[words.len() - verb.len() - 1..words.len() - 1] == *verb
 }
 
-pub(super) fn ruleSpecifiedDataProcessing_file_name(verb: &str) -> String {
+/// **computer-file-name**, Pyac identifier `vlam` (Open English WordNet 2025
+/// `n:06346543-n`): *"(computer science) the name given to a computer file in order
+/// to distinguish it from other files; may contain an extension that indicates the
+/// type of file"*. Builds the `.pya` operation file name for a signature verb.
+pub(super) fn ruleSpecifiedDataProcessing_computerFileName(verb: &str) -> String {
     format!(
         "{}.pya",
         verb.split_whitespace().collect::<Vec<_>>().join("_")
@@ -80,16 +84,20 @@ pub(super) fn shard_prefix(key: &str) -> String {
     key.chars().take(2).collect()
 }
 
-/// Extract the shard prefix from a shard filename like `hr.pya`.
-pub(super) fn shard_prefix_from_file(name: &str) -> String {
+/// **computer-file-name**, Pyac identifier `vlam` (Open English WordNet 2025
+/// `n:06346543-n`): *"the name given to a computer file in order to distinguish it
+/// from other files"*. Extracts the shard prefix from a shard file name like `hr.pya`.
+pub(super) fn shard_prefix_from_computerFileName(name: &str) -> String {
     name.strip_suffix(".pya")
         .unwrap_or(name)
         .to_owned()
 }
 
-/// A shard file is named `<prefix>.pya` where the prefix is exactly two
-/// characters from the Pyac alphabet (lowercase letters and digits).
-pub(super) fn is_shard_file_name(name: &str) -> bool {
+/// **computer-file-name**, Pyac identifier `vlam` (Open English WordNet 2025
+/// `n:06346543-n`): *"the name given to a computer file in order to distinguish it
+/// from other files"*. A shard file is named `<prefix>.pya` where the prefix is
+/// exactly two characters from the Pyac alphabet (lowercase letters and digits).
+pub(super) fn is_shard_computerFileName(name: &str) -> bool {
     let Some(stem) = name.strip_suffix(".pya") else {
         return false;
     };

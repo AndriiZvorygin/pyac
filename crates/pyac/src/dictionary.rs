@@ -35,7 +35,7 @@ pub use operation_signature::{
 };
 pub use incomplete_piece::{
     DictionaryParts, PROFILE_SOURCE_FILE, PartsError, apportion_dictionary, assemble_parts,
-    shard_file_name,
+    shard_computerFileName,
 };
 pub use interpret::{decode_pyac_source, signatureMark_to_pyash_englishLanguage, validityConfirmation_function_name_against_signatureMark};
 pub use lector::{DictionaryFileReader, DictionaryReadError, DictionarySection};

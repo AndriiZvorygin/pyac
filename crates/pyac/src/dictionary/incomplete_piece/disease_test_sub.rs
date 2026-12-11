@@ -3,21 +3,23 @@
 //! Named after `trop hziin` ("disease test", unique translation).
 //! Pyac key: `trop hziin`. Dictionary lookup: *a careful systematic search for disease*.
 
-use super::{LineShape, is_shard_file_name, line_shape, shard_file_name, shard_prefix};
+use super::{
+    LineShape, is_shard_computerFileName, line_shape, shard_computerFileName, shard_prefix,
+};
 use crate::dictionary::inspirational_source::encode_line;
 
 #[test]
 fn shard_names_use_two_letter_prefixes() {
-    assert_eq!(shard_file_name("hr"), "hr.pya");
-    assert_eq!(shard_file_name("hn"), "hn.pya");
-    assert_eq!(shard_file_name("ts"), "ts.pya");
+    assert_eq!(shard_computerFileName("hr"), "hr.pya");
+    assert_eq!(shard_computerFileName("hn"), "hn.pya");
+    assert_eq!(shard_computerFileName("ts"), "ts.pya");
     assert_eq!(shard_prefix("hze2t pfun"), "hz");
     assert_eq!(shard_prefix("clac htaf"), "cl");
-    assert!(is_shard_file_name("hr.pya"));
-    assert!(is_shard_file_name("ts.pya"));
-    assert!(!is_shard_file_name("hze2t.pya"));
-    assert!(!is_shard_file_name("clac_trop.pya"));
-    assert!(!is_shard_file_name("tlut_tyas_01.pya"));
+    assert!(is_shard_computerFileName("hr.pya"));
+    assert!(is_shard_computerFileName("ts.pya"));
+    assert!(!is_shard_computerFileName("hze2t.pya"));
+    assert!(!is_shard_computerFileName("clac_trop.pya"));
+    assert!(!is_shard_computerFileName("tlut_tyas_01.pya"));
 }
 
 #[test]
@@ -35,7 +37,7 @@ fn every_committed_dictionaryEntry_order_group_prefix() {
     
     for item in items.flatten() {
         let name = item.file_name().to_string_lossy().into_owned();
-        if !is_shard_file_name(&name) {
+        if !is_shard_computerFileName(&name) {
             continue;
         }
         

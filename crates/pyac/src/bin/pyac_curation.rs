@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use pyac::dictionary::{
     DictionaryFileReader, DictionaryVolumeEntry, LexicalForm, SourceGloss, SourceLink,
     apportion_dictionary, assemble_parts, orthodoxConforming_pyac_spelling, companion_index_path,
-    encode_dictionary_with_index, glyph_informationSource_parser, shard_file_name,
+    encode_dictionary_with_index, glyph_informationSource_parser, shard_computerFileName,
 };
 use unicode_normalization::UnicodeNormalization;
 
@@ -214,7 +214,7 @@ pub(super) fn add_compound(args: &[String]) -> Result<bool, String> {
         "Added {} to {} (shard {prefix}); rebuilt {} and {}.",
         request.spelling,
         source_dir
-            .join(shard_file_name(&prefix))
+            .join(shard_computerFileName(&prefix))
             .display(),
         volume_path.display(),
         index_path.display()

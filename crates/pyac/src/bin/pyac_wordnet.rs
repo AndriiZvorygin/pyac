@@ -91,8 +91,8 @@ impl WordNetGraph {
             }
             if name.starts_with("entries-") {
                 saw_lemma_index = true;
-                read_subjectHeading_file(&path, &mut lemmas)?;
-            } else if is_part_of_speech_file(name).is_some() {
+                read_subjectHeading_computerFile(&path, &mut lemmas)?;
+            } else if is_part_of_speech_computerFile(name).is_some() {
                 read_synset_computerFile(&path, &mut synsets)?;
             }
         }
@@ -179,7 +179,11 @@ fn strip_prefix(identifier: &str) -> &str {
     }
 }
 
-fn is_part_of_speech_file(name: &str) -> Option<char> {
+/// **computer-file**, Pyac identifier `kyut hfas` (Open English WordNet 2025
+/// `n:06521201-n`): *"(computer science) a file maintained in computer-readable
+/// form"*. Returns the part-of-speech letter when `name` is a WordNet
+/// part-of-speech data file's name (`noun.`/`verb.`/`adj.`/`adv.` prefix).
+fn is_part_of_speech_computerFile(name: &str) -> Option<char> {
     let prefix = ["noun.", "verb.", "adj.", "adv."]
         .iter()
         .find(|prefix| name.starts_with(**prefix))?;
@@ -192,8 +196,11 @@ fn is_part_of_speech_file(name: &str) -> Option<char> {
     })
 }
 
-/// `{"<lemma>": {"<pos>": {"sense": [{"id": ..., "synset": "<id>"}...]}}}`
-fn read_subjectHeading_file(
+/// **computer-file**, Pyac identifier `kyut hfas` (Open English WordNet 2025
+/// `n:06521201-n`): *"(computer science) a file maintained in computer-readable
+/// form"*. Reads one WordNet subject-heading data file into the lemma map.
+/// Shape: `{"<lemma>": {"<pos>": {"sense": [{"id": ..., "synset": "<id>"}...]}}}`.
+fn read_subjectHeading_computerFile(
     path: &Path,
     lemmas: &mut BTreeMap<String, Vec<String>>,
 ) -> Result<(), WordNetError> {

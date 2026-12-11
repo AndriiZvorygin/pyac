@@ -10,7 +10,10 @@ use super::rule_book::DictionaryVolume;
 
 #[path = "incomplete_piece/contributory_help.rs"]
 mod contributory_help;
-use contributory_help::{is_shard_file_name, line_shape, ruleSpecifiedDataProcessing_file_name, shard_prefix, shard_prefix_from_file};
+use contributory_help::{
+    is_shard_computerFileName, line_shape, ruleSpecifiedDataProcessing_computerFileName,
+    shard_prefix, shard_prefix_from_computerFileName,
+};
 
 /// **metadata**, Pyac key `hzeut` (Open English WordNet 2025 `n:08479732-n`):
 /// *data about data*. This source file contains the dictionary profile metadata.
@@ -43,10 +46,12 @@ pub(super) enum LineShape {
     Other,
 }
 
-/// **shard**, Pyac key `drec pfun` (`n:03938441-n`): the filename for one
-/// prefix-named source file. The prefix is the first two characters of the
-/// entry identifier (the Pyac spelling key).
-pub fn shard_file_name(prefix: &str) -> String {
+/// **shard**, Pyac key `drec pfun` (`n:03938441-n`): the **computer-file-name** for
+/// one prefix-named source file — **computer-file-name**, Pyac key `vlam` (Open
+/// English WordNet 2025 `n:06346543-n`): *"the name given to a computer file in
+/// order to distinguish it from other files"*. The prefix is the first two characters
+/// of the entry identifier (the Pyac spelling key).
+pub fn shard_computerFileName(prefix: &str) -> String {
     format!("{prefix}.pya")
 }
 
@@ -88,7 +93,7 @@ pub fn apportion_dictionary(volume: &DictionaryVolume) -> Result<DictionaryParts
                         index + 3
                     ))
                 })?;
-                let file = ruleSpecifiedDataProcessing_file_name(&verb);
+                let file = ruleSpecifiedDataProcessing_computerFileName(&verb);
                 if file == PROFILE_SOURCE_FILE {
                     return Err(PartsError(format!(
                         "signature verb {verb:?} collides with the profile filename"
@@ -148,7 +153,7 @@ pub fn apportion_dictionary(volume: &DictionaryVolume) -> Result<DictionaryParts
         // If an operation file has the same name as this shard (e.g. ba.pya),
         // append its content here instead of creating a separate file. The declaration
         // was not prepended for shard-colliding operations, so no deduplication needed.
-        let shard_name = shard_file_name(&prefix);
+        let shard_name = shard_computerFileName(&prefix);
         if let Some(op_body) = operation_files.remove(&shard_name) {
             body.push_str(&op_body);
         }
@@ -200,7 +205,7 @@ pub fn assemble_parts(files: &BTreeMap<String, String>) -> Result<String, PartsE
         // Two-character-named files are always shards. If they also contain operation
         // signatures (e.g. ba.pya), they are added to both lists so entries and dispatch
         // records are both processed.
-        if is_shard_file_name(name) {
+        if is_shard_computerFileName(name) {
             shard_names.push(name.clone());
             if has_operation_signature {
                 operation_names.push(name.clone());
@@ -219,7 +224,7 @@ pub fn assemble_parts(files: &BTreeMap<String, String>) -> Result<String, PartsE
     let mut entries: BTreeMap<String, String> = BTreeMap::new();
     let mut entry_order: Vec<String> = Vec::new();
     for name in &shard_names {
-        let prefix = shard_prefix_from_file(name);
+        let prefix = shard_prefix_from_computerFileName(name);
         let body = &files[name];
         let mut current: Option<String> = None;
         for (index, line) in body.lines().enumerate() {
