@@ -4,10 +4,12 @@ use super::*;
 
 /// Compile the authored source into a volume.
 ///
-/// **compile**, Pyac key `kcot hk6n` (Open English WordNet 2025 `v:01629175-v`):
-/// *"put together out of existing material"*. The source records are assembled
-/// and encoded into the volume.
-pub(super) fn compile_from_glyph(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
+/// **existing-material-compilation**, Pyac key `kcot hk6n` (Open English WordNet
+/// 2025 `v:01629175-v`): *"put together out of existing material"*. The source
+/// records are assembled and encoded into the volume.
+pub(super) fn existingMaterialCompilation_from_glyph(
+    args: &[String],
+) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 3) {
         return Err(usage().into());
     }

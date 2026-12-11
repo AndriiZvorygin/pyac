@@ -147,7 +147,7 @@ fn implement(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     let whole_start = Instant::now();
     let command = args.first().map(String::as_str).unwrap_or("");
     let output = match command {
-        "compile-from-glyph" => source::compile_from_glyph(args)?,
+        "compile-from-glyph" => source::existingMaterialCompilation_from_glyph(args)?,
         "apportion-to-glyph" => source::apportion_to_glyph(args)?,
         "decode-to-glyph" => source::decode_to_glyph(args)?,
         "examine" => query::examine(args)?,
