@@ -36,7 +36,7 @@ fn a_single_atom_key_is_reachable_by_its_spelling() {
         // No companion index and it could not be rebuilt: this gate needs one.
         return;
     };
-    let Ok(keys) = reader.canonical_keys() else {
+    let Ok(keys) = reader.orthodoxConforming_keys() else {
         return;
     };
     assert!(
@@ -56,7 +56,7 @@ fn a_single_atom_key_is_reachable_by_its_spelling() {
         };
         let mut reached = false;
         for offset in &offsets {
-            if let Ok(Some(found)) = reader.canonical_key_at_computerAddress(*offset) {
+            if let Ok(Some(found)) = reader.orthodoxConforming_key_at_computerAddress(*offset) {
                 if &found == key {
                     reached = true;
                     break;

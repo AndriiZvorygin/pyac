@@ -97,7 +97,7 @@ fn json_field(json: &str, field: &str) -> Result<String, Box<dyn std::error::Err
 
 /// Lower a Pyac spelling to its key, the same way the reader does.
 fn spelling_to_key(spelling: &str) -> Result<Vec<u16>, Box<dyn std::error::Error>> {
-    let canonical = pyac::dictionary::canonical_pyac_spelling(spelling)
+    let canonical = pyac::dictionary::orthodoxConforming_pyac_spelling(spelling)
         .ok_or_else(|| format!("spelling {spelling:?} lowers to no Pyac atom"))?;
     canonical
         .split(' ')

@@ -17,15 +17,18 @@ use crate::WORDS_PER_CODELET;
 use std::io::{Read, Seek};
 
 impl<R: Read + Seek> DictionaryFileReader<R> {
-    /// Every canonical key the volume indexes, in index order.
+    /// **orthodox-conforming**, Pyac key `hrif hwaf` (Open English WordNet 2025
+    /// `s:01694697-s`): *"conforming to orthodox or recognized rules"* — the entry
+    /// carries *canonical* as a lexical form. Every canonical key the volume
+    /// indexes, in index order.
     ///
     /// A verification pass needs this to check that each advertised entry is
     /// actually readable; `dictionaryEntry_amount` alone cannot tell a corrupt record from
     /// a missing one.
-    pub fn canonical_keys(&mut self) -> Result<Vec<Vec<u16>>, DictionaryReadError> {
+    pub fn orthodoxConforming_keys(&mut self) -> Result<Vec<Vec<u16>>, DictionaryReadError> {
         if self.version_five || self.version_eight {
             if let Some(index) = &self.sidecar_index {
-                return Ok(index.canonical_keys());
+                return Ok(index.orthodoxConforming_keys());
             }
             return Ok(self
                 .read_dictionaryEntry_without_index()?
@@ -60,12 +63,12 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     /// forward and sequentially. That is the difference between a decode that
     /// streams and one that seeks: `location` per key costs four binary searches
     /// over a 2 MB index plus a re-read of the entry, sixty-five thousand times.
-    pub fn canonical_keys_with_computerAddress(
+    pub fn orthodoxConforming_keys_with_computerAddress(
         &mut self,
     ) -> Result<Vec<(Vec<u16>, u32)>, DictionaryReadError> {
         if self.version_five || self.version_eight {
             if let Some(index) = &self.sidecar_index {
-                return Ok(index.canonical_rows());
+                return Ok(index.orthodoxConforming_rows());
             }
             return self.read_dictionaryEntry_without_index();
         }
@@ -102,17 +105,17 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     /// `n:07285306-n`): *"a symbol that establishes the identity of what bears
     /// it"*. The sidecar keeps canonical rows sorted by offset, so indexed
     /// volumes resolve this without copying the full key table.
-    pub fn canonical_key_at_computerAddress(
+    pub fn orthodoxConforming_key_at_computerAddress(
         &mut self,
         offset: u32,
     ) -> Result<Option<Vec<u16>>, DictionaryReadError> {
         if (self.version_five || self.version_eight)
             && let Some(index) = &self.sidecar_index
         {
-            return Ok(index.canonical_key_at_computerAddress(offset).map(<[u16]>::to_vec));
+            return Ok(index.orthodoxConforming_key_at_computerAddress(offset).map(<[u16]>::to_vec));
         }
         Ok(self
-            .canonical_keys_with_computerAddress()?
+            .orthodoxConforming_keys_with_computerAddress()?
             .into_iter()
             .find(|(_, candidate)| *candidate == offset)
             .map(|(key, _)| key))
@@ -208,7 +211,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     pub fn entries_with_englishLanguage(
         &mut self,
     ) -> Result<Vec<(Vec<u16>, Vec<String>)>, DictionaryReadError> {
-        let keys = self.canonical_keys()?;
+        let keys = self.orthodoxConforming_keys()?;
         let mut out = Vec::with_capacity(keys.len());
         for key in keys {
             let forms = self.englishLanguage_forms(&key)?;

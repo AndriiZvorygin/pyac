@@ -28,7 +28,7 @@ pub use code_compiler::informationSource_to_dictionary;
 pub use decode::read_dictionary;
 pub use signify_meaning::{spell_digits, spell_number};
 pub use index_provider::DictionaryIndex;
-pub use lookup_index::{canonical_pyac_spelling, companion_index_path};
+pub use lookup_index::{orthodoxConforming_pyac_spelling, companion_index_path};
 pub use visual_representation::{DictionaryEntry, DictionaryIndexError, LexicalForm, SourceGloss, SourceLink};
 pub use operation_signature::{
     ArgumentSlot, OperationParameter, OperationResult, OperationSignature, OperationSignatureKey,

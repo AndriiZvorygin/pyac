@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use pyac::dictionary::{
     DictionaryFileReader, DictionaryVolumeEntry, LexicalForm, SourceGloss, SourceLink,
-    apportion_dictionary, assemble_parts, canonical_pyac_spelling, companion_index_path,
+    apportion_dictionary, assemble_parts, orthodoxConforming_pyac_spelling, companion_index_path,
     encode_dictionary_with_index, glyph_informationSource_parser, shard_file_name,
 };
 use unicode_normalization::UnicodeNormalization;
@@ -631,7 +631,7 @@ pub(super) fn link(args: &[String]) -> Result<bool, String> {
 /// leaves an entry that cites a sense with no gloss, or glosses a sense it no longer
 /// cites. Both go.
 ///
-/// The spelling resolves through [`canonical_pyac_spelling`], the same lowering a
+/// The spelling resolves through [`orthodoxConforming_pyac_spelling`], the same lowering a
 /// lookup uses, so an entry can be named by any accepted spelling: joined or spaced,
 /// Pyac glyphs or IPA.
 pub(super) fn unlink(args: &[String]) -> Result<bool, String> {
@@ -713,7 +713,7 @@ pub(super) fn unlink(args: &[String]) -> Result<bool, String> {
 
     // The spelling lowers to canonical Pyac, then to the entry key it names.
     let key = {
-        let canonical = canonical_pyac_spelling(&spelling)
+        let canonical = orthodoxConforming_pyac_spelling(&spelling)
             .ok_or_else(|| format!("{spelling:?} is not a Pyac spelling"))?;
         canonical
             .split(' ')
@@ -900,7 +900,7 @@ pub(super) fn cite(args: &[String]) -> Result<bool, String> {
     }
 
     let key = {
-        let canonical = canonical_pyac_spelling(&spelling)
+        let canonical = orthodoxConforming_pyac_spelling(&spelling)
             .ok_or_else(|| format!("{spelling:?} is not a Pyac spelling"))?;
         canonical
             .split(' ')
@@ -1165,7 +1165,7 @@ fn print_candidates(
     }
     for offset in offsets.iter().take(limit) {
         let key = reader
-            .canonical_key_at_computerAddress(*offset)
+            .orthodoxConforming_key_at_computerAddress(*offset)
             .map_err(|error| error.to_string())?
             .ok_or_else(|| "search result has no Pyac key".to_owned())?;
         let spelling = key_spelling(&key)?;

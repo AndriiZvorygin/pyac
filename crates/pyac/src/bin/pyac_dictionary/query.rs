@@ -86,7 +86,7 @@ pub(super) fn locateAttempt_dictionaryEntry(
         offsets
             .iter()
             .map(|offset| {
-                let key = reader.canonical_key_at_computerAddress(*offset)?.ok_or(
+                let key = reader.orthodoxConforming_key_at_computerAddress(*offset)?.ok_or(
                     pyac::dictionary::DictionaryReadError::InvalidRecord(
                         "lookup posting has no canonical key",
                     ),
@@ -236,7 +236,7 @@ fn keyed_hits(
     offsets
         .iter()
         .map(|offset| {
-            let key = reader.canonical_key_at_computerAddress(*offset)?.ok_or(
+            let key = reader.orthodoxConforming_key_at_computerAddress(*offset)?.ok_or(
                 pyac::dictionary::DictionaryReadError::InvalidRecord(
                     "lookup posting has no canonical key",
                 ),

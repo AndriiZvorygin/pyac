@@ -20,9 +20,9 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         if self.version_five || self.version_eight {
             let entries_end = self.section("entries")?.continuousInterval().end;
             if let Some(index) = &self.sidecar_index {
-                return Ok(index.canonical_continuousInterval(key, entries_end));
+                return Ok(index.orthodoxConforming_continuousInterval(key, entries_end));
             }
-            let rows = self.canonical_keys_with_computerAddress()?;
+            let rows = self.orthodoxConforming_keys_with_computerAddress()?;
             let Some(position) = rows.iter().position(|row| row.0 == key) else {
                 return Ok(None);
             };
@@ -39,8 +39,12 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         // One search, then one sequential index row. The entry's end is the next
         // row's offset; searching the whole index for it again is what made a full
         // read-back cost 10 s.
-        let Some((offset, next)) =
-            super::index_adjustment::canonical_row(&mut self.source, &section, key, entries_end)?
+        let Some((offset, next)) = super::index_adjustment::orthodoxConforming_row(
+            &mut self.source,
+            &section,
+            key,
+            entries_end,
+        )?
         else {
             return Ok(None);
         };
@@ -72,7 +76,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 .map_or(Ok(Vec::new()), |keys| index.computerAddress_for_keys(keys))?;
             if language == "pyac"
                 && let Some(words) = super::lookup_index::pyac_surface_words(surface)
-                && let Some(offset) = index.canonical_computerAddress(&words)
+                && let Some(offset) = index.orthodoxConforming_computerAddress(&words)
             {
                 offsets.push(offset);
                 offsets.sort_unstable();

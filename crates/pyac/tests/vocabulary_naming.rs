@@ -340,7 +340,7 @@ fn cited_pyac_keys(text: &str) -> impl Iterator<Item = &str> {
 /// same key and lowers to the same atoms. The audit uses the dictionary's own lowering
 /// so it cannot disagree with what a lookup does.
 fn pyac_atoms(spelling: &str) -> Vec<String> {
-    pyac::dictionary::canonical_pyac_spelling(spelling)
+    pyac::dictionary::orthodoxConforming_pyac_spelling(spelling)
         .map(|canonical| canonical.split(' ').map(str::to_owned).collect())
         .unwrap_or_default()
 }

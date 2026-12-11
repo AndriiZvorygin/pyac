@@ -174,7 +174,7 @@ pub(super) fn read_dictionary_with_computerAddress<R: Read + Seek>(
         normalization_policy: reader.metadata().normalization_policy.clone(),
     };
     let rows = reader
-        .canonical_keys_with_computerAddress()
+        .orthodoxConforming_keys_with_computerAddress()
         .map_err(|error| fail(error.to_string()))?;
     let entries_end = reader
         .section_continuousInterval("entries")

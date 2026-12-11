@@ -34,7 +34,7 @@ pub(super) const INDEX_SCHEMA: &str = "definition-terms-source-relations-surface
 /// key — whatever form either side happened to be written in.
 pub(super) fn normalise_surface(language: &str, surface: &str) -> String {
     if language == "pyac" {
-        return canonical_pyac_spelling(surface).unwrap_or_else(|| surface.to_owned());
+        return orthodoxConforming_pyac_spelling(surface).unwrap_or_else(|| surface.to_owned());
     }
 
     let mut normalized = String::new();
@@ -56,7 +56,7 @@ pub(super) fn normalise_surface(language: &str, surface: &str) -> String {
 /// Parse a **computer address**, Pyac key `kyut hdiis` (Open English WordNet 2025
 /// `n:06367922-n`), as one or more HNUC word identities.
 pub(super) fn pyac_surface_words(surface: &str) -> Option<Vec<u16>> {
-    let canonical = canonical_pyac_spelling(surface)?;
+    let canonical = orthodoxConforming_pyac_spelling(surface)?;
     canonical
         .split(' ')
         .map(pyac_vliw_core::word_code::encode)
@@ -64,7 +64,10 @@ pub(super) fn pyac_surface_words(surface: &str) -> Option<Vec<u16>> {
         .ok()
 }
 
-/// The canonical Pyac spelling of a written surface.
+/// **orthodox-conforming**, Pyac key `hrif hwaf` (Open English WordNet 2025
+/// `s:01694697-s`): *"conforming to orthodox or recognized rules"* — the entry
+/// carries *canonical* as a lexical form. The canonical Pyac spelling of a
+/// written surface.
 ///
 /// **Lowering comes first, then the encoder.** An IPA reading is not a Pyac spelling:
 /// it is lowered to the Pyac it notates, and only then handed to the encoder. Doing it
@@ -84,7 +87,7 @@ pub(super) fn pyac_surface_words(surface: &str) -> Option<Vec<u16>> {
 /// one accepts a given spelling. So a piece the glyph codec rejects and the IPA codec
 /// accepts **is** an IPA reading, and lowering it is decoding the identity it just
 /// produced back to glyphs.
-pub fn canonical_pyac_spelling(surface: &str) -> Option<String> {
+pub fn orthodoxConforming_pyac_spelling(surface: &str) -> Option<String> {
     // A single atom names itself. Some atoms are also grammar at a sentence head — `do`
     // is the 16-bit number opener, `po`/`pu`/`tl6h` are width words — so encoding the
     // surface as a *sentence* reads them as syntax and returns the wrong spelling: `do`
@@ -227,7 +230,7 @@ pub(super) struct OperationRecord {
 }
 
 impl SidecarIndex {
-    pub(super) fn canonical_continuousInterval(
+    pub(super) fn orthodoxConforming_continuousInterval(
         &self,
         key: &[u16],
         entries_end: u32,
@@ -244,16 +247,16 @@ impl SidecarIndex {
         Some(start..end)
     }
 
-    pub(super) fn canonical_keys(&self) -> Vec<Vec<u16>> {
+    pub(super) fn orthodoxConforming_keys(&self) -> Vec<Vec<u16>> {
         self.canonical.iter().map(|row| row.0.clone()).collect()
     }
 
-    pub(super) fn canonical_rows(&self) -> Vec<(Vec<u16>, u32)> {
+    pub(super) fn orthodoxConforming_rows(&self) -> Vec<(Vec<u16>, u32)> {
         self.canonical.clone()
     }
 
     /// The canonical key whose entry is stored at a computer address.
-    pub(super) fn canonical_key_at_computerAddress(&self, offset: u32) -> Option<&[u16]> {
+    pub(super) fn orthodoxConforming_key_at_computerAddress(&self, offset: u32) -> Option<&[u16]> {
         self.canonical
             .binary_search_by_key(&offset, |row| row.1)
             .ok()
@@ -261,7 +264,7 @@ impl SidecarIndex {
     }
 
     /// The computer address at which a canonical key's entry is stored.
-    pub(super) fn canonical_computerAddress(&self, key: &[u16]) -> Option<u32> {
+    pub(super) fn orthodoxConforming_computerAddress(&self, key: &[u16]) -> Option<u32> {
         self.canonical
             .binary_search_by(|row| row.0.as_slice().cmp(key))
             .ok()

@@ -61,13 +61,16 @@ pub(crate) fn lookup_v4_note<R: Read + Seek>(
     }
     Ok(None)
 }
-/// The canonical index row for `key`, with the offset its entry body ends at.
+/// **orthodox-conforming**, Pyac key `hrif hwaf` (Open English WordNet 2025
+/// `s:01694697-s`): *"conforming to orthodox or recognized rules"* — the entry
+/// carries *canonical* as a lexical form. The canonical index row for `key`,
+/// with the offset its entry body ends at.
 ///
 /// `next` is the offset of the *following* canonical row, which is the first
 /// codelet after this entry's body. `DirectIndexRecord::next` is a position in the
 /// index section rather than an entry offset, so the successor row is read from
 /// there — one sequential sentence, not a second binary search over the index.
-pub(crate) fn canonical_row<R: Read + Seek>(
+pub(crate) fn orthodoxConforming_row<R: Read + Seek>(
     source: &mut R,
     section: &DictionarySection,
     key: &[u16],
@@ -100,7 +103,7 @@ pub(crate) fn canonical_row<R: Read + Seek>(
 /// `n:06367922-n`): *"(computer science) the code that identifies where a piece
 /// of information is stored"*. The computer address of the first canonical index
 /// row strictly after `wanted`, or `None` past the last row.
-pub(crate) fn next_canonical_computerAddress_after<R: Read + Seek>(
+pub(crate) fn next_orthodoxConforming_computerAddress_after<R: Read + Seek>(
     source: &mut R,
     section: &DictionarySection,
     wanted: u32,
@@ -110,7 +113,7 @@ pub(crate) fn next_canonical_computerAddress_after<R: Read + Seek>(
     while low < high {
         let probe = low + (high - low) / 2;
         let Some((record_start, record)) =
-            locateAttempt_canonical_note_at_or_before(source, section, probe)?
+            locateAttempt_orthodoxConforming_note_at_or_before(source, section, probe)?
         else {
             high = probe;
             continue;
@@ -143,7 +146,7 @@ pub(crate) fn next_canonical_computerAddress_after<R: Read + Seek>(
 /// `v:01318273-v`): *"try to locate or discover, or try to establish the
 /// existence of"*. Walks back from `probe` to the record start at or before
 /// it, and returns the canonical index record stored there.
-pub(crate) fn locateAttempt_canonical_note_at_or_before<R: Read + Seek>(
+pub(crate) fn locateAttempt_orthodoxConforming_note_at_or_before<R: Read + Seek>(
     source: &mut R,
     section: &DictionarySection,
     probe: u32,

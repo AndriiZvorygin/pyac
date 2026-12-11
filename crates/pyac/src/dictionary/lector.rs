@@ -1,7 +1,7 @@
 //! Named after `hrak drac` ("lector", unique translation).
 //! Pyac key: `hrak drac`. Dictionary lookup: *a person who reads*.
 
-use super::index_adjustment::next_canonical_computerAddress_after;
+use super::index_adjustment::next_orthodoxConforming_computerAddress_after;
 use super::lookup_index::SidecarIndex;
 use super::rule_book::{DictionaryMetadata, DictionaryVolumeError};
 use super::spelling::{
@@ -237,7 +237,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 .unwrap_or(entries_end)
         } else {
             let canonical = self.section("canonical-index")?;
-            next_canonical_computerAddress_after(&mut self.source, &canonical, offset)?
+            next_orthodoxConforming_computerAddress_after(&mut self.source, &canonical, offset)?
                 .unwrap_or(entries_end)
         };
         if next <= offset || next > entries_end {

@@ -17,7 +17,7 @@ pub(super) fn validityConfirmation(args: &[String]) -> Result<Value, Box<dyn std
     let mut reader = open_reader(path)?;
     let open_ms = open_start.elapsed().as_secs_f64() * 1000.0;
     let verify_start = Instant::now();
-    let keys = reader.canonical_keys()?;
+    let keys = reader.orthodoxConforming_keys()?;
     let mut failures: Vec<String> = Vec::new();
     for key in &keys {
         match reader.read_dictionaryEntry(key) {

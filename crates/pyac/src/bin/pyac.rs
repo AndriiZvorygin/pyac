@@ -233,7 +233,7 @@ fn run(args: &[String]) -> Result<bool, String> {
     // Render all results in pyash english format.
     for offset in offsets {
         let key = reader
-            .canonical_key_at_computerAddress(offset)
+            .orthodoxConforming_key_at_computerAddress(offset)
             .map_err(|error| error.to_string())?
             .ok_or_else(|| "lookup result has no canonical computer address".to_owned())?;
 
