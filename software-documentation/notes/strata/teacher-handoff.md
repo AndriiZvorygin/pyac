@@ -33,11 +33,23 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 14:00)
+## Current state (as of 2026-12-11 14:40)
 
 - branch: `dev-vocab`
-- naming gate: `found 412 violations` (teacher-verified after C64; `cargo test
+- naming gate: `found 410 violations` (teacher-verified after C65; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C65: PASS, gate 412 -> 410** (commit `65a340c`, signed off; pre-sign-off
+  `93514d0`). Student chose `root` (ungrounded token in 6 fn names, two distinct senses
+  per C38) -> `rootWord` via `hbis hrif` (*root-word*, "a word serving as the basis for
+  inflected or derived forms") + `etymon` via `tlat hbis` (*etymon*, "simple form inferred
+  as the common basis from which related words can be derived"). Renamed is_root_word->
+  is_rootWord, is_root->is_rootWord (classification sense); next_generated_ssa_root->
+  next_generated_ssa_etymon, next_root_for_emission->next_etymon_for_emission (SSA-name
+  sense, citation-aligned with existing `tlat hbis` doc comments). Updated 2 doc references.
+  Left fix_root_words (plural ungrounded) and authored_dictionary_root (directory-root
+  sense, test helper) per C38. Re-evaluated canonical rejection under current mechanism:
+  only biblical-canon-entry/orthodox-conforming available, both sense-mismatches for
+  authoritative-index sense. 12.6M student / 1.2M teacher.
 - **C64: PASS, gate 414 -> 412** (commit `76d1e6f`, signed off; pre-sign-off
   `594d357`). Student chose `plan` (2 sole-carrier functions sharing one clean sense)
   -> `planMaking` via `hrom syet` (*plan-making*, "make plans for something"; plan is
