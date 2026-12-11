@@ -232,7 +232,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 "structured entry reads require a v8 dictionary",
             ));
         }
-        let Some(range) = self.location(key)? else {
+        let Some(range) = self.localisation(key)? else {
             return Ok(None);
         };
         let sentences = self.sentence_at(range)?;
@@ -270,7 +270,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         }
 
         use super::understandable_hearing::{take_note_subject, take_textualMatter};
-        let Some(range) = self.location(key)? else {
+        let Some(range) = self.localisation(key)? else {
             return Ok(Vec::new());
         };
         let mut forms = Vec::new();

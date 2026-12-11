@@ -159,16 +159,16 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         self.sentence_in(range, false)
     }
 
-    pub fn definition_location(
+    pub fn definition_localisation(
         &mut self,
         key: &[u16],
     ) -> Result<Option<Range<u32>>, DictionaryReadError> {
         if !self.version_four && !self.version_five && !self.version_eight {
             return Ok(self
-                .find_legacy_location(key)?
+                .find_legacy_localisation(key)?
                 .map(|(_, definition)| definition));
         }
-        let Some(entry_range) = self.location(key)? else {
+        let Some(entry_range) = self.localisation(key)? else {
             return Ok(None);
         };
         let mut ordinal = entry_range.start;
@@ -199,7 +199,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
 
     pub fn has_definition(&mut self, key: &[u16]) -> Result<bool, DictionaryReadError> {
         Ok(self
-            .definition_location(key)?
+            .definition_localisation(key)?
             .is_some_and(|range| !range.is_empty()))
     }
 
@@ -208,7 +208,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         key: &[u16],
     ) -> Result<Vec<[u16; WORDS_PER_CODELET]>, DictionaryReadError> {
         let range = self
-            .location(key)?
+            .localisation(key)?
             .ok_or_else(|| DictionaryReadError::MissingEntry(key.to_vec()))?;
         self.read_continuousInterval(range)
     }
@@ -253,7 +253,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         key: &[u16],
     ) -> Result<Vec<[u16; WORDS_PER_CODELET]>, DictionaryReadError> {
         let range = self
-            .definition_location(key)?
+            .definition_localisation(key)?
             .ok_or_else(|| DictionaryReadError::MissingEntry(key.to_vec()))?;
         if self.version_eight && !range.is_empty() {
             let sentences = self.sentence_at(range.clone())?;

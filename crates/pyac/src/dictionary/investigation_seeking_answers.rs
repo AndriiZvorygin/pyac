@@ -14,7 +14,9 @@ use super::index_adjustment::{
 use std::io::{Read, Seek};
 
 impl<R: Read + Seek> DictionaryFileReader<R> {
-    pub fn location(&mut self, key: &[u16]) -> Result<Option<Range<u32>>, DictionaryReadError> {
+    /// **localisation**, Pyac key `tcas pyap`: *"a determination of the place
+    /// where something is"*. The codelet range an entry occupies in the volume.
+    pub fn localisation(&mut self, key: &[u16]) -> Result<Option<Range<u32>>, DictionaryReadError> {
         if self.version_five || self.version_eight {
             let entries_end = self.section("entries")?.continuousInterval().end;
             if let Some(index) = &self.sidecar_index {
@@ -29,7 +31,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             return Ok(Some(start..end));
         }
         if !self.version_four {
-            return Ok(self.find_legacy_location(key)?.map(|(entry, _)| entry));
+            return Ok(self.find_legacy_localisation(key)?.map(|(entry, _)| entry));
         }
         let section = self.section("canonical-index")?;
         let entries = self.section("entries")?;

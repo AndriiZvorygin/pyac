@@ -141,7 +141,7 @@ pub(crate) fn tableOfContents_parser(
         codelet_count: range[2] as u32 | ((range[3] as u32) << 16),
     })
 }
-pub(crate) fn location_parser(
+pub(crate) fn localisation_parser(
     words: &[u16],
 ) -> Result<(Vec<u16>, Range<u32>, Range<u32>), DictionaryReadError> {
     let mut cursor = subject_end(words, &INDEX_SUBJECT)?;

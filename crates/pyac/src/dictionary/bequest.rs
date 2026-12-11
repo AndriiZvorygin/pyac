@@ -6,7 +6,7 @@
 use std::ops::Range;
 
 use super::lector::{DictionaryFileReader, DictionaryReadError};
-use super::understandable_hearing::{Sentence, location_parser, read_sentence};
+use super::understandable_hearing::{Sentence, localisation_parser, read_sentence};
 use super::legal_record::{PROFILE_VERSION_V2, PROFILE_VERSION_V3};
 use std::io::{Read, Seek};
 
@@ -17,7 +17,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     ) -> Result<Vec<u32>, DictionaryReadError> {
         let mut offsets = Vec::with_capacity(keys.len());
         for key in keys {
-            let Some((entry, _)) = self.find_legacy_location(key)? else {
+            let Some((entry, _)) = self.find_legacy_localisation(key)? else {
                 return Err(DictionaryReadError::MissingEntry(key.clone()));
             };
             offsets.push(entry.start);
@@ -26,7 +26,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         offsets.dedup();
         Ok(offsets)
     }
-    pub(super) fn find_legacy_location(
+    pub(super) fn find_legacy_localisation(
         &mut self,
         key: &[u16],
     ) -> Result<Option<(Range<u32>, Range<u32>)>, DictionaryReadError> {
@@ -37,7 +37,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             let Sentence {
                 words, consumed, ..
             } = read_sentence(&mut self.source, ordinal, end)?;
-            let (candidate, entry, definition) = location_parser(&words)?;
+            let (candidate, entry, definition) = localisation_parser(&words)?;
             match candidate.as_slice().cmp(key) {
                 std::cmp::Ordering::Less => ordinal += consumed,
                 std::cmp::Ordering::Equal => return Ok(Some((entry, definition))),
@@ -57,7 +57,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             let Sentence {
                 words, consumed, ..
             } = read_sentence(&mut self.source, ordinal, end)?;
-            let (_, entry, _) = location_parser(&words)?;
+            let (_, entry, _) = localisation_parser(&words)?;
             if entry.start == offset {
                 return Ok(Some(entry));
             }
@@ -80,7 +80,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             let Sentence {
                 words, consumed, ..
             } = read_sentence(&mut self.source, ordinal, locations_end)?;
-            let (key, entry, definition) = location_parser(&words)?;
+            let (key, entry, definition) = localisation_parser(&words)?;
             if previous_key
                 .as_ref()
                 .is_some_and(|previous| previous >= &key)

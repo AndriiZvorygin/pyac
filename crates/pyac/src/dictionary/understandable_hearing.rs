@@ -18,8 +18,8 @@ pub(crate) use constituent_part::{
     validityConfirmation_section, validityConfirmation_section_v4, validityConfirmation_section_v5,
 };
 pub(crate) use legal_record_sub::{
-    location_parser, marker_parser, metadata_parser, take_numericalQuantity, tableOfContents_parser,
-    tableOfContents_v4_parser,
+    localisation_parser, marker_parser, metadata_parser, take_numericalQuantity,
+    tableOfContents_parser, tableOfContents_v4_parser,
 };
 pub(crate) use logical_subject::{RecordSubject, take_note_subject};
 pub(crate) use musical_phrase::{Sentence, read_sentence, read_sentence_v4};
