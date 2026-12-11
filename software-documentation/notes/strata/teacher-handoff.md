@@ -33,11 +33,23 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 17:58)
+## Current state (as of 2026-12-11 18:21)
 
 - branch: `dev-vocab`
-- naming gate: `found 390 violations` (teacher-verified after C73; `cargo test
+- naming gate: `found 388 violations` (teacher-verified after C74; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C74: PASS, gate 390 -> 388** (commit `a27076f`, signed off; pre-sign-off
+  `b9f2abf`). Student chose `file` (two sole carriers + strongest grounding signal: C18 already
+  grounded computerFile via `kyut hfas` in same file) -> `computerFile`/`computerFileName` via
+  `kyut hfas` and `vlam`. Renamed file token in six identifiers across 7 files (+57/-35):
+  read_subjectHeading_file->read_subjectHeading_computerFile,
+  ruleSpecifiedDataProcessing_file_name->ruleSpecifiedDataProcessing_computerFileName (both sole
+  carriers cleared), plus four multi-token carriers where file token now grounded but they still
+  fail on speech/shard tokens. Completed existing computerFile convention from C18. Per-site
+  exclusions documented: quiz test (round-trips Sequential encoding not file), pyac-complexity test
+  helper (camelCase rename added new non_snake_case warning, reverted). Rejected compare/mood/score/
+  prepare/end/cite/build/field/path/postings/apply/dependency/reader/projection/profile/fail with
+  fresh evidence. 8.3M student / 797.1k teacher.
 - **C73: PASS, gate 392 -> 390** (commit `a0b85cb`, signed off; pre-sign-off
   `b1ad4d8`). Student chose `extremum` (sole ungrounded token in two probe functions + co-carrier
   in one) -> `extremePoint` via `trum pcoc` (*extreme-point*, "the point located farthest from the
