@@ -93,7 +93,11 @@ impl SumoCrosswalk {
         found.into_iter().collect()
     }
 
-    pub fn lemma_count(&self) -> usize {
+    /// **subject-heading**, Pyac key `hti7c hnim` (Open English WordNet 2025
+    /// `n:06356061-n`): *"the heading that indicates the subject of an annotation
+    /// or a literary composition or a dictionary entry"*. How many written forms
+    /// (lemmas) the install holds, for a diagnostic line.
+    pub fn subjectHeading_count(&self) -> usize {
         self.lemmas.len()
     }
 }

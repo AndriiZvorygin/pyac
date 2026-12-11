@@ -91,7 +91,7 @@ impl WordNetGraph {
             }
             if name.starts_with("entries-") {
                 saw_lemma_index = true;
-                read_lemma_file(&path, &mut lemmas)?;
+                read_subjectHeading_file(&path, &mut lemmas)?;
             } else if is_part_of_speech_file(name).is_some() {
                 read_synset_computerFile(&path, &mut synsets)?;
             }
@@ -148,8 +148,11 @@ impl WordNetGraph {
         self.synsets.len()
     }
 
-    /// How many written forms the install holds, for a diagnostic line.
-    pub fn lemma_count(&self) -> usize {
+    /// **subject-heading**, Pyac key `hti7c hnim` (Open English WordNet 2025
+    /// `n:06356061-n`): *"the heading that indicates the subject of an annotation
+    /// or a literary composition or a dictionary entry"*. How many written forms
+    /// (lemmas) the install holds, for a diagnostic line.
+    pub fn subjectHeading_count(&self) -> usize {
         self.lemmas.len()
     }
 }
@@ -190,7 +193,7 @@ fn is_part_of_speech_file(name: &str) -> Option<char> {
 }
 
 /// `{"<lemma>": {"<pos>": {"sense": [{"id": ..., "synset": "<id>"}...]}}}`
-fn read_lemma_file(
+fn read_subjectHeading_file(
     path: &Path,
     lemmas: &mut BTreeMap<String, Vec<String>>,
 ) -> Result<(), WordNetError> {

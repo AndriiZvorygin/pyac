@@ -487,7 +487,7 @@ pub(super) fn link(args: &[String]) -> Result<bool, String> {
     println!(
         "WordNet: {} synsets, {} lemmas",
         graph.synset_count(),
-        graph.lemma_count()
+        graph.subjectHeading_count()
     );
     println!(
         "Entries: {} already had a WordNet link, {} grammar, {} without an English surface, {} with no lemma",
@@ -502,7 +502,7 @@ pub(super) fn link(args: &[String]) -> Result<bool, String> {
     if let Some(sumo) = &sumo {
         println!(
             "Unique SUMO crosswalk: {} lemma forms; {} WordNet matches recovered through it.",
-            sumo.lemma_count(),
+            sumo.subjectHeading_count(),
             report.sumo_matches
         );
     }
