@@ -60,7 +60,7 @@ impl Display for CatalogError {
 
 impl std::error::Error for CatalogError {}
 
-fn text_parser(token: &str) -> Result<String, CatalogError> {
+fn textualMatter_parser(token: &str) -> Result<String, CatalogError> {
     serde_json::from_str(token).map_err(|error| CatalogError::InvalidJson(error.to_string()))
 }
 
@@ -86,7 +86,7 @@ fn metadata_value_parser(body: &str, name: &str) -> Result<Value, CatalogError> 
             CatalogError::InvalidMetadata(format!("metadata row {name} has an invalid ending"))
         })?;
     if let Some(token) = value.strip_prefix("text ") {
-        return text_parser(token).map(Value::String);
+        return textualMatter_parser(token).map(Value::String);
     }
     if let Some(token) = value.strip_prefix("num ") {
         return token.parse::<u64>().map(Value::from).map_err(|error| {
@@ -100,7 +100,10 @@ fn metadata_value_parser(body: &str, name: &str) -> Result<Value, CatalogError> 
     )))
 }
 
-fn required_text(metadata: &BTreeMap<String, Value>, name: &str) -> Result<String, CatalogError> {
+fn required_textualMatter(
+    metadata: &BTreeMap<String, Value>,
+    name: &str,
+) -> Result<String, CatalogError> {
     metadata
         .get(name)
         .and_then(Value::as_str)
@@ -147,7 +150,7 @@ pub fn catalog_pya_parser(source: &str) -> Result<PyacCatalog, CatalogError> {
             let text_token = token
                 .strip_prefix("text ")
                 .ok_or_else(|| CatalogError::InvalidRow(name.to_owned()))?;
-            let record_text = text_parser(text_token)
+            let record_text = textualMatter_parser(text_token)
                 .map_err(|error| CatalogError::InvalidRow(error.to_string()))?;
             let record = serde_json::from_str(&record_text)
                 .map_err(|error| CatalogError::InvalidRow(error.to_string()))?;
@@ -164,9 +167,9 @@ pub fn catalog_pya_parser(source: &str) -> Result<PyacCatalog, CatalogError> {
     }
 
     Ok(PyacCatalog {
-        format: required_text(&metadata, "format")?,
-        pack_format: required_text(&metadata, "pack format")?,
-        pack_hash: required_text(&metadata, "pack hash")?,
+        format: required_textualMatter(&metadata, "format")?,
+        pack_format: required_textualMatter(&metadata, "pack format")?,
+        pack_hash: required_textualMatter(&metadata, "pack hash")?,
         record_count: required_number(&metadata, "record count")?,
         executable_count: required_number(&metadata, "executable count")?,
         unsupported_count: required_number(&metadata, "unsupported count")?,

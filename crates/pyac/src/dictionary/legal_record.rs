@@ -46,7 +46,7 @@ fn sentence(
     Ok(encode_text_sentence(subject, fields)?)
 }
 
-fn text_field(case: u16, value: &str) -> Field<'_> {
+fn textualMatter_field(case: u16, value: &str) -> Field<'_> {
     Field {
         grammatical_case: case,
         value: Value::Text(value),
@@ -96,18 +96,18 @@ pub(super) fn profile_records_v9(
 ) -> Result<(Vec<[u16; WORDS_PER_CODELET]>, Vec<[u16; WORDS_PER_CODELET]>), DictionaryVolumeError> {
     let marker = sentence(
         PROFILE_SUBJECT.as_slice(),
-        &[text_field(ACCUSATIVE, &metadata.kind)],
+        &[textualMatter_field(ACCUSATIVE, &metadata.kind)],
     )?;
     let revision = [metadata.revision as u16, (metadata.revision >> 16) as u16];
     let languages = metadata.languages.join(",");
     let metadata_record = sentence(
         PROFILE_SUBJECT.as_slice(),
         &[
-            text_field(ACCUSATIVE, &metadata.title),
+            textualMatter_field(ACCUSATIVE, &metadata.title),
             vector_field(ESSIVE, &revision),
-            text_field(SOURCE, &languages),
-            text_field(DESTINATION, &metadata.normalization_policy),
-            text_field(COMITATIVE, PROFILE_VERSION_V9),
+            textualMatter_field(SOURCE, &languages),
+            textualMatter_field(DESTINATION, &metadata.normalization_policy),
+            textualMatter_field(COMITATIVE, PROFILE_VERSION_V9),
         ],
     )?;
     Ok((marker, metadata_record))

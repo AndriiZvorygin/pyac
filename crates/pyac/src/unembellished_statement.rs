@@ -411,7 +411,7 @@ mod tests {
     }
 
     #[test]
-    fn decode_and_implement_the_text_vector_literal() {
+    fn decode_and_implement_the_textualMatter_vector_literal() {
         assert_eq!(
             implement_vector_constituentUnit(&TEXT_VECTOR_CODELET),
             Ok(VectorElements::Texts(vec![

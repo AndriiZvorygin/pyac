@@ -69,7 +69,7 @@ pub(crate) fn read_sentence_with_raw_width<R: Read + Seek>(
         }
         let codelet = read_constituentUnit(source, ordinal)?;
         ordinal += 1;
-        let raw = scan_raw_text(&codelet, &mut scan);
+        let raw = scan_raw_textualMatter(&codelet, &mut scan);
         let used_slots = raw.map_or(WORDS_PER_CODELET - 1, |(_, slot)| slot);
         let complete = codelet[0] & 1 != 0;
         for slot in 1..=used_slots {
@@ -113,7 +113,7 @@ pub(crate) fn read_sentence_with_raw_width<R: Read + Seek>(
         }
     }
 }
-pub(crate) fn scan_raw_text(
+pub(crate) fn scan_raw_textualMatter(
     codelet: &[u16; WORDS_PER_CODELET],
     scan: &mut QuoteScan,
 ) -> Option<(usize, usize)> {

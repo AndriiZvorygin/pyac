@@ -375,7 +375,7 @@ mod tests {
     }
 
     #[test]
-    fn long_text_uses_standard_raw_quote_continuation() {
+    fn long_textualMatter_uses_standard_raw_quote_continuation() {
         let text = "Pyash multilingual dictionary profile v1";
         let sentence = encode_text_sentence(
             &DICTIONARY,
@@ -454,7 +454,7 @@ mod tests {
     }
 
     #[test]
-    fn text_and_vector_subjects_are_encoded_without_a_name_wrapper() {
+    fn textualMatter_and_vector_subjects_are_encoded_without_a_name_wrapper() {
         let text = encode_sentence(
             Subject::Text("surface"),
             &[Field {

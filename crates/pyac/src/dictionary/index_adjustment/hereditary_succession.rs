@@ -22,7 +22,7 @@ pub(crate) fn lookup_legacy_surface<R: Read + Seek>(
     let mut matches = Vec::new();
     for_each_sentence(source, section, limit, |_, words| {
         let mut cursor = index_subject(words)?;
-        expect_text(words, &mut cursor, ACCUSATIVE, "language-surface")?;
+        expect_textualMatter(words, &mut cursor, ACCUSATIVE, "language-surface")?;
         let candidate_language = take_textualMatter(words, &mut cursor)?;
         expect_word(words, &mut cursor, ESSIVE)?;
         let candidate_surface = take_textualMatter(words, &mut cursor)?;
@@ -50,7 +50,7 @@ pub(crate) fn lookup_legacy_source<R: Read + Seek>(
     let mut matches = Vec::new();
     for_each_sentence(source, section, limit, |_, words| {
         let mut cursor = index_subject(words)?;
-        expect_text(words, &mut cursor, ACCUSATIVE, "external-source")?;
+        expect_textualMatter(words, &mut cursor, ACCUSATIVE, "external-source")?;
         let candidate_dataset = take_textualMatter(words, &mut cursor)?;
         expect_word(words, &mut cursor, ESSIVE)?;
         let candidate_release = take_textualMatter(words, &mut cursor)?;
@@ -83,7 +83,7 @@ pub(crate) fn lookup_legacy_ruleSpecifiedDataProcessing<R: Read + Seek>(
     let mut matches = Vec::new();
     for_each_sentence(source, section, limit, |_, words| {
         let mut cursor = index_subject(words)?;
-        expect_text(words, &mut cursor, ACCUSATIVE, "operation-signature")?;
+        expect_textualMatter(words, &mut cursor, ACCUSATIVE, "operation-signature")?;
         let dispatch = take_vector(words, &mut cursor)?;
         expect_word(words, &mut cursor, SOURCE)?;
         let key = take_vector(words, &mut cursor)?;
@@ -121,7 +121,7 @@ pub(crate) fn for_each_sentence<R: Read + Seek>(
 pub(crate) fn index_subject(words: &[u16]) -> Result<usize, DictionaryReadError> {
     subject_end(words, &INDEX_SUBJECT)
 }
-pub(crate) fn expect_text(
+pub(crate) fn expect_textualMatter(
     words: &[u16],
     cursor: &mut usize,
     case: u16,
