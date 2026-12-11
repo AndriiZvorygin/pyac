@@ -32,11 +32,25 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 06:47)
+## Current state (as of 2026-12-11 08:09)
 
 - branch: `dev-vocab`
-- naming gate: `found 429 violations` (teacher-verified after C58; `cargo test
+- naming gate: `found 428 violations` (teacher-verified after C59; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C59: PASS, gate 429 -> 428** (commit `32bd9fe`, signed off; pre-sign-off
+  `ce48c6b`). Student chose `compile` (sole ungrounded token in
+  `compile_from_glyph`, source.rs) -> `existingMaterialCompilation` via
+  `kcot hk6n` (*existing-material-compilation*, "put together out of existing
+  material"), a citation-alignment rename: the function's doc comment already
+  carried the `kcot hk6n` citation, so aligning the identifier to the cited
+  unique translation completes the module's existing convention (C41/C25/C47/
+  C51/C58 pattern). Renamed `compile_from_glyph` ->
+  `existingMaterialCompilation_from_glyph` + its single call site (2 files);
+  grounding doc comment already present (audit failure stayed ["di"]).
+  Rejected pack/invert/offsets/frame/canonical/compare/prepare/float as render
+  traps or sense mismatches. Trap: rustfmt over `bin/pyac-dictionary.rs`
+  recursed into its 18 `#[path]` submodules; student reverted all 18 (commit
+  touched only 2 files). 11.2M student / 2.6M teacher.
 - **C58: PASS, gate 431 -> 429** (commit `9c9a360`, signed off; pre-sign-off
   `23fca72`). Student chose `layout` (sole ungrounded token in 2 names, both in
   `data_arrangement_format.rs`) -> `dataArrangementFormat` via `hfam hsuf`

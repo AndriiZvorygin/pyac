@@ -88,6 +88,11 @@ for the sense — `front_matter.rs` names `hyif hwus` (*front-matter*). Grep the
 doc comments for existing citations before searching externally; aligning
 identifiers with a citation the code already carries is the cleanest rename.
 
+This shape has now repeated three runs straight — C57 (`legacy` -> `bequest`),
+C58 (`layout` -> `dataArrangementFormat`), C59 (`compile` ->
+`existingMaterialCompilation`) — so check the doc comments of the affected
+identifiers FIRST; it is the lowest-risk, highest-confidence rename.
+
 **An existing gate-passing identifier is the strongest signal.** C47 grounded
 `volume` → `dictionary` by noticing `rule_book.rs` already carried gate-passing
 `encode_dictionary*` identifiers encoding the same `DictionaryVolume` —
@@ -171,8 +176,10 @@ At minimum: `cargo build --release --all-targets` (exit 0), `cargo test --releas
 -q` (no NEW failures — the pre-existing
 `vocabulary_naming::cited_concept_senses_resolve...` "di" failure is present on a
 clean tree; leave it), `git diff --check` (clean), rustfmt on the files you edited
-only (never `cargo fmt --all --check`; beware submodule recursion — a focused rename
-should not reformat the tree), and a naming-gate re-run showing the drop.
+only (never `cargo fmt --all --check`; beware submodule recursion — rustfmt over a file in
+`src/bin/` walks its `#[path]` submodules and reformats them (C59 hit this and
+reverted 18), so check `git status` after and revert anything rustfmt touched
+beyond your rename), and a naming-gate re-run showing the drop.
 
 **Doc citations can shift the known failure.** Adding a doc-comment Pyac
 citation to a renamed identifier can move the `cited_concept_senses` failure off
