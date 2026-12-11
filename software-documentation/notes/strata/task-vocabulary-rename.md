@@ -67,6 +67,11 @@ before ruling it out. **Never call a word ungrounded without running `dict-view.
 on it** — words that read as project-specific or internal can still carry grounded
 translations, and words that look general may carry none.
 
+**Old records carry pre-pivot mappings.** Mappings in the run tally and in old
+commit messages (e.g. `validate` → `order`) predate the no-re-pointing mechanism
+and are not candidate sources — discovery goes through `dict-view.sh` and the
+dictionary only.
+
 ## The naming rule and the render-trap rule
 
 `_` separates words; a hyphen joins them into ONE concept, written camelCase.
@@ -107,6 +112,13 @@ At minimum: `cargo build --release --all-targets` (exit 0), `cargo test --releas
 clean tree; leave it), `git diff --check` (clean), rustfmt on the files you edited
 only (never `cargo fmt --all --check`; beware submodule recursion — a focused rename
 should not reformat the tree), and a naming-gate re-run showing the drop.
+
+**Width drift from a longer name (C35 tactic):** renaming to a longer unique
+translation can push existing lines past rustfmt's column limit. Hand-wrap only
+the lines your rename pushed over — check the result against `rustfmt` output on
+a temp copy — and leave the file's pre-existing drift untouched. Never run
+rustfmt over a whole file to fix your own overlong lines; that folds unrelated
+reformatting into the rename.
 
 **Tooling note:** the `grounding` CLI is NOT the metric — it flags some names the
 gate accepts (it checks stop words like `add` that the gate skips; see STOP_WORDS in

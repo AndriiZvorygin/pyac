@@ -32,11 +32,31 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-10 20:59)
+## Current state (as of 2026-12-10 21:30)
 
 - branch: `dev-vocab`
-- naming gate: `found 497 violations` (teacher-verified after C33; `cargo test
+- naming gate: `found 494 violations` (teacher-verified after C35; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C35: PASS, gate 497 -> 494** (commit `b479e35`, signed off; pre-sign-off
+  `51cabce`). Student chose `validate` on its own — ranked sole-token payoff,
+  ruled out `codelet` (no entry at all), `pack` (only *face-pack*,
+  *hunting-pack*, *cigarette-pack*, *back-pack*, *therapeutic-wrap-sheet*; B8
+  already took the codelet-group sense), and `volume`/`verify`/`text` (render
+  traps or C23 leftovers) — grounding it as `validityConfirmation` via
+  `syan hpot` (*validity-confirmation*, "make valid or confirm the validity
+  of"). 3 sole-token names fully grounded; 8 multi-token names keep failing on
+  other tokens. It also caught that the tally's old `validate`→`order` mapping
+  (ff2c928) predates the rename pivot and refused it as a candidate source, and
+  hand-wrapped the 10 lines the longer token pushed past rustfmt width instead
+  of reformatting (both lessons folded into the task file). 5.2M student /
+  1.7M teacher (teacher side elevated: reload recovery + full verification).
+- **C34: orphaned by a DSH reload, no work lost.** Dispatched xhigh, interrupted
+  before it edited anything; tree was clean, so recovery was a plain re-dispatch
+  (C35) — unlike C28/C30, where orphans left uncommitted renames to verify-and-land.
+- **A/B (effort arms, clean student-selected runs):** high — C31 −2/2.7M
+  (1.35M tok per violation), C33 −3/4.0M (1.33M); xhigh — C32 −3/3.8M (1.27M),
+  C35 −3/5.2M (1.73M). xhigh's second sample is less token-efficient, but n=2
+  per arm and word choice confounds — keep alternating, do not over-read.
 - **C33: PASS, gate 500 -> 497** (commit `87f0a7e`, signed off). Student chose
   `signature` on its own — 18 names carry it, 3 as the sole ungrounded token —
   grounding it as `signatureMark` via `srim` (*signature-mark*). The codebase
