@@ -130,7 +130,7 @@ fn run() -> Result<(), Box<dyn Error>> {
             if args.next().is_some() {
                 return Err("too many verify arguments".into());
             }
-            verify(Path::new(&directory), Path::new(&response), wall_ms)
+            parallelExperimentCheck(Path::new(&directory), Path::new(&response), wall_ms)
         }
         Some("verify-rowwise") => {
             let directory = args.next().ok_or("verify-rowwise requires the benchmark directory")?;
@@ -142,7 +142,7 @@ fn run() -> Result<(), Box<dyn Error>> {
             if args.next().is_some() {
                 return Err("too many verify-rowwise arguments".into());
             }
-            verify_rowwise(Path::new(&directory), Path::new(&response), wall_ms)
+            parallelExperimentCheck_rowwise(Path::new(&directory), Path::new(&response), wall_ms)
         }
         Some("verify-sweep") => {
             let directory = args.next().ok_or("verify-sweep requires the sweep directory")?;
@@ -154,7 +154,7 @@ fn run() -> Result<(), Box<dyn Error>> {
             if args.next().is_some() {
                 return Err("too many verify-sweep arguments".into());
             }
-            verify_sweep(Path::new(&directory), Path::new(&response), wall_ms)
+            parallelExperimentCheck_sweep(Path::new(&directory), Path::new(&response), wall_ms)
         }
         _ => Err("usage: pyac-projection-bench prepare <directory> | prepare-rowwise <directory> | prepare-sweep <directory> [rows] | authenticate <job.pyac> <upload.pyac> <username> <host-id> <handle-id> <secret.pya> | verify <directory> <response.json> <housekeeper-wall-ms> | verify-rowwise <directory> <response.json> <housekeeper-wall-ms> | verify-sweep <directory> <response.json> <housekeeper-wall-ms>".into()),
     }
@@ -760,7 +760,7 @@ fn time_projection(
     Ok(elapsed_ms)
 }
 
-fn verify(
+fn parallelExperimentCheck(
     directory: &Path,
     response_path: &Path,
     housekeeper_wall_ms: f64,
@@ -832,7 +832,7 @@ fn verify(
     Ok(())
 }
 
-fn verify_rowwise(
+fn parallelExperimentCheck_rowwise(
     directory: &Path,
     response_path: &Path,
     housekeeper_wall_ms: f64,
@@ -903,7 +903,7 @@ fn verify_rowwise(
     Ok(())
 }
 
-fn verify_sweep(
+fn parallelExperimentCheck_sweep(
     directory: &Path,
     response_path: &Path,
     housekeeper_wall_ms: f64,

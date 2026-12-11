@@ -7,7 +7,7 @@ use super::*;
 /// **validation**, Pyac key `syan hpot` (Open English WordNet 2025 `v:00449245-v`):
 /// *"make valid or confirm the validity of"*. The command validates that every
 /// canonical key resolves to a non-empty entry.
-pub(super) fn verify(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
+pub(super) fn validityConfirmation(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 2) {
         return Err(usage().into());
     }

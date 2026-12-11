@@ -160,7 +160,7 @@ fn implement(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
         "key" | "entry" => query::key(args)?,
         "parity-probe" => probes::comparisonBasis()?,
         "export" => query::export(args)?,
-        "verify" => checks::verify(args)?,
+        "verify" => checks::validityConfirmation(args)?,
         "criterion" => checks::criterion(args)?,
         "attach-unique-forms" => unique_forms::attach_unique_forms(args)?,
         "mark-unique-glosses" => mark_unique_glosses::mark_unique_glosses(args)?,
