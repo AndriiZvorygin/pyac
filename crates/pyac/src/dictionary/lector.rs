@@ -150,11 +150,11 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     }
 
     /// Decode every sentence in an explicit codelet range.
-    pub fn sentences_at(
+    pub fn sentence_at(
         &mut self,
         range: Range<u32>,
     ) -> Result<Vec<super::understandable_hearing::Sentence>, DictionaryReadError> {
-        self.sentences_in(range, false)
+        self.sentence_in(range, false)
     }
 
     pub fn definition_location(
@@ -252,7 +252,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             .definition_location(key)?
             .ok_or_else(|| DictionaryReadError::MissingEntry(key.to_vec()))?;
         if self.version_eight && !range.is_empty() {
-            let sentences = self.sentences_at(range.clone())?;
+            let sentences = self.sentence_at(range.clone())?;
             let Some(sentence) = sentences.first() else {
                 return Ok(Vec::new());
             };
@@ -272,7 +272,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     /// Index sections use the v4 quote layout (raw continuation codelets keep
     /// their leading index word); entry bodies use the ordinary layout. The
     /// two are not interchangeable, so the caller says which range it is.
-    pub(crate) fn sentences_in(
+    pub(crate) fn sentence_in(
         &mut self,
         range: Range<u32>,
         indexed: bool,

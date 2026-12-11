@@ -235,7 +235,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         let Some(range) = self.location(key)? else {
             return Ok(None);
         };
-        let sentences = self.sentences_at(range)?;
+        let sentences = self.sentence_at(range)?;
         let Some((declaration, rows)) = sentences.split_first() else {
             return Err(DictionaryReadError::InvalidRecord(
                 "entry block has no declaration",
