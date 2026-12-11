@@ -32,11 +32,22 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 01:05)
+## Current state (as of 2026-12-11 01:22)
 
 - branch: `dev-vocab`
-- naming gate: `found 452 violations` (teacher-verified after C46; `cargo test
+- naming gate: `found 449 violations` (teacher-verified after C47; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C47: PASS, gate 452 -> 449** (commit `ca8bbd4`, signed off; pre-sign-off
+  `7314ef4`). Student chose `volume` (3 sole-token names) -> `dictionary` via
+  `kwon` (*dictionary*, "a reference book containing an alphabetical list of
+  words"). Strongest grounding signal: `rule_book.rs` already carried gate-passing
+  `encode_dictionary*` identifiers encoding the same `DictionaryVolume`, so the
+  rename completes an existing convention rather than coining (C33 signatureMark
+  shape). 6 function names + call sites across 46 files; `DictionaryVolume` type
+  and `volume` variables untouched (gate scans function names). Rejected
+  pack/invert/offsets/frame/canonical/compare/text/prepare/write/resolve/source/
+  profile/subject/root/legacy with dict-view evidence. +91/−88. 5.0M student /
+  649.7k teacher.
 - **C46: PASS, gate 453 -> 452** (commit `638960f`, signed off; pre-sign-off
   `b3b45be`). Student chose `export` (sole ungrounded token in the CLI export
   handler) -> `dataExport` via `hfat sroc` (*data-export*, "transfer (electronic
@@ -176,10 +187,10 @@ it, and keeps going. The student does the renames; the teacher does not edit
   −3/4.8M (1.60M), C40 −3/4.6M (1.53M), C42 −2/5.8M (2.90M), C44 −3/7.3M
   (2.43M), C46 −1/5.5M (5.50M); xhigh — C32 −3/3.8M (1.27M), C35 −3/5.2M
   (1.73M), C37 −14/10.1M (0.72M), C39 −4/7.3M (1.83M), C41 −4/5.2M (1.30M),
-  C43 −4/7.2M (1.80M), C45 −2/5.5M (2.75M). Tokens-per-violation is dominated
-  by payoff size (the ~2.6M fixed overhead amortized over N cleared names), so
-  it measures word choice more than effort arm. Keep alternating; do not over-
-  read.
+  C43 −4/7.2M (1.80M), C45 −2/5.5M (2.75M), C47 −3/5.0M (1.67M). Tokens-per-
+  violation is dominated by payoff size (the ~2.6M fixed overhead amortized over
+  N cleared names), so it measures word choice more than effort arm. Keep
+  alternating; do not over-read.
 - **C33: PASS, gate 500 -> 497** (commit `87f0a7e`, signed off). Student chose
   `signature` on its own — 18 names carry it, 3 as the sole ungrounded token —
   grounding it as `signatureMark` via `srim` (*signature-mark*). The codebase

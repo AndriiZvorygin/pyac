@@ -88,6 +88,12 @@ for the sense — `front_matter.rs` names `hyif hwus` (*front-matter*). Grep the
 doc comments for existing citations before searching externally; aligning
 identifiers with a citation the code already carries is the cleanest rename.
 
+**An existing gate-passing identifier is the strongest signal.** C47 grounded
+`volume` → `dictionary` by noticing `rule_book.rs` already carried gate-passing
+`encode_dictionary*` identifiers encoding the same `DictionaryVolume` —
+completing an existing convention beats coining. Before choosing a word, check
+whether the codebase already uses it in another identifier.
+
 ## The naming rule and the render-trap rule
 
 `_` separates words; a hyphen joins them into ONE concept, written camelCase.
