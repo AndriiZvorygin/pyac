@@ -15,7 +15,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     /// `n:13284678-n`): *"something bequeathed or handed down"*. Collects the
     /// sorted, deduplicated entry offsets for `keys` from the bequest
     /// entry-location index.
-    pub(super) fn offsets_for_bequest_keys(
+    pub(super) fn computerAddress_for_bequest_keys(
         &mut self,
         keys: &[Vec<u16>],
     ) -> Result<Vec<u32>, DictionaryReadError> {
@@ -57,7 +57,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     /// **bequest**, Pyac key `hlen dlip` (Open English WordNet 2025
     /// `n:13284678-n`): *"something bequeathed or handed down"*. Finds the bequest
     /// entry range that begins at `offset` in the entry-location index.
-    pub(super) fn locateAttempt_bequest_continuousInterval_by_offset(
+    pub(super) fn locateAttempt_bequest_continuousInterval_by_computerAddress(
         &mut self,
         offset: u32,
     ) -> Result<Option<Range<u32>>, DictionaryReadError> {

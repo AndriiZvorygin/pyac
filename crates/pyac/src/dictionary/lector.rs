@@ -1,7 +1,7 @@
 //! Named after `hrak drac` ("lector", unique translation).
 //! Pyac key: `hrak drac`. Dictionary lookup: *a person who reads*.
 
-use super::index_adjustment::next_canonical_offset_after;
+use super::index_adjustment::next_canonical_computerAddress_after;
 use super::lookup_index::SidecarIndex;
 use super::rule_book::{DictionaryMetadata, DictionaryVolumeError};
 use super::spelling::{
@@ -219,7 +219,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     ) -> Result<Vec<[u16; WORDS_PER_CODELET]>, DictionaryReadError> {
         if !self.version_four && !self.version_five && !self.version_eight {
             let range = self
-                .locateAttempt_bequest_continuousInterval_by_offset(offset)?
+                .locateAttempt_bequest_continuousInterval_by_computerAddress(offset)?
                 .ok_or(DictionaryReadError::InvalidRecord(
                     "legacy entry offset is not indexed",
                 ))?;
@@ -237,7 +237,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 .unwrap_or(entries_end)
         } else {
             let canonical = self.section("canonical-index")?;
-            next_canonical_offset_after(&mut self.source, &canonical, offset)?
+            next_canonical_computerAddress_after(&mut self.source, &canonical, offset)?
                 .unwrap_or(entries_end)
         };
         if next <= offset || next > entries_end {

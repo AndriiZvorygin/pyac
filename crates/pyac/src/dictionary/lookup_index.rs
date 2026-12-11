@@ -252,14 +252,16 @@ impl SidecarIndex {
         self.canonical.clone()
     }
 
-    pub(super) fn canonical_key_at_offset(&self, offset: u32) -> Option<&[u16]> {
+    /// The canonical key whose entry is stored at a computer address.
+    pub(super) fn canonical_key_at_computerAddress(&self, offset: u32) -> Option<&[u16]> {
         self.canonical
             .binary_search_by_key(&offset, |row| row.1)
             .ok()
             .map(|position| self.canonical[position].0.as_slice())
     }
 
-    pub(super) fn canonical_offset(&self, key: &[u16]) -> Option<u32> {
+    /// The computer address at which a canonical key's entry is stored.
+    pub(super) fn canonical_computerAddress(&self, key: &[u16]) -> Option<u32> {
         self.canonical
             .binary_search_by(|row| row.0.as_slice().cmp(key))
             .ok()
@@ -351,7 +353,11 @@ impl SidecarIndex {
             .map(|position| self.operations[position].keys.as_slice())
     }
 
-    pub(super) fn offsets_for_keys(
+    /// **computer-address**, Pyac key `kyut hdiis` (Open English WordNet 2025
+    /// `n:06367922-n`): *"(computer science) the code that identifies where a piece
+    /// of information is stored"*. The computer address at which each key's entry
+    /// is stored in the canonical index.
+    pub(super) fn computerAddress_for_keys(
         &self,
         keys: &[Vec<u16>],
     ) -> Result<Vec<u32>, DictionaryReadError> {

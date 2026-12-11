@@ -115,11 +115,14 @@ pub fn validityConfirmation(bytes: &[u8]) -> Result<u16, PyacError> {
     read_frontMatter(&codelet)
 }
 
-/// The offset a validated pack's codelets begin at.
+/// **computer-address**, Pyac key `kyut hdiis` (Open English WordNet 2025
+/// `n:06367922-n`): *"(computer science) the code that identifies where a piece
+/// of information is stored"*. The computer address a validated pack's codelets
+/// begin at.
 ///
 /// A constant, because the header is one codelet. Stated as a function so a future
 /// variable-length header has one place to change rather than every pointer.
-pub const fn payload_offset() -> usize {
+pub const fn payload_computerAddress() -> usize {
     HEADER_BYTES
 }
 
@@ -197,8 +200,8 @@ mod tests {
     }
 
     #[test]
-    fn the_payload_offset_is_one_constituentUnit() {
-        assert_eq!(payload_offset(), crate::CODELET_BYTES);
-        assert_eq!(payload_offset(), HEADER_BYTES);
+    fn the_payload_computerAddress_is_one_constituentUnit() {
+        assert_eq!(payload_computerAddress(), crate::CODELET_BYTES);
+        assert_eq!(payload_computerAddress(), HEADER_BYTES);
     }
 }

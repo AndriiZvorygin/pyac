@@ -1165,7 +1165,7 @@ fn print_candidates(
     }
     for offset in offsets.iter().take(limit) {
         let key = reader
-            .canonical_key_at_offset(*offset)
+            .canonical_key_at_computerAddress(*offset)
             .map_err(|error| error.to_string())?
             .ok_or_else(|| "search result has no Pyac key".to_owned())?;
         let spelling = key_spelling(&key)?;

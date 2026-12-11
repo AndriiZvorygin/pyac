@@ -166,7 +166,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             sidecar_index: None,
         };
         if reader.version_eight {
-            reader.dictionaryEntry_amount = reader.canonical_keys_with_offsets()?.len();
+            reader.dictionaryEntry_amount = reader.canonical_keys_with_computerAddress()?.len();
         } else if !reader.version_four && !reader.version_five {
             reader.dictionaryEntry_amount =
                 reader

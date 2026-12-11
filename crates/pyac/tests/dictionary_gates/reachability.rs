@@ -56,7 +56,7 @@ fn a_single_atom_key_is_reachable_by_its_spelling() {
         };
         let mut reached = false;
         for offset in &offsets {
-            if let Ok(Some(found)) = reader.canonical_key_at_offset(*offset) {
+            if let Ok(Some(found)) = reader.canonical_key_at_computerAddress(*offset) {
                 if &found == key {
                     reached = true;
                     break;

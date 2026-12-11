@@ -50,14 +50,17 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         }
         Ok(keys)
     }
-    /// Every canonical key, and where its entry body starts, in index order.
+    /// **computer-address**, Pyac key `kyut hdiis` (Open English WordNet 2025
+    /// `n:06367922-n`): *"(computer science) the code that identifies where a piece
+    /// of information is stored"*. Every canonical key, and where its entry body
+    /// starts, in index order.
     ///
     /// The offsets are strictly increasing and the canonical index sits before
     /// the entries section, so walking this list in order touches the volume
     /// forward and sequentially. That is the difference between a decode that
     /// streams and one that seeks: `location` per key costs four binary searches
     /// over a 2 MB index plus a re-read of the entry, sixty-five thousand times.
-    pub fn canonical_keys_with_offsets(
+    pub fn canonical_keys_with_computerAddress(
         &mut self,
     ) -> Result<Vec<(Vec<u16>, u32)>, DictionaryReadError> {
         if self.version_five || self.version_eight {
@@ -99,17 +102,17 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     /// `n:07285306-n`): *"a symbol that establishes the identity of what bears
     /// it"*. The sidecar keeps canonical rows sorted by offset, so indexed
     /// volumes resolve this without copying the full key table.
-    pub fn canonical_key_at_offset(
+    pub fn canonical_key_at_computerAddress(
         &mut self,
         offset: u32,
     ) -> Result<Option<Vec<u16>>, DictionaryReadError> {
         if (self.version_five || self.version_eight)
             && let Some(index) = &self.sidecar_index
         {
-            return Ok(index.canonical_key_at_offset(offset).map(<[u16]>::to_vec));
+            return Ok(index.canonical_key_at_computerAddress(offset).map(<[u16]>::to_vec));
         }
         Ok(self
-            .canonical_keys_with_offsets()?
+            .canonical_keys_with_computerAddress()?
             .into_iter()
             .find(|(_, candidate)| *candidate == offset)
             .map(|(key, _)| key))

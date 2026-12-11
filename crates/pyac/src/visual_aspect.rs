@@ -67,7 +67,7 @@ pub fn decode_pack_view(bytes: &[u8]) -> Result<PyacPackView<'_>, PyacError> {
         return Err(PyacError::UnsupportedVersion(version));
     }
 
-    let offset = front_matter::payload_offset();
+    let offset = front_matter::payload_computerAddress();
     let payload = &bytes[offset..];
     if !payload.len().is_multiple_of(CODELET_BYTES) {
         return Err(PyacError::LengthMismatch {

@@ -96,7 +96,11 @@ pub(crate) fn canonical_row<R: Read + Seek>(
     };
     Ok(Some((start, end)))
 }
-pub(crate) fn next_canonical_offset_after<R: Read + Seek>(
+/// **computer-address**, Pyac key `kyut hdiis` (Open English WordNet 2025
+/// `n:06367922-n`): *"(computer science) the code that identifies where a piece
+/// of information is stored"*. The computer address of the first canonical index
+/// row strictly after `wanted`, or `None` past the last row.
+pub(crate) fn next_canonical_computerAddress_after<R: Read + Seek>(
     source: &mut R,
     section: &DictionarySection,
     wanted: u32,
@@ -203,7 +207,7 @@ pub(crate) fn v4_note_parser(
         RecordSubject::Name(name) => {
             let offset = take_uint32(words, &mut cursor)?;
             validityConfirmation_word(words, &mut cursor, LOCATIVE)?;
-            DirectIndexKey::Canonical(name).with_offsets(vec![offset], next)
+            DirectIndexKey::Canonical(name).with_computerAddress(vec![offset], next)
         }
         RecordSubject::Text(surface) => {
             let first = take_textualMatter(words, &mut cursor)?;
@@ -212,29 +216,31 @@ pub(crate) fn v4_note_parser(
                 let release = take_textualMatter(words, &mut cursor)?;
                 validityConfirmation_word(words, &mut cursor, SOURCE)?;
                 let dataset = first;
-                let offsets = take_offsets(words, &mut cursor)?;
+                let offsets = take_computerAddress(words, &mut cursor)?;
                 validityConfirmation_word(words, &mut cursor, LOCATIVE)?;
                 (DirectIndexKey::Source(surface, dataset, release), offsets)
             } else {
-                let offsets = take_offsets(words, &mut cursor)?;
+                let offsets = take_computerAddress(words, &mut cursor)?;
                 validityConfirmation_word(words, &mut cursor, LOCATIVE)?;
                 (
                     DirectIndexKey::Surface(surface.encode_utf16().collect(), first),
                     offsets,
                 )
             };
-            key.with_offsets(offsets, next)
+            key.with_computerAddress(offsets, next)
         }
         RecordSubject::Uint16Vector(signature) => {
-            let offsets = take_offsets(words, &mut cursor)?;
+            let offsets = take_computerAddress(words, &mut cursor)?;
             validityConfirmation_word(words, &mut cursor, LOCATIVE)?;
-            DirectIndexKey::Operation(signature).with_offsets(offsets, next)
+            DirectIndexKey::Operation(signature).with_computerAddress(offsets, next)
         }
     };
     validityConfirmation_end(words, &mut cursor)?;
     Ok(key)
 }
-pub(crate) fn take_offsets(
+/// The computer addresses a record states, requiring them non-empty and
+/// strictly increasing.
+pub(crate) fn take_computerAddress(
     words: &[u16],
     cursor: &mut usize,
 ) -> Result<Vec<u32>, DictionaryReadError> {

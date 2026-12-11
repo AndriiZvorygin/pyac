@@ -24,7 +24,11 @@ pub(crate) enum DirectIndexKey {
     Operation(Vec<u16>),
 }
 impl DirectIndexKey {
-    pub(crate) fn with_offsets(self, offsets: Vec<u32>, next: u32) -> DirectIndexRecord {
+    /// **computer-address**, Pyac key `kyut hdiis` (Open English WordNet 2025
+    /// `n:06367922-n`): *"(computer science) the code that identifies where a piece
+    /// of information is stored"*. Pairs an index key with the computer addresses
+    /// of the entries it locates.
+    pub(crate) fn with_computerAddress(self, offsets: Vec<u32>, next: u32) -> DirectIndexRecord {
         DirectIndexRecord {
             key: self,
             offsets,

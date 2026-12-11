@@ -61,7 +61,7 @@ pub fn locateAttempt_surface<R: Read + Seek>(
     for offset in offsets {
         let key =
             reader
-                .canonical_key_at_offset(offset)?
+                .canonical_key_at_computerAddress(offset)?
                 .ok_or(DictionaryReadError::InvalidRecord(
                     "surface index offset has no canonical dictionary key",
                 ))?;

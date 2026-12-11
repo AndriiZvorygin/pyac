@@ -9,7 +9,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("=== Entries without unique translations ===\n");
     
     let mut count = 0;
-    let keys_with_offsets = reader.canonical_keys_with_offsets()?;
+    let keys_with_offsets = reader.canonical_keys_with_computerAddress()?;
     
     for (key, _offset) in keys_with_offsets {
         // Read the entry data

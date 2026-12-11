@@ -148,10 +148,14 @@ fn fields_match(fields: &[Field], expected: &[ExpectedField]) -> bool {
 pub fn read_dictionary<R: Read + Seek>(
     source: R,
 ) -> Result<DictionaryVolume, DictionaryVolumeError> {
-    Ok(read_dictionary_with_offsets(source)?.0)
+    Ok(read_dictionary_with_computerAddress(source)?.0)
 }
 
-pub(super) fn read_dictionary_with_offsets<R: Read + Seek>(
+/// **computer-address**, Pyac key `kyut hdiis` (Open English WordNet 2025
+/// `n:06367922-n`): *"(computer science) the code that identifies where a piece
+/// of information is stored"*. Decodes a volume and pairs every canonical key
+/// with the computer address of its entry body.
+pub(super) fn read_dictionary_with_computerAddress<R: Read + Seek>(
     source: R,
 ) -> Result<(DictionaryVolume, Vec<(Vec<u16>, u32)>), DictionaryVolumeError> {
     let mut reader = DictionaryFileReader::open(source).map_err(|error| fail(error.to_string()))?;
@@ -170,7 +174,7 @@ pub(super) fn read_dictionary_with_offsets<R: Read + Seek>(
         normalization_policy: reader.metadata().normalization_policy.clone(),
     };
     let rows = reader
-        .canonical_keys_with_offsets()
+        .canonical_keys_with_computerAddress()
         .map_err(|error| fail(error.to_string()))?;
     let entries_end = reader
         .section_continuousInterval("entries")

@@ -22,7 +22,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             if let Some(index) = &self.sidecar_index {
                 return Ok(index.canonical_continuousInterval(key, entries_end));
             }
-            let rows = self.canonical_keys_with_offsets()?;
+            let rows = self.canonical_keys_with_computerAddress()?;
             let Some(position) = rows.iter().position(|row| row.0 == key) else {
                 return Ok(None);
             };
@@ -69,10 +69,10 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 .ok_or(DictionaryReadError::MissingIndex)?;
             let mut offsets = index
                 .surface_keys(language, surface)
-                .map_or(Ok(Vec::new()), |keys| index.offsets_for_keys(keys))?;
+                .map_or(Ok(Vec::new()), |keys| index.computerAddress_for_keys(keys))?;
             if language == "pyac"
                 && let Some(words) = super::lookup_index::pyac_surface_words(surface)
-                && let Some(offset) = index.canonical_offset(&words)
+                && let Some(offset) = index.canonical_computerAddress(&words)
             {
                 offsets.push(offset);
                 offsets.sort_unstable();
@@ -97,7 +97,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             language,
             surface,
         )?;
-        self.offsets_for_bequest_keys(&keys)
+        self.computerAddress_for_bequest_keys(&keys)
     }
     pub fn lookup_informationSource(
         &mut self,
@@ -112,7 +112,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 .ok_or(DictionaryReadError::MissingIndex)?;
             return index
                 .informationSource_keys(dataset, release, identifier)
-                .map_or(Ok(Vec::new()), |keys| index.offsets_for_keys(keys));
+                .map_or(Ok(Vec::new()), |keys| index.computerAddress_for_keys(keys));
         }
         if self.version_four {
             let section = self.section("source-index")?;
@@ -131,7 +131,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             release,
             identifier,
         )?;
-        self.offsets_for_bequest_keys(&keys)
+        self.computerAddress_for_bequest_keys(&keys)
     }
 
     /// Search linked definitions by every distinct token in `query`.
@@ -162,7 +162,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         let Some(keys) = index.definition_keys(language, &terms) else {
             return Ok(Vec::new());
         };
-        index.offsets_for_keys(&keys)
+        index.computerAddress_for_keys(&keys)
     }
 
     /// Find entries linked to an external concept through one exact relation.
@@ -187,7 +187,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             .ok_or(DictionaryReadError::MissingIndex)?;
         index
             .relation_keys(dataset, release, identifier, relation)
-            .map_or(Ok(Vec::new()), |keys| index.offsets_for_keys(keys))
+            .map_or(Ok(Vec::new()), |keys| index.computerAddress_for_keys(keys))
     }
 
     pub fn lookup_ruleSpecifiedDataProcessing_signatureMark(
@@ -215,7 +215,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 .map_err(DictionaryReadError::Volume)?;
             return index
                 .ruleSpecifiedDataProcessing_keys(&signature)
-                .map_or(Ok(Vec::new()), |keys| index.offsets_for_keys(keys));
+                .map_or(Ok(Vec::new()), |keys| index.computerAddress_for_keys(keys));
         }
         if self.version_four {
             let section = self.section("operation-signature-index")?;
@@ -227,6 +227,6 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         }
         let section = self.section("operation-signature-index")?;
         let keys = lookup_bequest_ruleSpecifiedDataProcessing(&mut self.source, &section, self.codelet_count, key)?;
-        self.offsets_for_bequest_keys(&keys)
+        self.computerAddress_for_bequest_keys(&keys)
     }
 }
