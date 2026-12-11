@@ -32,11 +32,23 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 05:36)
+## Current state (as of 2026-12-11 06:10)
 
 - branch: `dev-vocab`
-- naming gate: `found 436 violations` (teacher-verified after C55; `cargo test
+- naming gate: `found 434 violations` (teacher-verified after C56; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C56: PASS, gate 436 -> 434** (commit `b203523`, signed off; pre-sign-off
+  `f648ea0`). Student chose `subject` (sole ungrounded token in
+  `take_note_subject` + `index_subject`, plus same-sense carrier `subject_end`)
+  -> `logicalSubject` via `hpam syas` (*logical-subject*, "the first term of a
+  proposition"), completing the `logical_subject` module's own existing
+  citation. The literal `dict-view subject` view is blind (no bare-subject
+  unique translation); `hpam syas` carries lexical surface `subject` with
+  unique translation `logical-subject` (the C44 unique-translation pattern).
+  Renamed the three identifiers + all call sites across 11 files; added
+  `hpam syas` grounding doc comments (external WordNet/SUMO links, audit
+  failure stayed ["di"]). Higher-payoff pack / invert / offsets rejected on
+  render-trap evidence. 10.4M student / 1.2M teacher.
 - **C55: PASS, gate 438 -> 436** (commit `bef6e14`, signed off; pre-sign-off
   `1d12b60`). Student chose `resolve` (2 sole-token carriers + 1 same-sense) ->
   `locateAttempt` via `tsoc fret` (*locate-attempt*), completing C25's existing
