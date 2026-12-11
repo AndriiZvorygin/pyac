@@ -94,7 +94,7 @@ pub(super) fn fix_prepositions(args: &[String]) -> Result<Value, Box<dyn std::er
     }
     
     // 3. Re-apportion into the new glyph source tree and write it back.
-    let parts = pyac::dictionary::apportion_volume(&volume)
+    let parts = pyac::dictionary::apportion_dictionary(&volume)
         .map_err(|error| io::Error::other(format!("apportion: {error}")))?;
     fs::create_dir_all(dictionary_dir)?;
     for (name, body) in &parts.files {

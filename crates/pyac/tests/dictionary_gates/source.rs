@@ -48,7 +48,7 @@ fn compiling_the_parts_is_deterministic() {
     let Some(compiled) = fixtures::compiled_source() else {
         return;
     };
-    let volume = pyac::dictionary::read_volume(std::io::Cursor::new(compiled.to_vec()))
+    let volume = pyac::dictionary::read_dictionary(std::io::Cursor::new(compiled.to_vec()))
         .expect("the compiled volume decodes");
     let first = pyac::dictionary::encode_dictionary(&volume).expect("the model encodes");
     let second = pyac::dictionary::encode_dictionary(&volume).expect("the model encodes again");
@@ -60,7 +60,7 @@ fn a_compiled_source_decodes_and_reencodes_identically() {
     let Some(compiled) = fixtures::compiled_source() else {
         return;
     };
-    let volume = pyac::dictionary::read_volume(std::io::Cursor::new(compiled.to_vec()))
+    let volume = pyac::dictionary::read_dictionary(std::io::Cursor::new(compiled.to_vec()))
         .expect("the compiled volume decodes");
     assert!(volume.entries.len() > 60_000);
     let reencoded = pyac::dictionary::encode_dictionary(&volume).expect("the model reencodes");

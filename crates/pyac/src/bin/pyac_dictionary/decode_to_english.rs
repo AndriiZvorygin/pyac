@@ -27,7 +27,7 @@ pub(super) fn decode_to_english(
     }
     let volume_path = Path::new(&args[1]);
     let file = fs::File::open(volume_path)?;
-    let volume = read_volume(&file)?;
+    let volume = read_dictionary(&file)?;
 
     // Build lookup table: Pyac word -> English unique translation.
     let lookup = translation_lookup(&volume)?;

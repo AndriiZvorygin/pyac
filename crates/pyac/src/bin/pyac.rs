@@ -342,13 +342,13 @@ fn dictionary_path() -> Result<PathBuf, String> {
     }
 
     if let Ok(current_dir) = env::current_dir()
-        && let Some(path) = repository_volume(&current_dir)
+        && let Some(path) = repository_dictionary(&current_dir)
     {
         return Ok(path);
     }
     if let Ok(executable) = env::current_exe() {
         let executable = executable.canonicalize().unwrap_or(executable);
-        if let Some(path) = repository_volume(&executable) {
+        if let Some(path) = repository_dictionary(&executable) {
             return Ok(path);
         }
     }
@@ -367,7 +367,7 @@ fn dictionary_path() -> Result<PathBuf, String> {
     Err("dictionary volume not found; see `pyac --help`".to_owned())
 }
 
-fn repository_volume(start: &Path) -> Option<PathBuf> {
+fn repository_dictionary(start: &Path) -> Option<PathBuf> {
     start
         .ancestors()
         .map(|ancestor| ancestor.join("dictionary/reference.pyac"))

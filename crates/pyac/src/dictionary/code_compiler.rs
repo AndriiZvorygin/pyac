@@ -29,7 +29,7 @@ const CODELET_WORDS: usize = 16;
 /// sixteen-word codelets. A short one would be silently truncated by a filter,
 /// which is indistinguishable from the entry having no definition at all; it is
 /// reported instead.
-pub fn source_to_volume(
+pub fn source_to_dictionary(
     source: DictionarySource,
 ) -> Result<DictionaryVolume, DictionaryVolumeError> {
     let entries = source

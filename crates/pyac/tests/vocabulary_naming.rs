@@ -558,7 +558,7 @@ fn validate_function_name_against_signature_works() {
 #[test]
 fn enforce_naming_finds_violations_in_real_volume() {
     use std::fs::File;
-    use pyac::dictionary::read_volume;
+    use pyac::dictionary::read_dictionary;
     
     // Skip if volume is not present.
     let volume_path = "dictionary/reference.pyac";
@@ -568,7 +568,7 @@ fn enforce_naming_finds_violations_in_real_volume() {
     }
     
     let file = File::open(volume_path).expect("failed to open volume");
-    let volume = read_volume(file).expect("failed to read volume");
+    let volume = read_dictionary(file).expect("failed to read volume");
     
     // Build lookup table.
     let mut lookup = std::collections::HashMap::new();

@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use pyac::dictionary::{
     DictionaryFileReader, DictionaryVolumeEntry, LexicalForm, SourceGloss, SourceLink,
-    apportion_volume, assemble_parts, canonical_pyac_spelling, companion_index_path,
+    apportion_dictionary, assemble_parts, canonical_pyac_spelling, companion_index_path,
     encode_dictionary_with_index, glyph_informationSource_parser, shard_file_name,
 };
 use unicode_normalization::UnicodeNormalization;
@@ -190,7 +190,7 @@ pub(super) fn add_compound(args: &[String]) -> Result<bool, String> {
     let (expected_volume, expected_index) = encode_dictionary_with_index(&volume)
         .map_err(|error| format!("compound entry is invalid: {error}"))?;
 
-    let apportioned = apportion_volume(&volume).map_err(|error| error.to_string())?;
+    let apportioned = apportion_dictionary(&volume).map_err(|error| error.to_string())?;
     files = apportioned.files.into_iter().collect();
     let rebuilt_source = assemble_parts(&files).map_err(|error| error.to_string())?;
     let rebuilt_volume = glyph_informationSource_parser(&rebuilt_source).map_err(|error| error.to_string())?;
@@ -594,7 +594,7 @@ pub(super) fn link(args: &[String]) -> Result<bool, String> {
 
     let (expected_volume, expected_index) = encode_dictionary_with_index(&volume)
         .map_err(|error| format!("linked volume is invalid: {error}"))?;
-    let apportioned = apportion_volume(&volume).map_err(|error| error.to_string())?;
+    let apportioned = apportion_dictionary(&volume).map_err(|error| error.to_string())?;
     files = apportioned.files.into_iter().collect();
     let rebuilt_source = assemble_parts(&files).map_err(|error| error.to_string())?;
     let rebuilt_volume = glyph_informationSource_parser(&rebuilt_source).map_err(|error| error.to_string())?;
@@ -754,7 +754,7 @@ pub(super) fn unlink(args: &[String]) -> Result<bool, String> {
 
     let (expected_volume, expected_index) = encode_dictionary_with_index(&volume)
         .map_err(|error| format!("edited volume is invalid: {error}"))?;
-    let apportioned = apportion_volume(&volume).map_err(|error| error.to_string())?;
+    let apportioned = apportion_dictionary(&volume).map_err(|error| error.to_string())?;
     files = apportioned.files.into_iter().collect();
     let rebuilt_source = assemble_parts(&files).map_err(|error| error.to_string())?;
     let rebuilt_volume = glyph_informationSource_parser(&rebuilt_source).map_err(|error| error.to_string())?;
@@ -944,7 +944,7 @@ pub(super) fn cite(args: &[String]) -> Result<bool, String> {
 
     let (expected_volume, expected_index) = encode_dictionary_with_index(&volume)
         .map_err(|error| format!("edited volume is invalid: {error}"))?;
-    let apportioned = apportion_volume(&volume).map_err(|error| error.to_string())?;
+    let apportioned = apportion_dictionary(&volume).map_err(|error| error.to_string())?;
     files = apportioned.files.into_iter().collect();
     let rebuilt_source = assemble_parts(&files).map_err(|error| error.to_string())?;
     let rebuilt_volume = glyph_informationSource_parser(&rebuilt_source).map_err(|error| error.to_string())?;
@@ -1075,7 +1075,7 @@ fn link_wiktionary(args: &[String]) -> Result<bool, String> {
     }
     let (expected_volume, expected_index) = encode_dictionary_with_index(&volume)
         .map_err(|error| format!("linked volume is invalid: {error}"))?;
-    let apportioned = apportion_volume(&volume).map_err(|error| error.to_string())?;
+    let apportioned = apportion_dictionary(&volume).map_err(|error| error.to_string())?;
     files = apportioned.files.into_iter().collect();
     let rebuilt_source = assemble_parts(&files).map_err(|error| error.to_string())?;
     let rebuilt_volume = glyph_informationSource_parser(&rebuilt_source).map_err(|error| error.to_string())?;

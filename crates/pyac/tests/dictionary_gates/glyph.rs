@@ -48,7 +48,7 @@ fn compact_semantic_rows_round_trip_verbatim() {
     );
 
     let rebuilt = pyac::dictionary::encode_dictionary(&volume).expect("compile compact source");
-    let decoded = pyac::dictionary::read_volume(std::io::Cursor::new(rebuilt))
+    let decoded = pyac::dictionary::read_dictionary(std::io::Cursor::new(rebuilt))
         .expect("read the compiled v9 volume");
     assert_eq!(
         pyac::dictionary::decode_pyac_source(&decoded).expect("render decoded volume"),
@@ -104,7 +104,7 @@ fn the_unique_translation_row_round_trips_verbatim() {
     );
 
     let rebuilt = pyac::dictionary::encode_dictionary(&volume).expect("compile unique-translation");
-    let decoded = pyac::dictionary::read_volume(std::io::Cursor::new(rebuilt))
+    let decoded = pyac::dictionary::read_dictionary(std::io::Cursor::new(rebuilt))
         .expect("read the compiled v9 volume");
     assert_eq!(
         pyac::dictionary::decode_pyac_source(&decoded).expect("render decoded volume"),
@@ -140,7 +140,7 @@ fn word_and_grammatical_forms_are_reciprocal_pyac_links() {
     assert!(rendered.contains("wo do ka hgaf hfam li"));
 
     let rebuilt = pyac::dictionary::encode_dictionary(&parsed).expect("compile both form links");
-    let decoded = pyac::dictionary::read_volume(std::io::Cursor::new(rebuilt))
+    let decoded = pyac::dictionary::read_dictionary(std::io::Cursor::new(rebuilt))
         .expect("decode both form links");
     assert_eq!(decoded.entries[0].word_form, vec![vec![hnuc]]);
     assert_eq!(decoded.entries[1].grammatical_form, vec![do_word]);

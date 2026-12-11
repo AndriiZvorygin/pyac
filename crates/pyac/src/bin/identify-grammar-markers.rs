@@ -1,6 +1,6 @@
 //! Identify grammar markers among entries without definitions.
 
-use pyac::dictionary::read_volume;
+use pyac::dictionary::read_dictionary;
 use std::fs;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -12,7 +12,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     
     let file = fs::File::open(&args[1])?;
-    let volume = read_volume(&file)?;
+    let volume = read_dictionary(&file)?;
     
     let mut grammar_markers = Vec::new();
     let mut lexical_entries = Vec::new();

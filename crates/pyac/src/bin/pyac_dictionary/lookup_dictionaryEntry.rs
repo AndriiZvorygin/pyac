@@ -1,5 +1,5 @@
 use super::*;
-use pyac::dictionary::{read_volume, DictionaryVolumeEntry};
+use pyac::dictionary::{read_dictionary, DictionaryVolumeEntry};
 use serde_json::{json, Value};
 use std::fs;
 use pyac_vliw_core::{text_encode::first_word_length, word_code};
@@ -65,7 +65,7 @@ pub(super) fn lookup_dictionaryEntry(args: &[String]) -> Result<Value, Box<dyn s
     
     // Read the volume
     let file = fs::File::open(volume_path)?;
-    let volume = read_volume(&file)?;
+    let volume = read_dictionary(&file)?;
     
     // Parse the target key into word codes using proper Pyac parsing
     let target_words = pyac_key_parser(target_key)?;

@@ -10,7 +10,7 @@ use std::fs::File;
 use std::path::Path;
 
 use pyac::dictionary::{
-    read_volume, signatureMark_to_pyash_english,
+    read_dictionary, signatureMark_to_pyash_english,
     validityConfirmation_function_name_against_signatureMark,
 };
 use pyac_vliw_core::word_code;
@@ -63,7 +63,7 @@ pub(super) fn enforce_naming(args: &[String]) -> Result<serde_json::Value, Box<d
     // args[0] is the command name "enforce-naming", args[1] is the volume path.
     let volume_path = args.get(1).ok_or("enforce-naming requires a volume path")?;
     let file = File::open(volume_path)?;
-    let volume = read_volume(file)?;
+    let volume = read_dictionary(file)?;
     
     let lookup = build_lookup(&volume);
     

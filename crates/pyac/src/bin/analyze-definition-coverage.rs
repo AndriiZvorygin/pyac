@@ -1,6 +1,6 @@
 //! Analyze dictionary definition coverage and identify entries missing definitions.
 
-use pyac::dictionary::read_volume;
+use pyac::dictionary::read_dictionary;
 use serde::Serialize;
 use std::fs;
 
@@ -16,7 +16,7 @@ struct DefinitionCoverage {
 
 pub fn analyze_definition_coverage(volume_path: &str) -> Result<DefinitionCoverage, Box<dyn std::error::Error>> {
     let file = fs::File::open(volume_path)?;
-    let volume = read_volume(&file)?;
+    let volume = read_dictionary(&file)?;
     
     let mut total_entries = 0;
     let mut entries_with_definitions = 0;

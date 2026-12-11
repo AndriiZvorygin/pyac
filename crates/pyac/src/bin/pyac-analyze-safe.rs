@@ -6,7 +6,7 @@
 
 use std::fs;
 use std::path::Path;
-use pyac::dictionary::read_volume;
+use pyac::dictionary::read_dictionary;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("=== Assigning Unique Translations (Safe Mode) ===\n");
@@ -14,7 +14,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // First, read the volume to get accurate entry data
     let volume_path = Path::new("dictionary/reference.pyac");
     let volume_file = fs::File::open(volume_path)?;
-    let volume = read_volume(volume_file)?;
+    let volume = read_dictionary(volume_file)?;
     
     println!("Total entries in volume: {}", volume.entries.len());
     

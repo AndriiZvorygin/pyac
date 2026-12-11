@@ -96,7 +96,7 @@ mod tests {
         }
     }
 
-    fn volume(entries: Vec<DictionaryVolumeEntry>) -> DictionaryVolume {
+    fn dictionary(entries: Vec<DictionaryVolumeEntry>) -> DictionaryVolume {
         DictionaryVolume {
             metadata: DictionaryMetadata {
                 kind: "test".to_owned(),
@@ -111,7 +111,7 @@ mod tests {
 
     #[test]
     fn unique_surface_resolves_to_its_key() {
-        let vol = volume(vec![dictionaryEntry(&[0x1234], "testword")]);
+        let vol = dictionary(vec![dictionaryEntry(&[0x1234], "testword")]);
         let index = ReverseUniqueIndex::build(&vol);
         assert_eq!(
             index.resolve("testword"),
@@ -121,7 +121,7 @@ mod tests {
 
     #[test]
     fn ambiguous_surface_is_rejected() {
-        let vol = volume(vec![
+        let vol = dictionary(vec![
             dictionaryEntry(&[0x1111], "shared"),
             dictionaryEntry(&[0x2222], "shared"),
         ]);
@@ -134,14 +134,14 @@ mod tests {
 
     #[test]
     fn absent_surface_is_rejected() {
-        let vol = volume(vec![dictionaryEntry(&[0x1234], "testword")]);
+        let vol = dictionary(vec![dictionaryEntry(&[0x1234], "testword")]);
         let index = ReverseUniqueIndex::build(&vol);
         assert_eq!(index.resolve("nonexistent"), UniqueResolution::Absent);
     }
 
     #[test]
     fn legal_label_requires_unique_resolution() {
-        let vol = volume(vec![
+        let vol = dictionary(vec![
             dictionaryEntry(&[0x1111], "shared"),
             dictionaryEntry(&[0x2222], "shared"),
             dictionaryEntry(&[0x3333], "lonely"),
@@ -154,7 +154,7 @@ mod tests {
 
     #[test]
     fn hyphen_and_space_normalise_together() {
-        let vol = volume(vec![dictionaryEntry(&[0x4321], "test word")]);
+        let vol = dictionary(vec![dictionaryEntry(&[0x4321], "test word")]);
         let index = ReverseUniqueIndex::build(&vol);
         assert_eq!(
             index.resolve("test-word"),

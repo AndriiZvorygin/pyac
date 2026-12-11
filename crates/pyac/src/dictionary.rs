@@ -24,8 +24,8 @@ mod data_arrangement_format;
 mod spelling;
 mod concept_word;
 
-pub use code_compiler::source_to_volume;
-pub use decode::read_volume;
+pub use code_compiler::source_to_dictionary;
+pub use decode::read_dictionary;
 pub use signify_meaning::{spell_digits, spell_number};
 pub use index_provider::DictionaryIndex;
 pub use lookup_index::{canonical_pyac_spelling, companion_index_path};
@@ -34,7 +34,7 @@ pub use operation_signature::{
     ArgumentSlot, OperationParameter, OperationResult, OperationSignature, OperationSignatureKey,
 };
 pub use incomplete_piece::{
-    DictionaryParts, PROFILE_SOURCE_FILE, PartsError, apportion_volume, assemble_parts,
+    DictionaryParts, PROFILE_SOURCE_FILE, PartsError, apportion_dictionary, assemble_parts,
     shard_file_name,
 };
 pub use interpret::{decode_pyac_source, signatureMark_to_pyash_english, validityConfirmation_function_name_against_signatureMark};

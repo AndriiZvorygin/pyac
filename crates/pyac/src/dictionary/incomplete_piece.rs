@@ -52,7 +52,7 @@ pub fn shard_file_name(prefix: &str) -> String {
 
 /// **apportion**, Pyac key `syap plon` (`v:02299140-v`): split a decoded volume
 /// into its profile, glyph shards, and operation files.
-pub fn apportion_volume(volume: &DictionaryVolume) -> Result<DictionaryParts, PartsError> {
+pub fn apportion_dictionary(volume: &DictionaryVolume) -> Result<DictionaryParts, PartsError> {
     let text = super::decode_pyac_source(volume).map_err(|error| PartsError(error.to_string()))?;
     let mut lines = text.lines();
     let profile = [

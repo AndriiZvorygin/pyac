@@ -20,7 +20,7 @@ use std::io::{self, Read};
 use serde::Deserialize;
 use serde_json::{json, Value};
 
-use pyac::dictionary::{read_volume, DictionaryFileReader, ReverseUniqueIndex};
+use pyac::dictionary::{read_dictionary, DictionaryFileReader, ReverseUniqueIndex};
 
 /// Decode a Pyac key (HNUC array) to its spelling.
 fn signifyMeaning_dictionaryEntry(key: &[u16]) -> Result<String, String> {
@@ -78,7 +78,7 @@ fn process_sentence(volume_path: &str, json_input: &str) -> Result<Value, Box<dy
     
     // Open the volume and build the reverse index.
     let file = File::open(volume_path)?;
-    let volume = read_volume(&file)?;
+    let volume = read_dictionary(&file)?;
     let reverse_index = ReverseUniqueIndex::build(&volume);
     
     // For reading entries, we still need the reader.

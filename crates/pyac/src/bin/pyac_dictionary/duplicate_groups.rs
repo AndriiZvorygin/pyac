@@ -12,7 +12,7 @@
 //!   before it is finalized.
 
 use super::*;
-use pyac::dictionary::{read_volume, DictionaryVolumeEntry};
+use pyac::dictionary::{read_dictionary, DictionaryVolumeEntry};
 use std::collections::HashMap;
 use std::fs;
 
@@ -37,7 +37,7 @@ pub(super) fn duplicate_groups(
     }
 
     let file = fs::File::open(&volume_path)?;
-    let volume = read_volume(&file)?;
+    let volume = read_dictionary(&file)?;
 
     // surface -> entries claiming it as a unique translation, in volume order.
     let mut unique_to_entries: HashMap<String, Vec<&DictionaryVolumeEntry>> = HashMap::new();

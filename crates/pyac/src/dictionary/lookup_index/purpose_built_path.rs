@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 use sha2::{Digest, Sha256};
 
-use super::super::decode::read_volume_with_offsets;
+use super::super::decode::read_dictionary_with_offsets;
 use super::super::lector::{DictionaryFileReader, DictionaryReadError};
 use super::super::legal_record::{PROFILE_VERSION_V8, PROFILE_VERSION_V9};
 use super::{INDEX_SCHEMA, SidecarIndex, decode_index_pack, encode_index_pack};
@@ -34,7 +34,7 @@ pub fn load_or_rebuild<R: std::io::Read + std::io::Seek>(
             "sidecar indexes require a v8 volume",
         ));
     }
-    let (volume, rows) = read_volume_with_offsets(Cursor::new(volume_bytes))?;
+    let (volume, rows) = read_dictionary_with_offsets(Cursor::new(volume_bytes))?;
     let entries = volume.entries;
     let offsets = rows.into_iter().map(|row| row.1).collect::<Vec<_>>();
     let encoded = encode_index_pack(volume_bytes, &entries, &offsets)?;

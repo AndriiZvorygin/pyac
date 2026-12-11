@@ -2,7 +2,7 @@
 //!
 //! These tests enforce invariants that must hold for the dictionary to be valid.
 
-use pyac::dictionary::read_volume;
+use pyac::dictionary::read_dictionary;
 use std::fs::File;
 
 #[test]
@@ -14,7 +14,7 @@ fn each_entry_has_at_most_one_unique_translation() {
     }
 
     let file = File::open(volume_path).expect("Failed to open volume");
-    let volume = read_volume(&file).expect("Failed to read volume");
+    let volume = read_dictionary(&file).expect("Failed to read volume");
 
     let mut violations = Vec::new();
     let mut total_with_unique = 0;
@@ -58,7 +58,7 @@ fn no_duplicate_unique_translations_across_entries() {
     }
 
     let file = File::open(volume_path).expect("Failed to open volume");
-    let volume = read_volume(&file).expect("Failed to read volume");
+    let volume = read_dictionary(&file).expect("Failed to read volume");
 
     // Build a map of unique translation -> list of entry keys
     use std::collections::HashMap;

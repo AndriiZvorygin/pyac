@@ -59,8 +59,8 @@ pub(super) fn apportion_to_glyph(args: &[String]) -> Result<Value, Box<dyn std::
     }
     let source_path = Path::new(&args[1]);
     let out_dir = Path::new(&args[2]);
-    let volume = read_volume(File::open(source_path)?)?;
-    let set = pyac::dictionary::apportion_volume(&volume)
+    let volume = read_dictionary(File::open(source_path)?)?;
+    let set = pyac::dictionary::apportion_dictionary(&volume)
         .map_err(|error| io::Error::other(error.to_string()))?;
     fs::create_dir_all(out_dir)?;
     let current: std::collections::BTreeSet<&str> =
@@ -100,7 +100,7 @@ pub(super) fn decode_to_glyph(args: &[String]) -> Result<Value, Box<dyn std::err
         return Err(io::Error::other(usage()).into());
     }
     let path = Path::new(&args[1]);
-    let volume = read_volume(File::open(path)?)?;
+    let volume = read_dictionary(File::open(path)?)?;
     let source = pyac::dictionary::decode_pyac_source(&volume)?;
     match args.get(2) {
         Some(output) => {

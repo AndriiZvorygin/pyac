@@ -3,7 +3,7 @@
 //! Grammar words should have short unique translations per the vocabulary rubric.
 //! This tool identifies candidates and shows their definition for review.
 
-use pyac::dictionary::read_volume;
+use pyac::dictionary::read_dictionary;
 use pyac_vliw_core::word_code::{classify, WordClass};
 use serde::Serialize;
 use std::fs;
@@ -37,7 +37,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let volume_path = Path::new(&args[1]);
     let file = fs::File::open(volume_path)?;
-    let volume = read_volume(&file)?;
+    let volume = read_dictionary(&file)?;
 
     let mut entries = Vec::new();
     let mut needs_shortening = 0;

@@ -238,7 +238,7 @@ fn a_gloss_indexes_the_canonical_source_link_order() {
         identifier: "last".into(),
     });
     let compiled = encode_dictionary(&volume(entry.clone())).expect("canonicalize links");
-    let decoded = pyac::dictionary::read_volume(std::io::Cursor::new(compiled))
+    let decoded = pyac::dictionary::read_dictionary(std::io::Cursor::new(compiled))
         .expect("read canonical source-link order");
     let rendered = decode_pyac_source(&decoded).expect("render indexed gloss");
     assert!(

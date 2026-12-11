@@ -7,7 +7,7 @@
 //! describes, updated for the current `kwon/` layout.
 
 use super::*;
-use pyac::dictionary::{DictionaryVolumeEntry, read_volume};
+use pyac::dictionary::{DictionaryVolumeEntry, read_dictionary};
 use std::fs;
 
 pub(super) fn tell_of_absent_reference(
@@ -21,7 +21,7 @@ pub(super) fn tell_of_absent_reference(
     let size = fs::metadata(path)?.len();
     let open_start = Instant::now();
     let file = fs::File::open(path)?;
-    let volume = read_volume(&file)?;
+    let volume = read_dictionary(&file)?;
     let open_ms = open_start.elapsed().as_secs_f64() * 1000.0;
 
     let scan_start = Instant::now();

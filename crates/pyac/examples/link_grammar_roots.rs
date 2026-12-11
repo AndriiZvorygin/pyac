@@ -296,8 +296,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let output_dir = output_dir.ok_or("apply requires an output directory")?;
     apply_links(&mut volume, &plans)?;
     let bytes = pyac::dictionary::encode_dictionary(&volume)?;
-    let decoded = pyac::dictionary::read_volume(std::io::Cursor::new(bytes))?;
-    let parts = pyac::dictionary::apportion_volume(&decoded)?;
+    let decoded = pyac::dictionary::read_dictionary(std::io::Cursor::new(bytes))?;
+    let parts = pyac::dictionary::apportion_dictionary(&decoded)?;
     fs::create_dir_all(&output_dir)?;
     for (name, body) in parts.files {
         fs::write(output_dir.join(name), body)?;

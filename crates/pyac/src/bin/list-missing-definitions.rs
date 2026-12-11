@@ -1,6 +1,6 @@
 //! List entries that are missing definitions, grouped by atoms and compounds.
 
-use pyac::dictionary::read_volume;
+use pyac::dictionary::read_dictionary;
 use std::fs;
 
 fn key_spelling(key: &[u16]) -> String {
@@ -35,7 +35,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     
     let file = fs::File::open(&args[1])?;
-    let volume = read_volume(&file)?;
+    let volume = read_dictionary(&file)?;
     
     let mut atoms_without_definitions = Vec::new();
     let mut compounds_without_definitions = Vec::new();

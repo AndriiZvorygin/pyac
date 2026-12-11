@@ -29,7 +29,7 @@ pub(super) fn apply_unique_violations(
     }
 
     let file = fs::File::open(&volume_path)?;
-    let volume = read_volume(&file)?;
+    let volume = read_dictionary(&file)?;
 
     let mut fixes_applied = 0;
     let mut fixes_by_type = serde_json::Map::new();

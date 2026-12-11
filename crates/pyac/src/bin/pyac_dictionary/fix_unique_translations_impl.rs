@@ -32,7 +32,7 @@ pub(super) fn fix_unique_translations_impl(
     }
 
     let file = fs::File::open(&volume_path)?;
-    let volume = read_volume(&file)?;
+    let volume = read_dictionary(&file)?;
 
     let mut fixes_applied = 0;
     let mut fixes_by_entry = Vec::new();

@@ -7,7 +7,7 @@ use pyac::dictionary::{
     ArgumentSlot, DictionaryField, DictionaryFileReader, DictionaryMetadata, DictionaryReadError,
     DictionaryValue, DictionaryVolume, DictionaryVolumeEntry, LexicalForm, OperationParameter,
     OperationSignature, SourceGloss, SourceLink, companion_index_path, encode_dictionary,
-    encode_dictionary_with_index, encode_text_sentence, read_volume,
+    encode_dictionary_with_index, encode_text_sentence, read_dictionary,
 };
 use serde_json::Value;
 
@@ -119,7 +119,8 @@ fn edited_volume_rebuilds_its_companion_and_still_supports_key_reads_alone() {
     editable.entries[0].translation[0].surface = "vacciné".to_owned();
     editable.entries[0].translation[0].normalized = "vacciné".to_owned();
     let edited = encode_dictionary(&editable).expect("encode changed v8 volume");
-    let decoded = read_volume(std::io::Cursor::new(edited.clone())).expect("decode edited volume");
+    let decoded =
+        read_dictionary(std::io::Cursor::new(edited.clone())).expect("decode edited volume");
     let edited_form = decoded.entries[0]
         .translation
         .iter()

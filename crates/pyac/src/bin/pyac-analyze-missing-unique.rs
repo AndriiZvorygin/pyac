@@ -6,7 +6,7 @@
 //! 2. Multiple lexical forms (select best match from definition)
 //! 3. No lexical forms (generate from definition and compound structure)
 
-use pyac::dictionary::read_volume;
+use pyac::dictionary::read_dictionary;
 use std::fs;
 use std::path::Path;
 
@@ -15,7 +15,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     
     let dictionary_path = Path::new("dictionary/reference.pyac");
     let file = fs::File::open(dictionary_path)?;
-    let volume = read_volume(file)?;
+    let volume = read_dictionary(file)?;
     
     println!("Total entries: {}", volume.entries.len());
     

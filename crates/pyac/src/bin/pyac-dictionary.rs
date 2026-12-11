@@ -7,7 +7,7 @@ use std::time::Instant;
 
 use pyac::dictionary::{
     DictionaryFileReader, assemble_parts, companion_index_path, encode_dictionary_with_index,
-    is_glyph_informationSource, glyph_informationSource_parser, read_volume,
+    is_glyph_informationSource, glyph_informationSource_parser, read_dictionary,
 };
 use serde_json::{Value, json};
 

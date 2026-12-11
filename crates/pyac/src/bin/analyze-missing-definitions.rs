@@ -1,7 +1,7 @@
 #![allow(non_snake_case)]
 //! Comprehensive analysis of entries missing definitions, with categorization and recommendations.
 
-use pyac::dictionary::read_volume;
+use pyac::dictionary::read_dictionary;
 use serde::Serialize;
 use std::collections::HashMap;
 use std::fs;
@@ -109,7 +109,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     
     let file = fs::File::open(&args[1])?;
-    let volume = read_volume(&file)?;
+    let volume = read_dictionary(&file)?;
     
     let mut entries_without_definitions = Vec::new();
     let mut by_category: HashMap<String, usize> = HashMap::new();

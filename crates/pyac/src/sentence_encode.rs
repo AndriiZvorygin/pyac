@@ -79,7 +79,7 @@ pub fn encode_program_from_english(
     // Open dictionary and build reverse index.
     let file = File::open(volume_path)
         .map_err(|e| EncodeFromEnglishError::DictionaryError(format!("cannot open {}: {}", volume_path.display(), e)))?;
-    let volume = crate::dictionary::read_volume(&file)
+    let volume = crate::dictionary::read_dictionary(&file)
         .map_err(|e| EncodeFromEnglishError::DictionaryError(format!("cannot read volume: {:?}", e)))?;
     let reverse_index = ReverseUniqueIndex::build(&volume);
     let markers = structural_marker_map();

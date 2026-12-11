@@ -11,7 +11,7 @@
 //! belongs to a definition is copied back verbatim too. Re-lowering it would not
 //! be the inverse.
 //!
-//! `read_volume` is only trustworthy if `encode_dictionary` reproduces the
+//! `read_dictionary` is only trustworthy if `encode_dictionary` reproduces the
 //! input bytes. `tests/dictionary_gates/volume.rs` asserts that; do not build an
 //! edit command on this without it passing, because a lossy decode corrupts
 //! every entry it touches and reports success.
@@ -145,11 +145,13 @@ fn fields_match(fields: &[Field], expected: &[ExpectedField]) -> bool {
 /// This is the deserialize step, not `decode` —
 /// `decode` is reserved for turning the coded volume into ordinary source text
 /// (`hkom tyac`, *"convert code into ordinary language"*).
-pub fn read_volume<R: Read + Seek>(source: R) -> Result<DictionaryVolume, DictionaryVolumeError> {
-    Ok(read_volume_with_offsets(source)?.0)
+pub fn read_dictionary<R: Read + Seek>(
+    source: R,
+) -> Result<DictionaryVolume, DictionaryVolumeError> {
+    Ok(read_dictionary_with_offsets(source)?.0)
 }
 
-pub(super) fn read_volume_with_offsets<R: Read + Seek>(
+pub(super) fn read_dictionary_with_offsets<R: Read + Seek>(
     source: R,
 ) -> Result<(DictionaryVolume, Vec<(Vec<u16>, u32)>), DictionaryVolumeError> {
     let mut reader = DictionaryFileReader::open(source).map_err(|error| fail(error.to_string()))?;

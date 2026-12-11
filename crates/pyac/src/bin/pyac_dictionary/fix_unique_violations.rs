@@ -41,7 +41,7 @@ fn analyze_violations(args: &[String]) -> Result<Value, Box<dyn std::error::Erro
     }
 
     let file = fs::File::open(&volume_path)?;
-    let volume = read_volume(&file)?;
+    let volume = read_dictionary(&file)?;
 
     let mut report = serde_json::Map::new();
     let mut violations: Vec<serde_json::Value> = Vec::new();

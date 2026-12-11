@@ -70,7 +70,7 @@ pub fn volume() -> Option<&'static DictionaryVolume> {
         .get_or_init(|| {
             if let Some(path) = reference_volume() {
                 if let Ok(file) = std::fs::File::open(path) {
-                    if let Ok(volume) = pyac::dictionary::read_volume(file) {
+                    if let Ok(volume) = pyac::dictionary::read_dictionary(file) {
                         return Some(volume);
                     }
                 }
@@ -127,7 +127,7 @@ pub fn parts() -> Option<&'static DictionaryParts> {
         .get_or_init(|| {
             let volume = volume()?;
             Some(
-                pyac::dictionary::apportion_volume(volume)
+                pyac::dictionary::apportion_dictionary(volume)
                     .expect("a usable dictionary volume must apportion into glyph parts"),
             )
         })

@@ -81,7 +81,7 @@ pub(super) fn locateAttempt_dictionaryEntry(
     let matches = if offsets.is_empty() {
         Vec::new()
     } else {
-        let volume = read_volume(fs::File::open(path)?)?;
+        let volume = read_dictionary(fs::File::open(path)?)?;
         let lookup = super::decode_to_english::translation_lookup(&volume)?;
         offsets
             .iter()

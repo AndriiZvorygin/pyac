@@ -2,13 +2,13 @@
 //!
 //! The correct structure uses prepositions (before phrases) and includes type markers.
 
-use pyac::dictionary::read_volume;
+use pyac::dictionary::read_dictionary;
 use std::fs::File;
 
 fn get_volume() -> pyac::dictionary::DictionaryVolume {
     let volume_path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../dictionary/reference.pyac");
     let file = File::open(volume_path).expect("failed to open dictionary");
-    read_volume(&file).expect("failed to read volume")
+    read_dictionary(&file).expect("failed to read volume")
 }
 
 #[test]
