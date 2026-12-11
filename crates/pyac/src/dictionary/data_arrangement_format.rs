@@ -131,7 +131,7 @@ pub fn encode_sentence(
     subject: Subject<'_>,
     fields: &[Field<'_>],
 ) -> Result<Vec<[u16; WORDS_PER_CODELET]>, DictionaryWireError> {
-    encode_sentence_with_quote_layout(subject, fields, false)
+    encode_sentence_with_quote_dataArrangementFormat(subject, fields, false)
 }
 
 #[cfg(test)]
@@ -139,7 +139,7 @@ pub(super) fn encode_index_sentence_v4(
     subject: Subject<'_>,
     fields: &[Field<'_>],
 ) -> Result<Vec<[u16; WORDS_PER_CODELET]>, DictionaryWireError> {
-    encode_sentence_with_quote_layout(subject, fields, true)
+    encode_sentence_with_quote_dataArrangementFormat(subject, fields, true)
 }
 
 /// Encode an index or entry-boundary sentence using the compact v5 copula form.
@@ -147,18 +147,26 @@ pub(super) fn encode_index_sentence_v5(
     subject: Subject<'_>,
     fields: &[Field<'_>],
 ) -> Result<Vec<[u16; WORDS_PER_CODELET]>, DictionaryWireError> {
-    encode_sentence_with_layout(subject, fields, true, false)
+    encode_sentence_with_dataArrangementFormat(subject, fields, true, false)
 }
 
-fn encode_sentence_with_quote_layout(
+/// **data-arrangement-format**, Pyac identifier `hfam hsuf` (Open English WordNet
+/// 2025 `v:00702102-v`): *"determine the arrangement of (data) for storage and
+/// display (in computer science)"*. Encode a subject and its case fields into
+/// codelets, always including the text verb.
+fn encode_sentence_with_quote_dataArrangementFormat(
     subject: Subject<'_>,
     fields: &[Field<'_>],
     indexed_raw_quotes: bool,
 ) -> Result<Vec<[u16; WORDS_PER_CODELET]>, DictionaryWireError> {
-    encode_sentence_with_layout(subject, fields, indexed_raw_quotes, true)
+    encode_sentence_with_dataArrangementFormat(subject, fields, indexed_raw_quotes, true)
 }
 
-fn encode_sentence_with_layout(
+/// **data-arrangement-format**, Pyac identifier `hfam hsuf` (Open English WordNet
+/// 2025 `v:00702102-v`): *"determine the arrangement of (data) for storage and
+/// display (in computer science)"*. Encode a subject and its case fields into
+/// codelets, choosing the raw-quote layout and whether to include the text verb.
+fn encode_sentence_with_dataArrangementFormat(
     subject: Subject<'_>,
     fields: &[Field<'_>],
     indexed_raw_quotes: bool,
