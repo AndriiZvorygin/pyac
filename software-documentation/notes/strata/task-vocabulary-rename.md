@@ -76,6 +76,12 @@ commit messages (e.g. `validate` → `order`) predate the no-re-pointing mechani
 and are not candidate sources — discovery goes through `dict-view.sh` and the
 dictionary only.
 
+**The code's doc comments may already cite the word.** C25, C38, and C41 each
+found the affected code's doc comment already carrying the dictionary citation
+for the sense — `front_matter.rs` names `hyif hwus` (*front-matter*). Grep the
+doc comments for existing citations before searching externally; aligning
+identifiers with a citation the code already carries is the cleanest rename.
+
 ## The naming rule and the render-trap rule
 
 `_` separates words; a hyphen joins them into ONE concept, written camelCase.
