@@ -32,11 +32,21 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 06:25)
+## Current state (as of 2026-12-11 06:47)
 
 - branch: `dev-vocab`
-- naming gate: `found 431 violations` (teacher-verified after C57; `cargo test
+- naming gate: `found 429 violations` (teacher-verified after C58; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C58: PASS, gate 431 -> 429** (commit `9c9a360`, signed off; pre-sign-off
+  `23fca72`). Student chose `layout` (sole ungrounded token in 2 names, both in
+  `data_arrangement_format.rs`) -> `dataArrangementFormat` via `hfam hsuf`
+  (*data-arrangement-format*, "the structured arrangement of data"), a
+  citation-alignment rename: the module is already cited as `hfam hsuf`, so the
+  `layout` identifiers were aligned to that existing citation (C41/C25/C47
+  pattern). Renamed `encode_sentence_with_quote_layout` +
+  `encode_sentence_with_layout` + 4 call sites (1 file); added `hfam hsuf`
+  grounding doc comments (audit failure stayed ["di"]). Rejected
+  layout-plan/layout-act/placement as render traps. 7.2M student / 1.1M teacher.
 - **C57: PASS, gate 434 -> 431** (commit `d8e2636`, signed off; pre-sign-off
   `2407d94`). Student chose `legacy` (sole ungrounded token in 3 names) ->
   `bequest` via `hlen dlip` (*something bequeathed or handed down*),
