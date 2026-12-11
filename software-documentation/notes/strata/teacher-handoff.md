@@ -32,11 +32,20 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 10:26)
+## Current state (as of 2026-12-11 14:00)
 
 - branch: `dev-vocab`
-- naming gate: `found 414 violations` (teacher-verified after C63; `cargo test
+- naming gate: `found 412 violations` (teacher-verified after C64; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C64: PASS, gate 414 -> 412** (commit `76d1e6f`, signed off; pre-sign-off
+  `594d357`). Student chose `plan` (2 sole-carrier functions sharing one clean sense)
+  -> `planMaking` via `hrom syet` (*plan-making*, "make plans for something"; plan is
+  a lexical form — C44 alignment). Renamed pub fn plan in pyac_linker.rs +
+  pyac_wiktionary.rs + 3 call sites across 4 files (+11/-6); added `hrom syet`
+  grounding doc comments. Rejected canonical (9 sole carriers — BLOCKED, only
+  biblical-canon-entry/orthodox-conforming available, both sense-mismatches),
+  pack/u16/pyac/compare/prepare (render-traps or technical dead-ends). 9.0M student /
+  2.1M teacher.
 - **C63: PASS, gate 420 -> 414** (commit `61feea5`, signed off; pre-sign-off
   `44d4a54`). Student chose `offset`/`offsets` (sole ungrounded token in 13 gated
   identifiers, all with one sense: position identifying where information is stored)
