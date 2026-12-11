@@ -391,7 +391,7 @@ mod tests {
     }
 
     #[test]
-    fn v4_index_quote_continuation_preserves_the_codelet_index_word() {
+    fn v4_index_quote_continuation_preserves_the_constituentUnit_index_word() {
         let text = "Long dictionary index key with enough characters for continuation.";
         let sentence = encode_index_sentence_v4(
             Subject::Text(text),

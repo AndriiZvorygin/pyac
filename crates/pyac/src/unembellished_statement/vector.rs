@@ -135,7 +135,7 @@ pub fn implement_vector(instruction: &VectorInstruction) -> VectorElements {
     instruction.elements.clone()
 }
 
-pub fn implement_vector_codelet(
+pub fn implement_vector_constituentUnit(
     words: &[u16; WORDS_PER_CODELET],
 ) -> Result<VectorElements, SemanticError> {
     Ok(implement_vector(&decode_vector(words)?))

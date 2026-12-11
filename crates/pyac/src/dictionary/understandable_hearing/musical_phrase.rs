@@ -8,7 +8,7 @@ use crate::WORDS_PER_CODELET;
 use crate::unembellished_statement::decode_quote_header;
 use std::io::{Read, Seek};
 
-use super::top_position::read_codelet;
+use super::top_position::read_constituentUnit;
 
 #[derive(Default)]
 pub(crate) struct QuoteScan {
@@ -67,7 +67,7 @@ pub(crate) fn read_sentence_with_raw_width<R: Read + Seek>(
         if ordinal >= limit {
             return Err(DictionaryReadError::InvalidRecord("sentence is truncated"));
         }
-        let codelet = read_codelet(source, ordinal)?;
+        let codelet = read_constituentUnit(source, ordinal)?;
         ordinal += 1;
         let raw = scan_raw_text(&codelet, &mut scan);
         let used_slots = raw.map_or(WORDS_PER_CODELET - 1, |(_, slot)| slot);
@@ -84,7 +84,7 @@ pub(crate) fn read_sentence_with_raw_width<R: Read + Seek>(
                         "raw text quote is truncated",
                     ));
                 }
-                let raw_codelet = read_codelet(source, ordinal)?;
+                let raw_codelet = read_constituentUnit(source, ordinal)?;
                 ordinal += 1;
                 if indexed_raw && raw_codelet[0] != 0 {
                     return Err(DictionaryReadError::InvalidRecord(

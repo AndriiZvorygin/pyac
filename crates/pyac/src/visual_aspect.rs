@@ -22,15 +22,15 @@ impl<'a> PyacPackView<'a> {
         self.word_bits
     }
 
-    pub fn words_per_codelet(&self) -> u16 {
+    pub fn words_per_constituentUnit(&self) -> u16 {
         self.words_per_codelet
     }
 
-    pub fn codelet_bytes(&self) -> u32 {
+    pub fn constituentUnit_bytes(&self) -> u32 {
         self.codelet_bytes
     }
 
-    pub fn codelet_count(&self) -> usize {
+    pub fn constituentUnit_count(&self) -> usize {
         self.codelet_count
     }
 
@@ -39,7 +39,7 @@ impl<'a> PyacPackView<'a> {
         self.payload
     }
 
-    pub fn codelet(&self, index: usize) -> Option<[u16; WORDS_PER_CODELET]> {
+    pub fn constituentUnit(&self, index: usize) -> Option<[u16; WORDS_PER_CODELET]> {
         if index >= self.codelet_count {
             return None;
         }
@@ -97,10 +97,10 @@ mod tests {
         let bytes = encode_pack(&codelets).expect("pack encodes");
         let view = decode_pack_view(&bytes).expect("pack view validates");
 
-        assert_eq!(view.codelet_count(), codelets.len());
+        assert_eq!(view.constituentUnit_count(), codelets.len());
         assert_eq!(view.payload_bytes(), &bytes[HEADER_BYTES..]);
-        assert_eq!(view.codelet(0), Some(codelets[0]));
-        assert_eq!(view.codelet(1), Some(codelets[1]));
-        assert_eq!(view.codelet(2), None);
+        assert_eq!(view.constituentUnit(0), Some(codelets[0]));
+        assert_eq!(view.constituentUnit(1), Some(codelets[1]));
+        assert_eq!(view.constituentUnit(2), None);
     }
 }

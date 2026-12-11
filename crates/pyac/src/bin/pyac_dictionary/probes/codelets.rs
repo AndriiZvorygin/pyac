@@ -5,7 +5,7 @@ use std::io;
 use pyac::PyacValue;
 
 /// independent wave, then combines two results in a dependent wave.
-pub(crate) fn vector_dependency_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
+pub(crate) fn vector_dependency_probe_constituentUnit() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     const NAME: u16 = 0x225e;
     const NOMINATIVE: u16 = 0x24de;
     const SOURCE: u16 = 0x313e;
@@ -215,7 +215,7 @@ pub(crate) fn vector_dependency_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CO
     codelets
 }
 
-pub(crate) fn vector_lane_worker_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
+pub(crate) fn vector_lane_worker_probe_constituentUnit() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     const NAME: u16 = 0x225e;
     const NOMINATIVE: u16 = 0x24de;
     const SOURCE: u16 = 0x313e;
@@ -397,7 +397,9 @@ pub(crate) fn vector_lane_worker_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_C
     codelets
 }
 
-pub(crate) fn vector_f64_lane_probe_codelets(divisor: f64) -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
+pub(crate) fn vector_f64_lane_probe_constituentUnit(
+    divisor: f64,
+) -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     const NAME: u16 = 0x225e;
     const NOMINATIVE: u16 = 0x24de;
     const SOURCE: u16 = 0x313e;
@@ -719,7 +721,7 @@ pub(crate) fn extremum_storage_probe(
 
 /// **minimum**, Pyac compound `psec bwit` (*"the smallest possible quantity"*),
 /// and maximum fixtures exercise first-tie behavior at full counted width.
-pub(crate) fn extremum_probe_codelets(
+pub(crate) fn extremum_probe_constituentUnit(
     output_type: u16,
     verb: [u16; 2],
 ) -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
@@ -820,7 +822,7 @@ pub(crate) fn extremum_probe_codelets(
 /// Two independently named programlets return `1` and `2`; CUDA reports
 /// section completion order, so the parity script associates values by section
 /// index before comparing with this CPU reference.
-pub(crate) fn section_scheduler_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
+pub(crate) fn section_scheduler_probe_constituentUnit() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     const WORDS_PER_CODELET: usize = pyac::WORDS_PER_CODELET;
     const LOCAL_NUMBER_PROGRAMLET: [[u16; WORDS_PER_CODELET]; 6] = [
         [
@@ -873,7 +875,7 @@ pub(crate) fn section_scheduler_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CO
 /// The multiply and right accumulator share a named effect **channel**, Pyac
 /// `dwac hl6n` (OEWN `n:06271913-n`), through Perlative `lwah`. CUDA runs the
 /// resulting four waves; the CPU result remains the source-order baseline.
-pub(crate) fn dependency_scheduler_probe_codelets() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
+pub(crate) fn dependency_scheduler_probe_constituentUnit() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     const NAME: u16 = 0x225e;
     const NOM: u16 = 0x24de;
     const ACC: u16 = 0x245e;
@@ -1145,7 +1147,7 @@ pub(crate) fn return_layout_failure_pack_hex(
     const NOMINATIVE: u16 = 0x24de;
     const RETURN: u16 = 0x2d9e;
     const OUTPUT: u16 = 0x4ac6;
-    let mut codelets = dependency_scheduler_probe_codelets();
+    let mut codelets = dependency_scheduler_probe_constituentUnit();
     let return_index = codelets
         .iter()
         .position(|codelet| codelet[1..5] == [NAME, OUTPUT, NOMINATIVE, RETURN])

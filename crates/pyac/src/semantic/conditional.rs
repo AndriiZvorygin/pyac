@@ -99,7 +99,7 @@ pub fn implement_conditional_numericalQuantity(instruction: &ConditionalNumberIn
         instruction.alternative
     }
 }
-pub fn implement_conditional_numericalQuantity_codelets(
+pub fn implement_conditional_numericalQuantity_constituentUnit(
     codelets: &[[u16; WORDS_PER_CODELET]],
 ) -> Result<u16, SemanticError> {
     let instruction = decode_conditional_numericalQuantity(codelets)?;

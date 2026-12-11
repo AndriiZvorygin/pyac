@@ -50,7 +50,7 @@ fn encodes_the_shared_one_plus_one_fixture() {
 }
 
 #[test]
-fn decode_little_endian_codelets_and_round_trips() {
+fn decode_little_endian_constituentUnit_and_round_trips() {
     let bytes = encode_pack(&[ONE_PLUS, [0; WORDS_PER_CODELET]]).expect("fixtures fit");
     let decoded = decode_pack(&bytes).expect("valid pack");
     assert_eq!(decoded.codelets, vec![ONE_PLUS, [0; WORDS_PER_CODELET]]);
@@ -100,7 +100,7 @@ fn rejects_truncation() {
 }
 
 #[test]
-fn implement_numericalQuantity_codelets_after_cluster_decode() {
+fn implement_numericalQuantity_constituentUnit_after_cluster_decode() {
     let mut subtract = ONE_PLUS;
     subtract[2] = 2;
     subtract[5] = 9;
@@ -115,7 +115,7 @@ fn implement_numericalQuantity_codelets_after_cluster_decode() {
 }
 
 #[test]
-fn preserves_the_failed_codelet_index() {
+fn preserves_the_failed_constituentUnit_index() {
     let mut malformed = ONE_PLUS;
     malformed[7] = 0x1234;
     let bytes = encode_pack(&[ONE_PLUS, malformed]).expect("fixtures fit");

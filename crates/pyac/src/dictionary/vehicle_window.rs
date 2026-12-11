@@ -134,7 +134,7 @@ impl<R: Read + Seek> Seek for Window<R> {
             }
         };
         // The whole point: a seek the window already covers is a cursor move.
-        // `read_codelet` seeks to exactly the byte after the previous read, so
+        // `read_constituentUnit` seeks to exactly the byte after the previous read, so
         // this is the common case and it costs nothing.
         self.position = position;
         Ok(position)

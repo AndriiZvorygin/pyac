@@ -159,7 +159,7 @@ pub struct DictionaryEntry {
 }
 
 impl DictionaryEntry {
-    pub fn codelet_range(&self) -> Range<usize> {
+    pub fn constituentUnit_range(&self) -> Range<usize> {
         let start = self.codelet_start as usize;
         start..start + self.codelet_count as usize
     }

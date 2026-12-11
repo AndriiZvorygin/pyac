@@ -31,7 +31,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
 
-    let dependency_codelets = dependency_scheduler_probe_codelets();
+    let dependency_codelets = dependency_scheduler_probe_constituentUnit();
     let dependency_pack_bytes = pyac::encode_pack(&dependency_codelets)?;
     let dependency_pack = pyac::decode_pack(&dependency_pack_bytes)?;
     let dependency_values = pyac::implement_cluster(&dependency_pack)?;
@@ -62,7 +62,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
 
-    let sections_codelets = section_scheduler_probe_codelets();
+    let sections_codelets = section_scheduler_probe_constituentUnit();
     let sections_pack_bytes = pyac::encode_pack(&sections_codelets)?;
     let sections_pack = pyac::decode_pack(&sections_pack_bytes)?;
     let section_records = pyac::implement_cluster_section(&sections_pack)?;
@@ -91,7 +91,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
-    let vector_lane_codelets = vector_lane_worker_probe_codelets();
+    let vector_lane_codelets = vector_lane_worker_probe_constituentUnit();
     let vector_lane_pack_bytes = pyac::encode_pack(&vector_lane_codelets)?;
     let vector_lane_pack = pyac::decode_pack(&vector_lane_pack_bytes)?;
     let vector_lane_values = pyac::implement_cluster(&vector_lane_pack)?;
@@ -112,7 +112,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
-    let vector_dependency_codelets = vector_dependency_probe_codelets();
+    let vector_dependency_codelets = vector_dependency_probe_constituentUnit();
     let vector_dependency_pack_bytes = pyac::encode_pack(&vector_dependency_codelets)?;
     let vector_dependency_pack = pyac::decode_pack(&vector_dependency_pack_bytes)?;
     let vector_dependency_values = pyac::implement_cluster(&vector_dependency_pack)?;
@@ -168,7 +168,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
-    let vector_f64_lane_codelets = vector_f64_lane_probe_codelets(2.0);
+    let vector_f64_lane_codelets = vector_f64_lane_probe_constituentUnit(2.0);
     let vector_f64_lane_pack_bytes = pyac::encode_pack(&vector_f64_lane_codelets)?;
     let vector_f64_lane_pack = pyac::decode_pack(&vector_f64_lane_pack_bytes)?;
     let vector_f64_lane_values = pyac::implement_cluster(&vector_f64_lane_pack)?;
@@ -189,7 +189,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
-    let vector_f64_divide_by_zero_codelets = vector_f64_lane_probe_codelets(0.0);
+    let vector_f64_divide_by_zero_codelets = vector_f64_lane_probe_constituentUnit(0.0);
     let vector_f64_divide_by_zero_pack_bytes =
         pyac::encode_pack(&vector_f64_divide_by_zero_codelets)?;
     let vector_f64_divide_by_zero_pack = pyac::decode_pack(&vector_f64_divide_by_zero_pack_bytes)?;
@@ -208,7 +208,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .collect::<String>();
     let excess_return_pack_hex = return_layout_failure_pack_hex(true)?;
     let inadequate_return_pack_hex = return_layout_failure_pack_hex(false)?;
-    let maximum_index_codelets = extremum_probe_codelets(0x327e, [0xa9b2, 0xa831]);
+    let maximum_index_codelets = extremum_probe_constituentUnit(0x327e, [0xa9b2, 0xa831]);
     let maximum_index_pack_bytes = pyac::encode_pack(&maximum_index_codelets).map_err(|error| {
         io::Error::other(format!("maximum-index pack encoding failed: {error}"))
     })?;
@@ -234,7 +234,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
-    let maximum_value_codelets = extremum_probe_codelets(0xaa6c, [0xa9b2, 0xa831]);
+    let maximum_value_codelets = extremum_probe_constituentUnit(0xaa6c, [0xa9b2, 0xa831]);
     let maximum_value_pack_bytes = pyac::encode_pack(&maximum_value_codelets).map_err(|error| {
         io::Error::other(format!("maximum-value pack encoding failed: {error}"))
     })?;
@@ -261,7 +261,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
-    let minimum_index_codelets = extremum_probe_codelets(0x327e, [0xeb44, 0xa831]);
+    let minimum_index_codelets = extremum_probe_constituentUnit(0x327e, [0xeb44, 0xa831]);
     let minimum_index_pack_bytes = pyac::encode_pack(&minimum_index_codelets).map_err(|error| {
         io::Error::other(format!("minimum-index pack encoding failed: {error}"))
     })?;
@@ -287,7 +287,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
-    let minimum_value_codelets = extremum_probe_codelets(0xaa6c, [0xeb44, 0xa831]);
+    let minimum_value_codelets = extremum_probe_constituentUnit(0xaa6c, [0xeb44, 0xa831]);
     let minimum_value_pack_bytes = pyac::encode_pack(&minimum_value_codelets).map_err(|error| {
         io::Error::other(format!("minimum-value pack encoding failed: {error}"))
     })?;

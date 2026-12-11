@@ -18,7 +18,8 @@ pub(super) fn examine(args: &[String]) -> Result<Value, Box<dyn std::error::Erro
     let metadata = reader.metadata();
     Ok(json!({
         "command": "examine", "path": path, "volumeBytes": size,
-        "codeletCount": reader.codelet_count(), "entryCount": reader.dictionaryEntry_amount(),
+        "codeletCount": reader.constituentUnit_count(),
+        "entryCount": reader.dictionaryEntry_amount(),
         "metadata": {
             "kind": metadata.kind, "title": metadata.title,
             "revision": metadata.revision, "languages": metadata.languages,

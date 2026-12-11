@@ -149,25 +149,25 @@ pub fn decode_numericalQuantity_invert(
 pub fn implement_numericalQuantity_invert(instruction: &NumericInvertInstruction) -> i64 {
     -i64::from(instruction.ob)
 }
-pub fn implement_numericalQuantity_plus_codelet(
+pub fn implement_numericalQuantity_plus_constituentUnit(
     words: &[u16; WORDS_PER_CODELET],
 ) -> Result<u16, SemanticError> {
     let instruction = decode_numericalQuantity_plus(words)?;
     Ok(implement_numericalQuantity_plus(&instruction))
 }
-pub fn implement_numericalQuantity_arithmetic_codelet(
+pub fn implement_numericalQuantity_arithmetic_constituentUnit(
     words: &[u16; WORDS_PER_CODELET],
 ) -> Result<u64, SemanticError> {
     let instruction = decode_numericalQuantity_arithmetic(words)?;
     implement_numericalQuantity_arithmetic(&instruction)
 }
-pub fn implement_numericalQuantity_invert_codelet(
+pub fn implement_numericalQuantity_invert_constituentUnit(
     words: &[u16; WORDS_PER_CODELET],
 ) -> Result<i64, SemanticError> {
     let instruction = decode_numericalQuantity_invert(words)?;
     Ok(implement_numericalQuantity_invert(&instruction))
 }
-pub fn implement_numericalQuantity_codelet(
+pub fn implement_numericalQuantity_constituentUnit(
     words: &[u16; WORDS_PER_CODELET],
 ) -> Option<Result<NumericCodeletValue, SemanticError>> {
     if looks_like_numericalQuantity_vector_arithmetic(words) {
@@ -179,7 +179,8 @@ pub fn implement_numericalQuantity_codelet(
     }
     if words[7] == INVERT || words[6] == DATIVE_CASE {
         return Some(
-            implement_numericalQuantity_invert_codelet(words).map(NumericCodeletValue::Signed),
+            implement_numericalQuantity_invert_constituentUnit(words)
+                .map(NumericCodeletValue::Signed),
         );
     }
     if words[1] == NUMBER_QUOTE
@@ -188,7 +189,7 @@ pub fn implement_numericalQuantity_codelet(
         && words[8] == DEONTIC_MOOD
     {
         return Some(
-            implement_numericalQuantity_arithmetic_codelet(words)
+            implement_numericalQuantity_arithmetic_constituentUnit(words)
                 .map(NumericCodeletValue::Unsigned),
         );
     }

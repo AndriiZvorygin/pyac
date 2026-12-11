@@ -7,8 +7,8 @@ use super::formal_event::implement_shared_programlet_with_parallelism;
 use crate::semantic::SemanticError;
 use crate::{
     PackExecutionError, PyacPack, PyacValue, VectorElements,
-    implement_cluster_section_with_storage, implement_date_codelet, implement_vector_codelet,
-    prepare_storage_sections,
+    implement_cluster_section_with_storage, implement_date_constituentUnit,
+    implement_vector_constituentUnit, prepare_storage_sections,
 };
 
 pub fn implement_cluster(pack: &PyacPack) -> Result<Vec<PyacValue>, PackExecutionError> {
@@ -32,8 +32,8 @@ pub fn implement_cluster_with_parallelism(
     worker_count: usize,
 ) -> Result<Vec<PyacValue>, PackExecutionError> {
     use crate::semantic::{
-        NumericCodeletValue, implement_conditional_numericalQuantity_codelets,
-        implement_numericalQuantity_codelet,
+        NumericCodeletValue, implement_conditional_numericalQuantity_constituentUnit,
+        implement_numericalQuantity_constituentUnit,
     };
 
     let prepared_storage =
@@ -166,7 +166,7 @@ pub fn implement_cluster_with_parallelism(
         let group = &executable_codelets[start..=index];
         if group.len() > 1 {
             values.push(
-                implement_conditional_numericalQuantity_codelets(group)
+                implement_conditional_numericalQuantity_constituentUnit(group)
                     .map(|value| PyacValue::Unsigned(u64::from(value)))
                     .map_err(|source| PackExecutionError {
                         index: start,
@@ -175,7 +175,7 @@ pub fn implement_cluster_with_parallelism(
             );
         } else {
             let codelet = &group[0];
-            if let Some(result) = implement_numericalQuantity_codelet(codelet) {
+            if let Some(result) = implement_numericalQuantity_constituentUnit(codelet) {
                 values.push(
                     result
                         .map(|value| match value {
@@ -188,9 +188,9 @@ pub fn implement_cluster_with_parallelism(
                             source,
                         })?,
                 );
-            } else if let Ok(value) = implement_date_codelet(codelet) {
+            } else if let Ok(value) = implement_date_constituentUnit(codelet) {
                 values.push(PyacValue::DateEpochMs(value));
-            } else if let Ok(value) = implement_vector_codelet(codelet) {
+            } else if let Ok(value) = implement_vector_constituentUnit(codelet) {
                 values.push(PyacValue::Vector(value));
             } else {
                 return Err(PackExecutionError {

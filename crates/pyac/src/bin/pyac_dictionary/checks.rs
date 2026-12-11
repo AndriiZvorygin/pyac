@@ -69,7 +69,7 @@ pub(super) fn criterion(args: &[String]) -> Result<Value, Box<dyn std::error::Er
         "command": "criterion", "path": path, "language": args[4], "surface": args[5],
         "iterations": iterations, "warmupIterations": 5,
         "matchesPerIteration": match_count / iterations as usize,
-        "volumeBytes": size, "codeletCount": reader.codelet_count(),
+        "volumeBytes": size, "codeletCount": reader.constituentUnit_count(),
         "entryCount": reader.dictionaryEntry_amount(),
         "openMs": open_ms, "lookupTotalNs": lookup_ns,
         "lookupMeanNs": lookup_ns / u128::from(iterations),

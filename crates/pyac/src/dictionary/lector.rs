@@ -8,7 +8,9 @@ use super::spelling::{
     CLAUSE_TAIL, COMITATIVE, DEFINITION, DEPENDENT_CLAUSE, DESTINATION, ESSIVE, INSTRUMENTAL,
     REALIS, SOURCE,
 };
-use super::understandable_hearing::{Sentence, read_codelet, read_sentence, read_sentence_v4};
+use super::understandable_hearing::{
+    Sentence, read_constituentUnit, read_sentence, read_sentence_v4,
+};
 use super::vehicle_window::Window;
 use crate::{PyacError, WORDS_PER_CODELET};
 use std::io::{Read, Seek};
@@ -101,7 +103,7 @@ pub(super) struct ProfileRecords {
 pub struct DictionaryFileReader<R> {
     /// The volume, read through a bounded window.
     ///
-    /// `read_codelet` seeks and reads 32 bytes at a time, and the volume holds
+    /// `read_constituentUnit` seeks and reads 32 bytes at a time, and the volume holds
     /// four million codelets. Against a bare `File` that is two syscalls per
     /// codelet: 16.2 s for one decode, against 1.4 s from memory. `BufReader` is
     /// not the fix — a seek discards its buffer — so the reader gets a `Window`
@@ -129,7 +131,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     pub fn sections(&self) -> &[DictionarySection] {
         &self.sections
     }
-    pub fn codelet_count(&self) -> u32 {
+    pub fn constituentUnit_count(&self) -> u32 {
         self.codelet_count
     }
 
@@ -307,7 +309,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         }
         let mut result = Vec::with_capacity((range.end - range.start) as usize);
         for ordinal in range {
-            result.push(read_codelet(&mut self.source, ordinal)?);
+            result.push(read_constituentUnit(&mut self.source, ordinal)?);
         }
         Ok(result)
     }

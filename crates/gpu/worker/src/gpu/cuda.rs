@@ -72,7 +72,7 @@ type Reply = (Result<Value, String>, GpuExecutionTiming);
 type Work = (Vec<u8>, SyncSender<Reply>);
 
 fn codelets_from_view<'a>(view: &PyacPackView<'a>) -> Cow<'a, [[u16; pyac::WORDS_PER_CODELET]]> {
-    if view.codelet_count() == 0 {
+    if view.constituentUnit_count() == 0 {
         return Cow::Borrowed(&[]);
     }
     if let Ok(codelets) =
@@ -81,8 +81,8 @@ fn codelets_from_view<'a>(view: &PyacPackView<'a>) -> Cow<'a, [[u16; pyac::WORDS
         return Cow::Borrowed(codelets);
     }
     Cow::Owned(
-        (0..view.codelet_count())
-            .map(|index| view.codelet(index).expect("validated codelet range"))
+        (0..view.constituentUnit_count())
+            .map(|index| view.constituentUnit(index).expect("validated codelet range"))
             .collect(),
     )
 }

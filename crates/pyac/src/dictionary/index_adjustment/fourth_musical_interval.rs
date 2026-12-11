@@ -5,7 +5,7 @@ use super::super::OperationSignatureKey;
 use super::super::lector::{DictionaryReadError, DictionarySection};
 use super::super::spelling::{ESSIVE, LOCATIVE, SOURCE};
 use super::super::understandable_hearing::{
-    RecordSubject, Sentence, expect_end, expect_word, read_codelet, read_sentence_v4,
+    RecordSubject, Sentence, expect_end, expect_word, read_constituentUnit, read_sentence_v4,
     take_note_subject, take_textualMatter, take_uint32, take_uint32_vector,
 };
 use std::io::{Read, Seek};
@@ -141,7 +141,7 @@ pub(crate) fn find_canonical_note_at_or_before<R: Read + Seek>(
 ) -> Result<Option<(u32, DirectIndexRecord)>, DictionaryReadError> {
     let mut start = probe;
     while start > section.codelet_start {
-        if read_codelet(source, start - 1)?[0] & 1 != 0 {
+        if read_constituentUnit(source, start - 1)?[0] & 1 != 0 {
             break;
         }
         start -= 1;
@@ -164,7 +164,8 @@ pub(crate) fn find_next_note<R: Read + Seek>(
     let mut ordinal = probe;
     while ordinal < search_end {
         let starts_here = ordinal == section.codelet_start
-            || (ordinal > section.codelet_start && read_codelet(source, ordinal - 1)?[0] & 1 != 0);
+            || (ordinal > section.codelet_start
+                && read_constituentUnit(source, ordinal - 1)?[0] & 1 != 0);
         if starts_here {
             match read_sentence_v4(source, ordinal, section_end) {
                 Ok(sentence) => {

@@ -58,7 +58,8 @@ pub struct DateInstruction {
 
 mod vector;
 pub use vector::{
-    VectorElements, VectorInstruction, decode_vector, implement_vector, implement_vector_codelet,
+    VectorElements, VectorInstruction, decode_vector, implement_vector,
+    implement_vector_constituentUnit,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -277,7 +278,9 @@ pub fn implement_date(instruction: &DateInstruction) -> u64 {
     instruction.epoch_ms
 }
 
-pub fn implement_date_codelet(words: &[u16; WORDS_PER_CODELET]) -> Result<u64, SemanticError> {
+pub fn implement_date_constituentUnit(
+    words: &[u16; WORDS_PER_CODELET],
+) -> Result<u64, SemanticError> {
     let instruction = decode_date(words)?;
     Ok(implement_date(&instruction))
 }
@@ -345,14 +348,17 @@ mod tests {
 
     #[test]
     fn decode_and_implement_the_date_literal() {
-        assert_eq!(implement_date_codelet(&DATE_CODELET), Ok(1_746_057_600_000));
+        assert_eq!(
+            implement_date_constituentUnit(&DATE_CODELET),
+            Ok(1_746_057_600_000)
+        );
         assert_eq!(format_date(1_746_057_600_000), "2025-05-01");
     }
 
     #[test]
     fn decode_and_implement_the_vector_literal() {
         assert_eq!(
-            implement_vector_codelet(&VECTOR_CODELET),
+            implement_vector_constituentUnit(&VECTOR_CODELET),
             Ok(VectorElements::Numbers(vec![1, 2, 3]))
         );
     }
@@ -367,14 +373,14 @@ mod tests {
             0x217e, 0, 0, 0, 0,
         ];
         assert_eq!(
-            implement_vector_codelet(&f32_vector),
+            implement_vector_constituentUnit(&f32_vector),
             Ok(VectorElements::Float32(vec![
                 1.25f32.to_bits(),
                 (-0.5f32).to_bits()
             ]))
         );
         assert_eq!(
-            implement_vector_codelet(&f64_vector),
+            implement_vector_constituentUnit(&f64_vector),
             Ok(VectorElements::Float64(vec![
                 std::f64::consts::PI.to_bits(),
                 (-0.0f64).to_bits(),
@@ -393,7 +399,7 @@ mod tests {
     #[test]
     fn decode_and_implement_the_boolean_vector_literal() {
         assert_eq!(
-            implement_vector_codelet(&BOOLEAN_VECTOR_CODELET),
+            implement_vector_constituentUnit(&BOOLEAN_VECTOR_CODELET),
             Ok(VectorElements::Booleans(vec![true, false, true]))
         );
     }
@@ -401,7 +407,7 @@ mod tests {
     #[test]
     fn decode_and_implement_the_text_vector_literal() {
         assert_eq!(
-            implement_vector_codelet(&TEXT_VECTOR_CODELET),
+            implement_vector_constituentUnit(&TEXT_VECTOR_CODELET),
             Ok(VectorElements::Texts(vec![
                 "Name".to_string(),
                 "Age".to_string()
@@ -416,7 +422,7 @@ mod tests {
             0, 0, 0, 0,
         ];
         assert_eq!(
-            implement_vector_codelet(&explicit),
+            implement_vector_constituentUnit(&explicit),
             Ok(VectorElements::Numbers(vec![1, 2, 3, 4, 5]))
         );
     }
@@ -427,13 +433,13 @@ mod tests {
             0x0061, 0x8f1d, 0x24de, 0x245e, 0x217e, 0x245e, 0x217e, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         ];
         assert_eq!(
-            implement_vector_codelet(&tricky),
+            implement_vector_constituentUnit(&tricky),
             Ok(VectorElements::Numbers(vec![0x24de, 0x245e, 0x217e]))
         );
     }
 
     #[test]
-    fn rejects_a_date_codelet_with_a_broken_head() {
+    fn rejects_a_date_constituentUnit_with_a_broken_head() {
         let mut broken = DATE_CODELET;
         broken[0] = 0x0019;
         let error = decode_date(&broken).expect_err("the head must match the layout");

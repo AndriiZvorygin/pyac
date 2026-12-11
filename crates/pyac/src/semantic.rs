@@ -29,13 +29,14 @@ mod word_form;
 pub use arithmetic::{
     decode_numericalQuantity_arithmetic, decode_numericalQuantity_invert,
     decode_numericalQuantity_plus, implement_numericalQuantity_arithmetic,
-    implement_numericalQuantity_arithmetic_codelet, implement_numericalQuantity_codelet,
-    implement_numericalQuantity_invert, implement_numericalQuantity_invert_codelet,
-    implement_numericalQuantity_plus, implement_numericalQuantity_plus_codelet,
+    implement_numericalQuantity_arithmetic_constituentUnit,
+    implement_numericalQuantity_constituentUnit, implement_numericalQuantity_invert,
+    implement_numericalQuantity_invert_constituentUnit, implement_numericalQuantity_plus,
+    implement_numericalQuantity_plus_constituentUnit,
 };
 pub use conditional::{
     decode_conditional_numericalQuantity, implement_conditional_numericalQuantity,
-    implement_conditional_numericalQuantity_codelets,
+    implement_conditional_numericalQuantity_constituentUnit,
 };
 pub use kind::{
     ConditionalNumberInstruction, NumericArithmeticInstruction, NumericCodeletValue,

@@ -382,12 +382,12 @@ pub fn compact_generated_ssa_name(
 
     let codelets_before = sentences
         .iter()
-        .map(|sentence| sentence_codelet_count(sentence.len()))
+        .map(|sentence| sentence_constituentUnit_count(sentence.len()))
         .sum::<usize>();
     let codelets_after = sentences
         .iter()
         .zip(&shrink_by_sentence)
-        .map(|(sentence, shrink)| sentence_codelet_count(sentence.len() - shrink))
+        .map(|(sentence, shrink)| sentence_constituentUnit_count(sentence.len() - shrink))
         .sum::<usize>();
     if codelets_after >= codelets_before {
         return Ok(None);
@@ -412,6 +412,6 @@ fn is_root(word: u16) -> bool {
     )
 }
 
-fn sentence_codelet_count(word_count: usize) -> usize {
+fn sentence_constituentUnit_count(word_count: usize) -> usize {
     word_count.div_ceil(crate::WORDS_PER_CODELET - 1)
 }

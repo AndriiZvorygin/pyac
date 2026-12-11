@@ -72,7 +72,7 @@ const VERSION_SLOT: usize = 4;
 /// The layout is the one `encode_sentence` produces for
 /// `pyac na do hyik mwah hyif hwus li`, proved equal in the tests below rather than
 /// restated from memory.
-pub fn header_codelet(version: u16) -> Result<[u16; WORDS_PER_CODELET], PyacError> {
+pub fn header_constituentUnit(version: u16) -> Result<[u16; WORDS_PER_CODELET], PyacError> {
     let mut codelet = [0u16; WORDS_PER_CODELET];
     let words = [
         HEADER_SUBJECT,
@@ -100,7 +100,7 @@ pub fn header_codelet(version: u16) -> Result<[u16; WORDS_PER_CODELET], PyacErro
 /// Read the version from a header codelet, validating its complete canonical form.
 pub fn read_header(codelet: &[u16; WORDS_PER_CODELET]) -> Result<u16, PyacError> {
     let version = codelet[VERSION_SLOT];
-    if *codelet != header_codelet(version)? {
+    if *codelet != header_constituentUnit(version)? {
         return Err(PyacError::InvalidHeader);
     }
     Ok(version)
@@ -125,7 +125,7 @@ pub const fn payload_offset() -> usize {
 
 /// Copy the header codelet into the front of `bytes`.
 pub fn write(bytes: &mut [u8], version: u16) -> Result<(), PyacError> {
-    let codelet = header_codelet(version)?;
+    let codelet = header_constituentUnit(version)?;
     for (word, value) in codelet.iter().enumerate() {
         write_u16(bytes, word * 2, *value);
     }
@@ -147,15 +147,15 @@ mod tests {
         assert_eq!(count, 1, "the header must be exactly one codelet");
         let parsed: [u16; WORDS_PER_CODELET] = codelets[0].map(|word| word as u16);
         assert_eq!(
-            header_codelet(1).expect("header builds"),
+            header_constituentUnit(1).expect("header builds"),
             parsed,
             "hand-built header differs from the parsed sentence"
         );
     }
 
     #[test]
-    fn the_header_is_one_codelet_and_names_the_language() {
-        let codelet = header_codelet(1).expect("header builds");
+    fn the_header_is_one_constituentUnit_and_names_the_language() {
+        let codelet = header_constituentUnit(1).expect("header builds");
         assert_eq!(codelet[1], HEADER_SUBJECT, "pyac");
         assert_eq!(codelet[VERSION_SLOT], 1, "version one");
         assert_eq!(codelet[6], VERB_FORWARD, "hyif");
@@ -187,7 +187,7 @@ mod tests {
     #[test]
     fn header_boundary_bits_and_padding_are_validated() {
         for slot in [0, 9, 15] {
-            let mut codelet = header_codelet(1).expect("header builds");
+            let mut codelet = header_constituentUnit(1).expect("header builds");
             codelet[slot] ^= 1;
             assert!(
                 read_header(&codelet).is_err(),
@@ -197,7 +197,7 @@ mod tests {
     }
 
     #[test]
-    fn the_payload_offset_is_one_codelet() {
+    fn the_payload_offset_is_one_constituentUnit() {
         assert_eq!(payload_offset(), crate::CODELET_BYTES);
         assert_eq!(payload_offset(), HEADER_BYTES);
     }

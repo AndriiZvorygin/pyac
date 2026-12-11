@@ -483,7 +483,7 @@ mod operation_signature_encoder_tests {
     use super::*;
 
     #[test]
-    fn normal_sentence_encoder_matches_unambiguous_signatureMark_codelets() {
+    fn normal_sentence_encoder_matches_unambiguous_signatureMark_constituentUnit() {
         for line in [
             "la tyeh gi ma tyac tu ko so nyak srim li",
             "la bluh swih tlic ksik tyac tu ko so nyak srim li",

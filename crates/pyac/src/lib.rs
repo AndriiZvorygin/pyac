@@ -29,8 +29,8 @@ pub use crate::visual_aspect::{PyacPackView, decode_pack_view};
 pub use enumeration_book::{CatalogError, PyacCatalog, catalog_pya_parser};
 pub use unembellished_statement::{
     DateInstruction, VectorElements, VectorInstruction, decode_date, decode_quote_header,
-    decode_vector, format_date, implement_date, implement_date_codelet, implement_vector,
-    implement_vector_codelet, index_word,
+    decode_vector, format_date, implement_date, implement_date_constituentUnit, implement_vector,
+    implement_vector_constituentUnit, index_word,
 };
 mod execution;
 
@@ -46,10 +46,11 @@ pub use semantic::{
     decode_conditional_numericalQuantity, decode_numericalQuantity_arithmetic,
     decode_numericalQuantity_invert, decode_numericalQuantity_plus,
     decode_numericalQuantity_vector_arithmetic, implement_conditional_numericalQuantity,
-    implement_conditional_numericalQuantity_codelets, implement_numericalQuantity_arithmetic,
-    implement_numericalQuantity_arithmetic_codelet, implement_numericalQuantity_invert,
-    implement_numericalQuantity_invert_codelet, implement_numericalQuantity_plus,
-    implement_numericalQuantity_plus_codelet, implement_numericalQuantity_vector_arithmetic,
+    implement_conditional_numericalQuantity_constituentUnit,
+    implement_numericalQuantity_arithmetic, implement_numericalQuantity_arithmetic_constituentUnit,
+    implement_numericalQuantity_invert, implement_numericalQuantity_invert_constituentUnit,
+    implement_numericalQuantity_plus, implement_numericalQuantity_plus_constituentUnit,
+    implement_numericalQuantity_vector_arithmetic,
 };
 
 use std::fmt::{Display, Formatter};
@@ -305,15 +306,18 @@ pub fn encode_pack(codelets: &[[u16; WORDS_PER_CODELET]]) -> Result<Vec<u8>, Pya
 
 pub fn decode_pack(bytes: &[u8]) -> Result<PyacPack, PyacError> {
     let view = decode_pack_view(bytes)?;
-    let mut codelets = Vec::with_capacity(view.codelet_count());
-    for index in 0..view.codelet_count() {
-        codelets.push(view.codelet(index).expect("validated codelet range"));
+    let mut codelets = Vec::with_capacity(view.constituentUnit_count());
+    for index in 0..view.constituentUnit_count() {
+        codelets.push(
+            view.constituentUnit(index)
+                .expect("validated codelet range"),
+        );
     }
     Ok(PyacPack {
         version: view.version(),
         word_bits: view.word_bits(),
-        words_per_codelet: view.words_per_codelet(),
-        codelet_bytes: view.codelet_bytes(),
+        words_per_codelet: view.words_per_constituentUnit(),
+        codelet_bytes: view.constituentUnit_bytes(),
         codelets,
         bytes: bytes.to_vec(),
     })
@@ -326,7 +330,7 @@ pub fn implement_numericalQuantity_arithmetic_cluster(
         .iter()
         .enumerate()
         .map(|(index, codelet)| {
-            implement_numericalQuantity_arithmetic_codelet(codelet)
+            implement_numericalQuantity_arithmetic_constituentUnit(codelet)
                 .map_err(|source| NumericPackExecutionError { index, source })
         })
         .collect()

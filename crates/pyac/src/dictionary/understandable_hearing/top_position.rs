@@ -35,7 +35,7 @@ pub(crate) fn validityConfirmation_header(
     u32::try_from(payload_bytes / CODELET_BYTES as u64)
         .map_err(|_| PyacError::TooManyCodelets.into())
 }
-pub(crate) fn read_codelet<R: Read + Seek>(
+pub(crate) fn read_constituentUnit<R: Read + Seek>(
     source: &mut R,
     ordinal: u32,
 ) -> Result<[u16; WORDS_PER_CODELET], DictionaryReadError> {
