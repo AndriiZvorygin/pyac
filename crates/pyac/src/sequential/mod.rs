@@ -56,8 +56,10 @@ impl SequentialPayload {
         }
     }
 
-    /// Return the string representation of the payload value.
-    pub fn value_string(&self) -> String {
+    /// **linear-sequence**, Pyac key `hkom jrac` (Open English WordNet 2025
+    /// `n:07026665-n`): *"a linear sequence (as of characters, words, proteins,
+    /// etc.)"*. Returns the payload value as its string representation.
+    pub fn value_linearSequence(&self) -> String {
         match self {
             Self::Text(s) | Self::Filename(s) | Self::Name(s) => s.clone(),
             Self::Number(n) => n.to_string(),
