@@ -33,11 +33,25 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 16:44)
+## Current state (as of 2026-12-11 17:41)
 
 - branch: `dev-vocab`
-- naming gate: `found 394 violations` (teacher-verified after C70; `cargo test
+- naming gate: `found 392 violations` (teacher-verified after C72; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C72: PASS, gate 394 -> 392** (commit `b89ad1f`, signed off; pre-sign-off
+  `ff0204c`). Student chose `write` (sole ungrounded token in two names — write_declaration +
+  front_matter::write) -> `computerDataRecord` via `pwic dzan` (*computer-data-record*, "record
+  data on a computer"; lexical forms include write itself). C71 BLOCKED on pack (7 sole carriers,
+  ~25 family sweeps confirmed all candidates physical/specific); u16/pyac returned no dictionary
+  entry (technical gaps). Renamed write_declaration->computerDataRecord_declaration,
+  front_matter::write->front_matter::computerDataRecord. Added `pwic dzan` grounding doc comments.
+  3 files (+12/-8). Rejected abstract-builder/construction-act (build), prediction (1 sole carrier),
+  contest-score (score), series-link (cite), plus ~15 confirmed dead/wrong-sense words. 6.3M student
+  / 456.1k teacher.
+- **C71: BLOCKED on pack** (commit c81093f task-file update documenting this as legitimate finding).
+  Student confirmed B8 already grounded codelet-group sense as cluster; remaining byte/value/hex packers
+  have no fitting unique translation. This is a real vocabulary gap finding, not a miss. 0M student /
+  0k teacher (no edit).
 - **C70: PASS, gate 396 -> 394** (commit `029fa74`, signed off; pre-sign-off
   `6852a20`). Student chose `forms` (sole ungrounded token in lookup_forms +
   englishLanguage_forms, co-carrier in two more) -> `wordForm` via `tlat hfam` (*word-form*,
