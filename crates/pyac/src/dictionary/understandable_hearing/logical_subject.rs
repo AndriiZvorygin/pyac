@@ -17,7 +17,11 @@ pub(crate) enum RecordSubject {
     Text(String),
     Uint16Vector(Vec<u16>),
 }
-pub(crate) fn take_note_subject(
+/// **logical-subject**, Pyac key `hpam syas` (Open English WordNet 2025
+/// `n:06321115-n`): *"(logic) the first term of a proposition"*. Takes the
+/// record's subject — a name, a text, or a uint16 vector — at the cursor and
+/// returns it, advancing past its case boundary.
+pub(crate) fn take_note_logicalSubject(
     sentence: &Sentence,
     cursor: &mut usize,
 ) -> Result<RecordSubject, DictionaryReadError> {

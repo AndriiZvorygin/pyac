@@ -5,7 +5,7 @@ use super::super::OperationSignatureKey;
 use super::super::lector::{DictionaryReadError, DictionarySection};
 use super::super::spelling::{ESSIVE, LOCATIVE, SOURCE};
 use super::super::understandable_hearing::{
-    RecordSubject, Sentence, read_constituentUnit, read_sentence_v4, take_note_subject,
+    RecordSubject, Sentence, read_constituentUnit, read_sentence_v4, take_note_logicalSubject,
     take_textualMatter, take_uint32, take_uint32_vector, validityConfirmation_end,
     validityConfirmation_word,
 };
@@ -190,7 +190,7 @@ pub(crate) fn v4_note_parser(
 ) -> Result<DirectIndexRecord, DictionaryReadError> {
     let words = &sentence.words;
     let mut cursor = 0;
-    let subject = take_note_subject(sentence, &mut cursor)?;
+    let subject = take_note_logicalSubject(sentence, &mut cursor)?;
     let key = match subject {
         RecordSubject::Name(name) => {
             let offset = take_uint32(words, &mut cursor)?;

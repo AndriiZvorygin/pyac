@@ -16,12 +16,12 @@ use super::super::spelling::{
 use std::ops::Range;
 
 use super::value_determination::{
-    subject_end, take_textualMatter, take_uint32, take_vector, validityConfirmation_end,
+    logicalSubject_end, take_textualMatter, take_uint32, take_vector, validityConfirmation_end,
     validityConfirmation_word,
 };
 
 pub(crate) fn marker_parser(words: &[u16]) -> Result<String, DictionaryReadError> {
-    let mut cursor = subject_end(words, &PROFILE_SUBJECT)?;
+    let mut cursor = logicalSubject_end(words, &PROFILE_SUBJECT)?;
     let kind = take_textualMatter(words, &mut cursor)?;
     validityConfirmation_word(words, &mut cursor, ACCUSATIVE)?;
     validityConfirmation_end(words, &mut cursor)?;
@@ -41,7 +41,7 @@ pub(crate) fn take_numericalQuantity(
 pub(crate) fn metadata_parser(
     words: &[u16],
 ) -> Result<(DictionaryMetadata, usize, String, Option<u32>), DictionaryReadError> {
-    let mut cursor = subject_end(words, &PROFILE_SUBJECT)?;
+    let mut cursor = logicalSubject_end(words, &PROFILE_SUBJECT)?;
     let title = take_textualMatter(words, &mut cursor)?;
     validityConfirmation_word(words, &mut cursor, ACCUSATIVE)?;
     let revision_words = take_vector(words, &mut cursor)?;
@@ -105,7 +105,7 @@ pub(crate) fn tableOfContents_v4_parser(
     expected_ordinal: u16,
     role: &str,
 ) -> Result<DictionarySection, DictionaryReadError> {
-    let mut cursor = subject_end(words, &CONTENTS_SUBJECT)?;
+    let mut cursor = logicalSubject_end(words, &CONTENTS_SUBJECT)?;
     let ordinal = take_numericalQuantity(words, &mut cursor)?;
     validityConfirmation_word(words, &mut cursor, ACCUSATIVE)?;
     let range = take_vector(words, &mut cursor)?;
@@ -125,7 +125,7 @@ pub(crate) fn tableOfContents_v4_parser(
 pub(crate) fn tableOfContents_parser(
     words: &[u16],
 ) -> Result<DictionarySection, DictionaryReadError> {
-    let mut cursor = subject_end(words, &CONTENTS_SUBJECT)?;
+    let mut cursor = logicalSubject_end(words, &CONTENTS_SUBJECT)?;
     let role = take_textualMatter(words, &mut cursor)?;
     validityConfirmation_word(words, &mut cursor, ACCUSATIVE)?;
     let range = take_vector(words, &mut cursor)?;
@@ -145,7 +145,7 @@ pub(crate) fn tableOfContents_parser(
 pub(crate) fn localisation_parser(
     words: &[u16],
 ) -> Result<(Vec<u16>, Range<u32>, Range<u32>), DictionaryReadError> {
-    let mut cursor = subject_end(words, &INDEX_SUBJECT)?;
+    let mut cursor = logicalSubject_end(words, &INDEX_SUBJECT)?;
     if take_textualMatter(words, &mut cursor)? != "entry-location" {
         return Err(DictionaryReadError::InvalidRecord(
             "expected an entry-location posting",

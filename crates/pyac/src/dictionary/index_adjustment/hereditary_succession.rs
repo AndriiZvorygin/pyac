@@ -5,7 +5,7 @@ use super::super::lector::{DictionaryReadError, DictionarySection};
 use super::super::legal_record::INDEX_SUBJECT;
 use super::super::spelling::{ACCUSATIVE, COMITATIVE, DESTINATION, ESSIVE, INSTRUMENTAL, SOURCE};
 use super::super::understandable_hearing::{
-    read_sentence, subject_end, take_textualMatter, take_vector, validityConfirmation_end,
+    logicalSubject_end, read_sentence, take_textualMatter, take_vector, validityConfirmation_end,
     validityConfirmation_word,
 };
 use super::super::{ArgumentSlot, OperationSignatureKey};
@@ -22,7 +22,7 @@ pub(crate) fn lookup_legacy_surface<R: Read + Seek>(
     let normalized: String = surface.nfc().collect();
     let mut matches = Vec::new();
     for_each_sentence(source, section, limit, |_, words| {
-        let mut cursor = index_subject(words)?;
+        let mut cursor = index_logicalSubject(words)?;
         validityConfirmation_textualMatter(words, &mut cursor, ACCUSATIVE, "language-surface")?;
         let candidate_language = take_textualMatter(words, &mut cursor)?;
         validityConfirmation_word(words, &mut cursor, ESSIVE)?;
@@ -50,7 +50,7 @@ pub(crate) fn lookup_legacy_source<R: Read + Seek>(
 ) -> Result<Vec<Vec<u16>>, DictionaryReadError> {
     let mut matches = Vec::new();
     for_each_sentence(source, section, limit, |_, words| {
-        let mut cursor = index_subject(words)?;
+        let mut cursor = index_logicalSubject(words)?;
         validityConfirmation_textualMatter(words, &mut cursor, ACCUSATIVE, "external-source")?;
         let candidate_dataset = take_textualMatter(words, &mut cursor)?;
         validityConfirmation_word(words, &mut cursor, ESSIVE)?;
@@ -83,7 +83,7 @@ pub(crate) fn lookup_legacy_ruleSpecifiedDataProcessing<R: Read + Seek>(
 ) -> Result<Vec<Vec<u16>>, DictionaryReadError> {
     let mut matches = Vec::new();
     for_each_sentence(source, section, limit, |_, words| {
-        let mut cursor = index_subject(words)?;
+        let mut cursor = index_logicalSubject(words)?;
         validityConfirmation_textualMatter(words, &mut cursor, ACCUSATIVE, "operation-signature")?;
         let dispatch = take_vector(words, &mut cursor)?;
         validityConfirmation_word(words, &mut cursor, SOURCE)?;
@@ -119,8 +119,12 @@ pub(crate) fn for_each_sentence<R: Read + Seek>(
     }
     Ok(())
 }
-pub(crate) fn index_subject(words: &[u16]) -> Result<usize, DictionaryReadError> {
-    subject_end(words, &INDEX_SUBJECT)
+/// **logical-subject**, Pyac key `hpam syas` (Open English WordNet 2025
+/// `n:06321115-n`): *"(logic) the first term of a proposition"*. Returns the
+/// position just past the index record's subject, the first term of an index
+/// sentence.
+pub(crate) fn index_logicalSubject(words: &[u16]) -> Result<usize, DictionaryReadError> {
+    logicalSubject_end(words, &INDEX_SUBJECT)
 }
 /// **validity-confirmation**, Pyac identifier `syan hpot` (Open English WordNet 2025
 /// `v:00449245-v`): *"make valid or confirm the validity of"*. Confirms that the textual

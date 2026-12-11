@@ -21,10 +21,10 @@ pub(crate) use legal_record_sub::{
     localisation_parser, marker_parser, metadata_parser, take_numericalQuantity,
     tableOfContents_parser, tableOfContents_v4_parser,
 };
-pub(crate) use logical_subject::{RecordSubject, take_note_subject};
+pub(crate) use logical_subject::{RecordSubject, take_note_logicalSubject};
 pub(crate) use musical_phrase::{Sentence, read_sentence, read_sentence_v4};
 pub(crate) use top_position::{read_constituentUnit, validityConfirmation_frontMatter};
 pub(crate) use value_determination::{
-    subject_end, take_textualMatter, take_uint32, take_uint32_vector, take_vector,
+    logicalSubject_end, take_textualMatter, take_uint32, take_uint32_vector, take_vector,
     validityConfirmation_end, validityConfirmation_word,
 };

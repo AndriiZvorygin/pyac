@@ -9,7 +9,14 @@ use super::super::spelling::{
 };
 use crate::unembellished_statement::decode_quote_header;
 
-pub(crate) fn subject_end(words: &[u16], expected: &[u16]) -> Result<usize, DictionaryReadError> {
+/// **logical-subject**, Pyac key `hpam syas` (Open English WordNet 2025
+/// `n:06321115-n`): *"(logic) the first term of a proposition"*. Confirms the
+/// sentence's subject is the fixed `expected` key and returns the position just
+/// past its nominative case boundary.
+pub(crate) fn logicalSubject_end(
+    words: &[u16],
+    expected: &[u16],
+) -> Result<usize, DictionaryReadError> {
     // The `wo` quote is optional: it is written only when the first key word would
     // otherwise read as grammar, and the fixed subjects this is called with
     // (`lyin kwon`, `dvis hnok`, `lwat txik`) are lexical. Both spellings are the
@@ -23,7 +30,7 @@ pub(crate) fn subject_end(words: &[u16], expected: &[u16]) -> Result<usize, Dict
     }
     // `expected` is a fixed constant that never contains a structural marker, so
     // the value check is unambiguous here. Variable dict keys go through
-    // `take_note_subject`, which uses the boundary flags instead.
+    // `take_note_logicalSubject`, which uses the boundary flags instead.
     let case = start + expected.len();
     if words[case] != NOMINATIVE {
         return Err(DictionaryReadError::InvalidRecord(

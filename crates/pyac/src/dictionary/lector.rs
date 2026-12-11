@@ -347,13 +347,13 @@ fn is_v4_dictionaryEntry_metadata(
     key: &[u16],
 ) -> Result<bool, DictionaryReadError> {
     use super::understandable_hearing::{
-        RecordSubject, take_note_subject, take_textualMatter, take_vector,
+        RecordSubject, take_note_logicalSubject, take_textualMatter, take_vector,
         validityConfirmation_end, validityConfirmation_word,
     };
 
     let words = &sentence.words;
     let mut cursor = 0;
-    if take_note_subject(sentence, &mut cursor)? != RecordSubject::Name(key.to_vec()) {
+    if take_note_logicalSubject(sentence, &mut cursor)? != RecordSubject::Name(key.to_vec()) {
         return Ok(false);
     }
     let text_shapes: [&[u16]; 3] = [

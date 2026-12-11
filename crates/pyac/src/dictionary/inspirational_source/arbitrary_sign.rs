@@ -48,8 +48,8 @@ use super::super::spelling::{
     INSTRUMENTAL, MOODS, OPERATION_SIGNATURE, REALIS, SOURCE, TEXT_QUOTE,
 };
 use super::super::understandable_hearing::{
-    RecordSubject, Sentence, marker_parser, read_sentence, subject_end, take_note_subject,
-    take_textualMatter, take_vector, validityConfirmation_word,
+    RecordSubject, Sentence, logicalSubject_end, marker_parser, read_sentence,
+    take_note_logicalSubject, take_textualMatter, take_vector, validityConfirmation_word,
 };
 use crate::WORDS_PER_CODELET;
 
@@ -416,11 +416,11 @@ fn is_profile_sentence(sentence: &Sentence) -> bool {
 /// writer produces.
 fn read_profile_metadata(words: &[u16], kind: String) -> Result<DictionaryMetadata, GlyphError> {
     let malformed = || GlyphError::Shape("the metadata record is malformed");
-    // The profile subject is fixed, so `subject_end` can check it directly — the
+    // The profile subject is fixed, so `logicalSubject_end` can check it directly — the
     // same call `metadata_parser` makes. No boundary bitmap is needed for a subject
     // that cannot contain a grammar word.
-    let mut cursor =
-        subject_end(words, &PROFILE_SUBJECT).map_err(|_| GlyphError::Shape("metadata: subject"))?;
+    let mut cursor = logicalSubject_end(words, &PROFILE_SUBJECT)
+        .map_err(|_| GlyphError::Shape("metadata: subject"))?;
 
     let title =
         take_textualMatter(words, &mut cursor).map_err(|_| GlyphError::Shape("metadata: title"))?;
@@ -463,7 +463,7 @@ fn read_profile_metadata(words: &[u16], kind: String) -> Result<DictionaryMetada
 /// The key a declaration introduces.
 fn declaration_key(sentence: &Sentence) -> Result<Vec<u16>, GlyphError> {
     let mut cursor = 0;
-    match take_note_subject(sentence, &mut cursor) {
+    match take_note_logicalSubject(sentence, &mut cursor) {
         Ok(RecordSubject::Name(key))
             if sentence.words.get(cursor..)
                 == Some(&[DICTIONARY_ENTRY[0], DICTIONARY_ENTRY[1], DECLARATIVE][..]) =>

@@ -8,8 +8,8 @@ use crate::{CODELET_BYTES, HEADER_BYTES};
 use super::super::lector::DictionaryReadError;
 use super::super::spelling::{DESTINATION, ESSIVE, LOCATIVE, SOURCE, TEXT_QUOTE};
 use super::super::understandable_hearing::{
-    RecordSubject, Sentence, read_sentence_v4, take_note_subject, take_textualMatter, take_uint32,
-    take_vector, validityConfirmation_end, validityConfirmation_frontMatter,
+    RecordSubject, Sentence, read_sentence_v4, take_note_logicalSubject, take_textualMatter,
+    take_uint32, take_vector, validityConfirmation_end, validityConfirmation_frontMatter,
     validityConfirmation_word,
 };
 use super::{
@@ -46,7 +46,7 @@ pub fn decode_index_pack(bytes: &[u8]) -> Result<SidecarIndex, DictionaryReadErr
                     "sidecar ordinal overflow",
                 ))?;
         let mut cursor = 0;
-        let subject = take_note_subject(&sentence, &mut cursor)?;
+        let subject = take_note_logicalSubject(&sentence, &mut cursor)?;
 
         match subject {
             RecordSubject::Text(tag) => {

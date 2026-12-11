@@ -4,7 +4,7 @@
 //! Pyac key: `drin hput`. Dictionary lookup: *assistance that contributes to a result*.
 
 use super::LineShape;
-use crate::dictionary::understandable_hearing::{RecordSubject, take_note_subject};
+use crate::dictionary::understandable_hearing::{RecordSubject, take_note_logicalSubject};
 use crate::dictionary::inspirational_source::encode_line;
 use crate::dictionary::spelling::{
     CLAUSE_TAIL, DECLARATIVE, DEPENDENT_CLAUSE, DICTIONARY_ENTRY, LEGACY_COMPONENT,
@@ -18,7 +18,7 @@ pub(super) fn line_shape(line: &str) -> Option<LineShape> {
         if words.last() == Some(&DECLARATIVE) {
             let mut cursor = 0;
             let RecordSubject::Name(key_words) =
-                take_note_subject(&sentence, &mut cursor).ok()?
+                take_note_logicalSubject(&sentence, &mut cursor).ok()?
             else {
                 return Some(LineShape::Other);
             };
