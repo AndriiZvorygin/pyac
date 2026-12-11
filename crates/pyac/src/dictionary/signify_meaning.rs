@@ -123,7 +123,7 @@ fn value_at(words: &[u16], index: &mut usize) -> Option<String> {
         let end = (start + count).min(words.len());
         let text = String::from_utf16(&words[start..end]).unwrap_or_default();
         *index = end;
-        return Some(frame(&text));
+        return Some(framedEnclosure(&text));
     }
     if header.sort == 4 && header.scalar_bytes == 2 {
         let (count, start) = if header.explicit_vector_length {
@@ -145,11 +145,13 @@ fn value_at(words: &[u16], index: &mut usize) -> Option<String> {
     None
 }
 
-/// A text value as `zi.kyit.<payload>.kyit.zi`, escaping the close marker.
+/// **framed-enclosure**, Pyac key `blit tram` (`pyash dict from pyac "blit tram"`):
+/// *"enclose in a frame, as of a picture"*. A text value as `zi.kyit.<payload>.kyit.zi`,
+/// escaping the close marker.
 ///
 /// The same frame the record renderer writes for a text field, so a body's text
 /// and a record's text are spelled identically.
-fn frame(text: &str) -> String {
+fn framedEnclosure(text: &str) -> String {
     let close = format!(".{TEXT_KIND}.zi");
     let mut out = String::with_capacity(text.len() + 16);
     let mut rest = text;

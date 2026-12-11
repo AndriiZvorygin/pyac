@@ -111,8 +111,10 @@ fn needs_quote(word: u16) -> bool {
     pyac_vliw_core::text_encode::is_grammar(word)
 }
 
-/// A text value as `zi.kyit.<payload>.kyit.zi`, escaping the close marker.
-fn frame(text: &str) -> String {
+/// **framed-enclosure**, Pyac key `blit tram` (`pyash dict from pyac "blit tram"`):
+/// *"enclose in a frame, as of a picture"*. A text value as `zi.kyit.<payload>.kyit.zi`,
+/// escaping the close marker.
+fn framedEnclosure(text: &str) -> String {
     let close = format!(".{TEXT_KIND}.zi");
     let mut out = String::with_capacity(text.len() + 16);
     let mut rest = text;
@@ -176,22 +178,22 @@ fn write_profile(
     let _ = writeln!(
         out,
         "{head} {} {} {tail}",
-        frame(&metadata.kind),
+        framedEnclosure(&metadata.kind),
         word_spelling(ACCUSATIVE)
     );
     let revision = [metadata.revision as u16, (metadata.revision >> 16) as u16];
     let _ = writeln!(
         out,
         "{head} {} {} {} {} {} {} {} {} {} {} {tail}",
-        frame(&metadata.title),
+        framedEnclosure(&metadata.title),
         word_spelling(ACCUSATIVE),
         vector(&revision),
         word_spelling(ESSIVE),
-        frame(&metadata.languages.join(",")),
+        framedEnclosure(&metadata.languages.join(",")),
         word_spelling(SOURCE),
-        frame(&metadata.normalization_policy),
+        framedEnclosure(&metadata.normalization_policy),
         word_spelling(DESTINATION),
-        frame(PROFILE_VERSION_V9),
+        framedEnclosure(PROFILE_VERSION_V9),
         word_spelling(COMITATIVE)
     );
     Ok(())
@@ -224,9 +226,9 @@ fn place_dictionaryEntry(entry: &DictionaryVolumeEntry, out: &mut String) -> Res
         let _ = writeln!(
             out,
             "{} {} {} {} {} {}",
-            frame(&form.language),
+            framedEnclosure(&form.language),
             word_spelling(LANGUAGE),
-            frame(&form.surface),
+            framedEnclosure(&form.surface),
             word_spelling(ACCUSATIVE),
             verb,
             tail
@@ -241,9 +243,9 @@ fn place_dictionaryEntry(entry: &DictionaryVolumeEntry, out: &mut String) -> Res
         let _ = writeln!(
             out,
             "{} {} {} {} {} {}",
-            frame(&form.language),
+            framedEnclosure(&form.language),
             word_spelling(LANGUAGE),
-            frame(&form.surface),
+            framedEnclosure(&form.surface),
             word_spelling(ACCUSATIVE),
             verb,
             tail
@@ -267,13 +269,13 @@ fn place_dictionaryEntry(entry: &DictionaryVolumeEntry, out: &mut String) -> Res
         let _ = writeln!(
             out,
             "{} {} {} {} {} {} {} {} {} {} {}",
-            frame(&link.dataset),
+            framedEnclosure(&link.dataset),
             word_spelling(LANGUAGE),
-            frame(&link.release),
+            framedEnclosure(&link.release),
             word_spelling(SOURCE),
-            frame(&link.identifier),
+            framedEnclosure(&link.identifier),
             word_spelling(DESTINATION),
-            frame(&link.relation),
+            framedEnclosure(&link.relation),
             word_spelling(INSTRUMENTAL),
             word_spelling(SERIES_LINK[0]),
             word_spelling(SERIES_LINK[1]),
@@ -304,9 +306,9 @@ fn place_dictionaryEntry(entry: &DictionaryVolumeEntry, out: &mut String) -> Res
         let _ = writeln!(
             out,
             "{} {} {} {} {} {} {} {} {}",
-            frame(&gloss.language),
+            framedEnclosure(&gloss.language),
             word_spelling(LANGUAGE),
-            frame(&gloss.text),
+            framedEnclosure(&gloss.text),
             word_spelling(ACCUSATIVE),
             signify_meaning::spell_number(index),
             word_spelling(SEQUENCE_WAY_CASE),
@@ -361,7 +363,7 @@ fn place_dictionaryEntry(entry: &DictionaryVolumeEntry, out: &mut String) -> Res
                 body,
                 word_spelling(CLAUSE_TAIL),
                 word_spelling(SOURCE),
-                frame(handler),
+                framedEnclosure(handler),
                 word_spelling(INSTRUMENTAL),
                 word_spelling(OPERATION_SIGNATURE[0]),
                 word_spelling(OPERATION_SIGNATURE[1]),
