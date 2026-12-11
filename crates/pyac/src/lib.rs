@@ -294,7 +294,7 @@ pub fn encode_pack(codelets: &[[u16; WORDS_PER_CODELET]]) -> Result<Vec<u8>, Pya
     u32::try_from(total_bytes).map_err(|_| PyacError::TooManyCodelets)?;
     let mut bytes = vec![0; total_bytes];
 
-    front_matter::write(&mut bytes, FORMAT_VERSION)?;
+    front_matter::computerDataRecord(&mut bytes, FORMAT_VERSION)?;
 
     for (codelet_index, codelet) in codelets.iter().enumerate() {
         let start = HEADER_BYTES + codelet_index * CODELET_BYTES;

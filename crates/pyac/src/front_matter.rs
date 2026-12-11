@@ -126,8 +126,10 @@ pub const fn payload_computerAddress() -> usize {
     HEADER_BYTES
 }
 
-/// Copy the header codelet into the front of `bytes`.
-pub fn write(bytes: &mut [u8], version: u16) -> Result<(), PyacError> {
+/// **computer-data-record**, Pyac key `pwic dzan` (Open English WordNet 2025
+/// `v:01000931-v`): *"record data on a computer"*. Copy the header codelet into
+/// the front of `bytes`.
+pub fn computerDataRecord(bytes: &mut [u8], version: u16) -> Result<(), PyacError> {
     let codelet = frontMatter_constituentUnit(version)?;
     for (word, value) in codelet.iter().enumerate() {
         write_u16(bytes, word * 2, *value);
@@ -170,14 +172,14 @@ mod tests {
     #[test]
     fn a_frontMatter_round_trips_through_bytes() {
         let mut bytes = [0u8; HEADER_BYTES];
-        write(&mut bytes, 1).expect("writes");
+        computerDataRecord(&mut bytes, 1).expect("writes");
         assert_eq!(validityConfirmation(&bytes).expect("validates"), 1);
     }
 
     #[test]
     fn a_foreign_frontMatter_is_rejected() {
         let mut bytes = [0u8; HEADER_BYTES];
-        write(&mut bytes, 1).expect("writes");
+        computerDataRecord(&mut bytes, 1).expect("writes");
         // Corrupt the subject word (slot 1), not the version — a wrong version is a
         // different failure and has its own meaning.
         bytes[2] ^= 0xff;

@@ -161,7 +161,7 @@ pub fn decode_pyac_source(volume: &DictionaryVolume) -> Result<String, DecodeErr
 
 pub(super) fn dictionaryEntry_base(entry: &DictionaryVolumeEntry) -> Result<String, DecodeError> {
     let mut out = String::new();
-    write_declaration(&entry.identifier, &mut out)?;
+    computerDataRecord_declaration(&entry.identifier, &mut out)?;
     place_dictionaryEntry(entry, &mut out)?;
     Ok(out)
 }
@@ -199,11 +199,13 @@ fn write_profile(
     Ok(())
 }
 
-/// One entry's declaration: `<key> na tlat kwon ksuh`.
+/// **computer-data-record**, Pyac key `pwic dzan` (Open English WordNet 2025
+/// `v:01000931-v`): *"record data on a computer"*. One entry's declaration:
+/// `<key> na tlat kwon ksuh`.
 ///
 /// `tlat kwon` names the dictionary-entry record; its declaration owns the
 /// following ownerless, semantically typed rows until the next declaration.
-fn write_declaration(key: &[u16], out: &mut String) -> Result<(), DecodeError> {
+fn computerDataRecord_declaration(key: &[u16], out: &mut String) -> Result<(), DecodeError> {
     let head = note_head(key)?;
     let _ = writeln!(
         out,
