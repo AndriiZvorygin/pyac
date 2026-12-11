@@ -32,11 +32,17 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-10 20:40)
+## Current state (as of 2026-12-10 20:59)
 
 - branch: `dev-vocab`
-- naming gate: `found 500 violations` (teacher-verified after C32; `cargo test
+- naming gate: `found 497 violations` (teacher-verified after C33; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C33: PASS, gate 500 -> 497** (commit `87f0a7e`, signed off). Student chose
+  `signature` on its own — 18 names carry it, 3 as the sole ungrounded token —
+  grounding it as `signatureMark` via `srim` (*signature-mark*). The codebase
+  already uses `signatureMark`, so this completes grounding rather than coining.
+  3 sole-token names fully grounded; 15 multi-token names keep failing on other
+  tokens. 4.0M student / 266.2k teacher.
 - **C32: PASS, gate 503 -> 500** (commit `a3e648d`, signed off). Student chose
   `operation` on its own — the only high-payoff word with a grounded unique
   translation matching the code's sense — renaming the `operation` token in 12
