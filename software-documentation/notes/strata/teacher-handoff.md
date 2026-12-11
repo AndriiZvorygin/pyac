@@ -32,11 +32,23 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 06:10)
+## Current state (as of 2026-12-11 06:25)
 
 - branch: `dev-vocab`
-- naming gate: `found 434 violations` (teacher-verified after C56; `cargo test
+- naming gate: `found 431 violations` (teacher-verified after C57; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C57: PASS, gate 434 -> 431** (commit `d8e2636`, signed off; pre-sign-off
+  `2407d94`). Student chose `legacy` (sole ungrounded token in 3 names) ->
+  `bequest` via `hlen dlip` (*something bequeathed or handed down*),
+  re-evaluating C56's rejection of `bequest`: the `bequest.rs` module is
+  already cited as `hlen dlip`, so the legacy-index identifiers were aligned
+  to that existing citation (C47 existing-convention pattern) rather than
+  coined. One-token-multiple-senses (C38): `legacy` was left in the
+  old-wire/codelet-shape sites (`legacy_frame`, `legacy_wrap_payload`,
+  `implement_the_legacy_invert_shape`) where `bequest` does not fit. Renamed
+  7 identifiers + call sites across 6 files; added `hlen dlip` grounding doc
+  comments (audit failure stayed ["di"]). `pack` rejected after a family sweep
+  (physical senses only). 4.9M student / 943.1k teacher.
 - **C56: PASS, gate 436 -> 434** (commit `b203523`, signed off; pre-sign-off
   `f648ea0`). Student chose `subject` (sole ungrounded token in
   `take_note_subject` + `index_subject`, plus same-sense carrier `subject_end`)
