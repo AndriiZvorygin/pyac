@@ -556,7 +556,11 @@ pub(crate) fn vector_f64_lane_probe_constituentUnit(
     codelets
 }
 
-pub(crate) fn extremum_storage_probe(
+/// **extreme-point**, Pyac key `trum pcoc` (Open English WordNet 2025
+/// `n:08586694-n`): *"the point located farthest from the middle of something"*. Builds
+/// a storage-backed probe whose routine returns the planted minimum or maximum float32
+/// value, and returns the encoded pack with the expected result.
+pub(crate) fn extremePoint_storage_probe(
     output_type: u16,
     verb: [u16; 2],
 ) -> Result<(Vec<u8>, Vec<PyacValue>), Box<dyn std::error::Error>> {
@@ -719,9 +723,12 @@ pub(crate) fn extremum_storage_probe(
     Ok((pack, expected))
 }
 
-/// **minimum**, Pyac compound `psec bwit` (*"the smallest possible quantity"*),
-/// and maximum fixtures exercise first-tie behavior at full counted width.
-pub(crate) fn extremum_probe_constituentUnit(
+/// **extreme-point**, Pyac key `trum pcoc` (Open English WordNet 2025
+/// `n:08586694-n`): *"the point located farthest from the middle of something"*. Builds
+/// the constituent-unit probe for the extremum routine, whose **minimum** fixtures
+/// (`psec bwit`, *"the smallest possible quantity"*) and maximum fixtures exercise
+/// first-tie behavior at full counted width.
+pub(crate) fn extremePoint_probe_constituentUnit(
     output_type: u16,
     verb: [u16; 2],
 ) -> Vec<[u16; pyac::WORDS_PER_CODELET]> {

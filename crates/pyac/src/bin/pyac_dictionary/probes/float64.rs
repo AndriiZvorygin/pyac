@@ -190,15 +190,19 @@ pub(crate) fn wide_float64_reduction_probe(
 
 pub(crate) fn wide_float64_storage_argmin_probe()
 -> Result<(Vec<u8>, Value), Box<dyn std::error::Error>> {
-    wide_float64_storage_extremum_probe(true)
+    wide_float64_storage_extremePoint_probe(true)
 }
 
 pub(crate) fn wide_float64_storage_minimum_probe()
 -> Result<(Vec<u8>, Value), Box<dyn std::error::Error>> {
-    wide_float64_storage_extremum_probe(false)
+    wide_float64_storage_extremePoint_probe(false)
 }
 
-pub(crate) fn wide_float64_storage_extremum_probe(
+/// **extreme-point**, Pyac key `trum pcoc` (Open English WordNet 2025
+/// `n:08586694-n`): *"the point located farthest from the middle of something"*. Builds
+/// a wide float64 storage probe for the extremum routine, returning the selected
+/// extremum's index when `return_index` is set and its value otherwise.
+pub(crate) fn wide_float64_storage_extremePoint_probe(
     return_index: bool,
 ) -> Result<(Vec<u8>, Value), Box<dyn std::error::Error>> {
     const WORDS: usize = pyac::WORDS_PER_CODELET;

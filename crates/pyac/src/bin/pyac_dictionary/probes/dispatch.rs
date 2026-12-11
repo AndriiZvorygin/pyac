@@ -208,7 +208,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .collect::<String>();
     let excess_return_pack_hex = return_layout_failure_pack_hex(true)?;
     let inadequate_return_pack_hex = return_layout_failure_pack_hex(false)?;
-    let maximum_index_codelets = extremum_probe_constituentUnit(0x327e, [0xa9b2, 0xa831]);
+    let maximum_index_codelets = extremePoint_probe_constituentUnit(0x327e, [0xa9b2, 0xa831]);
     let maximum_index_pack_bytes = pyac::encode_pack(&maximum_index_codelets).map_err(|error| {
         io::Error::other(format!("maximum-index pack encoding failed: {error}"))
     })?;
@@ -234,7 +234,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
-    let maximum_value_codelets = extremum_probe_constituentUnit(0xaa6c, [0xa9b2, 0xa831]);
+    let maximum_value_codelets = extremePoint_probe_constituentUnit(0xaa6c, [0xa9b2, 0xa831]);
     let maximum_value_pack_bytes = pyac::encode_pack(&maximum_value_codelets).map_err(|error| {
         io::Error::other(format!("maximum-value pack encoding failed: {error}"))
     })?;
@@ -261,7 +261,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
-    let minimum_index_codelets = extremum_probe_constituentUnit(0x327e, [0xeb44, 0xa831]);
+    let minimum_index_codelets = extremePoint_probe_constituentUnit(0x327e, [0xeb44, 0xa831]);
     let minimum_index_pack_bytes = pyac::encode_pack(&minimum_index_codelets).map_err(|error| {
         io::Error::other(format!("minimum-index pack encoding failed: {error}"))
     })?;
@@ -287,7 +287,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
-    let minimum_value_codelets = extremum_probe_constituentUnit(0xaa6c, [0xeb44, 0xa831]);
+    let minimum_value_codelets = extremePoint_probe_constituentUnit(0xaa6c, [0xeb44, 0xa831]);
     let minimum_value_pack_bytes = pyac::encode_pack(&minimum_value_codelets).map_err(|error| {
         io::Error::other(format!("minimum-value pack encoding failed: {error}"))
     })?;
@@ -315,7 +315,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
     let (storage_maximum_index_pack_bytes, storage_maximum_index_result) =
-        extremum_storage_probe(0x327e, [0xa9b2, 0xa831])?;
+        extremePoint_storage_probe(0x327e, [0xa9b2, 0xa831])?;
     let [PyacValue::Unsigned(storage_maximum_index)] = storage_maximum_index_result.as_slice()
     else {
         return Err(io::Error::other(format!(
@@ -334,7 +334,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
     let (storage_minimum_value_pack_bytes, storage_minimum_value_result) =
-        extremum_storage_probe(0xaa6c, [0xeb44, 0xa831])?;
+        extremePoint_storage_probe(0xaa6c, [0xeb44, 0xa831])?;
     let [PyacValue::Float32(storage_minimum_bits)] = storage_minimum_value_result.as_slice() else {
         return Err(io::Error::other(format!(
             "CPU storage minimum-value probe returned unexpected values: {storage_minimum_value_result:?}"
