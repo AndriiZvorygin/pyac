@@ -264,7 +264,13 @@ fn read_regions(
     Ok(LiteralLayout { regions })
 }
 
-pub fn decode_date(words: &[u16; WORDS_PER_CODELET]) -> Result<DateInstruction, SemanticError> {
+/// **timestamp**, Pyac key `tyi2m` (Wiktionary `en_all_nopic_2026-08`):
+/// *"a variable containing the date and time at which an event occurred"*.
+/// The date literal's value, decoded from a uint quote with the 64-bit scalar
+/// thickness.
+pub fn decode_timestamp(
+    words: &[u16; WORDS_PER_CODELET],
+) -> Result<DateInstruction, SemanticError> {
     let layout = read_regions(words, &|word: u16| word == DATE_QUOTE)?;
     let region = &layout.regions[0];
     let mut epoch: u64 = 0;
@@ -274,20 +280,20 @@ pub fn decode_date(words: &[u16; WORDS_PER_CODELET]) -> Result<DateInstruction, 
     Ok(DateInstruction { epoch_ms: epoch })
 }
 
-pub fn implement_date(instruction: &DateInstruction) -> u64 {
+pub fn implement_timestamp(instruction: &DateInstruction) -> u64 {
     instruction.epoch_ms
 }
 
-pub fn implement_date_constituentUnit(
+pub fn implement_timestamp_constituentUnit(
     words: &[u16; WORDS_PER_CODELET],
 ) -> Result<u64, SemanticError> {
-    let instruction = decode_date(words)?;
-    Ok(implement_date(&instruction))
+    let instruction = decode_timestamp(words)?;
+    Ok(implement_timestamp(&instruction))
 }
 
 /// The canonical Pyash rendering of a date: a plain day when the value is
 /// midnight UTC, and the full ISO form otherwise.
-pub fn format_date(epoch_ms: u64) -> String {
+pub fn format_timestamp(epoch_ms: u64) -> String {
     let days = (epoch_ms / MILLISECONDS_PER_DAY) as i64;
     let millis_of_day = epoch_ms % MILLISECONDS_PER_DAY;
     let (year, month, day) = civil_from_days(days);
@@ -347,12 +353,12 @@ mod tests {
     ];
 
     #[test]
-    fn decode_and_implement_the_date_literal() {
+    fn decode_and_implement_the_timestamp_literal() {
         assert_eq!(
-            implement_date_constituentUnit(&DATE_CODELET),
+            implement_timestamp_constituentUnit(&DATE_CODELET),
             Ok(1_746_057_600_000)
         );
-        assert_eq!(format_date(1_746_057_600_000), "2025-05-01");
+        assert_eq!(format_timestamp(1_746_057_600_000), "2025-05-01");
     }
 
     #[test]
@@ -439,10 +445,10 @@ mod tests {
     }
 
     #[test]
-    fn rejects_a_date_constituentUnit_with_a_broken_head() {
+    fn rejects_a_timestamp_constituentUnit_with_a_broken_head() {
         let mut broken = DATE_CODELET;
         broken[0] = 0x0019;
-        let error = decode_date(&broken).expect_err("the head must match the layout");
+        let error = decode_timestamp(&broken).expect_err("the head must match the layout");
         assert_eq!(error.label(), "malformed-codelet");
     }
 

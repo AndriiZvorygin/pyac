@@ -7,7 +7,7 @@ use super::formal_event::implement_shared_programlet_with_parallelism;
 use crate::semantic::SemanticError;
 use crate::{
     PackExecutionError, PyacPack, PyacValue, VectorElements,
-    implement_cluster_section_with_storage, implement_date_constituentUnit,
+    implement_cluster_section_with_storage, implement_timestamp_constituentUnit,
     implement_vector_constituentUnit, prepare_storage_section,
 };
 
@@ -188,7 +188,7 @@ pub fn implement_cluster_with_parallelism(
                             source,
                         })?,
                 );
-            } else if let Ok(value) = implement_date_constituentUnit(codelet) {
+            } else if let Ok(value) = implement_timestamp_constituentUnit(codelet) {
                 values.push(PyacValue::DateEpochMs(value));
             } else if let Ok(value) = implement_vector_constituentUnit(codelet) {
                 values.push(PyacValue::Vector(value));
