@@ -81,7 +81,7 @@ pub(super) fn replace_grammar_unique(
     // 2. Replace unique translations for grammar case markers.
     let mut replaced = 0usize;
     for entry in &mut volume.entries {
-        let key_str = key_to_string(&entry.identifier);
+        let key_str = key_to_spelling(&entry.identifier);
         
         // Check if this is a grammar case marker
         if let Some(short_term) = grammar_mappings.get(key_str.as_str()) {
@@ -112,8 +112,11 @@ pub(super) fn replace_grammar_unique(
     }))
 }
 
-/// Convert a key (slice of u16) to its string representation.
-fn key_to_string(key: &[u16]) -> String {
+/// **spelling**, Pyac key `jlin` (Open English WordNet 2025 `n:06364852-n`):
+/// *"forming words with letters according to the principles underlying
+/// accepted usage"*. Converts a key (slice of u16) to its Pyac spelling; a
+/// word that does not decode falls back to hex.
+fn key_to_spelling(key: &[u16]) -> String {
     key.iter()
         .map(|&word| {
             let mut buffer = [0u8; 8];
