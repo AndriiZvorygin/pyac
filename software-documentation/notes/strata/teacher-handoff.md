@@ -32,11 +32,22 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 08:09)
+## Current state (as of 2026-12-11 08:40)
 
 - branch: `dev-vocab`
-- naming gate: `found 428 violations` (teacher-verified after C59; `cargo test
+- naming gate: `found 426 violations` (teacher-verified after C60; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C60: PASS, gate 428 -> 426** (commit `e295e75`, signed off; pre-sign-off
+  `7face4c`). Student chose `find` (sole ungrounded token in `find_next_note` +
+  `find_bequest_localisation`, plus 4 same-sense multi-token carriers) ->
+  `locateAttempt` via `tsoc fret` (*locate-attempt*, "try to locate or discover"),
+  completing the repo's existing gate-passing `locateAttempt*` convention (C25/C55
+  pattern — completing an existing convention beats coining). Renamed 6 function
+  names + all call sites across 6 files; added `tsoc fret` grounding doc comments
+  to fourth_musical_interval.rs functions (audit failure stayed ["di"] — key was
+  already cited 5x in tree with external links). Rejected pack/offsets/invert/
+  canonical/compare/prepare/frame with fresh dict-view evidence; lemma->lexeme
+  rejected as sense shift. 5.0M student / 326.3k teacher.
 - **C59: PASS, gate 429 -> 428** (commit `32bd9fe`, signed off; pre-sign-off
   `ce48c6b`). Student chose `compile` (sole ungrounded token in
   `compile_from_glyph`, source.rs) -> `existingMaterialCompilation` via
