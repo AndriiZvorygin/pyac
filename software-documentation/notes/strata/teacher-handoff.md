@@ -32,11 +32,22 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 00:05)
+## Current state (as of 2026-12-11 00:22)
 
 - branch: `dev-vocab`
-- naming gate: `found 458 violations` (teacher-verified after C43; `cargo test
+- naming gate: `found 455 violations` (teacher-verified after C44; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C44: PASS, gate 458 -> 455** (commit `df34dfa`, signed off; pre-sign-off
+  `99b78b6`). Student chose `location` (3 sole-token + 1 multi-token carrier).
+  Key grounding move: `dict-view.sh location` shows no bare `location` unique
+  translation, but `tcas pyap` carries `location` as a *lexical form* and its
+  unique translation is `localisation` ("a determination of the place where
+  something is") — a clean sense match for `localisation(key)` determining an
+  entry's codelet range. Re-evaluated C9's re-pointing-era rejection and C40's
+  evidence-free set-aside; re-swept the family (position/site/place/spot/area/
+  region). Renamed 4 function names + `tcas pyap` doc citation; preserved data
+  strings (`"entry-location"`, `--location`, pyac-vliw-core's `word_location`).
+  6 files, +21/−19. 7.3M student / 444.0k teacher.
 - **C43: PASS, gate 462 -> 458** (commit `051b814`, signed off; pre-sign-off
   `f40af9f`). Student chose `date` (6 names, 4 sole-token) and re-evaluated C38's
   rejection — C38 had found only *verb* senses for `date`, but a family sweep
@@ -141,12 +152,12 @@ it, and keeps going. The student does the renames; the teacher does not edit
   (C35) — unlike C28/C30, where orphans left uncommitted renames to verify-and-land.
 - **A/B (effort arms, clean student-selected runs):** high — C31 −2/2.7M
   (1.35M tok per violation), C33 −3/4.0M (1.33M), C36 −2/6.3M (3.15M), C38
-  −3/4.8M (1.60M), C40 −3/4.6M (1.53M), C42 −2/5.8M (2.90M); xhigh — C32
-  −3/3.8M (1.27M), C35 −3/5.2M (1.73M), C37 −14/10.1M (0.72M), C39 −4/7.3M
-  (1.83M), C41 −4/5.2M (1.30M), C43 −4/7.2M (1.80M). Tokens-per-violation is
-  dominated by payoff size (the ~2.6M fixed overhead amortized over N cleared
-  names), so it measures word choice more than effort arm. Keep alternating; do
-  not over-read.
+  −3/4.8M (1.60M), C40 −3/4.6M (1.53M), C42 −2/5.8M (2.90M), C44 −3/7.3M
+  (2.43M); xhigh — C32 −3/3.8M (1.27M), C35 −3/5.2M (1.73M), C37 −14/10.1M
+  (0.72M), C39 −4/7.3M (1.83M), C41 −4/5.2M (1.30M), C43 −4/7.2M (1.80M).
+  Tokens-per-violation is dominated by payoff size (the ~2.6M fixed overhead
+  amortized over N cleared names), so it measures word choice more than effort
+  arm. Keep alternating; do not over-read.
 - **C33: PASS, gate 500 -> 497** (commit `87f0a7e`, signed off). Student chose
   `signature` on its own — 18 names carry it, 3 as the sole ungrounded token —
   grounding it as `signatureMark` via `srim` (*signature-mark*). The codebase

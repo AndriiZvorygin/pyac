@@ -69,7 +69,10 @@ literal-term view has blind spots:
 So when a word looks dead, widen the search (related terms, families, glosses)
 before ruling it out. **Never call a word ungrounded without running `dict-view.sh`
 on it** — words that read as project-specific or internal can still carry grounded
-translations, and words that look general may carry none.
+translations, and words that look general may carry none. When `dict-view.sh`
+returns an entry, read that entry's *unique translation* — it may differ from the
+word you searched (C44: `location` is a lexical form of `tcas pyap`, whose unique
+translation is `localisation`); the unique translation is the grounded target.
 
 **Old records carry pre-pivot mappings.** Mappings in the run tally and in old
 commit messages (e.g. `validate` → `order`) predate the no-re-pointing mechanism
