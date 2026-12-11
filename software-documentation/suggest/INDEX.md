@@ -9,6 +9,7 @@ Running log of articles, suggestions, and documents sorted through. Each entry l
 | 2026-12-10 | Mixture-of-Depths Attention (MoDA) — fact-check of the "10x smarter" post | [X post @CrazyShyyt](https://x.com/CrazyShyyt/status/2130921550362849720) + [arXiv 2603.15619](https://arxiv.org/abs/2603.15619) | sorted | [2026-12-10-moda-mixture-of-depths-attention.md](2026-12-10-moda-mixture-of-depths-attention.md) |
 | 2026-12-10 | Qwen-SVG — real Qwen project (code as shared multimodal representation); reaction tweet oversold it | [X post @QwenDevs](https://x.com/QwenDevs/status/2131039897607946344) + [X post @heRiverYY](https://x.com/heRiverYY/status/2130983155314413882) | sorted | [2026-12-10-qwen-svg-code-multimodal.md](2026-12-10-qwen-svg-code-multimodal.md) |
 | 2026-12-10 | Induced emotion & LLM decision-making (IGT) — real study, overstated framing | [X post @HowToPrompt__](https://x.com/HowToPrompt__/status/2130956936279687297) + [arXiv 2607.12631](https://arxiv.org/abs/2607.12631) | sorted | [2026-12-10-induced-emotion-llm-decision.md](2026-12-10-induced-emotion-llm-decision.md) |
+| 2026-12-11 | Sage-Evolve-35B — real model (Shanghai AI Lab self-evolving MoE); post mostly accurate, two generous framings | [X post @heRiverYY](https://x.com/heRiverYY/status/2131229989391466555) + [HF internlm/Sage-Evolve-35B](https://huggingface.co/internlm/Sage-Evolve-35B) | sorted | [2026-12-11-sage-evolve-35b.md](2026-12-11-sage-evolve-35b.md) |
 
 ## Status legend
 - `captured` — raw notes saved

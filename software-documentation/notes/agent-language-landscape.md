@@ -77,6 +77,32 @@ evidential tags.
 - **KQML** (1990s) — the agent-communication protocol FIPA-ACL replaced.
 - **Interlingua / Interlingue** — auxiliary languages for passive intelligibility.
 
+## The other "for agents" category: programming languages
+
+A SearXNG sweep (tsoc.liberit.ca, 2026-12-11) surfaced a distinct cluster the first draft
+of this note missed: **programming languages designed for AI agents to author code** —
+token-optimized, agent-friendly syntax, structured diagnostics. These are not conlangs for
+communication; they are languages whose *primary user is an agent*.
+
+- **GENT** (gentlang.org) — "The Programming Language for AI Agents."
+- **ilo** (ilo-lang.ai) — a token-optimized open-source language for agents, named from
+  Toki Pona for "tool" (~120 words).
+- **AINL** (ainativelang.com) — "AI Native Lang," a graph-first system for AI-oriented
+  workflow generation and execution.
+- **Pel** (arXiv 2505.13453) — a language for orchestrating agent societies.
+- **Zero** (Vercel, open-sourced 2026-05) — a language "designed with agents as the primary
+  user," with structured diagnostics and capability-based I/O.
+- **agentlanguages.dev** — a community catalogue of exactly this category.
+
+Separately, the **emergent** side: agents inventing their own languages (Schmidt Sciences'
+GlossoGen; the "neuralese" / "Gibberlink" stories). Those are not designed languages — they
+are the phenomenon the designed ones react to.
+
+Pyac/GI-OS is in neither category. It is not a language for agents to *write code in* (that
+is GENT/ilo/Zero), nor an emergent agent dialect. It is a compiled OS whose dictionary is the
+executable core. The agent-language crowd optimizes the *interface* between humans/agents and
+code; this repo makes the language itself the machine.
+
 ## Where we sit
 
 If the question is "what is the closest competitor," the honest answer is: **no
@@ -95,3 +121,5 @@ borrowing; neither is a threat to the compiled-core position.
 - SOLAIKOR: https://solaikor.com/ + github.com/solaikor/soraivel (reviewed 2026-12-10).
 - Lojban, Toki Pona, FIPA-ACL, Esperanto: general reference knowledge; word counts
   approximate.
+- "Programming languages for AI agents" cluster: SearXNG sweep via tsoc.liberit.ca,
+  2026-12-11.
