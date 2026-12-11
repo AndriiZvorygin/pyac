@@ -33,11 +33,20 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 18:21)
+## Current state (as of 2026-12-11 18:37)
 
 - branch: `dev-vocab`
-- naming gate: `found 388 violations` (teacher-verified after C74; `cargo test
+- naming gate: `found 384 violations` (teacher-verified after C75; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C75: PASS, gate 388 -> 384** (commit `e4b18ac`, signed off; pre-sign-off
+  `b0d1d95`). Student chose `shard` (sole ungrounded token in 4 identifiers; doc comment already
+  cited `drec pfun` for the shard concept — C25/C38/C41 citation-alignment) -> `separatePart`
+  via `drec pfun` (*separate-part*, "a separate part of a whole"). Renamed
+  shard_computerFileName/shard_prefix/shard_prefix_from_computerFileName/is_shard_computerFileName
+  + test fn. 6 files (+51/-43). Rejected incomplete-piece (shard is a complete partition),
+  broken-off-piece, natural-portion, share-portion, distance-piece. **Process note**: the student
+  exited mid-run once leaving uncommitted work in the tree; the teacher messaged it to resume and
+  complete rather than discarding (never discard uncommitted work). 4.6M student / 1.8M teacher.
 - **C74: PASS, gate 390 -> 388** (commit `a27076f`, signed off; pre-sign-off
   `b9f2abf`). Student chose `file` (two sole carriers + strongest grounding signal: C18 already
   grounded computerFile via `kyut hfas` in same file) -> `computerFile`/`computerFileName` via
