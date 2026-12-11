@@ -154,6 +154,12 @@ clean tree; leave it), `git diff --check` (clean), rustfmt on the files you edit
 only (never `cargo fmt --all --check`; beware submodule recursion — a focused rename
 should not reformat the tree), and a naming-gate re-run showing the drop.
 
+**Doc citations can shift the known failure.** Adding a doc-comment Pyac
+citation to a renamed identifier can move the `cited_concept_senses` failure off
+the "di" assertion (C45 hit this and removed the citation; C48 avoided it). That
+audit test is pre-existing-broken — prefer the known "di" failure over a
+citation that perturbs it.
+
 **Width drift from a longer name (C35 tactic):** renaming to a longer unique
 translation can push existing lines past rustfmt's column limit. Hand-wrap only
 the lines your rename pushed over — check the result against `rustfmt` output on
