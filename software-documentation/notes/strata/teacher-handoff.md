@@ -32,11 +32,23 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 08:40)
+## Current state (as of 2026-12-11 09:07)
 
 - branch: `dev-vocab`
-- naming gate: `found 426 violations` (teacher-verified after C60; `cargo test
+- naming gate: `found 422 violations` (teacher-verified after C61; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C61: PASS, gate 426 -> 422** (commit `71565be`, signed off; pre-sign-off
+  `1d36925`). Student chose `invert` (sole ungrounded token in 4 identifiers + 1
+  multi-token carrier) -> `additiveInverse` via `qrat hcen` (*additive-inverse*,
+  "one of a pair of numbers whose sum is zero"). Re-evaluated C38-C60 rejections:
+  prior runs only considered `invertible`/`multiplicative-inverse`/`position-reversal`;
+  the fitting entry never surfaced under `dict-view.sh invert` because its lexical
+  surface is "additive inverse" (C23/C27 literal-view blind spot). Found via family
+  sweeps (additive/negative/negate/opposite/reciprocal/negation) + lookup-entry.
+  Renamed 5 function names + all call sites across 4 files; added `qrat hcen`
+  grounding doc comments (audit failure stayed ["di"]). Rejected pack/offsets/u16/
+  float/pyac/canonical/frame/prepare/compare/cite/extremum with fresh evidence.
+  11.2M student / 1.4M teacher.
 - **C60: PASS, gate 428 -> 426** (commit `e295e75`, signed off; pre-sign-off
   `7face4c`). Student chose `find` (sole ungrounded token in `find_next_note` +
   `find_bequest_localisation`, plus 4 same-sense multi-token carriers) ->
