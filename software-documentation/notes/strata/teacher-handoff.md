@@ -33,11 +33,19 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 17:41)
+## Current state (as of 2026-12-11 17:58)
 
 - branch: `dev-vocab`
-- naming gate: `found 392 violations` (teacher-verified after C72; `cargo test
+- naming gate: `found 390 violations` (teacher-verified after C73; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C73: PASS, gate 392 -> 390** (commit `a0b85cb`, signed off; pre-sign-off
+  `b1ad4d8`). Student chose `extremum` (sole ungrounded token in two probe functions + co-carrier
+  in one) -> `extremePoint` via `trum pcoc` (*extreme-point*, "the point located farthest from the
+  middle of something"; extremum is a lexical form — C44 pattern). Renamed extremum->extremePoint
+  in three probe functions + updated all 8 call sites. Added `trum pcoc` grounding doc comments.
+  3 files (+24/-13). Rejected lower-limit/upper-limit/minimum/maximum (one-sided, narrow to min or
+  max; probes exercise both), limit-point (a limit, not an extremum), extreme-quantity (excessive,
+  not min/max). Did not re-litigate pack BLOCKED from C71. 8.5M student / 489.0k teacher.
 - **C72: PASS, gate 394 -> 392** (commit `b89ad1f`, signed off; pre-sign-off
   `ff0204c`). Student chose `write` (sole ungrounded token in two names — write_declaration +
   front_matter::write) -> `computerDataRecord` via `pwic dzan` (*computer-data-record*, "record
