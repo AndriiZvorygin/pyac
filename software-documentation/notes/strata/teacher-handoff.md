@@ -32,11 +32,23 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 09:50)
+## Current state (as of 2026-12-11 10:26)
 
 - branch: `dev-vocab`
-- naming gate: `found 420 violations` (teacher-verified after C62; `cargo test
+- naming gate: `found 414 violations` (teacher-verified after C63; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C63: PASS, gate 420 -> 414** (commit `61feea5`, signed off; pre-sign-off
+  `44d4a54`). Student chose `offset`/`offsets` (sole ungrounded token in 13 gated
+  identifiers, all with one sense: position identifying where information is stored)
+  -> `computerAddress` via `kyut hdiis` (*computer-address*, "the code that identifies
+  where a piece of information is stored"). Re-evaluated C62 rejection on literal view
+  alone; gloss sweep found the fit. Renamed token in 12 definitions + all call sites
+  across 19 files (+80/-52); added `kyut hdiis` grounding doc comments to 4 functions,
+  extended 2 existing doc comments. Plural->singular per C26 (gate matches exact unique
+  translation computer-address). Six sole-token carriers cleared; seven multi-word
+  carriers keep their other ungrounded words but offset token is gone from all. Rejected
+  pack (7 sole carriers — physical senses only), offshoot/beginning/compensating-equivalent
+  (C62 literal-view candidates — none fits stored-position sense). 11.1M student / 472.4k teacher.
 - **C62: PASS, gate 422 -> 420** (commit `50850d7`, signed off; pre-sign-off
   `abb8794`). Student chose `frame` (sole ungrounded token in 2 private render
   helpers sharing identical sense) -> `framedEnclosure` via `blit tram`
