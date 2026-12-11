@@ -474,7 +474,7 @@ fn cited_concept_senses_resolve_to_external_source_links_and_glosses() {
 /// function produces readable English from a signature.
 #[test]
 fn function_names_are_pyash_english_signature_renderings() {
-    use pyac::dictionary::{OperationSignature, OperationParameter, ArgumentSlot, signatureMark_to_pyash_english};
+    use pyac::dictionary::{OperationSignature, OperationParameter, ArgumentSlot, signatureMark_to_pyash_englishLanguage};
     use pyac_vliw_core::word_code::encode;
     use std::collections::HashMap;
     
@@ -500,7 +500,7 @@ fn function_names_are_pyash_english_signature_renderings() {
         rust_handler: None,
     };
     
-    let name = signatureMark_to_pyash_english(&signature, &lookup);
+    let name = signatureMark_to_pyash_englishLanguage(&signature, &lookup);
     
     // The name should include all parts: argument type + case, verb, mood.
     assert!(name.contains("convert"), "name should contain verb translation");

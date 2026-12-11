@@ -71,7 +71,7 @@ impl std::error::Error for EncodeFromEnglishError {}
 ///
 /// # Returns
 /// Number of codelets written, or an error if resolution/encoding fails.
-pub fn encode_program_from_english(
+pub fn encode_program_from_englishLanguage(
     volume_path: &Path,
     english_text: &str,
     codelets: &mut [[u32; CODELET_WIDTH]],

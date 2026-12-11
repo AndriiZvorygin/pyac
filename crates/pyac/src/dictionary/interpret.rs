@@ -430,7 +430,7 @@ fn signatureMark_sentence_words(signature: &super::operation_signature::Operatio
 ///
 /// The lookup table maps Pyac spellings to their English unique translations or
 /// translations. Words not found in the dictionary are kept as their Pyac spelling.
-pub fn signatureMark_to_pyash_english(
+pub fn signatureMark_to_pyash_englishLanguage(
     signature: &super::operation_signature::OperationSignature,
     lookup: &std::collections::HashMap<String, String>,
 ) -> String {
@@ -460,7 +460,7 @@ pub fn validityConfirmation_function_name_against_signatureMark(
     signature: &super::operation_signature::OperationSignature,
     lookup: &std::collections::HashMap<String, String>,
 ) -> Result<(), String> {
-    let expected = signatureMark_to_pyash_english(signature, lookup);
+    let expected = signatureMark_to_pyash_englishLanguage(signature, lookup);
     
     // Check that the function name contains the key components.
     // The name should include at least the verb and mood translations.

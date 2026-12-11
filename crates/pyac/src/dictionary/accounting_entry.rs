@@ -201,13 +201,13 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     /// The reference volume is the authority; this is the projection a consumer
     /// needs to build its own lookup table from it. Atoms come back as a
     /// one-word key, compounds as a multi-word key.
-    pub fn entries_with_english(
+    pub fn entries_with_englishLanguage(
         &mut self,
     ) -> Result<Vec<(Vec<u16>, Vec<String>)>, DictionaryReadError> {
         let keys = self.canonical_keys()?;
         let mut out = Vec::with_capacity(keys.len());
         for key in keys {
-            let forms = self.english_forms(&key)?;
+            let forms = self.englishLanguage_forms(&key)?;
             out.push((key, forms));
         }
         Ok(out)
@@ -217,7 +217,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     /// A lexical-form sentence is
     /// `name <key> su, text "<language>" as, text "<surface>" from, ...`.
     /// Values precede their case words, so the language text comes before `ESSIVE`.
-    fn english_forms(&mut self, key: &[u16]) -> Result<Vec<String>, DictionaryReadError> {
+    fn englishLanguage_forms(&mut self, key: &[u16]) -> Result<Vec<String>, DictionaryReadError> {
         self.lexical_forms_for_key(key, "en")
     }
 

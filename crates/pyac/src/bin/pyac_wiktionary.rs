@@ -120,7 +120,7 @@ pub fn plan(
 fn fetch(work: &Work) -> Option<Candidate> {
     if let Some((release, identifier)) = &work.existing {
         let html = get_article(identifier)?;
-        let glosses = first_english_glosses(&html);
+        let glosses = first_englishLanguage_glosses(&html);
         if glosses.is_empty() {
             return None;
         }
@@ -145,7 +145,7 @@ fn fetch(work: &Work) -> Option<Candidate> {
                 let Some(html) = get_article(&page_id) else {
                     continue;
                 };
-                let glosses = first_english_glosses(&html);
+                let glosses = first_englishLanguage_glosses(&html);
                 if glosses.is_empty() {
                     continue;
                 }
@@ -184,7 +184,7 @@ fn get_article(identifier: &str) -> Option<String> {
         .then(|| String::from_utf8_lossy(&output.stdout).into_owned())
 }
 
-fn first_english_glosses(html: &str) -> Vec<String> {
+fn first_englishLanguage_glosses(html: &str) -> Vec<String> {
     let Some(english) = html.find("<h2 id=\"English\">") else {
         return Vec::new();
     };

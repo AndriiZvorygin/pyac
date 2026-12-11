@@ -19,7 +19,7 @@ use std::fmt::Write;
 /// *"convert code into ordinary language"*. The volume is the code; this is the
 /// ordinary language. Entries are distributed into `<prefix>.en.pya` files under
 /// the output directory, mirroring the glyph shard naming scheme.
-pub(super) fn decode_to_english(
+pub(super) fn decode_to_englishLanguage(
     args: &[String],
 ) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 2 || args.len() == 3) {

@@ -10,7 +10,7 @@ use std::fs::File;
 use std::path::Path;
 
 use pyac::dictionary::{
-    read_dictionary, signatureMark_to_pyash_english,
+    read_dictionary, signatureMark_to_pyash_englishLanguage,
     validityConfirmation_function_name_against_signatureMark,
 };
 use pyac_vliw_core::word_code;

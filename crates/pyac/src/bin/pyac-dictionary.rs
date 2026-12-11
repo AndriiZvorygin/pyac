@@ -170,7 +170,7 @@ fn implement(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
         "fix-root-words" => fix_root_words::fix_root_words(args)?,
         "fix-prepositions" => fix_prepositions::fix_prepositions(args)?,
         "fix-unique-violations" => fix_unique_violations::fix_unique_violations(args)?,
-        "decode-to-english" => decode_to_english::decode_to_english(args)?,
+        "decode-to-english" => decode_to_english::decode_to_englishLanguage(args)?,
         "lookup-entry" => lookup_dictionaryEntry::lookup_dictionaryEntry(args)?,
         "duplicate-groups" => duplicate_groups::duplicate_groups(args)?,
         "enforce-naming" => enforce_naming::enforce_naming(args)?,
