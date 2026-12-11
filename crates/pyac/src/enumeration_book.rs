@@ -30,7 +30,9 @@ pub enum CatalogError {
 }
 
 impl CatalogError {
-    pub fn code(&self) -> &'static str {
+    /// **label**, Pyac compound `tyec dlut` (*"a brief description given for
+    /// purposes of identification"*): the short designator naming this error.
+    pub fn label(&self) -> &'static str {
         match self {
             Self::InvalidSource | Self::MissingHeader => "invalid-catalog-text",
             Self::InvalidSentence(_) => "invalid-catalog-sentence",

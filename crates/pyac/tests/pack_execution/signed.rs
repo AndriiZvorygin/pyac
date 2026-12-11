@@ -233,7 +233,7 @@ fn mixed_pack_failure_reports_the_original_codelet_index() {
     let error = implement_cluster(&pack).expect_err("unknown codelet is unsupported");
     assert_eq!(error.index, 1);
     assert_eq!(error.source, SemanticError::UnsupportedCodelet);
-    assert_eq!(error.code(), "unsupported-codelet");
+    assert_eq!(error.label(), "unsupported-codelet");
 }
 
 #[test]

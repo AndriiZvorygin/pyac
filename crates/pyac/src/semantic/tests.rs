@@ -32,7 +32,7 @@ mod tests {
         let mut noisy = ONE_PLUS;
         noisy[9] = 1;
         let error = decode_numericalQuantity_plus(&noisy).expect_err("tail must be zero");
-        assert_eq!(error.code(), "nonzero-tail");
+        assert_eq!(error.label(), "nonzero-tail");
     }
 
     fn arithmetic_codelet(operator: NumericOperator, ob: u16, to: u16) -> [u16; WORDS_PER_CODELET] {

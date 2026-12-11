@@ -437,7 +437,7 @@ mod tests {
         let mut broken = DATE_CODELET;
         broken[0] = 0x0019;
         let error = decode_date(&broken).expect_err("the head must match the layout");
-        assert_eq!(error.code(), "malformed-codelet");
+        assert_eq!(error.label(), "malformed-codelet");
     }
 
     #[test]
@@ -445,6 +445,6 @@ mod tests {
         let mut noisy = VECTOR_CODELET;
         noisy[7] = 1;
         let error = decode_vector(&noisy).expect_err("the tail must be zero");
-        assert_eq!(error.code(), "nonzero-tail");
+        assert_eq!(error.label(), "nonzero-tail");
     }
 }

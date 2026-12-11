@@ -94,8 +94,10 @@ pub struct NumericPackExecutionError {
 }
 
 impl NumericPackExecutionError {
-    pub fn code(&self) -> &'static str {
-        self.source.code()
+    /// **label**, Pyac compound `tyec dlut` (*"a brief description given for
+    /// purposes of identification"*): the short designator naming this error.
+    pub fn label(&self) -> &'static str {
+        self.source.label()
     }
 }
 
@@ -177,8 +179,10 @@ where
 }
 
 impl PackExecutionError {
-    pub fn code(&self) -> &'static str {
-        self.source.code()
+    /// **label**, Pyac compound `tyec dlut` (*"a brief description given for
+    /// purposes of identification"*): the short designator naming this error.
+    pub fn label(&self) -> &'static str {
+        self.source.label()
     }
 }
 
@@ -195,7 +199,9 @@ impl Display for PackExecutionError {
 impl std::error::Error for PackExecutionError {}
 
 impl PyacError {
-    pub fn code(&self) -> &'static str {
+    /// **label**, Pyac compound `tyec dlut` (*"a brief description given for
+    /// purposes of identification"*): the short designator naming this error.
+    pub fn label(&self) -> &'static str {
         match self {
             Self::TooManyCodelets => "too-many-codelets",
             Self::TruncatedPack => "truncated-pack",

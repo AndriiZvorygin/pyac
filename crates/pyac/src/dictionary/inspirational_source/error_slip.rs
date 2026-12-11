@@ -34,7 +34,9 @@ pub enum SourceError {
     },
 }
 impl SourceError {
-    pub fn code(&self) -> &'static str {
+    /// **label**, Pyac compound `tyec dlut` (*"a brief description given for
+    /// purposes of identification"*): the short designator naming this error.
+    pub fn label(&self) -> &'static str {
         match self {
             Self::Unsupported { .. } => "unsupported-source-sentence",
             Self::Orphan { .. } => "orphan-entry-record",

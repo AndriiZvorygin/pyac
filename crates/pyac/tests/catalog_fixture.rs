@@ -71,5 +71,5 @@ fn rejects_noisy_catalog_rows_with_a_stable_error() {
     let noisy = CATALOG.replace("be codelet ya", "be codelet noise");
     let error = catalog_pya_parser(&noisy).expect_err("noisy row must be rejected");
     assert!(matches!(error, CatalogError::InvalidSentence(_)));
-    assert_eq!(error.code(), "invalid-catalog-sentence");
+    assert_eq!(error.label(), "invalid-catalog-sentence");
 }

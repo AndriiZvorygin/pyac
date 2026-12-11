@@ -66,7 +66,7 @@ fn rejects_invalid_headers_with_stable_codes() {
     let mut bad_subject = bytes.clone();
     bad_subject[2] ^= 0xff;
     assert_eq!(
-        decode_pack(&bad_subject).unwrap_err().code(),
+        decode_pack(&bad_subject).unwrap_err().label(),
         "invalid-header"
     );
 
@@ -74,7 +74,7 @@ fn rejects_invalid_headers_with_stable_codes() {
     let mut bad_version = bytes.clone();
     write_u16(&mut bad_version, 8, 2);
     assert_eq!(
-        decode_pack(&bad_version).unwrap_err().code(),
+        decode_pack(&bad_version).unwrap_err().label(),
         "unsupported-version"
     );
 }
@@ -85,7 +85,7 @@ fn rejects_truncation() {
     // than by a declared number agreeing with itself.
     let bytes = encode_pack(&[ONE_PLUS]).expect("fixture fits");
     assert_eq!(
-        decode_pack(&bytes[..31]).unwrap_err().code(),
+        decode_pack(&bytes[..31]).unwrap_err().label(),
         "truncated-pack",
         "a partial header"
     );
@@ -93,7 +93,7 @@ fn rejects_truncation() {
     // A payload that is not a whole number of codelets is a length mismatch.
     let ragged = &bytes[..bytes.len() - 1];
     assert_eq!(
-        decode_pack(ragged).unwrap_err().code(),
+        decode_pack(ragged).unwrap_err().label(),
         "length-mismatch",
         "a payload cut mid-codelet"
     );
@@ -124,5 +124,5 @@ fn preserves_the_failed_codelet_index() {
         implement_numericalQuantity_arithmetic_cluster(&pack).expect_err("unknown operator");
 
     assert_eq!(error.index, 1);
-    assert_eq!(error.code(), "unsupported-operator");
+    assert_eq!(error.label(), "unsupported-operator");
 }

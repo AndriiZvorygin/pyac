@@ -192,12 +192,12 @@ fn shared_pack_runtime_reports_fixed16_range_errors() {
     };
     let overflow = decode_pack(&encode_pack(&[arithmetic(u16::MAX, 1, 0x8a64)]).unwrap()).unwrap();
     assert_eq!(
-        implement_cluster(&overflow).unwrap_err().code(),
+        implement_cluster(&overflow).unwrap_err().label(),
         "fixed16-domain"
     );
     let underflow = decode_pack(&encode_pack(&[arithmetic(0, 1, 0xabd2)]).unwrap()).unwrap();
     assert_eq!(
-        implement_cluster(&underflow).unwrap_err().code(),
+        implement_cluster(&underflow).unwrap_err().label(),
         "fixed16-domain"
     );
 }
@@ -209,12 +209,12 @@ fn shared_pack_runtime_rejects_non_finite_f32_values_and_results() {
     ];
     let pack = decode_pack(&encode_pack(&[infinity]).expect("pack fits")).expect("pack decodes");
     let error = implement_cluster(&pack).expect_err("infinity is rejected");
-    assert_eq!(error.code(), "non-finite-float");
+    assert_eq!(error.label(), "non-finite-float");
 
     let overflow = float_arithmetic(f32::MAX, 2.0, 0xec90);
     let pack = decode_pack(&encode_pack(&[overflow]).expect("pack fits")).expect("pack decodes");
     let error = implement_cluster(&pack).expect_err("overflow is rejected");
-    assert_eq!(error.code(), "non-finite-float");
+    assert_eq!(error.label(), "non-finite-float");
 }
 
 #[test]

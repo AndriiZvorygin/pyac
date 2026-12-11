@@ -71,7 +71,7 @@ fn conditional_pack_rejects_an_unimplemented_predicate_shape() {
         .expect_err("arithmetic is not a conditional predicate");
 
     assert_eq!(error.index, 0);
-    assert_eq!(error.code(), "malformed-branch");
+    assert_eq!(error.label(), "malformed-branch");
 }
 
 #[test]
