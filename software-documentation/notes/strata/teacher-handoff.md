@@ -32,11 +32,21 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 09:07)
+## Current state (as of 2026-12-11 09:50)
 
 - branch: `dev-vocab`
-- naming gate: `found 422 violations` (teacher-verified after C61; `cargo test
+- naming gate: `found 420 violations` (teacher-verified after C62; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C62: PASS, gate 422 -> 420** (commit `50850d7`, signed off; pre-sign-off
+  `abb8794`). Student chose `frame` (sole ungrounded token in 2 private render
+  helpers sharing identical sense) -> `framedEnclosure` via `blit tram`
+  (*framed-enclosure*, "enclose in a frame, as of a picture"). Renamed both
+  definitions + all 17 call sites across interpret.rs and signify_meaning.rs;
+  added `blit tram` grounding doc comments. `take_zi_frame` left unrenamed
+  (reverse sense — parsing not constructing, per C38). Rejected pack/offsets/
+  canonical/pyac/reader/compare/prepare/write/score/usage/profile/projection/
+  postings/dependency/extremum/fail/mood/lemma/build/apply/root/cite/verb with
+  fresh evidence. 5.1M student / 1.1M teacher.
 - **C61: PASS, gate 426 -> 422** (commit `71565be`, signed off; pre-sign-off
   `1d36925`). Student chose `invert` (sole ungrounded token in 4 identifiers + 1
   multi-token carrier) -> `additiveInverse` via `qrat hcen` (*additive-inverse*,
