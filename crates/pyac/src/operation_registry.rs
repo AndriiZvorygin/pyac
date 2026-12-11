@@ -110,7 +110,7 @@ fn register_builtins(_reg: &mut OperationRegistry) {
 
 /// Build an [`OperationSignatureKey`] from its components.
 /// This is a convenience wrapper since the key constructor sorts arguments.
-pub fn make_signature_key(
+pub fn make_signatureMark_key(
     verb: Vec<u16>,
     mood: Vec<u16>,
     arguments: Vec<ArgumentSlot>,
@@ -130,7 +130,7 @@ mod tests {
     }
 
     #[test]
-    fn signature_key_construction_sorts_arguments() {
+    fn signatureMark_key_construction_sorts_arguments() {
         let arg_a = ArgumentSlot {
             grammatical_case: vec![0x245e], // ACCUSATIVE
             noun_class: vec![0x1234],
@@ -140,8 +140,8 @@ mod tests {
             noun_class: vec![0x5678],
         };
 
-        let key1 = make_signature_key(vec![0xe8c9], vec![0x5217], vec![arg_a.clone(), arg_b.clone()]);
-        let key2 = make_signature_key(vec![0xe8c9], vec![0x5217], vec![arg_b, arg_a]);
+        let key1 = make_signatureMark_key(vec![0xe8c9], vec![0x5217], vec![arg_a.clone(), arg_b.clone()]);
+        let key2 = make_signatureMark_key(vec![0xe8c9], vec![0x5217], vec![arg_b, arg_a]);
 
         // Both should produce the same sorted key.
         assert_eq!(key1, key2);

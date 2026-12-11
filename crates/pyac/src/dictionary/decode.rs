@@ -496,7 +496,7 @@ mod operation_signature_tests {
     use super::*;
 
     #[test]
-    fn signature_type_precedes_its_name_tag() {
+    fn signatureMark_type_precedes_its_name_tag() {
         let word = |spelling| pyac_vliw_core::word_code::encode(spelling).unwrap();
         let words = [
             word("tyeh"),
@@ -517,7 +517,7 @@ mod operation_signature_tests {
     }
 
     #[test]
-    fn signature_name_tag_must_follow_its_type_words() {
+    fn signatureMark_name_tag_must_follow_its_type_words() {
         let word = |spelling| pyac_vliw_core::word_code::encode(spelling).unwrap();
         let words = [
             word("gi"),
@@ -536,7 +536,7 @@ mod operation_signature_tests {
     }
 
     #[test]
-    fn signature_reads_result_types_from_the_clause() {
+    fn signatureMark_reads_result_types_from_the_clause() {
         let word = |spelling| pyac_vliw_core::word_code::encode(spelling).unwrap();
         let words = [
             word("bluh"),
@@ -556,7 +556,7 @@ mod operation_signature_tests {
     }
 
     #[test]
-    fn glyph_signature_row_round_trips_its_result_type() {
+    fn glyph_signatureMark_row_round_trips_its_result_type() {
         let word = |spelling| pyac_vliw_core::word_code::encode(spelling).unwrap();
         let (_, signature) = super::super::inspirational_source::encode_line(
             "la bluh swih tlic ksik tyac tu ko so nyak srim li",
@@ -586,7 +586,7 @@ mod operation_signature_tests {
     }
 
     #[test]
-    fn packed_vector_ruleSpecifiedDataProcessing_signature_rows_are_rejected() {
+    fn packed_vector_ruleSpecifiedDataProcessing_signatureMark_rows_are_rejected() {
         let word = |spelling| pyac_vliw_core::word_code::encode(spelling).unwrap();
         let dispatch = [
             1,

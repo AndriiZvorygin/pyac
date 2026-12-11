@@ -37,7 +37,7 @@ pub use incomplete_piece::{
     DictionaryParts, PROFILE_SOURCE_FILE, PartsError, apportion_volume, assemble_parts,
     shard_file_name,
 };
-pub use interpret::{decode_pyac_source, signature_to_pyash_english, validate_function_name_against_signature};
+pub use interpret::{decode_pyac_source, signatureMark_to_pyash_english, validate_function_name_against_signatureMark};
 pub use lector::{DictionaryFileReader, DictionaryReadError, DictionarySection};
 pub use interpretation_of_thought::DecodeError;
 pub use musical_inversion::{ReverseUniqueIndex, UniqueResolution};

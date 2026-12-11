@@ -430,7 +430,7 @@ fn signatureMark_sentence_words(signature: &super::operation_signature::Operatio
 ///
 /// The lookup table maps Pyac spellings to their English unique translations or
 /// translations. Words not found in the dictionary are kept as their Pyac spelling.
-pub fn signature_to_pyash_english(
+pub fn signatureMark_to_pyash_english(
     signature: &super::operation_signature::OperationSignature,
     lookup: &std::collections::HashMap<String, String>,
 ) -> String {
@@ -455,12 +455,12 @@ pub fn signature_to_pyash_english(
 /// Returns `Ok(())` if the name contains all the expected components from the signature,
 /// or an error describing what's missing. This is used by the naming convention guard test
 /// to ensure that function names are derived from their signatures.
-pub fn validate_function_name_against_signature(
+pub fn validate_function_name_against_signatureMark(
     function_name: &str,
     signature: &super::operation_signature::OperationSignature,
     lookup: &std::collections::HashMap<String, String>,
 ) -> Result<(), String> {
-    let expected = signature_to_pyash_english(signature, lookup);
+    let expected = signatureMark_to_pyash_english(signature, lookup);
     
     // Check that the function name contains the key components.
     // The name should include at least the verb and mood translations.
@@ -508,7 +508,7 @@ mod operation_signature_tests {
     use super::*;
 
     #[test]
-    fn results_render_inside_the_signature_clause() {
+    fn results_render_inside_the_signatureMark_clause() {
         let word = |spelling| pyac_vliw_core::word_code::encode(spelling).unwrap();
         let signature = super::super::operation_signature::OperationSignature {
             verb: vec![word("tyac")],

@@ -474,7 +474,7 @@ fn cited_concept_senses_resolve_to_external_source_links_and_glosses() {
 /// function produces readable English from a signature.
 #[test]
 fn function_names_are_pyash_english_signature_renderings() {
-    use pyac::dictionary::{OperationSignature, OperationParameter, ArgumentSlot, signature_to_pyash_english};
+    use pyac::dictionary::{OperationSignature, OperationParameter, ArgumentSlot, signatureMark_to_pyash_english};
     use pyac_vliw_core::word_code::encode;
     use std::collections::HashMap;
     
@@ -500,7 +500,7 @@ fn function_names_are_pyash_english_signature_renderings() {
         rust_handler: None,
     };
     
-    let name = signature_to_pyash_english(&signature, &lookup);
+    let name = signatureMark_to_pyash_english(&signature, &lookup);
     
     // The name should include all parts: argument type + case, verb, mood.
     assert!(name.contains("convert"), "name should contain verb translation");
@@ -512,7 +512,7 @@ fn function_names_are_pyash_english_signature_renderings() {
 /// components from its operation signature. This test verifies both success and failure cases.
 #[test]
 fn validate_function_name_against_signature_works() {
-    use pyac::dictionary::{OperationSignature, OperationParameter, ArgumentSlot, validate_function_name_against_signature};
+    use pyac::dictionary::{OperationSignature, OperationParameter, ArgumentSlot, validate_function_name_against_signatureMark};
     use pyac_vliw_core::word_code::encode;
     use std::collections::HashMap;
     
@@ -539,11 +539,11 @@ fn validate_function_name_against_signature_works() {
     
     // A name that contains all components should pass.
     let good_name = "accusative dependent_clause_marker convert deontic";
-    assert!(validate_function_name_against_signature(good_name, &signature, &lookup).is_ok());
+    assert!(validate_function_name_against_signatureMark(good_name, &signature, &lookup).is_ok());
     
     // A name missing the verb should fail.
     let bad_name = "accusative dependent_clause_marker deontic";
-    let result = validate_function_name_against_signature(bad_name, &signature, &lookup);
+    let result = validate_function_name_against_signatureMark(bad_name, &signature, &lookup);
     assert!(result.is_err());
     assert!(result.unwrap_err().contains("convert"));
 }
@@ -604,7 +604,7 @@ fn enforce_naming_finds_violations_in_real_volume() {
                 let function_name = handler.split("::").nth(1).unwrap_or(handler);
                 
                 // Validate - this should fail for bare verb names.
-                if pyac::dictionary::validate_function_name_against_signature(
+                if pyac::dictionary::validate_function_name_against_signatureMark(
                     function_name,
                     signature,
                     &lookup,

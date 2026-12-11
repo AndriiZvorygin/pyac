@@ -206,7 +206,7 @@ impl DictionaryIndex {
                 ))
         });
         operation_postings.sort_unstable_by(|left, right| {
-            operation_signature::compare_signatures(
+            operation_signature::compare_signatureMark(
                 &entries[left.entry_index].operation_signatures[left.signature_index],
                 &entries[right.entry_index].operation_signatures[right.signature_index],
             )
@@ -259,12 +259,12 @@ impl DictionaryIndex {
     }
 
     /// Matches verb, mood, and the unordered case/type argument set.
-    pub fn by_ruleSpecifiedDataProcessing_signature(
+    pub fn by_ruleSpecifiedDataProcessing_signatureMark(
         &self,
         key: &OperationSignatureKey,
     ) -> impl Iterator<Item = (&DictionaryEntry, &OperationSignature)> {
         let start = self.operation_postings.partition_point(|posting| {
-            operation_signature::compare_signature_to_key(
+            operation_signature::compare_signatureMark_to_key(
                 &self.entries[posting.entry_index].operation_signatures[posting.signature_index],
                 key,
             )
@@ -273,7 +273,7 @@ impl DictionaryIndex {
         self.operation_postings[start..]
             .iter()
             .take_while(move |posting| {
-                operation_signature::compare_signature_to_key(
+                operation_signature::compare_signatureMark_to_key(
                     &self.entries[posting.entry_index].operation_signatures
                         [posting.signature_index],
                     key,
@@ -376,7 +376,7 @@ fn order_dictionaryEntry(
         return Err(DictionaryIndexError::EmptyKey);
     }
     for signature in &entry.operation_signatures {
-        if let Some(reason) = operation_signature::validate_signature(signature) {
+        if let Some(reason) = operation_signature::validate_signatureMark(signature) {
             return Err(DictionaryIndexError::InvalidOperationSignature {
                 key: entry.identifier.clone(),
                 reason,

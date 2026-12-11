@@ -154,7 +154,7 @@ pub(super) struct OperationPosting {
     pub(super) signature_index: usize,
 }
 
-pub(super) fn validate_signature(signature: &OperationSignature) -> Option<&'static str> {
+pub(super) fn validate_signatureMark(signature: &OperationSignature) -> Option<&'static str> {
     if signature.verb.is_empty() || signature.mood.is_empty() {
         return Some("verb and mood keys must be present");
     }
@@ -201,7 +201,7 @@ pub(super) fn validate_signature(signature: &OperationSignature) -> Option<&'sta
     None
 }
 
-pub(super) fn compare_signatures(
+pub(super) fn compare_signatureMark(
     left: &OperationSignature,
     right: &OperationSignature,
 ) -> Ordering {
@@ -211,7 +211,7 @@ pub(super) fn compare_signatures(
         .then_with(|| compare_arguments(&left.arguments, &right.arguments))
 }
 
-pub(super) fn compare_signature_to_key(
+pub(super) fn compare_signatureMark_to_key(
     signature: &OperationSignature,
     key: &OperationSignatureKey,
 ) -> Ordering {
@@ -236,10 +236,10 @@ fn compare_arguments(left: &[OperationParameter], right: &[OperationParameter]) 
 
 impl DictionaryIndex {
     /// Returns all entries matching the same structural signature, ignoring documentation labels.
-    pub fn ruleSpecifiedDataProcessing_signature_entries(
+    pub fn ruleSpecifiedDataProcessing_signatureMark_entries(
         &self,
         key: &OperationSignatureKey,
     ) -> impl Iterator<Item = &DictionaryEntry> {
-        self.by_ruleSpecifiedDataProcessing_signature(key).map(|(entry, _)| entry)
+        self.by_ruleSpecifiedDataProcessing_signatureMark(key).map(|(entry, _)| entry)
     }
 }

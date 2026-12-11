@@ -188,7 +188,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             .map_or(Ok(Vec::new()), |keys| index.offsets_for_keys(keys))
     }
 
-    pub fn lookup_ruleSpecifiedDataProcessing_signature(
+    pub fn lookup_ruleSpecifiedDataProcessing_signatureMark(
         &mut self,
         key: &OperationSignatureKey,
     ) -> Result<Vec<u32>, DictionaryReadError> {

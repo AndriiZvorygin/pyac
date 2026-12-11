@@ -210,7 +210,7 @@ pub(crate) fn encode_line(
     line_number: usize,
 ) -> Result<(Vec<[u16; WORDS_PER_CODELET]>, Sentence), GlyphError> {
     let tokens = line.split_whitespace().collect::<Vec<_>>();
-    if let Some((clause_end, handler_frame)) = ruleSpecifiedDataProcessing_signature_parts(&tokens) {
+    if let Some((clause_end, handler_frame)) = ruleSpecifiedDataProcessing_signatureMark_parts(&tokens) {
         let (sentence, raw_text) =
             signatureMark_sentence(&tokens, clause_end, handler_frame, line_number)?;
         let boundaries = sentence
@@ -259,7 +259,7 @@ pub(crate) fn encode_line(
 /// Locate a signature clause whose type words are written directly, without a
 /// `wo` quote word. Signature fields have a fixed structure, so grammar words in
 /// these positions are data by position.
-fn ruleSpecifiedDataProcessing_signature_parts<'a>(tokens: &[&'a str]) -> Option<(usize, Option<&'a str>)> {
+fn ruleSpecifiedDataProcessing_signatureMark_parts<'a>(tokens: &[&'a str]) -> Option<(usize, Option<&'a str>)> {
     if tokens.first() != Some(&"la") {
         return None;
     }
@@ -483,7 +483,7 @@ mod operation_signature_encoder_tests {
     use super::*;
 
     #[test]
-    fn normal_sentence_encoder_matches_unambiguous_signature_codelets() {
+    fn normal_sentence_encoder_matches_unambiguous_signatureMark_codelets() {
         for line in [
             "la tyeh gi ma tyac tu ko so nyak srim li",
             "la bluh swih tlic ksik tyac tu ko so nyak srim li",
