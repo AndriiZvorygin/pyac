@@ -128,7 +128,7 @@ pub fn glyph_informationSource_parser(text: &str) -> Result<DictionaryVolume, Gl
         // The test is the **verb**, not the subject: `pyac` is also a real dictionary
         // entry, so its declaration and records begin with the same subject. Only the
         // header carries the `hyif hwus` verb.
-        if is_header_sentence(&sentence) {
+        if is_frontMatter_sentence(&sentence) {
             continue;
         }
 
@@ -382,7 +382,7 @@ fn text_frame_parser(frame: &str) -> Option<String> {
 /// The header is `pyac na do hyik mwah hyif hwus li`. Its subject is `pyac`, which is
 /// also a real dictionary entry, so the subject cannot identify it — the verb can.
 /// The header's verb is `hyif hwus`, and no record carries that.
-fn is_header_sentence(sentence: &Sentence) -> bool {
+fn is_frontMatter_sentence(sentence: &Sentence) -> bool {
     let words = &sentence.words;
     words.first() == Some(&crate::front_matter::HEADER_SUBJECT)
         && words.windows(2).any(|pair| {

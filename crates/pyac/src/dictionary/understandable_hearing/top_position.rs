@@ -13,7 +13,7 @@ use std::io::{Read, Seek, SeekFrom};
 /// the file length, which is what makes a truncated pack detectable: under the old
 /// struct, `count` and `total_bytes` could both lie in the same direction and the
 /// header check passed.
-pub(crate) fn validityConfirmation_header(
+pub(crate) fn validityConfirmation_frontMatter(
     header: &[u8; HEADER_BYTES],
     file_bytes: u64,
 ) -> Result<u32, DictionaryReadError> {

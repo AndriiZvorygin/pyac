@@ -10,7 +10,7 @@ use super::lookup_index::load_or_rebuild;
 use super::lector::{DictionaryFileReader, DictionaryReadError, DictionarySection, ProfileRecords};
 use super::understandable_hearing::{
     Sentence, marker_parser, metadata_parser, tableOfContents_parser, tableOfContents_v4_parser,
-    read_sentence, validityConfirmation_header, validityConfirmation_section,
+    read_sentence, validityConfirmation_frontMatter, validityConfirmation_section,
     validityConfirmation_section_v4, validityConfirmation_section_v5,
 };
 use super::legal_record::{
@@ -37,7 +37,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         // The count comes from the header sentence plus the real file length, so a
         // truncated pack fails here rather than mid-stream.
         let actual_bytes = source.seek(SeekFrom::End(0))?;
-        let count = validityConfirmation_header(&header, actual_bytes)?;
+        let count = validityConfirmation_frontMatter(&header, actual_bytes)?;
         let ProfileRecords {
             kind,
             marker_count,
