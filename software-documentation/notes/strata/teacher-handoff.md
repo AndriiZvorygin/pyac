@@ -22,7 +22,8 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | goal | DSH goal `goal-3e3d04ec-eff7-4e5b-9186-dcb0ca62d250` |
 | this handoff | `software-documentation/notes/strata/teacher-handoff.md` |
 | run log (TSV) | `software-documentation/notes/strata/records/auto-rename.tsv` |
-| task prompt given to students | `software-documentation/notes/strata/task-vocabulary-rename.md` — the in-repo duty file, refreshed with lessons before every dispatch; its git history is the version record (no `/tmp` copy, so a reboot cannot lose the task) |
+| task prompt given to students | `software-documentation/notes/strata/task-vocabulary-rename.md` — the in-repo duty file for rename loop, refreshed with lessons before every dispatch; its git history is the version record (no `/tmp` copy, so a reboot cannot lose the task) |
+| vocabulary split duty file | `software-documentation/notes/strata/task-vocabulary-split.md` — for multi-synset defect fixes; documents compound-first policy and shard-structure-is-not-a-constraint lesson |
 | rename rule / rubric | `software-documentation/notes/strata/task-vocabulary-rename.md`, `software-documentation/notes/strata/rubric.md`, `software-documentation/notes/strata/task-template.md` |
 | optional shell loop (NOT used) | `scripts/strata-rename-loop.sh` — dry-run only reference; do not use as the driver |
 | ratio measurement | `scripts/ratio.sh` |
