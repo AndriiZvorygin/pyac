@@ -165,7 +165,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     ) -> Result<Option<Range<u32>>, DictionaryReadError> {
         if !self.version_four && !self.version_five && !self.version_eight {
             return Ok(self
-                .find_bequest_localisation(key)?
+                .locateAttempt_bequest_localisation(key)?
                 .map(|(_, definition)| definition));
         }
         let Some(entry_range) = self.localisation(key)? else {
@@ -219,7 +219,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     ) -> Result<Vec<[u16; WORDS_PER_CODELET]>, DictionaryReadError> {
         if !self.version_four && !self.version_five && !self.version_eight {
             let range = self
-                .find_bequest_continuousInterval_by_offset(offset)?
+                .locateAttempt_bequest_continuousInterval_by_offset(offset)?
                 .ok_or(DictionaryReadError::InvalidRecord(
                     "legacy entry offset is not indexed",
                 ))?;

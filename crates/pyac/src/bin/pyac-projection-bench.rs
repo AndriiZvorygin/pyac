@@ -767,7 +767,7 @@ fn parallelExperimentCheck(
 ) -> Result<(), Box<dyn Error>> {
     let expected: Value = serde_json::from_slice(&fs::read(directory.join("expected.json"))?)?;
     let response: Value = serde_json::from_slice(&fs::read(response_path)?)?;
-    let result = find_execution_result(&response)
+    let result = locateAttempt_execution_result(&response)
         .ok_or_else(|| format!("Housekeeper response has no VLIW result: {response}"))?;
     let backend = result["backend"].as_str().unwrap_or("unknown");
     let device = result["device"].as_str().unwrap_or("unknown");
@@ -840,7 +840,7 @@ fn parallelExperimentCheck_rowwise(
     let expected: Value =
         serde_json::from_slice(&fs::read(directory.join("matrix-row.expected.json"))?)?;
     let response: Value = serde_json::from_slice(&fs::read(response_path)?)?;
-    let result = find_execution_result(&response)
+    let result = locateAttempt_execution_result(&response)
         .ok_or_else(|| format!("Housekeeper response has no VLIW result: {response}"))?;
     let backend = result["backend"].as_str().unwrap_or("unknown");
     let device = result["device"].as_str().unwrap_or("unknown");
@@ -916,8 +916,8 @@ fn parallelExperimentCheck_sweep(
         return Err("CPU reference metadata has an invalid matrix sweep shape".into());
     }
     let response: Value = serde_json::from_slice(&fs::read(response_path)?)?;
-    let result =
-        find_execution_result(&response).ok_or("Housekeeper response has no VLIW result")?;
+    let result = locateAttempt_execution_result(&response)
+        .ok_or("Housekeeper response has no VLIW result")?;
     let backend = result["backend"].as_str().unwrap_or("unknown");
     let device = result["device"].as_str().unwrap_or("unknown");
     let expected_device = std::env::var("PYAC_PROJECTION_EXPECTED_DEVICE").unwrap_or_default();
@@ -1013,15 +1013,15 @@ fn kernel_timing(result: &Value) -> Option<f64> {
     result.get("runtimeTimingMs")?.get("kernelGpuMs")?.as_f64()
 }
 
-fn find_execution_result(value: &Value) -> Option<&Value> {
+fn locateAttempt_execution_result(value: &Value) -> Option<&Value> {
     if value.get("values").is_some_and(Value::is_array)
         && value.get("backend").is_some_and(Value::is_string)
     {
         return Some(value);
     }
     match value {
-        Value::Object(object) => object.values().find_map(find_execution_result),
-        Value::Array(array) => array.iter().find_map(find_execution_result),
+        Value::Object(object) => object.values().find_map(locateAttempt_execution_result),
+        Value::Array(array) => array.iter().find_map(locateAttempt_execution_result),
         _ => None,
     }
 }

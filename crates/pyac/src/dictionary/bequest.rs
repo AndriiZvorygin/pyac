@@ -21,7 +21,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     ) -> Result<Vec<u32>, DictionaryReadError> {
         let mut offsets = Vec::with_capacity(keys.len());
         for key in keys {
-            let Some((entry, _)) = self.find_bequest_localisation(key)? else {
+            let Some((entry, _)) = self.locateAttempt_bequest_localisation(key)? else {
                 return Err(DictionaryReadError::MissingEntry(key.clone()));
             };
             offsets.push(entry.start);
@@ -34,7 +34,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     /// `n:13284678-n`): *"something bequeathed or handed down"*. Finds the entry
     /// and definition ranges recorded for `key` in the bequest entry-location
     /// index.
-    pub(super) fn find_bequest_localisation(
+    pub(super) fn locateAttempt_bequest_localisation(
         &mut self,
         key: &[u16],
     ) -> Result<Option<(Range<u32>, Range<u32>)>, DictionaryReadError> {
@@ -57,7 +57,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     /// **bequest**, Pyac key `hlen dlip` (Open English WordNet 2025
     /// `n:13284678-n`): *"something bequeathed or handed down"*. Finds the bequest
     /// entry range that begins at `offset` in the entry-location index.
-    pub(super) fn find_bequest_continuousInterval_by_offset(
+    pub(super) fn locateAttempt_bequest_continuousInterval_by_offset(
         &mut self,
         offset: u32,
     ) -> Result<Option<Range<u32>>, DictionaryReadError> {

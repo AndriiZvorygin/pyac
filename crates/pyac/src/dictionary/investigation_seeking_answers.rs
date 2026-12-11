@@ -31,7 +31,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             return Ok(Some(start..end));
         }
         if !self.version_four {
-            return Ok(self.find_bequest_localisation(key)?.map(|(entry, _)| entry));
+            return Ok(self.locateAttempt_bequest_localisation(key)?.map(|(entry, _)| entry));
         }
         let section = self.section("canonical-index")?;
         let entries = self.section("entries")?;

@@ -37,7 +37,7 @@ pub(crate) fn lookup_v4_note<R: Read + Seek>(
     let mut high = section.codelet_start + section.codelet_count;
     while low < high {
         let probe = low + (high - low) / 2;
-        let Some(record) = find_next_note(source, section, probe, high)? else {
+        let Some(record) = locateAttempt_next_note(source, section, probe, high)? else {
             high = probe;
             continue;
         };
@@ -106,7 +106,7 @@ pub(crate) fn next_canonical_offset_after<R: Read + Seek>(
     while low < high {
         let probe = low + (high - low) / 2;
         let Some((record_start, record)) =
-            find_canonical_note_at_or_before(source, section, probe)?
+            locateAttempt_canonical_note_at_or_before(source, section, probe)?
         else {
             high = probe;
             continue;
@@ -135,7 +135,11 @@ pub(crate) fn next_canonical_offset_after<R: Read + Seek>(
     }
     Ok(None)
 }
-pub(crate) fn find_canonical_note_at_or_before<R: Read + Seek>(
+/// **locate-attempt**, Pyac key `tsoc fret` (Open English WordNet 2025
+/// `v:01318273-v`): *"try to locate or discover, or try to establish the
+/// existence of"*. Walks back from `probe` to the record start at or before
+/// it, and returns the canonical index record stored there.
+pub(crate) fn locateAttempt_canonical_note_at_or_before<R: Read + Seek>(
     source: &mut R,
     section: &DictionarySection,
     probe: u32,
@@ -155,7 +159,11 @@ pub(crate) fn find_canonical_note_at_or_before<R: Read + Seek>(
     }
     Ok(Some((start, record)))
 }
-pub(crate) fn find_next_note<R: Read + Seek>(
+/// **locate-attempt**, Pyac key `tsoc fret` (Open English WordNet 2025
+/// `v:01318273-v`): *"try to locate or discover, or try to establish the
+/// existence of"*. Scans forward from `probe` toward `search_end` and returns
+/// the first index note record that parses, or `None` when none is found.
+pub(crate) fn locateAttempt_next_note<R: Read + Seek>(
     source: &mut R,
     section: &DictionarySection,
     probe: u32,
