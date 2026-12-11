@@ -32,7 +32,7 @@ pub(super) const INDEX_SCHEMA: &str = "definition-terms-source-relations-surface
 /// The Pyac branch stores the canonical spelling, so a posting written from the
 /// dictionary and a posting derived from a query are the same string for the same
 /// key — whatever form either side happened to be written in.
-pub(super) fn normalize_surface(language: &str, surface: &str) -> String {
+pub(super) fn normalise_surface(language: &str, surface: &str) -> String {
     if language == "pyac" {
         return canonical_pyac_spelling(surface).unwrap_or_else(|| surface.to_owned());
     }
@@ -267,7 +267,7 @@ impl SidecarIndex {
     }
 
     pub(super) fn surface_keys(&self, language: &str, surface: &str) -> Option<&[Vec<u16>]> {
-        let normalized = normalize_surface(language, surface);
+        let normalized = normalise_surface(language, surface);
         let form: Vec<u16> = normalized.encode_utf16().collect();
         self.surfaces
             .binary_search_by(|row| {

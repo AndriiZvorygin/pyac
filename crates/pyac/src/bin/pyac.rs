@@ -6,7 +6,7 @@ use pyac::dictionary::DictionaryFileReader;
 
 /// Map common full language names to their ISO 639-1 two-letter codes.
 /// Returns None if the input is not a recognized full language name.
-fn normalize_language_name(name: &str) -> Option<&'static str> {
+fn normalise_language_name(name: &str) -> Option<&'static str> {
     match name.to_lowercase().as_str() {
         "english" => Some("en"),
         "arabic" => Some("ar"),
@@ -186,7 +186,7 @@ fn run(args: &[String]) -> Result<bool, String> {
         } else if reader.metadata().languages.iter().any(|lang| lang.eq_ignore_ascii_case(first)) {
             // Direct language code match (e.g., "en", "fr")
             Some(first.clone())
-        } else if let Some(code) = normalize_language_name(first) {
+        } else if let Some(code) = normalise_language_name(first) {
             // Full language name mapped to code (e.g., "english" -> "en")
             Some(code.to_string())
         } else {

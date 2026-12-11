@@ -15,7 +15,7 @@
 
 use std::collections::{BTreeMap, HashSet};
 
-use super::lookup_index::normalize_surface;
+use super::lookup_index::normalise_surface;
 use super::rule_book::DictionaryVolume;
 
 /// How one surface resolved against the unique-translation index.
@@ -44,7 +44,7 @@ impl ReverseUniqueIndex {
             // single claimant would read as an ambiguity.
             let mut claimed = HashSet::new();
             for form in entry.unique_translation.iter().filter(|f| f.language == "en") {
-                let normalized = normalize_surface("en", &form.surface);
+                let normalized = normalise_surface("en", &form.surface);
                 if claimed.insert(normalized.clone()) {
                     by_surface.entry(normalized).or_default().push(entry.identifier.clone());
                 }
@@ -55,7 +55,7 @@ impl ReverseUniqueIndex {
 
     /// Resolve one surface to the key(s) that claim it as a unique translation.
     pub fn resolve(&self, surface: &str) -> UniqueResolution {
-        let normalized = normalize_surface("en", surface);
+        let normalized = normalise_surface("en", surface);
         match self.by_surface.get(&normalized) {
             None => UniqueResolution::Absent,
             Some(keys) if keys.len() == 1 => UniqueResolution::Unique(keys[0].clone()),
@@ -153,7 +153,7 @@ mod tests {
     }
 
     #[test]
-    fn hyphen_and_space_normalize_together() {
+    fn hyphen_and_space_normalise_together() {
         let vol = volume(vec![dictionaryEntry(&[0x4321], "test word")]);
         let index = ReverseUniqueIndex::build(&vol);
         assert_eq!(

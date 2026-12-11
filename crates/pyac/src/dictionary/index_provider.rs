@@ -132,7 +132,7 @@ impl DictionaryIndex {
                 surface_postings.push(SurfacePosting {
                     entry_index,
                     language: form.language.clone(),
-                    normalized: super::lookup_index::normalize_surface(&form.language, &form.surface),
+                    normalized: super::lookup_index::normalise_surface(&form.language, &form.surface),
                 });
             }
             for word_form in &entry.word_form {
@@ -140,7 +140,7 @@ impl DictionaryIndex {
                     surface_postings.push(SurfacePosting {
                         entry_index,
                         language: "pyac".to_owned(),
-                        normalized: super::lookup_index::normalize_surface("pyac", &surface),
+                        normalized: super::lookup_index::normalise_surface("pyac", &surface),
                     });
                 }
             }
@@ -148,7 +148,7 @@ impl DictionaryIndex {
                 surface_postings.push(SurfacePosting {
                     entry_index,
                     language: "pyac".to_owned(),
-                    normalized: super::lookup_index::normalize_surface("pyac", &surface),
+                    normalized: super::lookup_index::normalise_surface("pyac", &surface),
                 });
             }
             for grammatical_form in &entry.grammatical_form {
@@ -158,7 +158,7 @@ impl DictionaryIndex {
                     surface_postings.push(SurfacePosting {
                         entry_index,
                         language: "pyac".to_owned(),
-                        normalized: super::lookup_index::normalize_surface("pyac", &surface),
+                        normalized: super::lookup_index::normalise_surface("pyac", &surface),
                     });
                 }
             }
@@ -245,7 +245,7 @@ impl DictionaryIndex {
         language: &str,
         surface: &str,
     ) -> impl Iterator<Item = &DictionaryEntry> {
-        let normalized = super::lookup_index::normalize_surface(language, surface);
+        let normalized = super::lookup_index::normalise_surface(language, surface);
         let start = self.surface_postings.partition_point(|posting| {
             (posting.language.as_str(), posting.normalized.as_str())
                 < (language, normalized.as_str())

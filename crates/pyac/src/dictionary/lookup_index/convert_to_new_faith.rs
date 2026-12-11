@@ -11,7 +11,7 @@ use super::super::rule_book::{DictionaryVolumeEntry, DictionaryVolumeError};
 use super::super::legal_record::signatureMark_words;
 use super::super::data_arrangement_format::{Field, Subject, Value, encode_index_sentence_v5};
 use super::super::spelling::{DESTINATION, ESSIVE, LOCATIVE, SOURCE};
-use super::{INDEX_SCHEMA, definition_terms, normalize_surface};
+use super::{INDEX_SCHEMA, definition_terms, normalise_surface};
 
 pub fn encode_index_pack(
     volume_bytes: &[u8],
@@ -66,7 +66,7 @@ pub fn encode_index_pack(
         for form in entry.translation.iter().chain(entry.unique_translation.iter()) {
             // Recompute from the editable surface. A user may change that text
             // without updating the cached normalized field in the same sentence.
-            let normalized = normalize_surface(&form.language, &form.surface);
+            let normalized = normalise_surface(&form.language, &form.surface);
             surfaces
                 .entry((normalized.encode_utf16().collect(), form.language.clone()))
                 .or_default()
@@ -74,7 +74,7 @@ pub fn encode_index_pack(
         }
         for word_form in &entry.word_form {
             if let Some(surface) = super::pyac_word_form_surface(word_form) {
-                let normalized = normalize_surface("pyac", &surface);
+                let normalized = normalise_surface("pyac", &surface);
                 surfaces
                     .entry((normalized.encode_utf16().collect(), "pyac".to_owned()))
                     .or_default()
@@ -85,7 +85,7 @@ pub fn encode_index_pack(
             if let Some(surface) = super::pyac_word_form_surface(&[*grammatical_form]) {
                 surfaces
                     .entry((
-                        normalize_surface("pyac", &surface).encode_utf16().collect(),
+                        normalise_surface("pyac", &surface).encode_utf16().collect(),
                         "pyac".to_owned(),
                     ))
                     .or_default()

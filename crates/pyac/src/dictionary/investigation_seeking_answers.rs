@@ -82,7 +82,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         }
         if self.version_four {
             let section = self.section("surface-index")?;
-            let normalized = super::lookup_index::normalize_surface(language, surface);
+            let normalized = super::lookup_index::normalise_surface(language, surface);
             return lookup_v4(
                 &mut self.source,
                 &section,
