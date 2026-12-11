@@ -146,7 +146,7 @@ pub fn decode_index_pack(bytes: &[u8]) -> Result<SidecarIndex, DictionaryReadErr
                     take_key_postings_at(&sentence.words, &mut cursor, "operation postings")?;
                 expect_word(&sentence.words, &mut cursor, LOCATIVE)?;
                 expect_end(&sentence.words, &mut cursor)?;
-                addenda_operation(&mut index, signature, keys)?;
+                addenda_ruleSpecifiedDataProcessing(&mut index, signature, keys)?;
             }
         }
         ordinal = next;
@@ -467,7 +467,7 @@ fn addenda_definition_term(
     }
 }
 
-fn addenda_operation(
+fn addenda_ruleSpecifiedDataProcessing(
     index: &mut SidecarIndex,
     signature: Vec<u16>,
     keys: Vec<Vec<u16>>,

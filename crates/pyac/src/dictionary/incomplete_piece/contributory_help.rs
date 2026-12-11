@@ -57,7 +57,7 @@ fn ends_with_verb(words: &[u16], verb: &[u16]) -> bool {
         && words[words.len() - verb.len() - 1..words.len() - 1] == *verb
 }
 
-pub(super) fn operation_file_name(verb: &str) -> String {
+pub(super) fn ruleSpecifiedDataProcessing_file_name(verb: &str) -> String {
     format!(
         "{}.pya",
         verb.split_whitespace().collect::<Vec<_>>().join("_")

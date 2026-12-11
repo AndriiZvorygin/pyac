@@ -236,10 +236,10 @@ fn compare_arguments(left: &[OperationParameter], right: &[OperationParameter]) 
 
 impl DictionaryIndex {
     /// Returns all entries matching the same structural signature, ignoring documentation labels.
-    pub fn operation_signature_entries(
+    pub fn ruleSpecifiedDataProcessing_signature_entries(
         &self,
         key: &OperationSignatureKey,
     ) -> impl Iterator<Item = &DictionaryEntry> {
-        self.by_operation_signature(key).map(|(entry, _)| entry)
+        self.by_ruleSpecifiedDataProcessing_signature(key).map(|(entry, _)| entry)
     }
 }

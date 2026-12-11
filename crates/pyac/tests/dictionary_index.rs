@@ -300,7 +300,7 @@ fn operation_signature_lookup_uses_structure_not_argument_labels_or_order() {
     );
 
     let matches: Vec<_> = index
-        .by_operation_signature(&key)
+        .by_ruleSpecifiedDataProcessing_signature(&key)
         .map(|(entry, _)| entry.identifier.as_slice())
         .collect();
     assert_eq!(matches, [&[41][..], &[42][..]]);
@@ -313,7 +313,7 @@ fn operation_signature_lookup_uses_structure_not_argument_labels_or_order() {
             noun_class: vec![21],
         }],
     );
-    assert_eq!(index.by_operation_signature(&wrong_type).count(), 0);
+    assert_eq!(index.by_ruleSpecifiedDataProcessing_signature(&wrong_type).count(), 0);
 }
 
 #[test]

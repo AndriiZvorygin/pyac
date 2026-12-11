@@ -8,7 +8,7 @@ use std::ops::Range;
 use super::operation_signature::{OperationParameter, OperationSignature, OperationSignatureKey};
 use super::lector::{DictionaryFileReader, DictionaryReadError};
 use super::index_adjustment::{
-    DirectIndexLookup, lookup_legacy_operation, lookup_legacy_source, lookup_legacy_surface,
+    DirectIndexLookup, lookup_legacy_ruleSpecifiedDataProcessing, lookup_legacy_source, lookup_legacy_surface,
     lookup_v4,
 };
 use std::io::{Read, Seek};
@@ -188,7 +188,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             .map_or(Ok(Vec::new()), |keys| index.offsets_for_keys(keys))
     }
 
-    pub fn lookup_operation_signature(
+    pub fn lookup_ruleSpecifiedDataProcessing_signature(
         &mut self,
         key: &OperationSignatureKey,
     ) -> Result<Vec<u32>, DictionaryReadError> {
@@ -212,7 +212,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             let signature = super::legal_record::signatureMark_words(&signature)
                 .map_err(DictionaryReadError::Volume)?;
             return index
-                .operation_keys(&signature)
+                .ruleSpecifiedDataProcessing_keys(&signature)
                 .map_or(Ok(Vec::new()), |keys| index.offsets_for_keys(keys));
         }
         if self.version_four {
@@ -224,7 +224,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             );
         }
         let section = self.section("operation-signature-index")?;
-        let keys = lookup_legacy_operation(&mut self.source, &section, self.codelet_count, key)?;
+        let keys = lookup_legacy_ruleSpecifiedDataProcessing(&mut self.source, &section, self.codelet_count, key)?;
         self.offsets_for_legacy_keys(&keys)
     }
 }

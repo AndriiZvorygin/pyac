@@ -259,7 +259,7 @@ impl DictionaryIndex {
     }
 
     /// Matches verb, mood, and the unordered case/type argument set.
-    pub fn by_operation_signature(
+    pub fn by_ruleSpecifiedDataProcessing_signature(
         &self,
         key: &OperationSignatureKey,
     ) -> impl Iterator<Item = (&DictionaryEntry, &OperationSignature)> {

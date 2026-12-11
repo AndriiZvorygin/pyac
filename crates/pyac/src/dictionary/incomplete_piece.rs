@@ -10,7 +10,7 @@ use super::rule_book::DictionaryVolume;
 
 #[path = "incomplete_piece/contributory_help.rs"]
 mod contributory_help;
-use contributory_help::{is_shard_file_name, line_shape, operation_file_name, shard_prefix, shard_prefix_from_file};
+use contributory_help::{is_shard_file_name, line_shape, ruleSpecifiedDataProcessing_file_name, shard_prefix, shard_prefix_from_file};
 
 /// **metadata**, Pyac key `hzeut` (Open English WordNet 2025 `n:08479732-n`):
 /// *data about data*. This source file contains the dictionary profile metadata.
@@ -88,7 +88,7 @@ pub fn apportion_volume(volume: &DictionaryVolume) -> Result<DictionaryParts, Pa
                         index + 3
                     ))
                 })?;
-                let file = operation_file_name(&verb);
+                let file = ruleSpecifiedDataProcessing_file_name(&verb);
                 if file == PROFILE_SOURCE_FILE {
                     return Err(PartsError(format!(
                         "signature verb {verb:?} collides with the profile filename"

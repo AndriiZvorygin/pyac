@@ -74,7 +74,7 @@ pub(crate) fn lookup_legacy_source<R: Read + Seek>(
     matches.dedup();
     Ok(matches)
 }
-pub(crate) fn lookup_legacy_operation<R: Read + Seek>(
+pub(crate) fn lookup_legacy_ruleSpecifiedDataProcessing<R: Read + Seek>(
     source: &mut R,
     section: &DictionarySection,
     limit: u32,

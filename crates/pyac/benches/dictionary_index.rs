@@ -108,7 +108,7 @@ fn main() {
     let operation_hits = queries
         .iter()
         .map(|(_, _, _, signature)| {
-            black_box(index.by_operation_signature(black_box(signature)).count())
+            black_box(index.by_ruleSpecifiedDataProcessing_signature(black_box(signature)).count())
         })
         .sum::<usize>();
     let operation_time = start.elapsed();

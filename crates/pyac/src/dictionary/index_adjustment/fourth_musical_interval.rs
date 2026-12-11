@@ -264,11 +264,11 @@ pub(crate) fn compare_lookup(
         )),
         (DirectIndexKey::Operation(signature), DirectIndexLookup::Operation(needle)) => signature
             .as_slice()
-            .cmp(operation_key_words(needle).as_slice()),
+            .cmp(ruleSpecifiedDataProcessing_key_words(needle).as_slice()),
         _ => std::cmp::Ordering::Greater,
     }
 }
-pub(crate) fn operation_key_words(key: &OperationSignatureKey) -> Vec<u16> {
+pub(crate) fn ruleSpecifiedDataProcessing_key_words(key: &OperationSignatureKey) -> Vec<u16> {
     let mut words = Vec::new();
     add_linearSequence(&mut words, key.verb());
     add_linearSequence(&mut words, key.mood());

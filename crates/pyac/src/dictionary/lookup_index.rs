@@ -340,7 +340,7 @@ impl SidecarIndex {
         matching
     }
 
-    pub(super) fn operation_keys(&self, signature: &[u16]) -> Option<&[Vec<u16>]> {
+    pub(super) fn ruleSpecifiedDataProcessing_keys(&self, signature: &[u16]) -> Option<&[Vec<u16>]> {
         self.operations
             .binary_search_by(|row| row.signature.as_slice().cmp(signature))
             .ok()
