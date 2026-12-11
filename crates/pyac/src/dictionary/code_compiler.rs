@@ -23,13 +23,15 @@ use super::rule_book::{
 /// The codelet width the wire format writes.
 const CODELET_WORDS: usize = 16;
 
-/// Convert parsed source into the volume model.
+/// **information-source**, Pyac key `hpok hsoun` (Open English WordNet 2025
+/// `n:06687867-n`): *"a document (or organization) from which information is
+/// obtained"*. Convert parsed source into the volume model.
 ///
 /// A definition is already-lowered codelets, so it must arrive as whole
 /// sixteen-word codelets. A short one would be silently truncated by a filter,
 /// which is indistinguishable from the entry having no definition at all; it is
 /// reported instead.
-pub fn source_to_dictionary(
+pub fn informationSource_to_dictionary(
     source: DictionarySource,
 ) -> Result<DictionaryVolume, DictionaryVolumeError> {
     let entries = source

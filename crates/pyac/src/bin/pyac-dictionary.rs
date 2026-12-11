@@ -154,7 +154,7 @@ fn implement(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
         "surface" => query::surface(args)?,
         "search-dictionaryEntry" => query::locateAttempt_dictionaryEntry(args)?,
         "source" => query::informationSource(args)?,
-        "source-entries" => query::source_dictionaryEntry(args)?,
+        "source-entries" => query::informationSource_dictionaryEntry(args)?,
         "relation" => query::relation(args)?,
         "definition-search" => query::definition_locateAttempt(args)?,
         "key" | "entry" => query::key(args)?,

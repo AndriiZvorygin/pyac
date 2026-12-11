@@ -24,7 +24,7 @@ mod data_arrangement_format;
 mod spelling;
 mod concept_word;
 
-pub use code_compiler::source_to_dictionary;
+pub use code_compiler::informationSource_to_dictionary;
 pub use decode::read_dictionary;
 pub use signify_meaning::{spell_digits, spell_number};
 pub use index_provider::DictionaryIndex;

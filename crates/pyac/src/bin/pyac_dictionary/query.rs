@@ -145,7 +145,9 @@ pub(super) fn informationSource(args: &[String]) -> Result<Value, Box<dyn std::e
 /// `n:06311813-n`): *"the entry in a dictionary of information about a word"*.
 /// Reports the dictionary entries a source dataset release cites, as their
 /// offsets and codelets.
-pub(super) fn source_dictionaryEntry(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
+pub(super) fn informationSource_dictionaryEntry(
+    args: &[String],
+) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 5) {
         return Err(usage().into());
     }
