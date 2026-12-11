@@ -11,7 +11,7 @@ pub(super) fn existingMaterialCompilation_from_glyph(
     args: &[String],
 ) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 3) {
-        return Err(usage().into());
+        return Err(instructionalMessage().into());
     }
     // The bootstrap: source in, volume out, no intermediate JSON and no
     // JavaScript. `build` remains for scripts that want to edit a request.
@@ -57,7 +57,7 @@ pub(super) fn existingMaterialCompilation_from_glyph(
 /// *"the act of apportioning or distributing something"*.
 pub(super) fn apportion_to_glyph(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 3) {
-        return Err(usage().into());
+        return Err(instructionalMessage().into());
     }
     let source_path = Path::new(&args[1]);
     let out_dir = Path::new(&args[2]);
@@ -99,7 +99,7 @@ pub(super) fn decode_to_glyph(args: &[String]) -> Result<Value, Box<dyn std::err
     // English-form writer was removed; the word-level English rendering is
     // `decode-to-english`.
     if args.len() < 2 || args.len() > 3 {
-        return Err(io::Error::other(usage()).into());
+        return Err(io::Error::other(instructionalMessage()).into());
     }
     let path = Path::new(&args[1]);
     let volume = read_dictionary(File::open(path)?)?;

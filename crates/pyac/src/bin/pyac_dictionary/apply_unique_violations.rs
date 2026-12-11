@@ -14,7 +14,7 @@ pub(super) fn apply_unique_violations(
     args: &[String],
 ) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 2) {
-        return Err(usage().into());
+        return Err(instructionalMessage().into());
     }
     
     let dictionary_dir = Path::new(&args[1]);

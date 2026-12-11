@@ -116,7 +116,7 @@ pub(super) fn attach_unique_forms(
     args: &[String],
 ) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 3) {
-        return Err(usage().into());
+        return Err(instructionalMessage().into());
     }
     let catalog_path = Path::new(&args[1]);
     let dictionary_dir = Path::new(&args[2]);

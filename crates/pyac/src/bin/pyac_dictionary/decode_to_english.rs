@@ -23,7 +23,7 @@ pub(super) fn decode_to_englishLanguage(
     args: &[String],
 ) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 2 || args.len() == 3) {
-        return Err(usage().into());
+        return Err(instructionalMessage().into());
     }
     let volume_path = Path::new(&args[1]);
     let file = fs::File::open(volume_path)?;

@@ -57,7 +57,7 @@ fn pyac_key_parser(text: &str) -> Result<Vec<u16>, Box<dyn std::error::Error>> {
 
 pub(super) fn lookup_dictionaryEntry(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     if args.len() != 3 {
-        return Err(usage().into());
+        return Err(instructionalMessage().into());
     }
     
     let volume_path = Path::new(&args[1]);

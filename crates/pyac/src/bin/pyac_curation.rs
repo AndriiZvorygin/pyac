@@ -241,7 +241,7 @@ impl AddCompound {
             || args.get(4).map(String::as_str) != Some("pyac")
             || args.get(6).map(String::as_str) != Some("as")
         {
-            return Err(add_usage());
+            return Err(add_instructionalMessage());
         }
 
         let atoms = args[5]
@@ -1101,7 +1101,10 @@ fn link_wiktionary(args: &[String]) -> Result<bool, String> {
     Ok(true)
 }
 
-fn add_usage() -> String {
+/// **instructional-message**, Pyac key `drut nyac` (Open English WordNet 2025
+/// `n:06799486-n`): *"a message describing how something is to be done"*. The
+/// usage text for `dict add compound`, returned when its arguments are malformed.
+fn add_instructionalMessage() -> String {
     "use `pyac dict add compound from pyac \"<atom atom>\" as <language> \"<surface>\" link <dataset> \"<release>\" <identifier> <relation> gloss <language> <dataset> \"<release>\" <identifier> \"<exact source gloss>\"`; repeat `form`, `link`, and `gloss` cases as needed".to_owned()
 }
 

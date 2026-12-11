@@ -10,7 +10,7 @@ use std::collections::HashMap;
 
 pub(super) fn fix_prepositions(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     if args.len() != 2 {
-        return Err(usage().into());
+        return Err(instructionalMessage().into());
     }
     
     let dictionary_dir = Path::new(&args[1]);

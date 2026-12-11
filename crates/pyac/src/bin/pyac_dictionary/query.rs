@@ -8,7 +8,7 @@ use super::*;
 /// detail and subject to analysis"*.
 pub(super) fn examine(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 2) {
-        return Err(usage().into());
+        return Err(instructionalMessage().into());
     }
     let path = Path::new(&args[1]);
     let size = fs::metadata(path)?.len();
@@ -35,7 +35,7 @@ pub(super) fn examine(args: &[String]) -> Result<Value, Box<dyn std::error::Erro
 
 pub(super) fn surface(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 4) {
-        return Err(usage().into());
+        return Err(instructionalMessage().into());
     }
     let path = Path::new(&args[1]);
     let size = fs::metadata(path)?.len();
@@ -66,7 +66,7 @@ pub(super) fn locateAttempt_dictionaryEntry(
     args: &[String],
 ) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 4) {
-        return Err(usage().into());
+        return Err(instructionalMessage().into());
     }
     let path = Path::new(&args[1]);
     let size = fs::metadata(path)?.len();
@@ -120,7 +120,7 @@ pub(super) fn locateAttempt_dictionaryEntry(
 
 pub(super) fn informationSource(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 5) {
-        return Err(usage().into());
+        return Err(instructionalMessage().into());
     }
     let path = Path::new(&args[1]);
     let size = fs::metadata(path)?.len();
@@ -149,7 +149,7 @@ pub(super) fn informationSource_dictionaryEntry(
     args: &[String],
 ) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 5) {
-        return Err(usage().into());
+        return Err(instructionalMessage().into());
     }
     let path = Path::new(&args[1]);
     let size = fs::metadata(path)?.len();
@@ -187,7 +187,7 @@ pub(super) fn definition_locateAttempt(
     args: &[String],
 ) -> Result<Value, Box<dyn std::error::Error>> {
     if args.len() != 4 {
-        return Err(usage().into());
+        return Err(instructionalMessage().into());
     }
     let path = Path::new(&args[1]);
     let size = fs::metadata(path)?.len();
@@ -210,7 +210,7 @@ pub(super) fn definition_locateAttempt(
 /// `n:13814904-n`): *"the means of connection between things linked in series"*.
 pub(super) fn relation(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     if args.len() != 6 {
-        return Err(usage().into());
+        return Err(instructionalMessage().into());
     }
     let path = Path::new(&args[1]);
     let size = fs::metadata(path)?.len();
@@ -253,7 +253,7 @@ fn keyed_hits(
 /// be used by other programs"*.
 pub(super) fn dataExport(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 2) {
-        return Err(usage().into());
+        return Err(instructionalMessage().into());
     }
     let path = Path::new(&args[1]);
     let size = fs::metadata(path)?.len();
@@ -283,7 +283,7 @@ pub(super) fn dataExport(args: &[String]) -> Result<Value, Box<dyn std::error::E
 pub(super) fn key(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     let command = args[0].as_str();
     if !(args.len() == 3) {
-        return Err(usage().into());
+        return Err(instructionalMessage().into());
     }
     let path = Path::new(&args[1]);
     let key = key_parser(&args[2]).map_err(io::Error::other)?;

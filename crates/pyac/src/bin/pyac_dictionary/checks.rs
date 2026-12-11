@@ -9,7 +9,7 @@ use super::*;
 /// canonical key resolves to a non-empty entry.
 pub(super) fn validityConfirmation(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 2) {
-        return Err(usage().into());
+        return Err(instructionalMessage().into());
     }
     let path = Path::new(&args[1]);
     let size = fs::metadata(path)?.len();
@@ -42,7 +42,7 @@ pub(super) fn validityConfirmation(args: &[String]) -> Result<Value, Box<dyn std
 /// *"the ideal in terms of which something can be judged"*.
 pub(super) fn criterion(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 6 && args[3] == "surface") {
-        return Err(usage().into());
+        return Err(instructionalMessage().into());
     }
     let iterations = args[2].parse::<u64>()?;
     if iterations == 0 {

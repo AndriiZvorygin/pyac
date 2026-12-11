@@ -14,7 +14,7 @@ pub(super) fn tell_of_absent_reference(
     args: &[String],
 ) -> Result<Value, Box<dyn std::error::Error>> {
     if args.len() != 2 {
-        return Err(usage().into());
+        return Err(instructionalMessage().into());
     }
 
     let path = Path::new(&args[1]);
