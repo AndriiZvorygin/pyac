@@ -32,11 +32,22 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 02:40)
+## Current state (as of 2026-12-11 03:05)
 
 - branch: `dev-vocab`
-- naming gate: `found 443 violations` (teacher-verified after C50; `cargo test
+- naming gate: `found 441 violations` (teacher-verified after C51; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C51: PASS, gate 443 -> 441** (commit `bbffb94`, signed off; pre-sign-off
+  `03b8d79`). **First full doc-writing run** (companion section in the dispatch
+  from the start). Student chose `source` (2 newly-sole-token carriers) ->
+  `informationSource` via `hpok hsoun` (*information-source*), completing C20's
+  existing `informationSource` convention. Doc companion: added the `hpok hsoun`
+  grounding citation to `informationSource_to_dictionary`; **verified the
+  citation-shift empirically** (audit failure stayed ["di"] before and after —
+  the entry carries WordNet/SUMO links + English gloss). Rejected the invert
+  family + canonical/pack/expect/compare/legacy/prepare/frame/verb/root with
+  dict-view evidence. CLI strings preserved. 4 files. 8.2M student / 570.6k
+  teacher.
 - **C50: PASS, gate 445 -> 443** (commit `214a328`, signed off; pre-sign-off
   `8d6a182`). **First doc-comment-companion run.** Student chose `entries`
   (plural carriers) -> `dictionaryEntry` via `tlat kwon` (*dictionary-entry*),
@@ -220,7 +231,7 @@ it, and keeps going. The student does the renames; the teacher does not edit
   xhigh — C32 −3/3.8M
   (1.27M), C35 −3/5.2M (1.73M), C37 −14/10.1M (0.72M), C39 −4/7.3M (1.83M),
   C41 −4/5.2M (1.30M), C43 −4/7.2M (1.80M), C45 −2/5.5M (2.75M), C47
-  −3/5.0M (1.67M), C49 −2/5.6M (2.80M). Tokens-per-violation is dominated by
+  −3/5.0M (1.67M), C49 −2/5.6M (2.80M), C51 −2/8.2M (4.10M). Tokens-per-violation is dominated by
   payoff size (the ~2.6M fixed overhead amortized over N cleared names), so it
   measures word choice more than effort arm. Keep alternating; do not over-read.
 - **C33: PASS, gate 500 -> 497** (commit `87f0a7e`, signed off). Student chose
