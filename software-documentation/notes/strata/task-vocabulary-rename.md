@@ -85,6 +85,13 @@ identifiers (bodies + doc comments) to pin down the sense before judging any
 candidate. Do NOT rename to a word whose definition narrows or shifts the meaning —
 that is a render trap. If nothing fits, report BLOCKED.
 
+**Collision check (C36):** a grounded word can still be the wrong target if the
+codebase already uses it for a *different* sense. Before renaming, grep for the
+target word as an existing identifier: C36 rejected `section` because a grounded
+`section(role)` reader already exists (`lector.rs`) — renaming the toc parsers to
+`section_parser` would have collided two concepts under one name. Grounded-but-
+colliding is as much a render trap as grounded-but-wrong.
+
 **Plural → singular is a valid tactic** when the sense fits: the gate matches
 complete unique translations exactly, so a plural may be ungrounded while the
 singular is grounded (C26 renamed `synsets` → `synset`). Use it only when the

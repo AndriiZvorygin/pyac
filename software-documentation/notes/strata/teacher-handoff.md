@@ -32,11 +32,20 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-10 21:30)
+## Current state (as of 2026-12-10 22:05)
 
 - branch: `dev-vocab`
-- naming gate: `found 494 violations` (teacher-verified after C35; `cargo test
+- naming gate: `found 492 violations` (teacher-verified after C36; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C36: PASS, gate 494 -> 492** (commit `8facb42`, signed off; pre-sign-off
+  `ea23b4c`). Student chose `toc` on its own — the sole ungrounded token in
+  `toc_parser`/`toc_v4_parser`, the two table-of-contents parsers — grounding it
+  as `tableOfContents` via `dvis hnok` (*table-of-contents*, "a list of divisions
+  (chapters or articles) and the pages on which they start"). Rejected `section`
+  on a **collision** ground (a grounded `section(role)` reader already exists at
+  `lector.rs`) — a new trap class, folded into the task file. Carried forward
+  prior rejections (codelet/pack/header/text) without re-litigating. 6.3M
+  student / 235.3k teacher.
 - **C35: PASS, gate 497 -> 494** (commit `b479e35`, signed off; pre-sign-off
   `51cabce`). Student chose `validate` on its own — ranked sole-token payoff,
   ruled out `codelet` (no entry at all), `pack` (only *face-pack*,
@@ -54,9 +63,10 @@ it, and keeps going. The student does the renames; the teacher does not edit
   before it edited anything; tree was clean, so recovery was a plain re-dispatch
   (C35) — unlike C28/C30, where orphans left uncommitted renames to verify-and-land.
 - **A/B (effort arms, clean student-selected runs):** high — C31 −2/2.7M
-  (1.35M tok per violation), C33 −3/4.0M (1.33M); xhigh — C32 −3/3.8M (1.27M),
-  C35 −3/5.2M (1.73M). xhigh's second sample is less token-efficient, but n=2
-  per arm and word choice confounds — keep alternating, do not over-read.
+  (1.35M tok per violation), C33 −3/4.0M (1.33M), C36 −2/6.3M (3.15M); xhigh —
+  C32 −3/3.8M (1.27M), C35 −3/5.2M (1.73M). C36's poor ratio is the fixed
+  per-dispatch overhead (~2.6M) landing on a small-payoff word, not an effort
+  signal — and word choice varies too. Keep alternating; do not over-read n=3.
 - **C33: PASS, gate 500 -> 497** (commit `87f0a7e`, signed off). Student chose
   `signature` on its own — 18 names carry it, 3 as the sole ungrounded token —
   grounding it as `signatureMark` via `srim` (*signature-mark*). The codebase
