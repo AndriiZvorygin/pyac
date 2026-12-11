@@ -33,11 +33,20 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 15:10)
+## Current state (as of 2026-12-11 15:33)
 
 - branch: `dev-vocab`
-- naming gate: `found 401 violations` (teacher-verified after C66; `cargo test
+- naming gate: `found 400 violations` (teacher-verified after C67; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C67: PASS, gate 401 -> 400** (commit `9b0fbec`, signed off; pre-sign-off
+  `f6bebc4`). Student chose `string` (sole ungrounded token in `value_string`) ->
+  `linearSequence` via `hkom jrac` (*linear-sequence*, "a linear sequence as of
+  characters, words, proteins, etc."; lexical form is "string" — C27 precedent).
+  Renamed value_string->value_linearSequence + added `hkom jrac` grounding doc comment.
+  One file changed (sequential/mod.rs). Rejected pyac/float/u16/uint32/field/row/form/
+  fail with fresh evidence or prior-run confirmation. Hit submodule-recursion trap during
+  rustfmt (touched 3 unrelated files), all reverted via checkout+restore leaving only the
+  rename. 3.8M student / 729.3k teacher.
 - **C66: PASS, gate 410 -> 401** (commit `6bf2188`, signed off; pre-sign-off
   `9f8707b`). Student chose `canonical` (sole ungrounded token in 9 function names +
   co-carrier in 3, highest-payoff on board) -> `orthodoxConforming` via `hrif hwaf`
