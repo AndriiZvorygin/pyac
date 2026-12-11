@@ -32,11 +32,25 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-10 15:31)
+## Current state (as of 2026-12-10 17:59)
 
 - branch: `dev-vocab`
-- naming gate: `found 515 violations` (teacher-verified after C27; `cargo test
+- naming gate: `found 511 violations` (teacher-verified after C29; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C29: PASS, gate 513 -> 511** (commit `59029a6`, signed off). Student chose
+  `spell` on its own — renamed the last two sole-token `spell_words` defs to
+  `words_spelling` (interpret.rs, signify_meaning.rs + call sites), completing the
+  spell->spelling campaign (runs 5/7/15/16/19/20). It set aside the higher-leverage
+  `codelet`/`pack`/`code` and `operation`/`volume`/`date`/`frame`/`root` only after
+  `dict-view.sh` + gloss/family sweeps returned no fitting unique translation — the
+  CHOICE/DEF discipline working as intended. Relied on `jlin`=spelling,
+  `tlat hsac`=words; joined the repo's existing `<noun>_spelling` convention.
+  Rename-only. Teacher-verified: build --all-targets clean, vocabulary_naming 12/13
+  (only the pre-existing "di" failure).
+- **C28: orphaned landing, gate 515 -> 513** (commit `2dd0cb0`, teacher-landed, not
+  a completed student run) — the interrupted vocab-ground-29 student's plural->
+  singular `sections`->`section` rename, found uncommitted after the reboot and
+  landed by the teacher. See the TSV for the full note.
 - **Mechanism pivot (user direction, 2026-12-10):** stop re-pointing dictionary
   entries to ground words. The student's job is now to **rename code identifiers
   to the relevant existing unique translation** — query the concept, read the
