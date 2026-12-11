@@ -33,11 +33,26 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 14:40)
+## Current state (as of 2026-12-11 15:10)
 
 - branch: `dev-vocab`
-- naming gate: `found 410 violations` (teacher-verified after C65; `cargo test
+- naming gate: `found 401 violations` (teacher-verified after C66; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C66: PASS, gate 410 -> 401** (commit `6bf2188`, signed off; pre-sign-off
+  `9f8707b`). Student chose `canonical` (sole ungrounded token in 9 function names +
+  co-carrier in 3, highest-payoff on board) -> `orthodoxConforming` via `hrif hwaf`
+  (*orthodox-conforming*, "conforming to orthodox or recognized rules"; lexical forms
+  include canonical/canonic/sanctioned — C44 alignment). **Overturns C64/C65 BLOCKED
+  verdicts**: they rejected on literal-term view alone (dict-view.sh canonical returns
+  only biblical-canon-entry/orthodox-conforming); full lexical-form + gloss/family sweep
+  found `hrif hwaf` carries canonical as a lexical form. Renamed 12 function names + all
+  call sites across 18 files (+63/-49); added `hrif hwaf` grounding doc citations to 3
+  primary carriers. Left struct field/section strings/error prose/DirectIndexKey::Canonical
+  alone (gate scans function names only). Hand-wrapped 2 overlong lines per C35 tactic.
+  Rejected biblical-canon-entry (wrong POS/sense), standard-conforming, definitive,
+  authorised, accepted, prescribed-usage, conformant-form, conformity-with-established-forms,
+  formally-prescribed, normative-attribute, prescriptive with definitions. 4.7M student /
+  1.1M teacher.
 - **C65: PASS, gate 412 -> 410** (commit `65a340c`, signed off; pre-sign-off
   `93514d0`). Student chose `root` (ungrounded token in 6 fn names, two distinct senses
   per C38) -> `rootWord` via `hbis hrif` (*root-word*, "a word serving as the basis for
