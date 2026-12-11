@@ -12,7 +12,11 @@ use super::super::{ArgumentSlot, OperationSignatureKey};
 use std::io::{Read, Seek};
 use unicode_normalization::UnicodeNormalization;
 
-pub(crate) fn lookup_legacy_surface<R: Read + Seek>(
+/// **bequest**, Pyac key `hlen dlip` (Open English WordNet 2025
+/// `n:13284678-n`): *"something bequeathed or handed down"*. Returns the
+/// dictionary keys whose bequest surface-index records match `language` and
+/// `surface`.
+pub(crate) fn lookup_bequest_surface<R: Read + Seek>(
     source: &mut R,
     section: &DictionarySection,
     limit: u32,
@@ -40,7 +44,11 @@ pub(crate) fn lookup_legacy_surface<R: Read + Seek>(
     matches.dedup();
     Ok(matches)
 }
-pub(crate) fn lookup_legacy_source<R: Read + Seek>(
+/// **bequest**, Pyac key `hlen dlip` (Open English WordNet 2025
+/// `n:13284678-n`): *"something bequeathed or handed down"*. Returns the
+/// dictionary keys whose bequest source-index records match the given dataset,
+/// release, and identifier.
+pub(crate) fn lookup_bequest_source<R: Read + Seek>(
     source: &mut R,
     section: &DictionarySection,
     limit: u32,
@@ -75,7 +83,11 @@ pub(crate) fn lookup_legacy_source<R: Read + Seek>(
     matches.dedup();
     Ok(matches)
 }
-pub(crate) fn lookup_legacy_ruleSpecifiedDataProcessing<R: Read + Seek>(
+/// **bequest**, Pyac key `hlen dlip` (Open English WordNet 2025
+/// `n:13284678-n`): *"something bequeathed or handed down"*. Returns the
+/// dictionary keys whose bequest operation-signature-index records match
+/// `lookup`.
+pub(crate) fn lookup_bequest_ruleSpecifiedDataProcessing<R: Read + Seek>(
     source: &mut R,
     section: &DictionarySection,
     limit: u32,

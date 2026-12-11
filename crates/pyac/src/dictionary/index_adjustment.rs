@@ -9,6 +9,6 @@ mod hereditary_succession;
 mod type_classification;
 mod fourth_musical_interval;
 
-pub(super) use hereditary_succession::{lookup_legacy_ruleSpecifiedDataProcessing, lookup_legacy_source, lookup_legacy_surface};
+pub(super) use hereditary_succession::{lookup_bequest_ruleSpecifiedDataProcessing, lookup_bequest_source, lookup_bequest_surface};
 pub(super) use type_classification::DirectIndexLookup;
 pub(super) use fourth_musical_interval::{canonical_row, lookup_v4, next_canonical_offset_after};

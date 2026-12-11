@@ -170,7 +170,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         } else if !reader.version_four && !reader.version_five {
             reader.dictionaryEntry_amount =
                 reader
-                    .validityConfirmation_legacy_dictionaryEntry()
+                    .validityConfirmation_bequest_dictionaryEntry()
                     .map_err(|error| {
                         DictionaryReadError::Context("entry-location index".into(), Box::new(error))
                     })?;

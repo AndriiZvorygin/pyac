@@ -8,7 +8,7 @@ use std::ops::Range;
 use super::operation_signature::{OperationParameter, OperationSignature, OperationSignatureKey};
 use super::lector::{DictionaryFileReader, DictionaryReadError};
 use super::index_adjustment::{
-    DirectIndexLookup, lookup_legacy_ruleSpecifiedDataProcessing, lookup_legacy_source, lookup_legacy_surface,
+    DirectIndexLookup, lookup_bequest_ruleSpecifiedDataProcessing, lookup_bequest_source, lookup_bequest_surface,
     lookup_v4,
 };
 use std::io::{Read, Seek};
@@ -31,7 +31,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             return Ok(Some(start..end));
         }
         if !self.version_four {
-            return Ok(self.find_legacy_localisation(key)?.map(|(entry, _)| entry));
+            return Ok(self.find_bequest_localisation(key)?.map(|(entry, _)| entry));
         }
         let section = self.section("canonical-index")?;
         let entries = self.section("entries")?;
@@ -90,14 +90,14 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             );
         }
         let section = self.section("surface-index")?;
-        let keys = lookup_legacy_surface(
+        let keys = lookup_bequest_surface(
             &mut self.source,
             &section,
             self.codelet_count,
             language,
             surface,
         )?;
-        self.offsets_for_legacy_keys(&keys)
+        self.offsets_for_bequest_keys(&keys)
     }
     pub fn lookup_informationSource(
         &mut self,
@@ -123,7 +123,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             );
         }
         let section = self.section("source-index")?;
-        let keys = lookup_legacy_source(
+        let keys = lookup_bequest_source(
             &mut self.source,
             &section,
             self.codelet_count,
@@ -131,7 +131,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             release,
             identifier,
         )?;
-        self.offsets_for_legacy_keys(&keys)
+        self.offsets_for_bequest_keys(&keys)
     }
 
     /// Search linked definitions by every distinct token in `query`.
@@ -226,7 +226,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             );
         }
         let section = self.section("operation-signature-index")?;
-        let keys = lookup_legacy_ruleSpecifiedDataProcessing(&mut self.source, &section, self.codelet_count, key)?;
-        self.offsets_for_legacy_keys(&keys)
+        let keys = lookup_bequest_ruleSpecifiedDataProcessing(&mut self.source, &section, self.codelet_count, key)?;
+        self.offsets_for_bequest_keys(&keys)
     }
 }

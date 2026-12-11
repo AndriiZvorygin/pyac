@@ -11,13 +11,17 @@ use super::legal_record::{PROFILE_VERSION_V2, PROFILE_VERSION_V3};
 use std::io::{Read, Seek};
 
 impl<R: Read + Seek> DictionaryFileReader<R> {
-    pub(super) fn offsets_for_legacy_keys(
+    /// **bequest**, Pyac key `hlen dlip` (Open English WordNet 2025
+    /// `n:13284678-n`): *"something bequeathed or handed down"*. Collects the
+    /// sorted, deduplicated entry offsets for `keys` from the bequest
+    /// entry-location index.
+    pub(super) fn offsets_for_bequest_keys(
         &mut self,
         keys: &[Vec<u16>],
     ) -> Result<Vec<u32>, DictionaryReadError> {
         let mut offsets = Vec::with_capacity(keys.len());
         for key in keys {
-            let Some((entry, _)) = self.find_legacy_localisation(key)? else {
+            let Some((entry, _)) = self.find_bequest_localisation(key)? else {
                 return Err(DictionaryReadError::MissingEntry(key.clone()));
             };
             offsets.push(entry.start);
@@ -26,7 +30,11 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         offsets.dedup();
         Ok(offsets)
     }
-    pub(super) fn find_legacy_localisation(
+    /// **bequest**, Pyac key `hlen dlip` (Open English WordNet 2025
+    /// `n:13284678-n`): *"something bequeathed or handed down"*. Finds the entry
+    /// and definition ranges recorded for `key` in the bequest entry-location
+    /// index.
+    pub(super) fn find_bequest_localisation(
         &mut self,
         key: &[u16],
     ) -> Result<Option<(Range<u32>, Range<u32>)>, DictionaryReadError> {
@@ -46,7 +54,10 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         }
         Ok(None)
     }
-    pub(super) fn find_legacy_continuousInterval_by_offset(
+    /// **bequest**, Pyac key `hlen dlip` (Open English WordNet 2025
+    /// `n:13284678-n`): *"something bequeathed or handed down"*. Finds the bequest
+    /// entry range that begins at `offset` in the entry-location index.
+    pub(super) fn find_bequest_continuousInterval_by_offset(
         &mut self,
         offset: u32,
     ) -> Result<Option<Range<u32>>, DictionaryReadError> {
@@ -70,7 +81,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     /// Confirms the legacy entry-location index is strictly sorted, that every
     /// entry and definition range is valid, and that the index covers the
     /// entries section, and returns the entry count.
-    pub(super) fn validityConfirmation_legacy_dictionaryEntry(
+    pub(super) fn validityConfirmation_bequest_dictionaryEntry(
         &mut self,
     ) -> Result<usize, DictionaryReadError> {
         let locations = self.section("entry-location-index")?;
