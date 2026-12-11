@@ -61,6 +61,10 @@ literal-term view has blind spots:
 - C27: *linear-sequence* never surfaced under `dict-view.sh sequence`, because that
   entry's lexical surface is `string`, not `sequence`.
 - C21: *numerical-quantity* came from the `-quantity` family, not from `number`.
+- C37: *constituent-unit* cracked `codelet` — a word prior runs set aside because
+  `dict-view.sh codelet` returns no entry at all — by sweeping the
+  unit/block/piece/component/compartment families. A dead literal surface is not
+  a dead word; re-check words earlier runs declared gaps.
 
 So when a word looks dead, widen the search (related terms, families, glosses)
 before ruling it out. **Never call a word ungrounded without running `dict-view.sh`
