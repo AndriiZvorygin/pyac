@@ -10,8 +10,8 @@ use super::lookup_index::load_or_rebuild;
 use super::lector::{DictionaryFileReader, DictionaryReadError, DictionarySection, ProfileRecords};
 use super::understandable_hearing::{
     Sentence, marker_parser, metadata_parser, tableOfContents_parser, tableOfContents_v4_parser,
-    read_sentence, validityConfirmation_header, validityConfirmation_sections,
-    validityConfirmation_sections_v4, validityConfirmation_sections_v5,
+    read_sentence, validityConfirmation_header, validityConfirmation_section,
+    validityConfirmation_section_v4, validityConfirmation_section_v5,
 };
 use super::legal_record::{
     PROFILE_VERSION, PROFILE_VERSION_V5, PROFILE_VERSION_V8, TOC_ROLES, TOC_ROLES_V4,
@@ -98,7 +98,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                     .checked_add(consumed)
                     .ok_or(DictionaryReadError::InvalidRecord("TOC ordinal overflow"))?;
             }
-            validityConfirmation_sections_v4(
+            validityConfirmation_section_v4(
                 &toc_sections,
                 ordinal,
                 count,
@@ -122,7 +122,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 codelet_count: entries_count,
             });
             if version_five {
-                validityConfirmation_sections_v5(
+                validityConfirmation_section_v5(
                     &sections[1..],
                     ordinal,
                     count,
@@ -151,7 +151,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                     .checked_add(consumed)
                     .ok_or(DictionaryReadError::InvalidRecord("TOC ordinal overflow"))?;
             }
-            validityConfirmation_sections(&sections, marker_count, metadata_count, ordinal, count)?;
+            validityConfirmation_section(&sections, marker_count, metadata_count, ordinal, count)?;
         }
         let mut reader = Self {
             source,

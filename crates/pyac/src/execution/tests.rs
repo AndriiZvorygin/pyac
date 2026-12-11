@@ -11,7 +11,7 @@ const ONE_PLUS: [u16; WORDS_PER_CODELET] = [
 #[test]
 fn independent_cpu_sections_are_returned_in_completion_order() {
     let start = Arc::new(Barrier::new(3));
-    let completed = map_independent_sections(3, 3, {
+    let completed = map_independent_section(3, 3, {
         let start = Arc::clone(&start);
         move |section_index| {
             start.wait();

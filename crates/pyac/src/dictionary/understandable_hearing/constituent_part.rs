@@ -6,7 +6,7 @@
 use super::super::lector::{DictionaryReadError, DictionarySection};
 use super::super::legal_record::{TOC_ROLES, TOC_ROLES_V4};
 
-pub(crate) fn validityConfirmation_sections(
+pub(crate) fn validityConfirmation_section(
     sections: &[DictionarySection],
     marker_count: u32,
     metadata_count: u32,
@@ -39,7 +39,7 @@ pub(crate) fn validityConfirmation_sections(
     }
     Ok(())
 }
-pub(crate) fn validityConfirmation_sections_v4(
+pub(crate) fn validityConfirmation_section_v4(
     sections: &[DictionarySection],
     toc_end: u32,
     pack_count: u32,
@@ -69,7 +69,7 @@ pub(crate) fn validityConfirmation_sections_v4(
     Ok(())
 }
 
-pub(crate) fn validityConfirmation_sections_v5(
+pub(crate) fn validityConfirmation_section_v5(
     sections: &[DictionarySection],
     toc_end: u32,
     pack_count: u32,

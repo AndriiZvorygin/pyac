@@ -15,8 +15,7 @@ mod top_position;
 mod value_determination;
 
 pub(crate) use constituent_part::{
-    validityConfirmation_sections, validityConfirmation_sections_v4,
-    validityConfirmation_sections_v5,
+    validityConfirmation_section, validityConfirmation_section_v4, validityConfirmation_section_v5,
 };
 pub(crate) use legal_record_sub::{
     location_parser, marker_parser, metadata_parser, take_numericalQuantity, tableOfContents_parser,

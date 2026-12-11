@@ -229,10 +229,9 @@ impl pyac_vliw_core::DependencyActionExecutor for CpuDependencyWaveExecutor {
         if actions.len() != results.len() {
             return Err(pyac_vliw_core::ERROR_MALFORMED_PROGRAM);
         }
-        let evaluated =
-            crate::map_independent_sections(actions.len(), self.worker_count, |index| {
-                pyac_vliw_core::evaluate_programlet_dependency_action(actions[index])
-            });
+        let evaluated = crate::map_independent_section(actions.len(), self.worker_count, |index| {
+            pyac_vliw_core::evaluate_programlet_dependency_action(actions[index])
+        });
         results.copy_from_slice(&evaluated);
         Ok(())
     }
@@ -268,7 +267,7 @@ fn implement_parallel_projection_loop(
         return Ok(None);
     }
 
-    let workers = crate::map_independent_sections(worker_count, worker_count, |worker_index| {
+    let workers = crate::map_independent_section(worker_count, worker_count, |worker_index| {
         let mut payload = initial_payload.to_vec();
         let mut working_storage =
             pyac_vliw_core::WorkingStorageView::new(working_bindings, working_names, &mut payload);

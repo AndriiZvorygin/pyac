@@ -20,7 +20,7 @@ pub mod sequential;
 pub mod unembellished_statement;
 mod visual_aspect;
 
-pub use repositing::{PyacStorageSections, StorageSectionError, prepare_storage_sections};
+pub use repositing::{PyacStorageSections, StorageSectionError, prepare_storage_section};
 
 pub use crate::evaluate::{
     IwspError, IwspEvaluator, IwspScore, MAX_IWSP_WIDTH, SealedIwspEvaluator,
@@ -141,7 +141,7 @@ pub struct PyacSectionResult {
     pub value: PyacValue,
 }
 
-fn map_independent_sections<T, F>(section_count: usize, worker_count: usize, implement: F) -> Vec<T>
+fn map_independent_section<T, F>(section_count: usize, worker_count: usize, implement: F) -> Vec<T>
 where
     T: Send,
     F: Fn(usize) -> T + Sync,
@@ -342,7 +342,7 @@ pub fn implement_cluster_section(
     pack: &PyacPack,
 ) -> Result<Vec<PyacSectionResult>, PackExecutionError> {
     let prepared_storage =
-        prepare_storage_sections(&pack.codelets).map_err(|_| PackExecutionError {
+        prepare_storage_section(&pack.codelets).map_err(|_| PackExecutionError {
             index: 0,
             source: SemanticError::MalformedStorageSection,
         })?;
@@ -391,7 +391,7 @@ pub(crate) fn implement_cluster_section_with_storage(
     let worker_count = worker_count.max(1);
     let action_worker_count = worker_count.div_ceil(section_count.max(1));
     let section_worker_count = (worker_count / action_worker_count).min(section_count.max(1));
-    map_independent_sections(section_count, section_worker_count, |section_index| {
+    map_independent_section(section_count, section_worker_count, |section_index| {
         let section = sections[section_index];
         let start = section.codelet_start as usize;
         let value = execution::formal_event::implement_shared_programlet_with_parallelism(

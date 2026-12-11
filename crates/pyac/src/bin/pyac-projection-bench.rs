@@ -494,7 +494,7 @@ fn prepare(directory: &Path) -> Result<(), Box<dyn Error>> {
     let mut storage_preparation_timings_ms = Vec::with_capacity(7);
     for _ in 0..7 {
         let started = Instant::now();
-        let prepared = pyac::prepare_storage_sections(&pack.codelets)?;
+        let prepared = pyac::prepare_storage_section(&pack.codelets)?;
         storage_preparation_timings_ms.push(started.elapsed().as_secs_f64() * 1000.0);
         std::hint::black_box(prepared);
     }
@@ -1591,7 +1591,7 @@ mod tests {
         const TEST_ROWS: usize = 72;
         let bytes = rowwise_matrix_product_batch_cluster(0, TEST_ROWS).expect("72-row sweep pack");
         let pack = decode_pack(&bytes).expect("valid sectioned matrix sweep batch");
-        let executable_codelet_count = pyac::prepare_storage_sections(&pack.codelets)
+        let executable_codelet_count = pyac::prepare_storage_section(&pack.codelets)
             .expect("matrix sweep storage sections")
             .executable_codelet_count;
         let mut scanned_sections =

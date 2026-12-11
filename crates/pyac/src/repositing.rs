@@ -29,7 +29,7 @@ pub struct PyacStorageSections {
     pub payload: Vec<u32>,
 }
 
-pub fn prepare_storage_sections(
+pub fn prepare_storage_section(
     codelets: &[[u16; pyac_vliw_core::CODELET_WORDS]],
 ) -> Result<PyacStorageSections, StorageSectionError> {
     let words = codelets.as_flattened();
@@ -149,7 +149,7 @@ mod tests {
                 0x0001, 0x0201, 0x0403, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
             ],
         ];
-        let prepared = prepare_storage_sections(&codelets).expect("repositing packet is valid");
+        let prepared = prepare_storage_section(&codelets).expect("repositing packet is valid");
         assert_eq!(prepared.executable_codelet_count, 1);
         assert_eq!(
             prepared.descriptors,
@@ -174,7 +174,7 @@ mod tests {
             ],
         ];
         codelets.push([0; pyac_vliw_core::CODELET_WORDS]);
-        let error = prepare_storage_sections(&codelets).expect_err("trailing codelet is invalid");
+        let error = prepare_storage_section(&codelets).expect_err("trailing codelet is invalid");
         assert_eq!(error.codelet_index, 3);
         assert_eq!(error.reason, "codelets follow the final repositing payload");
     }
