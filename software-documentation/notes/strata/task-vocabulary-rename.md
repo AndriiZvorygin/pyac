@@ -96,6 +96,14 @@ target word as an existing identifier: C36 rejected `section` because a grounded
 `section_parser` would have collided two concepts under one name. Grounded-but-
 colliding is as much a render trap as grounded-but-wrong.
 
+**One token, multiple senses (C38):** an ungrounded token can carry different
+senses in different parts of the code. Rename each sense to its own fitting
+unique translation rather than forcing one translation everywhere or leaving the
+token. C38 split `verify` into `validityConfirmation` (checks.rs — confirm a
+volume's validity) and `parallelExperimentCheck` (bench — check by comparing
+against a reference), and left a third sense (`verify_translations`) alone where
+neither fit.
+
 **Plural → singular is a valid tactic** when the sense fits: the gate matches
 complete unique translations exactly, so a plural may be ungrounded while the
 singular is grounded (C26 renamed `synsets` → `synset`). Use it only when the
