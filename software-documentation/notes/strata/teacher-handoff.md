@@ -32,11 +32,21 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 01:42)
+## Current state (as of 2026-12-11 02:05)
 
 - branch: `dev-vocab`
-- naming gate: `found 447 violations` (teacher-verified after C48; `cargo test
+- naming gate: `found 445 violations` (teacher-verified after C49; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C49: PASS, gate 447 -> 445** (commit `bb105ae`, signed off; pre-sign-off
+  `6174eb4`). Student chose `text` (12 occurrences, 3 sole-token names) ->
+  `textualMatter` via `su hwus tlat` (*textual-matter*, "the words of something
+  written"). Applied the C47 existing-convention tactic: `textualMatter` already
+  appeared in five gate-passing files pre-rename. Per-site judgment (C38/C40):
+  left `encode_text_sentence` (a misnomer — encodes a `Subject::Name`, not text),
+  `is_text_frame`/`text_frame_parser` (legacy text-quote form), and `text_verb`
+  (the lexical verb `hwus`) alone — grounding-but-wrong would be a failure.
+  Skipped doc citations (C45/C48 trap). 8 function names across 6 files +
+  hand-wrap. 5.6M student / 791.9k teacher.
 - **C48: PASS, gate 449 -> 447** (commit `83fed1a`, signed off; pre-sign-off
   `a33ea12`). Student chose `english` (2 sole-token names) -> `englishLanguage`
   via `pyac qris` (*English-language*, "of or relating to the English language").
@@ -198,9 +208,9 @@ it, and keeps going. The student does the renames; the teacher does not edit
   (2.43M), C46 −1/5.5M (5.50M), C48 −2/7.5M (3.75M); xhigh — C32 −3/3.8M
   (1.27M), C35 −3/5.2M (1.73M), C37 −14/10.1M (0.72M), C39 −4/7.3M (1.83M),
   C41 −4/5.2M (1.30M), C43 −4/7.2M (1.80M), C45 −2/5.5M (2.75M), C47
-  −3/5.0M (1.67M). Tokens-per-violation is dominated by payoff size (the ~2.6M
-  fixed overhead amortized over N cleared names), so it measures word choice more
-  than effort arm. Keep alternating; do not over-read.
+  −3/5.0M (1.67M), C49 −2/5.6M (2.80M). Tokens-per-violation is dominated by
+  payoff size (the ~2.6M fixed overhead amortized over N cleared names), so it
+  measures word choice more than effort arm. Keep alternating; do not over-read.
 - **C33: PASS, gate 500 -> 497** (commit `87f0a7e`, signed off). Student chose
   `signature` on its own — 18 names carry it, 3 as the sole ungrounded token —
   grounding it as `signatureMark` via `srim` (*signature-mark*). The codebase
