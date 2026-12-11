@@ -33,11 +33,22 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 16:08)
+## Current state (as of 2026-12-11 16:25)
 
 - branch: `dev-vocab`
-- naming gate: `found 398 violations` (teacher-verified after C68; `cargo test
+- naming gate: `found 396 violations` (teacher-verified after C69; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C69: PASS, gate 398 -> 396** (commit `425df84`, signed off; pre-sign-off
+  `be71bbf`). Student chose `usage` (sole ungrounded token in two identifiers — usage +
+  add_usage, both return CLI help text) -> `instructionalMessage` via `drut nyac`
+  (*instructional-message*, "a message describing how something is to be done"; lexical forms
+  direction/instruction/教程). C68 rejected usage against kluc kyoc (utilisation = act of
+  using), but gloss/family sweep found drut nyac fits: a CLI usage message IS "a message
+  describing how something is to be done". Renamed usage->instructionalMessage (29 call sites
+  across 17 submodules) + add_usage->add_instructionalMessage. Added `drut nyac` grounding doc
+  comments. 19 files (+38/-32). Rejected prepare/float/compare/score/write/path/end/build/cite/
+  fail/field/form/mood/dependency/postings/reader/pack/u16/f32/f64/uint32/pyac with fresh evidence
+  or prior-run confirmation. 7.5M student / 625.4k teacher.
 - **C68: PASS, gate 400 -> 398** (commit `1bad2e8`, signed off; pre-sign-off
   `532d975`). Student chose `lemma` (sole ungrounded token in `lemma_count`, two carriers —
   WordNetGraph + SumoCrosswalk) -> `subjectHeading` via `hti7c hnim` (*subject-heading*,
