@@ -253,7 +253,7 @@ Unsupported operations become opaque and keep source order.
   now exposes `first_legal_root`, `next_legal_root`, and
   `next_unassigned_legal_root`. They scan ascending packed HNUC identities,
   skip grammar and invalid identities, and let a caller skip names already
-  used in its scope. The host crate exports `next_generated_ssa_root` for that
+  used in its scope. The host crate exports `next_generated_ssa_etymon` for that
   same-scope collision check and `compact_generated_ssa_name`: the latter
   rewrites all explicitly supplied uses of one versioned identity to its
   selected headnoun only when each span is the actual `gi … <case>` name form,

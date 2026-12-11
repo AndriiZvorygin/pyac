@@ -1,6 +1,6 @@
 use pyac::pack_together::{
     GeneratedSsaName, SsaNameCompactionError, SsaNameEmissionRequest, SsaNameInScope,
-    SsaNameOccurrence, compact_generated_ssa_name, emit_ssa_names, next_generated_ssa_root,
+    SsaNameOccurrence, compact_generated_ssa_name, emit_ssa_names, next_generated_ssa_etymon,
 };
 use pyac_vliw_core::{
     BindingIdentity, Codelets, EncodeField, EncodeSentence, VersionedBinding, word_code,
@@ -59,8 +59,8 @@ fn generated_root_advances_through_the_legal_sequence_and_skips_scope_collisions
         },
     ];
 
-    assert_eq!(next_generated_ssa_root(first, 1, &occupied), Some(third));
-    assert_eq!(next_generated_ssa_root(first, 2, &occupied), Some(second));
+    assert_eq!(next_generated_ssa_etymon(first, 1, &occupied), Some(third));
+    assert_eq!(next_generated_ssa_etymon(first, 2, &occupied), Some(second));
 }
 
 #[test]

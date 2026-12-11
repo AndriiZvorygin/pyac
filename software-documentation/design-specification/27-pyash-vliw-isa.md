@@ -116,7 +116,7 @@ by its glyph shape, not by an enumeration of words. The rule is the legacy C
 | 5 | other | long root |
 
 The Rust `pyac::word_category` module delegates to this rule, so
-`is_grammar_word` and `is_root_word` follow the structure of the Pyac spelling
+`is_grammar_word` and `is_rootWord` follow the structure of the Pyac spelling
 rather than a hand-maintained list. A hand-picked list drifted from reality and
 missed words such as `ca` (greeting particle) and `ci` (adjective former); the
 shape rule classifies them correctly because they are two-glyph words.

@@ -28,12 +28,14 @@ pub fn is_grammar_word(word: &str) -> bool {
     matches!(classify(word), Some(WordClass::ShortGrammar | WordClass::LongGrammar))
 }
 
-/// Returns true if the word is a root word (content word).
+/// **root-word**, Pyac key `hbis hrif` (Open English WordNet 2025
+/// `n:06305722-n`): *"a word serving as the basis for inflected or derived
+/// forms"*. Returns true if the word is a root word (content word).
 ///
 /// A word is a root when its glyph shape classifies as `ShortRoot` or
 /// `LongRoot`: four or five glyphs, not ending in `h` and not starting with
 /// `h` for the short form.
-pub fn is_root_word(word: &str) -> bool {
+pub fn is_rootWord(word: &str) -> bool {
     matches!(classify(word), Some(WordClass::ShortRoot | WordClass::LongRoot))
 }
 
@@ -91,7 +93,7 @@ mod tests {
     fn test_leading_h_is_short_root() {
         // 4-5 glyphs starting with h are short root.
         assert!(!is_grammar_word("hcan")); // hello (multi-word)
-        assert!(!is_root_word("hcan") == false); // sanity: it is a root
+        assert!(!is_rootWord("hcan") == false); // sanity: it is a root
     }
 
     #[test]

@@ -62,10 +62,10 @@ pub struct SsaNameCompaction {
     pub codelets_after: usize,
 }
 
-/// Select the next unused single-word Pyac **root**, key `tlat hbis`
+/// Select the next unused single-word Pyac **etymon**, key `tlat hbis`
 /// (*"etymon, root"*), in one generated-name scope. Candidate progression
 /// follows the codec's legal HNUC sequence; dictionary order is not involved.
-pub fn next_generated_ssa_root(
+pub fn next_generated_ssa_etymon(
     after: u16,
     scope: u32,
     names_in_scope: &[SsaNameInScope<'_>],
@@ -116,7 +116,7 @@ pub fn emit_ssa_names(
         if name.roots.is_empty() {
             return Err(SsaNameCompactionError::EmptyRootSequence);
         }
-        if name.roots.iter().any(|root| !is_root(*root)) || !is_root(name.headnoun) {
+        if name.roots.iter().any(|root| !is_rootWord(*root)) || !is_rootWord(name.headnoun) {
             return Err(SsaNameCompactionError::InvalidRoot);
         }
         if !name.roots.contains(&name.headnoun) {
@@ -165,7 +165,7 @@ pub fn emit_ssa_names(
                 predecessor.headnoun
             };
             let root =
-                next_root_for_emission(anchor, name.scope, name.identity, &reserved, &emitted)?;
+                next_etymon_for_emission(anchor, name.scope, name.identity, &reserved, &emitted)?;
             (vec![root], root, false)
         };
 
@@ -233,7 +233,7 @@ fn spelling_is_occupied(
             .any(|entry| entry.scope == scope && entry.identity != identity && entry.roots == roots)
 }
 
-fn next_root_for_emission(
+fn next_etymon_for_emission(
     after: u16,
     scope: u32,
     identity: VersionedBinding,
@@ -319,10 +319,10 @@ pub fn compact_generated_ssa_name(
     if name.authored || name.roots.len() < 2 {
         return Ok(None);
     }
-    if name.roots.iter().any(|root| !is_root(*root)) {
+    if name.roots.iter().any(|root| !is_rootWord(*root)) {
         return Err(SsaNameCompactionError::InvalidRoot);
     }
-    if !is_root(name.headnoun) {
+    if !is_rootWord(name.headnoun) {
         return Err(SsaNameCompactionError::InvalidRoot);
     }
     if !name.roots.contains(&name.headnoun) {
@@ -405,7 +405,7 @@ pub fn compact_generated_ssa_name(
     }))
 }
 
-fn is_root(word: u16) -> bool {
+fn is_rootWord(word: u16) -> bool {
     matches!(
         word_code::classify_identity(word),
         Some(word_code::WordClass::LongRoot | word_code::WordClass::ShortRoot)
