@@ -32,11 +32,17 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-10 20:12)
+## Current state (as of 2026-12-10 20:40)
 
 - branch: `dev-vocab`
-- naming gate: `found 503 violations` (teacher-verified after C31; `cargo test
+- naming gate: `found 500 violations` (teacher-verified after C32; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C32: PASS, gate 503 -> 500** (commit `a3e648d`, signed off). Student chose
+  `operation` on its own — the only high-payoff word with a grounded unique
+  translation matching the code's sense — renaming the `operation` token in 12
+  function names to `ruleSpecifiedDataProcessing` via `tsen hgut`. 3 sole-token
+  names cleared; 9 multi-token names keep the compound and fail only on their
+  other tokens (C24 shape). 3.8M student / 173.8k teacher.
 - **C31: PASS, gate 505 -> 503** (commit `618f88b`, signed off). Student chose
   `sentences` on its own — the highest-leverage clean candidate — renaming
   `DictionaryFileReader::sentences_at`/`_in` to `sentence_at`/`_in` + 4 call
