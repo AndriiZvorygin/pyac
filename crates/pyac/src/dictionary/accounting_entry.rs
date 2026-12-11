@@ -214,18 +214,21 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         let keys = self.orthodoxConforming_keys()?;
         let mut out = Vec::with_capacity(keys.len());
         for key in keys {
-            let forms = self.englishLanguage_forms(&key)?;
+            let forms = self.englishLanguage_wordForm(&key)?;
             out.push((key, forms));
         }
         Ok(out)
     }
-    /// Every `en` lexical form recorded for `key`, in volume order.
+    /// Every `en` word form recorded for `key`, in volume order.
     ///
-    /// A lexical-form sentence is
+    /// A word-form sentence is
     /// `name <key> su, text "<language>" as, text "<surface>" from, ...`.
     /// Values precede their case words, so the language text comes before `ESSIVE`.
-    fn englishLanguage_forms(&mut self, key: &[u16]) -> Result<Vec<String>, DictionaryReadError> {
-        self.lexical_forms_for_key(key, "en")
+    fn englishLanguage_wordForm(
+        &mut self,
+        key: &[u16],
+    ) -> Result<Vec<String>, DictionaryReadError> {
+        self.lexical_wordForm_for_key(key, "en")
     }
 
     /// Read one **concept-sense**, Pyac key `kfen pcat` (Open English WordNet
@@ -256,9 +259,11 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         Ok(Some(super::decode::decode_dictionaryEntry(key, &[], rows)?))
     }
 
-    /// Read language-tagged translation surfaces recorded for one entry and
-    /// language. Alternate Pyac forms are stored separately under `tlat hfam`.
-    pub fn lexical_forms_for_key(
+    /// **word-form**, Pyac key `tlat hfam` (Open English WordNet 2025
+    /// `n:06301417-n`): *"the phonological or orthographic sound or appearance of a
+    /// word"*. Reads the language-tagged word forms recorded for one entry and
+    /// language; alternate Pyac forms are stored separately under `tlat hfam`.
+    pub fn lexical_wordForm_for_key(
         &mut self,
         key: &[u16],
         wanted_language: &str,

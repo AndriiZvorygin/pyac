@@ -69,7 +69,7 @@ impl SumoCrosswalk {
                     continue;
                 };
                 for lemma in lemmas.iter().filter_map(serde_json::Value::as_str) {
-                    for form in lookup_forms(lemma) {
+                    for form in lookup_wordForm(lemma) {
                         index.entry(form).or_default().insert(targets[0].to_owned());
                     }
                 }
@@ -85,7 +85,7 @@ impl SumoCrosswalk {
 
     pub fn synset_for_surface(&self, surface: &str) -> Vec<&str> {
         let mut found = BTreeSet::new();
-        for form in lookup_forms(surface) {
+        for form in lookup_wordForm(surface) {
             if let Some(targets) = self.lemmas.get(&form) {
                 found.extend(targets.iter().map(String::as_str));
             }
@@ -130,7 +130,12 @@ fn note_json(line: &str) -> Result<serde_json::Value, String> {
     serde_json::from_str(&payload).map_err(|error| format!("invalid JSON payload: {error}"))
 }
 
-fn lookup_forms(surface: &str) -> Vec<String> {
+/// **word-form**, Pyac key `tlat hfam` (Open English WordNet 2025
+/// `n:06301417-n`): *"the phonological or orthographic sound or appearance of a
+/// word that can be used to describe or identify something"*. The word forms of
+/// a surface: its lowercase, space-separated, and hyphen-separated spellings,
+/// tried in turn to match a SUMO lemma or a query surface.
+fn lookup_wordForm(surface: &str) -> Vec<String> {
     let mut forms = Vec::with_capacity(3);
     for form in [
         surface.to_lowercase(),
