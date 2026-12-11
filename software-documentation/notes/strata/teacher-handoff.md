@@ -33,11 +33,21 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 15:33)
+## Current state (as of 2026-12-11 16:08)
 
 - branch: `dev-vocab`
-- naming gate: `found 400 violations` (teacher-verified after C67; `cargo test
+- naming gate: `found 398 violations` (teacher-verified after C68; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C68: PASS, gate 400 -> 398** (commit `1bad2e8`, signed off; pre-sign-off
+  `532d975`). Student chose `lemma` (sole ungrounded token in `lemma_count`, two carriers —
+  WordNetGraph + SumoCrosswalk) -> `subjectHeading` via `hti7c hnim` (*subject-heading*,
+  "heading that indicates the subject of an annotation/literary composition/dictionary entry";
+  lexical form is lemma — C44/C56/C67 pattern). Renamed lemma_count->subjectHeading_count in
+  both carriers + read_lemma_file->read_subjectHeading_file. Added `hti7c hnim` grounding doc
+  comments. 3 files (+14/-7). Rejected pack (B8 already grounded codelet-group sense as cluster,
+  byte/value/hex packers don't fit), compare/liken (resemblance vs ordering), score/write/path/
+  end/build/cite/catalog/usage with fresh evidence. Confirmed prior-run rejections for pyac/fail/
+  field/row/float/form/u16/f32/f64/uint32. 12.0M student / 635.0k teacher.
 - **C67: PASS, gate 401 -> 400** (commit `9b0fbec`, signed off; pre-sign-off
   `f6bebc4`). Student chose `string` (sole ungrounded token in `value_string`) ->
   `linearSequence` via `hkom jrac` (*linear-sequence*, "a linear sequence as of
