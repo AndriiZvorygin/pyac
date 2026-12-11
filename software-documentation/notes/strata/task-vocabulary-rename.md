@@ -74,7 +74,10 @@ translations, and words that look general may carry none.
 **Old records carry pre-pivot mappings.** Mappings in the run tally and in old
 commit messages (e.g. `validate` → `order`) predate the no-re-pointing mechanism
 and are not candidate sources — discovery goes through `dict-view.sh` and the
-dictionary only.
+dictionary only. The same applies to old *rejections*: C9 rejected `string` under
+the re-pointing path, but the rename mechanism found the repo's own
+`key_to_spelling` precedent (C42) — re-evaluate a rejected word under the current
+mechanism before accepting the rejection.
 
 **The code's doc comments may already cite the word.** C25, C38, and C41 each
 found the affected code's doc comment already carrying the dictionary citation
