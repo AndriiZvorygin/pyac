@@ -32,11 +32,23 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-10 22:48)
+## Current state (as of 2026-12-10 23:05)
 
 - branch: `dev-vocab`
-- naming gate: `found 475 violations` (teacher-verified after C38; `cargo test
+- naming gate: `found 471 violations` (teacher-verified after C39; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C39: PASS, gate 475 -> 471** (commit `d9f51af`, signed off; pre-sign-off
+  `c99bb72`). Student chose `range` (4 sole-token names) after ranking every
+  ungrounded token by reachable payoff and dropping the un-workable ones on
+  evidence: `pack`/`header`/`invert`/`date` (C38 re-swept), `u16`/`pyac` (type/
+  project tokens needing a gate exception), `sections` (C36 collision). Swept 17
+  family terms (range/span/interval/extent/contiguous/segment/stretch/bracket/
+  bounds/scope/domain/position/place/ordinal/series/ordering/rank), rejected 11
+  candidates with definitions, and grounded `range` as `continuousInterval` via
+  `hkic tri2k` (*continuous-interval*, "a set containing all points between two
+  given endpoints") — a clean fit for the half-open codelet-ordinal spans. 7
+  names + call sites, 11 files, +45/−24. Textbook application of the folded-in
+  lessons. 7.3M student / 479.7k teacher.
 - **C38: PASS, gate 478 -> 475** (commit `3a06161`, signed off; pre-sign-off
   `2bdbb37`). Student chose `verify` (3 sole-token names, highest reachable
   payoff with a clean sense fit) and — applying the C37 re-check lesson — re-swept
@@ -88,9 +100,9 @@ it, and keeps going. The student does the renames; the teacher does not edit
 - **A/B (effort arms, clean student-selected runs):** high — C31 −2/2.7M
   (1.35M tok per violation), C33 −3/4.0M (1.33M), C36 −2/6.3M (3.15M), C38
   −3/4.8M (1.60M); xhigh — C32 −3/3.8M (1.27M), C35 −3/5.2M (1.73M), C37
-  −14/10.1M (0.72M). Tokens-per-violation is dominated by payoff size (the ~2.6M
-  fixed overhead amortized over N cleared names), so it measures word choice more
-  than effort arm. Keep alternating; do not over-read.
+  −14/10.1M (0.72M), C39 −4/7.3M (1.83M). Tokens-per-violation is dominated by
+  payoff size (the ~2.6M fixed overhead amortized over N cleared names), so it
+  measures word choice more than effort arm. Keep alternating; do not over-read.
 - **C33: PASS, gate 500 -> 497** (commit `87f0a7e`, signed off). Student chose
   `signature` on its own — 18 names carry it, 3 as the sole ungrounded token —
   grounding it as `signatureMark` via `srim` (*signature-mark*). The codebase
