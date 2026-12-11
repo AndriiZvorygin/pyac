@@ -9,9 +9,9 @@
 use super::lookup_index::load_or_rebuild;
 use super::lector::{DictionaryFileReader, DictionaryReadError, DictionarySection, ProfileRecords};
 use super::understandable_hearing::{
-    Sentence, marker_parser, metadata_parser, toc_parser, toc_v4_parser, read_sentence,
-    validityConfirmation_header, validityConfirmation_sections, validityConfirmation_sections_v4,
-    validityConfirmation_sections_v5,
+    Sentence, marker_parser, metadata_parser, tableOfContents_parser, tableOfContents_v4_parser,
+    read_sentence, validityConfirmation_header, validityConfirmation_sections,
+    validityConfirmation_sections_v4, validityConfirmation_sections_v5,
 };
 use super::legal_record::{
     PROFILE_VERSION, PROFILE_VERSION_V5, PROFILE_VERSION_V8, TOC_ROLES, TOC_ROLES_V4,
@@ -88,9 +88,10 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 let Sentence {
                     words, consumed, ..
                 } = read_sentence(&mut source, ordinal, count)?;
-                let section = toc_v4_parser(&words, index as u16, role).map_err(|error| {
-                    DictionaryReadError::Context(format!("TOC record {index}"), Box::new(error))
-                })?;
+                let section =
+                    tableOfContents_v4_parser(&words, index as u16, role).map_err(|error| {
+                        DictionaryReadError::Context(format!("TOC record {index}"), Box::new(error))
+                    })?;
                 toc_sections.push(section.clone());
                 sections.push(section);
                 ordinal = ordinal
@@ -137,7 +138,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 let Sentence {
                     words, consumed, ..
                 } = read_sentence(&mut source, ordinal, count)?;
-                let section = toc_parser(&words).map_err(|error| {
+                let section = tableOfContents_parser(&words).map_err(|error| {
                     DictionaryReadError::Context(format!("TOC record for {role}"), Box::new(error))
                 })?;
                 if section.role != role {

@@ -99,7 +99,7 @@ pub(crate) fn metadata_parser(
         dictionaryEntry_amount,
     ))
 }
-pub(crate) fn toc_v4_parser(
+pub(crate) fn tableOfContents_v4_parser(
     words: &[u16],
     expected_ordinal: u16,
     role: &str,
@@ -121,7 +121,9 @@ pub(crate) fn toc_v4_parser(
         codelet_count: range[2] as u32 | ((range[3] as u32) << 16),
     })
 }
-pub(crate) fn toc_parser(words: &[u16]) -> Result<DictionarySection, DictionaryReadError> {
+pub(crate) fn tableOfContents_parser(
+    words: &[u16],
+) -> Result<DictionarySection, DictionaryReadError> {
     let mut cursor = subject_end(words, &CONTENTS_SUBJECT)?;
     let role = take_textualMatter(words, &mut cursor)?;
     expect_word(words, &mut cursor, ACCUSATIVE)?;
