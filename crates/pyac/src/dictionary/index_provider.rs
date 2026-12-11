@@ -222,7 +222,10 @@ impl DictionaryIndex {
         })
     }
 
-    pub fn entries(&self) -> &[DictionaryEntry] {
+    /// **dictionary-entry**, Pyac key `tlat kwon` (Open English WordNet 2025
+    /// `n:06311813-n`): *"the entry in a dictionary of information about a word"*.
+    /// Every dictionary entry the index holds, in key order.
+    pub fn dictionaryEntry(&self) -> &[DictionaryEntry] {
         &self.entries
     }
 

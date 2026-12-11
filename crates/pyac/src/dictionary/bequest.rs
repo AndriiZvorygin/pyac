@@ -65,7 +65,12 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         }
         Ok(None)
     }
-    pub(super) fn validityConfirmation_legacy_entries(
+    /// **dictionary-entry**, Pyac key `tlat kwon` (Open English WordNet 2025
+    /// `n:06311813-n`): *"the entry in a dictionary of information about a word"*.
+    /// Confirms the legacy entry-location index is strictly sorted, that every
+    /// entry and definition range is valid, and that the index covers the
+    /// entries section, and returns the entry count.
+    pub(super) fn validityConfirmation_legacy_dictionaryEntry(
         &mut self,
     ) -> Result<usize, DictionaryReadError> {
         let locations = self.section("entry-location-index")?;

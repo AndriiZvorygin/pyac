@@ -141,7 +141,11 @@ pub(super) fn informationSource(args: &[String]) -> Result<Value, Box<dyn std::e
     }))
 }
 
-pub(super) fn source_entries(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
+/// **dictionary-entry**, Pyac key `tlat kwon` (Open English WordNet 2025
+/// `n:06311813-n`): *"the entry in a dictionary of information about a word"*.
+/// Reports the dictionary entries a source dataset release cites, as their
+/// offsets and codelets.
+pub(super) fn source_dictionaryEntry(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 5) {
         return Err(usage().into());
     }

@@ -237,8 +237,10 @@ fn compare_arguments(left: &[OperationParameter], right: &[OperationParameter]) 
 }
 
 impl DictionaryIndex {
+    /// **dictionary-entry**, Pyac key `tlat kwon` (Open English WordNet 2025
+    /// `n:06311813-n`): *"the entry in a dictionary of information about a word"*.
     /// Returns all entries matching the same structural signature, ignoring documentation labels.
-    pub fn ruleSpecifiedDataProcessing_signatureMark_entries(
+    pub fn ruleSpecifiedDataProcessing_signatureMark_dictionaryEntry(
         &self,
         key: &OperationSignatureKey,
     ) -> impl Iterator<Item = &DictionaryEntry> {

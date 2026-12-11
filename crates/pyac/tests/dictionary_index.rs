@@ -25,7 +25,7 @@ fn exact_pyac_key_lookup_uses_numeric_lexicographic_order() {
 
     assert_eq!(
         index
-            .entries()
+            .dictionaryEntry()
             .iter()
             .map(|item| item.identifier.as_slice())
             .collect::<Vec<_>>(),

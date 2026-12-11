@@ -120,7 +120,7 @@ fn main() {
         .map(|(key, _, _, _)| {
             black_box(
                 index
-                    .entries()
+                    .dictionaryEntry()
                     .iter()
                     .find(|entry| entry.identifier.as_slice() == key)
                     .is_some(),
@@ -133,7 +133,7 @@ fn main() {
     let linear_surface_hits = linear_queries
         .iter()
         .map(|(_, surface, _, _)| {
-            black_box(index.entries().iter().any(|entry| {
+            black_box(index.dictionaryEntry().iter().any(|entry| {
                 entry
                     .translation
                     .iter()
@@ -147,7 +147,7 @@ fn main() {
     let linear_source_hits = linear_queries
         .iter()
         .map(|(_, _, identifier, _)| {
-            black_box(index.entries().iter().any(|entry| {
+            black_box(index.dictionaryEntry().iter().any(|entry| {
                 entry.source_links.iter().any(|link| {
                     link.dataset == "wordnet"
                         && link.release == "2025"
@@ -162,7 +162,7 @@ fn main() {
     let linear_operation_hits = linear_queries
         .iter()
         .map(|(_, _, _, key)| {
-            black_box(index.entries().iter().any(|entry| {
+            black_box(index.dictionaryEntry().iter().any(|entry| {
                 entry.operation_signatures.iter().any(|signature| {
                     signature.verb == key.verb()
                         && signature.mood == key.mood()
