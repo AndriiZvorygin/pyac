@@ -11,8 +11,8 @@ use super::rule_book::DictionaryVolume;
 #[path = "incomplete_piece/contributory_help.rs"]
 mod contributory_help;
 use contributory_help::{
-    is_shard_computerFileName, line_shape, ruleSpecifiedDataProcessing_computerFileName,
-    shard_prefix, shard_prefix_from_computerFileName,
+    is_separatePart_computerFileName, line_shape, ruleSpecifiedDataProcessing_computerFileName,
+    separatePart_prefix, separatePart_prefix_from_computerFileName,
 };
 
 /// **metadata**, Pyac key `hzeut` (Open English WordNet 2025 `n:08479732-n`):
@@ -46,12 +46,13 @@ pub(super) enum LineShape {
     Other,
 }
 
-/// **shard**, Pyac key `drec pfun` (`n:03938441-n`): the **computer-file-name** for
-/// one prefix-named source file — **computer-file-name**, Pyac key `vlam` (Open
-/// English WordNet 2025 `n:06346543-n`): *"the name given to a computer file in
-/// order to distinguish it from other files"*. The prefix is the first two characters
-/// of the entry identifier (the Pyac spelling key).
-pub fn shard_computerFileName(prefix: &str) -> String {
+/// **separate-part**, Pyac key `drec pfun` (`n:03938441-n`): *"a separate part of
+/// a whole"* — here, the **computer-file-name** for one prefix-named source file.
+/// **computer-file-name**, Pyac key `vlam` (Open English WordNet 2025
+/// `n:06346543-n`): *"the name given to a computer file in order to distinguish it
+/// from other files"*. The prefix is the first two characters of the entry
+/// identifier (the Pyac spelling key).
+pub fn separatePart_computerFileName(prefix: &str) -> String {
     format!("{prefix}.pya")
 }
 
@@ -139,7 +140,7 @@ pub fn apportion_dictionary(volume: &DictionaryVolume) -> Result<DictionaryParts
 
     let mut shards: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
     for (key, text) in entries {
-        let prefix = shard_prefix(&key);
+        let prefix = separatePart_prefix(&key);
         shards.entry(prefix).or_default().push((key, text));
     }
 
@@ -153,7 +154,7 @@ pub fn apportion_dictionary(volume: &DictionaryVolume) -> Result<DictionaryParts
         // If an operation file has the same name as this shard (e.g. ba.pya),
         // append its content here instead of creating a separate file. The declaration
         // was not prepended for shard-colliding operations, so no deduplication needed.
-        let shard_name = shard_computerFileName(&prefix);
+        let shard_name = separatePart_computerFileName(&prefix);
         if let Some(op_body) = operation_files.remove(&shard_name) {
             body.push_str(&op_body);
         }
@@ -205,7 +206,7 @@ pub fn assemble_parts(files: &BTreeMap<String, String>) -> Result<String, PartsE
         // Two-character-named files are always shards. If they also contain operation
         // signatures (e.g. ba.pya), they are added to both lists so entries and dispatch
         // records are both processed.
-        if is_shard_computerFileName(name) {
+        if is_separatePart_computerFileName(name) {
             shard_names.push(name.clone());
             if has_operation_signature {
                 operation_names.push(name.clone());
@@ -224,7 +225,7 @@ pub fn assemble_parts(files: &BTreeMap<String, String>) -> Result<String, PartsE
     let mut entries: BTreeMap<String, String> = BTreeMap::new();
     let mut entry_order: Vec<String> = Vec::new();
     for name in &shard_names {
-        let prefix = shard_prefix_from_computerFileName(name);
+        let prefix = separatePart_prefix_from_computerFileName(name);
         let body = &files[name];
         let mut current: Option<String> = None;
         for (index, line) in body.lines().enumerate() {
@@ -236,7 +237,7 @@ pub fn assemble_parts(files: &BTreeMap<String, String>) -> Result<String, PartsE
                     if entries.contains_key(&key) {
                         return Err(PartsError(format!("duplicate entry {key:?}")));
                     }
-                    let expected = shard_prefix(&key);
+                    let expected = separatePart_prefix(&key);
                     if expected != prefix {
                         return Err(PartsError(format!(
                             "entry {key:?} belongs in shard {expected:?} but appears in {name:?}"

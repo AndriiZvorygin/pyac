@@ -79,25 +79,31 @@ fn key_spelling(words: &[u16]) -> Option<String> {
     Some(spellings.join(" "))
 }
 
-/// The shard prefix for an entry identifier: the first two characters.
-pub(super) fn shard_prefix(key: &str) -> String {
+/// **separate-part**, Pyac key `drec pfun` (`n:03938441-n`): *"a separate part of
+/// a whole"*. The separate-part prefix for an entry identifier: the first two
+/// characters, which name the separate-part computer-file that carries it.
+pub(super) fn separatePart_prefix(key: &str) -> String {
     key.chars().take(2).collect()
 }
 
-/// **computer-file-name**, Pyac identifier `vlam` (Open English WordNet 2025
-/// `n:06346543-n`): *"the name given to a computer file in order to distinguish it
-/// from other files"*. Extracts the shard prefix from a shard file name like `hr.pya`.
-pub(super) fn shard_prefix_from_computerFileName(name: &str) -> String {
+/// **separate-part**, Pyac key `drec pfun` (`n:03938441-n`): *"a separate part of
+/// a whole"*. **computer-file-name**, Pyac identifier `vlam` (Open English WordNet
+/// 2025 `n:06346543-n`): *"the name given to a computer file in order to
+/// distinguish it from other files"*. Extracts the separate-part prefix from a
+/// separate-part computer-file-name like `hr.pya`.
+pub(super) fn separatePart_prefix_from_computerFileName(name: &str) -> String {
     name.strip_suffix(".pya")
         .unwrap_or(name)
         .to_owned()
 }
 
-/// **computer-file-name**, Pyac identifier `vlam` (Open English WordNet 2025
-/// `n:06346543-n`): *"the name given to a computer file in order to distinguish it
-/// from other files"*. A shard file is named `<prefix>.pya` where the prefix is
-/// exactly two characters from the Pyac alphabet (lowercase letters and digits).
-pub(super) fn is_shard_computerFileName(name: &str) -> bool {
+/// **separate-part**, Pyac key `drec pfun` (`n:03938441-n`): *"a separate part of
+/// a whole"*. **computer-file-name**, Pyac identifier `vlam` (Open English WordNet
+/// 2025 `n:06346543-n`): *"the name given to a computer file in order to
+/// distinguish it from other files"*. A separate-part computer-file is named
+/// `<prefix>.pya` where the prefix is exactly two characters from the Pyac
+/// alphabet (lowercase letters and digits).
+pub(super) fn is_separatePart_computerFileName(name: &str) -> bool {
     let Some(stem) = name.strip_suffix(".pya") else {
         return false;
     };

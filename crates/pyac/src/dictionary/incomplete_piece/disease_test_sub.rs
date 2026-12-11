@@ -4,22 +4,23 @@
 //! Pyac key: `trop hziin`. Dictionary lookup: *a careful systematic search for disease*.
 
 use super::{
-    LineShape, is_shard_computerFileName, line_shape, shard_computerFileName, shard_prefix,
+    LineShape, is_separatePart_computerFileName, line_shape, separatePart_computerFileName,
+    separatePart_prefix,
 };
 use crate::dictionary::inspirational_source::encode_line;
 
 #[test]
-fn shard_names_use_two_letter_prefixes() {
-    assert_eq!(shard_computerFileName("hr"), "hr.pya");
-    assert_eq!(shard_computerFileName("hn"), "hn.pya");
-    assert_eq!(shard_computerFileName("ts"), "ts.pya");
-    assert_eq!(shard_prefix("hze2t pfun"), "hz");
-    assert_eq!(shard_prefix("clac htaf"), "cl");
-    assert!(is_shard_computerFileName("hr.pya"));
-    assert!(is_shard_computerFileName("ts.pya"));
-    assert!(!is_shard_computerFileName("hze2t.pya"));
-    assert!(!is_shard_computerFileName("clac_trop.pya"));
-    assert!(!is_shard_computerFileName("tlut_tyas_01.pya"));
+fn separatePart_names_use_two_letter_prefixes() {
+    assert_eq!(separatePart_computerFileName("hr"), "hr.pya");
+    assert_eq!(separatePart_computerFileName("hn"), "hn.pya");
+    assert_eq!(separatePart_computerFileName("ts"), "ts.pya");
+    assert_eq!(separatePart_prefix("hze2t pfun"), "hz");
+    assert_eq!(separatePart_prefix("clac htaf"), "cl");
+    assert!(is_separatePart_computerFileName("hr.pya"));
+    assert!(is_separatePart_computerFileName("ts.pya"));
+    assert!(!is_separatePart_computerFileName("hze2t.pya"));
+    assert!(!is_separatePart_computerFileName("clac_trop.pya"));
+    assert!(!is_separatePart_computerFileName("tlut_tyas_01.pya"));
 }
 
 #[test]
@@ -37,7 +38,7 @@ fn every_committed_dictionaryEntry_order_group_prefix() {
     
     for item in items.flatten() {
         let name = item.file_name().to_string_lossy().into_owned();
-        if !is_shard_computerFileName(&name) {
+        if !is_separatePart_computerFileName(&name) {
             continue;
         }
         
@@ -51,7 +52,7 @@ fn every_committed_dictionaryEntry_order_group_prefix() {
             match line_shape(line) {
                 Some(LineShape::Entry(key)) => {
                     current = Some(key.clone());
-                    let expected = shard_prefix(&key);
+                    let expected = separatePart_prefix(&key);
                     let prefix = name.strip_suffix(".pya").unwrap_or(&name);
                     assert_eq!(
                         expected, prefix,

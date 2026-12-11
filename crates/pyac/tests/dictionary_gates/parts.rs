@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use pyac::dictionary::{PROFILE_SOURCE_FILE, shard_computerFileName};
+use pyac::dictionary::{PROFILE_SOURCE_FILE, separatePart_computerFileName};
 
 use super::fixtures;
 
@@ -40,7 +40,7 @@ fn the_profile_and_shards_use_the_declared_names_and_stay_under_git_limit() {
         let prefix = name.strip_suffix(".pya").unwrap_or(name);
         assert_eq!(
             name,
-            &shard_computerFileName(prefix),
+            &separatePart_computerFileName(prefix),
             "shard name"
         );
         assert!(
