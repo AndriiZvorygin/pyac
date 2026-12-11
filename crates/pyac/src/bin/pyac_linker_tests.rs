@@ -54,7 +54,7 @@ fn one_link_plan_cannot_assign_one_sense_to_two_entries() {
         // the stable owner when two entries claim the same exact sense.
         entries: vec![dictionaryEntry(2), dictionaryEntry(1)],
     };
-    let report = plan(&volume, &graph, None, |key| {
+    let report = planMaking(&volume, &graph, None, |key| {
         Ok(match key[0] {
             1 => "first".to_owned(),
             _ => "second".to_owned(),

@@ -380,8 +380,10 @@ fn bare_synset_id(identifier: &str) -> &str {
 #[path = "pyac_linker_tests.rs"]
 mod tests;
 
-/// Plan a WordNet link or missing WordNet gloss for every English lemma match.
-pub fn plan(
+/// **plan-making**, Pyac key `hrom syet` (Open English WordNet 2025
+/// `v:00706456-v`): *"make plans for something"*. Plan a WordNet link or
+/// missing WordNet gloss for every English lemma match.
+pub fn planMaking(
     volume: &DictionaryVolume,
     graph: &WordNetGraph,
     sumo: Option<&SumoCrosswalk>,

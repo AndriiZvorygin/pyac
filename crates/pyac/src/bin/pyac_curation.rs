@@ -460,7 +460,7 @@ pub(super) fn link(args: &[String]) -> Result<bool, String> {
         );
     }
 
-    let report = super::linker::plan(&volume, &graph, sumo.as_ref(), key_spelling);
+    let report = super::linker::planMaking(&volume, &graph, sumo.as_ref(), key_spelling);
     let mut entries_with_source_gloss = 0usize;
     let mut entries_without_source_gloss = 0usize;
     let mut unpaired_sources = BTreeMap::<String, usize>::new();
@@ -1018,7 +1018,7 @@ fn link_wiktionary(args: &[String]) -> Result<bool, String> {
         );
     }
 
-    let report = super::wiktionary::plan(&volume, key_spelling, only.as_deref())?;
+    let report = super::wiktionary::planMaking(&volume, key_spelling, only.as_deref())?;
     println!(
         "Wiktionary {}: {} articles with English definitions; {} entries had no article; {} had no English form.",
         "en_all_nopic_2026-08",

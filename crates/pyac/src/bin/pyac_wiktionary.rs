@@ -45,7 +45,10 @@ struct Work {
     existing: Option<(String, String)>,
 }
 
-pub fn plan(
+/// **plan-making**, Pyac key `hrom syet` (Open English WordNet 2025
+/// `v:00706456-v`): *"make plans for something"*. Plan a Wiktionary link or
+/// missing gloss for every dictionary entry.
+pub fn planMaking(
     volume: &DictionaryVolume,
     spelling_of: impl Fn(&[u16]) -> Result<String, String>,
     only: Option<&str>,
