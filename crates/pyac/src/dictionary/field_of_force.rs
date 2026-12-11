@@ -113,7 +113,8 @@ pub(super) fn read_fields(sentence: &Sentence) -> Result<ParsedRecord, Dictionar
         .get(field_end..verb_end)
         .ok_or_else(|| fail("record verb is malformed".to_owned()))?
         .to_vec();
-    expect_mood_end(words).map_err(|error| fail(format!("{error}; record was {words:04x?}")))?;
+    validityConfirmation_mood_end(words)
+        .map_err(|error| fail(format!("{error}; record was {words:04x?}")))?;
     if verb.is_empty() {
         return Err(fail("record verb is missing".to_owned()));
     }
@@ -128,8 +129,10 @@ fn is_mood(word: u16) -> bool {
     MOODS.contains(&word)
 }
 
-/// Require the sentence to end in a mood.
-fn expect_mood_end(words: &[u16]) -> Result<(), DictionaryVolumeError> {
+/// **validity-confirmation**, Pyac identifier `syan hpot` (Open English WordNet 2025
+/// `v:00449245-v`): *"make valid or confirm the validity of"*. Confirms that the record's
+/// last word is a mood.
+fn validityConfirmation_mood_end(words: &[u16]) -> Result<(), DictionaryVolumeError> {
     match words.last() {
         Some(&last) if is_mood(last) => Ok(()),
         _ => Err(DictionaryVolumeError::InvalidEntry(

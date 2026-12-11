@@ -8,8 +8,9 @@ use crate::{CODELET_BYTES, HEADER_BYTES};
 use super::super::lector::DictionaryReadError;
 use super::super::spelling::{DESTINATION, ESSIVE, LOCATIVE, SOURCE, TEXT_QUOTE};
 use super::super::understandable_hearing::{
-    RecordSubject, Sentence, expect_end, expect_word, read_sentence_v4, take_note_subject,
-    take_textualMatter, take_uint32, take_vector, validityConfirmation_frontMatter,
+    RecordSubject, Sentence, read_sentence_v4, take_note_subject, take_textualMatter, take_uint32,
+    take_vector, validityConfirmation_end, validityConfirmation_frontMatter,
+    validityConfirmation_word,
 };
 use super::{
     DefinitionTermRecord, INDEX_SCHEMA, OperationRecord, RelationRecord, SidecarIndex,
@@ -64,7 +65,7 @@ pub fn decode_index_pack(bytes: &[u8]) -> Result<SidecarIndex, DictionaryReadErr
                     if !digest_seen {
                         return Err(invalid("sidecar digest must be the first record"));
                     }
-                    expect_word(&sentence.words, &mut cursor, ESSIVE)?;
+                    validityConfirmation_word(&sentence.words, &mut cursor, ESSIVE)?;
 
                     if sentence.words.get(cursor) == Some(&TEXT_QUOTE) {
                         let second = take_textualMatter(&sentence.words, &mut cursor)?;
@@ -124,8 +125,8 @@ pub fn decode_index_pack(bytes: &[u8]) -> Result<SidecarIndex, DictionaryReadErr
                 }
                 phase = 1;
                 let offset = take_uint32(&sentence.words, &mut cursor)?;
-                expect_word(&sentence.words, &mut cursor, LOCATIVE)?;
-                expect_end(&sentence.words, &mut cursor)?;
+                validityConfirmation_word(&sentence.words, &mut cursor, LOCATIVE)?;
+                validityConfirmation_end(&sentence.words, &mut cursor)?;
                 if index
                     .canonical
                     .last()
@@ -144,8 +145,8 @@ pub fn decode_index_pack(bytes: &[u8]) -> Result<SidecarIndex, DictionaryReadErr
                 phase = 6;
                 let keys =
                     take_key_postings_at(&sentence.words, &mut cursor, "operation postings")?;
-                expect_word(&sentence.words, &mut cursor, LOCATIVE)?;
-                expect_end(&sentence.words, &mut cursor)?;
+                validityConfirmation_word(&sentence.words, &mut cursor, LOCATIVE)?;
+                validityConfirmation_end(&sentence.words, &mut cursor)?;
                 addenda_ruleSpecifiedDataProcessing(&mut index, signature, keys)?;
             }
         }
@@ -167,7 +168,7 @@ fn decode_metadata_line(
     phase: &mut u8,
 ) -> Result<(), DictionaryReadError> {
     *cursor += 1;
-    expect_end(&sentence.words, cursor)?;
+    validityConfirmation_end(&sentence.words, cursor)?;
 
     match tag {
         "source-sha256" if !*digest_seen && *phase == 0 => {
@@ -203,8 +204,8 @@ fn decode_surface_line(
     *phase = 2;
 
     let keys = take_key_postings_at(&sentence.words, cursor, "surface postings")?;
-    expect_word(&sentence.words, cursor, LOCATIVE)?;
-    expect_end(&sentence.words, cursor)?;
+    validityConfirmation_word(&sentence.words, cursor, LOCATIVE)?;
+    validityConfirmation_end(&sentence.words, cursor)?;
     addenda_surface(index, tag.to_string(), first, keys)?;
 
     Ok(())
@@ -225,8 +226,8 @@ fn decode_definition_term_line(
     *cursor += 1;
 
     let keys = take_key_postings_at(&sentence.words, cursor, "definition-term postings")?;
-    expect_word(&sentence.words, cursor, LOCATIVE)?;
-    expect_end(&sentence.words, cursor)?;
+    validityConfirmation_word(&sentence.words, cursor, LOCATIVE)?;
+    validityConfirmation_end(&sentence.words, cursor)?;
     addenda_definition_term(index, tag.to_string(), first, keys)?;
 
     Ok(())
@@ -247,8 +248,8 @@ fn decode_reference_line(
     *phase = 3;
 
     let keys = take_key_postings_at(&sentence.words, cursor, "source postings")?;
-    expect_word(&sentence.words, cursor, LOCATIVE)?;
-    expect_end(&sentence.words, cursor)?;
+    validityConfirmation_word(&sentence.words, cursor, LOCATIVE)?;
+    validityConfirmation_end(&sentence.words, cursor)?;
     addenda_informationSource(index, tag.to_string(), first, release, keys)?;
 
     Ok(())
@@ -269,11 +270,11 @@ fn decode_association_line(
     *phase = 4;
 
     let relation = take_textualMatter(&sentence.words, cursor)?;
-    expect_word(&sentence.words, cursor, DESTINATION)?;
+    validityConfirmation_word(&sentence.words, cursor, DESTINATION)?;
 
     let keys = take_key_postings_at(&sentence.words, cursor, "relationship postings")?;
-    expect_word(&sentence.words, cursor, LOCATIVE)?;
-    expect_end(&sentence.words, cursor)?;
+    validityConfirmation_word(&sentence.words, cursor, LOCATIVE)?;
+    validityConfirmation_end(&sentence.words, cursor)?;
     addenda_relation(index, tag.to_string(), first, release, relation, keys)?;
 
     Ok(())

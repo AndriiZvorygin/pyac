@@ -9,7 +9,7 @@ use crate::unembellished_statement::decode_quote_header;
 
 use super::musical_phrase::Sentence;
 
-use super::value_determination::{expect_word, take_textualMatter, take_vector};
+use super::value_determination::{take_textualMatter, take_vector, validityConfirmation_word};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum RecordSubject {
@@ -67,7 +67,7 @@ pub(crate) fn take_note_subject(
         }
         Some(TEXT_QUOTE) => {
             let value = take_textualMatter(words, cursor)?;
-            expect_word(words, cursor, NOMINATIVE)?;
+            validityConfirmation_word(words, cursor, NOMINATIVE)?;
             Ok(RecordSubject::Text(value))
         }
         Some(header)
@@ -75,7 +75,7 @@ pub(crate) fn take_note_subject(
                 .is_some_and(|item| item.sort == 4 && item.scalar_bytes == 2) =>
         {
             let value = take_vector(words, cursor)?;
-            expect_word(words, cursor, NOMINATIVE)?;
+            validityConfirmation_word(words, cursor, NOMINATIVE)?;
             Ok(RecordSubject::Uint16Vector(value))
         }
         _ => Err(DictionaryReadError::InvalidRecord(

@@ -99,7 +99,7 @@ pub(crate) fn take_vector(
     Ok(values)
 }
 pub(crate) fn take_uint32(words: &[u16], cursor: &mut usize) -> Result<u32, DictionaryReadError> {
-    expect_word(words, cursor, UINT32_QUOTE)?;
+    validityConfirmation_word(words, cursor, UINT32_QUOTE)?;
     let low = *words
         .get(*cursor)
         .ok_or(DictionaryReadError::InvalidRecord("truncated uint32 quote"))?;
@@ -164,7 +164,10 @@ pub(crate) fn take_uint32_vector(
     *cursor = end;
     Ok(values)
 }
-pub(crate) fn expect_word(
+/// **validity-confirmation**, Pyac identifier `syan hpot` (Open English WordNet 2025
+/// `v:00449245-v`): *"make valid or confirm the validity of"*. Confirms that the word
+/// at the cursor equals `expected`, then advances past it.
+pub(crate) fn validityConfirmation_word(
     words: &[u16],
     cursor: &mut usize,
     expected: u16,
@@ -179,11 +182,17 @@ pub(crate) fn expect_word(
     *cursor += 1;
     Ok(())
 }
-pub(crate) fn expect_end(words: &[u16], cursor: &mut usize) -> Result<(), DictionaryReadError> {
+/// **validity-confirmation**, Pyac identifier `syan hpot` (Open English WordNet 2025
+/// `v:00449245-v`): *"make valid or confirm the validity of"*. Confirms that a sentence
+/// ends with the realis marker and has no trailing words.
+pub(crate) fn validityConfirmation_end(
+    words: &[u16],
+    cursor: &mut usize,
+) -> Result<(), DictionaryReadError> {
     if words.get(*cursor) == Some(&TEXT_VERB) {
         *cursor += 1;
     }
-    expect_word(words, cursor, REALIS)?;
+    validityConfirmation_word(words, cursor, REALIS)?;
     if *cursor != words.len() {
         return Err(DictionaryReadError::InvalidRecord(
             "record has trailing words",

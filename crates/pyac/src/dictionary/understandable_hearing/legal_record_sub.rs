@@ -16,21 +16,22 @@ use super::super::spelling::{
 use std::ops::Range;
 
 use super::value_determination::{
-    expect_end, expect_word, subject_end, take_textualMatter, take_uint32, take_vector,
+    subject_end, take_textualMatter, take_uint32, take_vector, validityConfirmation_end,
+    validityConfirmation_word,
 };
 
 pub(crate) fn marker_parser(words: &[u16]) -> Result<String, DictionaryReadError> {
     let mut cursor = subject_end(words, &PROFILE_SUBJECT)?;
     let kind = take_textualMatter(words, &mut cursor)?;
-    expect_word(words, &mut cursor, ACCUSATIVE)?;
-    expect_end(words, &mut cursor)?;
+    validityConfirmation_word(words, &mut cursor, ACCUSATIVE)?;
+    validityConfirmation_end(words, &mut cursor)?;
     Ok(kind)
 }
 pub(crate) fn take_numericalQuantity(
     words: &[u16],
     cursor: &mut usize,
 ) -> Result<u16, DictionaryReadError> {
-    expect_word(words, cursor, NUMBER_QUOTE)?;
+    validityConfirmation_word(words, cursor, NUMBER_QUOTE)?;
     let value = *words
         .get(*cursor)
         .ok_or(DictionaryReadError::InvalidRecord("truncated uint16 quote"))?;
@@ -42,43 +43,43 @@ pub(crate) fn metadata_parser(
 ) -> Result<(DictionaryMetadata, usize, String, Option<u32>), DictionaryReadError> {
     let mut cursor = subject_end(words, &PROFILE_SUBJECT)?;
     let title = take_textualMatter(words, &mut cursor)?;
-    expect_word(words, &mut cursor, ACCUSATIVE)?;
+    validityConfirmation_word(words, &mut cursor, ACCUSATIVE)?;
     let revision_words = take_vector(words, &mut cursor)?;
     if revision_words.len() != 2 {
         return Err(DictionaryReadError::InvalidRecord(
             "revision must be a uint32 pair",
         ));
     }
-    expect_word(words, &mut cursor, ESSIVE)?;
+    validityConfirmation_word(words, &mut cursor, ESSIVE)?;
     let language_text = take_textualMatter(words, &mut cursor)?;
-    expect_word(words, &mut cursor, SOURCE)?;
+    validityConfirmation_word(words, &mut cursor, SOURCE)?;
     let languages = language_text
         .split(',')
         .map(str::to_owned)
         .collect::<Vec<_>>();
     let normalization_policy = take_textualMatter(words, &mut cursor)?;
-    expect_word(words, &mut cursor, DESTINATION)?;
+    validityConfirmation_word(words, &mut cursor, DESTINATION)?;
     let (toc_count, profile_version, dictionaryEntry_amount) =
         if words.get(cursor) == Some(&TEXT_QUOTE) {
             let version = take_textualMatter(words, &mut cursor)?;
-            expect_word(words, &mut cursor, COMITATIVE)?;
+            validityConfirmation_word(words, &mut cursor, COMITATIVE)?;
             (0, version, None)
         } else {
             let toc_count = take_numericalQuantity(words, &mut cursor)? as usize;
-            expect_word(words, &mut cursor, INSTRUMENTAL)?;
+            validityConfirmation_word(words, &mut cursor, INSTRUMENTAL)?;
             let profile_version = take_textualMatter(words, &mut cursor)?;
-            expect_word(words, &mut cursor, COMITATIVE)?;
+            validityConfirmation_word(words, &mut cursor, COMITATIVE)?;
             let dictionaryEntry_amount =
                 if profile_version == PROFILE_VERSION || profile_version == PROFILE_VERSION_V5 {
                     let value = take_uint32(words, &mut cursor)?;
-                    expect_word(words, &mut cursor, LOCATIVE)?;
+                    validityConfirmation_word(words, &mut cursor, LOCATIVE)?;
                     Some(value)
                 } else {
                     None
                 };
             (toc_count, profile_version, dictionaryEntry_amount)
         };
-    expect_end(words, &mut cursor)?;
+    validityConfirmation_end(words, &mut cursor)?;
     if (profile_version != PROFILE_VERSION_V8 && profile_version != PROFILE_VERSION_V9)
         || languages.iter().any(String::is_empty)
     {
@@ -106,10 +107,10 @@ pub(crate) fn tableOfContents_v4_parser(
 ) -> Result<DictionarySection, DictionaryReadError> {
     let mut cursor = subject_end(words, &CONTENTS_SUBJECT)?;
     let ordinal = take_numericalQuantity(words, &mut cursor)?;
-    expect_word(words, &mut cursor, ACCUSATIVE)?;
+    validityConfirmation_word(words, &mut cursor, ACCUSATIVE)?;
     let range = take_vector(words, &mut cursor)?;
-    expect_word(words, &mut cursor, SOURCE)?;
-    expect_end(words, &mut cursor)?;
+    validityConfirmation_word(words, &mut cursor, SOURCE)?;
+    validityConfirmation_end(words, &mut cursor)?;
     if ordinal != expected_ordinal || range.len() != 4 {
         return Err(DictionaryReadError::InvalidRecord(
             "v4 TOC ordinal or range shape is invalid",
@@ -126,10 +127,10 @@ pub(crate) fn tableOfContents_parser(
 ) -> Result<DictionarySection, DictionaryReadError> {
     let mut cursor = subject_end(words, &CONTENTS_SUBJECT)?;
     let role = take_textualMatter(words, &mut cursor)?;
-    expect_word(words, &mut cursor, ACCUSATIVE)?;
+    validityConfirmation_word(words, &mut cursor, ACCUSATIVE)?;
     let range = take_vector(words, &mut cursor)?;
-    expect_word(words, &mut cursor, SOURCE)?;
-    expect_end(words, &mut cursor)?;
+    validityConfirmation_word(words, &mut cursor, SOURCE)?;
+    validityConfirmation_end(words, &mut cursor)?;
     if range.len() != 4 {
         return Err(DictionaryReadError::InvalidRecord(
             "TOC range must contain four uint16 words",
@@ -150,14 +151,14 @@ pub(crate) fn localisation_parser(
             "expected an entry-location posting",
         ));
     }
-    expect_word(words, &mut cursor, ACCUSATIVE)?;
+    validityConfirmation_word(words, &mut cursor, ACCUSATIVE)?;
     let key = take_vector(words, &mut cursor)?;
-    expect_word(words, &mut cursor, SOURCE)?;
+    validityConfirmation_word(words, &mut cursor, SOURCE)?;
     let range = take_vector(words, &mut cursor)?;
-    expect_word(words, &mut cursor, DESTINATION)?;
+    validityConfirmation_word(words, &mut cursor, DESTINATION)?;
     let definition_words = take_vector(words, &mut cursor)?;
-    expect_word(words, &mut cursor, COMITATIVE)?;
-    expect_end(words, &mut cursor)?;
+    validityConfirmation_word(words, &mut cursor, COMITATIVE)?;
+    validityConfirmation_end(words, &mut cursor)?;
     if key.is_empty() || range.len() != 4 || definition_words.len() != 4 {
         return Err(DictionaryReadError::InvalidRecord(
             "invalid entry-location key or ranges",

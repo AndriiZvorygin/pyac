@@ -5,7 +5,8 @@ use super::super::lector::{DictionaryReadError, DictionarySection};
 use super::super::legal_record::INDEX_SUBJECT;
 use super::super::spelling::{ACCUSATIVE, COMITATIVE, DESTINATION, ESSIVE, INSTRUMENTAL, SOURCE};
 use super::super::understandable_hearing::{
-    expect_end, expect_word, read_sentence, subject_end, take_textualMatter, take_vector,
+    read_sentence, subject_end, take_textualMatter, take_vector, validityConfirmation_end,
+    validityConfirmation_word,
 };
 use super::super::{ArgumentSlot, OperationSignatureKey};
 use std::io::{Read, Seek};
@@ -22,14 +23,14 @@ pub(crate) fn lookup_legacy_surface<R: Read + Seek>(
     let mut matches = Vec::new();
     for_each_sentence(source, section, limit, |_, words| {
         let mut cursor = index_subject(words)?;
-        expect_textualMatter(words, &mut cursor, ACCUSATIVE, "language-surface")?;
+        validityConfirmation_textualMatter(words, &mut cursor, ACCUSATIVE, "language-surface")?;
         let candidate_language = take_textualMatter(words, &mut cursor)?;
-        expect_word(words, &mut cursor, ESSIVE)?;
+        validityConfirmation_word(words, &mut cursor, ESSIVE)?;
         let candidate_surface = take_textualMatter(words, &mut cursor)?;
-        expect_word(words, &mut cursor, SOURCE)?;
+        validityConfirmation_word(words, &mut cursor, SOURCE)?;
         let key = take_vector(words, &mut cursor)?;
-        expect_word(words, &mut cursor, DESTINATION)?;
-        expect_end(words, &mut cursor)?;
+        validityConfirmation_word(words, &mut cursor, DESTINATION)?;
+        validityConfirmation_end(words, &mut cursor)?;
         if candidate_language == language && candidate_surface == normalized {
             matches.push(key);
         }
@@ -50,18 +51,18 @@ pub(crate) fn lookup_legacy_source<R: Read + Seek>(
     let mut matches = Vec::new();
     for_each_sentence(source, section, limit, |_, words| {
         let mut cursor = index_subject(words)?;
-        expect_textualMatter(words, &mut cursor, ACCUSATIVE, "external-source")?;
+        validityConfirmation_textualMatter(words, &mut cursor, ACCUSATIVE, "external-source")?;
         let candidate_dataset = take_textualMatter(words, &mut cursor)?;
-        expect_word(words, &mut cursor, ESSIVE)?;
+        validityConfirmation_word(words, &mut cursor, ESSIVE)?;
         let candidate_release = take_textualMatter(words, &mut cursor)?;
-        expect_word(words, &mut cursor, SOURCE)?;
+        validityConfirmation_word(words, &mut cursor, SOURCE)?;
         let candidate_identifier = take_textualMatter(words, &mut cursor)?;
-        expect_word(words, &mut cursor, DESTINATION)?;
+        validityConfirmation_word(words, &mut cursor, DESTINATION)?;
         let key = take_vector(words, &mut cursor)?;
-        expect_word(words, &mut cursor, INSTRUMENTAL)?;
+        validityConfirmation_word(words, &mut cursor, INSTRUMENTAL)?;
         let _relation = take_textualMatter(words, &mut cursor)?;
-        expect_word(words, &mut cursor, COMITATIVE)?;
-        expect_end(words, &mut cursor)?;
+        validityConfirmation_word(words, &mut cursor, COMITATIVE)?;
+        validityConfirmation_end(words, &mut cursor)?;
         if candidate_dataset == dataset
             && candidate_release == release
             && candidate_identifier == identifier
@@ -83,12 +84,12 @@ pub(crate) fn lookup_legacy_ruleSpecifiedDataProcessing<R: Read + Seek>(
     let mut matches = Vec::new();
     for_each_sentence(source, section, limit, |_, words| {
         let mut cursor = index_subject(words)?;
-        expect_textualMatter(words, &mut cursor, ACCUSATIVE, "operation-signature")?;
+        validityConfirmation_textualMatter(words, &mut cursor, ACCUSATIVE, "operation-signature")?;
         let dispatch = take_vector(words, &mut cursor)?;
-        expect_word(words, &mut cursor, SOURCE)?;
+        validityConfirmation_word(words, &mut cursor, SOURCE)?;
         let key = take_vector(words, &mut cursor)?;
-        expect_word(words, &mut cursor, DESTINATION)?;
-        expect_end(words, &mut cursor)?;
+        validityConfirmation_word(words, &mut cursor, DESTINATION)?;
+        validityConfirmation_end(words, &mut cursor)?;
         if &decode_signatureMark(&dispatch)? == lookup {
             matches.push(key);
         }
@@ -121,14 +122,17 @@ pub(crate) fn for_each_sentence<R: Read + Seek>(
 pub(crate) fn index_subject(words: &[u16]) -> Result<usize, DictionaryReadError> {
     subject_end(words, &INDEX_SUBJECT)
 }
-pub(crate) fn expect_textualMatter(
+/// **validity-confirmation**, Pyac identifier `syan hpot` (Open English WordNet 2025
+/// `v:00449245-v`): *"make valid or confirm the validity of"*. Confirms that the textual
+/// matter at the cursor matches `expected`, then consumes its case marker.
+pub(crate) fn validityConfirmation_textualMatter(
     words: &[u16],
     cursor: &mut usize,
     case: u16,
     expected: &str,
 ) -> Result<(), DictionaryReadError> {
     let actual = take_textualMatter(words, cursor)?;
-    expect_word(words, cursor, case)?;
+    validityConfirmation_word(words, cursor, case)?;
     if actual != expected {
         return Err(invalid("index record has an unexpected record kind"));
     }

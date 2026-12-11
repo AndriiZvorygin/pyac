@@ -5,8 +5,9 @@ use super::super::OperationSignatureKey;
 use super::super::lector::{DictionaryReadError, DictionarySection};
 use super::super::spelling::{ESSIVE, LOCATIVE, SOURCE};
 use super::super::understandable_hearing::{
-    RecordSubject, Sentence, expect_end, expect_word, read_constituentUnit, read_sentence_v4,
-    take_note_subject, take_textualMatter, take_uint32, take_uint32_vector,
+    RecordSubject, Sentence, read_constituentUnit, read_sentence_v4, take_note_subject,
+    take_textualMatter, take_uint32, take_uint32_vector, validityConfirmation_end,
+    validityConfirmation_word,
 };
 use std::io::{Read, Seek};
 
@@ -193,22 +194,22 @@ pub(crate) fn v4_note_parser(
     let key = match subject {
         RecordSubject::Name(name) => {
             let offset = take_uint32(words, &mut cursor)?;
-            expect_word(words, &mut cursor, LOCATIVE)?;
+            validityConfirmation_word(words, &mut cursor, LOCATIVE)?;
             DirectIndexKey::Canonical(name).with_offsets(vec![offset], next)
         }
         RecordSubject::Text(surface) => {
             let first = take_textualMatter(words, &mut cursor)?;
-            expect_word(words, &mut cursor, ESSIVE)?;
+            validityConfirmation_word(words, &mut cursor, ESSIVE)?;
             let (key, offsets) = if words.get(cursor).copied() == Some(0x0e1d) {
                 let release = take_textualMatter(words, &mut cursor)?;
-                expect_word(words, &mut cursor, SOURCE)?;
+                validityConfirmation_word(words, &mut cursor, SOURCE)?;
                 let dataset = first;
                 let offsets = take_offsets(words, &mut cursor)?;
-                expect_word(words, &mut cursor, LOCATIVE)?;
+                validityConfirmation_word(words, &mut cursor, LOCATIVE)?;
                 (DirectIndexKey::Source(surface, dataset, release), offsets)
             } else {
                 let offsets = take_offsets(words, &mut cursor)?;
-                expect_word(words, &mut cursor, LOCATIVE)?;
+                validityConfirmation_word(words, &mut cursor, LOCATIVE)?;
                 (
                     DirectIndexKey::Surface(surface.encode_utf16().collect(), first),
                     offsets,
@@ -218,11 +219,11 @@ pub(crate) fn v4_note_parser(
         }
         RecordSubject::Uint16Vector(signature) => {
             let offsets = take_offsets(words, &mut cursor)?;
-            expect_word(words, &mut cursor, LOCATIVE)?;
+            validityConfirmation_word(words, &mut cursor, LOCATIVE)?;
             DirectIndexKey::Operation(signature).with_offsets(offsets, next)
         }
     };
-    expect_end(words, &mut cursor)?;
+    validityConfirmation_end(words, &mut cursor)?;
     Ok(key)
 }
 pub(crate) fn take_offsets(

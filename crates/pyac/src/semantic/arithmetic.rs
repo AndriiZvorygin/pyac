@@ -12,7 +12,10 @@ use super::variable_quantity::{
 use super::word_form::*;
 use crate::WORDS_PER_CODELET;
 
-pub(super) fn expect(
+/// **validity-confirmation**, Pyac identifier `syan hpot` (Open English WordNet 2025
+/// `v:00449245-v`): *"make valid or confirm the validity of"*. Confirms that the word
+/// at `index` equals `expected`, or reports an invalid shape.
+pub(super) fn validityConfirmation(
     words: &[u16; WORDS_PER_CODELET],
     index: usize,
     expected: u16,
@@ -48,13 +51,13 @@ pub fn decode_numericalQuantity_plus(
 pub fn decode_numericalQuantity_arithmetic(
     words: &[u16; WORDS_PER_CODELET],
 ) -> Result<NumericArithmeticInstruction, SemanticError> {
-    expect(words, 0, HEAD)?;
-    expect(words, 1, NUMBER_QUOTE)?;
-    expect(words, 3, ACCUSATIVE_CASE)?;
-    expect(words, 4, NUMBER_QUOTE)?;
+    validityConfirmation(words, 0, HEAD)?;
+    validityConfirmation(words, 1, NUMBER_QUOTE)?;
+    validityConfirmation(words, 3, ACCUSATIVE_CASE)?;
+    validityConfirmation(words, 4, NUMBER_QUOTE)?;
     let operand_case = NumericOperandCase::from_word(words[6])
         .ok_or(SemanticError::UnsupportedCase { actual: words[6] })?;
-    expect(words, 8, DEONTIC_MOOD)?;
+    validityConfirmation(words, 8, DEONTIC_MOOD)?;
     let operator = NumericOperator::from_word(words[7])
         .ok_or(SemanticError::UnsupportedOperator { actual: words[7] })?;
     for (index, actual) in words.iter().enumerate().skip(9) {
@@ -125,13 +128,13 @@ pub(super) fn implement_numericalQuantity_pair(
 pub fn decode_numericalQuantity_invert(
     words: &[u16; WORDS_PER_CODELET],
 ) -> Result<NumericInvertInstruction, SemanticError> {
-    expect(words, 0, HEAD)?;
-    expect(words, 1, NUMBER_QUOTE)?;
-    expect(words, 3, ACCUSATIVE_CASE)?;
-    expect(words, 4, NUMBER_QUOTE)?;
-    expect(words, 6, DATIVE_CASE)?;
-    expect(words, 7, INVERT)?;
-    expect(words, 8, DEONTIC_MOOD)?;
+    validityConfirmation(words, 0, HEAD)?;
+    validityConfirmation(words, 1, NUMBER_QUOTE)?;
+    validityConfirmation(words, 3, ACCUSATIVE_CASE)?;
+    validityConfirmation(words, 4, NUMBER_QUOTE)?;
+    validityConfirmation(words, 6, DATIVE_CASE)?;
+    validityConfirmation(words, 7, INVERT)?;
+    validityConfirmation(words, 8, DEONTIC_MOOD)?;
     for (index, actual) in words.iter().enumerate().skip(9) {
         if *actual != 0 {
             return Err(SemanticError::NonzeroTail {

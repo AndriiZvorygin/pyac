@@ -347,7 +347,8 @@ fn is_v4_dictionaryEntry_metadata(
     key: &[u16],
 ) -> Result<bool, DictionaryReadError> {
     use super::understandable_hearing::{
-        RecordSubject, expect_end, expect_word, take_note_subject, take_textualMatter, take_vector,
+        RecordSubject, take_note_subject, take_textualMatter, take_vector,
+        validityConfirmation_end, validityConfirmation_word,
     };
 
     let words = &sentence.words;
@@ -364,17 +365,17 @@ fn is_v4_dictionaryEntry_metadata(
         let mut position = cursor;
         let matched = cases.iter().all(|case| {
             take_textualMatter(words, &mut position).is_ok()
-                && expect_word(words, &mut position, *case).is_ok()
+                && validityConfirmation_word(words, &mut position, *case).is_ok()
         });
-        if matched && expect_end(words, &mut position).is_ok() {
+        if matched && validityConfirmation_end(words, &mut position).is_ok() {
             return Ok(true);
         }
     }
     for case in [SOURCE, COMITATIVE, DESTINATION, INSTRUMENTAL] {
         let mut position = cursor;
         if take_vector(words, &mut position).is_ok()
-            && expect_word(words, &mut position, case).is_ok()
-            && expect_end(words, &mut position).is_ok()
+            && validityConfirmation_word(words, &mut position, case).is_ok()
+            && validityConfirmation_end(words, &mut position).is_ok()
         {
             return Ok(true);
         }
@@ -382,8 +383,8 @@ fn is_v4_dictionaryEntry_metadata(
     {
         let mut position = cursor;
         if take_vector(words, &mut position).is_ok()
-            && expect_word(words, &mut position, SOURCE).is_ok()
-            && expect_end(words, &mut position).is_ok()
+            && validityConfirmation_word(words, &mut position, SOURCE).is_ok()
+            && validityConfirmation_end(words, &mut position).is_ok()
         {
             return Ok(true);
         }
@@ -394,12 +395,12 @@ fn is_v4_dictionaryEntry_metadata(
     ] {
         let mut position = cursor;
         if take_vector(words, &mut position).is_ok()
-            && expect_word(words, &mut position, cases[0]).is_ok()
+            && validityConfirmation_word(words, &mut position, cases[0]).is_ok()
             && take_textualMatter(words, &mut position).is_ok()
-            && expect_word(words, &mut position, cases[1]).is_ok()
+            && validityConfirmation_word(words, &mut position, cases[1]).is_ok()
             && take_textualMatter(words, &mut position).is_ok()
-            && expect_word(words, &mut position, cases[2]).is_ok()
-            && expect_end(words, &mut position).is_ok()
+            && validityConfirmation_word(words, &mut position, cases[2]).is_ok()
+            && validityConfirmation_end(words, &mut position).is_ok()
         {
             return Ok(true);
         }

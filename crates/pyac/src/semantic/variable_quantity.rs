@@ -3,7 +3,7 @@
 //! Named after `hnuc prif` ("variable quantity", unique translation).
 //! Pyac key: `hnuc prif`. Dictionary lookup: *a quantity that can assume any of a set of values*.
 
-use super::arithmetic::{expect, implement_numericalQuantity_pair};
+use super::arithmetic::{implement_numericalQuantity_pair, validityConfirmation};
 use super::kind::*;
 use super::misapprehension::*;
 use super::word_form::*;
@@ -101,11 +101,11 @@ pub fn decode_numericalQuantity_vector_arithmetic(
         });
     }
 
-    expect(words, accusative_offset, ACCUSATIVE_CASE)?;
+    validityConfirmation(words, accusative_offset, ACCUSATIVE_CASE)?;
     if matches!(&operand, NumericVectorOperand::Scalar(_)) {
-        expect(words, right_quote_offset, NUMBER_QUOTE)?;
+        validityConfirmation(words, right_quote_offset, NUMBER_QUOTE)?;
     }
-    expect(words, mood_offset, DEONTIC_MOOD)?;
+    validityConfirmation(words, mood_offset, DEONTIC_MOOD)?;
     let operand_case = NumericOperandCase::from_word(words[case_offset]).ok_or(
         SemanticError::UnsupportedCase {
             actual: words[case_offset],
@@ -116,7 +116,7 @@ pub fn decode_numericalQuantity_vector_arithmetic(
             actual: words[operator_offset],
         },
     )?;
-    expect(
+    validityConfirmation(
         words,
         0,
         index_word(&[accusative_offset, case_offset, mood_offset]),

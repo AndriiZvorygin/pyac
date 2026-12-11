@@ -36,8 +36,8 @@ const TEXT_KIND: &str = "kyit";
 /// Spell one sentence's words back to glyph Pyac.
 ///
 /// The whole sentence, verb and mood included: a record's words end with `hwus li`
-/// and the reader's `expect_end` requires exactly that pair. A definition body is
-/// likewise a complete sentence, so the clause it renders into carries its own
+/// and the reader's `validityConfirmation_end` requires exactly that pair. A
+/// definition body is likewise a complete sentence, so the clause it renders into carries its own
 /// verb and mood before `ko`.
 pub(super) fn sentence_spelling(codelets: &[[u16; WORDS_PER_CODELET]]) -> String {
     let words = sentence_words(codelets);

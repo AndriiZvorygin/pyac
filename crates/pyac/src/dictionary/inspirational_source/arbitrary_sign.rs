@@ -48,8 +48,8 @@ use super::super::spelling::{
     INSTRUMENTAL, MOODS, OPERATION_SIGNATURE, REALIS, SOURCE, TEXT_QUOTE,
 };
 use super::super::understandable_hearing::{
-    RecordSubject, Sentence, expect_word, marker_parser, read_sentence, subject_end,
-    take_note_subject, take_textualMatter, take_vector,
+    RecordSubject, Sentence, marker_parser, read_sentence, subject_end, take_note_subject,
+    take_textualMatter, take_vector, validityConfirmation_word,
 };
 use crate::WORDS_PER_CODELET;
 
@@ -424,25 +424,25 @@ fn read_profile_metadata(words: &[u16], kind: String) -> Result<DictionaryMetada
 
     let title =
         take_textualMatter(words, &mut cursor).map_err(|_| GlyphError::Shape("metadata: title"))?;
-    expect_word(words, &mut cursor, ACCUSATIVE)
+    validityConfirmation_word(words, &mut cursor, ACCUSATIVE)
         .map_err(|_| GlyphError::Shape("metadata: title case"))?;
     let revision_words =
         take_vector(words, &mut cursor).map_err(|_| GlyphError::Shape("metadata: revision"))?;
     let revision = u32::from(revision_words.first().copied().unwrap_or(0))
         | (u32::from(revision_words.get(1).copied().unwrap_or(0)) << 16);
-    expect_word(words, &mut cursor, ESSIVE)
+    validityConfirmation_word(words, &mut cursor, ESSIVE)
         .map_err(|_| GlyphError::Shape("metadata: revision case"))?;
     let language_text = take_textualMatter(words, &mut cursor)
         .map_err(|_| GlyphError::Shape("metadata: languages"))?;
-    expect_word(words, &mut cursor, SOURCE)
+    validityConfirmation_word(words, &mut cursor, SOURCE)
         .map_err(|_| GlyphError::Shape("metadata: languages case"))?;
     let normalization_policy = take_textualMatter(words, &mut cursor)
         .map_err(|_| GlyphError::Shape("metadata: policy"))?;
-    expect_word(words, &mut cursor, super::super::spelling::DESTINATION)
+    validityConfirmation_word(words, &mut cursor, super::super::spelling::DESTINATION)
         .map_err(|_| GlyphError::Shape("metadata: policy case"))?;
     let version = take_textualMatter(words, &mut cursor)
         .map_err(|_| GlyphError::Shape("metadata: profile version"))?;
-    expect_word(words, &mut cursor, COMITATIVE)
+    validityConfirmation_word(words, &mut cursor, COMITATIVE)
         .map_err(|_| GlyphError::Shape("metadata: profile version case"))?;
     if version != PROFILE_VERSION_V8 && version != PROFILE_VERSION_V9 {
         return Err(GlyphError::Shape(
