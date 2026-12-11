@@ -32,11 +32,22 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 03:05)
+## Current state (as of 2026-12-11 03:35)
 
 - branch: `dev-vocab`
-- naming gate: `found 441 violations` (teacher-verified after C51; `cargo test
+- naming gate: `found 438 violations` (teacher-verified after C52; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C52: PASS, gate 441 -> 438** (commit `7086e62`, signed off; pre-sign-off
+  `02d2e39`). Student chose `expect` (3 sole-token violations + 2 same-sense
+  carriers) -> `validityConfirmation` via `syan hpot` (*validity-confirmation*),
+  completing the pre-existing `validityConfirmation*` convention (verified
+  gate-passing in pyac-dictionary.rs/checks.rs/enforce_naming.rs at the parent).
+  Renamed 5 real validation helpers (`semantic::expect`, `expect_word`,
+  `expect_end`, `expect_textualMatter`, `expect_mood_end`) + call sites +
+  re-exports; added grounding doc comments (audit-safe: `syan hpot` carries
+  SUMO+WordNet links, failure stayed ["di"]). Chose plausibility over payoff:
+  rejected higher-frequency `pack`/`canonical`/`frame`/`payload`/`profile` (no
+  clean fit). 8.8M student / 358.1k teacher.
 - **C51: PASS, gate 443 -> 441** (commit `bbffb94`, signed off; pre-sign-off
   `03b8d79`). **First full doc-writing run** (companion section in the dispatch
   from the start). Student chose `source` (2 newly-sole-token carriers) ->
@@ -227,7 +238,7 @@ it, and keeps going. The student does the renames; the teacher does not edit
 - **A/B (effort arms, clean student-selected runs):** high — C31 −2/2.7M
   (1.35M tok per violation), C33 −3/4.0M (1.33M), C36 −2/6.3M (3.15M), C38
   −3/4.8M (1.60M), C40 −3/4.6M (1.53M), C42 −2/5.8M (2.90M), C44 −3/7.3M
-  (2.43M), C46 −1/5.5M (5.50M), C48 −2/7.5M (3.75M), C50 −2/10.1M (5.05M);
+  (2.43M), C46 −1/5.5M (5.50M), C48 −2/7.5M (3.75M), C50 −2/10.1M (5.05M), C52 −3/8.8M (2.93M);
   xhigh — C32 −3/3.8M
   (1.27M), C35 −3/5.2M (1.73M), C37 −14/10.1M (0.72M), C39 −4/7.3M (1.83M),
   C41 −4/5.2M (1.30M), C43 −4/7.2M (1.80M), C45 −2/5.5M (2.75M), C47
