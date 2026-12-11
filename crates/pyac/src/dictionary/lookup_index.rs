@@ -227,7 +227,11 @@ pub(super) struct OperationRecord {
 }
 
 impl SidecarIndex {
-    pub(super) fn canonical_range(&self, key: &[u16], entries_end: u32) -> Option<Range<u32>> {
+    pub(super) fn canonical_continuousInterval(
+        &self,
+        key: &[u16],
+        entries_end: u32,
+    ) -> Option<Range<u32>> {
         let position = self
             .canonical
             .binary_search_by(|row| row.0.as_slice().cmp(key))

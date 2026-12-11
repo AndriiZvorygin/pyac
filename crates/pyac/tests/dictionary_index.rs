@@ -31,8 +31,20 @@ fn exact_pyac_key_lookup_uses_numeric_lexicographic_order() {
             .collect::<Vec<_>>(),
         [&[1][..], &[1, 8][..], &[9][..],]
     );
-    assert_eq!(index.by_key(&[1]).unwrap().constituentUnit_range(), 0..1);
-    assert_eq!(index.by_key(&[1, 8]).unwrap().constituentUnit_range(), 1..2);
+    assert_eq!(
+        index
+            .by_key(&[1])
+            .unwrap()
+            .constituentUnit_continuousInterval(),
+        0..1
+    );
+    assert_eq!(
+        index
+            .by_key(&[1, 8])
+            .unwrap()
+            .constituentUnit_continuousInterval(),
+        1..2
+    );
     assert!(index.by_key(&[1, 8, 0]).is_none());
 }
 

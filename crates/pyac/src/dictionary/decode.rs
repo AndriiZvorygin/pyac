@@ -171,7 +171,7 @@ pub(super) fn read_volume_with_offsets<R: Read + Seek>(
         .canonical_keys_with_offsets()
         .map_err(|error| fail(error.to_string()))?;
     let entries_end = reader
-        .section_range("entries")
+        .section_continuousInterval("entries")
         .map_err(|error| fail(error.to_string()))?
         .end;
 

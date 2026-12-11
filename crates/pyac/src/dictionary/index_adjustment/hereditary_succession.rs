@@ -104,7 +104,7 @@ pub(crate) fn for_each_sentence<R: Read + Seek>(
     limit: u32,
     mut visit: impl FnMut(u32, &[u16]) -> Result<(), DictionaryReadError>,
 ) -> Result<(), DictionaryReadError> {
-    let range = section.range();
+    let range = section.continuousInterval();
     let mut ordinal = range.start;
     while ordinal < range.end {
         let sentence = read_sentence(source, ordinal, limit)?;

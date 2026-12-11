@@ -16,9 +16,9 @@ use std::io::{Read, Seek};
 impl<R: Read + Seek> DictionaryFileReader<R> {
     pub fn location(&mut self, key: &[u16]) -> Result<Option<Range<u32>>, DictionaryReadError> {
         if self.version_five || self.version_eight {
-            let entries_end = self.section("entries")?.range().end;
+            let entries_end = self.section("entries")?.continuousInterval().end;
             if let Some(index) = &self.sidecar_index {
-                return Ok(index.canonical_range(key, entries_end));
+                return Ok(index.canonical_continuousInterval(key, entries_end));
             }
             let rows = self.canonical_keys_with_offsets()?;
             let Some(position) = rows.iter().position(|row| row.0 == key) else {

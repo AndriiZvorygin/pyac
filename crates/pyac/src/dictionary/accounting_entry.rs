@@ -194,7 +194,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 "entry offsets are not strictly increasing within entries",
             ));
         }
-        self.read_range(offset..next_start)
+        self.read_continuousInterval(offset..next_start)
     }
     /// Every canonical key with all of its English lexical forms.
     ///

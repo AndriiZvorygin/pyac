@@ -24,7 +24,7 @@ pub struct DictionarySection {
 }
 
 impl DictionarySection {
-    pub fn range(&self) -> Range<u32> {
+    pub fn continuousInterval(&self) -> Range<u32> {
         self.codelet_start..self.codelet_start + self.codelet_count
     }
 }
@@ -148,7 +148,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             .iter()
             .find(|section| section.role == role)
             .ok_or_else(|| DictionaryReadError::MissingSection(role.into()))?;
-        self.read_range(section.range())
+        self.read_continuousInterval(section.continuousInterval())
     }
 
     /// Decode every sentence in an explicit codelet range.
@@ -210,7 +210,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         let range = self
             .location(key)?
             .ok_or_else(|| DictionaryReadError::MissingEntry(key.to_vec()))?;
-        self.read_range(range)
+        self.read_continuousInterval(range)
     }
 
     pub fn read_dictionaryEntry_at(
@@ -218,10 +218,12 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         offset: u32,
     ) -> Result<Vec<[u16; WORDS_PER_CODELET]>, DictionaryReadError> {
         if !self.version_four && !self.version_five && !self.version_eight {
-            let range = self.find_legacy_range_by_offset(offset)?.ok_or(
-                DictionaryReadError::InvalidRecord("legacy entry offset is not indexed"),
-            )?;
-            return self.read_range(range);
+            let range = self
+                .find_legacy_continuousInterval_by_offset(offset)?
+                .ok_or(DictionaryReadError::InvalidRecord(
+                    "legacy entry offset is not indexed",
+                ))?;
+            return self.read_continuousInterval(range);
         }
         let entries = self.section("entries")?;
         let entries_end = entries.codelet_start + entries.codelet_count;
@@ -243,7 +245,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 "entry offsets are not strictly increasing within entries",
             ));
         }
-        self.read_range(offset..next)
+        self.read_continuousInterval(offset..next)
     }
 
     pub fn read_definition(
@@ -266,7 +268,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 })?;
             return Ok(codelets);
         }
-        self.read_range(range)
+        self.read_continuousInterval(range)
     }
 
     /// Decode every sentence in a codelet range, seeking by pack ordinal.
@@ -298,7 +300,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         Ok(sentences)
     }
 
-    pub(super) fn read_range(
+    pub(super) fn read_continuousInterval(
         &mut self,
         range: Range<u32>,
     ) -> Result<Vec<[u16; WORDS_PER_CODELET]>, DictionaryReadError> {
@@ -315,8 +317,11 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     }
 
     /// The codelet range a section occupies.
-    pub fn section_range(&self, role: &str) -> Result<Range<u32>, DictionaryReadError> {
-        Ok(self.section(role)?.range())
+    pub fn section_continuousInterval(
+        &self,
+        role: &str,
+    ) -> Result<Range<u32>, DictionaryReadError> {
+        Ok(self.section(role)?.continuousInterval())
     }
 
     pub(super) fn section(&self, role: &str) -> Result<DictionarySection, DictionaryReadError> {

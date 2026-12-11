@@ -48,7 +48,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn programlet_range_names_use_the_sequence_cases() {
+    fn programlet_continuousInterval_names_use_the_sequence_cases() {
         assert_eq!(key_word("fromindex"), Some(0x4baf));
         assert_eq!(key_word("toindex"), Some(0x5167));
     }

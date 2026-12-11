@@ -46,7 +46,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         }
         Ok(None)
     }
-    pub(super) fn find_legacy_range_by_offset(
+    pub(super) fn find_legacy_continuousInterval_by_offset(
         &mut self,
         offset: u32,
     ) -> Result<Option<Range<u32>>, DictionaryReadError> {

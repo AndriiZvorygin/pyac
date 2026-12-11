@@ -52,7 +52,7 @@ fn valid_for<R: std::io::Read + std::io::Seek>(
     index: &SidecarIndex,
     reader: &DictionaryFileReader<R>,
 ) -> bool {
-    let Ok(entries) = reader.section_range("entries") else {
+    let Ok(entries) = reader.section_continuousInterval("entries") else {
         return false;
     };
     if index.schema != INDEX_SCHEMA
