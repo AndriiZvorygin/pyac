@@ -3,14 +3,15 @@
 //!
 //! This binary reads the dictionary volume, builds a lookup table from entry
 //! identifiers to their unique translations, and validates each function name
-//! against its signature using `validate_function_name_against_signatureMark`.
+//! against its signature using `validityConfirmation_function_name_against_signatureMark`.
 
 use std::collections::HashMap;
 use std::fs::File;
 use std::path::Path;
 
 use pyac::dictionary::{
-    read_volume, signatureMark_to_pyash_english, validate_function_name_against_signatureMark,
+    read_volume, signatureMark_to_pyash_english,
+    validityConfirmation_function_name_against_signatureMark,
 };
 use pyac_vliw_core::word_code;
 
@@ -78,7 +79,7 @@ pub(super) fn enforce_naming(args: &[String]) -> Result<serde_json::Value, Box<d
                 let function_name = handler.split("::").nth(1).unwrap_or(handler);
                 
                 // Validate the function name against the signature.
-                if let Err(error) = validate_function_name_against_signatureMark(
+                if let Err(error) = validityConfirmation_function_name_against_signatureMark(
                     function_name,
                     signature,
                     &lookup,

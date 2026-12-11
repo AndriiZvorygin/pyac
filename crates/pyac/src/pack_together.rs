@@ -176,7 +176,7 @@ pub fn emit_ssa_names(
             let sentence = sentences
                 .get(occurrence.sentence_index)
                 .ok_or(SsaNameCompactionError::OccurrenceOutOfBounds)?;
-            let end = validate_name_occurrence(
+            let end = validityConfirmation_name_occurrence(
                 sentence,
                 occurrence.root_start,
                 name.roots,
@@ -251,7 +251,7 @@ fn next_root_for_emission(
     }
 }
 
-fn validate_name_occurrence(
+fn validityConfirmation_name_occurrence(
     sentence: &[u16],
     root_start: usize,
     roots: &[u16],

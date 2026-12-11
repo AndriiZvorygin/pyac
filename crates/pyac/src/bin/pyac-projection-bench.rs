@@ -187,9 +187,9 @@ fn authenticate_pack(
     handle_id: &str,
     secret_path: &Path,
 ) -> Result<(), Box<dyn Error>> {
-    validate_identity(username, "username")?;
-    validate_identity(host_id, "host id")?;
-    validate_identity(handle_id, "handle id")?;
+    validityConfirmation_identity(username, "username")?;
+    validityConfirmation_identity(host_id, "host id")?;
+    validityConfirmation_identity(handle_id, "handle id")?;
     decode_pack(pack)?;
     let secret = read_shared_secret(secret_path)?;
 
@@ -244,7 +244,7 @@ fn authenticate_pack(
     Ok(())
 }
 
-fn validate_identity(value: &str, label: &str) -> Result<(), Box<dyn Error>> {
+fn validityConfirmation_identity(value: &str, label: &str) -> Result<(), Box<dyn Error>> {
     if value.is_empty()
         || value.len() > 14
         || !value

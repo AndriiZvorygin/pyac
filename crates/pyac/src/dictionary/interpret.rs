@@ -455,7 +455,7 @@ pub fn signatureMark_to_pyash_english(
 /// Returns `Ok(())` if the name contains all the expected components from the signature,
 /// or an error describing what's missing. This is used by the naming convention guard test
 /// to ensure that function names are derived from their signatures.
-pub fn validate_function_name_against_signatureMark(
+pub fn validityConfirmation_function_name_against_signatureMark(
     function_name: &str,
     signature: &super::operation_signature::OperationSignature,
     lookup: &std::collections::HashMap<String, String>,

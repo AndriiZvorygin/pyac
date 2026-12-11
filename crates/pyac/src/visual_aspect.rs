@@ -62,7 +62,7 @@ impl<'a> PyacPackView<'a> {
 /// in the same direction and the header check passed, leaving the truncation to
 /// surface later as an I/O error mid-stream.
 pub fn decode_pack_view(bytes: &[u8]) -> Result<PyacPackView<'_>, PyacError> {
-    let version = front_matter::validate(bytes)?;
+    let version = front_matter::validityConfirmation(bytes)?;
     if version != FORMAT_VERSION {
         return Err(PyacError::UnsupportedVersion(version));
     }

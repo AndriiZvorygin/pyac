@@ -9,7 +9,7 @@ use super::super::lector::DictionaryReadError;
 use super::super::spelling::{DESTINATION, ESSIVE, LOCATIVE, SOURCE, TEXT_QUOTE};
 use super::super::understandable_hearing::{
     RecordSubject, Sentence, expect_end, expect_word, read_sentence_v4, take_note_subject,
-    take_textualMatter, take_uint32, take_vector, validate_header,
+    take_textualMatter, take_uint32, take_vector, validityConfirmation_header,
 };
 use super::{
     DefinitionTermRecord, INDEX_SCHEMA, OperationRecord, RelationRecord, SidecarIndex,
@@ -25,7 +25,7 @@ pub fn decode_index_pack(bytes: &[u8]) -> Result<SidecarIndex, DictionaryReadErr
     let header: &[u8; HEADER_BYTES] = bytes[..HEADER_BYTES]
         .try_into()
         .map_err(|_| DictionaryReadError::InvalidRecord("sidecar header has invalid size"))?;
-    let count = validate_header(header, bytes.len() as u64)?;
+    let count = validityConfirmation_header(header, bytes.len() as u64)?;
     if bytes.len() != HEADER_BYTES + count as usize * CODELET_BYTES {
         return Err(DictionaryReadError::InvalidRecord(
             "sidecar length is invalid",

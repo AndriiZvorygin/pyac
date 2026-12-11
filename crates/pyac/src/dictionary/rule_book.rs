@@ -122,7 +122,9 @@ impl From<DictionaryIndexError> for DictionaryVolumeError {
     }
 }
 
-fn validate_metadata(metadata: &DictionaryMetadata) -> Result<(), DictionaryVolumeError> {
+fn validityConfirmation_metadata(
+    metadata: &DictionaryMetadata,
+) -> Result<(), DictionaryVolumeError> {
     if metadata.kind.trim().is_empty() || metadata.title.trim().is_empty() {
         return Err(DictionaryVolumeError::InvalidMetadata(
             "kind and title are required",
@@ -271,7 +273,7 @@ fn encode_dictionary_parts(
     volume: &DictionaryVolume,
     with_index: bool,
 ) -> Result<(Vec<u8>, Option<Vec<u8>>), DictionaryVolumeError> {
-    validate_metadata(&volume.metadata)?;
+    validityConfirmation_metadata(&volume.metadata)?;
     let mut metadata_copy = volume.metadata.clone();
     metadata_copy.languages.sort();
     let mut input_entries = volume.entries.clone();

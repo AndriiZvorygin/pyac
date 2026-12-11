@@ -154,7 +154,9 @@ pub(super) struct OperationPosting {
     pub(super) signature_index: usize,
 }
 
-pub(super) fn validate_signatureMark(signature: &OperationSignature) -> Option<&'static str> {
+pub(super) fn validityConfirmation_signatureMark(
+    signature: &OperationSignature,
+) -> Option<&'static str> {
     if signature.verb.is_empty() || signature.mood.is_empty() {
         return Some("verb and mood keys must be present");
     }

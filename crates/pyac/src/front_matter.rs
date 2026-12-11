@@ -107,7 +107,7 @@ pub fn read_header(codelet: &[u16; WORDS_PER_CODELET]) -> Result<u16, PyacError>
 }
 
 /// Whether `bytes` begin with a header this reader accepts.
-pub fn validate(bytes: &[u8]) -> Result<u16, PyacError> {
+pub fn validityConfirmation(bytes: &[u8]) -> Result<u16, PyacError> {
     if bytes.len() < HEADER_BYTES {
         return Err(PyacError::TruncatedPack);
     }
@@ -168,7 +168,7 @@ mod tests {
     fn a_header_round_trips_through_bytes() {
         let mut bytes = [0u8; HEADER_BYTES];
         write(&mut bytes, 1).expect("writes");
-        assert_eq!(validate(&bytes).expect("validates"), 1);
+        assert_eq!(validityConfirmation(&bytes).expect("validates"), 1);
     }
 
     #[test]
@@ -178,7 +178,10 @@ mod tests {
         // Corrupt the subject word (slot 1), not the version — a wrong version is a
         // different failure and has its own meaning.
         bytes[2] ^= 0xff;
-        assert!(validate(&bytes).is_err(), "the subject word must match");
+        assert!(
+            validityConfirmation(&bytes).is_err(),
+            "the subject word must match"
+        );
     }
 
     #[test]

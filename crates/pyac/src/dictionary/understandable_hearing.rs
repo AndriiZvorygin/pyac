@@ -14,14 +14,17 @@ mod musical_phrase;
 mod top_position;
 mod value_determination;
 
-pub(crate) use constituent_part::{validate_sections, validate_sections_v4, validate_sections_v5};
+pub(crate) use constituent_part::{
+    validityConfirmation_sections, validityConfirmation_sections_v4,
+    validityConfirmation_sections_v5,
+};
 pub(crate) use legal_record_sub::{
     location_parser, marker_parser, metadata_parser, take_numericalQuantity, toc_parser,
     toc_v4_parser,
 };
 pub(crate) use logical_subject::{RecordSubject, take_note_subject};
 pub(crate) use musical_phrase::{Sentence, read_sentence, read_sentence_v4};
-pub(crate) use top_position::{read_codelet, validate_header};
+pub(crate) use top_position::{read_codelet, validityConfirmation_header};
 pub(crate) use value_determination::{
     expect_end, expect_word, subject_end, take_textualMatter, take_uint32, take_uint32_vector,
     take_vector,

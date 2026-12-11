@@ -10,7 +10,8 @@ use super::lookup_index::load_or_rebuild;
 use super::lector::{DictionaryFileReader, DictionaryReadError, DictionarySection, ProfileRecords};
 use super::understandable_hearing::{
     Sentence, marker_parser, metadata_parser, toc_parser, toc_v4_parser, read_sentence,
-    validate_header, validate_sections, validate_sections_v4, validate_sections_v5,
+    validityConfirmation_header, validityConfirmation_sections, validityConfirmation_sections_v4,
+    validityConfirmation_sections_v5,
 };
 use super::legal_record::{
     PROFILE_VERSION, PROFILE_VERSION_V5, PROFILE_VERSION_V8, TOC_ROLES, TOC_ROLES_V4,
@@ -36,7 +37,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         // The count comes from the header sentence plus the real file length, so a
         // truncated pack fails here rather than mid-stream.
         let actual_bytes = source.seek(SeekFrom::End(0))?;
-        let count = validate_header(&header, actual_bytes)?;
+        let count = validityConfirmation_header(&header, actual_bytes)?;
         let ProfileRecords {
             kind,
             marker_count,
@@ -96,7 +97,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                     .checked_add(consumed)
                     .ok_or(DictionaryReadError::InvalidRecord("TOC ordinal overflow"))?;
             }
-            validate_sections_v4(
+            validityConfirmation_sections_v4(
                 &toc_sections,
                 ordinal,
                 count,
@@ -120,7 +121,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 codelet_count: entries_count,
             });
             if version_five {
-                validate_sections_v5(
+                validityConfirmation_sections_v5(
                     &sections[1..],
                     ordinal,
                     count,
@@ -149,7 +150,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                     .checked_add(consumed)
                     .ok_or(DictionaryReadError::InvalidRecord("TOC ordinal overflow"))?;
             }
-            validate_sections(&sections, marker_count, metadata_count, ordinal, count)?;
+            validityConfirmation_sections(&sections, marker_count, metadata_count, ordinal, count)?;
         }
         let mut reader = Self {
             source,
@@ -166,9 +167,12 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         if reader.version_eight {
             reader.dictionaryEntry_amount = reader.canonical_keys_with_offsets()?.len();
         } else if !reader.version_four && !reader.version_five {
-            reader.dictionaryEntry_amount = reader.validate_legacy_entries().map_err(|error| {
-                DictionaryReadError::Context("entry-location index".into(), Box::new(error))
-            })?;
+            reader.dictionaryEntry_amount =
+                reader
+                    .validityConfirmation_legacy_entries()
+                    .map_err(|error| {
+                        DictionaryReadError::Context("entry-location index".into(), Box::new(error))
+                    })?;
         }
         Ok(reader)
     }

@@ -65,7 +65,9 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         }
         Ok(None)
     }
-    pub(super) fn validate_legacy_entries(&mut self) -> Result<usize, DictionaryReadError> {
+    pub(super) fn validityConfirmation_legacy_entries(
+        &mut self,
+    ) -> Result<usize, DictionaryReadError> {
         let locations = self.section("entry-location-index")?;
         let entries = self.section("entries")?;
         let entries_end = entries.codelet_start + entries.codelet_count;

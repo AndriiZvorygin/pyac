@@ -376,7 +376,7 @@ fn order_dictionaryEntry(
         return Err(DictionaryIndexError::EmptyKey);
     }
     for signature in &entry.operation_signatures {
-        if let Some(reason) = operation_signature::validate_signatureMark(signature) {
+        if let Some(reason) = operation_signature::validityConfirmation_signatureMark(signature) {
             return Err(DictionaryIndexError::InvalidOperationSignature {
                 key: entry.identifier.clone(),
                 reason,
