@@ -33,11 +33,22 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 16:25)
+## Current state (as of 2026-12-11 16:44)
 
 - branch: `dev-vocab`
-- naming gate: `found 396 violations` (teacher-verified after C69; `cargo test
+- naming gate: `found 394 violations` (teacher-verified after C70; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C70: PASS, gate 396 -> 394** (commit `029fa74`, signed off; pre-sign-off
+  `6852a20`). Student chose `forms` (sole ungrounded token in lookup_forms +
+  englishLanguage_forms, co-carrier in two more) -> `wordForm` via `tlat hfam` (*word-form*,
+  "phonological/orthographic sound or appearance of a word"). Citation-alignment rename: tree
+  already carries `tlat hfam` citation in consciousness_entry.rs and rule_book.rs for the same
+  concept. Renamed lookup_forms->lookup_wordForm, englishLanguage_forms->englishLanguage_wordForm,
+  lexical_forms_for_key->lexical_wordForm_for_key (keeps separate ungrounded token lexical). Left
+  attach_unique_forms alone per C38 (unique-translation sense, not word-form sense). Added `tlat hfam`
+  grounding doc comments. 2 files (+21/-11). Rejected pack/pyac/prepare/float/compare/write/score/path/
+  end/build/cite/fail/field/mood/dependency/postings/reader/projection/profile/u16/f32/f64/uint32/file
+  with fresh evidence or prior-run confirmation. 7.0M student / 353.6k teacher.
 - **C69: PASS, gate 398 -> 396** (commit `425df84`, signed off; pre-sign-off
   `be71bbf`). Student chose `usage` (sole ungrounded token in two identifiers — usage +
   add_usage, both return CLI help text) -> `instructionalMessage` via `drut nyac`
