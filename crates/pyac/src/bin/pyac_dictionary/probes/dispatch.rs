@@ -13,10 +13,15 @@ use super::float64::*;
 /// other things can be evaluated"*. The whole-pack entry point: the CPU values
 /// and pack hex that `parity.sh` evaluates device output against.
 pub(crate) fn comparisonBasis() -> Result<Value, Box<dyn std::error::Error>> {
-    parity_probe()
+    comparisonBasis_probe()
 }
 
-pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
+/// **comparison-basis**, Pyac identifier `rwun` (Open English WordNet 2025
+/// `n:07275291-n`): *"a basis for comparison; a reference point against which
+/// other things can be evaluated"*. Builds every probe pack, implements it on
+/// the CPU, checks the expected results, and reports the values and pack hex
+/// that `parity.sh` evaluates device output against.
+pub(crate) fn comparisonBasis_probe() -> Result<Value, Box<dyn std::error::Error>> {
     let pack_bytes = pyac::encode_pack(&[pyac::GOLDEN_NUMERIC_PLUS_CODELET])?;
     let pack = pyac::decode_pack(&pack_bytes)?;
     let values = pyac::implement_cluster(&pack)?;
