@@ -33,8 +33,23 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 03:42)
+## Current state (as of 2026-12-12 04:16)
 
+- **C94: PASS, gate 357 -> 356** (commit `93e1039`, signed off; pre-sign-off
+  `bd53f4c`). Student chose `make` (sole ungrounded token in
+  make_signatureMark_key, operation_registry.rs; zero prior rejections in the
+  run log) -> `constructionAct` via `hxik plit` (*construction-act*, "the act
+  of constructing something"; lexical forms include `make` — C44 alignment).
+  Full board sweep first: every 2+-sole-carrier word blocked/dead/sense-
+  rejected (C91/C92 verdicts re-checked against dict-view before accepting);
+  1-site words all checked before choosing. Renamed fn + 2 test call sites;
+  hand-wrapped over-100-col lines per C35; grounding doc comment added (new
+  citation passes the audit — "di" failure unchanged). Rejected abstract-
+  builder (make not a lexical form), term (stretch), finding-of-fact (legal
+  jury), ancestry (pedigree), sealing-agent, system-of-rules, hexadecimal
+  (C93 trap, no new evidence). cited_concept_senses stays ["di"].
+  9.0M student / 742.9k teacher. **Hot-list candidate** (verified
+  non-duplicate): make -> `constructionAct` via `hxik plit`.
 - **C93: PASS, gate 358 -> 357** (commit `6c85d94`, signed off; pre-sign-off
   `068d60f`). Student chose `compound` (sole ungrounded token in add_compound;
   the doc comment ALREADY cited `hnontcic`) -> `unionFormedWhole` via
@@ -276,7 +291,7 @@ it, and keeps going. The student does the renames; the teacher does not edit
   (reflex-term -> grounded-name hot list, blocked terms, discovery workflow).
 
 - branch: `dev-vocab`
-- naming gate: `found 357 violations` (teacher-verified after C93; `cargo test
+- naming gate: `found 356 violations` (teacher-verified after C94; `cargo test
   --release -q --test naming_gate -- --ignored`)
 - **C77: PASS, gate 382 -> 380** (commit `d82f911`, signed off; pre-sign-off
   `34de937`). Student chose `build` (sole ungrounded token in build_lookup +
