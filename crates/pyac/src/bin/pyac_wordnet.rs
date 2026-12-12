@@ -92,7 +92,7 @@ impl WordNetGraph {
             if name.starts_with("entries-") {
                 saw_lemma_index = true;
                 read_subjectHeading_computerFile(&path, &mut lemmas)?;
-            } else if is_part_of_speech_computerFile(name).is_some() {
+            } else if is_formClass_computerFile(name).is_some() {
                 read_synset_computerFile(&path, &mut synsets)?;
             }
         }
@@ -181,9 +181,12 @@ fn strip_prefix(identifier: &str) -> &str {
 
 /// **computer-file**, Pyac identifier `kyut hfas` (Open English WordNet 2025
 /// `n:06521201-n`): *"(computer science) a file maintained in computer-readable
-/// form"*. Returns the part-of-speech letter when `name` is a WordNet
-/// part-of-speech data file's name (`noun.`/`verb.`/`adj.`/`adv.` prefix).
-fn is_part_of_speech_computerFile(name: &str) -> Option<char> {
+/// form"*. **form-class**, Pyac key `hfam tsuk` (Open English WordNet 2025
+/// `n:06328457-n`): *"one of the traditional categories of words intended to
+/// reflect their functions in a grammatical context"*. Returns the
+/// part-of-speech letter when `name` is a WordNet part-of-speech data file's
+/// name (`noun.`/`verb.`/`adj.`/`adv.` prefix).
+fn is_formClass_computerFile(name: &str) -> Option<char> {
     let prefix = ["noun.", "verb.", "adj.", "adv."]
         .iter()
         .find(|prefix| name.starts_with(**prefix))?;

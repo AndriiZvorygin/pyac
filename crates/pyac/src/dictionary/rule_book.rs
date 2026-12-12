@@ -238,10 +238,13 @@ fn form_dictionaryEntry(entry: &mut DictionaryVolumeEntry) {
     });
 }
 
-/// The part of speech a WordNet identifier names. The accepted snapshot keeps
-/// one sense per Pyash key and part of speech, so senses of different parts of
-/// speech may sit on one key. Two senses of the same part of speech do not.
-fn wordnet_part_of_speech(identifier: &str) -> &str {
+/// **form-class**, Pyac key `hfam tsuk` (Open English WordNet 2025
+/// `n:06328457-n`): *"one of the traditional categories of words intended to
+/// reflect their functions in a grammatical context"*. Returns the part of
+/// speech a WordNet identifier names. The accepted snapshot keeps one sense
+/// per Pyash key and part of speech, so senses of different parts of speech
+/// may sit on one key. Two senses of the same part of speech do not.
+fn wordnet_formClass(identifier: &str) -> &str {
     match identifier.split_once(':') {
         Some((part_of_speech, _))
             if part_of_speech.len() == 1
@@ -289,7 +292,7 @@ fn encode_dictionary_parts(
                 exact_wordnet_senses
                     .entry(&link.release)
                     .or_default()
-                    .entry(wordnet_part_of_speech(&link.identifier))
+                    .entry(wordnet_formClass(&link.identifier))
                     .or_default()
                     .insert(&link.identifier);
             }
