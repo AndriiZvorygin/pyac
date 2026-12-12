@@ -1,0 +1,79 @@
+# Task: split an over-limit source file (you choose the file)
+
+*Canonical duty file for the file-split workstream. The teacher refreshes this
+file with lessons before every dispatch. Students are dispatched by reading this
+file **in the repo** — no `/tmp` copy, so a reboot cannot lose the task.*
+
+You are the student. The teacher verifies and signs off; you do the work.
+Repo: `/home/htaf/pyac/pyac` (Rust normative; `#![no_std]` core).
+
+## Why this workstream
+
+The naming-gate rename-driven approach is exhausted (C113 single-word, C115
+join branch, C117 individual branch — all at a structural floor). The next
+lever is the repo's own standing rule, from AGENTS.md "Keep every file under
+16 KB": a source file in `crates/` stays under **16 KB**, and several files are
+over the limit. This is reviewability work — a 100 KB file cannot be read in one
+pass, so a reviewer sees whatever the diff shows and takes the rest on trust.
+
+## The rule
+
+A source file in `crates/` stays under **16 KB**. When a file grows past it,
+split by concern. `scripts/agent-audit.sh` reports every file over the limit —
+run it before committing.
+
+**Tests count.** The largest offenders were test modules, because a long list of
+`#[test]` fns feels like one subject. Group them by the feature they exercise.
+
+**A split must not move the assertions anywhere they stop running.** After a
+split, the assertion count for the affected tests is unchanged. A move that
+loses assertions reads as a deletion to any history audit.
+
+## Your job
+
+1. List the over-limit files: `find crates -name '*.rs' -size +16k`. Pick ONE.
+   Weigh how self-contained it is (a file with clear natural groupings splits
+   cleanly; one coherent subject may not).
+2. Read the file; identify the natural concerns. The split must keep each
+   module's constants next to the code that uses them.
+3. Split by concern: create the new module files, move the code, wire them via
+   `mod`/`#[path]`. Mind `autobins = false` — a module body in `src/bin/` is not
+   a binary (see `pack_validation.rs` included by `vliw_runtime.rs` through
+   `#[path]`).
+4. Run the gates (below).
+5. Commit with the measured numbers.
+
+## Discovery discipline
+
+- Never guess. Read the file before splitting it.
+- The split must preserve behaviour: the same code, grouped differently. No
+  logic changes, no renames (that is the rename workstream's job), no test
+  weakening.
+- If a file cannot be split cleanly (e.g. it is one coherent subject, or every
+  grouping would orphan assertions), report **BLOCKED** with evidence — that is
+  an acceptable outcome. Do not force a split to show progress.
+
+## Gates before you commit
+
+At minimum: `cargo build --release --all-targets` (exit 0), `cargo test
+--release -q` (no NEW failures — the pre-existing `vocabulary_naming::
+cited_concept_senses` "di" failure is present on a clean tree; leave it
+undisturbed), `git diff --check` (clean), rustfmt on the files you touched only
+(never `cargo fmt --all --check`; beware submodule recursion — check `git status`
+after and revert anything rustfmt touched beyond your split), and
+`scripts/agent-audit.sh` (the files you split are now under 16 KB).
+
+## Commit and report
+
+Commit with trailers `Co-authored-by: <your model id>` and `harness: deepseek`
+(the prepare-commit-msg hook appends `tokens-used:`). Do **not** write
+`Signed-off-by:` or `teacher-tokens:` — those are the teacher's. Stage specific
+files — never `git add -A`. Leave `scripts/strata-rename-loop.sh` and
+`scripts/dict-view.sh` alone.
+
+Your final message must state:
+
+- **FILE** — which over-limit file you picked + why (or the BLOCKED verdict).
+- **SPLIT** — how you split it (which modules, which concerns, assertion count
+  before/after to prove nothing was lost).
+- **GATES** — the gate results (build/test/audit) + the before/after file sizes.
