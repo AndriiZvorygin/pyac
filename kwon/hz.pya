@@ -2385,11 +2385,9 @@ zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.ShapeChange.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.TidalBore.kyit.zi ma zi.kyit.equivalent-to.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:07418520-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
-zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.s:00088842-s.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.v:00039201-v.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a high wave (often dangerous) caused by tidal flow (as by colliding tidal currents or in a narrow estuary).kyit.zi ka do tyin pwoh pcat nyif li
-zi.kyit.en.kyit.zi byah zi.kyit.shaken into waves or undulations as by wind.kyit.zi ka do ksas pwoh pcat nyif li
-zi.kyit.en.kyit.zi byah zi.kyit.set waves in.kyit.zi ka do hfak pwoh pcat nyif li
+zi.kyit.en.kyit.zi byah zi.kyit.set waves in.kyit.zi ka do ksas pwoh pcat nyif li
 hzat hrun na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.roll.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.roller.kyit.zi ka ryan li
@@ -2407,6 +2405,10 @@ zi.kyit.en.kyit.zi byah zi.kyit.tidal-river.kyit.zi ka nwuk ryan li
 zi.kyit.sumo.kyit.zi byah zi.kyit.WordNet 3.0 mapping snapshot f0c126842d098a312e390479b38ecfbac018f8ed.kyit.zi so zi.kyit.StreamWaterArea.kyit.zi ma zi.kyit.subsumed-by.kyit.zi yu rwoc hl6n li
 zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.n:09481209-n.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
 zi.kyit.en.kyit.zi byah zi.kyit.a stream in which the effects of the tide extend far upstream.kyit.zi ka do hyik pwoh pcat nyif li
+hzat hzak na tlat kwon ksuh
+zi.kyit.en.kyit.zi byah zi.kyit.wind-rippled.kyit.zi ka nwuk ryan li
+zi.kyit.wordnet.kyit.zi byah zi.kyit.Open English WordNet 2025.kyit.zi so zi.kyit.s:00088842-s.kyit.zi ma zi.kyit.exact-sense.kyit.zi yu rwoc hl6n li
+zi.kyit.en.kyit.zi byah zi.kyit.shaken into waves or undulations as by wind.kyit.zi ka do zron pwoh pcat nyif li
 hzat kfit na tlat kwon ksuh
 zi.kyit.en.kyit.zi byah zi.kyit.lift.kyit.zi ka ryan li
 zi.kyit.en.kyit.zi byah zi.kyit.rise.kyit.zi ka ryan li
