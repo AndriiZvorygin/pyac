@@ -33,8 +33,19 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 23:21)
+## Current state (as of 2026-12-11 23:38)
 
+- **C83: PASS, gate 370 -> 368** (commit `b767550`, signed off; pre-sign-off
+  `125813d`). Student chose `score` (sole ungrounded token in score_cluster +
+  score_prediction_bits) -> `evaluate` via `fwak pluk` (*evaluate*, "form a
+  critical opinion of"). Decisive evidence: evaluate.rs's module doc already
+  says "Named after `fwak pluk`" — the module's namesake word IS the grounding
+  (C25/C41/C47 citation-alignment). Third successful re-evaluation of a prior
+  rejection: C79/C81/C82 rejected contest-score (that stands), but `fwak pluk`
+  was never considered. All five score_* fns renamed evaluate_*; grounding
+  comment added; cited_concept_senses stays ["di"]. `evaluate_visible*` keep
+  violations only from separate tokens `visible`/`predictions` — follow-up
+  candidates. 5.0M student / 212.4k teacher.
 - **C82: PASS, gate 372 -> 370** (commit `4ae96cb`, signed off; pre-sign-off
   `993bddb`). Student chose `lexical` (sole ungrounded token in
   lexical_wordForm_for_key + lexical_form) -> `wordForm` via `tlat hfam`
@@ -120,7 +131,7 @@ it, and keeps going. The student does the renames; the teacher does not edit
   (reflex-term -> grounded-name hot list, blocked terms, discovery workflow).
 
 - branch: `dev-vocab`
-- naming gate: `found 370 violations` (teacher-verified after C82; `cargo test
+- naming gate: `found 368 violations` (teacher-verified after C83; `cargo test
   --release -q --test naming_gate -- --ignored`)
 - **C77: PASS, gate 382 -> 380** (commit `d82f911`, signed off; pre-sign-off
   `34de937`). Student chose `build` (sole ungrounded token in build_lookup +
