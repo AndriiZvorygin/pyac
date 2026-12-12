@@ -35,8 +35,18 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 14:45)
+## Current state (as of 2026-12-12 15:00)
 
+- **C112: PASS, gate 318 -> 317** (commit `8ebd0e2`, signed off; TSV row in
+  `records/auto-rename.tsv`). Grounded `identity` as `identifier` via `hdif tyec`
+  (identifier, "a symbol that establishes the identity of the one bearing it");
+  the function confirms a value is a valid 1–14-char ASCII identifier. This is
+  the **doubly-endorsed follow-up** C110 + C111 both flagged — C112 took it as a
+  measured reconsideration (not a re-chase). Renamed
+  `validityConfirmation_identity` → `validityConfirmation_identifier` (4 sites);
+  doc comment in the "Pyac identifier" form (C99) so `cited_concept_senses` stays
+  `["di"]` (verified before/after). `pyac-projection-bench.rs` stays over the
+  16 KB rule (~62 KB, pre-existing) — flagged for a future split.
 - **C111: PASS, gate 319 -> 318** (commit `e3b5993`, signed off; TSV row in
   `records/auto-rename.tsv`). Grounded `sorted` as `ordered` via `rwoc hlas`
   (ordered, "disposed or placed in a particular kind of order"); **re-evaluation
