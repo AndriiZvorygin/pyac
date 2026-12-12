@@ -187,9 +187,9 @@ fn authenticate_pack(
     handle_id: &str,
     secret_path: &Path,
 ) -> Result<(), Box<dyn Error>> {
-    validityConfirmation_identity(username, "username")?;
-    validityConfirmation_identity(host_id, "host id")?;
-    validityConfirmation_identity(handle_id, "handle id")?;
+    validityConfirmation_identifier(username, "username")?;
+    validityConfirmation_identifier(host_id, "host id")?;
+    validityConfirmation_identifier(handle_id, "handle id")?;
     decode_pack(pack)?;
     let secret = read_shared_secret(secret_path)?;
 
@@ -244,7 +244,10 @@ fn authenticate_pack(
     Ok(())
 }
 
-fn validityConfirmation_identity(value: &str, label: &str) -> Result<(), Box<dyn Error>> {
+/// **identifier**, Pyac identifier `hdif tyec` (Open English WordNet 2025
+/// `n:07285306-n`): *"a symbol that establishes the identity of the one bearing
+/// it"*. Confirms that a value is a valid ASCII identifier of 1-14 characters.
+fn validityConfirmation_identifier(value: &str, label: &str) -> Result<(), Box<dyn Error>> {
     if value.is_empty()
         || value.len() > 14
         || !value
