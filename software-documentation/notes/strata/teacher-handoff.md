@@ -33,8 +33,21 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 04:54)
+## Current state (as of 2026-12-12 05:09)
 
+- **C96: PASS, gate 355 -> 354** (commit `ea0fbbb`, signed off; pre-sign-off
+  `571e730`). Student chose `refill` (sole ungrounded token in Window::refill,
+  vehicle_window.rs) -> `fillAgain` via `htas hdin` (*fill-again*, "fill
+  something that had previously been emptied" — verbal sense direct
+  action-match; `refill` is a lexical form, C44 alignment). Swept ~40
+  unchecked 1-carrier words; most dead literals or render traps. Runner-up
+  `required`->`needed` via `pyic` rejected as looser adjectival fit. C95's
+  re-eval candidate `load` NOT picked — its reverse-render-trap verdict
+  stands. Rejected digest/row/sieve/gloss/register/enforce/marginal (render
+  traps, documented). Prose comments keep "refill" (English prose, not
+  identifiers). cited_concept_senses stays ["di"]. 4.4M student / 343.5k
+  teacher. **Hot-list candidate** (verified non-duplicate): refill ->
+  `fillAgain` via `htas hdin`.
 - **C95: PASS, gate 356 -> 355** (commit `fbc3fa2`, signed off; pre-sign-off
   `b313b97`). Student chose `repository` (sole ungrounded token in
   repository_dictionary, pyac.rs) -> `depositary` via `pwic tcas`
@@ -310,7 +323,7 @@ it, and keeps going. The student does the renames; the teacher does not edit
   (reflex-term -> grounded-name hot list, blocked terms, discovery workflow).
 
 - branch: `dev-vocab`
-- naming gate: `found 355 violations` (teacher-verified after C95; `cargo test
+- naming gate: `found 354 violations` (teacher-verified after C96; `cargo test
   --release -q --test naming_gate -- --ignored`)
 - **C77: PASS, gate 382 -> 380** (commit `d82f911`, signed off; pre-sign-off
   `34de937`). Student chose `build` (sole ungrounded token in build_lookup +
