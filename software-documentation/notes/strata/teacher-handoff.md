@@ -33,23 +33,32 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 19:13 — LOOP PAUSED at user request)
+## Current state (as of 2026-12-11 21:33)
 
-- **PAUSED**: user needs the processor (2026-12-11 ~19:30 ET). Watchdog
-  `schedule-50dc556d-3e39-4afc-ad1f-ee7ebedabafb` is paused; do not
-  re-dispatch students until the user resumes the loop.
-- **C77 mid-run stop**: student chose `build` -> `abstractBuilder` via
-  `tlip plit` (*abstract-builder*, "build or establish something abstract");
-  4 files modified, UNCOMMITTED in the working tree (pyac_agent.rs,
-  enforce_naming.rs, musical_inversion.rs, sentence_encode.rs). Build green,
-  no new test failures; pending: naming-gate re-run (expected 382 -> 380),
-  git diff --check, rustfmt on the 4 files, commit with trailers. Work must
-  NOT be discarded; on resume either have C77 finish or a fresh student
-  verify-and-commit it first (dispatch-from-clean-tree rule).
+- **RESUMED** (2026-12-11 ~21:25 ET): user freed the processor and restarted the
+  pipeline; watchdog `schedule-50dc556d-3e39-4afc-ad1f-ee7ebedabafb` un-paused.
+  C77's mid-run work was preserved through the pause and completed cleanly.
+- **New work stream**: gate-safe vocabulary map — duty file
+  `software-documentation/notes/strata/task-gate-vocabulary-docs.md` (`fb3a1b6`),
+  student `docs-gate-vocab-1` authoring `skills/pyac-vocabulary/gate-safe-names.md`
+  (reflex-term -> grounded-name hot list, blocked terms, discovery workflow).
 
 - branch: `dev-vocab`
-- naming gate: `found 382 violations` (teacher-verified after C76; `cargo test
+- naming gate: `found 380 violations` (teacher-verified after C77; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C77: PASS, gate 382 -> 380** (commit `d82f911`, signed off; pre-sign-off
+  `34de937`). Student chose `build` (sole ungrounded token in build_lookup +
+  ReverseUniqueIndex::build, both build abstract data structures) ->
+  `abstractBuilder` via `tlip plit` (*abstract-builder*, "build or establish
+  something abstract"). Scoped to sole carriers (build_judge_cluster has second
+  token judge; load_or_rebuild violation is load). No new citation added so the
+  cited_concept_senses "di" failure stayed undisturbed. Rejected construction-act
+  (noun-phrase), liken (resemblance vs Ordering), real-number/decimal-number
+  (mathematical vs IEEE-754), characteristic-state-of-feeling (emotional vs
+  grammatical). **Process note**: this run was paused mid-flight at user request
+  (processor needed); teacher preserved the uncommitted work through the pause
+  and resumed the student to finish — recovery verified, work not discarded.
+  1.5M student / 361.7k teacher.
 - **C76: PASS, gate 384 -> 382** (commit `e09c073`, signed off; pre-sign-off
   `07c99f0`). Student chose `profile` (sole ungrounded token in 2 function names) -> `metadata`
   via `hze2t` (*metadata*, "data about data"; the profile file `kwon/hze2t.pya` carries this
