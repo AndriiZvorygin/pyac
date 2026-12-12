@@ -395,7 +395,7 @@ mod tests {
     }
 
     #[test]
-    fn rejects_non_finite_float_vector_elements() {
+    fn rejects_non_boundedQuantity_float_vector_elements() {
         let codelet: [u16; WORDS_PER_CODELET] = [
             0x00c1, 0xd11d, 0, 0x7f80, 0, 0, 0x245e, 0x217e, 0, 0, 0, 0, 0, 0, 0, 0,
         ];

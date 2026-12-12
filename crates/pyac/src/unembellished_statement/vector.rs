@@ -42,11 +42,18 @@ fn region_textualMatter(words: &[u16; WORDS_PER_CODELET], region: &LiteralRegion
     String::from_utf16_lossy(&units)
 }
 
-fn finite_float32(bits: u32) -> bool {
+/// **bounded-quantity**, Pyac identifier `nyap blit` (Open English WordNet 2025
+/// `a:01010155-a`): *"bounded or limited in magnitude or spatial or temporal
+/// extent"*. True when the IEEE-754 single-precision `bits` are a finite float —
+/// neither infinity nor NaN — i.e. the exponent field is not all ones.
+fn boundedQuantity_float32(bits: u32) -> bool {
     bits & 0x7f80_0000 != 0x7f80_0000
 }
 
-fn finite_float64(bits: u64) -> bool {
+/// The double-precision counterpart of `boundedQuantity_float32` (same
+/// **bounded-quantity**, `nyap blit` sense): true when the IEEE-754 `bits` are a
+/// finite float — neither infinity nor NaN — i.e. the exponent field is not all ones.
+fn boundedQuantity_float64(bits: u64) -> bool {
     bits & 0x7ff0_0000_0000_0000 != 0x7ff0_0000_0000_0000
 }
 
@@ -60,7 +67,7 @@ fn float_vector(
         let mut values = Vec::with_capacity(length / 2);
         for pair in words[start..start + length].chunks_exact(2) {
             let bits = u32::from(pair[0]) | (u32::from(pair[1]) << 16);
-            if !finite_float32(bits) {
+            if !boundedQuantity_float32(bits) {
                 return Err(SemanticError::NonFiniteFloat);
             }
             values.push(bits);
@@ -73,7 +80,7 @@ fn float_vector(
                 | (u64::from(part[1]) << 16)
                 | (u64::from(part[2]) << 32)
                 | (u64::from(part[3]) << 48);
-            if !finite_float64(bits) {
+            if !boundedQuantity_float64(bits) {
                 return Err(SemanticError::NonFiniteFloat);
             }
             values.push(bits);
