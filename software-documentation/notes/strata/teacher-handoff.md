@@ -35,8 +35,24 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 12:27)
+## Current state (as of 2026-12-12 12:45)
 
+- **C106: PASS, gate 324 -> 323** (commit `c4ff749`, signed off; TSV row in
+  `records/auto-rename.tsv`). Grounded `sieve` as `separateSieve` via `pcap slif`
+  (separate-sieve, "distinguish and separate out"); **strongest-fit win** — the
+  dictionary entry *is* the tool the code implements (the Sieve of Eratosthenes
+  in `zipf_shares` distinguishes primes from composites and separates out the
+  primes), not an analogy. Sole ungrounded token in `fn sieve`; renamed fn +
+  single call site, doc comment in the "Pyac identifier" form (C99) so
+  `cited_concept_senses` stays `["di"]` (verified before/after). Field reduced
+  to clean 1-clear candidates after every non-blocked ≥2-carrier word checked
+  fitless/trapped. Rejected with evidence: `payload` (physical senses), `field`
+  (would misread as "abstract part *of* textual matter"), `scheduled` (no clean
+  fit), `projection` (bench is linear algebra; geometric/film senses are render
+  traps), `postings` (letter-transmission wrong sense; occurrence form singular
+  for a collection — C103 trap). Clean follow-ups left: `hex`, `required`,
+  `simple`. rustfmt not run in-tree (submodule trap avoided). `pyac-mantissa-base.rs`
+  stays over the 16 KB rule (32 KB, pre-existing) — flagged for a future split.
 - **C105: PASS, gate 326 -> 324** (commit `deb2f45`, signed off; TSV row in
   `records/auto-rename.tsv`). Grounded `write` as `computerDataRecord` via
   `pwic dzan` (computer-data-record, "record data on a computer");
