@@ -35,8 +35,28 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 06:40)
+## Current state (as of 2026-12-12 06:55)
 
+- **Definitions workstream: first run landed** (commit `cc2b3ce`, signed off;
+  pre-sign-off `7cc2236`, student 2.7M). `records/word-definitions.md` (13.3 KB)
+  defines all 8 batch words with code sense + file:fn evidence + verdict history +
+  open questions: pack (TWO senses — execution-unit bundle `PyacPack` + word-level
+  packer; C71 BLOCKED stands), compare (`std::cmp::Ordering` relative ORDER; C86
+  BLOCKED stands), rowwise (row-at-a-time matrix orientation in the projection
+  bench), programlet (the VLIW routine unit — "one ceremony's body, run over its
+  own frame"; the ISA's own unit vocabulary is ungrounded — possibly the most
+  important gap), locale (OS locale picking the display language), scheduled
+  (wave-dispatched by the dependency scheduler, NOT time-based), buffered
+  (position inside the read-ahead buffer), pyac (three uses: language tag /
+  project name / identifier token). **Key pyac data**: atom `pyac` =
+  *linguistic-communication-process*; `byah` = *language* — supports the human
+  insight "pyac means language technically"; grounding CLI: all 8 un-grounded
+  except `language` (via byah). Exempt-vs-ground decision stays human.
+  **Flagged**: hot-list example `implement_scheduled_probe` (execute→implement)
+  carries the ungrounded token `scheduled` — fix in the next docs pass.
+  gate-safe-names.md blocked section updated (Rust exemption noted + pointers to
+  definitions). External commits `8511469`/`40033ec` (suggest docs) landed
+  between the C99 log and this run — no loop impact.
 - **C99: PASS, gate 334 -> 332** (commit `f9d0378`, signed off; pre-sign-off
   `66c4f76`). Student chose `finite` -> `boundedQuantity` via `nyap blit`
   (*bounded-quantity*, "bounded or limited in magnitude or spatial or temporal
