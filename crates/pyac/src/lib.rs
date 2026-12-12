@@ -20,7 +20,7 @@ pub mod sequential;
 pub mod unembellished_statement;
 mod visual_aspect;
 
-pub use repositing::{PyacStorageSections, StorageSectionError, prepare_storage_section};
+pub use repositing::{PyacStorageSections, StorageSectionError, preparation_storage_section};
 
 pub use crate::evaluate::{
     IwspError, IwspEvaluator, IwspScore, MAX_IWSP_WIDTH, SealedIwspEvaluator,
@@ -343,7 +343,7 @@ pub fn implement_cluster_section(
     pack: &PyacPack,
 ) -> Result<Vec<PyacSectionResult>, PackExecutionError> {
     let prepared_storage =
-        prepare_storage_section(&pack.codelets).map_err(|_| PackExecutionError {
+        preparation_storage_section(&pack.codelets).map_err(|_| PackExecutionError {
             index: 0,
             source: SemanticError::MalformedStorageSection,
         })?;

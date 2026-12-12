@@ -8,7 +8,7 @@ use crate::semantic::SemanticError;
 use crate::{
     PackExecutionError, PyacPack, PyacValue, VectorElements,
     implement_cluster_section_with_storage, implement_timestamp_constituentUnit,
-    implement_vector_constituentUnit, prepare_storage_section,
+    implement_vector_constituentUnit, preparation_storage_section,
 };
 
 pub fn implement_cluster(pack: &PyacPack) -> Result<Vec<PyacValue>, PackExecutionError> {
@@ -37,7 +37,7 @@ pub fn implement_cluster_with_parallelism(
     };
 
     let prepared_storage =
-        prepare_storage_section(&pack.codelets).map_err(|_| PackExecutionError {
+        preparation_storage_section(&pack.codelets).map_err(|_| PackExecutionError {
             index: 0,
             source: SemanticError::MalformedStorageSection,
         })?;

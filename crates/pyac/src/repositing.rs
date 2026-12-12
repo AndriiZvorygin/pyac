@@ -29,7 +29,12 @@ pub struct PyacStorageSections {
     pub payload: Vec<u32>,
 }
 
-pub fn prepare_storage_section(
+/// **preparation**, Pyac key `prip` (Open English WordNet 2025
+/// `n:01145325-n`): *"the activity of putting or setting in order in advance
+/// of some act or purpose"*. Scans the codelets for storage sections,
+/// validates that descriptors and payloads are contiguous, and builds the
+/// descriptor, name, and payload vectors the CPU and GPU callers share.
+pub fn preparation_storage_section(
     codelets: &[[u16; pyac_vliw_core::CODELET_WORDS]],
 ) -> Result<PyacStorageSections, StorageSectionError> {
     let words = codelets.as_flattened();
@@ -149,7 +154,7 @@ mod tests {
                 0x0001, 0x0201, 0x0403, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
             ],
         ];
-        let prepared = prepare_storage_section(&codelets).expect("repositing packet is valid");
+        let prepared = preparation_storage_section(&codelets).expect("repositing packet is valid");
         assert_eq!(prepared.executable_codelet_count, 1);
         assert_eq!(
             prepared.descriptors,
@@ -174,7 +179,8 @@ mod tests {
             ],
         ];
         codelets.push([0; pyac_vliw_core::CODELET_WORDS]);
-        let error = prepare_storage_section(&codelets).expect_err("trailing codelet is invalid");
+        let error =
+            preparation_storage_section(&codelets).expect_err("trailing codelet is invalid");
         assert_eq!(error.codelet_index, 3);
         assert_eq!(error.reason, "codelets follow the final repositing payload");
     }

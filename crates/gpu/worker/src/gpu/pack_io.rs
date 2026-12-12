@@ -34,7 +34,7 @@ pub(super) struct SectionWorkingStorageLayout {
 pub(super) fn prepare_pack(
     codelets: &[[u16; pyac::WORDS_PER_CODELET]],
 ) -> Result<PreparedPack<'_>, String> {
-    let storage = pyac::prepare_storage_section(codelets).map_err(|error| error.to_string())?;
+    let storage = pyac::preparation_storage_section(codelets).map_err(|error| error.to_string())?;
     let executable_count = storage.executable_codelet_count;
     let executable_codelets = &codelets[..executable_count];
     let input_words = executable_codelets.as_flattened();

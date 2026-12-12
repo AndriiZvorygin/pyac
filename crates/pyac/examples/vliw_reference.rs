@@ -43,7 +43,7 @@ fn value_json(value: PyacValue) -> Value {
 }
 
 fn programlet_diagnostic(pack: &PyacPack) -> Option<String> {
-    let prepared = pyac::prepare_storage_section(&pack.codelets).ok()?;
+    let prepared = pyac::preparation_storage_section(&pack.codelets).ok()?;
     let codelet_count = prepared.executable_codelet_count;
     let words = pack
         .codelets

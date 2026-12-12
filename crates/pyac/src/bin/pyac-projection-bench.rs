@@ -80,14 +80,14 @@ fn run() -> Result<(), Box<dyn Error>> {
             if args.next().is_some() {
                 return Err("too many prepare arguments".into());
             }
-            prepare(Path::new(&directory))
+            preparation(Path::new(&directory))
         }
         Some("prepare-rowwise") => {
             let directory = args.next().ok_or("prepare-rowwise requires an output directory")?;
             if args.next().is_some() {
                 return Err("too many prepare-rowwise arguments".into());
             }
-            prepare_rowwise(Path::new(&directory))
+            preparation_rowwise(Path::new(&directory))
         }
         Some("prepare-sweep") => {
             let directory = args.next().ok_or("prepare-sweep requires an output directory")?;
@@ -99,7 +99,7 @@ fn run() -> Result<(), Box<dyn Error>> {
             if args.next().is_some() {
                 return Err("too many prepare-sweep arguments".into());
             }
-            prepare_sweep(Path::new(&directory), rows)
+            preparation_sweep(Path::new(&directory), rows)
         }
         Some("authenticate") => {
             let pack = args.next().ok_or("authenticate requires the job pack")?;
@@ -431,7 +431,12 @@ fn legacy_wrap_payload(payload: &[u8]) -> Result<Vec<u8>, Box<dyn Error>> {
     Ok(frame)
 }
 
-fn prepare(directory: &Path) -> Result<(), Box<dyn Error>> {
+/// **preparation**, Pyac key `prip` (Open English WordNet 2025
+/// `n:01145325-n`): *"the activity of putting or setting in order in advance
+/// of some act or purpose"*. Builds the canonical projection pack and writes
+/// it, with the CPU reference values and worker-scaling timings, to
+/// `directory` for the GPU comparison run.
+fn preparation(directory: &Path) -> Result<(), Box<dyn Error>> {
     fs::create_dir_all(directory)?;
     let pack_bytes = projection_cluster()?;
     let pack = decode_pack(&pack_bytes)?;
@@ -494,7 +499,7 @@ fn prepare(directory: &Path) -> Result<(), Box<dyn Error>> {
     let mut storage_preparation_timings_ms = Vec::with_capacity(7);
     for _ in 0..7 {
         let started = Instant::now();
-        let prepared = pyac::prepare_storage_section(&pack.codelets)?;
+        let prepared = pyac::preparation_storage_section(&pack.codelets)?;
         storage_preparation_timings_ms.push(started.elapsed().as_secs_f64() * 1000.0);
         std::hint::black_box(prepared);
     }
@@ -548,7 +553,10 @@ fn prepare(directory: &Path) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-fn prepare_rowwise(directory: &Path) -> Result<(), Box<dyn Error>> {
+/// Builds the rowwise matrix-product pack and writes it, with the CPU
+/// sequential and parallel medians and the selected row's reference values,
+/// to `directory` for the GPU comparison run.
+fn preparation_rowwise(directory: &Path) -> Result<(), Box<dyn Error>> {
     fs::create_dir_all(directory)?;
     let pack_bytes = rowwise_matrix_product_cluster()?;
     let pack = decode_pack(&pack_bytes)?;
@@ -616,7 +624,9 @@ fn prepare_rowwise(directory: &Path) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-fn prepare_sweep(directory: &Path, rows: usize) -> Result<(), Box<dyn Error>> {
+/// Builds a rowwise matrix-product sweep of `rows` rows and writes the sweep
+/// pack, its CPU medians, and one expected-values file per row to `directory`.
+fn preparation_sweep(directory: &Path, rows: usize) -> Result<(), Box<dyn Error>> {
     if rows == 0 || rows > WIDTH {
         return Err(format!("sweep rows must be in 1..={WIDTH}").into());
     }
@@ -1591,7 +1601,7 @@ mod tests {
         const TEST_ROWS: usize = 72;
         let bytes = rowwise_matrix_product_batch_cluster(0, TEST_ROWS).expect("72-row sweep pack");
         let pack = decode_pack(&bytes).expect("valid sectioned matrix sweep batch");
-        let executable_codelet_count = pyac::prepare_storage_section(&pack.codelets)
+        let executable_codelet_count = pyac::preparation_storage_section(&pack.codelets)
             .expect("matrix sweep storage sections")
             .executable_codelet_count;
         let mut scanned_sections =
