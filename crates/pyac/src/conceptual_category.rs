@@ -39,8 +39,11 @@ pub fn is_rootWord(word: &str) -> bool {
     matches!(classify(word), Some(WordClass::ShortRoot | WordClass::LongRoot))
 }
 
-/// Returns the word category for a given word.
-pub fn word_category(word: &str) -> WordCategory {
+/// **conceptual-category**, Pyac key `tyun tsuk` (Open English WordNet 2025
+/// `n:05847274-n`): *"a general concept that marks divisions or coordinations
+/// in a conceptual scheme"*. Returns the conceptual category (grammar or root)
+/// for a given word.
+pub fn word_conceptualCategory(word: &str) -> WordCategory {
     match classify(word) {
         Some(WordClass::ShortGrammar | WordClass::LongGrammar) => WordCategory::Grammar,
         Some(WordClass::ShortRoot | WordClass::LongRoot) => WordCategory::Root,
@@ -105,12 +108,12 @@ mod tests {
     }
 
     #[test]
-    fn test_word_category() {
-        assert_eq!(word_category("na"), WordCategory::Grammar);
-        assert_eq!(word_category("ka"), WordCategory::Grammar);
-        assert_eq!(word_category("ca"), WordCategory::Grammar);
-        assert_eq!(word_category("myim"), WordCategory::Root);
-        assert_eq!(word_category("tlat"), WordCategory::Root);
+    fn test_word_conceptualCategory() {
+        assert_eq!(word_conceptualCategory("na"), WordCategory::Grammar);
+        assert_eq!(word_conceptualCategory("ka"), WordCategory::Grammar);
+        assert_eq!(word_conceptualCategory("ca"), WordCategory::Grammar);
+        assert_eq!(word_conceptualCategory("myim"), WordCategory::Root);
+        assert_eq!(word_conceptualCategory("tlat"), WordCategory::Root);
     }
 
     #[test]
