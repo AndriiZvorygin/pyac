@@ -168,7 +168,17 @@ than imply the whole order is climbable.
 
 ## Historical and exploratory material (not in this repo)
 Historical documentation: `~/pyac/pyash/documentation/`. GI-OS exploration:
-`~/pyac/pyash/documentation/suggest/` — proposals awaiting review (iWSP
-plan and terms, cpu-arc reasoning-as-code, sleep-framework, memo,
-swarm-telepathy, sparse-reward, knowledge-core). The baseline does not import
-them; port a decision into `software-documentation/design-specification/` only when it needs to bind.
+`~/pyac/pyash/documentation/suggest/` — proposals awaiting review (cpu-arc
+reasoning-as-code, sleep-framework, memo, swarm-telepathy, sparse-reward,
+knowledge-core). The baseline does not import them; port a decision into
+`software-documentation/design-specification/` only when it needs to bind.
+
+**iWSP is the exception (migrated 2026-12-12).** The iWSP plan and its
+vocabulary anchors now live here — `notes/iwsp-pyash-implementation-plan.md`,
+`notes/iwsp-task-contract-terms.pya`, `notes/iwsp-transformer-terms.pya` —
+because the implementation they describe is this repo's
+(`crates/pyac-vliw-core/src/semantics_runtime/iwsp_vector_ops.rs`,
+`crates/pyac/tests/iwsp_evaluator.rs`, verified in
+`design-specification/rust-vliw-verification-ledger.md`). The runnable
+fixtures are in `examples/pyash/` and `examples/vliw/`. pyash keeps its own
+copies.

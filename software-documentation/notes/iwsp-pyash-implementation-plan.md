@@ -20,6 +20,19 @@ Primary source: arXiv:2611.18114v1 [cs.CE], submitted 13 Nov 2026.
 encoding models" (Mehta, Singh, Xu, Antonello, Flinker, Mesgarani, Bonner, Jojic, Gao).
 PDF and extracted text are kept outside the repository; see Appendix A.
 
+## Contents
+
+1. [Purpose and fit](#1-purpose-and-fit)
+2. [Capability inventory (reference)](#2-capability-inventory-reference) — Groups A–E
+3. [Numeric formats are an empirical design axis](#3-numeric-formats-are-an-empirical-design-axis)
+4. [The Pyash model representation](#4-the-pyash-model-representation)
+5. [Execution design](#5-execution-design)
+6. [The iWSP agent loop in Pyash](#6-the-iwsp-agent-loop-in-pyash)
+7. [Semantic grounding and correctness](#7-semantic-grounding-and-correctness)
+8. [Implementation roadmap: a useful-capability ladder](#8-implementation-roadmap-a-useful-capability-ladder) — the Stage 1–11 ladder
+9. [Design gates and evidence to collect](#9-design-gates-and-evidence-to-collect)
+- [Appendix A — Evidence and reproduction](#appendix-a--evidence-and-reproduction) — A.1–A.12
+
 ---
 
 ## 1. Purpose and fit
