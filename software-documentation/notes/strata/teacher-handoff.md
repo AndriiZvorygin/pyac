@@ -33,8 +33,17 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 05:48)
+## Current state (as of 2026-12-12 05:52)
 
+- **Rust exemption IMPLEMENTED (2026-12-12): gate 352 -> 334.** The
+  human-decided exemption (Rust primitive type names + fundamental keywords +
+  the C-style numeric names grouped with them) is now in `naming_gate.rs`
+  (`is_rust_vocabulary`, checked alongside stop words). Unit tests in the file
+  still pass (5/5). 18 violations cleared. `pyac` itself stays flagged (project
+  name, separate pending decision). **Hot-list follow-up**: the blocked-terms
+  section of `gate-safe-names.md` still lists u16/u32/f32/f64/float64/uint32/
+  float as "blocked" — it should say "exempt (human decision 2026-12-12)";
+  skills/ is student territory, so fold into the next docs pass.
 - **C98: PASS, gate 353 -> 352** (commit `011b474`, signed off; pre-sign-off
   `3a284b6`). Student chose `bytes` -> `byte` via `bret` (*byte*, "a sequence of
   8 bits … processed as a single unit of information"; plural->singular C26).
@@ -371,7 +380,8 @@ it, and keeps going. The student does the renames; the teacher does not edit
   (reflex-term -> grounded-name hot list, blocked terms, discovery workflow).
 
 - branch: `dev-vocab`
-- naming gate: `found 352 violations` (teacher-verified after C98; `cargo test
+- naming gate: `found 334 violations` (teacher-verified after the Rust-exemption
+  implementation; pre-exemption baseline was 352 after C98; `cargo test
   --release -q --test naming_gate -- --ignored`)
 - **C77: PASS, gate 382 -> 380** (commit `d82f911`, signed off; pre-sign-off
   `34de937`). Student chose `build` (sole ungrounded token in build_lookup +

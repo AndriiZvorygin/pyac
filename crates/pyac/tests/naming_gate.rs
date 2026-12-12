@@ -103,6 +103,30 @@ fn is_stop_word(word: &str) -> bool {
     STOP_WORDS.contains(&word)
 }
 
+/// Rust's own vocabulary, exempt from the gate by human decision (2026-12-12):
+/// primitive type names and fundamental keywords belong to the language, not to
+/// the project, so they do not need to appear in the dictionary. The C-style
+/// numeric names the vocabulary docs grouped with the Rust primitives are
+/// included for the same reason. `pyac` itself is NOT exempt — it is a
+/// project name pending a separate human dictionary decision.
+fn is_rust_vocabulary(word: &str) -> bool {
+    const RUST_PRIMITIVE_TYPES: &[&str] = &[
+        "bool", "char", "str", "f32", "f64", "i8", "i16", "i32", "i64", "i128", "isize", "u8",
+        "u16", "u32", "u64", "u128", "usize",
+        // C-style numeric names grouped with the Rust primitives in the
+        // vocabulary docs (not strictly Rust; included per the same decision).
+        "float", "float32", "float64", "int8", "int16", "int32", "int64", "uint8", "uint16",
+        "uint32", "uint64",
+    ];
+    const RUST_KEYWORDS: &[&str] = &[
+        "as", "async", "await", "break", "const", "continue", "crate", "dyn", "else", "enum",
+        "extern", "false", "fn", "for", "if", "impl", "in", "let", "loop", "match", "mod",
+        "move", "mut", "pub", "ref", "return", "self", "static", "struct", "super", "trait",
+        "true", "type", "unsafe", "use", "where", "while",
+    ];
+    RUST_PRIMITIVE_TYPES.contains(&word) || RUST_KEYWORDS.contains(&word)
+}
+
 /// Check whether a function name is grounded in the dictionary.
 ///
 /// Returns `Ok(())` if every content word (excluding stop words and very short
@@ -133,6 +157,13 @@ fn ungrounded_content_words(name: &str, vocabulary: &BTreeSet<String>) -> Vec<St
 
         // Skip stop words.
         if is_stop_word(&lower) {
+            continue;
+        }
+
+        // Skip Rust's own vocabulary (human decision 2026-12-12): primitive
+        // type names and fundamental keywords are the language's, not the
+        // project's, so they never need grounding.
+        if is_rust_vocabulary(&lower) {
             continue;
         }
 
