@@ -33,6 +33,7 @@ the word.
 | `sumo` | SUMO concept links over the WordNet 3.0 mapping snapshot `f0c126842d098a312e390479b38ecfbac018f8ed` | IEEE (SUMO) | concept name, e.g. `ContentBearingObject` |
 | `wiktionary` | Wiktionary English, snapshot `en_all_nopic_2026-08` | CC BY-SA 4.0 | article name; the URL is derived (below) |
 | `cow` | Chinese Open Wordnet 1.1, joined to OEWN 2025 by ILI | CC BY-SA 4.0 | sense id `n:02154277-n` |
+| `doi` | a research paper, cited by its Digital Object Identifier | per paper (the cited OR Spectrum survey is CC-BY) | the DOI resolves at `https://doi.org/<identifier>`, e.g. `10.1007/s00291-020-00607-8` |
 | `pyash-curated` | definitions authored in this project | same as this repository | the Pyac spelling itself |
 
 ### Wiktionary citations resolve to a URL
@@ -74,6 +75,18 @@ It marks a definition this project wrote, because no dictionary had one. It is
 honest about being authored, not presented as external evidence. It covers the
 grammar vocabulary — the noun classes and the typological terms that neither
 WordNet nor Wiktionary defines.
+
+### Research papers are cited by DOI
+
+A research paper is citable for a compound when it carries a DOI: the DOI is its
+own kind of reference, resolved at `https://doi.org/<identifier>`. The paper's
+content is never vendored — the entry carries the citation and a definition gloss
+authored from the paper's account, not a copy of the text. The human's stated
+criterion is that the full text be readily obtainable (sci-hub.tw is the stated
+reference point). The first such citation is `hzat hfat` (tide-sent), citing
+Boysen, Fedtke & Schwerdfeger, "Last-mile delivery concepts: a survey from an
+operational research perspective", OR Spectrum 43 (2021), DOI
+`10.1007/s00291-020-00607-8`, relation `described-in`.
 
 ## Why no GOLD
 
