@@ -166,10 +166,25 @@ volume's validity) and `parallelExperimentCheck` (bench — check by comparing
 against a reference), and left a third sense (`verify_translations`) alone where
 neither fit.
 
+**A general definition can ground a domain token (C102).** C102 grounded
+`dependency` (a VLIW instruction dependency) via the general `drat`
+(*contingent-dependency*, "be contingent upon") — the atom carries the general
+depend-relation and the code's context carries the domain instance, as C37 grounded
+`codelet` → *constituent-unit*. A general definition that genuinely covers the
+code's relation is a fit, not a render-trap; weigh the general sense before calling
+a domain word ungroundable.
+
 **Plural → singular is a valid tactic** when the sense fits: the gate matches
 complete unique translations exactly, so a plural may be ungrounded while the
 singular is grounded (C26 renamed `synsets` → `synset`). Use it only when the
 singular does not misrepresent the code.
+
+**The reverse trap (C103/C104): never singularize a collection.** C103 weighed
+`prime` → `primeInteger` (`pxim hnuc`, an exact math match) for `covered_primes`,
+but that function returns a `BTreeMap` of *many* primes — a singular name
+misrepresents the collection, and no plural grounded form exists (`dict-view prime`
+returns nothing). Before singularizing, check whether the code returns one value or
+a collection; a collection deserves a plural or collective name.
 
 ## Your job
 
