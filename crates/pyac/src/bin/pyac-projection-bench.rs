@@ -291,9 +291,9 @@ fn signed_message(
         "pyac-vliw-upload-v1".to_owned(),
         username.to_owned(),
         host_id.to_owned(),
-        hex(nonce),
+        hexadecimal(nonce),
         handle_id.to_owned(),
-        hex(digest),
+        hexadecimal(digest),
     ]
     .join("\0")
     .into_bytes()
@@ -317,7 +317,10 @@ fn hmac_sha256(key: &[u8], message: &[u8]) -> [u8; 32] {
     Sha256::digest(outer).into()
 }
 
-fn hex(bytes: &[u8]) -> String {
+/// **hexadecimal**, Pyac identifier `hse2m` (Open English WordNet 2025
+/// `a:02752412-a`): *"of or pertaining to a number system having 16 as its
+/// base"*. Renders each byte of `bytes` as two lowercase base-16 digits.
+fn hexadecimal(bytes: &[u8]) -> String {
     const DIGITS: &[u8; 16] = b"0123456789abcdef";
     let mut result = String::with_capacity(bytes.len() * 2);
     for byte in bytes {
