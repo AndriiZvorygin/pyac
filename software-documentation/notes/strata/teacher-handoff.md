@@ -35,8 +35,18 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 18:40)
+## Current state (as of 2026-12-12 18:55)
 
+- **C120: PASS — THIRD FILE-SPLIT RUN, FIRST SOURCE-IMPL SPLIT.** Split
+  `semantics_runtime/dependency_normalizer.rs` (25,518 B — the non-test
+  candidate C119 flagged) into a **2,096 B entry + 3 concern modules**
+  (bindings 4,921 B / normalize 12,253 B / supported 6,791 B, all under limit).
+  Entry-level re-exports preserve every external import path — zero external
+  files touched. Nothing-lost proof: region reconstruction diff byte-identical
+  for 3 of 4 bodies; the 4th differs in exactly 4 forced-adaptation lines
+  (2× `pub(super)`→`pub(crate)`, rustc E0364-verified; 2× `super::` shifts);
+  C119's 26 tests all pass against the split impl. Signed `a4bc62a`.
+  **~37 over-limit files remain.**
 - **C119: PASS — SECOND FILE-SPLIT RUN.** Split
   `tests/dependency_normalizer.rs` (93,082 B, 26 tests — the largest
   over-limit file after C118) into a **5,248 B entry + 10 concern modules**
