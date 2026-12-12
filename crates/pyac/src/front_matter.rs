@@ -40,7 +40,7 @@
 //! Named after `hyif hwus` ("front matter", unique translation).
 //! Pyac key: `hyif hwus`. Dictionary lookup: *written matter preceding the main text of a book*.
 
-use crate::{HEADER_BYTES, PyacError, WORDS_PER_CODELET, read_u16, write_u16};
+use crate::{HEADER_BYTES, PyacError, WORDS_PER_CODELET, computerDataRecord_u16, read_u16};
 
 /// The header sentence's subject, `pyac` (`0xE904`, "language").
 pub const HEADER_SUBJECT: u16 = 0xe904;
@@ -132,7 +132,7 @@ pub const fn payload_computerAddress() -> usize {
 pub fn computerDataRecord(bytes: &mut [u8], version: u16) -> Result<(), PyacError> {
     let codelet = frontMatter_constituentUnit(version)?;
     for (word, value) in codelet.iter().enumerate() {
-        write_u16(bytes, word * 2, *value);
+        computerDataRecord_u16(bytes, word * 2, *value);
     }
     Ok(())
 }

@@ -252,12 +252,18 @@ impl Display for PyacError {
 
 impl std::error::Error for PyacError {}
 
-fn write_u16(bytes: &mut [u8], offset: usize, value: u16) {
+/// **computer-data-record**, Pyac identifier `pwic dzan` (Open English WordNet 2025
+/// `v:01000931-v`): *"record data on a computer"*. Writes `value` into `bytes` at
+/// `offset` as two little-endian bytes.
+fn computerDataRecord_u16(bytes: &mut [u8], offset: usize, value: u16) {
     bytes[offset..offset + 2].copy_from_slice(&value.to_le_bytes());
 }
 
+/// **computer-data-record**, Pyac identifier `pwic dzan` (Open English WordNet 2025
+/// `v:01000931-v`): *"record data on a computer"*. Writes `value` into `bytes` at
+/// `offset` as four little-endian bytes.
 #[allow(dead_code)]
-fn write_u32(bytes: &mut [u8], offset: usize, value: u32) {
+fn computerDataRecord_u32(bytes: &mut [u8], offset: usize, value: u32) {
     bytes[offset..offset + 4].copy_from_slice(&value.to_le_bytes());
 }
 
@@ -299,7 +305,7 @@ pub fn encode_pack(codelets: &[[u16; WORDS_PER_CODELET]]) -> Result<Vec<u8>, Pya
     for (codelet_index, codelet) in codelets.iter().enumerate() {
         let start = HEADER_BYTES + codelet_index * CODELET_BYTES;
         for (word_index, word) in codelet.iter().enumerate() {
-            write_u16(&mut bytes, start + word_index * 2, *word);
+            computerDataRecord_u16(&mut bytes, start + word_index * 2, *word);
         }
     }
     Ok(bytes)

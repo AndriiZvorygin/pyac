@@ -72,7 +72,7 @@ fn rejects_invalid_headers_with_stable_codes() {
 
     // The version lives in the number quote's payload word, slot 4.
     let mut bad_version = bytes.clone();
-    write_u16(&mut bad_version, 8, 2);
+    computerDataRecord_u16(&mut bad_version, 8, 2);
     assert_eq!(
         decode_pack(&bad_version).unwrap_err().label(),
         "unsupported-version"
