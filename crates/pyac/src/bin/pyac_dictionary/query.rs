@@ -261,7 +261,7 @@ pub(super) fn dataExport(args: &[String]) -> Result<Value, Box<dyn std::error::E
     let mut reader = open_reader(path)?;
     let open_ms = open_start.elapsed().as_secs_f64() * 1000.0;
     let scan_start = Instant::now();
-    let entries = reader.entries_with_englishLanguage()?;
+    let entries = reader.dictionaryEntry_with_englishLanguage()?;
     let scan_ns = scan_start.elapsed().as_nanos();
     let atoms = entries.iter().filter(|(key, _)| key.len() == 1).count();
     Ok(json!({

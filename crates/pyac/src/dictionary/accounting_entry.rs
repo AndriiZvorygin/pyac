@@ -203,12 +203,13 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         }
         self.read_continuousInterval(offset..next_start)
     }
-    /// Every canonical key with all of its English lexical forms.
+    /// Every **dictionary entry**, Pyac key `tlat kwon` (Open English WordNet
+    /// 2025 `n:06311813-n`), with all of its English lexical forms.
     ///
     /// The reference volume is the authority; this is the projection a consumer
     /// needs to build its own lookup table from it. Atoms come back as a
     /// one-word key, compounds as a multi-word key.
-    pub fn entries_with_englishLanguage(
+    pub fn dictionaryEntry_with_englishLanguage(
         &mut self,
     ) -> Result<Vec<(Vec<u16>, Vec<String>)>, DictionaryReadError> {
         let keys = self.orthodoxConforming_keys()?;
