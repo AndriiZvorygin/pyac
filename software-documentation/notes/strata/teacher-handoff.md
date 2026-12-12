@@ -35,8 +35,17 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 18:55)
+## Current state (as of 2026-12-12 19:10)
 
+- **C121: PASS — FOURTH FILE-SPLIT RUN.** Split
+  `probes/codelets.rs` (41,421 B, nine self-contained probe builders) into an
+  **872 B entry + 4 concern modules** (7,117–12,938 B, all under limit).
+  **Zero forced adaptations** — best split yet (each probe's constants/helpers
+  nested; the one cross-probe call landed inside one module). Nothing-lost
+  proven three ways: byte-identical reconstruction, sorted-line multiset,
+  `pub(crate)` fn count 9→9. Signed `55f6542`. **~37 over-limit files remain**;
+  next candidates: `probes/dispatch.rs` (39 KB, same family) or
+  `pyac-projection-bench.rs` (60 KB).
 - **C120: PASS — THIRD FILE-SPLIT RUN, FIRST SOURCE-IMPL SPLIT.** Split
   `semantics_runtime/dependency_normalizer.rs` (25,518 B — the non-test
   candidate C119 flagged) into a **2,096 B entry + 3 concern modules**
