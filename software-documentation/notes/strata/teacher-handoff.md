@@ -35,8 +35,28 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 07:40)
+## Current state (as of 2026-12-12 09:20)
 
+- **Wave-compounds workstream: BOTH compounds landed + verified.**
+  - `hzat hzak` (tide-shake, unique `wind-rippled`) — commit `04434e9`. MOVE per
+    human confirmation: sense *"shaken into waves or undulations as by wind"* +
+    WordNet `s:00088842-s` moved from `hzat hqan` (which keeps n:07418520-n,
+    v:00039201-v, unique `aegir`).
+  - `hzat hfat` (tide-sent / wave-dispatch, unique `wave-dispatch`) — commit
+    `2a6540a` (signed off). First non-lexicon dataset `doi`, relation
+    `described-in`, citing OR Spectrum 43 (2021) DOI `10.1007/s00291-020-00607-8`
+    (verified via CrossRef, CC-BY). Definition = human's text verbatim. The DOI
+    dataset string round-trips as free text with NO code changes (decoder stores
+    source-link fields as Field::Text). Of the three supplied papers only this
+    one was fully verifiable (INFORMS one failed doi.org resolution; ScienceDirect
+    one is a PII, not a DOI).
+  - Both verified: `dictionary_gates` **35/35**, byte-identity round-trips clean,
+    no gate relaxed. Parent MOVE commit (`04434e9`) carries the student trailer
+    only — the signoff script amends HEAD; workstream teacher-tokens are on
+    `2a6540a`.
+  - **Follow-ups flagged:** `kwon/SOURCES.md` needs a `doi` dataset row (docs
+    pass); hfat gloss carries no trailing period (house style ends glosses with
+    "."). Rename loop resumes (C101, baseline 331).
 - **C100: PASS, gate 332 -> 331** (commit `ab8c212`, signed off; pre-sign-off
   `ea8ab91`). Student chose `cases` -> `case` via `gvak` (*case*, "nouns or
   pronouns or adjectives (often marked by inflection) related in some way to
