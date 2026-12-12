@@ -152,7 +152,7 @@ pub fn glyph_informationSource_parser(text: &str) -> Result<DictionaryVolume, Gl
 
         // Before the first declaration, a profile-subject sentence is the marker or
         // the metadata. After it, the same subject is that entry's record.
-        if runs.is_empty() && is_profile_sentence(&sentence) {
+        if runs.is_empty() && is_metadata_sentence(&sentence) {
             // The marker is the one that comes first; the metadata follows it.
             if kind.is_none() {
                 kind = Some(
@@ -160,7 +160,7 @@ pub fn glyph_informationSource_parser(text: &str) -> Result<DictionaryVolume, Gl
                         .map_err(|_| GlyphError::Shape("the kind marker is malformed"))?,
                 );
             } else {
-                metadata = Some(read_profile_metadata(
+                metadata = Some(read_metadata(
                     &sentence.words,
                     kind.clone().unwrap_or_default(),
                 )?);
@@ -210,7 +210,9 @@ pub(crate) fn encode_line(
     line_number: usize,
 ) -> Result<(Vec<[u16; WORDS_PER_CODELET]>, Sentence), GlyphError> {
     let tokens = line.split_whitespace().collect::<Vec<_>>();
-    if let Some((clause_end, handler_frame)) = ruleSpecifiedDataProcessing_signatureMark_parts(&tokens) {
+    if let Some((clause_end, handler_frame)) =
+        ruleSpecifiedDataProcessing_signatureMark_parts(&tokens)
+    {
         let (sentence, raw_text) =
             signatureMark_sentence(&tokens, clause_end, handler_frame, line_number)?;
         let boundaries = sentence
@@ -259,7 +261,9 @@ pub(crate) fn encode_line(
 /// Locate a signature clause whose type words are written directly, without a
 /// `wo` quote word. Signature fields have a fixed structure, so grammar words in
 /// these positions are data by position.
-fn ruleSpecifiedDataProcessing_signatureMark_parts<'a>(tokens: &[&'a str]) -> Option<(usize, Option<&'a str>)> {
+fn ruleSpecifiedDataProcessing_signatureMark_parts<'a>(
+    tokens: &[&'a str],
+) -> Option<(usize, Option<&'a str>)> {
     if tokens.first() != Some(&"la") {
         return None;
     }
@@ -393,11 +397,12 @@ fn is_frontMatter_sentence(sentence: &Sentence) -> bool {
         })
 }
 
-/// Whether a sentence is one of the two profile records.
+/// **metadata**, Pyac key `hze2t` (the profile file, `kwon/hze2t.pya`):
+/// *"data about data"*. Whether a sentence is one of the two metadata records.
 ///
 /// The subject is the two-word `lyin kwon`, optionally preceded by the `wo` quote —
 /// which is written only for a key that spells grammar, and `lyin` does not.
-fn is_profile_sentence(sentence: &Sentence) -> bool {
+fn is_metadata_sentence(sentence: &Sentence) -> bool {
     // The subject is at the head of the words, with or without a `wo` quote before
     // it — `wo` is emitted only for a key that spells grammar, and `lyin` is not one.
     let words = &sentence.words;
@@ -405,16 +410,17 @@ fn is_profile_sentence(sentence: &Sentence) -> bool {
     words.get(start..start + PROFILE_SUBJECT.len()) == Some(&PROFILE_SUBJECT[..])
 }
 
-/// Read the metadata sentence the source states.
+/// **metadata**, Pyac key `hze2t` (the profile file, `kwon/hze2t.pya`):
+/// *"data about data"*. Read the metadata sentence the source states.
 ///
 /// The source carries four fields — title, revision, languages, policy — and omits
-/// the three the volume derives: the TOC length, the profile version, and the entry
+/// the three the volume derives: the TOC length, the metadata version, and the entry
 /// count. So this is not `metadata_parser`, which requires all seven; it reads the
 /// four and fills the derived ones from what the compiler already knows.
 ///
 /// The revision is a two-word uint32 vector, little end first, the same layout the
 /// writer produces.
-fn read_profile_metadata(words: &[u16], kind: String) -> Result<DictionaryMetadata, GlyphError> {
+fn read_metadata(words: &[u16], kind: String) -> Result<DictionaryMetadata, GlyphError> {
     let malformed = || GlyphError::Shape("the metadata record is malformed");
     // The profile subject is fixed, so `logicalSubject_end` can check it directly — the
     // same call `metadata_parser` makes. No boundary bitmap is needed for a subject
