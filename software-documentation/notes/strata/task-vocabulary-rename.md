@@ -324,3 +324,15 @@ multi-token work: pick a compound, ground each ungrounded part individually (usi
 drop. The naming rule still applies: underscore separates words, a hyphen joins
 into ONE camelCase concept; every `_`-separated part grounded on its own; compound
 components root words, never grammar words.
+
+**C115 finding (2026-12-12): the JOIN branch is exhausted.** C114's move was to
+ground a co-carried pair via ONE hyphenated gloss (`pfif` = `design-specification`
+→ `designSpecification`). C115 indexed all 40,449 hyphenated glosses in
+`kwon/*.pya` and cross-referenced every one of the 316 violations twice (strict
+component alignment, then a broadened subsequence search): **ZERO violations have
+a hyphenated-join available** — not one ungrounded run's concatenation matches any
+joined gloss form, even loosely. So `designSpecification` was a one-off. **The next
+target is the INDIVIDUAL branch**: ground each co-carried token separately (each to
+its own fitting unique translation), not via a join. Note C113 rejected the *sole*
+carriers, but never surveyed the co-carried tokens inside multi-token names
+individually — those are fresh candidates for the individual branch.
