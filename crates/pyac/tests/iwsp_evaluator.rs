@@ -100,7 +100,7 @@ fn scores_candidate_outputs_with_the_trusted_pyash_judge() {
         })
     );
     assert_eq!(
-        evaluator.evaluate_visible_predictions(&[5.0, 4.0, 3.0]),
+        evaluator.evaluate_visible_prediction(&[5.0, 4.0, 3.0]),
         Ok(IwspScore {
             correct: 3,
             total: 3
@@ -166,7 +166,7 @@ fn rejects_invalid_candidate_outputs_and_task_references_before_scoring() {
         Err(IwspError::CandidateExecution(_))
     ));
     assert!(matches!(
-        evaluator.evaluate_visible_predictions(&[f32::INFINITY]),
+        evaluator.evaluate_visible_prediction(&[f32::INFINITY]),
         Err(IwspError::CandidateNonFinite { index: 0 })
     ));
     assert!(matches!(

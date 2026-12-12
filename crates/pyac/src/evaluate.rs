@@ -125,12 +125,12 @@ impl IwspEvaluator {
         evaluate_cluster(candidate, &self.visible_reference)
     }
 
-    /// Evaluates predictions produced by any conforming PyAC execution target.
-    pub fn evaluate_visible_predictions(
-        &self,
-        predictions: &[f32],
-    ) -> Result<IwspScore, IwspError> {
-        evaluate_predictions(predictions, &self.visible_reference)
+    /// **prediction**, Pyac key `bjin` (Wiktionary `en_all_nopic_2026-08`,
+    /// exact term *prediction*): *"a statement of what will happen in the
+    /// future"*. Evaluates predictions produced by any conforming PyAC
+    /// execution target.
+    pub fn evaluate_visible_prediction(&self, predictions: &[f32]) -> Result<IwspScore, IwspError> {
+        evaluate_prediction(predictions, &self.visible_reference)
     }
 
     /// Ends the visible-feedback phase and yields a one-use held-out evaluator.
@@ -149,8 +149,8 @@ impl SealedIwspEvaluator {
     }
 
     /// Evaluates predictions from a sealed candidate on the held-out split.
-    pub fn evaluate_predictions(self, predictions: &[f32]) -> Result<IwspScore, IwspError> {
-        evaluate_predictions(predictions, &self.held_out_reference)
+    pub fn evaluate_prediction(self, predictions: &[f32]) -> Result<IwspScore, IwspError> {
+        evaluate_prediction(predictions, &self.held_out_reference)
     }
 }
 
@@ -189,7 +189,7 @@ fn evaluate_cluster(candidate: &PyacPack, reference: &[u32]) -> Result<IwspScore
     evaluate_prediction_bits(&predictions, reference)
 }
 
-fn evaluate_predictions(predictions: &[f32], reference: &[u32]) -> Result<IwspScore, IwspError> {
+fn evaluate_prediction(predictions: &[f32], reference: &[u32]) -> Result<IwspScore, IwspError> {
     if predictions.len() != reference.len() {
         return Err(IwspError::CandidateOutputCount {
             expected: reference.len(),
