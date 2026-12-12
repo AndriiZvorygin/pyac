@@ -24,6 +24,8 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | run log (TSV) | `software-documentation/notes/strata/records/auto-rename.tsv` |
 | task prompt given to students | `software-documentation/notes/strata/task-vocabulary-rename.md` — the in-repo duty file for rename loop, refreshed with lessons before every dispatch; its git history is the version record (no `/tmp` copy, so a reboot cannot lose the task) |
 | vocabulary split duty file | `software-documentation/notes/strata/task-vocabulary-split.md` — for multi-synset defect fixes; documents compound-first policy and shard-structure-is-not-a-constraint lesson |
+| definitions workstream duty file | `software-documentation/notes/strata/task-vocabulary-definitions.md` — define the blocked/dead-literal words (human decision 2026-12-12); documentation-only |
+| word definitions record | `software-documentation/notes/strata/records/word-definitions.md` — created on first definitions dispatch; one entry per blocked/dead word |
 | rename rule / rubric | `software-documentation/notes/strata/task-vocabulary-rename.md`, `software-documentation/notes/strata/rubric.md`, `software-documentation/notes/strata/task-template.md` |
 | optional shell loop (NOT used) | `scripts/strata-rename-loop.sh` — dry-run only reference; do not use as the driver |
 | ratio measurement | `scripts/ratio.sh` |
@@ -33,8 +35,25 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 05:52)
+## Current state (as of 2026-12-12 06:25)
 
+- **HUMAN INPUTS (2026-12-12 ~06:15 ET):**
+  1. *"pyac means language technically"* — recorded toward the pending `pyac`
+     decision (7 violations carry the token). After C99 lands, check what the
+     dictionary carries for "language" (`scripts/dict-view.sh language`) so the
+     exempt-vs-ground decision has data. The decision itself stays human.
+  2. **Definitions workstream created** — blocked/dead-literal words need
+     definitions ("it's not clear at all what they mean"); human wants it as part
+     of the cross-session repertoire. Duty file:
+     `task-vocabulary-definitions.md` (documentation-only; no code/dictionary
+     edits). Dispatch after C99 — output lands in
+     `records/word-definitions.md` + hot-list blocked-section pointers.
+- **Doc-comment coverage measured (teacher, 2026-12-12):** `crates/pyac/src`
+  carries 826 fn definitions; 390 (47.2%) have a `///` doc comment within 15
+  lines above. Excluding test-attr fns: 719 production fns, 385 documented
+  (**53.5%**); tests are 5/107 (4.7%, expected). Method: line starts with
+  fn/pub/extern and contains `fn name(`; string-literal fns excluded; rough
+  (misses `async/const/unsafe fn` prefixes — gate's own name count is 856).
 - **Rust exemption IMPLEMENTED (2026-12-12): gate 352 -> 334.** The
   human-decided exemption (Rust primitive type names + fundamental keywords +
   the C-style numeric names grouped with them) is now in `naming_gate.rs`
