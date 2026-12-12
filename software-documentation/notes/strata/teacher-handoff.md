@@ -35,8 +35,25 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 17:56)
+## Current state (as of 2026-12-12 18:25)
 
+- **C118: PASS — FIRST FILE-SPLIT RUN** (workstream pivot after C113/C115/C117
+  exhausted the rename-driven gate approach at 315). Split
+  `crates/pyac-vliw-core/src/semantics_runtime/tests/programlet_vectors.rs`
+  (107,280 B, the largest file in `crates/`) into an **8,498 B entry + 10
+  concern modules** under `tests/programlet_vectors/` — all under 16,384 B,
+  none in the agent-audit over-limit list. **Nothing lost:** assertion macros
+  237 → 237, tests 45 → 45 (all discoverable under
+  `tests::programlet_vectors::*`), every line moved verbatim (line-multiset
+  verified). Two disclosed mechanical adaptations: the dot-product test's path
+  gained one `super::` (module one level deeper, same target function) and
+  `CountingLaneExecutor`/its runner carry `pub(super)` for sibling install
+  (`matrix_vector_storage/fixtures.rs` precedent). Wired via `#[path]` per
+  repo convention. Signed `273f5f8`; teacher-verified (trailers, no
+  kwon//volume edits, `["di"]` failure undisturbed, agent-audit clean). New
+  duty file: `task-file-split.md`. **Next split candidate:** the 40 remaining
+  over-limit files (largest: `dependency_normalizer.rs` 93 KB, `cuda.rs` 80 KB,
+  `pyac-projection-bench.rs` 62 KB).
 - **C117: BLOCKED, gate 315 → 315** (no edit, no commit; TSV row in
   `records/auto-rename.tsv`). The **individual branch** (grounding co-carried
   tokens separately — the branch C115/C116 opened) is **also exhausted**. C117
