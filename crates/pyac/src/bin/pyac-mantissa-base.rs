@@ -149,7 +149,10 @@ fn main() -> std::process::ExitCode {
 // primes and weighting
 // ---------------------------------------------------------------------------
 
-fn sieve(limit: u64) -> Vec<u64> {
+/// **separate-sieve**, Pyac identifier `pcap slif` (Open English WordNet 2025
+/// `v:00677687-v`): *"distinguish and separate out"*. Computes every prime up
+/// to `limit` by crossing out composites and keeping the survivors.
+fn separateSieve(limit: u64) -> Vec<u64> {
     if limit < 2 {
         return Vec::new();
     }
@@ -180,7 +183,7 @@ fn sieve(limit: u64) -> Vec<u64> {
 /// Share is proportional to `1/(p-1)` (Satz eq. 3), normalised over the primes
 /// in scope so the shares sum to 1.
 fn zipf_shares(cap: u64) -> (Vec<u64>, BTreeMap<u64, f64>) {
-    let primes = sieve(cap.saturating_sub(1));
+    let primes = separateSieve(cap.saturating_sub(1));
     let normaliser: f64 = primes.iter().map(|p| 1.0 / (*p as f64 - 1.0)).sum();
     let shares = primes
         .iter()
