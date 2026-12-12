@@ -33,8 +33,23 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 01:42)
+## Current state (as of 2026-12-12 02:37)
 
+- **C91: PASS, gate 360 -> 359** (commit `b1a739e`, signed off; pre-sign-off
+  `e327e1b`). Student chose `source` (highest-leverage ungrounded word with a
+  teacher-verified grounding already in the tree: C20 renamed nine `source`
+  names via `hpok hsoun`) -> `informationSource` via `hpok hsoun`
+  (*information-source*, "a document (or organization) from which information
+  is obtained"). Renamed 5 identifiers across 18 files; `lookup_bequest_source`
+  is the sole carrier (clears the gate), the other four renamed for consistent
+  grounding (keep other ungrounded tokens by design). Dual sense fit (source
+  citation + glyph source text) verified by C20 precedent. Rejected
+  postings/path/reader/dependency/fail/end on sense-fit — no fabricated keys;
+  pack/compare BLOCKED standing. **Process note**: this run FAILED mid-flight
+  before its gates; teacher preserved the uncommitted 18-file work and messaged
+  the student to resume — third successful mid-run recovery after C75/C77.
+  cited_concept_senses stays ["di"] (`hpok hsoun` already cited in
+  code_compiler.rs). 9.1M student / 1.3M teacher.
 - **C90: PASS, gate 361 -> 360** (commit `e260fe0`, signed off; pre-sign-off
   `71dc40d`). Student chose `translate` (sole ungrounded token in translate_word,
   mind_call.rs) -> `interpret` via `ryan tyif` (*interpret*, "restate (words)
@@ -237,7 +252,7 @@ it, and keeps going. The student does the renames; the teacher does not edit
   (reflex-term -> grounded-name hot list, blocked terms, discovery workflow).
 
 - branch: `dev-vocab`
-- naming gate: `found 360 violations` (teacher-verified after C90; `cargo test
+- naming gate: `found 359 violations` (teacher-verified after C91; `cargo test
   --release -q --test naming_gate -- --ignored`)
 - **C77: PASS, gate 382 -> 380** (commit `d82f911`, signed off; pre-sign-off
   `34de937`). Student chose `build` (sole ungrounded token in build_lookup +
