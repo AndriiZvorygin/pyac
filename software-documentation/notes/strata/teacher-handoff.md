@@ -33,8 +33,25 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 00:55)
+## Current state (as of 2026-12-12 01:12)
 
+- **C88: PASS, gate 363 -> 362** (commit `da05622`, signed off; pre-sign-off
+  `f79d0dd`). Student chose `coverage` (sole carrier, real function in
+  pyac-mantissa-base.rs) -> `coverageExtent` via `tyun kwak` (*coverage-extent*,
+  "the extent to which something is covered"). C44 alignment + direct
+  definitional match (weighted share of prime-occurrence mass made exact) — not
+  an analogy. After C86's BLOCKED saturated the high-leverage words, the student
+  re-swept the board and picked coverage for the strongest remaining match.
+  Renamed coverage + greedy_coverage (token consistency, keeps `greedy`
+  violation by design); added `#![allow(non_snake_case)]` to the bin per repo
+  convention (C74 lesson — zero new warnings). Rejected with evidence: payload
+  (cargo/warhead), bytes/programlet/indexed (dead literals), window (test-helper
+  sole carrier), native (personal/flora), legal/header/output/project/parity/
+  process/assemble/time (mismatches). cited_concept_senses stays ["di"].
+  6.8M student / 551.1k teacher. **Hot-list candidate**: coverage ->
+  `coverageExtent` via `tyun kwak`. **Follow-up candidates**: execution ->
+  `carryingIntoAction` (`pcim twot`, loose fit), window -> `vehicleWindow`
+  (`tlon twac`, test-helper sole carrier).
 - **C87: PASS, gate 364 -> 363** (commit `92b99d7`, signed off; pre-sign-off
   `a6ad247`). Student chose `category` (sole ungrounded token in word_category,
   conceptual_category.rs) -> `conceptualCategory` via `tyun tsuk`
@@ -190,7 +207,7 @@ it, and keeps going. The student does the renames; the teacher does not edit
   (reflex-term -> grounded-name hot list, blocked terms, discovery workflow).
 
 - branch: `dev-vocab`
-- naming gate: `found 363 violations` (teacher-verified after C87; `cargo test
+- naming gate: `found 362 violations` (teacher-verified after C88; `cargo test
   --release -q --test naming_gate -- --ignored`)
 - **C77: PASS, gate 382 -> 380** (commit `d82f911`, signed off; pre-sign-off
   `34de937`). Student chose `build` (sole ungrounded token in build_lookup +
