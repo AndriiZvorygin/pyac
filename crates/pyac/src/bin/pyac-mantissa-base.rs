@@ -51,6 +51,8 @@
 //! best-mantissa-base --bits 16 --int
 //! ```
 
+#![allow(non_snake_case)]
+
 use std::collections::BTreeMap;
 
 /// Outcome of scoring one candidate denominator.
@@ -218,7 +220,9 @@ fn covered_primes(mut d: u64, primes: &[u64]) -> BTreeMap<u64, u32> {
     out
 }
 
-/// Weighted coverage: `(total, odd_only)`.
+/// **coverage-extent**, Pyac identifier `tyun kwak` (Open English WordNet 2025
+/// `n:05131025-n`): *"the extent to which something is covered"*. Weighted
+/// coverage: `(total, odd_only)`.
 ///
 /// A prime present to power `e` covers `1 - p^-e` of that prime's occurrence
 /// mass, because `1/p .. 1/p^e` are exact and higher powers are not.
@@ -226,7 +230,7 @@ fn covered_primes(mut d: u64, primes: &[u64]) -> BTreeMap<u64, u32> {
 /// `odd_only` is the part `D` has to pay for, and is what discriminates
 /// candidates. `total` includes the dyadic mass, which every float base gets
 /// free, so it flattens the comparison.
-fn coverage(d: u64, shares: &BTreeMap<u64, f64>, integer_mode: bool) -> (f64, f64) {
+fn coverageExtent(d: u64, shares: &BTreeMap<u64, f64>, integer_mode: bool) -> (f64, f64) {
     let primes: Vec<u64> = shares.keys().copied().collect();
     let covered = covered_primes(d, &primes);
     let mut total = 0.0;
@@ -270,7 +274,9 @@ fn largest_multiple(base: u64, limit: u64) -> Option<u64> {
     if k == 0 { None } else { Some(base * k) }
 }
 
-/// The coverage-maximising denominator under `limit`, by incremental greedy on
+/// **coverage-extent**, Pyac identifier `tyun kwak` (Open English WordNet 2025
+/// `n:05131025-n`): *"the extent to which something is covered"*. The
+/// coverage-maximising denominator under `limit`, by incremental greedy on
 /// a separable concave knapsack.
 ///
 /// For an odd prime `p` the value of leaving it in to power `e` is
@@ -283,7 +289,7 @@ fn largest_multiple(base: u64, limit: u64) -> Option<u64> {
 /// finds `3^4*5^2*7^2*11*13*17*19*23*29*31*37*41`, which has both higher
 /// coverage (49.85%) and a finer step than the largest highly composite number
 /// under the limit (48.95%). No base/LCM/HCN family reaches it.
-fn greedy_coverage(limit: u64, shares: &BTreeMap<u64, f64>) -> u64 {
+fn greedy_coverageExtent(limit: u64, shares: &BTreeMap<u64, f64>) -> u64 {
     let budget = (limit as f64).log2();
     let primes: Vec<u64> = shares.keys().copied().filter(|p| *p != 2).collect();
     // steps[i][k] is the increment from exponent k to k+1 for primes[i]:
@@ -398,7 +404,7 @@ fn candidates(
 
     // the coverage-maximising shape, which no base/LCM/HCN construction reaches
     if !integer_mode {
-        out.entry(greedy_coverage(limit, shares))
+        out.entry(greedy_coverageExtent(limit, shares))
             .or_insert_with(|| "greedy coverage max".to_owned());
     }
 
@@ -569,7 +575,7 @@ fn examine(
 
     let mut rows: Vec<Candidate> = Vec::new();
     for (d, label) in candidates(limit, primes, shares, integer_mode) {
-        let (total_share, odd_share) = coverage(d, shares, integer_mode);
+        let (total_share, odd_share) = coverageExtent(d, shares, integer_mode);
         rows.push(Candidate {
             d,
             label,
