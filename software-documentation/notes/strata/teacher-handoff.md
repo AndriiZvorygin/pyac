@@ -35,8 +35,20 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 13:49)
+## Current state (as of 2026-12-12 14:06)
 
+- **C109: PASS, gate 321 -> 320** (commit `f2a9144`, signed off; TSV row in
+  `records/auto-rename.tsv`). Grounded `fetch` as `goAndFetch` via `hwit tlak`
+  (go-and-fetch, "go or come after and bring or take back"); **C102-style
+  general-sense grounding** — `fetch` is one of the entry's own lexical forms,
+  and `fn fetch` (pyac_wiktionary.rs) goes after a Wiktionary article and brings
+  it back (the general fetch sense covering the network-fetch domain instance).
+  With the high-leverage field exhausted, C109 surveyed ~50 count-1 sole carriers
+  + picked `fetch` on fit; rejected `verb`/`marker`/`seal`/`load` on fit. Renamed
+  fn + one call site; hand-wrapped the `scope.spawn` chain the rename pushed over
+  rustfmt's width (temp-copy check; submodule trap avoided); doc comment in the
+  "Pyac identifier" form (C99) so `cited_concept_senses` stays `["di"]`
+  (verified before/after). File stays under 16 KB.
 - **C108: PASS, gate 322 -> 321** (commit `6c69b7d`, signed off; TSV row in
   `records/auto-rename.tsv`). Grounded `gloss` as `conceptSense` via `kfen pcat`
   (concept-sense, "the meaning of a word or expression"); **citation-alignment
