@@ -35,8 +35,23 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 12:45)
+## Current state (as of 2026-12-12 13:15)
 
+- **C107: PASS, gate 323 -> 322** (commit `0df5c08`, signed off; TSV row in
+  `records/auto-rename.tsv`). Grounded `hex` as `hexadecimal` via `hse2m`
+  (hexadecimal, "of or pertaining to a number system having 16 as its base");
+  **C44 lexical-form win** — `hex` is a lexical form of `hse2m`, and `fn hex`
+  (pyac-projection-bench.rs) produces exactly the base-16 representation the
+  entry names. Strongest of the three clean single-clear candidates
+  (`hex`/`required`/`simple`); re-evaluated the prior bulk dismissals (C93/C94)
+  per the duty file's re-evaluation rule, with C106's re-listing + the C44
+  alignment as the new evidence. Renamed fn + two call sites in
+  `signed_message`; doc comment in the "Pyac identifier" form (C99) so
+  `cited_concept_senses` stays `["di"]` (verified before/after). Left
+  `return_layout_failure_pack_hex` (co-carrier) + a `let`-binding `hex` (out of
+  gate scope). Rejected `required`/`simple` (definitional qualifiers shift the
+  sense). `pyac-projection-bench.rs` stays over the 16 KB rule (~61 KB,
+  pre-existing) — flagged for a future split.
 - **C106: PASS, gate 324 -> 323** (commit `c4ff749`, signed off; TSV row in
   `records/auto-rename.tsv`). Grounded `sieve` as `separateSieve` via `pcap slif`
   (separate-sieve, "distinguish and separate out"); **strongest-fit win** — the
