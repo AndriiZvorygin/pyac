@@ -58,12 +58,14 @@ impl<R: Read + Seek> Window<R> {
             && self.position < self.buffer_start + self.buffer_len as u64
     }
 
-    /// Load `WINDOW_BYTES` starting at `position`.
+    /// **fill-again**, Pyac key `htas hdin` (Open English WordNet 2025
+    /// `v:00454758-v`): *"fill something that had previously been emptied"*.
+    /// Refills the buffer with `WINDOW_BYTES` starting at `position`.
     ///
     /// One `read` rather than `read_exact`: a short read near the end of the
     /// volume is expected and is not an error. The caller detects exhaustion by
     /// the buffer coming back short.
-    fn refill(&mut self) -> io::Result<()> {
+    fn fillAgain(&mut self) -> io::Result<()> {
         self.inner.seek(SeekFrom::Start(self.position))?;
         self.buffer.resize(WINDOW_BYTES, 0);
         let mut filled = 0;
@@ -107,7 +109,7 @@ impl<R: Read + Seek> Read for Window<R> {
             if self.length.is_some_and(|length| self.position >= length) {
                 return Ok(0);
             }
-            self.refill()?;
+            self.fillAgain()?;
             if !self.buffered() {
                 return Ok(0);
             }
