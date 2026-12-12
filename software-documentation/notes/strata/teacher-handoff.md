@@ -33,8 +33,19 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 22:26)
+## Current state (as of 2026-12-11 22:39)
 
+- **C80: PASS, gate 375 -> 373** (commit `37ead0f`, signed off; pre-sign-off
+  `aa8784f`). Student chose `apply` (sole ungrounded token in pyac_linker::apply +
+  pyac_wiktionary::apply, both write source links/glosses into entries) ->
+  `attaching` via `vlan` (*attaching*, "cause to be attached"; OEWN + SUMO). The
+  dead literal dict-view surface was reopened by the re-evaluation rule; the
+  `attach` family sweep found the entry — lexical-form tactic in reverse (C23/C79
+  precedent). Grounding doc comments with `vlan` citation added; cited_concept_senses
+  stays ["di"]. Co-carrier apply_* tools left alone (their violations are other
+  tokens). Avoided the C59 #[path] recursion trap. 6.9M student / 172.6k teacher.
+  **Hot-list candidates pending for gate-safe-names.md**: C79 speech -> `formClass`
+  (`hfam tsuk`); C80 apply -> `attaching` (`vlan`).
 - **C79: PASS, gate 377 -> 375** (commit `8e2841f`, signed off; pre-sign-off
   `e860ed4`). Student chose `speech` (sole ungrounded token in
   wordnet_part_of_speech + is_part_of_speech_computerFile, same
@@ -88,7 +99,7 @@ it, and keeps going. The student does the renames; the teacher does not edit
   (reflex-term -> grounded-name hot list, blocked terms, discovery workflow).
 
 - branch: `dev-vocab`
-- naming gate: `found 375 violations` (teacher-verified after C79; `cargo test
+- naming gate: `found 373 violations` (teacher-verified after C80; `cargo test
   --release -q --test naming_gate -- --ignored`)
 - **C77: PASS, gate 382 -> 380** (commit `d82f911`, signed off; pre-sign-off
   `34de937`). Student chose `build` (sole ungrounded token in build_lookup +
