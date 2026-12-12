@@ -29,6 +29,21 @@ run it before committing.
 split, the assertion count for the affected tests is unchanged. A move that
 loses assertions reads as a deletion to any history audit.
 
+## What C119 proved (fold this in)
+
+C119 split `tests/dependency_normalizer.rs` (93 KB → 5.2 KB entry + 10
+modules), 26 tests and 173 assertions unchanged. Two upgrades over C118:
+
+- **Byte-identical reconstruction diff** is the gold-standard proof: rebuild
+  the test region from the new modules and diff it against the original lines.
+  Use it when the split is pure movement.
+- **Helpers stay in the entry file** so their internal paths resolve at the
+  definition site; submodule callers use `use super::*;` and are unaffected.
+- **Tests vs source impl are different files.** Splitting
+  `tests/dependency_normalizer.rs` does not clear the over-limit
+  `semantics_runtime/dependency_normalizer.rs` (25 KB source impl) — pick the
+  file you actually split when reporting, and note the sibling for a later run.
+
 ## What C118 proved (fold this in)
 
 C118 split `programlet_vectors.rs` (107 KB → 8.5 KB entry + 10 modules), 45
