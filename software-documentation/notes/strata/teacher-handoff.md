@@ -33,8 +33,20 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 03:12)
+## Current state (as of 2026-12-12 03:42)
 
+- **C93: PASS, gate 358 -> 357** (commit `6c85d94`, signed off; pre-sign-off
+  `068d60f`). Student chose `compound` (sole ungrounded token in add_compound;
+  the doc comment ALREADY cited `hnontcic`) -> `unionFormedWhole` via
+  `hnontcic` (*union-formed-whole*, "a whole formed by a union of two or more
+  elements or parts"). Citation-alignment rename — no new citation, zero risk
+  to the cited-key audit. **Teacher independently verified the grounding**
+  (lookup-entry + grounding CLI: union-formed-whole grounded, compound
+  un-grounded, lexical form "compound"). CLI string `add` and the AddCompound
+  parser struct untouched. Rejected frame/text/hex/catalog/~40 one-site words;
+  pack/compare/pyac BLOCKED standing. 6.8M student / 2.3M teacher.
+  **Hot-list candidate** (verified non-duplicate, appendable on request):
+  compound -> `unionFormedWhole` via `hnontcic`.
 - **C92: PASS, gate 359 -> 358** (commit `6af3747`, signed off; pre-sign-off
   `61a951b`). Student chose `entries` (ungrounded token in
   entries_with_englishLanguage, accounting_entry.rs) -> `dictionaryEntry` via
@@ -264,7 +276,7 @@ it, and keeps going. The student does the renames; the teacher does not edit
   (reflex-term -> grounded-name hot list, blocked terms, discovery workflow).
 
 - branch: `dev-vocab`
-- naming gate: `found 358 violations` (teacher-verified after C92; `cargo test
+- naming gate: `found 357 violations` (teacher-verified after C93; `cargo test
   --release -q --test naming_gate -- --ignored`)
 - **C77: PASS, gate 382 -> 380** (commit `d82f911`, signed off; pre-sign-off
   `34de937`). Student chose `build` (sole ungrounded token in build_lookup +
