@@ -1141,6 +1141,14 @@ execution status noted per word.
 - **byah "language" -> "lang"** — separate pending decision (see Current
   state); unchanged by this guidance.
 
+- **Citation rule change (2026-12-12, user): research papers (with a DOI) are
+  now citable for compounds.** A DOI is its own kind of reference; prefer papers
+  obtainable from sci-hub.tw. This expands the citable source set beyond
+  `wordnet`/`sumo`/`wiktionary`/`cow`/`pyash-curated` — `kwon/SOURCES.md` will
+  need a dataset row for DOI-based references, flagged for a docs pass. The
+  source-link structure (`dataset`/`release`/`identifier`/`relation`) has no
+  restricted enum, so a DOI dataset string can be stored.
+
 ## How to run the loop (teacher procedure)
 
 Drive via DSH `subagent` (NOT a raw shell loop). Reason: dsh/sequence/loop
