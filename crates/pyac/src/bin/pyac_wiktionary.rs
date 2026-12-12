@@ -95,7 +95,12 @@ pub fn planMaking(
         let handles: Vec<_> = chunks
             .into_iter()
             .map(|chunk| {
-                scope.spawn(move || chunk.iter().map(|item| fetch(item)).collect::<Vec<_>>())
+                scope.spawn(move || {
+                    chunk
+                        .iter()
+                        .map(|item| goAndFetch(item))
+                        .collect::<Vec<_>>()
+                })
             })
             .collect();
         handles
@@ -120,7 +125,11 @@ pub fn planMaking(
     Ok(report)
 }
 
-fn fetch(work: &Work) -> Option<Candidate> {
+/// **go-and-fetch**, Pyac identifier `hwit tlak` (Open English WordNet 2025
+/// `v:01435927-v`): *"go or come after and bring or take back"*. Retrieves the
+/// Wiktionary article for one work item and returns it as a candidate carrying
+/// the article's English glosses.
+fn goAndFetch(work: &Work) -> Option<Candidate> {
     if let Some((release, identifier)) = &work.existing {
         let html = get_article(identifier)?;
         let glosses = first_englishLanguage_glosses(&html);
