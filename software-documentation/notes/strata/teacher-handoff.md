@@ -33,8 +33,22 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 01:12)
+## Current state (as of 2026-12-12 01:29)
 
+- **C89: PASS, gate 362 -> 361** (commit `bc306d6`, signed off; pre-sign-off
+  `a2887ca`). Student chose `link` (sole ungrounded token in fn link,
+  pyac_curation.rs; the doc comment ALREADY cited `rwoc hl6n`) -> `seriesLink`
+  via `rwoc hl6n` (*series-link*, "the means of connection between things
+  linked in series"; lexical forms link/nexus). Cleanest-rename pattern
+  (C25/C38/C41 citation-alignment) + C44 lexical-form alignment; no new
+  citation, so the "di" failure stayed undisturbed. The code's sense matches
+  directly: fn link writes `be series-link` records (pyac.rs renderer proves
+  the record shape). Rejected data-link/logical-connection/connectedness;
+  swept projection/end/path/mood/field/reader/postings/dependency/fail — all
+  render traps or standing blocks. Clean 1-violation alternatives noted for
+  follow-ups: `translate`->`interpret` (`ryan tyif`), `entries`->
+  `dictionaryEntry`. 4.7M student / 576.7k teacher. **Hot-list candidate**:
+  link -> `seriesLink` via `rwoc hl6n`.
 - **C88: PASS, gate 363 -> 362** (commit `da05622`, signed off; pre-sign-off
   `f79d0dd`). Student chose `coverage` (sole carrier, real function in
   pyac-mantissa-base.rs) -> `coverageExtent` via `tyun kwak` (*coverage-extent*,
@@ -207,7 +221,7 @@ it, and keeps going. The student does the renames; the teacher does not edit
   (reflex-term -> grounded-name hot list, blocked terms, discovery workflow).
 
 - branch: `dev-vocab`
-- naming gate: `found 362 violations` (teacher-verified after C88; `cargo test
+- naming gate: `found 361 violations` (teacher-verified after C89; `cargo test
   --release -q --test naming_gate -- --ignored`)
 - **C77: PASS, gate 382 -> 380** (commit `d82f911`, signed off; pre-sign-off
   `34de937`). Student chose `build` (sole ungrounded token in build_lookup +
