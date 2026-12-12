@@ -29,6 +29,22 @@ run it before committing.
 split, the assertion count for the affected tests is unchanged. A move that
 loses assertions reads as a deletion to any history audit.
 
+## What C118 proved (fold this in)
+
+C118 split `programlet_vectors.rs` (107 KB → 8.5 KB entry + 10 modules), 45
+tests and 237 assertions unchanged, gate-clean. The working pattern:
+
+- Entry file keeps the **shared fixture vocabulary** and declares the concern
+  modules via `#[path]`; each module is one feature the tests exercise.
+- Prove nothing was lost two ways: **assertion-macro count** before/after and
+  **line-multiset** comparison against the original.
+- Test modules moved one level deeper need `super::` path fixes; shared
+  fixtures siblings install go `pub(super)` (`matrix_vector_storage/fixtures.rs`
+  precedent).
+- rustfmt on the touched files only; check `git status` after.
+- Largest module came out at 14,523 B — still under the limit, but watch it;
+  a module that lands near 16 KB deserves a second split next run.
+
 ## Your job
 
 1. List the over-limit files: `find crates -name '*.rs' -size +16k`. Pick ONE.
