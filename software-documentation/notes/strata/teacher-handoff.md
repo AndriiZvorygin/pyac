@@ -33,8 +33,25 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 23:38)
+## Current state (as of 2026-12-12 00:04)
 
+- **C84: PASS, gate 368 -> 366** (commit `6584599`, signed off; pre-sign-off
+  `1dd297b`). Student chose `predictions` (sole ungrounded token in
+  evaluate_predictions method + private helper; C83-flagged follow-up) ->
+  `prediction` via `bjin` (*prediction*, "A statement of what will happen in the
+  future", Wiktionary). Strongest grounding signal on the board: the judge
+  cluster already encodes `bjin` as the prediction vector (PREDICTION=0x68b1,
+  verified via a throwaway word_code example then removed); the module doc
+  already calls the outputs predictions; the singular `evaluate_prediction_bits`
+  was already gate-passing in the same file (C47 convention + C26 plural->
+  singular). All three names renamed + 2 test call sites; `bjin` grounding
+  comment added. Rejected compare family (resemblance vs Ordering, C68/C77/C78/
+  C79 stand), visible (weak fits, left as follow-up), field/dependency/postings/
+  path/end/version/verdict with evidence. cited_concept_senses stays ["di"].
+  8.8M student / 665.4k teacher. **Hot-list candidates pending for
+  gate-safe-names.md**: speech -> `formClass`, apply -> `attaching`,
+  predictions -> `prediction` via `bjin`. Follow-up candidates: `visible` (2
+  sole), compare (render-trapped), plus the blocked set.
 - **C83: PASS, gate 370 -> 368** (commit `b767550`, signed off; pre-sign-off
   `125813d`). Student chose `score` (sole ungrounded token in score_cluster +
   score_prediction_bits) -> `evaluate` via `fwak pluk` (*evaluate*, "form a
@@ -131,7 +148,7 @@ it, and keeps going. The student does the renames; the teacher does not edit
   (reflex-term -> grounded-name hot list, blocked terms, discovery workflow).
 
 - branch: `dev-vocab`
-- naming gate: `found 368 violations` (teacher-verified after C83; `cargo test
+- naming gate: `found 366 violations` (teacher-verified after C84; `cargo test
   --release -q --test naming_gate -- --ignored`)
 - **C77: PASS, gate 382 -> 380** (commit `d82f911`, signed off; pre-sign-off
   `34de937`). Student chose `build` (sole ungrounded token in build_lookup +
