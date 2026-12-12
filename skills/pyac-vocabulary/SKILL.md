@@ -245,6 +245,7 @@ artifacts byte-for-byte before writing them.
 
 | question | file |
 |---|---|
+| which identifier names the naming gate accepts, and which reflex words are blocked | `skills/pyac-vocabulary/gate-safe-names.md` |
 | the instruction set, word classes, quote framing | `software-documentation/design-specification/27-pyash-vliw-isa.md` |
 | the volume format, record kinds, indexes | `software-documentation/design-specification/pyac-vliw-dictionary.md` |
 | the pack + catalog pair | `software-documentation/design-specification/pyac-vliw-database.md` |
