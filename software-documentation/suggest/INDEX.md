@@ -15,6 +15,7 @@ Running log of articles, suggestions, and documents sorted through. Each entry l
 | 2026-12-12 | Unsloth GGUF fine-tuning — real, freshly announced, unusually faithful; every claim traces to official docs | [X post @heRiverYY](https://x.com/heRiverYY/status/2131531980801995241) + [Unsloth docs gguf-training](https://unsloth.ai/docs/get-started/fine-tuning-llms-guide/gguf-training) | sorted | [2026-12-12-unsloth-gguf-training.md](2026-12-12-unsloth-gguf-training.md) |
 | 2026-12-12 | Mechanistic-interpretability pilot — smallest model + tooling, reconciled (deepseek's rec + my verification); Qwen-Scope & mi-crow real | DeepSeek rec + SearXN verification (Qwen-Scope arXiv 2605.11887, mi-crow/Kaniasty) | sorted | [2026-12-12-sae-naming-pilot.md](2026-12-12-sae-naming-pilot.md) |
 | 2026-12-12 | Gemma Scope feature map — claimed Gemma-2 features; general pattern (layer 12 = abstract) verified, specific IDs/numbers unverified | AI-generated content + SearXN verification | sorted | [2026-12-12-gemma-scope-feature-map.md](2026-12-12-gemma-scope-feature-map.md) |
+| 2026-12-12 | iWSP → IwspEvaluator → Gate-5 — repo already built the evaluation half; generation half (agent writes Pyac weight-programs) is the gap | arXiv 2611.18114 (verified) + repo design-handoff/IwspEvaluator | sorted | [2026-12-12-iwsp-iwspevaluator-gate5.md](2026-12-12-iwsp-iwspevaluator-gate5.md) |
 
 ## Status legend
 - `captured` — raw notes saved
