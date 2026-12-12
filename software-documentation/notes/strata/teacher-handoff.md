@@ -33,8 +33,24 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 22:12)
+## Current state (as of 2026-12-11 22:26)
 
+- **C79: PASS, gate 377 -> 375** (commit `8e2841f`, signed off; pre-sign-off
+  `e860ed4`). Student chose `speech` (sole ungrounded token in
+  wordnet_part_of_speech + is_part_of_speech_computerFile, same
+  grammatical-category sense) -> `formClass` via `hfam tsuk` (*form-class*,
+  "one of the traditional categories of words intended to reflect their
+  functions in a grammatical context"; lexical forms include "part of speech").
+  dict-view.sh `speech` literal view dead; the `part-of-speech` compound sweep
+  found the grounded entry — a good example of the lexical-form tactic. Hyphenated
+  unique translation -> one camelCase part (C20 pattern). Full `hfam tsuk`
+  citation on both first-use fns; cited_concept_senses stays ["di"]. Rejected
+  liken/likening/comparable-state (Ordering vs analogy), contest-score/
+  performance-score/low-rank-assignment (game/rank vs IWSP fitness),
+  manner-of-speaking/oral-communication (style/act vs category). 3.0M student /
+  313.0k teacher. **Hot-list candidate for gate-safe-names.md**: speech ->
+  `formClass` — next docs pass should add the row (student left the edit per the
+  API-docs-are-student's-job rule).
 - **C78: PASS, gate 380 -> 377** (commit `3eabf6e`, signed off; pre-sign-off
   `c2b804c`). Student chose `prepare` (4 gated identifiers, 3 sole carriers) ->
   `preparation` via `prip` (*preparation*, "the activity of putting or setting in
@@ -72,7 +88,7 @@ it, and keeps going. The student does the renames; the teacher does not edit
   (reflex-term -> grounded-name hot list, blocked terms, discovery workflow).
 
 - branch: `dev-vocab`
-- naming gate: `found 377 violations` (teacher-verified after C78; `cargo test
+- naming gate: `found 375 violations` (teacher-verified after C79; `cargo test
   --release -q --test naming_gate -- --ignored`)
 - **C77: PASS, gate 382 -> 380** (commit `d82f911`, signed off; pre-sign-off
   `34de937`). Student chose `build` (sole ungrounded token in build_lookup +
