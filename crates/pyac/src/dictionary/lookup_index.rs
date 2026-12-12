@@ -340,7 +340,7 @@ impl SidecarIndex {
                 .map(|position| self.definition_terms[position].keys.as_slice())?;
             matching = Some(match matching {
                 None => keys.to_vec(),
-                Some(previous) => intersect_sorted_keys(&previous, keys),
+                Some(previous) => intersect_ordered_keys(&previous, keys),
             });
             if matching.as_ref().is_some_and(Vec::is_empty) {
                 break;
@@ -402,7 +402,10 @@ pub(super) fn definition_terms(value: &str) -> Vec<String> {
     terms
 }
 
-fn intersect_sorted_keys(left: &[Vec<u16>], right: &[Vec<u16>]) -> Vec<Vec<u16>> {
+/// **ordered**, Pyac identifier `rwoc hlas` (Open English WordNet 2025
+/// `a:01685687-a`): *"disposed or placed in a particular kind of order"*.
+/// Merges two ordered key lists and returns the keys present in both.
+fn intersect_ordered_keys(left: &[Vec<u16>], right: &[Vec<u16>]) -> Vec<Vec<u16>> {
     let (mut left_index, mut right_index) = (0, 0);
     let mut intersection = Vec::new();
     while left_index < left.len() && right_index < right.len() {
