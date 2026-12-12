@@ -33,8 +33,23 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 21:55)
+## Current state (as of 2026-12-11 22:12)
 
+- **C78: PASS, gate 380 -> 377** (commit `3eabf6e`, signed off; pre-sign-off
+  `c2b804c`). Student chose `prepare` (4 gated identifiers, 3 sole carriers) ->
+  `preparation` via `prip` (*preparation*, "the activity of putting or setting in
+  order in advance of some act or purpose"). Completes the existing "storage
+  preparation" convention (C47 pattern). Full `prip` citation on two first-use
+  fns; cited_concept_senses failure stays exactly ["di"]. `preparation_rowwise`
+  keeps one violation (`rowwise` ungrounded) — renamed for token consistency per
+  C38. CLI strings untouched (interface, not identifiers). Rejected liken
+  (Ordering vs similarity), information-source (multi-token), enumeration-book
+  (lower leverage), quotable/court-summons (cite), ice-cream-float/air-bladder
+  (float), lector/manuscript-reviewer, fieldwork-location/field-of-force (field),
+  drug-dependence (dependency); pack C71 BLOCKED stands. 9.5M student / 284.8k
+  teacher. Note: pyac-projection-bench.rs (60.5 KB) and gpu/worker/pack_io.rs
+  (19.8 KB) were already over the 16 KB rule before this rename — split is a
+  separate future task, not a gate-rename concern.
 - **Gate-safe vocabulary map DELIVERED** (commit `ec1410e`, signed off;
   pre-sign-off `4eca857`): `skills/pyac-vocabulary/gate-safe-names.md` (11.9 KB)
   — 49-row hot list, ALL 67 translations verified via the `grounding` CLI,
@@ -57,7 +72,7 @@ it, and keeps going. The student does the renames; the teacher does not edit
   (reflex-term -> grounded-name hot list, blocked terms, discovery workflow).
 
 - branch: `dev-vocab`
-- naming gate: `found 380 violations` (teacher-verified after C77; `cargo test
+- naming gate: `found 377 violations` (teacher-verified after C78; `cargo test
   --release -q --test naming_gate -- --ignored`)
 - **C77: PASS, gate 382 -> 380** (commit `d82f911`, signed off; pre-sign-off
   `34de937`). Student chose `build` (sole ungrounded token in build_lookup +
