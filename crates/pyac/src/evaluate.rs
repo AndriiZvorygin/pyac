@@ -119,17 +119,25 @@ impl IwspEvaluator {
     }
 
     /// **evaluate**, Pyac key `fwak pluk` (Open English WordNet 2025
-    /// `v:00672179-v`): *"form a critical opinion of"*. Evaluates the candidate's
-    /// final `width` scalar outputs against the visible reference split.
-    pub fn evaluate_visible(&self, candidate: &PyacPack) -> Result<IwspScore, IwspError> {
+    /// `v:00672179-v`): *"form a critical opinion of"*. **available-presence**,
+    /// Pyac key `hlic hnat` (Open English WordNet 2025 `s:00186092-s`): *"present
+    /// and easily available"* — the reference split available for repeated
+    /// feedback, as opposed to the sealed held-out split. Evaluates the
+    /// candidate's final `width` scalar outputs against it.
+    pub fn evaluate_availablePresence(&self, candidate: &PyacPack) -> Result<IwspScore, IwspError> {
         evaluate_cluster(candidate, &self.visible_reference)
     }
 
     /// **prediction**, Pyac key `bjin` (Wiktionary `en_all_nopic_2026-08`,
     /// exact term *prediction*): *"a statement of what will happen in the
-    /// future"*. Evaluates predictions produced by any conforming PyAC
-    /// execution target.
-    pub fn evaluate_visible_prediction(&self, predictions: &[f32]) -> Result<IwspScore, IwspError> {
+    /// future"*. **available-presence**, Pyac key `hlic hnat` (Open English
+    /// WordNet 2025 `s:00186092-s`): *"present and easily available"*. Evaluates
+    /// predictions produced by any conforming PyAC execution target against the
+    /// available-presence reference split.
+    pub fn evaluate_availablePresence_prediction(
+        &self,
+        predictions: &[f32],
+    ) -> Result<IwspScore, IwspError> {
         evaluate_prediction(predictions, &self.visible_reference)
     }
 

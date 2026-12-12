@@ -93,21 +93,29 @@ fn scores_candidate_outputs_with_the_trusted_pyash_judge() {
         IwspEvaluator::new(&[5.0, 4.0, 3.0], &[5.0, 4.0, 2.0]).expect("task references are valid");
 
     assert_eq!(
-        evaluator.evaluate_visible(&linear_candidate([[1.0, 2.0], [2.0, 1.0], [3.0, 0.0]])),
+        evaluator.evaluate_availablePresence(&linear_candidate([
+            [1.0, 2.0],
+            [2.0, 1.0],
+            [3.0, 0.0]
+        ])),
         Ok(IwspScore {
             correct: 3,
             total: 3
         })
     );
     assert_eq!(
-        evaluator.evaluate_visible_prediction(&[5.0, 4.0, 3.0]),
+        evaluator.evaluate_availablePresence_prediction(&[5.0, 4.0, 3.0]),
         Ok(IwspScore {
             correct: 3,
             total: 3
         })
     );
     assert_eq!(
-        evaluator.evaluate_visible(&linear_candidate([[1.0, 2.0], [2.0, 1.0], [2.0, 0.0]])),
+        evaluator.evaluate_availablePresence(&linear_candidate([
+            [1.0, 2.0],
+            [2.0, 1.0],
+            [2.0, 0.0]
+        ])),
         Ok(IwspScore {
             correct: 2,
             total: 3
@@ -140,8 +148,8 @@ fn visible_feedback_is_independent_of_held_out_reference_values() {
         .expect("second task references are valid");
 
     assert_eq!(
-        first.evaluate_visible(&candidate),
-        second.evaluate_visible(&candidate)
+        first.evaluate_availablePresence(&candidate),
+        second.evaluate_availablePresence(&candidate)
     );
 }
 
@@ -149,12 +157,12 @@ fn visible_feedback_is_independent_of_held_out_reference_values() {
 fn rejects_invalid_candidate_outputs_and_task_references_before_scoring() {
     let evaluator = IwspEvaluator::new(&[1.0], &[1.0]).expect("task references are valid");
     assert!(matches!(
-        evaluator.evaluate_visible(&candidate(&[f32::NAN])),
+        evaluator.evaluate_availablePresence(&candidate(&[f32::NAN])),
         Err(IwspError::CandidateExecution(error))
             if error.source == SemanticError::NonFiniteFloat
     ));
     assert!(matches!(
-        evaluator.evaluate_visible(&candidate(&[])),
+        evaluator.evaluate_availablePresence(&candidate(&[])),
         Err(IwspError::CandidateOutputCount { .. })
     ));
     let malformed = decode_pack(
@@ -162,11 +170,11 @@ fn rejects_invalid_candidate_outputs_and_task_references_before_scoring() {
     )
     .expect("malformed codelet pack envelope decodes");
     assert!(matches!(
-        evaluator.evaluate_visible(&malformed),
+        evaluator.evaluate_availablePresence(&malformed),
         Err(IwspError::CandidateExecution(_))
     ));
     assert!(matches!(
-        evaluator.evaluate_visible_prediction(&[f32::INFINITY]),
+        evaluator.evaluate_availablePresence_prediction(&[f32::INFINITY]),
         Err(IwspError::CandidateNonFinite { index: 0 })
     ));
     assert!(matches!(
@@ -191,7 +199,7 @@ fn scores_candidate_packs_longer_than_sixty_four_codelets() {
 
     assert_eq!(pack.codelets.len(), 80);
     assert_eq!(
-        evaluator.evaluate_visible(&pack),
+        evaluator.evaluate_availablePresence(&pack),
         Ok(IwspScore {
             correct: 2,
             total: 2
