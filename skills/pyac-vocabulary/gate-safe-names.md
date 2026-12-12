@@ -107,17 +107,55 @@ Notes that change how you read the table:
 ## Blocked terms
 
 Words with NO grounding found after thorough sweeps. Do not build function
-names on these; pick a different concept word instead.
+names on these; pick a different concept word instead. Definitions of what the
+CODE means by each blocked/dead word live in
+`software-documentation/notes/strata/records/word-definitions.md` (linked per
+word below).
 
 - **`pack`** — C71 BLOCKED: ~25 family sweeps found every candidate is a
   physical/container sense (face-pack, hunting-pack, cigarette-pack, back-pack,
   therapeutic-wrap-sheet). The codelet-group sense is already taken by `cluster`
-  (`ksus`, B8); byte/value/hex packers have no fitting translation.
-- **`pyac`** — proper/project name; no dictionary entry. Needs a gate exception
-  or a human dictionary decision, not a rename (C72, handoff).
-- **`u16`, `u32`, `f32`, `f64`, `float64`, `uint32`, `float`** — Rust type
-  names; no dictionary entry. Gate-vocabulary issues, not vocabulary gaps
-  (handoff). For "typed", use the grounded `specified` (`nwuk frat`).
+  (`ksus`, B8); byte/value/hex packers have no fitting translation. Definition:
+  [`records/word-definitions.md#pack`](../../software-documentation/notes/strata/records/word-definitions.md#pack).
+- **`compare`** — C86 BLOCKED: all three sole carriers return
+  `std::cmp::Ordering` (relative ORDER for sorting/binary search), while every
+  dictionary comparison sense is likeness/similarity; gloss sweeps of
+  order/arrange/rank/precede returned no ordering-compare verb. Definition:
+  [`records/word-definitions.md#compare`](../../software-documentation/notes/strata/records/word-definitions.md#compare).
+- **`rowwise`** — dead literal (C79/C87/C92/C94/C99): no entry carries the
+  surface; the row family offers only quarrel/rowing/horizontal-strip senses.
+  Code sense: row-at-a-time matrix orientation in the projection bench.
+  Definition: [`records/word-definitions.md#rowwise`](../../software-documentation/notes/strata/records/word-definitions.md#rowwise).
+- **`programlet`** — dead literal (C88/C98): no entry carries the surface. Code
+  sense: the VLIW routine/program unit ("one ceremony's body, run over its own
+  frame"). Definition:
+  [`records/word-definitions.md#programlet`](../../software-documentation/notes/strata/records/word-definitions.md#programlet).
+- **`locale`** — dead literal (C97): no entry carries the surface. Code sense:
+  the OS locale setting (LC_ALL/LC_MESSAGES/LANG) that picks the dictionary's
+  display language. Definition:
+  [`records/word-definitions.md#locale`](../../software-documentation/notes/strata/records/word-definitions.md#locale).
+- **`scheduled`** — dead literal (C98): no entry carries the surface. Code sense:
+  wave-dispatched by the dependency scheduler (not time-based scheduling).
+  Definition:
+  [`records/word-definitions.md#scheduled`](../../software-documentation/notes/strata/records/word-definitions.md#scheduled).
+- **`buffered`** — dead literal (C13/C98): no entry carries the surface. Code
+  sense: position falls inside the read-ahead buffer (`Window::buffered`).
+  Definition:
+  [`records/word-definitions.md#buffered`](../../software-documentation/notes/strata/records/word-definitions.md#buffered).
+- **`pyac`** — proper/project name; no dictionary entry carries the unique
+  translation "pyac". Needs a gate exception or a human dictionary decision, not
+  a rename (C72, handoff). Dictionary data (2026-12-12, `dict-view.sh language`):
+  the atom `pyac` carries unique translation *linguistic-communication-process*;
+  `byah` carries *language*; human insight "pyac means language technically" is
+  recorded as DATA toward the pending exempt-vs-ground decision (the decision
+  stays human). Definition:
+  [`records/word-definitions.md#pyac`](../../software-documentation/notes/strata/records/word-definitions.md#pyac).
+- **Rust primitive type names and fundamental keywords are EXEMPT** (human
+  decision 2026-12-12, commit `293f900`): `u16`, `u32`, `f32`, `f64`, `float64`,
+  `uint32`, `float`, and the other Rust primitives/keywords are no longer blocked
+  terms — `naming_gate.rs:is_rust_vocabulary` skips them alongside stop words
+  (gate 352→334). They are the language's own vocabulary, not project vocabulary.
+  For "typed", use the grounded `specified` (`nwuk frat`).
 - **`mood`** — only specific-mood entries exist (e.g. declarative-sentence);
   no bare "mood" unique translation (C11; `grounding` says un-grounded).
 - **`cite`** — multi-sense mess: `hrec` (commend), `dlut hrec` (secondary),
