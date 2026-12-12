@@ -35,8 +35,21 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 14:06)
+## Current state (as of 2026-12-12 14:28)
 
+- **C110: PASS, gate 320 -> 319** (commit `6643f2d`, signed off; TSV row in
+  `records/auto-rename.tsv`). Grounded `parity` as `comparisonBasis_probe` via
+  `rwun` (comparison-basis, "a basis for comparison; a reference point against
+  which other things can be evaluated"); **citation-alignment win** — the wrapper
+  `comparisonBasis()` (`probes/dispatch.rs`) already carries the `rwun` citation,
+  and `parity_probe` produces exactly the reference values `parity.sh` evaluates
+  device output against. Renamed fn + one call site; doc comment in the "Pyac
+  identifier" form (C99) so `cited_concept_senses` stays `["di"]` (verified
+  before/after); CLI/error strings left alone (not identifiers). Surveyed ~60
+  count-1 sole carriers; **cleanest follow-up noted: `hdif tyec` (identifier) for
+  `validityConfirmation_identity`** (`pyac-projection-bench.rs`) — a strong
+  C111 candidate. `dispatch.rs` stays over the 16 KB rule (~40 KB, pre-existing) —
+  flagged for a future split.
 - **C109: PASS, gate 321 -> 320** (commit `f2a9144`, signed off; TSV row in
   `records/auto-rename.tsv`). Grounded `fetch` as `goAndFetch` via `hwit tlak`
   (go-and-fetch, "go or come after and bring or take back"); **C102-style
