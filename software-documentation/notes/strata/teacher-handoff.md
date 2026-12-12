@@ -33,8 +33,25 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 00:04)
+## Current state (as of 2026-12-12 00:24)
 
+- **C85: PASS, gate 366 -> 364** (commit `ec5e78b`, signed off; pre-sign-off
+  `d67c92b`). Student chose `visible` (sole ungrounded token in evaluate_visible +
+  evaluate_visible_prediction; C84-flagged follow-up) -> `availablePresence` via
+  `hlic hnat` (*available-presence*, "present and easily available"; `visible` is
+  an English lexical form of the entry — C44 alignment pattern). Re-evaluated
+  C84's "weak" verdict under the C9/C42 rule: available-presence is a genuine
+  fit for the feedback-available vs sealed held-out split; `eyesight` stays a
+  render trap. Both fns renamed + 10 test call sites; `hlic hnat` grounding
+  comments added keeping the `fwak pluk`/`bjin` citations. **Note**: one
+  remaining `visible` hit is the pyac-complexity parser-test FIXTURE STRING
+  (the gate's scanner matches `fn` inside string literals) — test data, not an
+  identifier; unfixable by rename. Rejected compare family (six runs standing)
+  and the available-family gloss alternates (accessible-item/reachable/exposed/
+  disclosed/open-up — item senses). cited_concept_senses stays ["di"].
+  6.6M student / 472.5k teacher. **Hot-list candidates pending**: speech ->
+  `formClass`, apply -> `attaching`, predictions -> `prediction`, visible ->
+  `availablePresence`.
 - **C84: PASS, gate 368 -> 366** (commit `6584599`, signed off; pre-sign-off
   `1dd297b`). Student chose `predictions` (sole ungrounded token in
   evaluate_predictions method + private helper; C83-flagged follow-up) ->
@@ -148,7 +165,7 @@ it, and keeps going. The student does the renames; the teacher does not edit
   (reflex-term -> grounded-name hot list, blocked terms, discovery workflow).
 
 - branch: `dev-vocab`
-- naming gate: `found 366 violations` (teacher-verified after C84; `cargo test
+- naming gate: `found 364 violations` (teacher-verified after C85; `cargo test
   --release -q --test naming_gate -- --ignored`)
 - **C77: PASS, gate 382 -> 380** (commit `d82f911`, signed off; pre-sign-off
   `34de937`). Student chose `build` (sole ungrounded token in build_lookup +
