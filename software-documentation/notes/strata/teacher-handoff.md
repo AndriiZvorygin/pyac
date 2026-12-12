@@ -33,8 +33,19 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 22:39)
+## Current state (as of 2026-12-11 23:02)
 
+- **C81: PASS, gate 373 -> 372** (commit `7bcddaa`, signed off; pre-sign-off
+  `028b2fb`). Student chose `definitions` (sole ungrounded token in
+  locateAttempt_definitions; doc comment already cited `pcat nyif`) ->
+  `definition` via `pcat nyif` (*definition*, "a concise explanation of the
+  meaning of a word, phrase, or symbol"; verified in kwon/pc.pya).
+  Citation-alignment rename (C25/C38/C41/C58) + plural->singular tactic
+  (C26/C40). Student swept all higher-carrier words first (payload 9, wide 10,
+  rowwise 8, fix/type/rows 6, ...) — every alternative blocked, rejected with
+  standing evidence, or fitless; deliberate 1-violation leverage over forcing a
+  wrong name on a higher carrier ("a render trap is a FAILURE, not a pass").
+  cited_concept_senses stays ["di"]. 10.5M student / 734.8k teacher.
 - **C80: PASS, gate 375 -> 373** (commit `37ead0f`, signed off; pre-sign-off
   `aa8784f`). Student chose `apply` (sole ungrounded token in pyac_linker::apply +
   pyac_wiktionary::apply, both write source links/glosses into entries) ->
@@ -99,7 +110,7 @@ it, and keeps going. The student does the renames; the teacher does not edit
   (reflex-term -> grounded-name hot list, blocked terms, discovery workflow).
 
 - branch: `dev-vocab`
-- naming gate: `found 373 violations` (teacher-verified after C80; `cargo test
+- naming gate: `found 372 violations` (teacher-verified after C81; `cargo test
   --release -q --test naming_gate -- --ignored`)
 - **C77: PASS, gate 382 -> 380** (commit `d82f911`, signed off; pre-sign-off
   `34de937`). Student chose `build` (sole ungrounded token in build_lookup +
