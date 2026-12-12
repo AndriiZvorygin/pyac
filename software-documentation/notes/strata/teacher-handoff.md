@@ -35,8 +35,27 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 15:00)
+## Current state (as of 2026-12-12 15:25)
 
+- **C113: BLOCKED, gate 317 → 317** (no edit, no commit; TSV row in
+  `records/auto-rename.tsv`). The naming-gate single-word rename field is
+  **exhausted**. C113 re-surveyed the full board fresh (317 violations, 636
+  ungrounded tokens) + re-evaluated ~25 strongest sole-carrier candidates with
+  `dict-view.sh` + code reads; no existing grounded unique translation fits any
+  remaining violation's code sense without being a render trap, a dead surface,
+  a plural/singular misrepresentation, a Rust-trait false-positive, or a
+  test-scoped name. The remaining ~317 are **structural**: co-carriers (the
+  bulk — grounding one word clears none), standing-blocked multi-carrier words
+  (`pack`/`compare`/`wide`/`cite`/`mood`/`rowwise`, would-clear=0), awaiting
+  human dictionary decision (`pyac` 6 sole carriers, `pyash`), gate
+  false-positives (`seek`/`default` Rust-trait impls; fixture-string hits in
+  `pyac-complexity.rs`), collisions (`sections`), recently-rejected on
+  sense-fit, dead surfaces (`gcd` — no entry at all; `worker`/`user`/`assistant`
+  — human senses). **The loop has hit the structural floor for single-word
+  renames**; further reduction requires (1) a human dictionary decision on
+  `pyac`/`pyash`, (2) gate-side fixes for the false-positives, or (3) multi-token
+  renames grounding co-carried pairs together — none is a single-word rename this
+  loop can make. Awaiting user direction on the next workstream.
 - **C112: PASS, gate 318 -> 317** (commit `8ebd0e2`, signed off; TSV row in
   `records/auto-rename.tsv`). Grounded `identity` as `identifier` via `hdif tyec`
   (identifier, "a symbol that establishes the identity of the one bearing it");
