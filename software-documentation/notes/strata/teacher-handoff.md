@@ -33,11 +33,21 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 18:37)
+## Current state (as of 2026-12-11 19:13)
 
 - branch: `dev-vocab`
-- naming gate: `found 384 violations` (teacher-verified after C75; `cargo test
+- naming gate: `found 382 violations` (teacher-verified after C76; `cargo test
   --release -q --test naming_gate -- --ignored`)
+- **C76: PASS, gate 384 -> 382** (commit `e09c073`, signed off; pre-sign-off
+  `07c99f0`). Student chose `profile` (sole ungrounded token in 2 function names) -> `metadata`
+  via `hze2t` (*metadata*, "data about data"; the profile file `kwon/hze2t.pya` carries this
+  unique translation). Renamed is_profile_sentence->is_metadata_sentence,
+  read_profile_metadata->read_metadata (collapsed redundancy with already-grounded metadata
+  token). Added `hze2t` citation + definition to both doc comments. 1 file (+15/-9). Scoped to
+  sole-carriers only: other 5 profile identifiers carry a second ungrounded token
+  (records/version/write); profile_version is public API + struct fields with ~25 refs — out of
+  scope. Rejected vertical-crustal-section/characteristic-profile/profile-outline/biographical-
+  sketch/profiling (geometric/outline/behavioral senses). 8.0M student / 1.4M teacher.
 - **C75: PASS, gate 388 -> 384** (commit `e4b18ac`, signed off; pre-sign-off
   `b0d1d95`). Student chose `shard` (sole ungrounded token in 4 identifiers; doc comment already
   cited `drec pfun` for the shard concept — C25/C38/C41 citation-alignment) -> `separatePart`
