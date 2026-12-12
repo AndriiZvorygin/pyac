@@ -6,7 +6,11 @@
 use super::*;
 use std::collections::HashMap;
 
-pub(super) fn replace_grammar_unique(
+/// **substituted**, Pyac identifier `txi7t` (Open English WordNet 2025
+/// `v:02262575-v`): *"put in the place of another; switch seemingly equivalent
+/// items"*. Swaps each grammar case marker's existing unique translation for
+/// the short grammatical term from the case table.
+pub(super) fn substituted_grammar_unique(
     args: &[String],
 ) -> Result<Value, Box<dyn std::error::Error>> {
     if args.len() != 2 {

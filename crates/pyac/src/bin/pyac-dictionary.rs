@@ -27,8 +27,8 @@ mod mark_unique_glosses;
 mod fix_unique_translations;
 #[path = "pyac_dictionary/decode_to_english.rs"]
 mod decode_to_english;
-#[path = "pyac_dictionary/replace_grammar_unique.rs"]
-mod replace_grammar_unique;
+#[path = "pyac_dictionary/substituted_grammar_unique.rs"]
+mod substituted_grammar_unique;
 #[path = "pyac_dictionary/fix_grammar_unique.rs"]
 mod fix_grammar_unique;
 #[path = "pyac_dictionary/fix_root_words.rs"]
@@ -172,7 +172,7 @@ fn implement(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
         "attach-unique-forms" => unique_forms::attach_unique_forms(args)?,
         "mark-unique-glosses" => mark_unique_glosses::mark_unique_glosses(args)?,
         "fix-unique-translations" => fix_unique_translations::fix_unique_translations(args)?,
-        "replace-grammar-unique" => replace_grammar_unique::replace_grammar_unique(args)?,
+        "replace-grammar-unique" => substituted_grammar_unique::substituted_grammar_unique(args)?,
         "fix-grammar-unique" => fix_grammar_unique::fix_grammar_unique(args)?,
         "fix-root-words" => fix_root_words::fix_root_words(args)?,
         "fix-prepositions" => fix_prepositions::fix_prepositions(args)?,
