@@ -35,8 +35,18 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 11:20)
+## Current state (as of 2026-12-12 11:45)
 
+- **C104: PASS, gate 327 -> 326** (commit `0f13e44`, signed off; TSV row in
+  `records/auto-rename.tsv`). Grounded `replace` as `substituted` via `txi7t`
+  ("put in the place of another; switch seemingly equivalent items");
+  **would-clear=1 single-carrier win** — `replace_grammar_unique` ->
+  `substituted_grammar_unique` (file + mod renamed, CLI strings untouched).
+  Resolved the `prime` question (no plural grounded form exists; C103's
+  rejection stands, not forced). Flagged for human: `seek` (a `std::io::Seek`
+  trait impl — Rust vocab `is_rust_vocabulary` doesn't exempt) and the
+  fixture-string violations (`flat`/`nested`/`first`/`hidden`/`plain` inside
+  pyac-complexity.rs test string literals). `cited_concept_senses` stays `["di"]`.
 - **C103: PASS, gate 328 -> 327** (commit `270e705`, signed off; TSV row in
   `records/auto-rename.tsv`). Grounded `odd` as `oddInteger` via `drik hnuc`
   (odd-integer, "not divisible by two"); **would-clear=1 single-carrier win** —
