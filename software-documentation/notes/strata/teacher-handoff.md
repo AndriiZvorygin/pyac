@@ -35,8 +35,25 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 15:25)
+## Current state (as of 2026-12-12 16:05)
 
+- **C114: PASS, gate 317 → 316** — **FIRST MULTI-TOKEN RENAME** (new workstream
+  opened after C113's structural floor). Grounded the co-carrier pair `design` +
+  `specification` together via `pfif` (unique translation `design-specification`,
+  "a detailed description of design criteria for a piece of work", Open English
+  WordNet 2025 n:06737816-n). Neither token is a complete unique translation on
+  its own (design only in mental-design etc.; specification only in
+  explicit-naming/patent-specification/design-specification), so grounding either
+  alone clears nothing — the structural co-carrier case C113 identified as the
+  bulk of the remaining 317. Renamed
+  `locateAttempt_design_specification` → `locateAttempt_designSpecification` +
+  its one call site in `decode_dictionaryEntry` (dictionary/decode.rs). Added the
+  grounding doc comment in the "Pyac identifier" citation form (C99 tactic); the
+  `["di"]` failure is verified undisturbed. Fit is the code's own sense, not a
+  render trap: the struct is already named `DesignSpecification` and its doc
+  comment cites `pfif` (C47 existing-identifier signal). Gate 317→316, 636→634
+  ungrounded tokens. **The multi-token workstream is open**: co-carried pairs
+  joined by one hyphenated gloss are the next productive target.
 - **C113: BLOCKED, gate 317 → 317** (no edit, no commit; TSV row in
   `records/auto-rename.tsv`). The naming-gate single-word rename field is
   **exhausted**. C113 re-surveyed the full board fresh (317 violations, 636
