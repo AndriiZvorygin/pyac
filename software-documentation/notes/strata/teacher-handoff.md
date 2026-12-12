@@ -1104,6 +1104,43 @@ Averages (n=3 each): xhigh 8.5 min / 2.17M tok; high 7.9 min / 1.93M tok. No
 meaningful separation yet (variance dominated by target difficulty). Both
 complete reliably; `off` loops (do not use).
 
+## Human vocabulary guidance (2026-12-12, user)
+
+Direct vocabulary guidance from the user on blocked words. Recorded verbatim;
+execution status noted per word.
+
+- **pack** — user needs a flow chart of the pack flow (what other functions
+  exist, where pack sits, what each does). Asked whether the docs produce flow
+  charts (Petri-net style). **Answer: no** — docs are all prose; no
+  flowchart/Petri/mermaid infrastructure. Offered: trace the pack call chain in
+  prose, or produce a diagram. Not yet a vocab decision.
+- **programlet** — user: "programlet I guess that's a ceremony, though we could
+  make hrom sric a program ceremony to make a compound more specific."
+  Verified: `hrom`/`sric` exist only inside compounds — `bren hrom` =
+  complicated-procedure, `braf sric` = tonsure/hair-care. **Flagged to user**:
+  the verified senses (procedure, hair-care) do not obviously combine into
+  "program ceremony" — asked the user to confirm the intended compound sense
+  before any coinage.
+- **compare/order** — user suggested `ordinal` / "ordinal sort". Verified:
+  `su ryuh` = "ordinal_" (math: "Indicating position in a sequence"),
+  `su rwuc` = "taxonomic-ordinal", `su rwuc hnuc` = "no." (ordinal number,
+  WordNet n:13618523-n). "ordinal sort" itself is not in the dictionary; the
+  ordinal senses are available for a compare/order rename. Recorded.
+- **waves/dispatch** — user wants a vocab student to make the logical compounds
+  `hzat hzak` (tide-shake) and `hzat hfat` (tide-sent):
+  - `hzat hzak` carries the definition *"shaken into waves or undulations as by
+    wind"* — currently the 2nd of three definitions in `hzat hqan`
+    (hz.pya:2391; user's volume-form citation: `byah text "en" ob text
+    "shaken into waves or undulations as by wind" index num 2 be definition ya`).
+  - `hzat hfat` = wave dispatch ("dispatch is a type of send"); needs a
+    Wiktionary definition to ground it.
+  - Verified: `hzat` = tide/wave-family atom (hz.pya:2313); `hzak`/`hfat` are
+    existing compound components; `hzat hqan` = aegir/tidal bore.
+  - **Dispatched** as the vocab student's task — additive by default (do not
+    remove the definition from `hzat hqan` without human confirmation).
+- **byah "language" -> "lang"** — separate pending decision (see Current
+  state); unchanged by this guidance.
+
 ## How to run the loop (teacher procedure)
 
 Drive via DSH `subagent` (NOT a raw shell loop). Reason: dsh/sequence/loop
