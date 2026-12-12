@@ -150,7 +150,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     /// the union of source glosses for the requested language on the returned
     /// entry. This is lexical matching, not semantic ranking. Results are entry
     /// offsets in canonical-key order.
-    pub fn locateAttempt_definitions(
+    pub fn locateAttempt_definition(
         &mut self,
         language: &str,
         query: &str,

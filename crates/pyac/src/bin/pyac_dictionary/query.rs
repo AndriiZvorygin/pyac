@@ -195,7 +195,7 @@ pub(super) fn definition_locateAttempt(
     let mut reader = open_reader(path)?;
     let open_ms = open_start.elapsed().as_secs_f64() * 1000.0;
     let lookup_start = Instant::now();
-    let offsets = reader.locateAttempt_definitions(&args[2], &args[3])?;
+    let offsets = reader.locateAttempt_definition(&args[2], &args[3])?;
     let matches = keyed_hits(&mut reader, &offsets)?;
     let lookup_ns = lookup_start.elapsed().as_nanos();
     Ok(json!({

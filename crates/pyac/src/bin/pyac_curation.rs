@@ -60,7 +60,7 @@ pub(super) fn locateAttempt(args: &[String]) -> Result<bool, String> {
     addenda_unique(
         &mut exact,
         reader
-            .locateAttempt_definitions(&language, &query)
+            .locateAttempt_definition(&language, &query)
             .map_err(|error| error.to_string())?,
     );
 
@@ -88,7 +88,7 @@ pub(super) fn locateAttempt(args: &[String]) -> Result<bool, String> {
         addenda_unique(
             &mut candidates,
             reader
-                .locateAttempt_definitions(&language, &component)
+                .locateAttempt_definition(&language, &component)
                 .map_err(|error| error.to_string())?,
         );
         if candidates.is_empty() {
