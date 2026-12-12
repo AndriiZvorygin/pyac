@@ -35,8 +35,29 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 17:30)
+## Current state (as of 2026-12-12 17:56)
 
+- **C117: BLOCKED, gate 315 → 315** (no edit, no commit; TSV row in
+  `records/auto-rename.tsv`). The **individual branch** (grounding co-carried
+  tokens separately — the branch C115/C116 opened) is **also exhausted**. C117
+  picked `analyze_violations` (`analyze`→`examine` clean via `hzi7n`, but
+  `violations` has no fitting unique translation — 11 dict-view heads checked:
+  violation/breach/transgression/fault/offense/contravention/irregularity/
+  invalidity/anomaly/inconsistency/discrepancy, all moral/legal/behavioral/
+  logical/astronomical, none the code's data-constraint sense). Structural-floor
+  evidence: every strong candidate has one clean token + one blocked token
+  (`attach_unique_forms`: forms pre-rejected C38; `atomic_write`: atomic
+  nuclear-only; `record_dependency_waves`: record/waves VLIW terms ungrounded;
+  `return_layout_failure_pack_hex`: layout/failure/pack blocked;
+  `mark_unique_glosses`: mark/glosses blocked; `fix_unique_translations`:
+  fix/apply/violations ungrounded; `duplicate_groups`: group render-trap +
+  cluster C36 collision; `write_profile`: rebuilt/profile ungrounded;
+  `tell_grounding_verdicts`: grounding electrical-only/verdicts ungrounded).
+  **The naming-gate rename-driven approach is at its structural floor** — C113
+  (single-word), C115 (join branch), C117 (individual branch) all confirm it.
+  Recommendation: treat the naming gate as exhausted for renames; the next lever
+  is a vocabulary-side change (adding unique translations for genuinely-missing
+  concepts) — a human decision. Awaiting user direction.
 - **C116: PASS, gate 316 → 315** — **FIRST INDIVIDUAL-BRANCH MULTI-TOKEN RENAME**
   (after C115 found the join branch exhausted: zero hyphenated joins available).
   Grounded the co-carried tokens `analyze` + `coverage` SEPARATELY (not via a
