@@ -116,8 +116,11 @@ fn locateAttempt_design_specification(verb: &[u16]) -> Option<&'static DesignSpe
     DESIGN_SPECIFICATIONS.iter().find(|spec| spec.verb == verb)
 }
 
-/// Check whether actual cases match the expected case pattern.
-fn cases_match(actual: &[u16], expected: &[u16]) -> bool {
+/// **case**, Pyac identifier `gvak` (Open English WordNet 2025
+/// `n:06321935-n`): *"nouns or pronouns or adjectives (often marked by
+/// inflection) related in some way to other words in a sentence"*. Checks
+/// whether the actual cases match the expected case pattern.
+fn case_match(actual: &[u16], expected: &[u16]) -> bool {
     actual.len() == expected.len() && actual.iter().zip(expected).all(|(a, e)| a == e)
 }
 
@@ -285,7 +288,7 @@ pub(super) fn decode_dictionaryEntry(
         let matching_specs: Vec<&DesignSpecification> = DESIGN_SPECIFICATIONS
             .iter()
             .filter(|s| s.verb == verb)
-            .filter(|s| cases_match(cases.as_slice(), s.cases))
+            .filter(|s| case_match(cases.as_slice(), s.cases))
             .filter(|s| fields_match(fields, s.fields))
             .collect();
 
