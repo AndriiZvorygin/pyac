@@ -29,6 +29,23 @@ run it before committing.
 split, the assertion count for the affected tests is unchanged. A move that
 loses assertions reads as a deletion to any history audit.
 
+## What C121 proved (fold this in)
+
+C121 split `probes/codelets.rs` (41 KB → 872 B entry + 4 modules) with
+**zero forced adaptations** — the cleanest split yet. The conditions:
+
+- **Self-contained code groups with zero visibility fallout** when every
+  constant/helper is nested inside its function and cross-calls land inside one
+  module. Prefer files like this.
+- **Entry-documented split targets are low-risk**: `probes.rs` already carried
+  a comment naming `codelets.rs` as the designated follow-up.
+- **Triple proof for source files** (no `#[test]` fns): byte-identical
+  reconstruction + sorted-line multiset + `pub(crate)` fn count. The fn count
+  is the assertion-equivalent proof.
+- **BLOCKED-shaped candidates exist**: `programlet_vector_actions.rs` (42 KB)
+  is one ~740-line coherent function; `cuda.rs` (78 KB) is one 1,160-line
+  `impl` block. Recognizing these and picking around them is part of the job.
+
 ## What C120 proved (fold this in)
 
 C120 split the 25 KB `semantics_runtime/dependency_normalizer.rs` **source
