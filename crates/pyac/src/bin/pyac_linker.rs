@@ -463,7 +463,11 @@ pub struct Applied {
     pub glosses: usize,
 }
 
-pub fn apply(
+/// **attaching**, Pyac key `vlan` (Open English WordNet 2025
+/// `v:01299048-v`): *"cause to be attached"*. Attaches the report's chosen
+/// source link and matching gloss to every entry in `accepted`, counting what
+/// was added.
+pub fn attaching(
     volume: &mut DictionaryVolume,
     report: &LinkReport,
     accepted: &BTreeSet<Vec<u16>>,

@@ -386,7 +386,10 @@ fn paired_translation(entry: &DictionaryVolumeEntry) -> bool {
     })
 }
 
-pub fn apply(
+/// **attaching**, Pyac key `vlan` (Open English WordNet 2025
+/// `v:01299048-v`): *"cause to be attached"*. Attaches the accepted
+/// Wiktionary candidate's source link and glosses to each matching entry.
+pub fn attaching(
     volume: &mut DictionaryVolume,
     report: &Report,
     accepted: &std::collections::BTreeSet<Vec<u16>>,

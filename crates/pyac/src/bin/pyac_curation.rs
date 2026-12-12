@@ -578,7 +578,7 @@ pub(super) fn link(args: &[String]) -> Result<bool, String> {
 
     if !apply_changes {
         let mut preview = volume.clone();
-        let changes = super::linker::apply(&mut preview, &report, &accepted, &graph);
+        let changes = super::linker::attaching(&mut preview, &report, &accepted, &graph);
         println!(
             "Preview: {} source links and {} source glosses would be added. Nothing written; add `apply` to save.",
             changes.links, changes.glosses
@@ -586,7 +586,7 @@ pub(super) fn link(args: &[String]) -> Result<bool, String> {
         return Ok(true);
     }
 
-    let applied = super::linker::apply(&mut volume, &report, &accepted, &graph);
+    let applied = super::linker::attaching(&mut volume, &report, &accepted, &graph);
     if applied.links == 0 && applied.glosses == 0 {
         println!("No source links or glosses need adding.");
         return Ok(true);
@@ -1060,7 +1060,7 @@ fn link_wiktionary(args: &[String]) -> Result<bool, String> {
     };
     if !apply_changes {
         let mut preview = volume.clone();
-        let changes = super::wiktionary::apply(&mut preview, &report, &accepted);
+        let changes = super::wiktionary::attaching(&mut preview, &report, &accepted);
         println!(
             "Preview: {} source links and {} source glosses would be added. Nothing written; add `apply` to save.",
             changes.links, changes.glosses
@@ -1068,7 +1068,7 @@ fn link_wiktionary(args: &[String]) -> Result<bool, String> {
         return Ok(true);
     }
 
-    let changes = super::wiktionary::apply(&mut volume, &report, &accepted);
+    let changes = super::wiktionary::attaching(&mut volume, &report, &accepted);
     if changes.links == 0 && changes.glosses == 0 {
         println!("No Wiktionary source links or glosses need adding.");
         return Ok(true);
