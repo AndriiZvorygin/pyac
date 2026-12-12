@@ -33,8 +33,20 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 02:37)
+## Current state (as of 2026-12-12 03:12)
 
+- **C92: PASS, gate 359 -> 358** (commit `6af3747`, signed off; pre-sign-off
+  `61a951b`). Student chose `entries` (ungrounded token in
+  entries_with_englishLanguage, accounting_entry.rs) -> `dictionaryEntry` via
+  `tlat kwon` (*dictionary-entry*, "the entry in a dictionary of information
+  about a word"). Notable: the student APPLIED THE EXISTING hot-list mapping
+  (gate-safe-names.md row 85) rather than coining — and correctly did not
+  append a duplicate row. Plural->singular per C26, with in-repo precedent
+  (`known_synset` returns a BTreeSet under a singular concept name). Full
+  board sweep documented: 2-sole-carrier words all blocked on sense, plus
+  window/frame/header/text rejected for definition mismatch. The "di"
+  cited_concept_senses failure was reproduced on the clean tree with the
+  change stashed — confirmed pre-existing. 5.1M student / 986.6k teacher.
 - **C91: PASS, gate 360 -> 359** (commit `b1a739e`, signed off; pre-sign-off
   `e327e1b`). Student chose `source` (highest-leverage ungrounded word with a
   teacher-verified grounding already in the tree: C20 renamed nine `source`
@@ -252,7 +264,7 @@ it, and keeps going. The student does the renames; the teacher does not edit
   (reflex-term -> grounded-name hot list, blocked terms, discovery workflow).
 
 - branch: `dev-vocab`
-- naming gate: `found 359 violations` (teacher-verified after C91; `cargo test
+- naming gate: `found 358 violations` (teacher-verified after C92; `cargo test
   --release -q --test naming_gate -- --ignored`)
 - **C77: PASS, gate 382 -> 380** (commit `d82f911`, signed off; pre-sign-off
   `34de937`). Student chose `build` (sole ungrounded token in build_lookup +
