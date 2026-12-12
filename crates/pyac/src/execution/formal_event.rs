@@ -388,7 +388,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn cpu_dependency_wave_worker_evaluates_the_independent_batch() {
+    fn cpu_contingentDependency_wave_worker_evaluates_the_independent_batch() {
         use pyac_vliw_core::{
             DependencyActionExecutor, PROGRAMLET_DEPENDENCY_ACTION_NUMBER,
             ProgramletDependencyAction, ProgramletDependencyActionResult, VALUE_UNSIGNED,

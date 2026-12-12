@@ -31,7 +31,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
 
-    let dependency_codelets = dependency_scheduler_probe_constituentUnit();
+    let dependency_codelets = contingentDependency_scheduler_probe_constituentUnit();
     let dependency_pack_bytes = pyac::encode_pack(&dependency_codelets)?;
     let dependency_pack = pyac::decode_pack(&dependency_pack_bytes)?;
     let dependency_values = pyac::implement_cluster(&dependency_pack)?;
@@ -112,7 +112,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
-    let vector_dependency_codelets = vector_dependency_probe_constituentUnit();
+    let vector_dependency_codelets = vector_contingentDependency_probe_constituentUnit();
     let vector_dependency_pack_bytes = pyac::encode_pack(&vector_dependency_codelets)?;
     let vector_dependency_pack = pyac::decode_pack(&vector_dependency_pack_bytes)?;
     let vector_dependency_values = pyac::implement_cluster(&vector_dependency_pack)?;
@@ -160,7 +160,7 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
             .collect::<Vec<_>>()
     });
     let (vector_dependency_waves, vector_dependency_actions) =
-        implement_vector_dependency_probe_scheduled(
+        implement_vector_contingentDependency_probe_scheduled(
             &vector_dependency_pack,
             vector_dependency_lanes,
         )?;
@@ -455,7 +455,11 @@ pub(crate) fn parity_probe() -> Result<Value, Box<dyn std::error::Error>> {
     Ok(probe)
 }
 
-pub(crate) fn implement_vector_dependency_probe_scheduled(
+/// **contingent-dependency**, Pyac identifier `drat` (Open English WordNet 2025
+/// `v:02670312-v`): *"be contingent upon (something that is elided)"*. Runs the
+/// vector probe's programlet through the dependency executor, dispatching each
+/// wave's actions once the actions they are contingent on have committed.
+pub(crate) fn implement_vector_contingentDependency_probe_scheduled(
     pack: &pyac::PyacPack,
     sequential_values: &[u32],
 ) -> Result<(usize, usize), Box<dyn std::error::Error>> {

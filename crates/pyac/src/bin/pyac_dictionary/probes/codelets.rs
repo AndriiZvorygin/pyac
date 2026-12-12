@@ -4,8 +4,11 @@ use std::io;
 
 use pyac::PyacValue;
 
-/// independent wave, then combines two results in a dependent wave.
-pub(crate) fn vector_dependency_probe_constituentUnit() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
+/// **contingent-dependency**, Pyac identifier `drat` (Open English WordNet 2025
+/// `v:02670312-v`): *"be contingent upon (something that is elided)"*.
+/// Independent wave, then combines two results in a dependent wave.
+pub(crate) fn vector_contingentDependency_probe_constituentUnit()
+-> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     const NAME: u16 = 0x225e;
     const NOMINATIVE: u16 = 0x24de;
     const SOURCE: u16 = 0x313e;
@@ -876,13 +879,17 @@ pub(crate) fn section_scheduler_probe_constituentUnit() -> Vec<[u16; pyac::WORDS
     codelets
 }
 
+/// **contingent-dependency**, Pyac identifier `drat` (Open English WordNet 2025
+/// `v:02670312-v`): *"be contingent upon (something that is elided)"*.
+///
 /// A real programlet with a `MULTIPLY` action reading `SOURCE` (`so`, `0x313e`)
 /// and `COMITATIVE` (`mwah`, `0x490f`), an independent numeric write, a boolean
 /// copy, and a same-destination conditional join followed by a dependent sum.
 /// The multiply and right accumulator share a named effect **channel**, Pyac
 /// `dwac hl6n` (OEWN `n:06271913-n`), through Perlative `lwah`. CUDA runs the
 /// resulting four waves; the CPU result remains the source-order baseline.
-pub(crate) fn dependency_scheduler_probe_constituentUnit() -> Vec<[u16; pyac::WORDS_PER_CODELET]> {
+pub(crate) fn contingentDependency_scheduler_probe_constituentUnit()
+-> Vec<[u16; pyac::WORDS_PER_CODELET]> {
     const NAME: u16 = 0x225e;
     const NOM: u16 = 0x24de;
     const ACC: u16 = 0x245e;
@@ -1154,7 +1161,7 @@ pub(crate) fn return_layout_failure_pack_hex(
     const NOMINATIVE: u16 = 0x24de;
     const RETURN: u16 = 0x2d9e;
     const OUTPUT: u16 = 0x4ac6;
-    let mut codelets = dependency_scheduler_probe_constituentUnit();
+    let mut codelets = contingentDependency_scheduler_probe_constituentUnit();
     let return_index = codelets
         .iter()
         .position(|codelet| codelet[1..5] == [NAME, OUTPUT, NOMINATIVE, RETURN])
