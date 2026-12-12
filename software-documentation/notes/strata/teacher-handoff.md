@@ -33,8 +33,24 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 05:09)
+## Current state (as of 2026-12-12 05:21)
 
+- **C97: PASS, gate 354 -> 353** (commit `a11b4ee`, signed off; pre-sign-off
+  `f31ccc7`). Student chose `unlink` (sole ungrounded token in
+  pyac_curation::unlink; the doc comment ALREADY cited `dlas`) ->
+  `dataDeletion` via `dlas` (*data-deletion*, "(computing) A deletion" —
+  computing sense matches directly: unlink deletes the cited-link + gloss
+  records from an entry; `delete` is a lexical form, C44). Citation-alignment
+  rename — no citation added, "di" undisturbed. CLI dispatch string `unlink`
+  preserved (C78); hyphenated unique translation -> ONE camelCase part (C20);
+  no collision. Board sweep first: every 2+-sole-carrier blocked/standing;
+  1-sole-carrier words checked — rejected render (memory->glyph-text is a
+  render trap for the decode mapping), locale/candidates/feasibility/regions
+  (dead literals), format (print/arrangement senses), truncate (acid-bath/
+  geometry senses), + 18 words the grounding CLI reports un-grounded.
+  rustfmt skipped per C32/C35 (width-neutral; #[path] trap). cited_concept_
+  senses stays ["di"]. 4.1M student / 278.5k teacher. **Hot-list candidate**
+  (verified non-duplicate): unlink -> `dataDeletion` via `dlas`.
 - **C96: PASS, gate 355 -> 354** (commit `ea0fbbb`, signed off; pre-sign-off
   `571e730`). Student chose `refill` (sole ungrounded token in Window::refill,
   vehicle_window.rs) -> `fillAgain` via `htas hdin` (*fill-again*, "fill
@@ -323,7 +339,7 @@ it, and keeps going. The student does the renames; the teacher does not edit
   (reflex-term -> grounded-name hot list, blocked terms, discovery workflow).
 
 - branch: `dev-vocab`
-- naming gate: `found 354 violations` (teacher-verified after C96; `cargo test
+- naming gate: `found 353 violations` (teacher-verified after C97; `cargo test
   --release -q --test naming_gate -- --ignored`)
 - **C77: PASS, gate 382 -> 380** (commit `d82f911`, signed off; pre-sign-off
   `34de937`). Student chose `build` (sole ungrounded token in build_lookup +
