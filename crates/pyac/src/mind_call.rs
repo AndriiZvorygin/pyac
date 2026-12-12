@@ -161,11 +161,11 @@ pub fn call_mind(config: &MindConfig, messages: &[ChatMessage]) -> Result<String
     Err(last_error.unwrap_or_else(|| "all retries failed".to_owned()).into())
 }
 
-/// Translate a word from English to a target language using Strata.
-///
-/// **translate**: use an LLM to translate an English word to the specified language.
-/// Returns only the translated word, no explanation.
-pub fn translate_word(config: &MindConfig, english_word: &str, target_language: &str) -> Result<String, Box<dyn std::error::Error>> {
+/// **interpret**, Pyac key `ryan tyif` (`pyash dict from pyac "ryan tyif"`):
+/// *"restate (words) from one language into another language"*. Uses an LLM to
+/// restate an English word in the specified target language and returns only the
+/// translated word, no explanation.
+pub fn interpret_word(config: &MindConfig, english_word: &str, target_language: &str) -> Result<String, Box<dyn std::error::Error>> {
     let messages = vec![
         ChatMessage::system("You are a translator. Return only the translated word, no explanation or punctuation."),
         ChatMessage::user(format!("Translate \"{}\" to {}.", english_word, target_language)),
@@ -211,9 +211,9 @@ mod tests {
     // Note: Actual API tests require Strata running locally.
     #[test]
     #[ignore] // Ignore by default since it requires external service
-    fn test_translate_word_integration() {
+    fn test_interpret_word_integration() {
         let config = MindConfig::default();
-        let result = translate_word(&config, "hello", "Spanish");
+        let result = interpret_word(&config, "hello", "Spanish");
         assert!(result.is_ok());
         assert!(!result.unwrap().is_empty());
     }

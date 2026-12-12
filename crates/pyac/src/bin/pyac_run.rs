@@ -65,13 +65,13 @@ pub fn run(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
 }
 /// Test the mind call module against local Ollama.
 pub fn test_mind(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
-    use pyac::mind_call::{MindConfig, translate_word};
+    use pyac::mind_call::{MindConfig, interpret_word};
     
     let word = args.get(1).map(String::as_str).unwrap_or("subarctic");
     let language = args.get(2).map(String::as_str).unwrap_or("Hindi");
     
     let config = MindConfig::default();
-    match translate_word(&config, word, language) {
+    match interpret_word(&config, word, language) {
         Ok(result) => Ok(json!({
             "command": "test-mind",
             "word": word,

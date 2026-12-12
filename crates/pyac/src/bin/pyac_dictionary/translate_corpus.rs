@@ -8,7 +8,7 @@
 //! a mapping file that `apply-translations` consumes.
 
 use super::*;
-use pyac::mind_call::{MindConfig, translate_word};
+use pyac::mind_call::{MindConfig, interpret_word};
 use std::collections::BTreeMap;
 use std::io::BufRead;
 
@@ -87,7 +87,7 @@ pub(super) fn interpret_corpus(
     let mut results: Vec<TranslationEntry> = Vec::with_capacity(pairs.len());
     let mut failed = 0usize;
     for ((word, language), ()) in &pairs {
-        match translate_word(&config, word, language_name(language)) {
+        match interpret_word(&config, word, language_name(language)) {
             Ok(translation) => {
                 results.push(TranslationEntry {
                     word: word.clone(),
