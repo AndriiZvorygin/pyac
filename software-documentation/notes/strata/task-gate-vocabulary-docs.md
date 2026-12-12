@@ -63,8 +63,9 @@ under 16 KB.
    - find → `locateAttempt` (`tsoc fret`)
    - compile (from existing material) → `existingMaterialCompilation` (`kcot hk6n`)
    - sequence → `linearSequence` precedent (`hkom jrac`)
-   - volume → `dictionary` (`tcas pyap` area; verify)
-   - legacy/bequest → `bequest` (`hyif hwus` area; verify)
+   - volume → `dictionary` (`kwon` carries the unique translation; NOT `tcas pyap` — that is
+     localisation, C44)
+   - legacy/bequest → `bequest` (`hlen dlip`; NOT `hyif hwus` — that is front-matter, C41)
 
    One row may offer multiple senses (C38 lesson): one token can ground to
    different translations in different contexts — show both with their senses.
@@ -95,6 +96,11 @@ under 16 KB.
 - Verify EVERY mapping against the dictionary (`lookup-entry` with the Pyac
   spelling, or grep the glyph source) before writing it into the document. A
   wrong row is worse than no row.
+- Records can cite stale keys (e.g. `su djes`, `su kyoc rwun`, `su hwus tlat`
+  were declared without the `su` prefix in the current glyph source) — always
+  `lookup-entry` the key from the record, don't trust it.
+- Blocked verdicts are point-in-time: C15's six blocked words are all grounded
+  now. Only carry words with standing evidence into the blocked list.
 - Markdown only. Do NOT touch any `.rs` file, `kwon/*.pya`, or the volume.
 - Do NOT touch the four files with uncommitted work in the tree
   (`pyac_agent.rs`, `enforce_naming.rs`, `musical_inversion.rs`,

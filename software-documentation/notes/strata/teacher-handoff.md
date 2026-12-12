@@ -33,7 +33,20 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 21:33)
+## Current state (as of 2026-12-11 21:55)
+
+- **Gate-safe vocabulary map DELIVERED** (commit `ec1410e`, signed off;
+  pre-sign-off `4eca857`): `skills/pyac-vocabulary/gate-safe-names.md` (11.9 KB)
+  — 49-row hot list, ALL 67 translations verified via the `grounding` CLI,
+  9 blocked terms with standing evidence, discovery workflow, maintenance rule.
+  Pointer added to `skills/pyac-vocabulary/SKILL.md`. Student corrected two
+  stale duty-file hints (volume→`kwon` not `tcas pyap`; bequest→`hlen dlip` not
+  `hyif hwus`); both fixed in the task file. 5.3M student / 812.1k teacher.
+- **Follow-up flagged (dictionary work, not started)**: possible latent
+  duplicate — `hzeut` also resolves to unique=metadata, same as `hze2t` (C76's
+  profile key). `duplicate-groups kwon` reports 0, so nothing flags it; needs a
+  separate look before anyone grounds another word to `hzeut`.
+- **C78 running** (rename, high effort) — next gate cycle from baseline 380.
 
 - **RESUMED** (2026-12-11 ~21:25 ET): user freed the processor and restarted the
   pipeline; watchdog `schedule-50dc556d-3e39-4afc-ad1f-ee7ebedabafb` un-paused.
