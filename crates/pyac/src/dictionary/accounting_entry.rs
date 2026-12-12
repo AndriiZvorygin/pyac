@@ -228,7 +228,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         &mut self,
         key: &[u16],
     ) -> Result<Vec<String>, DictionaryReadError> {
-        self.lexical_wordForm_for_key(key, "en")
+        self.wordForm_for_key(key, "en")
     }
 
     /// Read one **concept-sense**, Pyac key `kfen pcat` (Open English WordNet
@@ -263,7 +263,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     /// `n:06301417-n`): *"the phonological or orthographic sound or appearance of a
     /// word"*. Reads the language-tagged word forms recorded for one entry and
     /// language; alternate Pyac forms are stored separately under `tlat hfam`.
-    pub fn lexical_wordForm_for_key(
+    pub fn wordForm_for_key(
         &mut self,
         key: &[u16],
         wanted_language: &str,

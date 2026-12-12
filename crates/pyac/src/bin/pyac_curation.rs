@@ -262,7 +262,7 @@ impl AddCompound {
         let mut request = Self {
             spelling,
             key,
-            forms: vec![lexical_form(&args[7], &args[8])],
+            forms: vec![wordForm(&args[7], &args[8])],
             ..Self::default()
         };
 
@@ -288,7 +288,7 @@ impl AddCompound {
             match case {
                 "form" => request
                     .forms
-                    .push(lexical_form(&args[cursor + 1], &args[cursor + 2])),
+                    .push(wordForm(&args[cursor + 1], &args[cursor + 2])),
                 "link" => request.links.push(SourceLink {
                     dataset: args[cursor + 1].clone(),
                     release: args[cursor + 2].clone(),
@@ -317,7 +317,8 @@ impl AddCompound {
     }
 }
 
-fn lexical_form(language: &str, surface: &str) -> LexicalForm {
+/// Builds a language-tagged word-form record for a curation request.
+fn wordForm(language: &str, surface: &str) -> LexicalForm {
     LexicalForm {
         language: language.to_owned(),
         surface: surface.to_owned(),
