@@ -14,7 +14,14 @@ struct DefinitionCoverage {
     compounds_without_definitions: usize,
 }
 
-pub fn analyze_definition_coverage(volume_path: &str) -> Result<DefinitionCoverage, Box<dyn std::error::Error>> {
+/// **examine**, Pyac identifier `hzi7n` (`pyash dict from pyac hzi7n`):
+/// *"consider in detail and subject to analysis"*; **coverage-extent**, Pyac
+/// identifier `tyun kwak` (Open English WordNet 2025 `n:05131025-n`): *"the extent
+/// to which something is covered"*. Reports how thoroughly the volume's entries
+/// carry English definitions, counting the atoms and compounds that carry none.
+pub fn examine_definition_coverageExtent(
+    volume_path: &str,
+) -> Result<DefinitionCoverage, Box<dyn std::error::Error>> {
     let file = fs::File::open(volume_path)?;
     let volume = read_dictionary(&file)?;
     
@@ -69,7 +76,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         std::process::exit(1);
     }
     
-    let coverage = analyze_definition_coverage(&args[1])?;
+    let coverage = examine_definition_coverageExtent(&args[1])?;
     println!("{}", serde_json::to_string_pretty(&coverage)?);
     
     Ok(())
