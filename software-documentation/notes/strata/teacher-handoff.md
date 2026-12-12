@@ -33,8 +33,20 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 00:36)
+## Current state (as of 2026-12-12 00:55)
 
+- **C87: PASS, gate 364 -> 363** (commit `92b99d7`, signed off; pre-sign-off
+  `a6ad247`). Student chose `category` (sole ungrounded token in word_category,
+  conceptual_category.rs) -> `conceptualCategory` via `tyun tsuk`
+  (*conceptual-category*, "a general concept that marks divisions or
+  coordinations in a conceptual scheme"). Strongest remaining signal after C86's
+  BLOCKED saturated the high-leverage words: the module doc already cites
+  `tyun tsuk` as its namesake (citation-alignment) and `category` is the entry's
+  English lexical form (C44). One file renamed + grounding comment; student
+  reverted rustfmt's drift-folding per the C35 lesson. Rejected rowwise (dead
+  literal), verb/arguments (word-class vs signature accessors), source
+  (borderline). cited_concept_senses stays ["di"]. 4.8M student / 525.9k teacher.
+  **Hot-list candidate**: category -> `conceptualCategory` via `tyun tsuk`.
 - **C86: BLOCKED, gate 364 -> 364** (no commit; tree verified clean). Student
   investigated `compare` — the highest-leverage NON-blocked word (3 sole carriers:
   compare_lookup drives an index binary search; compare_signatureMark/_to_key) —
@@ -178,7 +190,7 @@ it, and keeps going. The student does the renames; the teacher does not edit
   (reflex-term -> grounded-name hot list, blocked terms, discovery workflow).
 
 - branch: `dev-vocab`
-- naming gate: `found 364 violations` (teacher-verified after C85; `cargo test
+- naming gate: `found 363 violations` (teacher-verified after C87; `cargo test
   --release -q --test naming_gate -- --ignored`)
 - **C77: PASS, gate 382 -> 380** (commit `d82f911`, signed off; pre-sign-off
   `34de937`). Student chose `build` (sole ungrounded token in build_lookup +
