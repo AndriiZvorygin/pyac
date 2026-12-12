@@ -170,7 +170,7 @@ mod tests {
     }
 
     #[test]
-    fn a_frontMatter_round_trips_through_bytes() {
+    fn a_frontMatter_round_trips_through_byte() {
         let mut bytes = [0u8; HEADER_BYTES];
         computerDataRecord(&mut bytes, 1).expect("writes");
         assert_eq!(validityConfirmation(&bytes).expect("validates"), 1);

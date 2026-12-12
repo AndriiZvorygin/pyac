@@ -76,7 +76,7 @@ fn codelets_from_view<'a>(view: &PyacPackView<'a>) -> Cow<'a, [[u16; pyac::WORDS
         return Cow::Borrowed(&[]);
     }
     if let Ok(codelets) =
-        bytemuck::try_cast_slice::<u8, [u16; pyac::WORDS_PER_CODELET]>(view.payload_bytes())
+        bytemuck::try_cast_slice::<u8, [u16; pyac::WORDS_PER_CODELET]>(view.payload_byte())
     {
         return Cow::Borrowed(codelets);
     }
@@ -2030,7 +2030,7 @@ mod tests {
         let codelets = [[0x1234u16; pyac::WORDS_PER_CODELET]; 3];
         let pack = pyac::encode_pack(&codelets).expect("pack encodes");
         let view = pyac::decode_pack_view(&pack).expect("pack validates");
-        let payload = view.payload_bytes();
+        let payload = view.payload_byte();
         let words = bytemuck::try_cast_slice::<u8, [u16; pyac::WORDS_PER_CODELET]>(payload)
             .expect("aligned packet payload borrows as packed words");
 
@@ -2054,7 +2054,7 @@ mod tests {
         assert!(matches!(owned_codelets, Cow::Owned(_)));
         assert_eq!(&*owned_codelets, codelets);
         assert_eq!(
-            view.payload_bytes().as_ptr(),
+            view.payload_byte().as_ptr(),
             storage[start + pyac::HEADER_BYTES..].as_ptr()
         );
     }

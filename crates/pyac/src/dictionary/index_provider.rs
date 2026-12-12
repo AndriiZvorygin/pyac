@@ -230,7 +230,7 @@ impl DictionaryIndex {
     }
 
     /// Bytes reserved by the sorted posting arrays, excluding entries and allocator overhead.
-    pub fn posting_storage_bytes(&self) -> usize {
+    pub fn posting_storage_byte(&self) -> usize {
         self.surface_postings.capacity() * std::mem::size_of::<SurfacePosting>()
             + self.source_postings.capacity() * std::mem::size_of::<SourcePosting>()
             + self.operation_postings.capacity() * std::mem::size_of::<OperationPosting>()

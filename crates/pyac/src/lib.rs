@@ -318,7 +318,7 @@ pub fn decode_pack(bytes: &[u8]) -> Result<PyacPack, PyacError> {
         version: view.version(),
         word_bits: view.word_bits(),
         words_per_codelet: view.words_per_constituentUnit(),
-        codelet_bytes: view.constituentUnit_bytes(),
+        codelet_bytes: view.constituentUnit_byte(),
         codelets,
         bytes: bytes.to_vec(),
     })

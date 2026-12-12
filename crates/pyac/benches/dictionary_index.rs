@@ -179,7 +179,7 @@ fn main() {
 
     println!("entries: {ENTRY_COUNT}");
     println!("index build: {build_time:?}");
-    println!("posting arrays: {} bytes", index.posting_storage_bytes());
+    println!("posting arrays: {} bytes", index.posting_storage_byte());
     report("indexed Pyac key", key_time, ENTRY_COUNT, key_hits);
     report(
         "indexed language + surface",

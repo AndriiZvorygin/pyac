@@ -26,7 +26,11 @@ impl<'a> PyacPackView<'a> {
         self.words_per_codelet
     }
 
-    pub fn constituentUnit_bytes(&self) -> u32 {
+    /// **byte**, Pyac key `bret` (Open English WordNet 2025
+    /// `n:13647484-n`): *"a sequence of 8 bits (enough to represent one character
+    /// of alphanumeric data) processed as a single unit of information"*. The size
+    /// of one constituent unit, in bytes.
+    pub fn constituentUnit_byte(&self) -> u32 {
         self.codelet_bytes
     }
 
@@ -35,7 +39,7 @@ impl<'a> PyacPackView<'a> {
     }
 
     /// Borrow the original little-endian codelet payload without decoding or copying it.
-    pub fn payload_bytes(&self) -> &'a [u8] {
+    pub fn payload_byte(&self) -> &'a [u8] {
         self.payload
     }
 
@@ -98,7 +102,7 @@ mod tests {
         let view = decode_pack_view(&bytes).expect("pack view validates");
 
         assert_eq!(view.constituentUnit_count(), codelets.len());
-        assert_eq!(view.payload_bytes(), &bytes[HEADER_BYTES..]);
+        assert_eq!(view.payload_byte(), &bytes[HEADER_BYTES..]);
         assert_eq!(view.constituentUnit(0), Some(codelets[0]));
         assert_eq!(view.constituentUnit(1), Some(codelets[1]));
         assert_eq!(view.constituentUnit(2), None);

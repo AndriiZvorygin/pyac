@@ -166,7 +166,7 @@ mod tests {
     }
 
     #[test]
-    fn a_backward_seek_returns_the_earlier_bytes() {
+    fn a_backward_seek_returns_the_earlier_byte() {
         let data: Vec<u8> = (0..255).cycle().take(4096).collect();
         let mut source = window(&data);
         source.seek(SeekFrom::Start(2048)).expect("seek");
