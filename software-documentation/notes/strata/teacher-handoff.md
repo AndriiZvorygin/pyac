@@ -35,8 +35,31 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 06:55)
+## Current state (as of 2026-12-12 07:40)
 
+- **C100: PASS, gate 332 -> 331** (commit `ab8c212`, signed off; pre-sign-off
+  `ea8ab91`). Student chose `cases` -> `case` via `gvak` (*case*, "nouns or
+  pronouns or adjectives (often marked by inflection) related in some way to
+  other words in a sentence"; OEWN n:06321935-n exact-sense; plural->singular
+  C26). Sole carrier `cases_match` -> `case_match` (v8-row case-pattern
+  validator) + 1 call site; doc comment carries gvak grounding in the "Pyac
+  identifier" form (C99 tactic — cited_concept_senses stays ["di"]). **Key
+  judgment**: first pick `profile` (5 carriers, hze2t=metadata convention in
+  tree) had would-clear=0 — every carrier co-carrying version/records/write/
+  matches+pyash+vliw+layout — so it was reverted; the lesson is folded into
+  the task file. Re-verified standing rejections rather than re-chasing them
+  (take_zi_frame C62, sections C40 collision, verb C62). 6.8M student /
+  378.7k teacher.
+- **External commit `55b90cf`** (suggest doc: iWSP -> IwspEvaluator -> Gate-5
+  connection) landed between the definitions log and C100 — docs only, no
+  loop impact. External suggest activity continues (8511469, 40033ec, 55b90cf).
+- **Pending human decision**: `byah` unique translation "language" -> "lang"?
+  Verified data: byah currently = "language" (by.pya:170), lexical form
+  "language_"; "lang" exists nowhere in the dictionary; changing it would
+  unground `language` (+3 violations: base_language, language_name,
+  normalise_language_name) and ground nothing (no standalone `lang` token in
+  any fn name). Question posed to the user ~07:15 ET; awaiting answer. Do NOT
+  touch dictionary/language data until decided.
 - **Definitions workstream: first run landed** (commit `cc2b3ce`, signed off;
   pre-sign-off `7cc2236`, student 2.7M). `records/word-definitions.md` (13.3 KB)
   defines all 8 batch words with code sense + file:fn evidence + verdict history +
@@ -442,7 +465,7 @@ it, and keeps going. The student does the renames; the teacher does not edit
   (reflex-term -> grounded-name hot list, blocked terms, discovery workflow).
 
 - branch: `dev-vocab`
-- naming gate: `found 332 violations` (teacher-verified after C99; the Rust
+- naming gate: `found 331 violations` (teacher-verified after C100; the Rust
   exemption landed at 334, commit `293f900`; `cargo test
   --release -q --test naming_gate -- --ignored`)
 - **C77: PASS, gate 382 -> 380** (commit `d82f911`, signed off; pre-sign-off

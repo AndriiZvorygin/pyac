@@ -124,6 +124,16 @@ identifiers FIRST; it is the lowest-risk, highest-confidence rename.
 completing an existing convention beats coining. Before choosing a word, check
 whether the codebase already uses it in another identifier.
 
+**Compute would-clear before committing to a multi-carrier word.** C100's first
+pick was `profile` (5 carriers; the `hze2t`=metadata convention was already in
+the tree and doc comments already cited it) — but a fresh baseline re-check
+showed every profile carrier ALSO carries other ungrounded tokens
+(`version`/`records`/`write`/`matches`+`pyash`+`vliw`+`layout`), so grounding
+profile moved tokens (653→648) but cleared ZERO violations. A gate-neutral
+rename does not move the metric. Would-clear = how many violation names the
+word is the last ungrounded token in. Sole carriers, and words whose carriers
+do not co-carry other dead tokens, are the productive targets.
+
 ## The naming rule and the render-trap rule
 
 `_` separates words; a hyphen joins them into ONE concept, written camelCase.
