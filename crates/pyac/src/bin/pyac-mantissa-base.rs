@@ -193,7 +193,10 @@ fn zipf_shares(cap: u64) -> (Vec<u64>, BTreeMap<u64, f64>) {
 // exactness
 // ---------------------------------------------------------------------------
 
-fn odd_part(mut n: u64) -> u64 {
+/// **odd-integer**, Pyac identifier `drik hnuc` (Open English WordNet 2025
+/// `a:00916568-a`): *"not divisible by two"*. Strips every factor of two from
+/// `n`, returning the odd part.
+fn oddInteger_part(mut n: u64) -> u64 {
     while n > 1 && n % 2 == 0 {
         n /= 2;
     }
@@ -583,7 +586,7 @@ fn examine(
             total_share,
             primes: covered_primes(d, primes),
             divisors: divisor_count(d),
-            odd_divisors: divisor_count(odd_part(d)),
+            odd_divisors: divisor_count(oddInteger_part(d)),
         });
     }
 
@@ -782,7 +785,7 @@ fn examine(
         match frontier
             .iter()
             .rev()
-            .find(|candidate| required.iter().all(|q| candidate.d % odd_part(*q) == 0))
+            .find(|candidate| required.iter().all(|q| candidate.d % oddInteger_part(*q) == 0))
         {
             Some(candidate) => println!(
                 "  -> D={} ({}), {:.3}% odd coverage, finest that satisfies it",
