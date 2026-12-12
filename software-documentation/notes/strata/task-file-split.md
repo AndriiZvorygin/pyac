@@ -29,6 +29,22 @@ run it before committing.
 split, the assertion count for the affected tests is unchanged. A move that
 loses assertions reads as a deletion to any history audit.
 
+## What C120 proved (fold this in)
+
+C120 split the 25 KB `semantics_runtime/dependency_normalizer.rs` **source
+impl** (entry + 3 modules). Source files split as cleanly as test files when:
+
+- **Entry-level re-exports preserve every external import path** — external
+  consumers keep reaching `dependency_normalizer::…` unchanged, so zero
+  external files are touched. Check the consumers' paths before choosing the
+  split shape.
+- **Forced adaptations must be minimal and justified**: C120's only diff was 4
+  lines (2× `pub(super)`→`pub(crate)`, proven necessary by rustc E0364; 2×
+  `super::` shifts). Anything larger deserves a second look at the grouping.
+- **A module at ~75% of the limit with one un-splittable function is
+  acceptable headroom** — don't force a split that fragments a coherent
+  function.
+
 ## What C119 proved (fold this in)
 
 C119 split `tests/dependency_normalizer.rs` (93 KB → 5.2 KB entry + 10
