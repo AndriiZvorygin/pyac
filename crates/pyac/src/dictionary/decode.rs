@@ -111,8 +111,10 @@ static DESIGN_SPECIFICATIONS: &[DesignSpecification] = &[
     },
 ];
 
-/// Find the record spec matching a given verb.
-fn locateAttempt_design_specification(verb: &[u16]) -> Option<&'static DesignSpecification> {
+/// **design-specification**, Pyac identifier `pfif` (Open English WordNet 2025
+/// `n:06737816-n`): *"a detailed description of design criteria for a piece of
+/// work"*. Finds the record spec matching a given verb.
+fn locateAttempt_designSpecification(verb: &[u16]) -> Option<&'static DesignSpecification> {
     DESIGN_SPECIFICATIONS.iter().find(|spec| spec.verb == verb)
 }
 
@@ -277,7 +279,7 @@ pub(super) fn decode_dictionaryEntry(
         let verb = record.verb.as_slice();
 
         // Look up the record spec by verb, then validate cases and field types.
-        let Some(spec) = locateAttempt_design_specification(verb) else {
+        let Some(spec) = locateAttempt_designSpecification(verb) else {
             return Err(DictionaryVolumeError::InvalidEntry(
                 "v8 row verb does not match any known record type",
             ));
