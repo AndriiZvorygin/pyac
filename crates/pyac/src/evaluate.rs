@@ -118,14 +118,19 @@ impl IwspEvaluator {
         })
     }
 
-    /// Scores the candidate's final `width` scalar outputs against visible data.
-    pub fn score_visible(&self, candidate: &PyacPack) -> Result<IwspScore, IwspError> {
-        score_cluster(candidate, &self.visible_reference)
+    /// **evaluate**, Pyac key `fwak pluk` (Open English WordNet 2025
+    /// `v:00672179-v`): *"form a critical opinion of"*. Evaluates the candidate's
+    /// final `width` scalar outputs against the visible reference split.
+    pub fn evaluate_visible(&self, candidate: &PyacPack) -> Result<IwspScore, IwspError> {
+        evaluate_cluster(candidate, &self.visible_reference)
     }
 
-    /// Scores predictions produced by any conforming PyAC execution target.
-    pub fn score_visible_predictions(&self, predictions: &[f32]) -> Result<IwspScore, IwspError> {
-        score_predictions(predictions, &self.visible_reference)
+    /// Evaluates predictions produced by any conforming PyAC execution target.
+    pub fn evaluate_visible_predictions(
+        &self,
+        predictions: &[f32],
+    ) -> Result<IwspScore, IwspError> {
+        evaluate_predictions(predictions, &self.visible_reference)
     }
 
     /// Ends the visible-feedback phase and yields a one-use held-out evaluator.
@@ -140,12 +145,12 @@ impl SealedIwspEvaluator {
     /// Evaluates one sealed candidate. The evaluator is consumed, so this API
     /// cannot be queried repeatedly to tune against held-out labels.
     pub fn evaluate(self, candidate: &PyacPack) -> Result<IwspScore, IwspError> {
-        score_cluster(candidate, &self.held_out_reference)
+        evaluate_cluster(candidate, &self.held_out_reference)
     }
 
     /// Evaluates predictions from a sealed candidate on the held-out split.
     pub fn evaluate_predictions(self, predictions: &[f32]) -> Result<IwspScore, IwspError> {
-        score_predictions(predictions, &self.held_out_reference)
+        evaluate_predictions(predictions, &self.held_out_reference)
     }
 }
 
@@ -162,7 +167,7 @@ fn reference_bits(values: &[f32]) -> Result<Vec<u32>, IwspError> {
         .collect()
 }
 
-fn score_cluster(candidate: &PyacPack, reference: &[u32]) -> Result<IwspScore, IwspError> {
+fn evaluate_cluster(candidate: &PyacPack, reference: &[u32]) -> Result<IwspScore, IwspError> {
     let outputs = implement_cluster(candidate).map_err(IwspError::CandidateExecution)?;
     let start =
         outputs
@@ -181,10 +186,10 @@ fn score_cluster(candidate: &PyacPack, reference: &[u32]) -> Result<IwspScore, I
             _ => Err(IwspError::CandidateOutputType { index }),
         })
         .collect::<Result<Vec<_>, _>>()?;
-    score_prediction_bits(&predictions, reference)
+    evaluate_prediction_bits(&predictions, reference)
 }
 
-fn score_predictions(predictions: &[f32], reference: &[u32]) -> Result<IwspScore, IwspError> {
+fn evaluate_predictions(predictions: &[f32], reference: &[u32]) -> Result<IwspScore, IwspError> {
     if predictions.len() != reference.len() {
         return Err(IwspError::CandidateOutputCount {
             expected: reference.len(),
@@ -201,10 +206,13 @@ fn score_predictions(predictions: &[f32], reference: &[u32]) -> Result<IwspScore
                 .ok_or(IwspError::CandidateNonFinite { index })
         })
         .collect::<Result<Vec<_>, _>>()?;
-    score_prediction_bits(&bits, reference)
+    evaluate_prediction_bits(&bits, reference)
 }
 
-fn score_prediction_bits(predictions: &[u32], reference: &[u32]) -> Result<IwspScore, IwspError> {
+fn evaluate_prediction_bits(
+    predictions: &[u32],
+    reference: &[u32],
+) -> Result<IwspScore, IwspError> {
     let judge = build_judge_cluster(predictions, reference).ok_or(IwspError::JudgePack)?;
     let results = implement_cluster(&judge).map_err(IwspError::JudgeExecution)?;
     match results.last() {
