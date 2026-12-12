@@ -233,9 +233,9 @@ At minimum: `cargo build --release --all-targets` (exit 0), `cargo test --releas
 -q` (no NEW failures — the pre-existing
 `vocabulary_naming::cited_concept_senses_resolve...` "di" failure is present on a
 clean tree; leave it), `git diff --check` (clean), rustfmt on the files you edited
-only (never `cargo fmt --all --check`; beware submodule recursion — rustfmt over a file in
-`src/bin/` walks its `#[path]` submodules and reformats them (C59 hit this and
-reverted 18), so check `git status` after and revert anything rustfmt touched
+only (never `cargo fmt --all --check`; beware submodule recursion — rustfmt over a file with submodules
+(`src/bin/` or `src/lib.rs`) walks its `#[path]`/`mod` tree and reformats them
+(C59 reverted 18; C105 reverted 36 on lib.rs), so check `git status` after and revert anything rustfmt touched
 beyond your rename), and a naming-gate re-run showing the drop.
 
 **Doc citations can shift the known failure.** Adding a doc-comment Pyac

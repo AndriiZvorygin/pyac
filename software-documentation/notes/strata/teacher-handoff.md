@@ -35,8 +35,24 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 11:45)
+## Current state (as of 2026-12-12 12:27)
 
+- **C105: PASS, gate 326 -> 324** (commit `deb2f45`, signed off; TSV row in
+  `records/auto-rename.tsv`). Grounded `write` as `computerDataRecord` via
+  `pwic dzan` (computer-data-record, "record data on a computer");
+  **would-clear=2 — highest non-blocked leverage** — `write_u16`/`write_u32`
+  -> `computerDataRecord_u16`/`_u32` in `lib.rs` (sole carriers), completing
+  the C72 convention: the tree already carries gate-passing `computerDataRecord`
+  identifiers in `front_matter.rs`/`interpret.rs` citing `pwic dzan`, and
+  `front_matter::computerDataRecord` is itself built on `write_u16`. Five
+  co-carrier `write` names (atomic_write/write_atomic/write_profile/
+  write_rebuilt_informationSource) left for their co-carried tokens. Rejected:
+  `record-entry` (convention already established, C47), C104's `simple`/
+  `required` follow-ups (clear 1 vs write's 2), `path`/`hex`/`sieve`/`fail`
+  (render traps or leverage 1). **Teacher note:** the C59 rustfmt hazard recurred
+  on `src/lib.rs` — rustfmt walked its mod/`#[path]` tree and reformatted 36
+  unrelated files; the student reverted all collateral per the duty file.
+  `cited_concept_senses` stays `["di"]`.
 - **C104: PASS, gate 327 -> 326** (commit `0f13e44`, signed off; TSV row in
   `records/auto-rename.tsv`). Grounded `replace` as `substituted` via `txi7t`
   ("put in the place of another; switch seemingly equivalent items");
