@@ -33,7 +33,19 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 19:13)
+## Current state (as of 2026-12-11 19:13 — LOOP PAUSED at user request)
+
+- **PAUSED**: user needs the processor (2026-12-11 ~19:30 ET). Watchdog
+  `schedule-50dc556d-3e39-4afc-ad1f-ee7ebedabafb` is paused; do not
+  re-dispatch students until the user resumes the loop.
+- **C77 mid-run stop**: student chose `build` -> `abstractBuilder` via
+  `tlip plit` (*abstract-builder*, "build or establish something abstract");
+  4 files modified, UNCOMMITTED in the working tree (pyac_agent.rs,
+  enforce_naming.rs, musical_inversion.rs, sentence_encode.rs). Build green,
+  no new test failures; pending: naming-gate re-run (expected 382 -> 380),
+  git diff --check, rustfmt on the 4 files, commit with trailers. Work must
+  NOT be discarded; on resume either have C77 finish or a fresh student
+  verify-and-commit it first (dispatch-from-clean-tree rule).
 
 - branch: `dev-vocab`
 - naming gate: `found 382 violations` (teacher-verified after C76; `cargo test
