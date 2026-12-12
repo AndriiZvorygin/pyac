@@ -33,8 +33,22 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 05:21)
+## Current state (as of 2026-12-12 05:48)
 
+- **C98: PASS, gate 353 -> 352** (commit `011b474`, signed off; pre-sign-off
+  `3a284b6`). Student chose `bytes` -> `byte` via `bret` (*byte*, "a sequence of
+  8 bits … processed as a single unit of information"; plural->singular C26).
+  Highest identifier count of any unblocked candidate (6 names across 8 files):
+  `constituentUnit_byte` (sole carrier, clears the gate, +`bret` doc comment),
+  `payload_byte` (+4 call sites incl. 3 GPU-worker), `binary_byte`,
+  `posting_storage_byte` (+bench), 2 test names. C47 strongest signal: the tree
+  already carries the singular "byte" in gate-passing identifiers — completing an
+  existing convention. Re-evaluated C88's "dead literal" verdict on `bytes` per
+  the C37 rule (dead literal surface is not a dead word). 5 co-carriers keep
+  their other ungrounded tokens by design. Considered-not-picked: `odd`
+  (`drik hnuc`), `prime` (`pxim hnuc`) — 1 carrier, no convention.
+  cited_concept_senses stays ["di"]. 7.5M student / 770.1k teacher.
+  **Hot-list candidate** (verified non-duplicate): bytes -> `byte` via `bret`.
 - **HUMAN DECISION (2026-12-12, ~05:30 ET): Rust type names and Rust fundamental
   keywords are EXEMPT from the naming gate.** "If it's a rust type name, or a
   fundamental keyword of rust, then we can ignore those for the purpose of the
@@ -357,7 +371,7 @@ it, and keeps going. The student does the renames; the teacher does not edit
   (reflex-term -> grounded-name hot list, blocked terms, discovery workflow).
 
 - branch: `dev-vocab`
-- naming gate: `found 353 violations` (teacher-verified after C97; `cargo test
+- naming gate: `found 352 violations` (teacher-verified after C98; `cargo test
   --release -q --test naming_gate -- --ignored`)
 - **C77: PASS, gate 382 -> 380** (commit `d82f911`, signed off; pre-sign-off
   `34de937`). Student chose `build` (sole ungrounded token in build_lookup +
