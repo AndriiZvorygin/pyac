@@ -1,4 +1,4 @@
-//! The Pyac renderer gate: `decode_pyac_source` preserves the decoded entry model.
+//! The Pyac renderer gate: `decode_pyac_informationSource` preserves the decoded entry model.
 //!
 //! The test parses the complete rendering and compares every entry and record
 //! with the decoded volume. The next gate compares the rebuilt volume bytes.
@@ -11,7 +11,7 @@ fn rendering_and_parsing_reproduces_every_entry() {
     let Some(model) = fixtures::volume() else {
         return;
     };
-    let text = pyac::dictionary::decode_pyac_source(model).expect("render pyac");
+    let text = pyac::dictionary::decode_pyac_informationSource(model).expect("render pyac");
 
     assert!(
         text.lines()
@@ -41,7 +41,7 @@ fn compact_semantic_rows_round_trip_verbatim() {
     );
 
     let volume = pyac::dictionary::glyph_informationSource_parser(&source).expect("parse compact source");
-    let rendered = pyac::dictionary::decode_pyac_source(&volume).expect("render compact source");
+    let rendered = pyac::dictionary::decode_pyac_informationSource(&volume).expect("render compact source");
     assert_eq!(
         rendered, source,
         "the renderer must preserve every authored row"
@@ -51,7 +51,7 @@ fn compact_semantic_rows_round_trip_verbatim() {
     let decoded = pyac::dictionary::read_dictionary(std::io::Cursor::new(rebuilt))
         .expect("read the compiled v9 volume");
     assert_eq!(
-        pyac::dictionary::decode_pyac_source(&decoded).expect("render decoded volume"),
+        pyac::dictionary::decode_pyac_informationSource(&decoded).expect("render decoded volume"),
         source,
         "the compiled volume must retain the authored predicates and row sentences"
     );
@@ -97,7 +97,7 @@ fn the_unique_translation_row_round_trips_verbatim() {
         "immune to a particular infection"
     );
 
-    let rendered = pyac::dictionary::decode_pyac_source(&volume).expect("render unique-translation");
+    let rendered = pyac::dictionary::decode_pyac_informationSource(&volume).expect("render unique-translation");
     assert_eq!(
         rendered, source,
         "the renderer must preserve the `nwuk ryan` row verbatim"
@@ -107,7 +107,7 @@ fn the_unique_translation_row_round_trips_verbatim() {
     let decoded = pyac::dictionary::read_dictionary(std::io::Cursor::new(rebuilt))
         .expect("read the compiled v9 volume");
     assert_eq!(
-        pyac::dictionary::decode_pyac_source(&decoded).expect("render decoded volume"),
+        pyac::dictionary::decode_pyac_informationSource(&decoded).expect("render decoded volume"),
         source,
         "the compiled volume must retain the `nwuk ryan` predicate and row"
     );
@@ -135,7 +135,7 @@ fn word_and_grammatical_forms_are_reciprocal_pyac_links() {
         .expect("word and grammatical-form links use accusative targets");
     assert_eq!(parsed.entries[0].word_form, vec![vec![hnuc]]);
     assert_eq!(parsed.entries[1].grammatical_form, vec![do_word]);
-    let rendered = pyac::dictionary::decode_pyac_source(&parsed).expect("render both forms");
+    let rendered = pyac::dictionary::decode_pyac_informationSource(&parsed).expect("render both forms");
     assert!(rendered.contains(&format!("ve 1 {hnuc} ka tlat hfam li")));
     assert!(rendered.contains("wo do ka hgaf hfam li"));
 
@@ -144,7 +144,7 @@ fn word_and_grammatical_forms_are_reciprocal_pyac_links() {
         .expect("decode both form links");
     assert_eq!(decoded.entries[0].word_form, vec![vec![hnuc]]);
     assert_eq!(decoded.entries[1].grammatical_form, vec![do_word]);
-    let decoded_source = pyac::dictionary::decode_pyac_source(&decoded).expect("render decoded");
+    let decoded_source = pyac::dictionary::decode_pyac_informationSource(&decoded).expect("render decoded");
     assert!(decoded_source.contains(&format!("ve 1 {hnuc} ka tlat hfam li")));
     assert!(decoded_source.contains("wo do ka hgaf hfam li"));
 
@@ -415,7 +415,7 @@ fn the_retired_component_vector_row_is_rejected() {
 /// again must reproduce both the same volume and the same text.
 ///
 /// This is the gate that makes "glyph is the standard source form" true rather
-/// than aspirational. It exercises the whole loop — `decode_pyac_source` writes the
+/// than aspirational. It exercises the whole loop — `decode_pyac_informationSource` writes the
 /// text, `glyph_informationSource_parser` reads it back, `encode_dictionary` rebuilds the bytes
 /// — and it is the only test that needs all three.
 #[test]
@@ -424,7 +424,7 @@ fn the_glyph_source_recompiles_to_the_published_volume() {
         return;
     };
 
-    let text = pyac::dictionary::decode_pyac_source(model).expect("render pyac");
+    let text = pyac::dictionary::decode_pyac_informationSource(model).expect("render pyac");
     let reparsed = pyac::dictionary::glyph_informationSource_parser(&text).expect("parse the glyph source");
     assert_eq!(
         reparsed.entries.len(),
@@ -436,7 +436,7 @@ fn the_glyph_source_recompiles_to_the_published_volume() {
     fixtures::assert_identical(&rebuilt, published, "glyph source recompiled to the volume");
 
     // And the text is stable, so the renderer and the parser agree on every word.
-    let again = pyac::dictionary::decode_pyac_source(&reparsed).expect("render again");
+    let again = pyac::dictionary::decode_pyac_informationSource(&reparsed).expect("render again");
     assert_eq!(
         text, again,
         "rendering the recompiled volume must give the same text"
@@ -493,7 +493,7 @@ fn a_definition_body_renders_as_a_clause_and_re_encodes() {
         definition: Some(body.clone()),
     }];
 
-    let text = pyac::dictionary::decode_pyac_source(&volume).expect("render pyac");
+    let text = pyac::dictionary::decode_pyac_informationSource(&volume).expect("render pyac");
     // The source opens with the two profile sentences and the entry declaration, so
     // the definition's record is the fourth line.
     let line = text.lines().nth(3).expect("the definition renders a line");

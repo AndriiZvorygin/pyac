@@ -114,7 +114,7 @@ pub fn rendered_source() -> Option<&'static str> {
     RENDERED
         .get_or_init(|| {
             Some(
-                pyac::dictionary::decode_pyac_source(volume()?)
+                pyac::dictionary::decode_pyac_informationSource(volume()?)
                     .expect("dictionary volume must render as glyph source"),
             )
         })

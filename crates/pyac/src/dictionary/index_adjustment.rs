@@ -9,7 +9,7 @@ mod hereditary_succession;
 mod type_classification;
 mod fourth_musical_interval;
 
-pub(super) use hereditary_succession::{lookup_bequest_ruleSpecifiedDataProcessing, lookup_bequest_source, lookup_bequest_surface};
+pub(super) use hereditary_succession::{lookup_bequest_ruleSpecifiedDataProcessing, lookup_bequest_informationSource, lookup_bequest_surface};
 pub(super) use type_classification::DirectIndexLookup;
 pub(super) use fourth_musical_interval::{
     orthodoxConforming_row, lookup_v4, next_orthodoxConforming_computerAddress_after,

@@ -37,7 +37,7 @@ pub use incomplete_piece::{
     DictionaryParts, PROFILE_SOURCE_FILE, PartsError, apportion_dictionary, assemble_parts,
     separatePart_computerFileName,
 };
-pub use interpret::{decode_pyac_source, signatureMark_to_pyash_englishLanguage, validityConfirmation_function_name_against_signatureMark};
+pub use interpret::{decode_pyac_informationSource, signatureMark_to_pyash_englishLanguage, validityConfirmation_function_name_against_signatureMark};
 pub use lector::{DictionaryFileReader, DictionaryReadError, DictionarySection};
 pub use interpretation_of_thought::DecodeError;
 pub use musical_inversion::{ReverseUniqueIndex, UniqueResolution};
@@ -54,6 +54,6 @@ pub use data_arrangement_format::{
     DictionaryWireError, Field as DictionaryField, Value as DictionaryValue, encode_text_sentence,
 };
 pub use concept_word::{
-    ConceptWordError, ConceptWordVerdict, concept_words_from_authored_source,
+    ConceptWordError, ConceptWordVerdict, concept_words_from_authored_informationSource,
     spells_compound_gloss, tell_concept_word_verdicts,
 };

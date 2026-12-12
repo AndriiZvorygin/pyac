@@ -10,7 +10,7 @@
 use pyac::dictionary::{
     ArgumentSlot, DictionaryMetadata, DictionaryVolume, DictionaryVolumeEntry, LexicalForm,
     OperationParameter, OperationResult, OperationSignature, SourceGloss, SourceLink,
-    decode_pyac_source, encode_dictionary, encode_text_sentence, glyph_informationSource_parser,
+    decode_pyac_informationSource, encode_dictionary, encode_text_sentence, glyph_informationSource_parser,
 };
 
 const KEY: [u16; 2] = [0xa96a, 0x6c22]; // tlat kwon
@@ -69,7 +69,7 @@ fn volume_with(entry: DictionaryVolumeEntry, languages: Vec<String>) -> Dictiona
 fn round_trips(name: &str, volume: DictionaryVolume) {
     let bytes = encode_dictionary(&volume).expect("the case encodes");
 
-    let glyph = decode_pyac_source(&volume).expect("renders glyph Pyac");
+    let glyph = decode_pyac_informationSource(&volume).expect("renders glyph Pyac");
     let reparsed = glyph_informationSource_parser(&glyph)
         .unwrap_or_else(|error| panic!("{name}: glyph source does not parse: {error}\n{glyph}"));
     let again = encode_dictionary(&reparsed).expect("glyph Pyac re-encodes");
@@ -97,7 +97,7 @@ fn a_new_case_word_key_is_quoted_as_data() {
         surface: "according to".into(),
         normalized: "according to".into(),
     });
-    let source = decode_pyac_source(&volume(entry.clone())).expect("render grammar-word key");
+    let source = decode_pyac_informationSource(&volume(entry.clone())).expect("render grammar-word key");
     assert!(source.contains("wo nwah na tlat kwon ksuh"));
     round_trips("case-word key", volume(entry));
 }
@@ -115,7 +115,7 @@ fn glyph_source_uses_u_and_i_tone_spellings_and_reparses_them() {
         normalized: "tone word".into(),
     });
 
-    let source = decode_pyac_source(&volume(entry.clone())).expect("render glyph source");
+    let source = decode_pyac_informationSource(&volume(entry.clone())).expect("render glyph source");
     assert!(source.contains("tyout tyoit na tlat kwon ksuh"));
     let parsed = glyph_informationSource_parser(&source).expect("parse new glyph tone spelling");
     assert_eq!(parsed.entries[0].identifier, entry.identifier);
@@ -204,7 +204,7 @@ fn a_source_gloss_round_trips() {
         identifier: "n:06311813-n".into(),
     });
     let volume = volume(entry);
-    let source = decode_pyac_source(&volume).expect("renders source gloss");
+    let source = decode_pyac_informationSource(&volume).expect("renders source gloss");
     assert!(
         source.contains("zi.kyit.en.kyit.zi byah zi.kyit.a sense-specific gloss.kyit.zi ka do zron pwoh pcat nyif li"),
         "the gloss carries language, text, and its zero-based source-link index only: {source}"
@@ -240,7 +240,7 @@ fn a_gloss_indexes_the_canonical_source_link_order() {
     let compiled = encode_dictionary(&volume(entry.clone())).expect("canonicalize links");
     let decoded = pyac::dictionary::read_dictionary(std::io::Cursor::new(compiled))
         .expect("read canonical source-link order");
-    let rendered = decode_pyac_source(&decoded).expect("render indexed gloss");
+    let rendered = decode_pyac_informationSource(&decoded).expect("render indexed gloss");
     assert!(
         rendered.contains("zi.kyit.en.kyit.zi byah zi.kyit.gloss for the second ordered source.kyit.zi ka do hyik pwoh pcat nyif li"),
         "the gloss index follows the canonical source-link rows: {rendered}"
@@ -325,7 +325,7 @@ fn an_operation_signature_with_arguments_and_results_round_trips() {
     });
     let expected_signature = entry.operation_signatures[0].clone();
     let volume = volume(entry);
-    let source = pyac::dictionary::decode_pyac_source(&volume).expect("render signature source");
+    let source = pyac::dictionary::decode_pyac_informationSource(&volume).expect("render signature source");
     assert!(source.contains("la gi ka"));
     assert!(source.contains("ve do"));
     assert!(source.contains("plus li ko so"));

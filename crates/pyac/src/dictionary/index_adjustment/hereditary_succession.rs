@@ -48,7 +48,7 @@ pub(crate) fn lookup_bequest_surface<R: Read + Seek>(
 /// `n:13284678-n`): *"something bequeathed or handed down"*. Returns the
 /// dictionary keys whose bequest source-index records match the given dataset,
 /// release, and identifier.
-pub(crate) fn lookup_bequest_source<R: Read + Seek>(
+pub(crate) fn lookup_bequest_informationSource<R: Read + Seek>(
     source: &mut R,
     section: &DictionarySection,
     limit: u32,

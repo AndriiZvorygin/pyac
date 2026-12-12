@@ -1,6 +1,6 @@
 //! Parse the glyph `.pya` source into a volume.
 //!
-//! This is the other half of `pyac::decode_pyac_source`. That turns a volume into
+//! This is the other half of `pyac::decode_pyac_informationSource`. That turns a volume into
 //! glyph text; this turns glyph text back into a volume, so the glyph form is a
 //! source tree rather than a one-way dump.
 //!

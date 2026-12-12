@@ -103,7 +103,7 @@ pub(super) fn decode_to_glyph(args: &[String]) -> Result<Value, Box<dyn std::err
     }
     let path = Path::new(&args[1]);
     let volume = read_dictionary(File::open(path)?)?;
-    let source = pyac::dictionary::decode_pyac_source(&volume)?;
+    let source = pyac::dictionary::decode_pyac_informationSource(&volume)?;
     match args.get(2) {
         Some(output) => {
             atomic_write(Path::new(output), source.as_bytes())?;

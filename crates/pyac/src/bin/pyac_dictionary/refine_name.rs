@@ -27,7 +27,7 @@
 
 use super::*;
 use pyac::dictionary::{
-    DictionaryVolumeEntry, assemble_parts, concept_words_from_authored_source, glyph_informationSource_parser,
+    DictionaryVolumeEntry, assemble_parts, concept_words_from_authored_informationSource, glyph_informationSource_parser,
 };
 use std::collections::BTreeMap;
 use std::fs;
@@ -89,7 +89,7 @@ pub(super) fn tell_name_evidence(args: &[String]) -> Result<Value, Box<dyn std::
         .collect();
 
     let build_start = Instant::now();
-    let concept_words = concept_words_from_authored_source(dictionary_root)?;
+    let concept_words = concept_words_from_authored_informationSource(dictionary_root)?;
 
     let mut parts: BTreeMap<String, String> = BTreeMap::new();
     for entry in fs::read_dir(dictionary_root)? {

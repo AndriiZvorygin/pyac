@@ -2,7 +2,7 @@
 //!
 //! `pyac-dictionary grounding <dictionary-directory> <word> [word...]` answers the
 //! one question an agent needs before naming a function, and answers it from the
-//! same set the naming gate builds (`pyac::dictionary::concept_words_from_authored_source`).
+//! same set the naming gate builds (`pyac::dictionary::concept_words_from_authored_informationSource`).
 //!
 //! It exists because the obvious workflow is wrong. A gloss search —
 //! `search-dictionaryEntry` or `definition-search` — returns a hit for any word that
@@ -14,7 +14,7 @@
 //! and correct.
 
 use super::*;
-use pyac::dictionary::{concept_words_from_authored_source, tell_concept_word_verdicts};
+use pyac::dictionary::{concept_words_from_authored_informationSource, tell_concept_word_verdicts};
 
 pub(super) fn tell_grounding_verdicts(
     args: &[String],
@@ -30,7 +30,7 @@ pub(super) fn tell_grounding_verdicts(
     let candidates: Vec<String> = args[2..].to_vec();
 
     let build_start = Instant::now();
-    let concept_words = concept_words_from_authored_source(dictionary_root)?;
+    let concept_words = concept_words_from_authored_informationSource(dictionary_root)?;
     let build_ms = build_start.elapsed().as_secs_f64() * 1000.0;
 
     let verdicts = tell_concept_word_verdicts(&concept_words, &candidates);

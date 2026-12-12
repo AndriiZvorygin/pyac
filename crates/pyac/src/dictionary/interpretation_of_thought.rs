@@ -5,7 +5,7 @@
 //! lossy, never-gated parallel decode that confused it with the authoritative
 //! glyph path, so it is gone. The word-level English rendering is
 //! `decode-to-english` in the `pyac-dictionary` binary; the lossless source
-//! round-trip is `decode_pyac_source` here in the library.
+//! round-trip is `decode_pyac_informationSource` here in the library.
 
 //! Named after `drut tyif` ("interpretation of thought", unique translation).
 //! Pyac key: `drut tyif`. Dictionary lookup: *the explanation or understanding of ideas*.

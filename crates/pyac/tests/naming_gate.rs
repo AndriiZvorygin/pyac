@@ -33,7 +33,7 @@ fn dictionary_concept_words() -> BTreeSet<String> {
         .expect("workspace root");
     let dictionary_root = workspace_root.join("kwon");
 
-    pyac::dictionary::concept_words_from_authored_source(&dictionary_root)
+    pyac::dictionary::concept_words_from_authored_informationSource(&dictionary_root)
         .expect("build the concept-word set from the authored dictionary")
 }
 

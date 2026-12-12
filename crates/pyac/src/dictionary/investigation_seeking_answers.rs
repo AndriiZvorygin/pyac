@@ -8,7 +8,7 @@ use std::ops::Range;
 use super::operation_signature::{OperationParameter, OperationSignature, OperationSignatureKey};
 use super::lector::{DictionaryFileReader, DictionaryReadError};
 use super::index_adjustment::{
-    DirectIndexLookup, lookup_bequest_ruleSpecifiedDataProcessing, lookup_bequest_source, lookup_bequest_surface,
+    DirectIndexLookup, lookup_bequest_ruleSpecifiedDataProcessing, lookup_bequest_informationSource, lookup_bequest_surface,
     lookup_v4,
 };
 use std::io::{Read, Seek};
@@ -127,7 +127,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             );
         }
         let section = self.section("source-index")?;
-        let keys = lookup_bequest_source(
+        let keys = lookup_bequest_informationSource(
             &mut self.source,
             &section,
             self.codelet_count,

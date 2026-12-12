@@ -200,7 +200,7 @@ pub(super) fn add_compound(args: &[String]) -> Result<bool, String> {
         return Err("generated glyph source does not reproduce its volume and index".to_owned());
     }
 
-    write_rebuilt_source(
+    write_rebuilt_informationSource(
         &source_dir.to_path_buf(),
         &volume_path,
         &files,
@@ -330,7 +330,7 @@ fn wordForm(language: &str, surface: &str) -> LexicalForm {
 ///
 /// Only files whose bytes changed are touched, so an unchanged run leaves the tree
 /// alone and `git status` stays quiet.
-fn write_rebuilt_source(
+fn write_rebuilt_informationSource(
     source_dir: &Path,
     volume_path: &Path,
     files: &BTreeMap<String, String>,
@@ -605,7 +605,7 @@ pub(super) fn seriesLink(args: &[String]) -> Result<bool, String> {
         return Err("generated glyph source does not reproduce its volume and index".to_owned());
     }
 
-    write_rebuilt_source(
+    write_rebuilt_informationSource(
         &source_dir,
         &volume_path,
         &files,
@@ -765,7 +765,7 @@ pub(super) fn unlink(args: &[String]) -> Result<bool, String> {
         return Err("generated glyph source does not reproduce its volume and index".to_owned());
     }
 
-    write_rebuilt_source(
+    write_rebuilt_informationSource(
         &source_dir,
         &volume_path,
         &files,
@@ -955,7 +955,7 @@ pub(super) fn cite(args: &[String]) -> Result<bool, String> {
         return Err("generated glyph source does not reproduce its volume and index".to_owned());
     }
 
-    write_rebuilt_source(
+    write_rebuilt_informationSource(
         &source_dir,
         &volume_path,
         &files,
@@ -1085,7 +1085,7 @@ fn seriesLink_wiktionary(args: &[String]) -> Result<bool, String> {
     if compiled_volume != expected_volume || compiled_index != expected_index {
         return Err("generated glyph source does not reproduce its volume and index".to_owned());
     }
-    write_rebuilt_source(
+    write_rebuilt_informationSource(
         &source_dir,
         &volume_path,
         &files,

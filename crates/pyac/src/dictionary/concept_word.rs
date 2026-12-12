@@ -53,7 +53,7 @@ pub struct ConceptWordVerdict {
 /// The authored glyph source under `<workspace>/kwon` is the input, not the
 /// compiled volume: the gate runs from a clean checkout, where the volume may be
 /// absent.
-pub fn concept_words_from_authored_source(
+pub fn concept_words_from_authored_informationSource(
     dictionary_root: &Path,
 ) -> Result<BTreeSet<String>, ConceptWordError> {
     let parts = read_glyph_parts(dictionary_root)?;
@@ -223,7 +223,7 @@ mod tests {
     /// still not legal name components.
     #[test]
     fn the_concept_word_set_separates_complete_unique_translations_from_gloss_fragments() {
-        let concept_words = concept_words_from_authored_source(&authored_dictionary_root())
+        let concept_words = concept_words_from_authored_informationSource(&authored_dictionary_root())
             .expect("build the concept-word set from the authored dictionary");
 
         let candidates: Vec<String> = [
@@ -274,7 +274,7 @@ mod tests {
     /// `render` is glossed with the bare word.
     #[test]
     fn a_word_present_only_inside_compound_glosses_is_not_grounded() {
-        let concept_words = concept_words_from_authored_source(&authored_dictionary_root())
+        let concept_words = concept_words_from_authored_informationSource(&authored_dictionary_root())
             .expect("build the concept-word set from the authored dictionary");
 
         let verdicts = tell_concept_word_verdicts(&concept_words, &["render".to_string()]);

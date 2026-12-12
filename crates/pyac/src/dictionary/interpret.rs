@@ -149,7 +149,7 @@ fn vector(lanes: &[u16]) -> String {
 ///
 /// The volume's metadata record also carries derived layout data. The source
 /// states none of it; the compiler rebuilds it from the entries.
-pub fn decode_pyac_source(volume: &DictionaryVolume) -> Result<String, DecodeError> {
+pub fn decode_pyac_informationSource(volume: &DictionaryVolume) -> Result<String, DecodeError> {
     let mut out = String::new();
     write_profile(&volume.metadata, &mut out)?;
     for entry in &volume.entries {
