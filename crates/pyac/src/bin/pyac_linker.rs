@@ -397,7 +397,7 @@ pub fn planMaking(
     entries.sort_by(|left, right| left.identifier.cmp(&right.identifier));
 
     for entry in entries {
-        if has_paired_informationSource_gloss(entry) {
+        if has_paired_informationSource_conceptSense(entry) {
             report.already_covered += 1;
             continue;
         }
@@ -440,9 +440,10 @@ pub fn planMaking(
 
 /// **information-source**, Pyac key `hpok hsoun` (Open English WordNet 2025
 /// `n:06687867-n`): *"a document (or organization) from which information is
-/// obtained"*. Checks whether the entry carries a source gloss paired with one of
-/// its source links (same dataset, release, and identifier).
-fn has_paired_informationSource_gloss(entry: &DictionaryVolumeEntry) -> bool {
+/// obtained"*. Checks whether the entry carries a concept-sense (Pyac identifier
+/// `kfen pcat`: *"the meaning of a word or expression"*) paired with one of its
+/// source links (same dataset, release, and identifier).
+fn has_paired_informationSource_conceptSense(entry: &DictionaryVolumeEntry) -> bool {
     entry.source_links.iter().any(|link| {
         entry.source_glosses.iter().any(|gloss| {
             gloss.dataset == link.dataset
