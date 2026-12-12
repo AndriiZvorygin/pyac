@@ -35,8 +35,23 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 13:15)
+## Current state (as of 2026-12-12 13:49)
 
+- **C108: PASS, gate 322 -> 321** (commit `6c69b7d`, signed off; TSV row in
+  `records/auto-rename.tsv`). Grounded `gloss` as `conceptSense` via `kfen pcat`
+  (concept-sense, "the meaning of a word or expression"); **citation-alignment
+  win** — the data model already annotates `source_glosses` as concept-sense
+  (`SourceGloss` struct + `rule_book.rs`/`consciousness_entry.rs` fields +
+  `pyac_wiktionary.rs` module doc). Renamed
+  `has_paired_informationSource_gloss` →
+  `has_paired_informationSource_conceptSense` + one call site; doc comment in
+  the "Pyac identifier" form (C99) so `cited_concept_senses` stays `["di"]`
+  (verified before/after). Fresh full-board survey: ruled out `reader` as a
+  render trap (every dictionary sense is human — lector/proofreader/etc. —
+  while the code's reader is a `DictionaryFileReader` program); rejected
+  `translation` (C36 collision with the word-forms field) + `definition` (the
+  entry's own field). `pyac_linker.rs` stays over the 16 KB rule (~23 KB,
+  pre-existing) — flagged for a future split.
 - **C107: PASS, gate 323 -> 322** (commit `0df5c08`, signed off; TSV row in
   `records/auto-rename.tsv`). Grounded `hex` as `hexadecimal` via `hse2m`
   (hexadecimal, "of or pertaining to a number system having 16 as its base");
