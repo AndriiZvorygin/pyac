@@ -274,3 +274,53 @@ Your final message must state:
   numeric key or id.
 - **FIT/GATE** — why each name fits (or why nothing fits), and the gate count
   before/after.
+
+## Current state (C113 — structural floor, gate 317)
+
+The single-word rename loop has reached its **structural floor**. C113 re-surveyed
+the full board (317 violations, 636 ungrounded tokens) + re-evaluated ~25 strongest
+sole-carrier candidates with `dict-view.sh` + code reads; no existing grounded
+unique translation fits any remaining violation's code sense. The remaining ~317
+are **structural**:
+
+- **Co-carriers** (the bulk): the ungrounded token is owned by another ungrounded
+  token in the same compound name (e.g. `return_layout_failure_pack_hex` owned by
+  layout/failure/pack/hex). Grounding one word clears none of these.
+- **Standing-blocked** multi-carrier words (would-clear=0): `pack`, `compare`,
+  `wide`, `cite`, `mood`, `rowwise`.
+- **Awaiting human decision**: `pyac` (6 sole carriers), `pyash`.
+- **Gate false-positives**: `seek` (a `std::io::Seek` trait impl), `default` (Rust
+  `Default` trait impl), + fixture-string hits in `pyac-complexity.rs`.
+- **Collisions**: `sections` in `lector.rs`.
+- **Dead surfaces**: `gcd` (no dictionary entry at all), `worker`/`user`/`assistant`
+  (human senses), etc.
+
+## Rejected words (do not re-chase without new evidence)
+
+`end`, `prime`, `path`, `fail`, `record-entry`, `payload`, `field`, `scheduled`,
+`projection`, `postings`, `required`, `simple`, `reader`, `verb`, `marker`, `seal`,
+`load`, `text`, `execution`, `o'clock`, `repair-act`, `enumeration-book`, `coupled`,
+`truncated`, `grouped`/`size-sorted`, `identity-element`, `officially-allowed`,
+`identification-label`, `happening`/`an-occurrence-instance`, `versions`,
+`vehicle-window`, `nonfictional-article`, `catalog-item`, `routine-process`,
+`output-signal`/`outturn`, `outline-form`/`physical-composition`,
+`head-formation`/`directing`, `precautionary-measure`, `bare-minimum`/`unsheathed`,
+`time`, `system`, `project`, `occurrence`, `posting`, `gcd`, `iterate`, `terms`,
+`default`, `create`.
+
+## Do-not-regress (grounded C101–C112)
+
+`binary`, `dependency`, `odd`, `replace`, `write`, `sieve`, `hex`, `gloss`, `fetch`,
+`parity`, `sorted`, `identity`.
+
+## Multi-token renames (the next workstream)
+
+The bulk of remaining violations are **CO-CARRIERS**: the ungrounded token is owned
+by another ungrounded token in the same compound name. Grounding one word clears
+none of these. To reduce the gate, rename a **COMPOUND** name so every
+`_`-separated part is grounded — ground the co-carried pairs together. This is
+multi-token work: pick a compound, ground each ungrounded part individually (using
+`dict-view.sh` + the naming rule), update every call site, and verify the gate
+drop. The naming rule still applies: underscore separates words, a hyphen joins
+into ONE camelCase concept; every `_`-separated part grounded on its own; compound
+components root words, never grammar words.
