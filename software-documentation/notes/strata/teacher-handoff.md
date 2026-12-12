@@ -33,8 +33,27 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 04:16)
+## Current state (as of 2026-12-12 04:54)
 
+- **C95: PASS, gate 356 -> 355** (commit `fbc3fa2`, signed off; pre-sign-off
+  `b313b97`). Student chose `repository` (sole ungrounded token in
+  repository_dictionary, pyac.rs) -> `depositary` via `pwic tcas`
+  (*depositary*, "a facility where things can be deposited for storage or
+  safekeeping"; lexical forms include `repository` — C44 alignment, the
+  dictionary itself equates the two words). Full board sweep first: every
+  2+-sole-carrier blocked/standing; every un-swept 1-sole-carrier checked;
+  ~25 rejected candidates documented. **Strongest rival `load` ->
+  `vehicleLoading` (`psin hlo7t`) rejected as a reverse render trap** (the
+  computing definition matches `load_or_rebuild`, but the vehicle-specific
+  surface describes no code sense) — flagged for re-evaluation; it also
+  clears exactly 1 violation. **C59 rustfmt trap FIRED** (pyac.rs + its
+  #[path] submodules pyac_curation.rs/pyac_run.rs drift) and was fully
+  reverted — commit touches only the 1 intended file. Noted: pyac-complexity
+  fixture-string "violations" are fn-scanner artifacts inside string
+  literals; `seek` in vehicle_window.rs is `std::io::Seek` interface
+  (unrenameable). cited_concept_senses stays ["di"]. 5.0M student /
+  612.2k teacher. **Hot-list candidate** (verified non-duplicate):
+  repository -> `depositary` via `pwic tcas`.
 - **C94: PASS, gate 357 -> 356** (commit `93e1039`, signed off; pre-sign-off
   `bd53f4c`). Student chose `make` (sole ungrounded token in
   make_signatureMark_key, operation_registry.rs; zero prior rejections in the
@@ -291,7 +310,7 @@ it, and keeps going. The student does the renames; the teacher does not edit
   (reflex-term -> grounded-name hot list, blocked terms, discovery workflow).
 
 - branch: `dev-vocab`
-- naming gate: `found 356 violations` (teacher-verified after C94; `cargo test
+- naming gate: `found 355 violations` (teacher-verified after C95; `cargo test
   --release -q --test naming_gate -- --ignored`)
 - **C77: PASS, gate 382 -> 380** (commit `d82f911`, signed off; pre-sign-off
   `34de937`). Student chose `build` (sole ungrounded token in build_lookup +
