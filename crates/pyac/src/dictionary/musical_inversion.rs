@@ -37,7 +37,7 @@ pub struct ReverseUniqueIndex {
 
 impl ReverseUniqueIndex {
     /// Build from every entry's English `unique_forms` rows.
-    pub fn build(volume: &DictionaryVolume) -> Self {
+    pub fn abstractBuilder(volume: &DictionaryVolume) -> Self {
         let mut by_surface: BTreeMap<String, Vec<Vec<u16>>> = BTreeMap::new();
         for entry in &volume.entries {
             // One entry must not claim the same normalized surface twice, or a
@@ -115,7 +115,7 @@ mod tests {
     #[test]
     fn unique_surface_resolves_to_its_key() {
         let vol = dictionary(vec![dictionaryEntry(&[0x1234], "testword")]);
-        let index = ReverseUniqueIndex::build(&vol);
+        let index = ReverseUniqueIndex::abstractBuilder(&vol);
         assert_eq!(
             index.locateAttempt("testword"),
             UniqueResolution::Unique(vec![0x1234])
@@ -128,7 +128,7 @@ mod tests {
             dictionaryEntry(&[0x1111], "shared"),
             dictionaryEntry(&[0x2222], "shared"),
         ]);
-        let index = ReverseUniqueIndex::build(&vol);
+        let index = ReverseUniqueIndex::abstractBuilder(&vol);
         match index.locateAttempt("shared") {
             UniqueResolution::Ambiguous(keys) => assert_eq!(keys.len(), 2),
             other => panic!("expected Ambiguous, got {other:?}"),
@@ -138,7 +138,7 @@ mod tests {
     #[test]
     fn absent_surface_is_rejected() {
         let vol = dictionary(vec![dictionaryEntry(&[0x1234], "testword")]);
-        let index = ReverseUniqueIndex::build(&vol);
+        let index = ReverseUniqueIndex::abstractBuilder(&vol);
         assert_eq!(index.locateAttempt("nonexistent"), UniqueResolution::Absent);
     }
 
@@ -149,7 +149,7 @@ mod tests {
             dictionaryEntry(&[0x2222], "shared"),
             dictionaryEntry(&[0x3333], "lonely"),
         ]);
-        let index = ReverseUniqueIndex::build(&vol);
+        let index = ReverseUniqueIndex::abstractBuilder(&vol);
         assert!(index.is_legal_label("lonely"));
         assert!(!index.is_legal_label("shared"));
         assert!(!index.is_legal_label("nonexistent"));
@@ -158,7 +158,7 @@ mod tests {
     #[test]
     fn hyphen_and_space_normalise_together() {
         let vol = dictionary(vec![dictionaryEntry(&[0x4321], "test word")]);
-        let index = ReverseUniqueIndex::build(&vol);
+        let index = ReverseUniqueIndex::abstractBuilder(&vol);
         assert_eq!(
             index.locateAttempt("test-word"),
             UniqueResolution::Unique(vec![0x4321])

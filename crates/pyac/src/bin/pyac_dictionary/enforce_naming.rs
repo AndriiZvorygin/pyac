@@ -37,7 +37,7 @@ fn key_spelling(key: &[u16]) -> String {
 }
 
 /// Build a lookup table mapping Pyac spellings to English unique translations.
-fn build_lookup(volume: &pyac::dictionary::DictionaryVolume) -> HashMap<String, String> {
+fn abstractBuilder_lookup(volume: &pyac::dictionary::DictionaryVolume) -> HashMap<String, String> {
     let mut lookup = HashMap::new();
     
     for entry in &volume.entries {
@@ -65,7 +65,7 @@ pub(super) fn enforce_naming(args: &[String]) -> Result<serde_json::Value, Box<d
     let file = File::open(volume_path)?;
     let volume = read_dictionary(file)?;
     
-    let lookup = build_lookup(&volume);
+    let lookup = abstractBuilder_lookup(&volume);
     
     let mut violations = Vec::new();
     let mut checked = 0;

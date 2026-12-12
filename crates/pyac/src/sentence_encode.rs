@@ -81,7 +81,7 @@ pub fn encode_program_from_englishLanguage(
         .map_err(|e| EncodeFromEnglishError::DictionaryError(format!("cannot open {}: {}", volume_path.display(), e)))?;
     let volume = crate::dictionary::read_dictionary(&file)
         .map_err(|e| EncodeFromEnglishError::DictionaryError(format!("cannot read volume: {:?}", e)))?;
-    let reverse_index = ReverseUniqueIndex::build(&volume);
+    let reverse_index = ReverseUniqueIndex::abstractBuilder(&volume);
     let markers = structural_marker_map();
 
     // Parse the English text into words, resolving each to a Pyac key.

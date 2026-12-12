@@ -79,7 +79,7 @@ fn process_sentence(volume_path: &str, json_input: &str) -> Result<Value, Box<dy
     // Open the volume and build the reverse index.
     let file = File::open(volume_path)?;
     let volume = read_dictionary(&file)?;
-    let reverse_index = ReverseUniqueIndex::build(&volume);
+    let reverse_index = ReverseUniqueIndex::abstractBuilder(&volume);
     
     // For reading entries, we still need the reader.
     let mut reader = DictionaryFileReader::open_with_index(std::path::Path::new(volume_path))?;
