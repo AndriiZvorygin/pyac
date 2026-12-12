@@ -87,9 +87,12 @@ highest-leverage ungrounded word on the board) and reported BLOCKED after ~25 fa
 sweeps confirmed every candidate is a physical container/animal/group sense or a
 different computing sense. B8 already grounded the codelet-group sense as `cluster`;
 the remaining byte/value/hex packers have no fitting unique translation. This is not
-a miss — it is a real vocabulary gap finding. When high-leverage words are saturated,
-report BLOCKED with evidence rather than forcing a render trap. The duty file's
-explicit branch: "If nothing fits, report BLOCKED."
+a miss — it is a real vocabulary gap finding. C86 confirmed the same on `compare`
+(3 sole carriers): the functions return `std::cmp::Ordering` for sorting/binary-search
+(relative ORDER), while every dictionary comparison sense is likeness/similarity —
+a render trap, not a pass. When high-leverage words are saturated, report BLOCKED
+with evidence rather than forcing a render trap. The duty file's explicit branch:
+"If nothing fits, report BLOCKED."
 
 **The code's doc comments may already cite the word.** C25, C38, and C41 each
 found the affected code's doc comment already carrying the dictionary citation

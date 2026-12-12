@@ -33,7 +33,20 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 00:24)
+## Current state (as of 2026-12-12 00:36)
+
+- **C86: BLOCKED, gate 364 -> 364** (no commit; tree verified clean). Student
+  investigated `compare` — the highest-leverage NON-blocked word (3 sole carriers:
+  compare_lookup drives an index binary search; compare_signatureMark/_to_key) —
+  and ruled it a genuine vocabulary gap: all three return `std::cmp::Ordering`
+  (relative ORDER), while every dictionary comparison sense is likeness/similarity
+  (liken, likening, comparable-state, comparable-qualities,
+  similarity-based-comparison); gloss sweeps for order/arrange/rank/precede
+  returned no ordering-compare verb. Renaming would be a render trap (FAILURE per
+  duty file). Runners-up (reader/projection/postings/path/field/fail/end/
+  dependency) all fitless with evidence. Second BLOCKED after C71's `pack` — the
+  high-leverage board is saturated (blocked/type-names/proper-name). Finding
+  folded into the task file's BLOCKED paragraph.
 
 - **C85: PASS, gate 366 -> 364** (commit `ec5e78b`, signed off; pre-sign-off
   `d67c92b`). Student chose `visible` (sole ungrounded token in evaluate_visible +
