@@ -35,8 +35,18 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 18:25)
+## Current state (as of 2026-12-12 18:40)
 
+- **C119: PASS — SECOND FILE-SPLIT RUN.** Split
+  `tests/dependency_normalizer.rs` (93,082 B, 26 tests — the largest
+  over-limit file after C118) into a **5,248 B entry + 10 concern modules**
+  (4,200–13,846 B, all under limit). Nothing lost at a stronger bar than C118:
+  assertions 173 → 173, tests 26 → 26 with identical name set, and the student
+  **reconstructed the test region from the modules and diffed it byte-identical**
+  to the original. Only edit: 21 `super::super::` refs gained one `super::`.
+  Signed `80d2b7e`. Note: the 25 KB `semantics_runtime/dependency_normalizer.rs`
+  **source impl** is a separate file, deliberately untouched — next-run
+  candidate.
 - **C118: PASS — FIRST FILE-SPLIT RUN** (workstream pivot after C113/C115/C117
   exhausted the rename-driven gate approach at 315). Split
   `crates/pyac-vliw-core/src/semantics_runtime/tests/programlet_vectors.rs`
