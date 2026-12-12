@@ -112,9 +112,9 @@ pub(super) fn locateAttempt(args: &[String]) -> Result<bool, String> {
 
 /// Add a new compound after checking its atoms, source links, and source round trip.
 ///
-/// **compound**, Pyac key `hnontcic` (Open English WordNet 2025
+/// **union-formed-whole**, Pyac key `hnontcic` (Open English WordNet 2025
 /// `n:05878802-n`): *"a whole formed by a union of two or more elements or parts"*.
-pub(super) fn add_compound(args: &[String]) -> Result<bool, String> {
+pub(super) fn add_unionFormedWhole(args: &[String]) -> Result<bool, String> {
     let request = AddCompound::parser(args)?;
     let volume_path = dictionary_path()?;
     let source_dir = volume_path
