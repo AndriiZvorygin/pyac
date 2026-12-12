@@ -355,14 +355,14 @@ fn write_rebuilt_source(
 
 /// Link every unlinked content entry to the WordNet sense that fits it best.
 ///
-/// **link**, Pyac key `rwoc hl6n`: *"the means of connection between things linked in
+/// **series-link**, Pyac key `rwoc hl6n`: *"the means of connection between things linked in
 /// series"*. The candidate ranking lives in `pyac_linker`; this reads the volume,
 /// plans, optionally applies, and reports.
-pub(super) fn link(args: &[String]) -> Result<bool, String> {
+pub(super) fn seriesLink(args: &[String]) -> Result<bool, String> {
     if args.get(2).map(String::as_str) == Some("from")
         && args.get(3).map(String::as_str) == Some("wiktionary")
     {
-        return link_wiktionary(args);
+        return seriesLink_wiktionary(args);
     }
 
     let mut apply_changes = false;
@@ -627,7 +627,7 @@ pub(super) fn link(args: &[String]) -> Result<bool, String> {
 ///
 /// **delete**, Pyac key `dlas` (`pyash dict from pyac dlas`): *"cut or eliminate"*.
 ///
-/// The inverse of `link`. A citation and its gloss are one fact recorded twice — the
+/// The inverse of `seriesLink`. A citation and its gloss are one fact recorded twice — the
 /// link names the external sense, the gloss carries its text — so removing only one
 /// leaves an entry that cites a sense with no gloss, or glosses a sense it no longer
 /// cites. Both go.
@@ -970,7 +970,7 @@ pub(super) fn cite(args: &[String]) -> Result<bool, String> {
     Ok(true)
 }
 
-fn link_wiktionary(args: &[String]) -> Result<bool, String> {
+fn seriesLink_wiktionary(args: &[String]) -> Result<bool, String> {
     let mut apply_changes = false;
     let mut only: Option<String> = None;
     let mut index = 4;

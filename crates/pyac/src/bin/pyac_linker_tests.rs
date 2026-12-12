@@ -23,7 +23,7 @@ fn dictionaryEntry(key: u16) -> DictionaryVolumeEntry {
 }
 
 #[test]
-fn one_link_plan_cannot_assign_one_sense_to_two_entries() {
+fn one_seriesLink_plan_cannot_assign_one_sense_to_two_entries() {
     let directory = std::env::temp_dir().join(format!(
         "pyac-linker-plan-{}-{}",
         std::process::id(),

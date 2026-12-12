@@ -157,7 +157,7 @@ fn run(args: &[String]) -> Result<bool, String> {
         match args.get(1).map(String::as_str) {
             Some("search") => return curation::locateAttempt(args),
             Some("add") => return curation::add_compound(args),
-            Some("link") => return curation::link(args),
+            Some("link") => return curation::seriesLink(args),
             Some("unlink") => return curation::unlink(args),
             Some("cite") => return curation::cite(args),
             _ => {}
