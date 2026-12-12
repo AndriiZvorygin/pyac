@@ -94,6 +94,20 @@ a render trap, not a pass. When high-leverage words are saturated, report BLOCKE
 with evidence rather than forcing a render trap. The duty file's explicit branch:
 "If nothing fits, report BLOCKED."
 
+**Human decision (2026-12-12): Rust type names and Rust fundamental keywords are
+EXEMPT from the naming gate.** Tokens like `u16`, `u32`, `f32`, `f64`, `float`,
+`float64`, `uint32`, `bool`, `char`, `str`, `usize`, `isize`, and keywords like
+`type`, `impl`, `loop`, `match`, `use`, `return`, `self`, `ref`, `move`, `crate`,
+`super`, `mod`, `where`, `async`, `await`, `enum`, `struct`, `trait`, `static`,
+`const`, `pub`, `extern`, `break`, `continue`, `true`, `false`, `let`, `mut`,
+`union`, `macro_rules` are Rust's own vocabulary, not project vocabulary. Students
+must NOT try to ground these words, and a name whose only ungrounded tokens are
+exempt is not a violation to chase. The gate code will be updated to skip them
+(teacher implements this right after the current student run completes, so the
+metric does not shift mid-run); until then, treat these tokens as exempt in your
+board sweep. `pyac` itself is NOT exempt — it is a project name pending a
+separate human dictionary decision (C72).
+
 **The code's doc comments may already cite the word.** C25, C38, and C41 each
 found the affected code's doc comment already carrying the dictionary citation
 for the sense — `front_matter.rs` names `hyif hwus` (*front-matter*). Grep the

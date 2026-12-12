@@ -35,6 +35,24 @@ it, and keeps going. The student does the renames; the teacher does not edit
 
 ## Current state (as of 2026-12-12 05:21)
 
+- **HUMAN DECISION (2026-12-12, ~05:30 ET): Rust type names and Rust fundamental
+  keywords are EXEMPT from the naming gate.** "If it's a rust type name, or a
+  fundamental keyword of rust, then we can ignore those for the purpose of the
+  gate." Scope: primitive type names (`u8`..`u128`, `usize`, `isize`, `i8`..`i128`,
+  `f32`, `f64`, `bool`, `char`, `str`) plus the C-style numeric names the hot list
+  had grouped with them (`float`, `float64`, `uint32` — flagged here so the human
+  can veto; they are not strictly Rust), plus Rust keywords (`type`, `impl`,
+  `loop`, `match`, `use`, `return`, `self`, `ref`, `move`, `crate`, `super`,
+  `mod`, `where`, `async`, `await`, `enum`, `struct`, `trait`, `static`, `const`,
+  `pub`, `extern`, `break`, `continue`, `true`, `false`, `let`, `mut`, `union`,
+  `macro_rules`). `pyac` itself is NOT exempt — project name, separate pending
+  decision (C72). **Implementation pending**: the gate scanner (`naming_gate.rs`
+  stop-word list) gets the exemption + a re-measured baseline, but NOT until the
+  in-flight student (C98) lands — shifting the metric mid-run would corrupt its
+  before/after. Board impact estimate (grep of fn names): ~25 names carry Rust
+  type tokens (u16/u32/f32/f64/float/float64/uint32) and ~13 carry keyword tokens
+  (some keywords like `match`/`use`/`type` may already be grounded, so the true
+  delta is measured at implementation). Task file updated with the same policy.
 - **C97: PASS, gate 354 -> 353** (commit `a11b4ee`, signed off; pre-sign-off
   `f31ccc7`). Student chose `unlink` (sole ungrounded token in
   pyac_curation::unlink; the doc comment ALREADY cited `dlas`) ->
