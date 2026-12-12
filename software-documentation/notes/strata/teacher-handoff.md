@@ -35,8 +35,18 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 14:28)
+## Current state (as of 2026-12-12 14:45)
 
+- **C111: PASS, gate 319 -> 318** (commit `e3b5993`, signed off; TSV row in
+  `records/auto-rename.tsv`). Grounded `sorted` as `ordered` via `rwoc hlas`
+  (ordered, "disposed or placed in a particular kind of order"); **re-evaluation
+  win (C107 rule)** — C110 had bucketed `sorted` as a dead surface (looking only
+  at its literal surfaces `grouped`/`size-sorted`), but C111 re-examined the
+  broader ordering concept + found it grounded ("a dead literal surface is not a
+  dead word"). Renamed `intersect_sorted_keys` → `intersect_ordered_keys` + one
+  call site; doc comment in the "Pyac identifier" form (C99) so
+  `cited_concept_senses` stays `["di"]` (verified before/after). Passed over the
+  `hdif tyec` follow-up for a leaner diff (2 sites vs 4); it remains available.
 - **C110: PASS, gate 320 -> 319** (commit `6643f2d`, signed off; TSV row in
   `records/auto-rename.tsv`). Grounded `parity` as `comparisonBasis_probe` via
   `rwun` (comparison-basis, "a basis for comparison; a reference point against
