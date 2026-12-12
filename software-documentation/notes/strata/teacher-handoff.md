@@ -33,8 +33,24 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 01:29)
+## Current state (as of 2026-12-12 01:42)
 
+- **C90: PASS, gate 361 -> 360** (commit `e260fe0`, signed off; pre-sign-off
+  `71dc40d`). Student chose `translate` (sole ungrounded token in translate_word,
+  mind_call.rs) -> `interpret` via `ryan tyif` (*interpret*, "restate (words)
+  from one language into another language"; OEWN v:00961859-v exact-sense).
+  Three converging signals (C47): lexical form of `ryan tyif` (C44); exact-sense
+  link; the tree already uses the grounded `interpret_corpus` and
+  dictionary/interpret.rs is "Named after `ryan tyif`" — the key is already
+  cited, so the new citation cannot shift the "di" failure. Width-neutral
+  rename; rustfmt drift-folding reverted per C35/C59. LLM prompt, CLI dispatch
+  string, JSON fields unchanged. Rejected vehicle-window (physical pane vs
+  streaming buffer), dictionary-entry (projections not entries),
+  interpretation-of-thought, meaning-assigner, translatable-thing,
+  translation-without-rotation. 3.3M student / 602.8k teacher. **Hot-list
+  candidate**: translate -> `interpret` via `ryan tyif`. **Follow-ups still
+  open**: window -> `vehicleWindow` (definition-mismatch caveat), entries ->
+  `dictionaryEntry` (projection-sense caveat).
 - **C89: PASS, gate 362 -> 361** (commit `bc306d6`, signed off; pre-sign-off
   `a2887ca`). Student chose `link` (sole ungrounded token in fn link,
   pyac_curation.rs; the doc comment ALREADY cited `rwoc hl6n`) -> `seriesLink`
@@ -221,7 +237,7 @@ it, and keeps going. The student does the renames; the teacher does not edit
   (reflex-term -> grounded-name hot list, blocked terms, discovery workflow).
 
 - branch: `dev-vocab`
-- naming gate: `found 361 violations` (teacher-verified after C89; `cargo test
+- naming gate: `found 360 violations` (teacher-verified after C90; `cargo test
   --release -q --test naming_gate -- --ignored`)
 - **C77: PASS, gate 382 -> 380** (commit `d82f911`, signed off; pre-sign-off
   `34de937`). Student chose `build` (sole ungrounded token in build_lookup +
