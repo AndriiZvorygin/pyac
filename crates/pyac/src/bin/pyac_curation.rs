@@ -635,7 +635,7 @@ pub(super) fn seriesLink(args: &[String]) -> Result<bool, String> {
 /// The spelling resolves through [`orthodoxConforming_pyac_spelling`], the same lowering a
 /// lookup uses, so an entry can be named by any accepted spelling: joined or spaced,
 /// Pyac glyphs or IPA.
-pub(super) fn unlink(args: &[String]) -> Result<bool, String> {
+pub(super) fn dataDeletion(args: &[String]) -> Result<bool, String> {
     let mut apply_changes = false;
     let mut spelling: Option<String> = None;
     let mut dataset: Option<String> = None;

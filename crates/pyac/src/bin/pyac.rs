@@ -158,7 +158,7 @@ fn run(args: &[String]) -> Result<bool, String> {
             Some("search") => return curation::locateAttempt(args),
             Some("add") => return curation::add_unionFormedWhole(args),
             Some("link") => return curation::seriesLink(args),
-            Some("unlink") => return curation::unlink(args),
+            Some("unlink") => return curation::dataDeletion(args),
             Some("cite") => return curation::cite(args),
             _ => {}
         }
