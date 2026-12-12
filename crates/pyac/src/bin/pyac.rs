@@ -342,13 +342,13 @@ fn dictionary_path() -> Result<PathBuf, String> {
     }
 
     if let Ok(current_dir) = env::current_dir()
-        && let Some(path) = repository_dictionary(&current_dir)
+        && let Some(path) = depositary_dictionary(&current_dir)
     {
         return Ok(path);
     }
     if let Ok(executable) = env::current_exe() {
         let executable = executable.canonicalize().unwrap_or(executable);
-        if let Some(path) = repository_dictionary(&executable) {
+        if let Some(path) = depositary_dictionary(&executable) {
             return Ok(path);
         }
     }
@@ -367,7 +367,11 @@ fn dictionary_path() -> Result<PathBuf, String> {
     Err("dictionary volume not found; see `pyac --help`".to_owned())
 }
 
-fn repository_dictionary(start: &Path) -> Option<PathBuf> {
+/// **depositary**, Pyac key `pwic tcas` (Open English WordNet 2025
+/// `n:03182015-n`): *"a facility where things can be deposited for storage or
+/// safekeeping"*. Walks `start`'s ancestor directories for the
+/// `dictionary/reference.pyac` volume kept in a source checkout.
+fn depositary_dictionary(start: &Path) -> Option<PathBuf> {
     start
         .ancestors()
         .map(|ancestor| ancestor.join("dictionary/reference.pyac"))
