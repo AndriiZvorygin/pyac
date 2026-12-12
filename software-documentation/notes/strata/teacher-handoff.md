@@ -35,8 +35,15 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 10:50)
+## Current state (as of 2026-12-12 11:20)
 
+- **C103: PASS, gate 328 -> 327** (commit `270e705`, signed off; TSV row in
+  `records/auto-rename.tsv`). Grounded `odd` as `oddInteger` via `drik hnuc`
+  (odd-integer, "not divisible by two"); **would-clear=1 single-carrier win** —
+  `odd_part` -> `oddInteger_part` in `pyac-mantissa-base.rs` (sole carrier,
+  cleared). `prime` correctly declined (covered_primes is a collection; a
+  singular grounded form would misrepresent it). `cited_concept_senses` stays
+  `["di"]`.
 - **C102: PASS, gate 330 -> 328** (commit `e13898c`, signed off; TSV row in
   `records/auto-rename.tsv`). Grounded `dependency` as `contingentDependency` via
   `drat` (contingent-dependency, "be contingent upon"); **+2 play** — 4 fn renames
