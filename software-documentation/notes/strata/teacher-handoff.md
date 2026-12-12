@@ -35,8 +35,18 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 10:35)
+## Current state (as of 2026-12-12 10:50)
 
+- **C102: PASS, gate 330 -> 328** (commit `e13898c`, signed off; TSV row in
+  `records/auto-rename.tsv`). Grounded `dependency` as `contingentDependency` via
+  `drat` (contingent-dependency, "be contingent upon"); **+2 play** — 4 fn renames
+  + 4 call sites across `codelets.rs`/`dispatch.rs`/`formal_event.rs` (sole
+  carriers cleared). **Teacher accepted the fit** C101 flagged borderline,
+  overriding the C86/C91/C99 quick "fitless" listings: `drat` is the general
+  domain-neutral depend relation, and grounding a domain instance (VLIW
+  data-flow dependency) with the general-sense atom is the repo's atom/compound
+  doctrine. `record_dependency_waves` left untouched (core trait method;
+  pyac-vliw-core outside the gate scan). `cited_concept_senses` stays `["di"]`.
 - **C101: PASS, gate 331 -> 330** (commit `1e32ac4`, signed off; TSV row in
   `records/auto-rename.tsv`, log commit `5ac7c77`). Grounded `binary` as
   `binaryProgram` via `byin hrom` (binary-program, "a pre-compiled, pre-linked
