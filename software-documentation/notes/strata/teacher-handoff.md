@@ -35,8 +35,18 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 09:20)
+## Current state (as of 2026-12-12 10:35)
 
+- **C101: PASS, gate 331 -> 330** (commit `1e32ac4`, signed off; TSV row in
+  `records/auto-rename.tsv`, log commit `5ac7c77`). Grounded `binary` as
+  `binaryProgram` via `byin hrom` (binary-program, "a pre-compiled, pre-linked
+  program that is ready to run"); sole carrier `binary_byte` ->
+  `binaryProgram_byte` in `pyac-dictionary.rs`. Declined this run: `dependency`
+  (would-clear=2; only candidate `contingent-dependency` = "be contingent upon"
+  is a borderline fit for VLIW data/executive flow) and `end` (would-clear=2;
+  divergent senses). **`dependency` -> `contingentDependency` is the flagged
+  next +2 play pending teacher acceptance.** Doc comments use the spec's "Pyac
+  identifier" form — `cited_concept_senses` stays `["di"]`.
 - **Wave-compounds workstream: BOTH compounds landed + verified.**
   - `hzat hzak` (tide-shake, unique `wind-rippled`) — commit `04434e9`. MOVE per
     human confirmation: sense *"shaken into waves or undulations as by wind"* +
