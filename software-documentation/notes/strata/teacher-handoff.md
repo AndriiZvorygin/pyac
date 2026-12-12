@@ -35,8 +35,26 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 16:05)
+## Current state (as of 2026-12-12 17:30)
 
+- **C116: PASS, gate 316 → 315** — **FIRST INDIVIDUAL-BRANCH MULTI-TOKEN RENAME**
+  (after C115 found the join branch exhausted: zero hyphenated joins available).
+  Grounded the co-carried tokens `analyze` + `coverage` SEPARATELY (not via a
+  join): `analyze` → `examine` via `hzi7n` (the tree's pre-existing grounding for
+  analyze, carried gate-passing in `query.rs` + cited in AGENTS.md — completing
+  the existing convention beats coining, C47); `coverage` → `coverageExtent` via
+  `tyun kwak` (already carried in `pyac-mantissa-base.rs` for the same definition;
+  separate binaries, no shared namespace, C36 per-site check passes; one general
+  definition spanning two domains is C102's endorsed pattern). Renamed
+  `analyze_definition_coverage` → `examine_definition_coverageExtent` + its one
+  call site (bin/analyze-definition-coverage.rs). Added the grounding doc comment
+  in the "Pyac identifier" citation form (C99 tactic); the `["di"]` failure is
+  verified undisturbed. Surveyed ~40 tokens across ~30 compounds. Rejected with
+  evidence: `wave` (physical senses only), `atomic` (chemistry senses only),
+  `groups` (render trap), `grounding` (electrical only), `violations` (dead
+  surface). Gate 316→315, 634→632 ungrounded tokens. **The individual branch is
+  open**: co-carried tokens inside multi-token names are fresh candidates (C113
+  only surveyed sole carriers).
 - **C114: PASS, gate 317 → 316** — **FIRST MULTI-TOKEN RENAME** (new workstream
   opened after C113's structural floor). Grounded the co-carrier pair `design` +
   `specification` together via `pfif` (unique translation `design-specification`,
