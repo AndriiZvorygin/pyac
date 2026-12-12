@@ -33,8 +33,18 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-11 23:02)
+## Current state (as of 2026-12-11 23:21)
 
+- **C82: PASS, gate 372 -> 370** (commit `4ae96cb`, signed off; pre-sign-off
+  `993bddb`). Student chose `lexical` (sole ungrounded token in
+  lexical_wordForm_for_key + lexical_form) -> `wordForm` via `tlat hfam`
+  (*word-form*). This RE-EVALUATED C81's dead-literal-surface verdict under the
+  C9/C42 rule ("a dead literal surface is not a dead word") — the second
+  successful reopen after C80's `apply`. Completes the C70 `wordForm` convention
+  and aligns with the `tlat hfam` citation the reader doc already carried.
+  Redundant token folded (C38 precedent); no new citation; cited_concept_senses
+  stays ["di"]. `LexicalForm` struct untouched (gate scans fn names; 15-file
+  rename is a separate follow-up). 4.4M student / 300.8k teacher.
 - **C81: PASS, gate 373 -> 372** (commit `7bcddaa`, signed off; pre-sign-off
   `028b2fb`). Student chose `definitions` (sole ungrounded token in
   locateAttempt_definitions; doc comment already cited `pcat nyif`) ->
@@ -110,7 +120,7 @@ it, and keeps going. The student does the renames; the teacher does not edit
   (reflex-term -> grounded-name hot list, blocked terms, discovery workflow).
 
 - branch: `dev-vocab`
-- naming gate: `found 372 violations` (teacher-verified after C81; `cargo test
+- naming gate: `found 370 violations` (teacher-verified after C82; `cargo test
   --release -q --test naming_gate -- --ignored`)
 - **C77: PASS, gate 382 -> 380** (commit `d82f911`, signed off; pre-sign-off
   `34de937`). Student chose `build` (sole ungrounded token in build_lookup +
