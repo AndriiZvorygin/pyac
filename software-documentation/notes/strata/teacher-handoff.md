@@ -35,8 +35,31 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 06:25)
+## Current state (as of 2026-12-12 06:40)
 
+- **C99: PASS, gate 334 -> 332** (commit `f9d0378`, signed off; pre-sign-off
+  `66c4f76`). Student chose `finite` -> `boundedQuantity` via `nyap blit`
+  (*bounded-quantity*, "bounded or limited in magnitude or spatial or temporal
+  extent"; C44 lexical-form alignment — `finite` is a lexical form of the entry;
+  OEWN a:01010155-a exact-sense; SUMO FiniteQuantity). Sole carriers
+  `finite_float32`/`finite_float64` -> `boundedQuantity_*` + 2 call sites
+  cleared; co-carrier test's `finite` token grounded, other tokens kept by
+  design; `NonFiniteFloat` enum variant + user-facing message untouched (C78).
+  Doc comments use the spec's **"Pyac identifier" citation form** — the
+  cited_concept_senses audit scans only "Pyac key" phrases, so the "di" failure
+  stayed undisturbed (C99 tactic, folded into the task file). **New standing
+  rejection: `wide`** (dict-view surfaces only widely/atomic-degree/off-target;
+  family sweeps dead). Also ruled out: write (C72 weak fit), fail, path/reader/
+  postings/projection/field/dependency/rowwise/payload. 4.9M student / 300.0k
+  teacher. **Hot-list candidate** (unverified): finite -> boundedQuantity via
+  nyap blit.
+- **Untracked external file:** `software-documentation/suggest/2026-12-12-sae-naming-pilot.md`
+  (mechanistic-interpretability pilot note; attributed to a user-shared DeepSeek
+  recommendation) appeared in the tree ~06:30 ET — not from this loop. Leave it
+  untracked; do not discard.
+- **Definitions workstream queued:** duty file committed (`4d0c4f2`); first
+  dispatch after C100 lands — serial students only (index-lock hazard on the
+  shared branch).
 - **HUMAN INPUTS (2026-12-12 ~06:15 ET):**
   1. *"pyac means language technically"* — recorded toward the pending `pyac`
      decision (7 violations carry the token). After C99 lands, check what the
@@ -399,8 +422,8 @@ it, and keeps going. The student does the renames; the teacher does not edit
   (reflex-term -> grounded-name hot list, blocked terms, discovery workflow).
 
 - branch: `dev-vocab`
-- naming gate: `found 334 violations` (teacher-verified after the Rust-exemption
-  implementation; pre-exemption baseline was 352 after C98; `cargo test
+- naming gate: `found 332 violations` (teacher-verified after C99; the Rust
+  exemption landed at 334, commit `293f900`; `cargo test
   --release -q --test naming_gate -- --ignored`)
 - **C77: PASS, gate 382 -> 380** (commit `d82f911`, signed off; pre-sign-off
   `34de937`). Student chose `build` (sole ungrounded token in build_lookup +

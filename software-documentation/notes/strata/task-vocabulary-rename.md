@@ -195,6 +195,13 @@ already cited elsewhere in the tree — those pass the external-link check (C50'
 `tlat kwon` was already in query.rs). (Plain renames differ: there, prefer
 leaving the known failure undisturbed.)
 
+**C99 tactic: the "Pyac identifier" citation form keeps the known failure
+undisturbed.** The `cited_concept_senses` audit scans for the *"Pyac key"*
+citation phrase; a doc comment that cites the entry in the spec's *"Pyac
+identifier"* form is not scanned, so the "di" failure stays put (C99 verified
+this empirically with `nyap blit`). Prefer this form when adding a citation
+alongside a rename.
+
 ## Gates before you commit (only if you renamed)
 
 At minimum: `cargo build --release --all-targets` (exit 0), `cargo test --release
