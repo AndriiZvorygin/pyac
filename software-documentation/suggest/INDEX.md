@@ -14,6 +14,7 @@ Running log of articles, suggestions, and documents sorted through. Each entry l
 | 2026-12-11 | NCM (Next-Concept Modeling) — real research (Stanford Hazy + Together AI), accurate numbers, hype framing on 2-month-old news | [X post @thesupermannx](https://x.com/thesupermannx/status/2131328490280493343) + [arXiv 2610.14162](https://arxiv.org/abs/2610.14162) | sorted | [2026-12-11-ncm-next-concept-modeling.md](2026-12-11-ncm-next-concept-modeling.md) |
 | 2026-12-12 | Unsloth GGUF fine-tuning — real, freshly announced, unusually faithful; every claim traces to official docs | [X post @heRiverYY](https://x.com/heRiverYY/status/2131531980801995241) + [Unsloth docs gguf-training](https://unsloth.ai/docs/get-started/fine-tuning-llms-guide/gguf-training) | sorted | [2026-12-12-unsloth-gguf-training.md](2026-12-12-unsloth-gguf-training.md) |
 | 2026-12-12 | Mechanistic-interpretability pilot — smallest model + tooling, reconciled (deepseek's rec + my verification); Qwen-Scope & mi-crow real | DeepSeek rec + SearXN verification (Qwen-Scope arXiv 2605.11887, mi-crow/Kaniasty) | sorted | [2026-12-12-sae-naming-pilot.md](2026-12-12-sae-naming-pilot.md) |
+| 2026-12-12 | Gemma Scope feature map — claimed Gemma-2 features; general pattern (layer 12 = abstract) verified, specific IDs/numbers unverified | AI-generated content + SearXN verification | sorted | [2026-12-12-gemma-scope-feature-map.md](2026-12-12-gemma-scope-feature-map.md) |
 
 ## Status legend
 - `captured` — raw notes saved
