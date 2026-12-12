@@ -108,9 +108,11 @@ fn register_builtins(_reg: &mut OperationRegistry) {
     // reg.handlers.insert(mind_signature_key(), Box::new(handle_mind_call));
 }
 
-/// Build an [`OperationSignatureKey`] from its components.
-/// This is a convenience wrapper since the key constructor sorts arguments.
-pub fn make_signatureMark_key(
+/// **construction-act**, Pyac key `hxik plit` (Open English WordNet 2025
+/// `n:00912746-n`, `v:01658171-v`): *"the act of constructing something"*.
+/// Builds an [`OperationSignatureKey`] from its components; this is a convenience
+/// wrapper since the key constructor sorts arguments.
+pub fn constructionAct_signatureMark_key(
     verb: Vec<u16>,
     mood: Vec<u16>,
     arguments: Vec<ArgumentSlot>,
@@ -140,8 +142,13 @@ mod tests {
             noun_class: vec![0x5678],
         };
 
-        let key1 = make_signatureMark_key(vec![0xe8c9], vec![0x5217], vec![arg_a.clone(), arg_b.clone()]);
-        let key2 = make_signatureMark_key(vec![0xe8c9], vec![0x5217], vec![arg_b, arg_a]);
+        let key1 = constructionAct_signatureMark_key(
+            vec![0xe8c9],
+            vec![0x5217],
+            vec![arg_a.clone(), arg_b.clone()],
+        );
+        let key2 =
+            constructionAct_signatureMark_key(vec![0xe8c9], vec![0x5217], vec![arg_b, arg_a]);
 
         // Both should produce the same sorted key.
         assert_eq!(key1, key2);
