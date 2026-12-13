@@ -164,3 +164,5 @@ ts	level	run	before	after	status	commit	note
 2026-12-13T00:31:38-05:00	high	C140-projection	313	313	BLOCKED	none	BLOCKED — word 'projection' (6 gate ids). True gap: dictionary has matrix-addition/inversion but NO matrix-multiplication/matrix-product compound. 2 sole carriers would clear if human grounds one.
 2026-12-13T01:56:35-05:00	high	C141-shared	313	312	PASS	5c0d7c2	PASS — shared to sharedPossession (su hzac pwic, have in common), 5 ids, would-clear=0, -5 tokens
 2026-12-13T01:56:35-05:00	high	C142-profile	313	312	PASS	5c0d7c2	PASS — profile to metadata (hze2t, data about data), 5 ids, 1 sole CLEARED, -1 violation -5 tokens, first violation-clearing rename
+2026-12-13T02:29:00-05:00	high	C143-row	312	312	PASS	6428ad4	PASS — row to sentence (djes) for source-record sense, 3 ids, -3 tokens, 2 BLOCKED (index-record/matrix-row)
+2026-12-13T02:31:05-05:00	high	C141-shared	313	312	PASS	73632ec	PASS — shared to sharedPossession (su hzac pwic, have in common), 5 ids, would-clear=0, -5 tokens
