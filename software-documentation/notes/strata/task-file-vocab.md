@@ -222,6 +222,28 @@ bare or compound). Lessons:
   decision (new entry/compound, or route through cluster/packer-family words)
   can clear the carriers.
 
+## What C130 proved (fold this in)
+
+C130 researched `mark` → verdict **ALREADY-EXISTS** (`tyec hye7t` /
+`tagging-label` "attach a tag or label to" + `htis tyec` / `make-a-mark`).
+Lessons:
+
+- **Compound-only grounding confirmed a FIFTH time** (C123 wave-dispatch,
+  C126 record-entry, C127 data-arrangement-format, C128 failed-event, C130
+  tagging-label/make-a-mark): entries ground their COMPOUND unique-translation
+  form, never the bare token.
+- **Carrier census needs the gate's scan scope**: the gate scans
+  `crates/pyac/src` only and skips `test_`-prefixed fns. C130 found exactly
+  two fn names carrying `mark` — one gate-checked co-carrier + one
+  pyac-vliw-core test fn outside the scan. Census per the gate's actual scope.
+- **Survey corrections compound**: old A8 was partially stale (`label` DOES fit
+  via `tyec hye7t`); needed-vocabulary Group C's "gloss itself IS grounded" is
+  WRONG — `gloss` and `glosses` are both ungrounded. Correct these as you go.
+- **Verdict tally**: wave ALREADY-EXISTS, atomic GAP, violation GAP, record
+  ALREADY-EXISTS, layout ALREADY-EXISTS, failure ALREADY-EXISTS, pack GAP,
+  mark ALREADY-EXISTS. `mark_unique_glosses` fails on `mark`+`glosses` — fix
+  is identifier-side (human/rename loop), recorded not chased.
+
 ## Concept queue (in priority order)
 
 1. `wave` — VLIW ready-wave: a batch of instructions ready for execution.
