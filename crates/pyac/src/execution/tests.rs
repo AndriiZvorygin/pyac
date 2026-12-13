@@ -59,7 +59,7 @@ fn decode_little_endian_constituentUnit_and_round_trips() {
 }
 
 #[test]
-fn rejects_invalid_headers_with_stable_codes() {
+fn refusal_invalid_headers_with_stable_codes() {
     let bytes = encode_pack(&[ONE_PLUS]).expect("fixture fits");
 
     // The header is a Pyac sentence, so a wrong subject word is a wrong header.
@@ -80,7 +80,7 @@ fn rejects_invalid_headers_with_stable_codes() {
 }
 
 #[test]
-fn rejects_truncation() {
+fn refusal_truncation() {
     // The header states no count, so truncation is caught by the file length rather
     // than by a declared number agreeing with itself.
     let bytes = encode_pack(&[ONE_PLUS]).expect("fixture fits");

@@ -166,7 +166,7 @@ mod tests {
     }
 
     #[test]
-    fn rejects_constituentUnit_after_a_storage_payload() {
+    fn refusal_constituentUnit_after_a_storage_payload() {
         let mut codelets = vec![
             [0x0001, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
             // num 0 from num 4 to po as be kcot kyut def

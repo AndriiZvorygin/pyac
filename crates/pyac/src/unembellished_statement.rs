@@ -395,7 +395,7 @@ mod tests {
     }
 
     #[test]
-    fn rejects_non_boundedQuantity_float_vector_elements() {
+    fn refusal_non_boundedQuantity_float_vector_elements() {
         let codelet: [u16; WORDS_PER_CODELET] = [
             0x00c1, 0xd11d, 0, 0x7f80, 0, 0, 0x245e, 0x217e, 0, 0, 0, 0, 0, 0, 0, 0,
         ];
@@ -445,7 +445,7 @@ mod tests {
     }
 
     #[test]
-    fn rejects_a_timestamp_constituentUnit_with_a_broken_head() {
+    fn refusal_a_timestamp_constituentUnit_with_a_broken_head() {
         let mut broken = DATE_CODELET;
         broken[0] = 0x0019;
         let error = decode_timestamp(&broken).expect_err("the head must match the layout");
@@ -453,7 +453,7 @@ mod tests {
     }
 
     #[test]
-    fn rejects_a_literal_with_a_noisy_tail() {
+    fn refusal_a_literal_with_a_noisy_tail() {
         let mut noisy = VECTOR_CODELET;
         noisy[7] = 1;
         let error = decode_vector(&noisy).expect_err("the tail must be zero");

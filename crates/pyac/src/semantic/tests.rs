@@ -23,7 +23,7 @@ mod tests {
     }
 
     #[test]
-    fn keeps_saturation_and_rejects_noisy_tail() {
+    fn keeps_saturation_and_refusal_noisy_tail() {
         let mut saturated = ONE_PLUS;
         saturated[2] = u16::MAX;
         saturated[5] = 1;
