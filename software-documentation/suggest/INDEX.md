@@ -16,6 +16,7 @@ Running log of articles, suggestions, and documents sorted through. Each entry l
 | 2026-12-12 | Mechanistic-interpretability pilot — smallest model + tooling, reconciled (deepseek's rec + my verification); Qwen-Scope & mi-crow real | DeepSeek rec + SearXN verification (Qwen-Scope arXiv 2605.11887, mi-crow/Kaniasty) | sorted | [2026-12-12-sae-naming-pilot.md](2026-12-12-sae-naming-pilot.md) |
 | 2026-12-12 | Gemma Scope feature map — claimed Gemma-2 features; general pattern (layer 12 = abstract) verified, specific IDs/numbers unverified | AI-generated content + SearXN verification | sorted | [2026-12-12-gemma-scope-feature-map.md](2026-12-12-gemma-scope-feature-map.md) |
 | 2026-12-12 | iWSP → IwspEvaluator → Gate-5 — repo already built the evaluation half; generation half (agent writes Pyac weight-programs) is the gap | arXiv 2611.18114 (verified) + repo design-handoff/IwspEvaluator | sorted | [2026-12-12-iwsp-iwspevaluator-gate5.md](2026-12-12-iwsp-iwspevaluator-gate5.md) |
+| 2026-12-13 | Semantic Gravity Fields (SGF) — tweet accurate on every number; "solved!" overstates single-author v1 on 2B model; 19 MB state at 4M context is real | [X post @swarogan](https://x.com/swarogan/status/2132071710950085093) + [arXiv 2612.17084](https://arxiv.org/abs/2612.17084) (verified) | sorted | [2026-12-13-semantic-gravity-fields.md](2026-12-13-semantic-gravity-fields.md) |
 
 ## Status legend
 - `captured` — raw notes saved
