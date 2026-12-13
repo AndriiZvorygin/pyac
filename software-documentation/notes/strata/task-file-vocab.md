@@ -83,6 +83,25 @@ C123 researched `wave` → verdict **ALREADY-EXISTS** (`hzat hfat` /
 - **Two-tier rule works**: no citation paperwork needed for existing senses;
   the entry's own source links suffice (verify they resolve).
 
+## What C124 proved (fold this in)
+
+C124 researched `atomic` → verdict **GAP** (all-or-nothing sense confirmed
+missing; 3 keys all plain-form-only; metaphor route 0 matches). Lessons:
+
+- **GAP verdicts are valuable** — they stop the next student from re-chasing.
+  Record do-not-re-chase evidence (keys checked, searches run, why nothing fits).
+- **Trust measurement over stale lists**: `write` was measured un-grounded by
+  the gate's own grounding command, despite appearing on earlier survey
+  "grounded" lists. Measure current state before trusting any survey.
+- **Multi-token identifiers can't be cleared by one concept**: `atomic_write`
+  fails on BOTH `atomic` and `write`. A vocabulary-only fix for one token
+  doesn't clear the identifier unless every token is grounded. Record this
+  per concept — it changes which concepts are worth researching.
+- **Published grounding as data, not proposal**: when a concept is missing but
+  published CS usage exists (e.g. Wikipedia Linearizability for atomicity),
+  record the citation for a future human decision — do NOT propose a compound
+  without verified roots (rule 4).
+
 ## Concept queue (in priority order)
 
 1. `wave` — VLIW ready-wave: a batch of instructions ready for execution.
