@@ -172,3 +172,4 @@ ts	level	run	before	after	status	commit	note
 2026-12-13T03:50:54-05:00	high	C145-frame	312	311	PASS	ece2474	PASS — frame to framedEnclosure (blit tram), 5 ids, 1 violation CLEARED, -5 tokens
 2026-12-13T04:45:33-05:00	high	C147-one	308	307	PASS	804c3ae	PASS — one to unitOne (hyik, unit-one, smallest whole number), 8 tokens, 1 violation CLEARED (sole carrier), -8 tokens
 2026-12-13T04:45:33-05:00	high	C149-translations	308	308	BLOCKED	none	BLOCKED — translations (6 ids, co-carriers). No batch/many/translation compound exists; singular translation misrepresents collection (C103/C104). Would need human-grounded translation-batch compound.
+2026-12-13T05:13:01-05:00	high	C148-pyac	307	301	PASS	2bd223e	PASS — pyac to linguisticCommunicationProcess (unique translation of Pyac key pyac at kwon/py.pya:164), 7 ids, 6 sole carriers CLEARED (co-carrier correction), -6 violations -7 tokens. Generalization flagged for human review.
