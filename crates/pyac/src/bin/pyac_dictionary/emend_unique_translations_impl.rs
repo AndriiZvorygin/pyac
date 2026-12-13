@@ -11,9 +11,10 @@ use std::path::Path;
 
 /// Fix unique translation violations in the dictionary source files.
 ///
-/// This tool ensures each entry has exactly one unique translation that best
-/// matches its definition.
-pub(super) fn fix_unique_translations_impl(
+/// **emend**, Pyac identifier `mruk hrum`: *"make improvements or corrections
+/// to"*. This tool ensures each entry has exactly one unique translation that
+/// best matches its definition.
+pub(super) fn emend_unique_translations_impl(
     args: &[String],
 ) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 2) {

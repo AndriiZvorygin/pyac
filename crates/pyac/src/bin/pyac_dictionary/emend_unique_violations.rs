@@ -11,13 +11,14 @@ use std::fs;
 
 /// Fix unique translation violations in the dictionary.
 ///
-/// This tool ensures each entry has exactly one unique translation and that no two
-/// entries share the same unique translation.
-pub(super) fn fix_unique_violations(
+/// **emend**, Pyac identifier `mruk hrum`: *"make improvements or corrections
+/// to"*. This tool ensures each entry has exactly one unique translation and
+/// that no two entries share the same unique translation.
+pub(super) fn emend_unique_violations(
     args: &[String],
 ) -> Result<Value, Box<dyn std::error::Error>> {
     if args.len() >= 2 && args[1] == "--apply" {
-        return apply_fixes(&args[2..]);
+        return apply_emendation(&args[2..]);
     }
     
     analyze_violations(args)
@@ -130,8 +131,11 @@ fn signifyMeaning_dictionaryEntry(key: &[u16]) -> Result<String, String> {
     Ok(result)
 }
 
-/// Apply fixes for unique translation violations.
-fn apply_fixes(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
+/// Apply emendations for unique translation violations.
+///
+/// **emendation**, Pyac identifier `hrok hrum`: *"a correction by emending"*.
+/// Applies the corrections for unique translation violations.
+fn apply_emendation(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 1) {
         return Err("Usage: fix-unique-violations --apply <dictionary-directory>".into());
     }

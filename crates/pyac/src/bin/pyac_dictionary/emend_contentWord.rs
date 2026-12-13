@@ -7,7 +7,12 @@
 use super::*;
 use std::collections::HashMap;
 
-pub(super) fn fix_root_words(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
+/// **emend**, Pyac identifier `mruk hrum`: *"make improvements or corrections
+/// to"*. Rewrites the unique translations of **content-word**, Pyac identifier
+/// `tlat nyif` (*"a word to which an independent meaning can be assigned"*),
+/// entries to their proper full English translations, so they do not take the
+/// short grammar-word equivalents reserved for grammar words.
+pub(super) fn emend_contentWord(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     if args.len() != 2 {
         return Err(instructionalMessage().into());
     }

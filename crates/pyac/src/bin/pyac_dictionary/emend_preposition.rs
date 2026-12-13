@@ -8,7 +8,12 @@
 use super::*;
 use std::collections::HashMap;
 
-pub(super) fn fix_prepositions(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
+/// **emend**, Pyac identifier `mruk hrum`: *"make improvements or corrections
+/// to"*. Rewrites the unique translations of case-marker entries to their
+/// English **preposition**, Pyac identifier `psi2s` (*"a function word that
+/// combines with a noun or pronoun or noun phrase to form a prepositional
+/// phrase"*), so spatial/grammatical case markers read as prepositions.
+pub(super) fn emend_preposition(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     if args.len() != 2 {
         return Err(instructionalMessage().into());
     }

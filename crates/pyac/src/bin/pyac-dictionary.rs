@@ -23,20 +23,20 @@ mod source;
 mod unique_forms;
 #[path = "pyac_dictionary/mark_unique_glosses.rs"]
 mod mark_unique_glosses;
-#[path = "pyac_dictionary/fix_unique_translations.rs"]
-mod fix_unique_translations;
+#[path = "pyac_dictionary/emend_unique_translations.rs"]
+mod emend_unique_translations;
 #[path = "pyac_dictionary/decode_to_english.rs"]
 mod decode_to_english;
 #[path = "pyac_dictionary/substituted_grammar_unique.rs"]
 mod substituted_grammar_unique;
 #[path = "pyac_dictionary/emend_grammar_unique.rs"]
 mod emend_grammar_unique;
-#[path = "pyac_dictionary/fix_root_words.rs"]
-mod fix_root_words;
-#[path = "pyac_dictionary/fix_prepositions.rs"]
-mod fix_prepositions;
-#[path = "pyac_dictionary/fix_unique_violations.rs"]
-mod fix_unique_violations;
+#[path = "pyac_dictionary/emend_contentWord.rs"]
+mod emend_contentWord;
+#[path = "pyac_dictionary/emend_preposition.rs"]
+mod emend_preposition;
+#[path = "pyac_dictionary/emend_unique_violations.rs"]
+mod emend_unique_violations;
 #[path = "pyac_dictionary/lookup_dictionaryEntry.rs"]
 mod lookup_dictionaryEntry;
 #[path = "pyac_dictionary/duplicate_groups.rs"]
@@ -171,12 +171,12 @@ fn implement(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
         "criterion" => checks::criterion(args)?,
         "attach-unique-forms" => unique_forms::attach_unique_forms(args)?,
         "mark-unique-glosses" => mark_unique_glosses::mark_unique_glosses(args)?,
-        "fix-unique-translations" => fix_unique_translations::fix_unique_translations(args)?,
+        "fix-unique-translations" => emend_unique_translations::emend_unique_translations(args)?,
         "replace-grammar-unique" => substituted_grammar_unique::substituted_grammar_unique(args)?,
         "fix-grammar-unique" => emend_grammar_unique::emend_grammar_unique(args)?,
-        "fix-root-words" => fix_root_words::fix_root_words(args)?,
-        "fix-prepositions" => fix_prepositions::fix_prepositions(args)?,
-        "fix-unique-violations" => fix_unique_violations::fix_unique_violations(args)?,
+        "fix-root-words" => emend_contentWord::emend_contentWord(args)?,
+        "fix-prepositions" => emend_preposition::emend_preposition(args)?,
+        "fix-unique-violations" => emend_unique_violations::emend_unique_violations(args)?,
         "decode-to-english" => decode_to_english::decode_to_englishLanguage(args)?,
         "lookup-entry" => lookup_dictionaryEntry::lookup_dictionaryEntry(args)?,
         "duplicate-groups" => duplicate_groups::duplicate_groups(args)?,

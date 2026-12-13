@@ -8,10 +8,11 @@ use unicode_normalization::UnicodeNormalization;
 
 /// Fix entries with multiple unique translations by keeping only the first one.
 ///
-/// **fix unique translations**: scan the dictionary for entries with multiple
-/// `unique_forms`, and keep only the first one. The result is written back over
-/// the dictionary directory.
-pub(super) fn fix_unique_translations(
+/// **emend**, Pyac identifier `mruk hrum`: *"make improvements or corrections
+/// to"*. Scans the dictionary for entries with multiple `unique_forms`, and
+/// keeps only the first one. The result is written back over the dictionary
+/// directory.
+pub(super) fn emend_unique_translations(
     args: &[String],
 ) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 2) {
