@@ -196,6 +196,32 @@ C128 researched `failure` → verdict **ALREADY-EXISTS** (`slap kcif` /
   path for `return_layout_failure_pack_hex` is identifier-side: failedEvent +
   return + dataArrangementFormat (C127); pack is C71-BLOCKED (concept #7).
 
+## What C129 proved (fold this in)
+
+C129 researched `pack` → verdict **GAP** (data-pack / VLIW pack format
+genuinely missing — a TRUE gap, not compound-only-grounded: no grounded form,
+bare or compound). Lessons:
+
+- **Distinguish true GAP from compound-only-grounded**: C123/C126/C127/C128
+  found the concept existed but only its COMPOUND form grounded; C129 found
+  NO grounded form at all. The verdict vocabulary must keep these distinct —
+  they imply different fixes (identifier-side rename vs. human vocabulary
+  decision).
+- **Breadth is exhaustive**: 13 compound-surface queries + ~30 semantic-field
+  surfaces (bundle/collection/package/cluster/wad/packet/payload/encode/
+  archive/container/image/block/dump/byte/code/instruction/frame/executable/
+  projection/codelet/encoded…) found no data-bundle carrier. Closest CS-
+  adjacent senses (computer-message-packet, encode, computer-storage-dump,
+  cluster, byte) are each a DIFFERENT concept — record why they don't fit.
+- **Sole-carrier census is measured, not assumed**: 9 gate-flagged identifiers
+  carry `pack` — 7 sole carriers + 2 co-carriers — confirming the survey's
+  "7 sole carriers". Future students should census carriers per concept.
+- **Verdict tally**: wave ALREADY-EXISTS, atomic GAP, violation GAP, record
+  ALREADY-EXISTS, layout ALREADY-EXISTS, failure ALREADY-EXISTS, pack GAP.
+  C71-BLOCKED stands as a legitimate vocabulary gap; only a future human
+  decision (new entry/compound, or route through cluster/packer-family words)
+  can clear the carriers.
+
 ## Concept queue (in priority order)
 
 1. `wave` — VLIW ready-wave: a batch of instructions ready for execution.
