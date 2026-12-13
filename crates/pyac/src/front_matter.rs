@@ -115,14 +115,19 @@ pub fn validityConfirmation(bytes: &[u8]) -> Result<u16, PyacError> {
     read_frontMatter(&codelet)
 }
 
+/// **text-body**, Pyac identifier `hwus` (Open English WordNet 2025
+/// `n:06400222-n`): *"the main body of a written work (as distinct from
+/// illustrations or footnotes etc)"*. The computer address where a validated
+/// pack's text-body begins: the pack is a written document whose `hyif hwus`
+/// front-matter header is one codelet, so the text-body starts at `HEADER_BYTES`.
+///
 /// **computer-address**, Pyac key `kyut hdiis` (Open English WordNet 2025
 /// `n:06367922-n`): *"(computer science) the code that identifies where a piece
-/// of information is stored"*. The computer address a validated pack's codelets
-/// begin at.
+/// of information is stored"*.
 ///
 /// A constant, because the header is one codelet. Stated as a function so a future
 /// variable-length header has one place to change rather than every pointer.
-pub const fn payload_computerAddress() -> usize {
+pub const fn textBody_computerAddress() -> usize {
     HEADER_BYTES
 }
 
@@ -202,8 +207,8 @@ mod tests {
     }
 
     #[test]
-    fn the_payload_computerAddress_is_one_constituentUnit() {
-        assert_eq!(payload_computerAddress(), crate::CODELET_BYTES);
-        assert_eq!(payload_computerAddress(), HEADER_BYTES);
+    fn the_textBody_computerAddress_is_one_constituentUnit() {
+        assert_eq!(textBody_computerAddress(), crate::CODELET_BYTES);
+        assert_eq!(textBody_computerAddress(), HEADER_BYTES);
     }
 }

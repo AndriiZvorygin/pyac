@@ -38,8 +38,11 @@ impl<'a> PyacPackView<'a> {
         self.codelet_count
     }
 
-    /// Borrow the original little-endian codelet payload without decoding or copying it.
-    pub fn payload_byte(&self) -> &'a [u8] {
+    /// **text-body**, Pyac identifier `hwus` (Open English WordNet 2025
+    /// `n:06400222-n`): *"the main body of a written work (as distinct from
+    /// illustrations or footnotes etc)"*. Borrow the original little-endian
+    /// codelet text-body without decoding or copying it.
+    pub fn textBody_byte(&self) -> &'a [u8] {
         self.payload
     }
 
@@ -71,7 +74,7 @@ pub fn decode_pack_view(bytes: &[u8]) -> Result<PyacPackView<'_>, PyacError> {
         return Err(PyacError::UnsupportedVersion(version));
     }
 
-    let offset = front_matter::payload_computerAddress();
+    let offset = front_matter::textBody_computerAddress();
     let payload = &bytes[offset..];
     if !payload.len().is_multiple_of(CODELET_BYTES) {
         return Err(PyacError::LengthMismatch {
@@ -96,13 +99,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn borrowed_view_exposes_original_payload_and_decode_words() {
+    fn borrowed_view_exposes_original_textBody_and_decode_words() {
         let codelets = [[0x1234u16; WORDS_PER_CODELET], [0x5678; WORDS_PER_CODELET]];
         let bytes = encode_pack(&codelets).expect("pack encodes");
         let view = decode_pack_view(&bytes).expect("pack view validates");
 
         assert_eq!(view.constituentUnit_count(), codelets.len());
-        assert_eq!(view.payload_byte(), &bytes[HEADER_BYTES..]);
+        assert_eq!(view.textBody_byte(), &bytes[HEADER_BYTES..]);
         assert_eq!(view.constituentUnit(0), Some(codelets[0]));
         assert_eq!(view.constituentUnit(1), Some(codelets[1]));
         assert_eq!(view.constituentUnit(2), None);
