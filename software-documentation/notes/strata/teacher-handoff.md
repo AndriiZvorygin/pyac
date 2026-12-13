@@ -35,8 +35,16 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 19:25)
+## Current state (as of 2026-12-12 19:35)
 
+- **C123: PASS — FIRST VOCAB-RESEARCH RUN** (new workstream, human-authorized:
+  metaphors acceptable, two-tier evidence — eyeballing for existing senses,
+  full verification only for new compounds). Concept `wave`: verdict
+  **ALREADY-EXISTS** — `hzat hfat` / `wave-dispatch` (OR Spectrum 43 (2021),
+  DOI verified via Crossref). **Measured gate mechanics**: concept-word set =
+  unique translations only; `wave`/`waves` ungrounded but `wave-dispatch`/
+  `waveDispatch` grounded; `execute`/`record`/`dependency` also ungrounded, so
+  wave-only fixes can't clear those identifiers. Signed `dd860c7`.
 - **C122: PASS — FIFTH FILE-SPLIT RUN, LARGEST SPLIT YET.** Split
   `pyac-projection-bench.rs` (61,769 B, 44 fns) into a 12,367 B entry + 5
   concern modules (4,681–13,882 B). Byte-identical reconstruction of all five
