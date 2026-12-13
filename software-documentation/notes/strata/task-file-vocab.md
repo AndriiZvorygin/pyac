@@ -147,6 +147,31 @@ is `dwut syak` / `record-entry` "make a record of"; breadth searches added
   record ALREADY-EXISTS. ALREADY-EXISTS → identifier-side fix; GAP → recorded
   do-not-re-chase + published grounding as data for a future human decision.
 
+## What C127 proved (fold this in)
+
+C127 researched `layout` → verdict **ALREADY-EXISTS** (`hfam hsuf` /
+`data-arrangement-format`, CS-scoped storage arrangement). Lessons:
+
+- **Compound-only grounding confirmed a third time** (C123 wave-dispatch,
+  C126 record-entry, C127 data-arrangement-format): entries ground their
+  COMPOUND unique-translation form, never the bare token.
+- **Search method correction**: `search-dictionaryEntry` matches COMPLETE
+  surface strings only — `en "arrangement"` misses `data-arrangement-format`.
+  Future students must search compound surfaces, related surfaces (`format`),
+  and the handoff records for prior concept decisions. This found the concept
+  that the plain-surface search had missed.
+- **Old surveys go stale**: A5 said "spatial/physical only" — wrong on both
+  counts (the entries are plan/design + act; the CS concept exists via
+  `hfam hsuf`). Always verify against the current dictionary.
+- **Companion notes for the next dispatches**: `failure` — 5 entries, all
+  compound uniques, no bare token (concept #6); `pack` — 17 entries, all
+  physical senses, C71-BLOCKED (concept #7); `hex` — `hse2m` grounds
+  "hexadecimal", bare "hex" does not.
+- **Verdict tally**: wave ALREADY-EXISTS, atomic GAP, violation GAP, record
+  ALREADY-EXISTS, layout ALREADY-EXISTS. Identifier fails on FOUR tokens
+  (layout+failure+pack+hex) — vocabulary-only fixes clear nothing; the fix
+  is identifier-side (human decision).
+
 ## Concept queue (in priority order)
 
 1. `wave` — VLIW ready-wave: a batch of instructions ready for execution.
