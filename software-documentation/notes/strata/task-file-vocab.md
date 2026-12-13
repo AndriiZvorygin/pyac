@@ -102,6 +102,28 @@ missing; 3 keys all plain-form-only; metaphor route 0 matches). Lessons:
   record the citation for a future human decision — do NOT propose a compound
   without verified roots (rule 4).
 
+## What C125 proved (fold this in)
+
+C125 researched `violation` → verdict **GAP** (data-constraint breach sense
+missing; 4 keys all legal/moral; metaphor route across 8 surfaces found no
+data-constraint sense). Lessons:
+
+- **The cross-cutting pattern is now confirmed twice** (C124 `write`, C125
+  `analyze`/`fix`/`apply`): identifiers fail on MULTIPLE ungrounded tokens, so
+  a vocabulary-only fix for one token clears nothing. Always measure every
+  companion token — it changes whether the concept is worth researching at all.
+- **`unique` IS grounded** (via `nwuk`, WordNet s:00507765-s) — the only
+  grounded token in the violation family. Grounding status is per-token; don't
+  assume a family shares it.
+- **Metaphor routes need breadth**: C125 searched 8 surfaces (constraint,
+  breach, infraction, transgression, contravention, offense, uniqueness,
+  data-constraint) before concluding GAP. Near-misses (go-against,
+  promise-breach) are normative/legal about human promises, not data-model
+  constraints — record why they don't fit.
+- **Published grounding as data**: PostgreSQL Class-23 "Integrity Constraint
+  Violation" (unique_violation 23505 etc.) recorded for a future human
+  decision — the repo's identifiers mirror that usage exactly.
+
 ## Concept queue (in priority order)
 
 1. `wave` — VLIW ready-wave: a batch of instructions ready for execution.
