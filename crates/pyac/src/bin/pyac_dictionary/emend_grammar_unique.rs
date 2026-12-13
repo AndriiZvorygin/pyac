@@ -8,7 +8,10 @@
 use super::*;
 use std::collections::HashMap;
 
-pub(super) fn fix_grammar_unique(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
+/// **emend**, Pyac identifier `mruk hrum`: *"make improvements or corrections
+/// to"*. Rewrites the unique translations of grammar-word entries to their
+/// short grammar words.
+pub(super) fn emend_grammar_unique(args: &[String]) -> Result<Value, Box<dyn std::error::Error>> {
     if args.len() != 2 {
         return Err(instructionalMessage().into());
     }
