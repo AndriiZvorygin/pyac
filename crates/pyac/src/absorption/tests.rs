@@ -7,7 +7,7 @@ use crate::dictionary::{
     companion_index_path, encode_dictionary_with_index,
 };
 
-fn temporary_directory() -> std::path::PathBuf {
+fn temporary_fileDirectory() -> std::path::PathBuf {
     let timestamp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .expect("clock after unix epoch")
@@ -39,7 +39,7 @@ fn dictionaryEntry(key: Vec<u16>, surface: &str) -> DictionaryVolumeEntry {
 }
 
 fn reader() -> (std::path::PathBuf, DictionaryFileReader<fs::File>) {
-    let directory = temporary_directory();
+    let directory = temporary_fileDirectory();
     fs::create_dir_all(&directory).expect("create temp directory");
     let volume_path = directory.join("dictionary.pyac");
     let address = ["kyut", "hdiis"]

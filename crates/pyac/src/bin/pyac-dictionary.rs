@@ -88,8 +88,10 @@ fn key_parser(value: &str) -> Result<Vec<u16>, String> {
 }
 /// **foregather**, Pyac identifier `txes kcat`: *"collect in one place"* — read
 /// the flat glyph source tree. Non-source files are not inputs; every `.pya`
-/// file is source and is classified by filename.
-fn foregather_parts_directory(directory: &Path) -> io::Result<String> {
+/// file is source and is classified by filename. The tree is read from a
+/// **file-directory**, Pyac identifier `hfas dlet`: *"(computer science) a
+/// listing of the files stored in memory (usually on a hard disk)"*.
+fn foregather_parts_fileDirectory(directory: &Path) -> io::Result<String> {
     let mut files = std::collections::BTreeMap::new();
     for item in fs::read_dir(directory)? {
         let item = item?;

@@ -20,7 +20,7 @@ pub(super) fn existingMaterialCompilation_from_glyph(
     // directory. Directory inputs are assembled before they reach the parser.
     let source_path = Path::new(&args[1]);
     let text = if source_path.is_dir() {
-        foregather_parts_directory(source_path)?
+        foregather_parts_fileDirectory(source_path)?
     } else {
         fs::read_to_string(source_path)?
     };

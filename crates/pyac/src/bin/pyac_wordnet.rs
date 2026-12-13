@@ -305,8 +305,10 @@ fn cite(id: &str) -> String {
     }
 }
 
-/// Optional caller-selected location for the WordNet JSON dataset.
-pub fn default_directory() -> Option<std::path::PathBuf> {
+/// Optional caller-selected location for the WordNet JSON dataset — a
+/// **file-directory**, Pyac identifier `hfas dlet`: *"(computer science) a
+/// listing of the files stored in memory (usually on a hard disk)"*.
+pub fn default_fileDirectory() -> Option<std::path::PathBuf> {
     let candidate = std::path::PathBuf::from(std::env::var_os("PYAC_WORDNET_JSON")?);
     candidate.is_dir().then_some(candidate)
 }

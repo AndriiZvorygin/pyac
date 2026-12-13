@@ -426,7 +426,7 @@ pub(super) fn seriesLink(args: &[String]) -> Result<bool, String> {
         index += 1;
     }
 
-    let directory = match graph_directory.or_else(super::wordnet::default_directory) {
+    let directory = match graph_directory.or_else(super::wordnet::default_fileDirectory) {
         Some(directory) => directory,
         None => {
             return Err("no WordNet JSON directory; use `from wordnet <directory>` or set PYAC_WORDNET_JSON".to_owned());
@@ -859,7 +859,7 @@ pub(super) fn cite(args: &[String]) -> Result<bool, String> {
     let identifier =
         identifier.ok_or_else(|| "the `source` case needs an identifier".to_owned())?;
 
-    let directory = match graph_directory.or_else(super::wordnet::default_directory) {
+    let directory = match graph_directory.or_else(super::wordnet::default_fileDirectory) {
         Some(directory) => directory,
         None => {
             return Err(
