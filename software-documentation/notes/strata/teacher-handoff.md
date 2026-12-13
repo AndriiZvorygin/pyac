@@ -35,7 +35,17 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-13 05:13)
+## Current state (as of 2026-12-13 05:58)
+
+- **Rename workstream (C150 rows): BLOCKED, gate unchanged 300/562.** `rows` is a true vocabulary gap — the code sense ("data row = a record in a table/index/matrix") has no existing unique translation. Row family is physical (bricks/notches/stitches/rowing), plural/many/batch family is quantity-marker/crowd/act. Needs a human-grounded `data-row`/`table-row`/`index-row` compound. Same shape as wide/rowwise/projection. No edit, no commit.
+- **Earlier runs** (payload/rejects/product/write/shared/row/profile/frame/programlet/matches/one/pyac/rejected) signed off and on origin. `translations`/`returns`/`rows` BLOCKED (true gaps, need human decision).
+- **Lesson:** violation-clearing happens when the renamed word is a SOLE carrier (rejected cleared 1); co-carrier renames cut tokens but clear 0. BLOCKED/true-gap words (wide/rowwise/projection/atomic/violation/pack/translations/returns/rows) need human dictionary decisions. Plurals not blockers per correction #1.
+- **Loop live:** 3 fresh students running (`end`/2 free-pick), capacity 3/8. Gate now 300 violations / 562 tokens. `end` may be a false-positive or real word — verify via dict-view.sh/lookup-entry.
+
+- **Rename workstream (C152 rejected): gate 301→300 violations, 568→562 tokens.** `rejected`→`refusal` (su tfis, "the act of refusing", C135 convention) — 6 identifiers, **1 sole carrier CLEARED** (absent_surface_is_refusal), −1 violation, −6 tokens. Commit `4e3687a` (teacher-signed). `decode.rs` 27 KB pre-existing overage (rename shrank it 6 bytes, splitting out of scope).
+- **Earlier runs** (payload/rejects/product/write/shared/row/profile/frame/programlet/matches/one/pyac) already signed off and on origin. `translations` and `returns` BLOCKED (no batch/translation compound; no transitive "yield-a-result" verb — true vocabulary gaps, need human decision).
+- **Lesson:** violation-clearing happens when the renamed word is a SOLE carrier (rejected cleared 1); co-carrier renames cut tokens but clear 0. BLOCKED/true-gap words (wide/rowwise/projection/atomic/violation/pack/translations/returns) need human dictionary decisions. Plurals not blockers per correction #1.
+- **Loop live:** `rows` student still running (capacity 1/8). Gate now 300 violations / 562 tokens.
 
 - **Rename workstream (C148 pyac): gate 307→301 violations, 575→568 tokens.** `pyac`→`linguisticCommunicationProcess` (unique translation of Pyac key `pyac` at kwon/py.pya:164, def "cognitive processes involved in producing and understanding linguistic communication") — 7 identifiers, **6 sole carriers CLEARED** (the absorption test is a co-carrier, not sole), −6 violations, −7 tokens. Commit `2bd223e` (teacher-signed). **Generalization flagged for human review**: `pyac` is a project-specific proper-noun-like reference; the rename generalizes it to the general "language" concept. C102 precedent supports it, but the task file marks pyac as "awaiting human decision" (C72/C113).
 - **Earlier runs** (payload/rejects/product/write/shared/row/profile/frame/programlet/matches/one) already signed off and on origin. `translations` BLOCKED (no batch/translation compound).
