@@ -1,6 +1,6 @@
 //! Parse the glyph `.pya` source into a volume.
 //!
-//! This is the other half of `pyac::decode_pyac_informationSource`. That turns a volume into
+//! This is the other half of `pyac::decode_linguisticCommunicationProcess_informationSource`. That turns a volume into
 //! glyph text; this turns glyph text back into a volume, so the glyph form is a
 //! source tree rather than a one-way dump.
 //!
@@ -197,7 +197,7 @@ pub fn glyph_informationSource_parser(text: &str) -> Result<DictionaryVolume, Gl
 }
 
 /// Alias for glyph_informationSource_parser with clearer naming.
-pub fn glyph_pyac_parser(text: &str) -> Result<DictionaryVolume, GlyphError> {
+pub fn glyph_linguisticCommunicationProcess_parser(text: &str) -> Result<DictionaryVolume, GlyphError> {
     glyph_informationSource_parser(text)
 }
 

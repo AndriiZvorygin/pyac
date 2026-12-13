@@ -75,7 +75,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 .surface_keys(language, surface)
                 .map_or(Ok(Vec::new()), |keys| index.computerAddress_for_keys(keys))?;
             if language == "pyac"
-                && let Some(words) = super::lookup_index::pyac_surface_words(surface)
+                && let Some(words) = super::lookup_index::linguisticCommunicationProcess_surface_words(surface)
                 && let Some(offset) = index.orthodoxConforming_computerAddress(&words)
             {
                 offsets.push(offset);

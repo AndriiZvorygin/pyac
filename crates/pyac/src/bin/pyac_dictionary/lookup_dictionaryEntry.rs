@@ -8,7 +8,7 @@ use pyac_vliw_core::{text_encode::first_word_length, word_code};
 /// 
 /// Since spaces are not meaningful in Pyac, this function uses the glyph parser's
 /// word boundary detection to split the text into words, then encodes each word.
-fn pyac_key_parser(text: &str) -> Result<Vec<u16>, Box<dyn std::error::Error>> {
+fn linguisticCommunicationProcess_key_parser(text: &str) -> Result<Vec<u16>, Box<dyn std::error::Error>> {
     let bytes = text.as_bytes();
     let mut words = Vec::new();
     let mut pos = 0;
@@ -68,7 +68,7 @@ pub(super) fn lookup_dictionaryEntry(args: &[String]) -> Result<Value, Box<dyn s
     let volume = read_dictionary(&file)?;
     
     // Parse the target key into word codes using proper Pyac parsing
-    let target_words = pyac_key_parser(target_key)?;
+    let target_words = linguisticCommunicationProcess_key_parser(target_key)?;
     
     // Find the entry by matching the parsed word codes
     let entry = volume.entries.iter().find(|e| {

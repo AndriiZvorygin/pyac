@@ -34,7 +34,7 @@ pub(super) const INDEX_SCHEMA: &str = "definition-terms-source-relations-surface
 /// key — whatever form either side happened to be written in.
 pub(super) fn normalise_surface(language: &str, surface: &str) -> String {
     if language == "pyac" {
-        return orthodoxConforming_pyac_spelling(surface).unwrap_or_else(|| surface.to_owned());
+        return orthodoxConforming_linguisticCommunicationProcess_spelling(surface).unwrap_or_else(|| surface.to_owned());
     }
 
     let mut normalized = String::new();
@@ -55,8 +55,8 @@ pub(super) fn normalise_surface(language: &str, surface: &str) -> String {
 
 /// Parse a **computer address**, Pyac key `kyut hdiis` (Open English WordNet 2025
 /// `n:06367922-n`), as one or more HNUC word identities.
-pub(super) fn pyac_surface_words(surface: &str) -> Option<Vec<u16>> {
-    let canonical = orthodoxConforming_pyac_spelling(surface)?;
+pub(super) fn linguisticCommunicationProcess_surface_words(surface: &str) -> Option<Vec<u16>> {
+    let canonical = orthodoxConforming_linguisticCommunicationProcess_spelling(surface)?;
     canonical
         .split(' ')
         .map(pyac_vliw_core::word_code::encode)
@@ -87,7 +87,7 @@ pub(super) fn pyac_surface_words(surface: &str) -> Option<Vec<u16>> {
 /// one accepts a given spelling. So a piece the glyph codec rejects and the IPA codec
 /// accepts **is** an IPA reading, and lowering it is decoding the identity it just
 /// produced back to glyphs.
-pub fn orthodoxConforming_pyac_spelling(surface: &str) -> Option<String> {
+pub fn orthodoxConforming_linguisticCommunicationProcess_spelling(surface: &str) -> Option<String> {
     // A single atom names itself. Some atoms are also grammar at a sentence head — `do`
     // is the 16-bit number opener, `po`/`pu`/`tl6h` are width words — so encoding the
     // surface as a *sentence* reads them as syntax and returns the wrong spelling: `do`
@@ -159,7 +159,7 @@ fn words_spelling(words: &[u16]) -> String {
 }
 
 /// Render a canonical Pyac word-form vector for surface retrieval.
-pub(super) fn pyac_word_form_surface(key: &[u16]) -> Option<String> {
+pub(super) fn linguisticCommunicationProcess_word_form_surface(key: &[u16]) -> Option<String> {
     let mut surface = String::new();
     for (position, word) in key.iter().enumerate() {
         let mut reading = [0u8; 5];

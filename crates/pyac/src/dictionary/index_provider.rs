@@ -83,7 +83,7 @@ impl DictionaryIndex {
                 }
             }
             for form in &entry.word_form {
-                if form.is_empty() || super::lookup_index::pyac_word_form_surface(form).is_none() {
+                if form.is_empty() || super::lookup_index::linguisticCommunicationProcess_word_form_surface(form).is_none() {
                     return Err(DictionaryIndexError::InvalidWordForm {
                         key: entry.identifier.clone(),
                         form: form.clone(),
@@ -136,7 +136,7 @@ impl DictionaryIndex {
                 });
             }
             for word_form in &entry.word_form {
-                if let Some(surface) = super::lookup_index::pyac_word_form_surface(word_form) {
+                if let Some(surface) = super::lookup_index::linguisticCommunicationProcess_word_form_surface(word_form) {
                     surface_postings.push(SurfacePosting {
                         entry_index,
                         language: "pyac".to_owned(),
@@ -144,7 +144,7 @@ impl DictionaryIndex {
                     });
                 }
             }
-            if let Some(surface) = super::lookup_index::pyac_word_form_surface(&entry.identifier) {
+            if let Some(surface) = super::lookup_index::linguisticCommunicationProcess_word_form_surface(&entry.identifier) {
                 surface_postings.push(SurfacePosting {
                     entry_index,
                     language: "pyac".to_owned(),
@@ -153,7 +153,7 @@ impl DictionaryIndex {
             }
             for grammatical_form in &entry.grammatical_form {
                 if let Some(surface) =
-                    super::lookup_index::pyac_word_form_surface(&[*grammatical_form])
+                    super::lookup_index::linguisticCommunicationProcess_word_form_surface(&[*grammatical_form])
                 {
                     surface_postings.push(SurfacePosting {
                         entry_index,

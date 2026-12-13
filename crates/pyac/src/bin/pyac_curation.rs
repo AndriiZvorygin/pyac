@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use pyac::dictionary::{
     DictionaryFileReader, DictionaryVolumeEntry, LexicalForm, SourceGloss, SourceLink,
-    apportion_dictionary, assemble_parts, orthodoxConforming_pyac_spelling, companion_index_path,
+    apportion_dictionary, assemble_parts, orthodoxConforming_linguisticCommunicationProcess_spelling, companion_index_path,
     encode_dictionary_with_index, glyph_informationSource_parser, separatePart_computerFileName,
 };
 use unicode_normalization::UnicodeNormalization;
@@ -635,7 +635,7 @@ pub(super) fn seriesLink(args: &[String]) -> Result<bool, String> {
 /// leaves an entry that cites a sense with no gloss, or glosses a sense it no longer
 /// cites. Both go.
 ///
-/// The spelling resolves through [`orthodoxConforming_pyac_spelling`], the same lowering a
+/// The spelling resolves through [`orthodoxConforming_linguisticCommunicationProcess_spelling`], the same lowering a
 /// lookup uses, so an entry can be named by any accepted spelling: joined or spaced,
 /// Pyac glyphs or IPA.
 pub(super) fn dataDeletion(args: &[String]) -> Result<bool, String> {
@@ -717,7 +717,7 @@ pub(super) fn dataDeletion(args: &[String]) -> Result<bool, String> {
 
     // The spelling lowers to canonical Pyac, then to the entry key it names.
     let key = {
-        let canonical = orthodoxConforming_pyac_spelling(&spelling)
+        let canonical = orthodoxConforming_linguisticCommunicationProcess_spelling(&spelling)
             .ok_or_else(|| format!("{spelling:?} is not a Pyac spelling"))?;
         canonical
             .split(' ')
@@ -904,7 +904,7 @@ pub(super) fn cite(args: &[String]) -> Result<bool, String> {
     }
 
     let key = {
-        let canonical = orthodoxConforming_pyac_spelling(&spelling)
+        let canonical = orthodoxConforming_linguisticCommunicationProcess_spelling(&spelling)
             .ok_or_else(|| format!("{spelling:?} is not a Pyac spelling"))?;
         canonical
             .split(' ')
