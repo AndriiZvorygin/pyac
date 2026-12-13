@@ -246,10 +246,13 @@ fn encode_indexed_sentence(tokens: &[u16], boundaries: &[bool]) -> Result<Vec<u8
         }
         codelets.push(codelet);
     }
-    legacy_frame(&codelets)
+    legacy_framedEnclosure(&codelets)
 }
 
-fn legacy_frame(codelets: &[[u16; CODELET_WORDS]]) -> Result<Vec<u8>, Box<dyn Error>> {
+/// **framed-enclosure**, Pyac identifier `blit tram`: *"enclose in a frame, as
+/// of a picture"*. Flatten the codelets to payload bytes and wrap them in the
+/// legacy VLIW upload frame.
+fn legacy_framedEnclosure(codelets: &[[u16; CODELET_WORDS]]) -> Result<Vec<u8>, Box<dyn Error>> {
     let mut payload = Vec::with_capacity(codelets.len() * 32);
     for codelet in codelets {
         for word in codelet {

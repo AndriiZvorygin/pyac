@@ -4,7 +4,7 @@
 //! Pyac key: `tlas htom`. Dictionary lookup: *the monetary worth of something*.
 
 use super::error_slip::SourceError;
-use super::mental_lexicon::{CASES, ClauseValue, unescape_frame};
+use super::mental_lexicon::{CASES, ClauseValue, unescape_framedEnclosure};
 
 /// Parse one clause value starting at `index`, returning how many tokens it used.
 pub(super) fn value_parser(
@@ -27,7 +27,9 @@ pub(super) fn value_parser(
                 })?;
             (ClauseValue::Text(parsed), 2)
         }
-        _ if token.starts_with("zi.") => (ClauseValue::Text(unescape_frame(token, line)?), 1),
+        _ if token.starts_with("zi.") => {
+            (ClauseValue::Text(unescape_framedEnclosure(token, line)?), 1)
+        }
         "num" => {
             let raw = tokens.get(index + 1).ok_or(SourceError::Unsupported {
                 line,

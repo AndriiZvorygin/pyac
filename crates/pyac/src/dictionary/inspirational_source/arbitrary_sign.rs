@@ -278,7 +278,7 @@ fn ruleSpecifiedDataProcessing_signatureMark_parts<'a>(
             }
             match &tokens[clause_end + 1..] {
                 ["so", "nyak", "srim", "li"] => Some((clause_end, None)),
-                ["so", handler, "yu", "nyak", "srim", "li"] if is_text_frame(handler) => {
+                ["so", handler, "yu", "nyak", "srim", "li"] if is_text_framedEnclosure(handler) => {
                     Some((clause_end, Some(*handler)))
                 }
                 _ => None,
@@ -286,7 +286,9 @@ fn ruleSpecifiedDataProcessing_signatureMark_parts<'a>(
         })
 }
 
-fn is_text_frame(token: &str) -> bool {
+/// **framed-enclosure**, Pyac identifier `blit tram`: *"enclose in a frame, as
+/// of a picture"*. Whether `token` is a `zi.kyit.` text frame.
+fn is_text_framedEnclosure(token: &str) -> bool {
     token.starts_with("zi.kyit.") && token.ends_with(".kyit.zi")
 }
 
@@ -334,7 +336,7 @@ fn signatureMark_sentence(
     boundaries.push(true);
 
     if let Some(frame) = handler_frame {
-        let text = text_frame_parser(frame).ok_or_else(|| GlyphError::Encode {
+        let text = text_framedEnclosure_parser(frame).ok_or_else(|| GlyphError::Encode {
             line: line_number,
             reason: "malformed Rust handler text frame in operation signature".into(),
         })?;
@@ -372,7 +374,9 @@ fn signatureMark_sentence(
     ))
 }
 
-fn text_frame_parser(frame: &str) -> Option<String> {
+/// **framed-enclosure**, Pyac identifier `blit tram`: *"enclose in a frame, as
+/// of a picture"*. Parse a `zi.kyit.` text frame back to its payload text.
+fn text_framedEnclosure_parser(frame: &str) -> Option<String> {
     let payload = frame.strip_prefix("zi.kyit.")?.strip_suffix(".kyit.zi")?;
     Some(
         payload

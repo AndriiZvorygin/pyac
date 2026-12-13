@@ -25,11 +25,13 @@ pub(super) const CASES: [&str; 10] = [
 pub(super) fn letter_at(chars: &[char], position: usize) -> Option<char> {
     chars.get(position).copied()
 }
-/// Take a whole `zi.<kind>. <payload> .<kind>.zi` frame starting at `position`.
+/// **framed-enclosure**, Pyac identifier `blit tram`: *"enclose in a frame, as
+/// of a picture"*. Take a whole `zi.<kind>. <payload> .<kind>.zi` frame starting
+/// at `position`.
 ///
 /// Returns the frame text and the index just past it. `None` when the run does
 /// not form a frame, so a plain word beginning with `z` still tokenises normally.
-pub(super) fn take_zi_frame(chars: &[char], position: usize) -> Option<(String, usize)> {
+pub(super) fn take_zi_framedEnclosure(chars: &[char], position: usize) -> Option<(String, usize)> {
     let literal = ['z', 'i', '.'];
     if !chars[position..].iter().zip(literal).all(|(a, b)| *a == b) {
         return None;
@@ -64,8 +66,10 @@ pub(super) fn take_zi_frame(chars: &[char], position: usize) -> Option<(String, 
     }
     None
 }
-/// Reverse `escape_frame`: a `zi.<kind>. <payload> .<kind>.zi` frame back to text.
-pub(super) fn unescape_frame(frame: &str, line: usize) -> Result<String, SourceError> {
+/// **framed-enclosure**, Pyac identifier `blit tram`: *"enclose in a frame, as
+/// of a picture"*. Reverse the escape: a `zi.<kind>. <payload> .<kind>.zi`
+/// frame back to its text.
+pub(super) fn unescape_framedEnclosure(frame: &str, line: usize) -> Result<String, SourceError> {
     let unsupported = || SourceError::Unsupported {
         line,
         text: frame.to_owned(),
@@ -137,7 +141,7 @@ pub(super) fn line_parser(
         }
         // A `zi.<kind>.` frame runs to `.<kind>.zi`, spaces included.
         if current.is_empty() && letter_at(&chars, position) == Some('z') {
-            if let Some((frame, end)) = take_zi_frame(&chars, position) {
+            if let Some((frame, end)) = take_zi_framedEnclosure(&chars, position) {
                 tokens.push(frame);
                 position = end;
                 continue;
