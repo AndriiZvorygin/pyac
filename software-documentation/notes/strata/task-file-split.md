@@ -29,6 +29,23 @@ run it before committing.
 split, the assertion count for the affected tests is unchanged. A move that
 loses assertions reads as a deletion to any history audit.
 
+## What C122 proved (fold this in)
+
+C122 split `pyac-projection-bench.rs` (61,769 B, 44 fns) — the largest split
+yet — into entry + 5 modules. New lessons:
+
+- **Measure largest-top-level-item before picking**: a file whose single item
+  exceeds 16 KB (e.g. `probes/dispatch.rs`'s 20,870 B function) is BLOCKED-
+  shaped — pick around it. A file whose largest item is ~8% of the total splits
+  cleanly by concern.
+- **A gate that reads the split file's text must follow the split** (the
+  `gpu_parity_shape` path update), and prove it wasn't weakened with a red
+  check: drift the value → watch the gate fail → restore → watch it pass.
+- **`fn` → `pub(super)` widenings are acceptable forced adaptations** when the
+  token stream is otherwise identical; count them and list them.
+- Modules landing at ~84% of the limit are fine if splitting further would
+  force more widenings — note them as second-split candidates.
+
 ## What C121 proved (fold this in)
 
 C121 split `probes/codelets.rs` (41 KB → 872 B entry + 4 modules) with
