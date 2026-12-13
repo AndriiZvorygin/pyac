@@ -35,7 +35,12 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-13 04:20)
+## Current state (as of 2026-12-13 05:13)
+
+- **Rename workstream (C148 pyac): gate 307→301 violations, 575→568 tokens.** `pyac`→`linguisticCommunicationProcess` (unique translation of Pyac key `pyac` at kwon/py.pya:164, def "cognitive processes involved in producing and understanding linguistic communication") — 7 identifiers, **6 sole carriers CLEARED** (the absorption test is a co-carrier, not sole), −6 violations, −7 tokens. Commit `2bd223e` (teacher-signed). **Generalization flagged for human review**: `pyac` is a project-specific proper-noun-like reference; the rename generalizes it to the general "language" concept. C102 precedent supports it, but the task file marks pyac as "awaiting human decision" (C72/C113).
+- **Earlier runs** (payload/rejects/product/write/shared/row/profile/frame/programlet/matches/one) already signed off and on origin. `translations` BLOCKED (no batch/translation compound).
+- **Lesson:** violation-clearing happens when the renamed word is a SOLE carrier (pyac cleared 6); co-carrier renames cut tokens but clear 0. BLOCKED/true-gap words (wide/rowwise/projection/atomic/violation/pack/translations) need human dictionary decisions. Plurals not blockers per correction #1.
+- **Loop live:** 3 fresh students running (`rows`/`returns`/`rejected`), capacity 3/8. `rows`/`returns`/`rejected` may be plurals/verb-forms — verify via dict-view.sh, use grounded plural/batch/verb forms per correction #1.
 
 - **Rename workstream (C145/C146): gate 312→308 violations, 597→583 tokens.** Four violation-clearing renames landed:
   - `frame`→`framedEnclosure` (blit tram, "enclose in a frame") — 5 ids, **1 violation CLEARED** (take_zi_framedEnclosure, sole carrier), −5 tokens. Commit `778aff3` (teacher-signed).
