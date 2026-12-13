@@ -103,7 +103,7 @@ ban the token and describe row orientation with grounded words.
 A programlet has its own working-storage bindings, frame stack, routine
 directory, step budget, call depth, and dependency actions, as opposed to a flat
 codelet stream (`execution/pack.rs:3`: "A pack is either flat or split into
-programlet sections"). Evidence: `implement_shared_programlet_with_parallelism`
+programlet sections"). Evidence: `implement_sharedPossession_programlet_with_parallelism`
 (`formal_event.rs:26`) discovers working storage, builds the routine directory,
 and executes the programlet; `SemanticError` carries the Programlet* variants
 (`semantic/misapprehension.rs:55-78`: MalformedProgramlet, ProgramletMismatch,

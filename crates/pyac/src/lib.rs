@@ -34,7 +34,7 @@ pub use unembellished_statement::{
 };
 mod execution;
 
-pub use execution::formal_event::implement_shared_programlet;
+pub use execution::formal_event::implement_sharedPossession_programlet;
 pub use execution::formal_event::programlet_error;
 pub use execution::pack::{
     implement_cluster, implement_cluster_sequential, implement_cluster_with_parallelism,
@@ -401,7 +401,7 @@ pub(crate) fn implement_cluster_section_with_storage(
     map_independent_section(section_count, section_worker_count, |section_index| {
         let section = sections[section_index];
         let start = section.codelet_start as usize;
-        let value = execution::formal_event::implement_shared_programlet_with_parallelism(
+        let value = execution::formal_event::implement_sharedPossession_programlet_with_parallelism(
             words,
             start,
             section.codelet_count as usize,

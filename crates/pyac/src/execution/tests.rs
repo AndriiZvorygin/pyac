@@ -24,7 +24,7 @@ fn independent_cpu_sections_are_returned_in_completion_order() {
 }
 
 #[test]
-fn encodes_the_shared_one_plus_one_fixture() {
+fn encodes_the_sharedPossession_one_plus_one_fixture() {
     let bytes = encode_pack(&[ONE_PLUS]).expect("fixture fits");
 
     // The header is the Pyac sentence `pyac na do hyik mwah hyif hwus li`, and it is

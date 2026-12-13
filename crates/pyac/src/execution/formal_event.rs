@@ -6,14 +6,18 @@
 use crate::semantic::SemanticError;
 use crate::{PackExecutionError, PyacValue, VectorElements};
 
-pub fn implement_shared_programlet(
+/// **shared-possession**, Pyac identifier `su hzac pwic` (Open English WordNet 2025
+/// `a:02159631-a`): *"have in common"*. Runs one numeric programlet with a single
+/// worker; the sequential entry point onto the programlet execution routine the
+/// pack and section executors hold in common.
+pub fn implement_sharedPossession_programlet(
     words: &[impl pyac_vliw_core::VliwWord + Sync],
     base_codelet: usize,
     codelet_count: usize,
     error_index: usize,
     storage: &pyac_vliw_core::StorageView<'_>,
 ) -> Result<PyacValue, PackExecutionError> {
-    implement_shared_programlet_with_parallelism(
+    implement_sharedPossession_programlet_with_parallelism(
         words,
         base_codelet,
         codelet_count,
@@ -23,7 +27,11 @@ pub fn implement_shared_programlet(
     )
 }
 
-pub fn implement_shared_programlet_with_parallelism(
+/// **shared-possession**, Pyac identifier `su hzac pwic` (Open English WordNet 2025
+/// `a:02159631-a`): *"have in common"*. Implements one numeric programlet with up to
+/// `worker_count` host workers, running certified projection loops and dependency
+/// waves; unsupported or opaque forms retain interpreter execution.
+pub fn implement_sharedPossession_programlet_with_parallelism(
     words: &[impl pyac_vliw_core::VliwWord + Sync],
     base_codelet: usize,
     codelet_count: usize,
