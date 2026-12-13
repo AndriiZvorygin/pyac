@@ -2,7 +2,8 @@
 
 use super::*;
 use clusters::{
-    projection_cluster, rowwise_matrix_product_batch_cluster, rowwise_matrix_product_cluster,
+    projection_cluster, rowwise_matrix_mathematicalProduct_batch_cluster,
+    rowwise_matrix_mathematicalProduct_cluster,
 };
 
 /// **preparation**, Pyac key `prip` (Open English WordNet 2025
@@ -132,7 +133,7 @@ pub(super) fn preparation(directory: &Path) -> Result<(), Box<dyn Error>> {
 /// to `directory` for the GPU comparison run.
 pub(super) fn preparation_rowwise(directory: &Path) -> Result<(), Box<dyn Error>> {
     fs::create_dir_all(directory)?;
-    let pack_bytes = rowwise_matrix_product_cluster()?;
+    let pack_bytes = rowwise_matrix_mathematicalProduct_cluster()?;
     let pack = decode_pack(&pack_bytes)?;
     let cpu_worker_count = std::thread::available_parallelism()
         .map(|count| count.get())
@@ -205,7 +206,7 @@ pub(super) fn preparation_sweep(directory: &Path, rows: usize) -> Result<(), Box
         return Err(format!("sweep rows must be in 1..={WIDTH}").into());
     }
     fs::create_dir_all(directory)?;
-    let pack_bytes = rowwise_matrix_product_batch_cluster(0, rows)?;
+    let pack_bytes = rowwise_matrix_mathematicalProduct_batch_cluster(0, rows)?;
     let pack = decode_pack(&pack_bytes)?;
     let expected = matrix_result_bits(&implement_cluster_sequential(&pack)?)?;
     let cpu_worker_count = std::thread::available_parallelism()

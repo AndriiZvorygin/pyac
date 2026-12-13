@@ -46,8 +46,8 @@ use verification::{
 use addenda::addenda_projection_program;
 #[cfg(test)]
 use clusters::{
-    projection_cluster, rowwise_matrix_product_batch_cluster, rowwise_matrix_product_cluster,
-    rowwise_matrix_product_cluster_for_row,
+    projection_cluster, rowwise_matrix_mathematicalProduct_batch_cluster,
+    rowwise_matrix_mathematicalProduct_cluster, rowwise_matrix_mathematicalProduct_cluster_for_row,
 };
 #[cfg(test)]
 use preparation::{float_results, matrix_result_bits};
@@ -198,7 +198,8 @@ fn run() -> Result<(), Box<dyn Error>> {
 mod tests {
     use super::{
         PARAGRAPH_MOOD, WIDTH, addenda_projection_program, decode_pack, projection_cluster,
-        rowwise_matrix_product_batch_cluster, rowwise_matrix_product_cluster,
+        rowwise_matrix_mathematicalProduct_batch_cluster,
+        rowwise_matrix_mathematicalProduct_cluster,
     };
 
     #[test]
@@ -228,9 +229,11 @@ mod tests {
     }
 
     #[test]
-    fn rowwise_matrix_product_matches_sequential_and_parallel_cpu_execution() {
-        let pack = decode_pack(&rowwise_matrix_product_cluster().expect("rowwise matrix pack"))
-            .expect("valid rowwise matrix pack");
+    fn rowwise_matrix_mathematicalProduct_matches_sequential_and_parallel_cpu_execution() {
+        let pack = decode_pack(
+            &rowwise_matrix_mathematicalProduct_cluster().expect("rowwise matrix pack"),
+        )
+        .expect("valid rowwise matrix pack");
         let sequential = pyac::implement_cluster_sequential(&pack).expect("sequential CPU result");
         let parallel =
             pyac::implement_cluster_with_parallelism(&pack, 4).expect("four-worker CPU result");
@@ -243,7 +246,8 @@ mod tests {
     #[test]
     fn matrix_sweep_packet_supports_more_than_64_rows_in_one_cluster() {
         const TEST_ROWS: usize = 72;
-        let bytes = rowwise_matrix_product_batch_cluster(0, TEST_ROWS).expect("72-row sweep pack");
+        let bytes = rowwise_matrix_mathematicalProduct_batch_cluster(0, TEST_ROWS)
+            .expect("72-row sweep pack");
         let pack = decode_pack(&bytes).expect("valid sectioned matrix sweep batch");
         let executable_codelet_count = pyac::preparation_storage_section(&pack.codelets)
             .expect("matrix sweep storage sections")
@@ -271,7 +275,8 @@ mod tests {
         assert_ne!(rows[0], rows[1]);
 
         let single_pack = decode_pack(
-            &super::rowwise_matrix_product_cluster_for_row(0).expect("row zero matrix pack"),
+            &super::rowwise_matrix_mathematicalProduct_cluster_for_row(0)
+                .expect("row zero matrix pack"),
         )
         .expect("valid row zero matrix pack");
         let single = pyac::implement_cluster_sequential(&single_pack).expect("row zero CPU result");

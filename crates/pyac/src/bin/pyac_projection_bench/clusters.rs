@@ -1,8 +1,8 @@
 //! Cluster builders: assemble the projection and rowwise matrix-product codelet lists and encode them into packs.
 
 use super::addenda::{
-    addenda_auto_sentence, addenda_projection_program, addenda_rowwise_matrix_product_program,
-    addenda_storage_section,
+    addenda_auto_sentence, addenda_projection_program,
+    addenda_rowwise_matrix_mathematicalProduct_program, addenda_storage_section,
 };
 use super::*;
 
@@ -33,20 +33,28 @@ pub(super) fn projection_cluster() -> Result<Vec<u8>, Box<dyn Error>> {
     Ok(encode_pack(&codelets)?)
 }
 
-pub(super) fn rowwise_matrix_product_cluster() -> Result<Vec<u8>, Box<dyn Error>> {
-    rowwise_matrix_product_cluster_for_row(WIDTH / 2)
+/// **mathematical-product**, Pyac identifier `gyik psas` (Open English WordNet 2025
+/// `n:05868214-n`): *"a quantity obtained by multiplication"*. Builds the pack that
+/// computes the middle row of the 768×768 matrix product, each output value being the
+/// dot product of one input row with a weight column.
+pub(super) fn rowwise_matrix_mathematicalProduct_cluster() -> Result<Vec<u8>, Box<dyn Error>> {
+    rowwise_matrix_mathematicalProduct_cluster_for_row(WIDTH / 2)
 }
 
-pub(super) fn rowwise_matrix_product_cluster_for_row(
+/// **mathematical-product**, Pyac identifier `gyik psas` (Open English WordNet 2025
+/// `n:05868214-n`): *"a quantity obtained by multiplication"*. Builds the pack that
+/// computes the `selected_row` row of the 768×768 matrix product from the input
+/// matrix and its transposed weight matrix.
+pub(super) fn rowwise_matrix_mathematicalProduct_cluster_for_row(
     selected_row: usize,
 ) -> Result<Vec<u8>, Box<dyn Error>> {
     if selected_row >= WIDTH {
         return Err(format!("row {selected_row} is outside the {WIDTH}-row matrix").into());
     }
-    let (left, right_transposed) = rowwise_matrix_product_inputs();
+    let (left, right_transposed) = rowwise_matrix_mathematicalProduct_inputs();
 
     let mut codelets = Vec::with_capacity(160_000);
-    addenda_rowwise_matrix_product_program(&mut codelets, selected_row);
+    addenda_rowwise_matrix_mathematicalProduct_program(&mut codelets, selected_row);
     addenda_storage_section(
         &mut codelets,
         INPUT_NAME,
@@ -67,14 +75,18 @@ pub(super) fn rowwise_matrix_product_cluster_for_row(
     Ok(encode_pack(&codelets)?)
 }
 
-pub(super) fn rowwise_matrix_product_batch_cluster(
+/// **mathematical-product**, Pyac identifier `gyik psas` (Open English WordNet 2025
+/// `n:05868214-n`): *"a quantity obtained by multiplication"*. Builds a sweep pack that
+/// computes `row_count` consecutive rows of the 768×768 matrix product, one sectioned
+/// row program per row.
+pub(super) fn rowwise_matrix_mathematicalProduct_batch_cluster(
     row_start: usize,
     row_count: usize,
 ) -> Result<Vec<u8>, Box<dyn Error>> {
     if row_count == 0 || row_count > WIDTH || row_start + row_count > WIDTH {
         return Err("matrix sweep batch has an invalid row range".into());
     }
-    let (left, right_transposed) = rowwise_matrix_product_inputs();
+    let (left, right_transposed) = rowwise_matrix_mathematicalProduct_inputs();
     let mut codelets = Vec::with_capacity(160_000 + row_count * 96);
     let mut section_label = OUTPUT_NAME;
     for row_offset in 0..row_count {
@@ -94,7 +106,7 @@ pub(super) fn rowwise_matrix_product_batch_cluster(
                 DEFINITION_MOOD,
             ],
         );
-        addenda_rowwise_matrix_product_program(&mut codelets, row);
+        addenda_rowwise_matrix_mathematicalProduct_program(&mut codelets, row);
         addenda_auto_sentence(
             &mut codelets,
             &[
@@ -127,7 +139,7 @@ pub(super) fn rowwise_matrix_product_batch_cluster(
     Ok(encode_pack(&codelets)?)
 }
 
-fn rowwise_matrix_product_inputs() -> (Vec<f32>, Vec<f32>) {
+fn rowwise_matrix_mathematicalProduct_inputs() -> (Vec<f32>, Vec<f32>) {
     let left = (0..WIDTH * WIDTH)
         .map(|index| ((index * 3 + index / WIDTH) % 13) as f32 / 17.0 - 0.2)
         .collect();
