@@ -151,7 +151,7 @@ fn vector(lanes: &[u16]) -> String {
 /// states none of it; the compiler rebuilds it from the entries.
 pub fn decode_pyac_informationSource(volume: &DictionaryVolume) -> Result<String, DecodeError> {
     let mut out = String::new();
-    computerDataRecord_profile(&volume.metadata, &mut out)?;
+    computerDataRecord_metadata(&volume.metadata, &mut out)?;
     for entry in &volume.entries {
         out.push_str(&dictionaryEntry_base(entry)?);
     }
@@ -171,8 +171,11 @@ pub(super) fn dictionaryEntry_base(entry: &DictionaryVolumeEntry) -> Result<Stri
 /// **computer-data-record**, Pyac identifier `pwic dzan` (Open English WordNet 2025
 /// `v:01000931-v`): *"record data on a computer"*.
 ///
+/// The profile is the volume's metadata, Pyac identifier `hze2t` (the profile
+/// file `kwon/hze2t.pya`): *"data about data"*.
+///
 /// The profile version is authored source; entry offsets and counts are derived.
-fn computerDataRecord_profile(
+fn computerDataRecord_metadata(
     metadata: &super::DictionaryMetadata,
     out: &mut String,
 ) -> Result<(), DecodeError> {

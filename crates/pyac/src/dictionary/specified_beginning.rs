@@ -44,12 +44,12 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             metadata_count,
             mut metadata,
             toc_count,
-            profile_version,
+            metadata_version,
             metadata_entry_count,
             version_four,
             version_five,
             version_eight,
-        } = read_profile_records(&mut source, count)?;
+        } = read_metadata_records(&mut source, count)?;
         let expected_toc_count = if version_four {
             TOC_ROLES_V4.len()
         } else if version_five || version_eight {
@@ -156,7 +156,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         let mut reader = Self {
             source,
             codelet_count: count,
-            profile_version,
+            metadata_version,
             metadata,
             sections,
             dictionaryEntry_amount: metadata_entry_count.unwrap_or(0) as usize,
@@ -185,8 +185,8 @@ impl DictionaryFileReader<std::fs::File> {
     /// companion beside the volume when it is absent or stale.
     pub fn open_with_index(path: &Path) -> Result<Self, DictionaryReadError> {
         let mut reader = Self::open(File::open(path)?)?;
-        if reader.profile_version == PROFILE_VERSION_V8
-            || reader.profile_version == super::legal_record::PROFILE_VERSION_V9
+        if reader.metadata_version == PROFILE_VERSION_V8
+            || reader.metadata_version == super::legal_record::PROFILE_VERSION_V9
         {
             let volume_bytes = std::fs::read(path)?;
             reader.sidecar_index = Some(load_or_rebuild(path, &volume_bytes, &mut reader)?);
@@ -195,7 +195,7 @@ impl DictionaryFileReader<std::fs::File> {
     }
 }
 
-fn read_profile_records<R: Read + Seek>(
+fn read_metadata_records<R: Read + Seek>(
     source: &mut R,
     limit: u32,
 ) -> Result<ProfileRecords, DictionaryReadError> {
@@ -211,21 +211,21 @@ fn read_profile_records<R: Read + Seek>(
         consumed: metadata_count,
         ..
     } = read_sentence(source, marker_count, limit)?;
-    let (metadata, toc_count, profile_version, metadata_entry_count) =
+    let (metadata, toc_count, metadata_version, metadata_entry_count) =
         metadata_parser(&metadata_words).map_err(|error| {
             DictionaryReadError::Context("profile metadata".into(), Box::new(error))
         })?;
-    let version_four = profile_version == PROFILE_VERSION;
-    let version_five = profile_version == PROFILE_VERSION_V5;
-    let version_eight = profile_version == PROFILE_VERSION_V8
-        || profile_version == super::legal_record::PROFILE_VERSION_V9;
+    let version_four = metadata_version == PROFILE_VERSION;
+    let version_five = metadata_version == PROFILE_VERSION_V5;
+    let version_eight = metadata_version == PROFILE_VERSION_V8
+        || metadata_version == super::legal_record::PROFILE_VERSION_V9;
     Ok(ProfileRecords {
         kind,
         marker_count,
         metadata_count,
         metadata,
         toc_count,
-        profile_version,
+        metadata_version,
         metadata_entry_count,
         version_four,
         version_five,

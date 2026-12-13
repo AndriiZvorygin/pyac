@@ -164,8 +164,8 @@ pub(super) fn read_dictionary_with_computerAddress<R: Read + Seek>(
     source: R,
 ) -> Result<(DictionaryVolume, Vec<(Vec<u16>, u32)>), DictionaryVolumeError> {
     let mut reader = DictionaryFileReader::open(source).map_err(|error| fail(error.to_string()))?;
-    if reader.profile_version() != super::legal_record::PROFILE_VERSION_V8
-        && reader.profile_version() != super::legal_record::PROFILE_VERSION_V9
+    if reader.metadata_version() != super::legal_record::PROFILE_VERSION_V8
+        && reader.metadata_version() != super::legal_record::PROFILE_VERSION_V9
     {
         return Err(DictionaryVolumeError::InvalidEntry(
             "decode requires a pyac-vliw-dictionary/8 or /9 volume",

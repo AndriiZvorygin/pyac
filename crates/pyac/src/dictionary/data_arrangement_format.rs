@@ -360,7 +360,7 @@ mod tests {
     const DICTIONARY: [u16; 2] = [0x680b, 0x6c22];
 
     #[test]
-    fn profile_sentence_matches_the_pyash_vliw_word_layout() {
+    fn metadata_sentence_matches_the_pyash_vliw_word_layout() {
         let sentence = encode_text_sentence(
             &DICTIONARY,
             &[Field {

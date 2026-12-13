@@ -111,10 +111,10 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
                 || definition.start < entry.start
                 || definition.end > entry.end
                 || (definition.is_empty()
-                    && (self.profile_version != PROFILE_VERSION_V3
+                    && (self.metadata_version != PROFILE_VERSION_V3
                         || definition.start != entry.end))
                 || (!definition.is_empty()
-                    && self.profile_version == PROFILE_VERSION_V2
+                    && self.metadata_version == PROFILE_VERSION_V2
                     && definition.end != entry.end)
             {
                 return Err(DictionaryReadError::InvalidRecord(

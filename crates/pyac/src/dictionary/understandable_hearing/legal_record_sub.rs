@@ -59,7 +59,7 @@ pub(crate) fn metadata_parser(
         .collect::<Vec<_>>();
     let normalization_policy = take_textualMatter(words, &mut cursor)?;
     validityConfirmation_word(words, &mut cursor, DESTINATION)?;
-    let (toc_count, profile_version, dictionaryEntry_amount) =
+    let (toc_count, metadata_version, dictionaryEntry_amount) =
         if words.get(cursor) == Some(&TEXT_QUOTE) {
             let version = take_textualMatter(words, &mut cursor)?;
             validityConfirmation_word(words, &mut cursor, COMITATIVE)?;
@@ -67,20 +67,20 @@ pub(crate) fn metadata_parser(
         } else {
             let toc_count = take_numericalQuantity(words, &mut cursor)? as usize;
             validityConfirmation_word(words, &mut cursor, INSTRUMENTAL)?;
-            let profile_version = take_textualMatter(words, &mut cursor)?;
+            let metadata_version = take_textualMatter(words, &mut cursor)?;
             validityConfirmation_word(words, &mut cursor, COMITATIVE)?;
             let dictionaryEntry_amount =
-                if profile_version == PROFILE_VERSION || profile_version == PROFILE_VERSION_V5 {
+                if metadata_version == PROFILE_VERSION || metadata_version == PROFILE_VERSION_V5 {
                     let value = take_uint32(words, &mut cursor)?;
                     validityConfirmation_word(words, &mut cursor, LOCATIVE)?;
                     Some(value)
                 } else {
                     None
                 };
-            (toc_count, profile_version, dictionaryEntry_amount)
+            (toc_count, metadata_version, dictionaryEntry_amount)
         };
     validityConfirmation_end(words, &mut cursor)?;
-    if (profile_version != PROFILE_VERSION_V8 && profile_version != PROFILE_VERSION_V9)
+    if (metadata_version != PROFILE_VERSION_V8 && metadata_version != PROFILE_VERSION_V9)
         || languages.iter().any(String::is_empty)
     {
         return Err(DictionaryReadError::InvalidRecord(
@@ -96,7 +96,7 @@ pub(crate) fn metadata_parser(
             normalization_policy,
         },
         toc_count,
-        profile_version,
+        metadata_version,
         dictionaryEntry_amount,
     ))
 }

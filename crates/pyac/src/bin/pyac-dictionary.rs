@@ -134,9 +134,9 @@ fn atomic_computerDataRecord(path: &Path, bytes: &[u8]) -> io::Result<()> {
 
 /// The throughput benchmark measures indexed v8/v9 volumes; prior profiles are
 /// refused rather than routed through compatibility scans.
-fn benchmark_guard_reason(profile_version: &str) -> Option<&'static str> {
+fn benchmark_guard_reason(metadata_version: &str) -> Option<&'static str> {
     if matches!(
-        profile_version,
+        metadata_version,
         "pyac-vliw-dictionary/8" | "pyac-vliw-dictionary/9"
     ) {
         return None;

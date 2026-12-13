@@ -27,8 +27,8 @@ pub fn load_or_rebuild<R: std::io::Read + std::io::Seek>(
         return Ok(index);
     }
 
-    if reader.profile_version() != PROFILE_VERSION_V8
-        && reader.profile_version() != PROFILE_VERSION_V9
+    if reader.metadata_version() != PROFILE_VERSION_V8
+        && reader.metadata_version() != PROFILE_VERSION_V9
     {
         return Err(DictionaryReadError::InvalidRecord(
             "sidecar indexes require a v8 volume",

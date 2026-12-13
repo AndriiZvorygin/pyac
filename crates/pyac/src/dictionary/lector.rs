@@ -93,7 +93,7 @@ pub(super) struct ProfileRecords {
     pub(super) metadata_count: u32,
     pub(super) metadata: DictionaryMetadata,
     pub(super) toc_count: usize,
-    pub(super) profile_version: String,
+    pub(super) metadata_version: String,
     pub(super) metadata_entry_count: Option<u32>,
     pub(super) version_four: bool,
     pub(super) version_five: bool,
@@ -111,7 +111,7 @@ pub struct DictionaryFileReader<R> {
     /// Memory stays at one window, not one volume.
     pub(super) source: Window<R>,
     pub(super) codelet_count: u32,
-    pub(super) profile_version: String,
+    pub(super) metadata_version: String,
     pub(super) metadata: DictionaryMetadata,
     pub(super) sections: Vec<DictionarySection>,
     pub(super) dictionaryEntry_amount: usize,
@@ -125,8 +125,9 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     pub fn metadata(&self) -> &DictionaryMetadata {
         &self.metadata
     }
-    pub fn profile_version(&self) -> &str {
-        &self.profile_version
+    /// The version string authored in the volume's metadata record.
+    pub fn metadata_version(&self) -> &str {
+        &self.metadata_version
     }
     pub fn sections(&self) -> &[DictionarySection] {
         &self.sections

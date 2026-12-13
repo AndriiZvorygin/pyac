@@ -91,7 +91,11 @@ fn addenda_argument_type(
     add_linearSequence(output, &key.noun_class)
 }
 
-pub(super) fn profile_records_v9(
+/// Encode the v9 profile pair: the kind marker, then the metadata record.
+///
+/// The profile is the volume's metadata, Pyac identifier `hze2t` (the profile
+/// file `kwon/hze2t.pya`): *"data about data"*.
+pub(super) fn metadata_records_v9(
     metadata: &DictionaryMetadata,
 ) -> Result<(Vec<[u16; WORDS_PER_CODELET]>, Vec<[u16; WORDS_PER_CODELET]>), DictionaryVolumeError> {
     let marker = sentence(

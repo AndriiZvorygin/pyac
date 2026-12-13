@@ -53,7 +53,7 @@ pub(super) fn criterion(args: &[String]) -> Result<Value, Box<dyn std::error::Er
     let open_start = Instant::now();
     let mut reader = open_reader(path)?;
     let open_ms = open_start.elapsed().as_secs_f64() * 1000.0;
-    if let Some(reason) = benchmark_guard_reason(reader.profile_version()) {
+    if let Some(reason) = benchmark_guard_reason(reader.metadata_version()) {
         return Err(io::Error::other(reason).into());
     }
     for _ in 0..5 {
