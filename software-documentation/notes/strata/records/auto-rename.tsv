@@ -168,3 +168,5 @@ ts	level	run	before	after	status	commit	note
 2026-12-13T02:31:05-05:00	high	C141-shared	313	312	PASS	73632ec	PASS — shared to sharedPossession (su hzac pwic, have in common), 5 ids, would-clear=0, -5 tokens
 2026-12-13T03:29:55-05:00	high	C145-frame	312	311	PASS	c075f00	PASS — frame to framedEnclosure (blit tram, enclose in a frame), 5 ids, 1 violation CLEARED (take_zi_framedEnclosure), -5 tokens, first violation-clear since profile
 2026-12-13T03:36:30-05:00	high	C144-matches	312	311	PASS	c0d2f4a	PASS — matches to identicalEquivalent (syip hlaf, be identical/equivalent), 5 carriers, would-clear=0 (co-carriers), -5 tokens
+2026-12-13T03:50:54-05:00	high	C146-programlet	312	308	PASS	ece2474	PASS — programlet to computerProgram (kyut hrom), 4 ids, would-clear=3 (implement_*/programlet_error sole carriers CLEARED), -3 violations -4 tokens
+2026-12-13T03:50:54-05:00	high	C145-frame	312	311	PASS	ece2474	PASS — frame to framedEnclosure (blit tram), 5 ids, 1 violation CLEARED, -5 tokens
