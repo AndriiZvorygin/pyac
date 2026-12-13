@@ -132,7 +132,7 @@ prah";
 }
 
 #[test]
-fn render_sequential_matches_input() {
+fn render_sequential_identicalEquivalent_input() {
     let mut seq = Sequential::new("test");
     seq.push(SequentialPayload::Text("world".into()));
     seq.push(SequentialPayload::Number(99));

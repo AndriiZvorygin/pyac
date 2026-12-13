@@ -203,7 +203,7 @@ mod tests {
     };
 
     #[test]
-    fn host_parallel_projection_matches_the_sequential_reference() {
+    fn host_parallel_projection_identicalEquivalent_the_sequential_reference() {
         let pack = decode_pack(&projection_cluster().expect("projection pack"))
             .expect("valid projection pack");
         let sequential = pyac::implement_cluster_sequential(&pack).expect("sequential CPU result");
@@ -229,7 +229,7 @@ mod tests {
     }
 
     #[test]
-    fn rowwise_matrix_mathematicalProduct_matches_sequential_and_parallel_cpu_execution() {
+    fn rowwise_matrix_mathematicalProduct_identicalEquivalent_sequential_and_parallel_cpu_execution() {
         let pack = decode_pack(
             &rowwise_matrix_mathematicalProduct_cluster().expect("rowwise matrix pack"),
         )
