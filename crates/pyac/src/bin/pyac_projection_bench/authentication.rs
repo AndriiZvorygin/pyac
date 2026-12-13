@@ -33,7 +33,7 @@ fn authenticate_pack(
     validityConfirmation_identifier(host_id, "host id")?;
     validityConfirmation_identifier(handle_id, "handle id")?;
     decode_pack(pack)?;
-    let secret = read_sharedPossession_secret(secret_path)?;
+    let secret = read_sharedPossession_hiddenInformation(secret_path)?;
 
     let mut nonce = [0u8; 16];
     File::open("/dev/urandom")?.read_exact(&mut nonce)?;
@@ -102,9 +102,12 @@ fn validityConfirmation_identifier(value: &str, label: &str) -> Result<(), Box<d
 }
 
 /// **shared-possession**, Pyac identifier `su hzac pwic` (Open English WordNet 2025
-/// `a:02159631-a`): *"have in common"*. Reads the single GPU authentication key
-/// that the bench and Housekeeper hold in common, as declared in the source file.
-fn read_sharedPossession_secret(path: &Path) -> Result<String, Box<dyn Error>> {
+/// `a:02159631-a`): *"have in common"*. **hidden-information**, Pyac identifier
+/// `hkim` (Open English WordNet 2025 `n:06685887-n`): *"something that should
+/// remain hidden from others (especially information that is not to be passed
+/// on)"*. Reads the single GPU authentication key that the bench and Housekeeper
+/// hold in common, as declared in the source file.
+fn read_sharedPossession_hiddenInformation(path: &Path) -> Result<String, Box<dyn Error>> {
     let source = fs::read_to_string(path)?;
     let prefix = "exists su name gpu authentication key ob text ";
     let suffix = " be text ya";
