@@ -259,7 +259,7 @@ pub(super) fn decode_dictionaryEntry(
                 sentence.words, sentence.boundaries
             )));
         }
-        if is_native_definition_row(sentence) {
+        if is_native_definition_sentence(sentence) {
             if entry.definition.is_some() {
                 return Err(DictionaryVolumeError::InvalidEntry(
                     "entry has more than one native definition row",
@@ -478,7 +478,11 @@ pub(super) fn decode_signatureMark_sentence(
     })
 }
 
-fn is_native_definition_row(sentence: &Sentence) -> bool {
+/// **sentence**, Pyac identifier `djes`: *"a grammatically complete series of words
+/// consisting of a subject and predicate, even if one or the other is implied"*. True when
+/// this sentence is a native definition: it opens with a dependent-clause marker, its
+/// predicate carries the definition case, and it closes in the realis mood.
+fn is_native_definition_sentence(sentence: &Sentence) -> bool {
     let words = &sentence.words;
     let predicate_start = words.len().saturating_sub(1 + DEFINITION.len());
     words.first() == Some(&DEPENDENT_CLAUSE)
@@ -567,7 +571,7 @@ mod operation_signature_tests {
     }
 
     #[test]
-    fn glyph_signatureMark_row_round_trips_its_result_type() {
+    fn glyph_signatureMark_sentence_round_trips_its_result_type() {
         let word = |spelling| pyac_vliw_core::word_code::encode(spelling).unwrap();
         let (_, signature) = super::super::inspirational_source::encode_line(
             "la bluh swih tlic ksik tyac tu ko so nyak srim li",
