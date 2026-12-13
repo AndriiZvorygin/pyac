@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use pyac::dictionary::{PROFILE_SOURCE_FILE, assemble_parts};
+use pyac::dictionary::{PROFILE_SOURCE_FILE, foregather_parts};
 
 use super::fixtures;
 
@@ -32,7 +32,7 @@ fn operation_files_reassemble_under_their_owning_entries() {
         return;
     };
     let files: BTreeMap<String, String> = parts.files.iter().cloned().collect();
-    let source = assemble_parts(&files).expect("the glyph parts assemble");
+    let source = foregather_parts(&files).expect("the glyph parts assemble");
     let assembled = pyac::dictionary::glyph_informationSource_parser(&source)
         .expect("dispatch lines attach to their declared entry");
     let expected_signatures: usize = expected

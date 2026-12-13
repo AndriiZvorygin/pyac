@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use pyac::dictionary::{
     DictionaryFileReader, DictionaryVolumeEntry, LexicalForm, SourceGloss, SourceLink,
-    apportion_dictionary, assemble_parts, orthodoxConforming_linguisticCommunicationProcess_spelling, companion_index_path,
+    apportion_dictionary, foregather_parts, orthodoxConforming_linguisticCommunicationProcess_spelling, companion_index_path,
     encode_dictionary_with_index, glyph_informationSource_parser, separatePart_computerFileName,
 };
 use unicode_normalization::UnicodeNormalization;
@@ -129,7 +129,7 @@ pub(super) fn add_unionFormedWhole(args: &[String]) -> Result<bool, String> {
     }
 
     let mut files = read_informationSource_parts(source_dir)?;
-    let authored = assemble_parts(&files).map_err(|error| error.to_string())?;
+    let authored = foregather_parts(&files).map_err(|error| error.to_string())?;
     let mut volume = glyph_informationSource_parser(&authored).map_err(|error| error.to_string())?;
     let (current_bytes, _) = encode_dictionary_with_index(&volume)
         .map_err(|error| format!("current glyph source is invalid: {error}"))?;
@@ -192,7 +192,7 @@ pub(super) fn add_unionFormedWhole(args: &[String]) -> Result<bool, String> {
 
     let apportioned = apportion_dictionary(&volume).map_err(|error| error.to_string())?;
     files = apportioned.files.into_iter().collect();
-    let rebuilt_source = assemble_parts(&files).map_err(|error| error.to_string())?;
+    let rebuilt_source = foregather_parts(&files).map_err(|error| error.to_string())?;
     let rebuilt_volume = glyph_informationSource_parser(&rebuilt_source).map_err(|error| error.to_string())?;
     let (compiled_volume, compiled_index) = encode_dictionary_with_index(&rebuilt_volume)
         .map_err(|error| format!("generated glyph source is invalid: {error}"))?;
@@ -451,7 +451,7 @@ pub(super) fn seriesLink(args: &[String]) -> Result<bool, String> {
     }
 
     let mut files = read_informationSource_parts(&source_dir)?;
-    let authored = assemble_parts(&files).map_err(|error| error.to_string())?;
+    let authored = foregather_parts(&files).map_err(|error| error.to_string())?;
     let mut volume = glyph_informationSource_parser(&authored).map_err(|error| error.to_string())?;
     let (current_bytes, _) = encode_dictionary_with_index(&volume)
         .map_err(|error| format!("current glyph source is invalid: {error}"))?;
@@ -600,7 +600,7 @@ pub(super) fn seriesLink(args: &[String]) -> Result<bool, String> {
         .map_err(|error| format!("linked volume is invalid: {error}"))?;
     let apportioned = apportion_dictionary(&volume).map_err(|error| error.to_string())?;
     files = apportioned.files.into_iter().collect();
-    let rebuilt_source = assemble_parts(&files).map_err(|error| error.to_string())?;
+    let rebuilt_source = foregather_parts(&files).map_err(|error| error.to_string())?;
     let rebuilt_volume = glyph_informationSource_parser(&rebuilt_source).map_err(|error| error.to_string())?;
     let (compiled_volume, compiled_index) = encode_dictionary_with_index(&rebuilt_volume)
         .map_err(|error| format!("generated glyph source is invalid: {error}"))?;
@@ -702,7 +702,7 @@ pub(super) fn dataDeletion(args: &[String]) -> Result<bool, String> {
     }
 
     let mut files = read_informationSource_parts(&source_dir)?;
-    let authored = assemble_parts(&files).map_err(|error| error.to_string())?;
+    let authored = foregather_parts(&files).map_err(|error| error.to_string())?;
     let mut volume = glyph_informationSource_parser(&authored).map_err(|error| error.to_string())?;
     let (current_bytes, _) = encode_dictionary_with_index(&volume)
         .map_err(|error| format!("current glyph source is invalid: {error}"))?;
@@ -760,7 +760,7 @@ pub(super) fn dataDeletion(args: &[String]) -> Result<bool, String> {
         .map_err(|error| format!("edited volume is invalid: {error}"))?;
     let apportioned = apportion_dictionary(&volume).map_err(|error| error.to_string())?;
     files = apportioned.files.into_iter().collect();
-    let rebuilt_source = assemble_parts(&files).map_err(|error| error.to_string())?;
+    let rebuilt_source = foregather_parts(&files).map_err(|error| error.to_string())?;
     let rebuilt_volume = glyph_informationSource_parser(&rebuilt_source).map_err(|error| error.to_string())?;
     let (compiled_volume, compiled_index) = encode_dictionary_with_index(&rebuilt_volume)
         .map_err(|error| format!("generated glyph source is invalid: {error}"))?;
@@ -890,7 +890,7 @@ pub(super) fn cite(args: &[String]) -> Result<bool, String> {
     }
 
     let mut files = read_informationSource_parts(&source_dir)?;
-    let authored = assemble_parts(&files).map_err(|error| error.to_string())?;
+    let authored = foregather_parts(&files).map_err(|error| error.to_string())?;
     let mut volume = glyph_informationSource_parser(&authored).map_err(|error| error.to_string())?;
     let (current_bytes, _) = encode_dictionary_with_index(&volume)
         .map_err(|error| format!("current glyph source is invalid: {error}"))?;
@@ -950,7 +950,7 @@ pub(super) fn cite(args: &[String]) -> Result<bool, String> {
         .map_err(|error| format!("edited volume is invalid: {error}"))?;
     let apportioned = apportion_dictionary(&volume).map_err(|error| error.to_string())?;
     files = apportioned.files.into_iter().collect();
-    let rebuilt_source = assemble_parts(&files).map_err(|error| error.to_string())?;
+    let rebuilt_source = foregather_parts(&files).map_err(|error| error.to_string())?;
     let rebuilt_volume = glyph_informationSource_parser(&rebuilt_source).map_err(|error| error.to_string())?;
     let (compiled_volume, compiled_index) = encode_dictionary_with_index(&rebuilt_volume)
         .map_err(|error| format!("generated glyph source is invalid: {error}"))?;
@@ -1009,7 +1009,7 @@ fn seriesLink_wiktionary(args: &[String]) -> Result<bool, String> {
         ));
     }
     let mut files = read_informationSource_parts(&source_dir)?;
-    let authored = assemble_parts(&files).map_err(|error| error.to_string())?;
+    let authored = foregather_parts(&files).map_err(|error| error.to_string())?;
     let mut volume = glyph_informationSource_parser(&authored).map_err(|error| error.to_string())?;
     let (current_bytes, _) = encode_dictionary_with_index(&volume)
         .map_err(|error| format!("current glyph source is invalid: {error}"))?;
@@ -1081,7 +1081,7 @@ fn seriesLink_wiktionary(args: &[String]) -> Result<bool, String> {
         .map_err(|error| format!("linked volume is invalid: {error}"))?;
     let apportioned = apportion_dictionary(&volume).map_err(|error| error.to_string())?;
     files = apportioned.files.into_iter().collect();
-    let rebuilt_source = assemble_parts(&files).map_err(|error| error.to_string())?;
+    let rebuilt_source = foregather_parts(&files).map_err(|error| error.to_string())?;
     let rebuilt_volume = glyph_informationSource_parser(&rebuilt_source).map_err(|error| error.to_string())?;
     let (compiled_volume, compiled_index) = encode_dictionary_with_index(&rebuilt_volume)
         .map_err(|error| format!("generated glyph source is invalid: {error}"))?;

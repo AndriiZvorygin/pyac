@@ -40,7 +40,7 @@ fn read_committed_source() -> Option<String> {
     if files.is_empty() {
         return None;
     }
-    Some(pyac::dictionary::assemble_parts(&files).expect("committed glyph parts must assemble"))
+    Some(pyac::dictionary::foregather_parts(&files).expect("committed glyph parts must assemble"))
 }
 
 pub fn committed_parts() -> Option<&'static BTreeMap<String, String>> {

@@ -27,7 +27,7 @@
 
 use super::*;
 use pyac::dictionary::{
-    DictionaryVolumeEntry, assemble_parts, concept_words_from_authored_informationSource, glyph_informationSource_parser,
+    DictionaryVolumeEntry, foregather_parts, concept_words_from_authored_informationSource, glyph_informationSource_parser,
 };
 use std::collections::BTreeMap;
 use std::fs;
@@ -103,7 +103,7 @@ pub(super) fn tell_name_evidence(args: &[String]) -> Result<Value, Box<dyn std::
             parts.insert(name, fs::read_to_string(&path)?);
         }
     }
-    let source = assemble_parts(&parts)?;
+    let source = foregather_parts(&parts)?;
     let volume = glyph_informationSource_parser(&source)?;
 
     let mut evidence: Vec<WordEvidence> = Vec::new();

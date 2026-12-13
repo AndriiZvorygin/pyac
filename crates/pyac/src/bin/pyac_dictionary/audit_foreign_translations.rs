@@ -46,7 +46,7 @@ pub(super) fn audit_foreign_translations(
     let dictionary_dir = Path::new(&args[1]);
 
     // 1. Assemble and parse the current dictionary source.
-    let source = assemble_parts_directory(dictionary_dir)?;
+    let source = foregather_parts_directory(dictionary_dir)?;
     let volume = glyph_informationSource_parser(&source)
         .map_err(|error| io::Error::other(format!("parse glyph source: {error}")))?;
 

@@ -34,7 +34,7 @@ pub use operation_signature::{
     ArgumentSlot, OperationParameter, OperationResult, OperationSignature, OperationSignatureKey,
 };
 pub use incomplete_piece::{
-    DictionaryParts, PROFILE_SOURCE_FILE, PartsError, apportion_dictionary, assemble_parts,
+    DictionaryParts, PROFILE_SOURCE_FILE, PartsError, apportion_dictionary, foregather_parts,
     separatePart_computerFileName,
 };
 pub use interpret::{decode_linguisticCommunicationProcess_informationSource, signatureMark_to_pyash_englishLanguage, validityConfirmation_function_name_against_signatureMark};

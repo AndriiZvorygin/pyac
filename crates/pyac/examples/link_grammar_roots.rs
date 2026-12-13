@@ -261,7 +261,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let source_dir = PathBuf::from(args.next().unwrap_or_else(|| "dictionary".into()));
     let output_dir = args.next().map(PathBuf::from);
     let files = source_files(&source_dir)?;
-    let source = pyac::dictionary::assemble_parts(&files)?;
+    let source = pyac::dictionary::foregather_parts(&files)?;
     let mut volume = pyac::dictionary::glyph_informationSource_parser(&source)?;
     let (plans, already_linked, unresolved) = plan_links(&volume)?;
     let planned_pairs = plans.iter().map(|plan| plan.root_keys.len()).sum::<usize>();

@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use pyac::dictionary::{
-    DictionaryFileReader, assemble_parts, companion_index_path, encode_dictionary_with_index,
+    DictionaryFileReader, foregather_parts, companion_index_path, encode_dictionary_with_index,
     is_glyph_informationSource, glyph_informationSource_parser, read_dictionary,
 };
 use serde_json::{Value, json};
@@ -86,9 +86,10 @@ fn key_parser(value: &str) -> Result<Vec<u16>, String> {
     }
     Ok(key)
 }
-/// Read the flat glyph source tree. Non-source files are not inputs; every `.pya`
+/// **foregather**, Pyac identifier `txes kcat`: *"collect in one place"* — read
+/// the flat glyph source tree. Non-source files are not inputs; every `.pya`
 /// file is source and is classified by filename.
-fn assemble_parts_directory(directory: &Path) -> io::Result<String> {
+fn foregather_parts_directory(directory: &Path) -> io::Result<String> {
     let mut files = std::collections::BTreeMap::new();
     for item in fs::read_dir(directory)? {
         let item = item?;
@@ -107,7 +108,7 @@ fn assemble_parts_directory(directory: &Path) -> io::Result<String> {
             files.insert(name, fs::read_to_string(item.path())?);
         }
     }
-    assemble_parts(&files).map_err(|error| io::Error::other(error.to_string()))
+    foregather_parts(&files).map_err(|error| io::Error::other(error.to_string()))
 }
 
 /// **computer-data-record**, Pyac identifier `pwic dzan` (Open English WordNet 2025

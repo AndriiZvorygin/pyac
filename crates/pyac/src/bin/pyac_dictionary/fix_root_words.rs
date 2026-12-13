@@ -27,7 +27,7 @@ pub(super) fn fix_root_words(args: &[String]) -> Result<Value, Box<dyn std::erro
     ].iter().cloned().collect();
     
     // 1. Assemble and parse the current dictionary source.
-    let source = assemble_parts_directory(dictionary_dir)?;
+    let source = foregather_parts_directory(dictionary_dir)?;
     let mut volume = glyph_informationSource_parser(&source)
         .map_err(|error| io::Error::other(format!("parse glyph source: {error}")))?;
     

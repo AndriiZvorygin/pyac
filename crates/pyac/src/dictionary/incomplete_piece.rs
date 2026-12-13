@@ -165,10 +165,12 @@ pub fn apportion_dictionary(volume: &DictionaryVolume) -> Result<DictionaryParts
     Ok(DictionaryParts { files })
 }
 
-/// Concatenate the flat glyph source files into parser input. The profile is read
-/// first; shard files follow sorted by prefix, then operation files by filename.
-/// Each operation record is attached to its owning entry before parsing.
-pub fn assemble_parts(files: &BTreeMap<String, String>) -> Result<String, PartsError> {
+/// **foregather**, Pyac identifier `txes kcat`: *"collect in one place"* —
+/// concatenate the flat glyph source files into parser input. The profile is
+/// read first; shard files follow sorted by prefix, then operation files by
+/// filename. Each operation record is attached to its owning entry before
+/// parsing.
+pub fn foregather_parts(files: &BTreeMap<String, String>) -> Result<String, PartsError> {
     let profile = files
         .get(PROFILE_SOURCE_FILE)
         .ok_or_else(|| PartsError(format!("missing profile file {PROFILE_SOURCE_FILE}")))?;
