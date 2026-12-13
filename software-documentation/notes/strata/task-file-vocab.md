@@ -124,6 +124,29 @@ data-constraint sense). Lessons:
   Violation" (unique_violation 23505 etc.) recorded for a future human
   decision — the repo's identifiers mirror that usage exactly.
 
+## What C126 proved (fold this in)
+
+C126 researched `record` → verdict **ALREADY-EXISTS** (data-capture verb sense
+is `dwut syak` / `record-entry` "make a record of"; breadth searches added
+`pfif dwut` / `detailed-record`). Lessons:
+
+- **The compound-form grounding pattern is now confirmed twice** (C123
+  `wave-dispatch`, C126 `record-entry`): an entry grounds its COMPOUND
+  unique-translation form (`recordEntry`), not the bare token (`record`).
+  Identifier-side fixes mean renaming onto the grounded compound form — a
+  human/rename-loop decision, recorded not chased.
+- **Breadth searches find the verb sense**: searching capture/preserve/log/
+  register/inscribe/transcribe/document/archive/commit/note/store surfaced
+  `pfif dwut` beyond the direct "record" search. Search the semantic field,
+  not just the surface.
+- **Watch noun/verb splits across runs**: `profile_records_v9` /
+  `read_profile_records` carry `records` in the NOUN/data-record sense — a
+  distinct concept a bare-`records` decision would touch. Note these for the
+  `profile` concept (#12) and Group C plural work.
+- **Verdict tally so far**: wave ALREADY-EXISTS, atomic GAP, violation GAP,
+  record ALREADY-EXISTS. ALREADY-EXISTS → identifier-side fix; GAP → recorded
+  do-not-re-chase + published grounding as data for a future human decision.
+
 ## Concept queue (in priority order)
 
 1. `wave` — VLIW ready-wave: a batch of instructions ready for execution.
