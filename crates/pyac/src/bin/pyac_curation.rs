@@ -200,7 +200,7 @@ pub(super) fn add_unionFormedWhole(args: &[String]) -> Result<bool, String> {
         return Err("generated glyph source does not reproduce its volume and index".to_owned());
     }
 
-    computerDataRecord_rebuilt_informationSource(
+    computerDataRecord_rebuild_informationSource(
         &source_dir.to_path_buf(),
         &volume_path,
         &files,
@@ -329,11 +329,13 @@ fn wordForm(language: &str, surface: &str) -> LexicalForm {
 /// Write the regenerated shards, volume and companion index.
 ///
 /// **computer-data-record**, Pyac identifier `pwic dzan` (Open English WordNet 2025
-/// `v:01000931-v`): *"record data on a computer"*.
+/// `v:01000931-v`): *"record data on a computer"*. What is recorded is the
+/// **rebuild** of the informationSource, Pyac identifier `htas plit`: *"build
+/// again"* — regenerated from the glyph source.
 ///
 /// Only files whose bytes changed are touched, so an unchanged run leaves the tree
 /// alone and `git status` stays quiet.
-fn computerDataRecord_rebuilt_informationSource(
+fn computerDataRecord_rebuild_informationSource(
     source_dir: &Path,
     volume_path: &Path,
     files: &BTreeMap<String, String>,
@@ -608,7 +610,7 @@ pub(super) fn seriesLink(args: &[String]) -> Result<bool, String> {
         return Err("generated glyph source does not reproduce its volume and index".to_owned());
     }
 
-    computerDataRecord_rebuilt_informationSource(
+    computerDataRecord_rebuild_informationSource(
         &source_dir,
         &volume_path,
         &files,
@@ -768,7 +770,7 @@ pub(super) fn dataDeletion(args: &[String]) -> Result<bool, String> {
         return Err("generated glyph source does not reproduce its volume and index".to_owned());
     }
 
-    computerDataRecord_rebuilt_informationSource(
+    computerDataRecord_rebuild_informationSource(
         &source_dir,
         &volume_path,
         &files,
@@ -958,7 +960,7 @@ pub(super) fn cite(args: &[String]) -> Result<bool, String> {
         return Err("generated glyph source does not reproduce its volume and index".to_owned());
     }
 
-    computerDataRecord_rebuilt_informationSource(
+    computerDataRecord_rebuild_informationSource(
         &source_dir,
         &volume_path,
         &files,
@@ -1088,7 +1090,7 @@ fn seriesLink_wiktionary(args: &[String]) -> Result<bool, String> {
     if compiled_volume != expected_volume || compiled_index != expected_index {
         return Err("generated glyph source does not reproduce its volume and index".to_owned());
     }
-    computerDataRecord_rebuilt_informationSource(
+    computerDataRecord_rebuild_informationSource(
         &source_dir,
         &volume_path,
         &files,
