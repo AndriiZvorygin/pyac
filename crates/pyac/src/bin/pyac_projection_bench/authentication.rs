@@ -37,7 +37,7 @@ fn authenticate_pack(
 
     let mut nonce = [0u8; 16];
     File::open("/dev/urandom")?.read_exact(&mut nonce)?;
-    let job_frame = legacy_wrap_payload(pack)?;
+    let job_frame = bequest_wrap_payload(pack)?;
     let digest = Sha256::digest(&job_frame);
     let message = signed_message(username, host_id, &nonce, handle_id, &digest);
     let signature = hmac_sha256(secret.as_bytes(), &message);
@@ -246,23 +246,28 @@ fn encode_indexed_sentence(tokens: &[u16], boundaries: &[bool]) -> Result<Vec<u8
         }
         codelets.push(codelet);
     }
-    legacy_framedEnclosure(&codelets)
+    bequest_framedEnclosure(&codelets)
 }
 
 /// **framed-enclosure**, Pyac identifier `blit tram`: *"enclose in a frame, as
 /// of a picture"*. Flatten the codelets to payload bytes and wrap them in the
-/// legacy VLIW upload frame.
-fn legacy_framedEnclosure(codelets: &[[u16; CODELET_WORDS]]) -> Result<Vec<u8>, Box<dyn Error>> {
+/// bequest VLIW upload frame, **bequest**, Pyac identifier `hlen dlip`
+/// (Open English WordNet 2025 `n:13284678-n`): *"something bequeathed or
+/// handed down"*.
+fn bequest_framedEnclosure(codelets: &[[u16; CODELET_WORDS]]) -> Result<Vec<u8>, Box<dyn Error>> {
     let mut payload = Vec::with_capacity(codelets.len() * 32);
     for codelet in codelets {
         for word in codelet {
             payload.extend_from_slice(&word.to_le_bytes());
         }
     }
-    legacy_wrap_payload(&payload)
+    bequest_wrap_payload(&payload)
 }
 
-fn legacy_wrap_payload(payload: &[u8]) -> Result<Vec<u8>, Box<dyn Error>> {
+/// **bequest**, Pyac identifier `hlen dlip` (Open English WordNet 2025
+/// `n:13284678-n`): *"something bequeathed or handed down"*. Wraps `payload`
+/// in the bequest VLIW upload frame: a 32-byte header followed by the payload.
+fn bequest_wrap_payload(payload: &[u8]) -> Result<Vec<u8>, Box<dyn Error>> {
     if payload.is_empty() || payload.len() % 32 != 0 {
         return Err("Housekeeper VLIW frame payload must contain complete codelets".into());
     }

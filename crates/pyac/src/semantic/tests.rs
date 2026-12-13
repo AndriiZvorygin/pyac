@@ -149,7 +149,7 @@ mod tests {
     }
 
     #[test]
-    fn implement_the_legacy_additiveInverse_shape() {
+    fn implement_the_bequest_additiveInverse_shape() {
         assert_eq!(
             implement_numericalQuantity_additiveInverse_constituentUnit(
                 &additiveInverse_constituentUnit(5, 0)
