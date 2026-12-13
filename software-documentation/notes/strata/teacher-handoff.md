@@ -35,8 +35,15 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 19:35)
+## Current state (as of 2026-12-12 19:45)
 
+- **C124: PASS — SECOND VOCAB-RESEARCH RUN.** Concept `atomic`: verdict
+  **GAP** — all-or-nothing computing sense confirmed missing (3 keys, all
+  plain-form-only; metaphor route 0 matches). Measured: `atomic` AND `write`
+  both un-grounded at the gate, so `atomic_write`/`write_atomic` fail on both
+  tokens — vocabulary-only fix can't clear them. Published CS grounding
+  recorded as data (Wikipedia Linearizability), not a proposal. Signed
+  `8bdfe94`.
 - **C123: PASS — FIRST VOCAB-RESEARCH RUN** (new workstream, human-authorized:
   metaphors acceptable, two-tier evidence — eyeballing for existing senses,
   full verification only for new compounds). Concept `wave`: verdict
