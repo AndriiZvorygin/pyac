@@ -38,14 +38,14 @@ pub(super) fn projection_cluster() -> Result<Vec<u8>, Box<dyn Error>> {
 /// computes the middle row of the 768×768 matrix product, each output value being the
 /// dot product of one input row with a weight column.
 pub(super) fn rowwise_matrix_mathematicalProduct_cluster() -> Result<Vec<u8>, Box<dyn Error>> {
-    rowwise_matrix_mathematicalProduct_cluster_for_row(WIDTH / 2)
+    rowwise_matrix_mathematicalProduct_cluster_for_codeStrip(WIDTH / 2)
 }
 
 /// **mathematical-product**, Pyac identifier `gyik psas` (Open English WordNet 2025
 /// `n:05868214-n`): *"a quantity obtained by multiplication"*. Builds the pack that
 /// computes the `selected_row` row of the 768×768 matrix product from the input
 /// matrix and its transposed weight matrix.
-pub(super) fn rowwise_matrix_mathematicalProduct_cluster_for_row(
+pub(super) fn rowwise_matrix_mathematicalProduct_cluster_for_codeStrip(
     selected_row: usize,
 ) -> Result<Vec<u8>, Box<dyn Error>> {
     if selected_row >= WIDTH {

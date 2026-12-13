@@ -47,7 +47,8 @@ use addenda::addenda_projection_program;
 #[cfg(test)]
 use clusters::{
     projection_cluster, rowwise_matrix_mathematicalProduct_batch_cluster,
-    rowwise_matrix_mathematicalProduct_cluster, rowwise_matrix_mathematicalProduct_cluster_for_row,
+    rowwise_matrix_mathematicalProduct_cluster,
+    rowwise_matrix_mathematicalProduct_cluster_for_codeStrip,
 };
 #[cfg(test)]
 use preparation::{float_results, matrix_result_bits};
@@ -244,7 +245,7 @@ mod tests {
     }
 
     #[test]
-    fn matrix_sweep_packet_supports_more_than_64_rows_in_unitOne_cluster() {
+    fn matrix_sweep_packet_supports_more_than_64_codeStrip_in_unitOne_cluster() {
         const TEST_ROWS: usize = 72;
         let bytes = rowwise_matrix_mathematicalProduct_batch_cluster(0, TEST_ROWS)
             .expect("72-row sweep pack");
@@ -275,7 +276,7 @@ mod tests {
         assert_ne!(rows[0], rows[1]);
 
         let single_pack = decode_pack(
-            &super::rowwise_matrix_mathematicalProduct_cluster_for_row(0)
+            &super::rowwise_matrix_mathematicalProduct_cluster_for_codeStrip(0)
                 .expect("row zero matrix pack"),
         )
         .expect("valid row zero matrix pack");
