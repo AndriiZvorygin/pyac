@@ -336,3 +336,19 @@ target is the INDIVIDUAL branch**: ground each co-carried token separately (each
 its own fitting unique translation), not via a join. Note C113 rejected the *sole*
 carriers, but never surveyed the co-carried tokens inside multi-token names
 individually — those are fresh candidates for the individual branch.
+## C131 lesson (fix) — folded 2026-12-12 22:28
+
+- Verdict ALREADY-EXISTS, compound-only grounding (6th confirmation): correction sense carried by debug/emend/correction-act/emendation/copyedit/remediation/mistake-correction. Bare `fix` surface is a dead end (9 physical/other hits).
+- MEASURED via gate `grounding`: fix/fixes/translations ungrounded; translation/grammar/unique grounded.
+- Carrier census (gate scope, skip test_): 7 gate-checked, 1 sole (fix_grammar_unique), 6 co-carriers. Vocabulary-side fix clears at most fix_grammar_unique; the rest need companion tokens.
+
+## User corrections (2026-12-12) — applied
+
+1. **Plurals are NOT blockers.** The dictionary carries words for plural/many/batch. Do not treat bare plurals (waves/glosses/translations/records) as separate gaps; when a rename needs a batch/plural concept, use a grounded word carrying plural/many/batch sense instead of chasing the bare plural.
+2. **Word lists must carry definitions.** Most listed words already have dictionary entries, so a bare-word count list is useless. The useful view is per-word: concept + dictionary entry/definition + grounded form. Use `dict-view.sh` / `search-dictionaryEntry` to read definitions, not surfaces.
+
+## BLOCKED verdicts (C132 wide, C133 rowwise) — folded 2026-12-12 23:11
+
+- `wide`: code sense = full-width vector (65,535 lanes, u16 max). Dictionary carries NO adjective-of-width unique translation. True gap (joins atomic/violation/pack). 3 sole carriers now (float64 exemption): wide_float64_storage_minimum_probe, wide_float64_storage_extremePoint_probe, wide_float64_minimum_probe — would clear if human grounds a width compound.
+- `rowwise`: code sense = computation orientation (per-row dot product). Dictionary carries NO orientation compound. True gap. 2 sole carriers (preparation_rowwise, parallelExperimentCheck_rowwise) would clear if human grounds orientation compound; 6 co-carriers need multi-token work.
+- Lesson: BLOCKED is the correct outcome when no existing unique translation fits. Do not force a rename; a grounded-but-wrong name is FAILURE. Report BLOCKED with evidence + sole/carrier census + the human-decision compound that would clear it.
