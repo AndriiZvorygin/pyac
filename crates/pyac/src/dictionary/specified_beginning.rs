@@ -49,7 +49,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             version_four,
             version_five,
             version_eight,
-        } = read_metadata_records(&mut source, count)?;
+        } = read_metadata_recordBook(&mut source, count)?;
         let expected_toc_count = if version_four {
             TOC_ROLES_V4.len()
         } else if version_five || version_eight {
@@ -195,7 +195,13 @@ impl DictionaryFileReader<std::fs::File> {
     }
 }
 
-fn read_metadata_records<R: Read + Seek>(
+/// Read the profile pair at the head of a volume, the kind marker and then the
+/// metadata record, and parse the record into its fields.
+///
+/// **record-book**, Pyac identifier `lwat hpuk`: *"a compilation of the known
+/// facts regarding something or someone"*. The metadata record compiles the
+/// volume's known facts.
+fn read_metadata_recordBook<R: Read + Seek>(
     source: &mut R,
     limit: u32,
 ) -> Result<ProfileRecords, DictionaryReadError> {

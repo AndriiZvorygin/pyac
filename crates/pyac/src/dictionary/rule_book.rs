@@ -4,7 +4,7 @@
 use std::fmt::{Display, Formatter};
 
 use super::operation_signature::OperationSignature;
-use super::legal_record::{encode_dictionaryEntry_v9, metadata_records_v9};
+use super::legal_record::{encode_dictionaryEntry_v9, metadata_recordBook_v9};
 use super::{DictionaryIndex, DictionaryIndexError, LexicalForm, SourceGloss, SourceLink};
 use crate::{PyacError, WORDS_PER_CODELET, encode_pack};
 use unicode_normalization::UnicodeNormalization;
@@ -369,7 +369,7 @@ fn encode_dictionary_parts(
             "every source gloss language must be declared by the volume",
         ));
     }
-    let (marker, metadata) = metadata_records_v9(&metadata_copy)?;
+    let (marker, metadata) = metadata_recordBook_v9(&metadata_copy)?;
     // Encode each entry once; the sidecar rows use the resulting starts.
     let mut encoded_entries = input_entries
         .iter()

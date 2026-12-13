@@ -95,7 +95,11 @@ fn addenda_argument_type(
 ///
 /// The profile is the volume's metadata, Pyac identifier `hze2t` (the profile
 /// file `kwon/hze2t.pya`): *"data about data"*.
-pub(super) fn metadata_records_v9(
+///
+/// **record-book**, Pyac identifier `lwat hpuk`: *"a compilation of the known
+/// facts regarding something or someone"*. The metadata record compiles the
+/// volume's known facts.
+pub(super) fn metadata_recordBook_v9(
     metadata: &DictionaryMetadata,
 ) -> Result<(Vec<[u16; WORDS_PER_CODELET]>, Vec<[u16; WORDS_PER_CODELET]>), DictionaryVolumeError> {
     let marker = sentence(
