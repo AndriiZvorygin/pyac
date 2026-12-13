@@ -167,3 +167,4 @@ ts	level	run	before	after	status	commit	note
 2026-12-13T02:29:00-05:00	high	C143-row	312	312	PASS	6428ad4	PASS — row to sentence (djes) for source-record sense, 3 ids, -3 tokens, 2 BLOCKED (index-record/matrix-row)
 2026-12-13T02:31:05-05:00	high	C141-shared	313	312	PASS	73632ec	PASS — shared to sharedPossession (su hzac pwic, have in common), 5 ids, would-clear=0, -5 tokens
 2026-12-13T03:29:55-05:00	high	C145-frame	312	311	PASS	c075f00	PASS — frame to framedEnclosure (blit tram, enclose in a frame), 5 ids, 1 violation CLEARED (take_zi_framedEnclosure), -5 tokens, first violation-clear since profile
+2026-12-13T03:36:30-05:00	high	C144-matches	312	311	PASS	c0d2f4a	PASS — matches to identicalEquivalent (syip hlaf, be identical/equivalent), 5 carriers, would-clear=0 (co-carriers), -5 tokens
