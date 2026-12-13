@@ -35,8 +35,15 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 21:05)
+## Current state (as of 2026-12-12 21:25)
 
+- **C130: PASS — EIGHTH VOCAB-RESEARCH RUN.** Concept `mark`: verdict
+  **ALREADY-EXISTS** — `tyec hye7t` / `tagging-label` + `htis tyec` /
+  `make-a-mark`. Compound-only grounding confirmed a fifth time. Carrier
+  census: 1 gate-checked carrier (co-carried with `glosses`), 0 sole — grounding
+  `mark` alone clears nothing. Survey corrections: A8 partially stale (label
+  fits); Group C "gloss grounded" wrong (gloss/glosses ungrounded). Signed
+  `f664946`.
 - **C129: PASS — SEVENTH VOCAB-RESEARCH RUN.** Concept `pack`: verdict **GAP**
   — true gap (not compound-only-grounded): 17 keys all physical senses, 13
   compound + ~30 breadth searches found no data-bundle carrier. 9 gate-flagged
