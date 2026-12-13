@@ -172,6 +172,30 @@ C127 researched `layout` → verdict **ALREADY-EXISTS** (`hfam hsuf` /
   (layout+failure+pack+hex) — vocabulary-only fixes clear nothing; the fix
   is identifier-side (human decision).
 
+## What C128 proved (fold this in)
+
+C128 researched `failure` → verdict **ALREADY-EXISTS** (`slap kcif` /
+`failed-event`, ProcessFailure — non-moral operation failure). Lessons:
+
+- **Compound-only grounding confirmed a FOURTH time** (C123 wave-dispatch,
+  C126 record-entry, C127 data-arrangement-format, C128 failed-event):
+  entries ground their COMPOUND unique-translation form, never the bare token.
+- **Compound-surface searches can come up empty**: C128 ran 12 compound
+  queries (operation/data/computation/write/verification/system/computer/
+  machine/task/execution/hardware/engine-failure) — all 0. The carrier was
+  found via the PLAIN surface search + semantic-field breadth instead. Don't
+  assume compound searches always find the carrier; run both.
+- **Old survey A6 corrected**: "moral/behavioral only" was stale — `slap kcif`
+  (ProcessFailure) and `djat twot` (故障) are non-moral. Verify against the
+  current dictionary every time.
+- **Corroborating sense-sites matter**: the runtime failure-result constructor
+  (`semantics_runtime.rs:96`) uses the same non-moral sense — note these as
+  fit evidence beyond the primary code site.
+- **Verdict tally**: wave ALREADY-EXISTS, atomic GAP, violation GAP, record
+  ALREADY-EXISTS, layout ALREADY-EXISTS, failure ALREADY-EXISTS. The rename
+  path for `return_layout_failure_pack_hex` is identifier-side: failedEvent +
+  return + dataArrangementFormat (C127); pack is C71-BLOCKED (concept #7).
+
 ## Concept queue (in priority order)
 
 1. `wave` — VLIW ready-wave: a batch of instructions ready for execution.
