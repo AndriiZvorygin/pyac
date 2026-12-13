@@ -35,8 +35,9 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 21:25)
+## Current state (as of 2026-12-12 22:28)
 
+- **C131: PASS — NINTH VOCAB-RESEARCH RUN.** Concept `fix` (correct-a-data-error): verdict **ALREADY-EXISTS** — compound-only grounding confirmed a sixth time. Correction sense carried by `dyek`/debug, `mruk hrum`/emend, `hrum hwaf`/correction-act, `hrok hrum`/emendation, `hrum krit`/copyedit, `croc hrum`/remediation, `hrum pcac`/mistake-correction; bare `fix` surface is a dead end (9 hits, physical/other). MEASURED via gate `grounding`: `fix`/`fixes`/`translations` ungrounded, `translation`/`grammar`/`unique` grounded. Carrier census (gate scope `crates/pyac/src`, skip `test_`): 7 gate-checked carriers, 1 sole (`fix_grammar_unique`), 6 co-carriers — a vocabulary-side `fix` fix clears at most `fix_grammar_unique`; the rest need companion tokens (C124/C125 multi-token lesson). Identifier-side rename onto a grounded correction form (debug/emend/correction-act/…) is a human decision, recorded not chased. Old survey A9 corrected ("no clean sense" right for the bare `fix` surface, stale overall). Deliverable `vocab-proposals/fix.md` (16,355 B). Signed `8d3c351`.
 - **C130: PASS — EIGHTH VOCAB-RESEARCH RUN.** Concept `mark`: verdict
   **ALREADY-EXISTS** — `tyec hye7t` / `tagging-label` + `htis tyec` /
   `make-a-mark`. Compound-only grounding confirmed a fifth time. Carrier
