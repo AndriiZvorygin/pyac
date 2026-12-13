@@ -123,7 +123,7 @@ mod tests {
     }
 
     #[test]
-    fn ambiguous_surface_is_refusal() {
+    fn ambiguousTerm_surface_is_refusal() {
         let vol = dictionary(vec![
             dictionaryEntry(&[0x1111], "shared"),
             dictionaryEntry(&[0x2222], "shared"),
