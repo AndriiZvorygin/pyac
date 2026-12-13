@@ -65,6 +65,24 @@ from re-chasing the same dead end.
 - External sources: web search/fetch of encyclopedias, dictionaries, published
   articles. Cite precisely; quote the supporting passage.
 
+## What C123 proved (fold this in)
+
+C123 researched `wave` → verdict **ALREADY-EXISTS** (`hzat hfat` /
+`wave-dispatch`). Lessons:
+
+- **The gate's concept-word set is unique translations only.** Each `_`-split
+  token must match a complete unique translation or a hyphen-removed CamelCase
+  gloss. The gate's own `grounding` command is the measurement tool — use it
+  before researching (`wave` ✗, `waves` ✗, `wave-dispatch` ✓, `waveDispatch` ✓).
+- **A concept can be ALREADY-EXISTS yet still fail the gate**: `hzat hfat`
+  grounds the compound form, not the bare `wave` token. The fix is then
+  identifier-side (rename onto grounded components), a human decision — record
+  it, don't chase it.
+- **Check what exists before researching** — several survey "gaps" may be
+  stale. Measure current grounding first.
+- **Two-tier rule works**: no citation paperwork needed for existing senses;
+  the entry's own source links suffice (verify they resolve).
+
 ## Concept queue (in priority order)
 
 1. `wave` — VLIW ready-wave: a batch of instructions ready for execution.
