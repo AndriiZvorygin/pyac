@@ -12,7 +12,7 @@ use unicode_normalization::UnicodeNormalization;
 /// to"*. Scans the dictionary for entries with multiple `unique_forms`, and
 /// keeps only the first one. The result is written back over the dictionary
 /// directory.
-pub(super) fn emend_unique_translations(
+pub(super) fn emend_unique_translation(
     args: &[String],
 ) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 2) {

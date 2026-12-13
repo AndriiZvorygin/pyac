@@ -17,12 +17,15 @@ struct TranslationEntry {
     translation: String,
 }
 
-/// Apply translations from a mapping file to the glyph source.
+/// **translation**, Pyac identifier `ryan` (Wiktionary `en_all_nopic_2026-08`,
+/// exact term `translation`): *"the act of translating, in its various senses:
+/// the conversion of text from one language to another"*. Apply translations
+/// from a mapping file to the glyph source.
 ///
 /// **apply translations**: read the mapping JSON produced by `translate-corpus`,
 /// find each entry whose non-Latin surface still equals the English word, and
 /// replace it with the translated surface. Writes the fixed glyph tree back.
-pub(super) fn apply_translations(
+pub(super) fn apply_translation(
     args: &[String],
 ) -> Result<Value, Box<dyn std::error::Error>> {
     // usage: apply-translations <mapping.json> <dictionary-directory>

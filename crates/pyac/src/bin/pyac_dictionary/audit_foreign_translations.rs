@@ -32,12 +32,15 @@ fn base_language(lang: &str) -> &str {
     lang.split('-').next().unwrap_or(lang)
 }
 
-/// Audit foreign translations and report corrupted entries.
+/// **translation**, Pyac identifier `ryan` (Wiktionary `en_all_nopic_2026-08`,
+/// exact term `translation`): *"the act of translating, in its various senses:
+/// the conversion of text from one language to another"*. Audit foreign
+/// translations and report corrupted entries.
 ///
 /// **audit foreign translations**: scan the dictionary for entries where a
 /// non-Latin language has a Latin-script surface that matches the English
 /// translation exactly. Output a JSON report of all suspect entries.
-pub(super) fn audit_foreign_translations(
+pub(super) fn audit_foreign_translation(
     args: &[String],
 ) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 2) {

@@ -222,7 +222,7 @@ mod tests {
     /// one appears somewhere in the dictionary's translations, and six of them are
     /// still not legal name components.
     #[test]
-    fn the_concept_word_set_separates_complete_unique_translations_from_gloss_fragments() {
+    fn the_concept_word_set_separates_complete_unique_translation_from_gloss_fragments() {
         let concept_words = concept_words_from_authored_informationSource(&authored_dictionary_root())
             .expect("build the concept-word set from the authored dictionary");
 

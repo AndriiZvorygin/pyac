@@ -38,13 +38,16 @@ struct ReviewEntry {
     note: Option<String>,
 }
 
-/// Verify translations by outputting a review file.
+/// **translation**, Pyac identifier `ryan` (Wiktionary `en_all_nopic_2026-08`,
+/// exact term `translation`): *"the act of translating, in its various senses:
+/// the conversion of text from one language to another"*. Verify translations
+/// by outputting a review file.
 ///
 /// **verify translations**: read the mapping JSON from `translate-corpus`,
 /// output a review file with each translation pre-marked as "suspicious" for
 /// manual review. The agent reviews and updates verdicts to "verified" or
 /// "rejected". Only verified entries are applied.
-pub(super) fn verify_translations(
+pub(super) fn verify_translation(
     args: &[String],
 ) -> Result<Value, Box<dyn std::error::Error>> {
     // usage: verify-translations <mapping.json> <review-output.json>

@@ -14,7 +14,7 @@ use std::path::Path;
 /// **emend**, Pyac identifier `mruk hrum`: *"make improvements or corrections
 /// to"*. This tool ensures each entry has exactly one unique translation that
 /// best matches its definition.
-pub(super) fn emend_unique_translations_impl(
+pub(super) fn emend_unique_translation_impl(
     args: &[String],
 ) -> Result<Value, Box<dyn std::error::Error>> {
     if !(args.len() == 2) {
