@@ -35,8 +35,14 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 20:25)
+## Current state (as of 2026-12-12 20:40)
 
+- **C128: PASS — SIXTH VOCAB-RESEARCH RUN.** Concept `failure`: verdict
+  **ALREADY-EXISTS** — `slap kcif` / `failed-event` (ProcessFailure, non-moral
+  operation failure). Compound-only grounding confirmed a fourth time. Old
+  survey A6 corrected (stale). Rename path for `return_layout_failure_pack_hex`
+  is identifier-side (failedEvent + return + dataArrangementFormat; pack is
+  C71-BLOCKED). Signed `372b751`.
 - **C127: PASS — FIFTH VOCAB-RESEARCH RUN.** Concept `layout`: verdict
   **ALREADY-EXISTS** — `hfam hsuf` / `data-arrangement-format` (CS-scoped
   storage arrangement, WordNet v:00702102). Third confirmation of the
