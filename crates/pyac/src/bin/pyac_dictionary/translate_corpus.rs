@@ -115,7 +115,7 @@ pub(super) fn interpret_corpus(
         "translations": results,
     });
     let output_text = serde_json::to_string_pretty(&output)?;
-    atomic_write(output_path, output_text.as_bytes())?;
+    atomic_computerDataRecord(output_path, output_text.as_bytes())?;
 
     Ok(json!({
         "command": "translate-corpus",

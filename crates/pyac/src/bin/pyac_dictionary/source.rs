@@ -38,8 +38,8 @@ pub(super) fn existingMaterialCompilation_from_glyph(
     let write_started = Instant::now();
     let volume_path = Path::new(&args[2]);
     let index_path = companion_index_path(volume_path);
-    atomic_write(volume_path, &encoded)?;
-    atomic_write(&index_path, &indexed)?;
+    atomic_computerDataRecord(volume_path, &encoded)?;
+    atomic_computerDataRecord(&index_path, &indexed)?;
     let write_ms = write_started.elapsed().as_secs_f64() * 1000.0;
     Ok(json!({
         "command": "compile-from-glyph", "source": args[1], "path": args[2],
@@ -106,7 +106,7 @@ pub(super) fn decode_to_glyph(args: &[String]) -> Result<Value, Box<dyn std::err
     let source = pyac::dictionary::decode_pyac_informationSource(&volume)?;
     match args.get(2) {
         Some(output) => {
-            atomic_write(Path::new(output), source.as_bytes())?;
+            atomic_computerDataRecord(Path::new(output), source.as_bytes())?;
         }
         None => {
             // stdout for the source, so `decode … > file` is correct.

@@ -110,11 +110,10 @@ fn assemble_parts_directory(directory: &Path) -> io::Result<String> {
     assemble_parts(&files).map_err(|error| io::Error::other(error.to_string()))
 }
 
-/// Turn a parsed source directly into a volume.
-///
-/// `compile` parses source and calls this. There is no intermediate JSON: source
-/// is the intermediate form, and it round-trips.
-fn atomic_write(path: &Path, bytes: &[u8]) -> io::Result<()> {
+/// **computer-data-record**, Pyac identifier `pwic dzan` (Open English WordNet 2025
+/// `v:01000931-v`): *"record data on a computer"*. Writes `bytes` to `path`
+/// through a temporary file and a rename, so a reader never sees a partial file.
+fn atomic_computerDataRecord(path: &Path, bytes: &[u8]) -> io::Result<()> {
     let mut temporary = PathBuf::from(path);
     let extension = path
         .extension()

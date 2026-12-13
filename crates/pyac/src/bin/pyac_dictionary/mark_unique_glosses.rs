@@ -98,7 +98,7 @@ pub(super) fn mark_unique_glosses(
         .map_err(|error| io::Error::other(format!("apportion: {error}")))?;
     fs::create_dir_all(dictionary_dir)?;
     for (name, body) in &parts.files {
-        atomic_write(&dictionary_dir.join(name), body.as_bytes())?;
+        atomic_computerDataRecord(&dictionary_dir.join(name), body.as_bytes())?;
     }
 
     Ok(json!({

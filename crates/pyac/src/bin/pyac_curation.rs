@@ -200,7 +200,7 @@ pub(super) fn add_unionFormedWhole(args: &[String]) -> Result<bool, String> {
         return Err("generated glyph source does not reproduce its volume and index".to_owned());
     }
 
-    write_rebuilt_informationSource(
+    computerDataRecord_rebuilt_informationSource(
         &source_dir.to_path_buf(),
         &volume_path,
         &files,
@@ -328,9 +328,12 @@ fn wordForm(language: &str, surface: &str) -> LexicalForm {
 
 /// Write the regenerated shards, volume and companion index.
 ///
+/// **computer-data-record**, Pyac identifier `pwic dzan` (Open English WordNet 2025
+/// `v:01000931-v`): *"record data on a computer"*.
+///
 /// Only files whose bytes changed are touched, so an unchanged run leaves the tree
 /// alone and `git status` stays quiet.
-fn write_rebuilt_informationSource(
+fn computerDataRecord_rebuilt_informationSource(
     source_dir: &Path,
     volume_path: &Path,
     files: &BTreeMap<String, String>,
@@ -341,14 +344,14 @@ fn write_rebuilt_informationSource(
         let path = source_dir.join(name);
         let bytes = body.as_bytes();
         if fs::read(&path).ok().as_deref() != Some(bytes) {
-            atomic_write(&path, bytes)
+            atomic_computerDataRecord(&path, bytes)
                 .map_err(|error| format!("cannot write {}: {error}", path.display()))?;
         }
     }
-    atomic_write(volume_path, compiled_volume)
+    atomic_computerDataRecord(volume_path, compiled_volume)
         .map_err(|error| format!("cannot write {}: {error}", volume_path.display()))?;
     let index_path = companion_index_path(volume_path);
-    atomic_write(&index_path, compiled_index)
+    atomic_computerDataRecord(&index_path, compiled_index)
         .map_err(|error| format!("cannot write {}: {error}", index_path.display()))?;
     Ok(())
 }
@@ -605,7 +608,7 @@ pub(super) fn seriesLink(args: &[String]) -> Result<bool, String> {
         return Err("generated glyph source does not reproduce its volume and index".to_owned());
     }
 
-    write_rebuilt_informationSource(
+    computerDataRecord_rebuilt_informationSource(
         &source_dir,
         &volume_path,
         &files,
@@ -765,7 +768,7 @@ pub(super) fn dataDeletion(args: &[String]) -> Result<bool, String> {
         return Err("generated glyph source does not reproduce its volume and index".to_owned());
     }
 
-    write_rebuilt_informationSource(
+    computerDataRecord_rebuilt_informationSource(
         &source_dir,
         &volume_path,
         &files,
@@ -955,7 +958,7 @@ pub(super) fn cite(args: &[String]) -> Result<bool, String> {
         return Err("generated glyph source does not reproduce its volume and index".to_owned());
     }
 
-    write_rebuilt_informationSource(
+    computerDataRecord_rebuilt_informationSource(
         &source_dir,
         &volume_path,
         &files,
@@ -1085,7 +1088,7 @@ fn seriesLink_wiktionary(args: &[String]) -> Result<bool, String> {
     if compiled_volume != expected_volume || compiled_index != expected_index {
         return Err("generated glyph source does not reproduce its volume and index".to_owned());
     }
-    write_rebuilt_informationSource(
+    computerDataRecord_rebuilt_informationSource(
         &source_dir,
         &volume_path,
         &files,
@@ -1133,7 +1136,10 @@ fn read_informationSource_parts(directory: &Path) -> Result<BTreeMap<String, Str
     Ok(files)
 }
 
-fn atomic_write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+/// **computer-data-record**, Pyac identifier `pwic dzan` (Open English WordNet 2025
+/// `v:01000931-v`): *"record data on a computer"*. Writes `bytes` to `path`
+/// through a temporary file and a rename.
+fn atomic_computerDataRecord(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     let mut temporary = path.to_path_buf();
     let extension = path
         .extension()

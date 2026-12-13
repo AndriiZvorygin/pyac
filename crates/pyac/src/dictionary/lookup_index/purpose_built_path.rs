@@ -38,7 +38,7 @@ pub fn load_or_rebuild<R: std::io::Read + std::io::Seek>(
     let entries = volume.entries;
     let offsets = rows.into_iter().map(|row| row.1).collect::<Vec<_>>();
     let encoded = encode_index_pack(volume_bytes, &entries, &offsets)?;
-    write_atomic(&path, &encoded)?;
+    computerDataRecord_atomic(&path, &encoded)?;
     let rebuilt = decode_index_pack(&encoded)?;
     if !valid_for(&rebuilt, reader) {
         return Err(DictionaryReadError::InvalidRecord(
@@ -99,7 +99,10 @@ fn digest(bytes: &[u8]) -> String {
         .collect()
 }
 
-fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), DictionaryReadError> {
+/// **computer-data-record**, Pyac identifier `pwic dzan` (Open English WordNet 2025
+/// `v:01000931-v`): *"record data on a computer"*. Writes `bytes` to `path`
+/// through a temporary file and a rename.
+fn computerDataRecord_atomic(path: &Path, bytes: &[u8]) -> Result<(), DictionaryReadError> {
     let mut temporary = path.as_os_str().to_os_string();
     temporary.push(format!(".{}.tmp", std::process::id()));
     let temporary = PathBuf::from(temporary);
