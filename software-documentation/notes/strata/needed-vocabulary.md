@@ -1,25 +1,32 @@
-# Needed vocabulary — concepts the dictionary is missing
+# Vocabulary research queue — not verified proposals
 
-*Compiled 2026-12-12 from the C110–C117 survey records (TSV rows + handoff
-notes). This is the input for the human vocabulary decision: the naming gate is
-at its structural floor (315 violations), and the remaining reductions need
-dictionary entries that do not exist yet. **Pyac spellings/compounds are the
-human's decision — this list gives concepts, code senses, and the current
-dictionary state only.** Standing rule: never invent vocabulary.*
+C110–C117 survey snapshot (2026-12-12): 315 violations / 632 ungrounded
+tokens. These are historical search notes, not established gaps. The code
+descriptions below are research questions, not sourced definitions. Earlier
+reviews rejected physical senses too broadly; revisit those decisions.
 
-Gate: **315 violations / 632 ungrounded tokens.** The rename-driven approach is
-exhausted (C113 single-word, C115 join branch, C117 individual branch — three
-independent structural-floor confirmations).
+## Evidence required before suggesting a term
+
+- **Availability:** Search the reference dictionary's glosses with the Rust CLI,
+  inspect full entries by Pyac spelling, and verify grounding. Report the exact
+  key, definition, unique translation and source. Check every component and
+  distinguish available roots from an attested compound. Never invent a term.
+- **Published meaning:** Cite an encyclopedia, dictionary or published article
+  with a link or precise bibliographic locator and a passage supporting the
+  intended sense. For a physical-to-digital metaphor, the physical entry is
+  acceptable if the source attests that digital use. Explain the shared property;
+  a matching English word alone is insufficient. No separate digital entry is
+  required solely because the medium changed.
+- **Code fit:** Identify the actual behavior and compare it with that source.
+  The repository shows what the code does, not what a term means generally.
+  If either check lacks evidence, mark unresolved; do not recommend a name,
+  declare a vocabulary gap, or narrow an atom to a specialized sense.
 
 ---
 
-## Group A — computing/data concepts with no fitting entry
+## Group A — computing/data uses to investigate
 
-These block co-carried compounds: every strong candidate has one clean token +
-one blocked token (C117). Each needs a unique translation carrying the code
-sense below.
-
-| # | concept | goal definition (the code sense) | what the dictionary has now | blocks |
+| # | search term | unsourced description to check | prior search notes (unverified) | reported identifiers |
 |---|---------|----------------------------------|------------------------------|--------|
 | A1 | **violation** | a data-constraint breach: an entry with multiple/duplicate/missing unique translations | 11 heads checked — all moral/legal/behavioral/logical/astronomical (agreement-disregard, promise-breach, evildoing, accusing, enemy-attack, irregularity, illogicality, unusual-person, inconsistency, disagreement-between-facts) | `analyze_violations`, `fix_unique_violations`, `apply_unique_violations` |
 | A2 | **atomic** | all-or-nothing (a write that either fully happens or not at all) | nuclear/chemistry only: kram hbis "nuclear", hdun kram "strange-particle", tlut gjat "atomic-degree" | `atomic_write`, `write_atomic` |
@@ -38,10 +45,7 @@ sense below.
 | A15 | **rebuilt** | rebuilt (constructed again) | no clean sense | `write_rebuilt_informationSource` |
 | A16 | **form** | a word-form (a morphological variant) | pre-rejected C38 (unique-translation sense, not word-form sense) | `attach_unique_forms` |
 
-## Group B — dead surfaces (no entry, or no matching sense)
-
-Confirmed dead via `dict-view.sh` in C110–C113. Each is a sole carrier in ≥1
-violation; grounding it (once an entry exists) clears its violations.
+## Group B — inconclusive searches from C110–C113
 
 `gcd` (no entry at all), `json`, `nonce`, `iter`, `arguments`, `ancestors`,
 `feasibility`, `candidates`, `indexed`, `authored`, `auth`, `reindex`,
@@ -77,8 +81,6 @@ not the dictionary:
 
 ## How to use this list
 
-For each Group A/B/C concept: decide whether to (1) add a new entry carrying
-the goal definition, (2) extend an existing entry's unique translation, or
-(3) leave it (and accept the violation). Each decision that adds a fitting
-unique translation clears the compounds it blocks. The spellings/compounds are
-yours — I won't invent them.
+Only bring a proposal to human review with both dictionary evidence and
+published support for the intended meaning. Record unresolved searches separately.
+Verify gate impact independently: other parts of an identifier may still fail.
