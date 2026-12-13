@@ -35,8 +35,17 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 19:10)
+## Current state (as of 2026-12-12 19:25)
 
+- **C122: PASS — FIFTH FILE-SPLIT RUN, LARGEST SPLIT YET.** Split
+  `pyac-projection-bench.rs` (61,769 B, 44 fns) into a 12,367 B entry + 5
+  concern modules (4,681–13,882 B). Byte-identical reconstruction of all five
+  bodies; 44 fns → 44, 13 assertions → 13. One external test path update
+  (`gpu_parity_shape`) proven not weakened via a red check. **BLOCKED-shape
+  confirmed**: `probes/dispatch.rs` has a single 20,870 B function. Signed
+  `78185b5`. **36 over-limit files remain.** Next: vocabulary research pivot
+  (user-authorized metaphor rule + evidence requirements, see
+  `needed-vocabulary.md`).
 - **C121: PASS — FOURTH FILE-SPLIT RUN.** Split
   `probes/codelets.rs` (41,421 B, nine self-contained probe builders) into an
   **872 B entry + 4 concern modules** (7,117–12,938 B, all under limit).
