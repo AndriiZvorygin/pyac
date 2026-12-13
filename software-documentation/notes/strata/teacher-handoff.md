@@ -35,7 +35,15 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-13 00:31)
+## Current state (as of 2026-12-13 04:20)
+
+- **Rename workstream (C145/C146): gate 312→308 violations, 597→583 tokens.** Four violation-clearing renames landed:
+  - `frame`→`framedEnclosure` (blit tram, "enclose in a frame") — 5 ids, **1 violation CLEARED** (take_zi_framedEnclosure, sole carrier), −5 tokens. Commit `778aff3` (teacher-signed).
+  - `programlet`→`computerProgram` (kyut hrom, "sequence of instructions a computer can interpret and execute") — 4 ids, **3 violations CLEARED** (implement_sharedPossession_* + programlet_error, sole carriers), −3 violations, −4 tokens. Commit `263c583` (teacher-signed).
+  - `matches`→`identicalEquivalent` (syip hlaf, "be identical or equivalent to") — 5 carriers, would-clear=0 (co-carriers), −5 tokens. Commit `0b51462`.
+  - Earlier runs (payload/rejects/product/write/shared/row/profile) already signed off and on origin.
+- **Lesson:** violation-clearing happens when the renamed word is a SOLE carrier (frame cleared 1, programlet cleared 3); co-carrier renames cut tokens but clear 0 violations. BLOCKED/true-gap words (wide/rowwise/projection/atomic/violation/pack) need human dictionary decisions. Plurals not blockers per correction #1.
+- **Loop live:** 3 fresh students running (`one`/`pyac`/`translations`), capacity 3/8. `one`/`pyac` may be gate false-positives; `translations` is a plural (use grounded batch/many word per correction #1).
 
 - **Rename workstream (C136–C140): gate 315→313 violations, 632→610 tokens.** First real reduction in this workstream. Five rename students dispatched word-by-word onto grounded forms:
   - `payload`→`textBody` (hwus/text-body) — PARTIAL, 4/9 renamed, 5 BLOCKED (non-document containers). Commit `b07b411`, −4 tokens/−2 violations.
