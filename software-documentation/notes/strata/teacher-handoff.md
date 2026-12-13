@@ -35,8 +35,14 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 20:40)
+## Current state (as of 2026-12-12 21:05)
 
+- **C129: PASS — SEVENTH VOCAB-RESEARCH RUN.** Concept `pack`: verdict **GAP**
+  — true gap (not compound-only-grounded): 17 keys all physical senses, 13
+  compound + ~30 breadth searches found no data-bundle carrier. 9 gate-flagged
+  identifiers carry `pack` (7 sole carriers + 2 co-carriers). Published CS
+  grounding (Wikipedia VLIW) recorded as data. C71-BLOCKED stands; only human
+  decision clears the carriers. Signed `720de41`.
 - **C128: PASS — SIXTH VOCAB-RESEARCH RUN.** Concept `failure`: verdict
   **ALREADY-EXISTS** — `slap kcif` / `failed-event` (ProcessFailure, non-moral
   operation failure). Compound-only grounding confirmed a fourth time. Old
