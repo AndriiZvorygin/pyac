@@ -7,21 +7,35 @@ itself — but only under the evidence rules the human set on 2026-12-12.*
 
 ## The evidence rules (HUMAN-MANDATED — do not violate)
 
+**Two tiers — pick the right one:**
+
+- **EXISTING words/senses → the old eyeballing method.** Search glosses, read
+  the definitions, judge fit. No citation paperwork required for research on
+  what the dictionary already contains.
+- **NEW compounds → full verification.** Creating a new compound requires the
+  full treatment: complete entry verification, citations, and grounding for
+  every component.
+
 1. **Physical-to-digital metaphors are ACCEPTABLE.** A word with a physical
    sense may be used digitally if that use is documented. Do NOT reject a
    physical sense merely because the repo use is digital.
 2. **Never suggest a term without checking dictionary availability.** Search
-   the reference dictionary first; report what actually exists (key,
-   definition, unique translation, source links). An unavailable term is a
-   finding, not a proposal.
-3. **Digital senses need real grounding, not repo-internal invention.** Every
-   proposed sense must be supported by an encyclopedia, dictionary, or
-   published article — with a verifiable citation (URL or precise
-   bibliographic locator) and the supporting passage. No fantasy vocabulary.
+   the reference dictionary first; report what actually exists. An unavailable
+   term is a finding, not a proposal.
+3. **Grounding must be real, not repo-internal invention** — for NEW senses or
+   compounds: an encyclopedia, dictionary, or published article with a
+   verifiable citation. Existing entries already carry their own grounding;
+   don't re-litigate it during eyeball research.
 4. **Never invent Pyac spellings or compounds.** That is a human decision.
    Proposals name the CONCEPT and the EVIDENCE; the human chooses the word.
 5. **Never narrow an atom** to a compound-specific sense (AGENTS.md rule;
    the `citations` gate enforces it).
+6. **Check what already exists before researching.** Several "missing"
+   concepts may already have entries — e.g. `hzat hfat` carries the unique
+   translation `wave-dispatch` (defined: "at each scheduled wave, a dispatcher
+   decides whether to send out ready orders or wait and combine them with
+   later orders"; grounded in OR Spectrum 43 (2021), DOI
+   10.1007/s00291-020-00607-8). Search before declaring a gap.
 
 ## Proposal format (one concept per dispatch)
 
@@ -34,11 +48,11 @@ For the assigned concept, produce a proposal doc under
 | Goal definition | the exact sense the code needs (from real code sites) |
 | Code sites | identifiers + files that would benefit (measured, not guessed) |
 | Dictionary search | exact CLI commands run + results (keys found, definitions, unique translations, source links) |
-| External grounding | citation(s) + passage supporting the intended sense (physical or digital) |
-| Metaphor analysis | if physical→digital: the shared property + the published usage attesting it |
-| Candidate compounds | ONLY from verified available roots; each component's definition quoted |
-| Rejected alternatives | words checked and why they don't fit (evidence, not vibes) |
-| Verdict | PROPOSABLE / UNRESOLVED / GAP — with reasons |
+| External grounding | REQUIRED only when proposing a NEW compound or sense; for existing entries, cite the entry's own source links |
+| Metaphor analysis | if physical→digital: the shared property + whether the dictionary entry already attests the digital use |
+| Candidate compounds | ONLY when creating a new compound: verified available roots, each component's definition quoted |
+| Rejected alternatives | words checked and why they don't fit |
+| Verdict | PROPOSABLE / ALREADY-EXISTS / UNRESOLVED / GAP — with reasons |
 
 An UNRESOLVED verdict with evidence is a SUCCESS — it stops the next student
 from re-chasing the same dead end.
