@@ -191,7 +191,7 @@ mod tests {
     }
 
     #[test]
-    fn reading_at_the_end_reports_eof_instead_of_looping() {
+    fn reading_at_the_endExtremity_reports_eof_instead_of_looping() {
         let data = vec![7u8; 100];
         let mut source = window(&data);
         source.seek(SeekFrom::Start(100)).expect("seek to end");
@@ -200,7 +200,7 @@ mod tests {
     }
 
     #[test]
-    fn end_seek_reports_the_length_and_leaves_reads_working() {
+    fn endExtremity_seek_reports_the_length_and_leaves_reads_working() {
         let data: Vec<u8> = (0..255).cycle().take(2000).collect();
         let mut source = window(&data);
         assert_eq!(source.seek(SeekFrom::End(0)).expect("length"), 2000);

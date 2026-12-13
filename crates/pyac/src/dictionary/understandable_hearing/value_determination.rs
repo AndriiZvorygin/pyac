@@ -12,8 +12,10 @@ use crate::unembellished_statement::decode_quote_header;
 /// **logical-subject**, Pyac key `hpam syas` (Open English WordNet 2025
 /// `n:06321115-n`): *"(logic) the first term of a proposition"*. Confirms the
 /// sentence's subject is the fixed `expected` key and returns the position just
-/// past its nominative case boundary.
-pub(crate) fn logicalSubject_end(
+/// past its nominative case boundary. The returned position is the subject's
+/// **end-extremity**, Pyac identifier `hzot dwec`: *"either extremity of
+/// something that has length"*.
+pub(crate) fn logicalSubject_endExtremity(
     words: &[u16],
     expected: &[u16],
 ) -> Result<usize, DictionaryReadError> {
@@ -191,8 +193,9 @@ pub(crate) fn validityConfirmation_word(
 }
 /// **validity-confirmation**, Pyac identifier `syan hpot` (Open English WordNet 2025
 /// `v:00449245-v`): *"make valid or confirm the validity of"*. Confirms that a sentence
-/// ends with the realis marker and has no trailing words.
-pub(crate) fn validityConfirmation_end(
+/// ends with the realis marker and has no trailing words: the record's
+/// **final-state**, Pyac identifier `hzik mwan`: *"a final state"*.
+pub(crate) fn validityConfirmation_finalState(
     words: &[u16],
     cursor: &mut usize,
 ) -> Result<(), DictionaryReadError> {

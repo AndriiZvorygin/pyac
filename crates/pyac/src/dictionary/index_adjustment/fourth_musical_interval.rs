@@ -6,7 +6,7 @@ use super::super::lector::{DictionaryReadError, DictionarySection};
 use super::super::spelling::{ESSIVE, LOCATIVE, SOURCE};
 use super::super::understandable_hearing::{
     RecordSubject, Sentence, read_constituentUnit, read_sentence_v4, take_note_logicalSubject,
-    take_textualMatter, take_uint32, take_uint32_vector, validityConfirmation_end,
+    take_textualMatter, take_uint32, take_uint32_vector, validityConfirmation_finalState,
     validityConfirmation_word,
 };
 use std::io::{Read, Seek};
@@ -238,7 +238,7 @@ pub(crate) fn v4_note_parser(
             DirectIndexKey::Operation(signature).with_computerAddress(offsets, next)
         }
     };
-    validityConfirmation_end(words, &mut cursor)?;
+    validityConfirmation_finalState(words, &mut cursor)?;
     Ok(key)
 }
 /// The computer addresses a record states, requiring them non-empty and

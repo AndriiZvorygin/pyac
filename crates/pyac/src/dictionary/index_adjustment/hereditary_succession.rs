@@ -5,8 +5,8 @@ use super::super::lector::{DictionaryReadError, DictionarySection};
 use super::super::legal_record::INDEX_SUBJECT;
 use super::super::spelling::{ACCUSATIVE, COMITATIVE, DESTINATION, ESSIVE, INSTRUMENTAL, SOURCE};
 use super::super::understandable_hearing::{
-    logicalSubject_end, read_sentence, take_textualMatter, take_vector, validityConfirmation_end,
-    validityConfirmation_word,
+    logicalSubject_endExtremity, read_sentence, take_textualMatter, take_vector,
+    validityConfirmation_finalState, validityConfirmation_word,
 };
 use super::super::{ArgumentSlot, OperationSignatureKey};
 use std::io::{Read, Seek};
@@ -34,7 +34,7 @@ pub(crate) fn lookup_bequest_surface<R: Read + Seek>(
         validityConfirmation_word(words, &mut cursor, SOURCE)?;
         let key = take_vector(words, &mut cursor)?;
         validityConfirmation_word(words, &mut cursor, DESTINATION)?;
-        validityConfirmation_end(words, &mut cursor)?;
+        validityConfirmation_finalState(words, &mut cursor)?;
         if candidate_language == language && candidate_surface == normalized {
             matches.push(key);
         }
@@ -70,7 +70,7 @@ pub(crate) fn lookup_bequest_informationSource<R: Read + Seek>(
         validityConfirmation_word(words, &mut cursor, INSTRUMENTAL)?;
         let _relation = take_textualMatter(words, &mut cursor)?;
         validityConfirmation_word(words, &mut cursor, COMITATIVE)?;
-        validityConfirmation_end(words, &mut cursor)?;
+        validityConfirmation_finalState(words, &mut cursor)?;
         if candidate_dataset == dataset
             && candidate_release == release
             && candidate_identifier == identifier
@@ -101,7 +101,7 @@ pub(crate) fn lookup_bequest_ruleSpecifiedDataProcessing<R: Read + Seek>(
         validityConfirmation_word(words, &mut cursor, SOURCE)?;
         let key = take_vector(words, &mut cursor)?;
         validityConfirmation_word(words, &mut cursor, DESTINATION)?;
-        validityConfirmation_end(words, &mut cursor)?;
+        validityConfirmation_finalState(words, &mut cursor)?;
         if &decode_signatureMark(&dispatch)? == lookup {
             matches.push(key);
         }
@@ -136,7 +136,7 @@ pub(crate) fn for_each_sentence<R: Read + Seek>(
 /// position just past the index record's subject, the first term of an index
 /// sentence.
 pub(crate) fn index_logicalSubject(words: &[u16]) -> Result<usize, DictionaryReadError> {
-    logicalSubject_end(words, &INDEX_SUBJECT)
+    logicalSubject_endExtremity(words, &INDEX_SUBJECT)
 }
 /// **validity-confirmation**, Pyac identifier `syan hpot` (Open English WordNet 2025
 /// `v:00449245-v`): *"make valid or confirm the validity of"*. Confirms that the textual

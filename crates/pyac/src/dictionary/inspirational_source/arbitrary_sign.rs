@@ -48,7 +48,7 @@ use super::super::spelling::{
     INSTRUMENTAL, MOODS, OPERATION_SIGNATURE, REALIS, SOURCE, TEXT_QUOTE,
 };
 use super::super::understandable_hearing::{
-    RecordSubject, Sentence, logicalSubject_end, marker_parser, read_sentence,
+    RecordSubject, Sentence, logicalSubject_endExtremity, marker_parser, read_sentence,
     take_note_logicalSubject, take_textualMatter, take_vector, validityConfirmation_word,
 };
 use crate::WORDS_PER_CODELET;
@@ -426,10 +426,10 @@ fn is_metadata_sentence(sentence: &Sentence) -> bool {
 /// writer produces.
 fn read_metadata(words: &[u16], kind: String) -> Result<DictionaryMetadata, GlyphError> {
     let malformed = || GlyphError::Shape("the metadata record is malformed");
-    // The profile subject is fixed, so `logicalSubject_end` can check it directly — the
+    // The profile subject is fixed, so `logicalSubject_endExtremity` can check it directly — the
     // same call `metadata_parser` makes. No boundary bitmap is needed for a subject
     // that cannot contain a grammar word.
-    let mut cursor = logicalSubject_end(words, &PROFILE_SUBJECT)
+    let mut cursor = logicalSubject_endExtremity(words, &PROFILE_SUBJECT)
         .map_err(|_| GlyphError::Shape("metadata: subject"))?;
 
     let title =

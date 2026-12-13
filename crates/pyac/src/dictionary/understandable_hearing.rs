@@ -25,6 +25,6 @@ pub(crate) use logical_subject::{RecordSubject, take_note_logicalSubject};
 pub(crate) use musical_phrase::{Sentence, read_sentence, read_sentence_v4};
 pub(crate) use top_position::{read_constituentUnit, validityConfirmation_frontMatter};
 pub(crate) use value_determination::{
-    logicalSubject_end, take_textualMatter, take_uint32, take_uint32_vector, take_vector,
-    validityConfirmation_end, validityConfirmation_word,
+    logicalSubject_endExtremity, take_textualMatter, take_uint32, take_uint32_vector, take_vector,
+    validityConfirmation_finalState, validityConfirmation_word,
 };

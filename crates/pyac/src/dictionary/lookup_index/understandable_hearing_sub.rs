@@ -9,7 +9,7 @@ use super::super::lector::DictionaryReadError;
 use super::super::spelling::{DESTINATION, ESSIVE, LOCATIVE, SOURCE, TEXT_QUOTE};
 use super::super::understandable_hearing::{
     RecordSubject, Sentence, read_sentence_v4, take_note_logicalSubject, take_textualMatter,
-    take_uint32, take_vector, validityConfirmation_end, validityConfirmation_frontMatter,
+    take_uint32, take_vector, validityConfirmation_finalState, validityConfirmation_frontMatter,
     validityConfirmation_word,
 };
 use super::{
@@ -126,7 +126,7 @@ pub fn decode_index_pack(bytes: &[u8]) -> Result<SidecarIndex, DictionaryReadErr
                 phase = 1;
                 let offset = take_uint32(&sentence.words, &mut cursor)?;
                 validityConfirmation_word(&sentence.words, &mut cursor, LOCATIVE)?;
-                validityConfirmation_end(&sentence.words, &mut cursor)?;
+                validityConfirmation_finalState(&sentence.words, &mut cursor)?;
                 if index
                     .canonical
                     .last()
@@ -146,7 +146,7 @@ pub fn decode_index_pack(bytes: &[u8]) -> Result<SidecarIndex, DictionaryReadErr
                 let keys =
                     take_key_postings_at(&sentence.words, &mut cursor, "operation postings")?;
                 validityConfirmation_word(&sentence.words, &mut cursor, LOCATIVE)?;
-                validityConfirmation_end(&sentence.words, &mut cursor)?;
+                validityConfirmation_finalState(&sentence.words, &mut cursor)?;
                 addenda_ruleSpecifiedDataProcessing(&mut index, signature, keys)?;
             }
         }
@@ -168,7 +168,7 @@ fn decode_metadata_line(
     phase: &mut u8,
 ) -> Result<(), DictionaryReadError> {
     *cursor += 1;
-    validityConfirmation_end(&sentence.words, cursor)?;
+    validityConfirmation_finalState(&sentence.words, cursor)?;
 
     match tag {
         "source-sha256" if !*digest_seen && *phase == 0 => {
@@ -205,7 +205,7 @@ fn decode_surface_line(
 
     let keys = take_key_postings_at(&sentence.words, cursor, "surface postings")?;
     validityConfirmation_word(&sentence.words, cursor, LOCATIVE)?;
-    validityConfirmation_end(&sentence.words, cursor)?;
+    validityConfirmation_finalState(&sentence.words, cursor)?;
     addenda_surface(index, tag.to_string(), first, keys)?;
 
     Ok(())
@@ -227,7 +227,7 @@ fn decode_definition_term_line(
 
     let keys = take_key_postings_at(&sentence.words, cursor, "definition-term postings")?;
     validityConfirmation_word(&sentence.words, cursor, LOCATIVE)?;
-    validityConfirmation_end(&sentence.words, cursor)?;
+    validityConfirmation_finalState(&sentence.words, cursor)?;
     addenda_definition_term(index, tag.to_string(), first, keys)?;
 
     Ok(())
@@ -249,7 +249,7 @@ fn decode_reference_line(
 
     let keys = take_key_postings_at(&sentence.words, cursor, "source postings")?;
     validityConfirmation_word(&sentence.words, cursor, LOCATIVE)?;
-    validityConfirmation_end(&sentence.words, cursor)?;
+    validityConfirmation_finalState(&sentence.words, cursor)?;
     addenda_informationSource(index, tag.to_string(), first, release, keys)?;
 
     Ok(())
@@ -274,7 +274,7 @@ fn decode_association_line(
 
     let keys = take_key_postings_at(&sentence.words, cursor, "relationship postings")?;
     validityConfirmation_word(&sentence.words, cursor, LOCATIVE)?;
-    validityConfirmation_end(&sentence.words, cursor)?;
+    validityConfirmation_finalState(&sentence.words, cursor)?;
     addenda_relation(index, tag.to_string(), first, release, relation, keys)?;
 
     Ok(())

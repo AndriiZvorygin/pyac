@@ -16,15 +16,15 @@ use super::super::spelling::{
 use std::ops::Range;
 
 use super::value_determination::{
-    logicalSubject_end, take_textualMatter, take_uint32, take_vector, validityConfirmation_end,
-    validityConfirmation_word,
+    logicalSubject_endExtremity, take_textualMatter, take_uint32, take_vector,
+    validityConfirmation_finalState, validityConfirmation_word,
 };
 
 pub(crate) fn marker_parser(words: &[u16]) -> Result<String, DictionaryReadError> {
-    let mut cursor = logicalSubject_end(words, &PROFILE_SUBJECT)?;
+    let mut cursor = logicalSubject_endExtremity(words, &PROFILE_SUBJECT)?;
     let kind = take_textualMatter(words, &mut cursor)?;
     validityConfirmation_word(words, &mut cursor, ACCUSATIVE)?;
-    validityConfirmation_end(words, &mut cursor)?;
+    validityConfirmation_finalState(words, &mut cursor)?;
     Ok(kind)
 }
 pub(crate) fn take_numericalQuantity(
@@ -41,7 +41,7 @@ pub(crate) fn take_numericalQuantity(
 pub(crate) fn metadata_parser(
     words: &[u16],
 ) -> Result<(DictionaryMetadata, usize, String, Option<u32>), DictionaryReadError> {
-    let mut cursor = logicalSubject_end(words, &PROFILE_SUBJECT)?;
+    let mut cursor = logicalSubject_endExtremity(words, &PROFILE_SUBJECT)?;
     let title = take_textualMatter(words, &mut cursor)?;
     validityConfirmation_word(words, &mut cursor, ACCUSATIVE)?;
     let revision_words = take_vector(words, &mut cursor)?;
@@ -79,7 +79,7 @@ pub(crate) fn metadata_parser(
                 };
             (toc_count, metadata_version, dictionaryEntry_amount)
         };
-    validityConfirmation_end(words, &mut cursor)?;
+    validityConfirmation_finalState(words, &mut cursor)?;
     if (metadata_version != PROFILE_VERSION_V8 && metadata_version != PROFILE_VERSION_V9)
         || languages.iter().any(String::is_empty)
     {
@@ -105,12 +105,12 @@ pub(crate) fn tableOfContents_v4_parser(
     expected_ordinal: u16,
     role: &str,
 ) -> Result<DictionarySection, DictionaryReadError> {
-    let mut cursor = logicalSubject_end(words, &CONTENTS_SUBJECT)?;
+    let mut cursor = logicalSubject_endExtremity(words, &CONTENTS_SUBJECT)?;
     let ordinal = take_numericalQuantity(words, &mut cursor)?;
     validityConfirmation_word(words, &mut cursor, ACCUSATIVE)?;
     let range = take_vector(words, &mut cursor)?;
     validityConfirmation_word(words, &mut cursor, SOURCE)?;
-    validityConfirmation_end(words, &mut cursor)?;
+    validityConfirmation_finalState(words, &mut cursor)?;
     if ordinal != expected_ordinal || range.len() != 4 {
         return Err(DictionaryReadError::InvalidRecord(
             "v4 TOC ordinal or range shape is invalid",
@@ -125,12 +125,12 @@ pub(crate) fn tableOfContents_v4_parser(
 pub(crate) fn tableOfContents_parser(
     words: &[u16],
 ) -> Result<DictionarySection, DictionaryReadError> {
-    let mut cursor = logicalSubject_end(words, &CONTENTS_SUBJECT)?;
+    let mut cursor = logicalSubject_endExtremity(words, &CONTENTS_SUBJECT)?;
     let role = take_textualMatter(words, &mut cursor)?;
     validityConfirmation_word(words, &mut cursor, ACCUSATIVE)?;
     let range = take_vector(words, &mut cursor)?;
     validityConfirmation_word(words, &mut cursor, SOURCE)?;
-    validityConfirmation_end(words, &mut cursor)?;
+    validityConfirmation_finalState(words, &mut cursor)?;
     if range.len() != 4 {
         return Err(DictionaryReadError::InvalidRecord(
             "TOC range must contain four uint16 words",
@@ -145,7 +145,7 @@ pub(crate) fn tableOfContents_parser(
 pub(crate) fn localisation_parser(
     words: &[u16],
 ) -> Result<(Vec<u16>, Range<u32>, Range<u32>), DictionaryReadError> {
-    let mut cursor = logicalSubject_end(words, &INDEX_SUBJECT)?;
+    let mut cursor = logicalSubject_endExtremity(words, &INDEX_SUBJECT)?;
     if take_textualMatter(words, &mut cursor)? != "entry-location" {
         return Err(DictionaryReadError::InvalidRecord(
             "expected an entry-location posting",
@@ -158,7 +158,7 @@ pub(crate) fn localisation_parser(
     validityConfirmation_word(words, &mut cursor, DESTINATION)?;
     let definition_words = take_vector(words, &mut cursor)?;
     validityConfirmation_word(words, &mut cursor, COMITATIVE)?;
-    validityConfirmation_end(words, &mut cursor)?;
+    validityConfirmation_finalState(words, &mut cursor)?;
     if key.is_empty() || range.len() != 4 || definition_words.len() != 4 {
         return Err(DictionaryReadError::InvalidRecord(
             "invalid entry-location key or ranges",

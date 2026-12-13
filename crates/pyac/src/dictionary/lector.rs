@@ -355,7 +355,7 @@ fn is_v4_dictionaryEntry_metadata(
 ) -> Result<bool, DictionaryReadError> {
     use super::understandable_hearing::{
         RecordSubject, take_note_logicalSubject, take_textualMatter, take_vector,
-        validityConfirmation_end, validityConfirmation_word,
+        validityConfirmation_finalState, validityConfirmation_word,
     };
 
     let words = &sentence.words;
@@ -374,7 +374,7 @@ fn is_v4_dictionaryEntry_metadata(
             take_textualMatter(words, &mut position).is_ok()
                 && validityConfirmation_word(words, &mut position, *case).is_ok()
         });
-        if matched && validityConfirmation_end(words, &mut position).is_ok() {
+        if matched && validityConfirmation_finalState(words, &mut position).is_ok() {
             return Ok(true);
         }
     }
@@ -382,7 +382,7 @@ fn is_v4_dictionaryEntry_metadata(
         let mut position = cursor;
         if take_vector(words, &mut position).is_ok()
             && validityConfirmation_word(words, &mut position, case).is_ok()
-            && validityConfirmation_end(words, &mut position).is_ok()
+            && validityConfirmation_finalState(words, &mut position).is_ok()
         {
             return Ok(true);
         }
@@ -391,7 +391,7 @@ fn is_v4_dictionaryEntry_metadata(
         let mut position = cursor;
         if take_vector(words, &mut position).is_ok()
             && validityConfirmation_word(words, &mut position, SOURCE).is_ok()
-            && validityConfirmation_end(words, &mut position).is_ok()
+            && validityConfirmation_finalState(words, &mut position).is_ok()
         {
             return Ok(true);
         }
@@ -407,7 +407,7 @@ fn is_v4_dictionaryEntry_metadata(
             && validityConfirmation_word(words, &mut position, cases[1]).is_ok()
             && take_textualMatter(words, &mut position).is_ok()
             && validityConfirmation_word(words, &mut position, cases[2]).is_ok()
-            && validityConfirmation_end(words, &mut position).is_ok()
+            && validityConfirmation_finalState(words, &mut position).is_ok()
         {
             return Ok(true);
         }
