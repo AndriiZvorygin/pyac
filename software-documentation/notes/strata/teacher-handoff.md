@@ -35,8 +35,15 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 20:05)
+## Current state (as of 2026-12-12 20:25)
 
+- **C127: PASS — FIFTH VOCAB-RESEARCH RUN.** Concept `layout`: verdict
+  **ALREADY-EXISTS** — `hfam hsuf` / `data-arrangement-format` (CS-scoped
+  storage arrangement, WordNet v:00702102). Third confirmation of the
+  compound-only grounding pattern. **Method lesson**: `search-dictionaryEntry`
+  matches complete surface strings only — search compound surfaces. Old-survey
+  A5 corrected (stale). Identifier `return_layout_failure_pack_hex` fails on
+  FOUR tokens; fix is identifier-side (human decision). Signed `d1dd0cb`.
 - **C126: PASS — FOURTH VOCAB-RESEARCH RUN.** Concept `record`: verdict
   **ALREADY-EXISTS** — data-capture verb sense is `dwut syak` / `record-entry`
   ("make a record of", v:01002259-v), plus `pfif dwut` / `detailed-record`.
