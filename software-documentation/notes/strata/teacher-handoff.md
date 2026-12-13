@@ -35,8 +35,14 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 19:55)
+## Current state (as of 2026-12-12 20:05)
 
+- **C126: PASS — FOURTH VOCAB-RESEARCH RUN.** Concept `record`: verdict
+  **ALREADY-EXISTS** — data-capture verb sense is `dwut syak` / `record-entry`
+  ("make a record of", v:01002259-v), plus `pfif dwut` / `detailed-record`.
+  Bare `record`/`records` ungrounded (0/7 with companions); `record-entry`/
+  `recordEntry` grounded. Identifier-side fix (rename onto `recordEntry`) is a
+  human/rename-loop decision — recorded, not chased. Signed `3f9ecc4`.
 - **C125: PASS — THIRD VOCAB-RESEARCH RUN.** Concept `violation`: verdict
   **GAP** — data-constraint breach sense confirmed missing (4 keys, all
   legal/moral plain-form; metaphor route across 8 surfaces found no
