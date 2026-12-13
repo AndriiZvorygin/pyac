@@ -182,7 +182,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             let sentence = read_sentence(&mut self.source, ordinal, entry_range.end)?;
             let consumed = sentence.consumed;
             if self.version_eight {
-                if is_native_definition_sentence(&sentence) {
+                if is_autochthonal_definition_sentence(&sentence) {
                     definition_start = ordinal;
                     break;
                 }
@@ -261,7 +261,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
             let Some(sentence) = sentences.first() else {
                 return Ok(Vec::new());
             };
-            let words = super::decode::native_definition_words(sentence)?;
+            let words = super::decode::autochthonal_definition_words(sentence)?;
             let text = super::signify_meaning::words_spelling(words);
             let (codelets, _) =
                 super::inspirational_source::encode_line(&text, 1).map_err(|_| {
@@ -336,9 +336,11 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
 
 /// **sentence**, Pyac identifier `djes`: *"a grammatically complete series of words
 /// consisting of a subject and predicate, even if one or the other is implied"*. True when
-/// this sentence is a native definition: it opens with a dependent-clause marker, carries a
-/// clause tail, its predicate carries the definition case, and it closes in the realis mood.
-fn is_native_definition_sentence(sentence: &Sentence) -> bool {
+/// this sentence is a native definition — an **autochthonal** one (**autochthonal**, Pyac
+/// identifier `zwin klac`: *"originating where it is found"*): it opens with a
+/// dependent-clause marker, carries a clause tail, its predicate carries the definition
+/// case, and it closes in the realis mood.
+fn is_autochthonal_definition_sentence(sentence: &Sentence) -> bool {
     let words = &sentence.words;
     words.first() == Some(&DEPENDENT_CLAUSE)
         && words.len() >= DEFINITION.len() + 2

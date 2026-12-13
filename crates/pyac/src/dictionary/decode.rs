@@ -259,13 +259,13 @@ pub(super) fn decode_dictionaryEntry(
                 sentence.words, sentence.boundaries
             )));
         }
-        if is_native_definition_sentence(sentence) {
+        if is_autochthonal_definition_sentence(sentence) {
             if entry.definition.is_some() {
                 return Err(DictionaryVolumeError::InvalidEntry(
                     "entry has more than one native definition row",
                 ));
             }
-            let body_words = native_definition_words(sentence)?;
+            let body_words = autochthonal_definition_words(sentence)?;
             let body_text = super::signify_meaning::words_spelling(body_words);
             let (body, _) = super::inspirational_source::encode_line(&body_text, 0)
                 .map_err(|error| fail(error.to_string()))?;
@@ -480,9 +480,11 @@ pub(super) fn decode_signatureMark_sentence(
 
 /// **sentence**, Pyac identifier `djes`: *"a grammatically complete series of words
 /// consisting of a subject and predicate, even if one or the other is implied"*. True when
-/// this sentence is a native definition: it opens with a dependent-clause marker, its
-/// predicate carries the definition case, and it closes in the realis mood.
-fn is_native_definition_sentence(sentence: &Sentence) -> bool {
+/// this sentence is a native definition — an **autochthonal** one (**autochthonal**, Pyac
+/// identifier `zwin klac`: *"originating where it is found"*): it opens with a
+/// dependent-clause marker, its predicate carries the definition case, and it closes in
+/// the realis mood.
+fn is_autochthonal_definition_sentence(sentence: &Sentence) -> bool {
     let words = &sentence.words;
     let predicate_start = words.len().saturating_sub(1 + DEFINITION.len());
     words.first() == Some(&DEPENDENT_CLAUSE)
@@ -490,7 +492,10 @@ fn is_native_definition_sentence(sentence: &Sentence) -> bool {
         && words.last() == Some(&REALIS)
 }
 
-pub(super) fn native_definition_words(
+/// The body words of a native-definition sentence: the words between the opening
+/// dependent-clause marker and the closed clause tail of an **autochthonal** definition
+/// (**autochthonal**, Pyac identifier `zwin klac`: *"originating where it is found"*).
+pub(super) fn autochthonal_definition_words(
     sentence: &Sentence,
 ) -> Result<&[u16], DictionaryVolumeError> {
     use super::spelling::MOODS;
