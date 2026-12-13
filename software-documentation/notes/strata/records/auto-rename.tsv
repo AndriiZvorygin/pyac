@@ -170,3 +170,5 @@ ts	level	run	before	after	status	commit	note
 2026-12-13T03:36:30-05:00	high	C144-matches	312	311	PASS	c0d2f4a	PASS — matches to identicalEquivalent (syip hlaf, be identical/equivalent), 5 carriers, would-clear=0 (co-carriers), -5 tokens
 2026-12-13T03:50:54-05:00	high	C146-programlet	312	308	PASS	ece2474	PASS — programlet to computerProgram (kyut hrom), 4 ids, would-clear=3 (implement_*/programlet_error sole carriers CLEARED), -3 violations -4 tokens
 2026-12-13T03:50:54-05:00	high	C145-frame	312	311	PASS	ece2474	PASS — frame to framedEnclosure (blit tram), 5 ids, 1 violation CLEARED, -5 tokens
+2026-12-13T04:45:33-05:00	high	C147-one	308	307	PASS	804c3ae	PASS — one to unitOne (hyik, unit-one, smallest whole number), 8 tokens, 1 violation CLEARED (sole carrier), -8 tokens
+2026-12-13T04:45:33-05:00	high	C149-translations	308	308	BLOCKED	none	BLOCKED — translations (6 ids, co-carriers). No batch/many/translation compound exists; singular translation misrepresents collection (C103/C104). Would need human-grounded translation-batch compound.
