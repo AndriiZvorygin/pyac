@@ -93,12 +93,15 @@ fn the_cuda_build_compiles_artifacts_before_service_start() {
         "the image must carry metadata for the cubin digest it built"
     );
     let canary = read("container/pyac-vliw-runtime/command/cuda-canary.sh");
-    let benchmark = read("crates/pyac/src/bin/pyac-projection-bench.rs");
+    // The bench honours the device override in its verification module; the
+    // bench split under the 16 KB file rule moved the consumer there, so the
+    // path follows the split. The assertion is unchanged in strength.
+    let verification = read("crates/pyac/src/bin/pyac_projection_bench/verification.rs");
     assert!(
         canary.contains("swac) expected_device=\"RTX 3060\"")
             && canary.contains("mriczo) expected_device=\"RTX 3090\"")
             && canary.contains("PYAC_PROJECTION_EXPECTED_DEVICE")
-            && benchmark.contains("PYAC_PROJECTION_EXPECTED_DEVICE"),
+            && verification.contains("PYAC_PROJECTION_EXPECTED_DEVICE"),
         "the projection canary must check the GPU model assigned to its host"
     );
     let compose = read("container/pyac-vliw-runtime/compose.yaml");
