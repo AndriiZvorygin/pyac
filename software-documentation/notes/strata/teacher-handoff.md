@@ -35,7 +35,16 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 22:28)
+## Current state (as of 2026-12-13 00:31)
+
+- **Rename workstream (C136–C140): gate 315→313 violations, 632→610 tokens.** First real reduction in this workstream. Five rename students dispatched word-by-word onto grounded forms:
+  - `payload`→`textBody` (hwus/text-body) — PARTIAL, 4/9 renamed, 5 BLOCKED (non-document containers). Commit `b07b411`, −4 tokens/−2 violations.
+  - `rejects`→`refusal` (su tfis/"the act of refusing") — PASS, 7 ids, would-clear=0 (co-carriers). Commit `b75766a`, −7/−0. Prerequisite for multi-token workstream.
+  - `product`→`mathematicalProduct` (gyik psas/"quantity obtained by multiplication") — PASS, 6 ids, would-clear=0 (rowwise co-carrier). Commit `51427a2`, −6/−0.
+  - `write`→`computerDataRecord` (pwic dzan/"record data on a computer") — PASS, 5 ids, would-clear=0 (atomic/rebuilt/profile co-carriers). Commit `0d47e4d`, −5/−0. Completes C105 convention.
+  - `projection` — BLOCKED, true gap: dictionary has matrix-addition/inversion but NO matrix-multiplication/matrix-product compound. 2 sole carriers would clear if human grounds one.
+  - `wide`/`rowwise` — BLOCKED earlier (true gaps; recorded in TSV).
+- **Lesson:** identifier-side renames onto grounded compound/unique forms DO reduce token count, but violations stay flat when the renamed word co-carries other dead tokens (would-clear=0). The gate only drops violations when ALL tokens in a name are grounded. True-gap words (wide/rowwise/projection/atomic/violation/pack) need human dictionary decisions to clear.
 
 - **C131: PASS — NINTH VOCAB-RESEARCH RUN.** Concept `fix` (correct-a-data-error): verdict **ALREADY-EXISTS** — compound-only grounding confirmed a sixth time. Correction sense carried by `dyek`/debug, `mruk hrum`/emend, `hrum hwaf`/correction-act, `hrok hrum`/emendation, `hrum krit`/copyedit, `croc hrum`/remediation, `hrum pcac`/mistake-correction; bare `fix` surface is a dead end (9 hits, physical/other). MEASURED via gate `grounding`: `fix`/`fixes`/`translations` ungrounded, `translation`/`grammar`/`unique` grounded. Carrier census (gate scope `crates/pyac/src`, skip `test_`): 7 gate-checked carriers, 1 sole (`fix_grammar_unique`), 6 co-carriers — a vocabulary-side `fix` fix clears at most `fix_grammar_unique`; the rest need companion tokens (C124/C125 multi-token lesson). Identifier-side rename onto a grounded correction form (debug/emend/correction-act/…) is a human decision, recorded not chased. Old survey A9 corrected ("no clean sense" right for the bare `fix` surface, stale overall). Deliverable `vocab-proposals/fix.md` (16,355 B). Signed `8d3c351`.
 - **C130: PASS — EIGHTH VOCAB-RESEARCH RUN.** Concept `mark`: verdict
