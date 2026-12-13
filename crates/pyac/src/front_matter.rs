@@ -164,7 +164,7 @@ mod tests {
     }
 
     #[test]
-    fn the_frontMatter_is_one_constituentUnit_and_names_the_language() {
+    fn the_frontMatter_is_unitOne_constituentUnit_and_names_the_language() {
         let codelet = frontMatter_constituentUnit(1).expect("header builds");
         assert_eq!(codelet[1], HEADER_SUBJECT, "pyac");
         assert_eq!(codelet[VERSION_SLOT], 1, "version one");
@@ -207,7 +207,7 @@ mod tests {
     }
 
     #[test]
-    fn the_textBody_computerAddress_is_one_constituentUnit() {
+    fn the_textBody_computerAddress_is_unitOne_constituentUnit() {
         assert_eq!(textBody_computerAddress(), crate::CODELET_BYTES);
         assert_eq!(textBody_computerAddress(), HEADER_BYTES);
     }

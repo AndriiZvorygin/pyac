@@ -394,7 +394,7 @@ mod tests {
     }
 
     #[test]
-    fn variety_separates_one_dense_procedure_from_many_simple_ones() {
+    fn variety_separates_unitOne_dense_procedure_from_many_simple_ones() {
         // Same mean, different shape: [0, 0, 0, 12] and [3, 3, 3, 3].
         let concentrated = tell_of_group_part(&[0, 0, 0, 12]);
         let spread = tell_of_group_part(&[3, 3, 3, 3]);

@@ -244,7 +244,7 @@ mod tests {
     }
 
     #[test]
-    fn matrix_sweep_packet_supports_more_than_64_rows_in_one_cluster() {
+    fn matrix_sweep_packet_supports_more_than_64_rows_in_unitOne_cluster() {
         const TEST_ROWS: usize = 72;
         let bytes = rowwise_matrix_mathematicalProduct_batch_cluster(0, TEST_ROWS)
             .expect("72-row sweep pack");
