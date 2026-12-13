@@ -589,7 +589,7 @@ mod operation_signature_tests {
     }
 
     #[test]
-    fn separate_ruleSpecifiedDataProcessing_result_rows_are_rejected() {
+    fn separate_ruleSpecifiedDataProcessing_result_rows_are_refusal() {
         let word = |spelling| pyac_vliw_core::word_code::encode(spelling).unwrap();
         let (_, signature) =
             super::super::inspirational_source::encode_line("la tyeh gi ma tyac tu ko so nyak srim li", 1)
@@ -601,7 +601,7 @@ mod operation_signature_tests {
     }
 
     #[test]
-    fn packed_vector_ruleSpecifiedDataProcessing_signatureMark_rows_are_rejected() {
+    fn packed_vector_ruleSpecifiedDataProcessing_signatureMark_rows_are_refusal() {
         let word = |spelling| pyac_vliw_core::word_code::encode(spelling).unwrap();
         let dispatch = [
             1,
@@ -640,7 +640,7 @@ mod operation_signature_tests {
     }
 
     #[test]
-    fn separate_ruleSpecifiedDataProcessing_argument_rows_are_rejected() {
+    fn separate_ruleSpecifiedDataProcessing_argument_rows_are_refusal() {
         let word = |spelling| pyac_vliw_core::word_code::encode(spelling).unwrap();
         let (_, signature) =
             super::super::inspirational_source::encode_line("la tyeh gi ma tyac tu ko so nyak srim li", 1)

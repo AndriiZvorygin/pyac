@@ -182,7 +182,7 @@ mod tests {
     }
 
     #[test]
-    fn a_foreign_frontMatter_is_rejected() {
+    fn a_foreign_frontMatter_is_refusal() {
         let mut bytes = [0u8; HEADER_BYTES];
         computerDataRecord(&mut bytes, 1).expect("writes");
         // Corrupt the subject word (slot 1), not the version — a wrong version is a

@@ -123,7 +123,7 @@ mod tests {
     }
 
     #[test]
-    fn ambiguous_surface_is_rejected() {
+    fn ambiguous_surface_is_refusal() {
         let vol = dictionary(vec![
             dictionaryEntry(&[0x1111], "shared"),
             dictionaryEntry(&[0x2222], "shared"),
@@ -136,7 +136,7 @@ mod tests {
     }
 
     #[test]
-    fn absent_surface_is_rejected() {
+    fn absent_surface_is_refusal() {
         let vol = dictionary(vec![dictionaryEntry(&[0x1234], "testword")]);
         let index = ReverseUniqueIndex::abstractBuilder(&vol);
         assert_eq!(index.locateAttempt("nonexistent"), UniqueResolution::Absent);
