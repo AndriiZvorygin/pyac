@@ -515,7 +515,7 @@ pub(crate) fn implement_vector_contingentDependency_probe_scheduled(
             &mut bindings,
             &mut names,
         )
-        .map_err(pyac::programlet_error)?;
+        .map_err(pyac::computerProgram_error)?;
     let mut payload = vec![0; payload_count];
     let mut working_storage = pyac_vliw_core::WorkingStorageView::new(
         &bindings[..binding_count],
@@ -529,7 +529,7 @@ pub(crate) fn implement_vector_contingentDependency_probe_scheduled(
         codelet_count,
         &mut routine_directory,
     )
-    .map_err(pyac::programlet_error)?;
+    .map_err(pyac::computerProgram_error)?;
     let mut executor = ProbeDependencyExecutor {
         action_count: 0,
         wave_count: 0,
@@ -560,7 +560,7 @@ pub(crate) fn implement_vector_contingentDependency_probe_scheduled(
             executor.action_count,
             executor.wave_count,
             prepared,
-            pyac::programlet_error(result.error),
+            pyac::computerProgram_error(result.error),
         ))
         .into());
     }

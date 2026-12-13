@@ -387,7 +387,7 @@ pub(crate) fn implement_scheduled_probe(
             &mut working_bindings,
             &mut working_names,
         )
-        .map_err(pyac::programlet_error)?;
+        .map_err(pyac::computerProgram_error)?;
     let mut working_payload = vec![0; payload_count];
     let mut working_storage = pyac_vliw_core::WorkingStorageView::new(
         &working_bindings[..binding_count],
@@ -401,7 +401,7 @@ pub(crate) fn implement_scheduled_probe(
         codelet_count,
         &mut routine_directory,
     )
-    .map_err(pyac::programlet_error)?;
+    .map_err(pyac::computerProgram_error)?;
     let result =
         pyac_vliw_core::execute_numeric_programlet_at_with_directory_words_and_storage_and_working_storage_with_dependency_scratch(
             words,
@@ -421,5 +421,5 @@ pub(crate) fn implement_scheduled_probe(
             io::Error::other("scheduled return-layout probe unexpectedly succeeded").into(),
         );
     }
-    Ok(pyac::programlet_error(result.error).to_string())
+    Ok(pyac::computerProgram_error(result.error).to_string())
 }

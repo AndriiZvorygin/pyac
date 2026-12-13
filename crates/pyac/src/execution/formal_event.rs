@@ -7,17 +7,18 @@ use crate::semantic::SemanticError;
 use crate::{PackExecutionError, PyacValue, VectorElements};
 
 /// **shared-possession**, Pyac identifier `su hzac pwic` (Open English WordNet 2025
-/// `a:02159631-a`): *"have in common"*. Runs one numeric programlet with a single
-/// worker; the sequential entry point onto the programlet execution routine the
-/// pack and section executors hold in common.
-pub fn implement_sharedPossession_programlet(
+/// `a:02159631-a`): *"have in common"*. Runs one numeric **computer-program**, Pyac
+/// identifier `kyut hrom` (*"a sequence of instructions that a computer can interpret
+/// and execute"*), with a single worker; the sequential entry point onto the programlet
+/// execution routine the pack and section executors hold in common.
+pub fn implement_sharedPossession_computerProgram(
     words: &[impl pyac_vliw_core::VliwWord + Sync],
     base_codelet: usize,
     codelet_count: usize,
     error_index: usize,
     storage: &pyac_vliw_core::StorageView<'_>,
 ) -> Result<PyacValue, PackExecutionError> {
-    implement_sharedPossession_programlet_with_parallelism(
+    implement_sharedPossession_computerProgram_with_parallelism(
         words,
         base_codelet,
         codelet_count,
@@ -28,10 +29,12 @@ pub fn implement_sharedPossession_programlet(
 }
 
 /// **shared-possession**, Pyac identifier `su hzac pwic` (Open English WordNet 2025
-/// `a:02159631-a`): *"have in common"*. Implements one numeric programlet with up to
-/// `worker_count` host workers, running certified projection loops and dependency
-/// waves; unsupported or opaque forms retain interpreter execution.
-pub fn implement_sharedPossession_programlet_with_parallelism(
+/// `a:02159631-a`): *"have in common"*. Implements one numeric **computer-program**,
+/// Pyac identifier `kyut hrom` (*"a sequence of instructions that a computer can
+/// interpret and execute"*), with up to `worker_count` host workers, running certified
+/// projection loops and dependency waves; unsupported or opaque forms retain
+/// interpreter execution.
+pub fn implement_sharedPossession_computerProgram_with_parallelism(
     words: &[impl pyac_vliw_core::VliwWord + Sync],
     base_codelet: usize,
     codelet_count: usize,
@@ -54,7 +57,7 @@ pub fn implement_sharedPossession_programlet_with_parallelism(
         )
         .map_err(|error| PackExecutionError {
             index: error_index,
-            source: programlet_error(error),
+            source: computerProgram_error(error),
         })?;
     let mut working_payload = vec![0; working_payload_words];
     let mut routine_directory_words = [0; pyac_vliw_core::PROGRAMLET_ROUTINE_DIRECTORY_WORDS];
@@ -67,7 +70,7 @@ pub fn implement_sharedPossession_programlet_with_parallelism(
     if let Err(error) = directory_result {
         return Err(PackExecutionError {
             index: error_index,
-            source: programlet_error(error),
+            source: computerProgram_error(error),
         });
     }
     if worker_count > 1 && working_payload_words != 0 {
@@ -148,7 +151,7 @@ pub fn implement_sharedPossession_programlet_with_parallelism(
     if result.error != 0 {
         return Err(PackExecutionError {
             index: error_index,
-            source: programlet_error(result.error),
+            source: computerProgram_error(result.error),
         });
     }
     let result_length = result.length as usize;
@@ -305,7 +308,7 @@ fn implement_parallel_projection_loop(
                     ordinal,
                     PackExecutionError {
                         index: error_index,
-                        source: programlet_error(result.error),
+                        source: computerProgram_error(result.error),
                     },
                 ));
                 break;
@@ -365,7 +368,7 @@ fn implement_parallel_projection_loop(
 
 /// **decode**, Pyac key `hkom tyac` ("convert code into ordinary language"): map
 /// a core result-field value to the host-side meaning carried by that value.
-pub fn programlet_error(error: u32) -> SemanticError {
+pub fn computerProgram_error(error: u32) -> SemanticError {
     match error {
         pyac_vliw_core::ERROR_EXCESS_RETURN => SemanticError::ExcessReturn,
         pyac_vliw_core::ERROR_INADEQUATE_RETURN => SemanticError::InadequateReturn,

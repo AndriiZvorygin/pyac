@@ -3,7 +3,7 @@
 //! A pack is either flat or split into programlet sections. Both shapes go through
 //! the same per-codelet dispatch; only the framing differs.
 
-use super::formal_event::implement_sharedPossession_programlet_with_parallelism;
+use super::formal_event::implement_sharedPossession_computerProgram_with_parallelism;
 use crate::semantic::SemanticError;
 use crate::{
     PackExecutionError, PyacPack, PyacValue, VectorElements,
@@ -63,7 +63,7 @@ pub fn implement_cluster_with_parallelism(
         return Ok(sections.into_iter().map(|section| section.value).collect());
     }
     if pyac_vliw_core::is_numeric_programlet(&words, codelet_count) {
-        return implement_sharedPossession_programlet_with_parallelism(
+        return implement_sharedPossession_computerProgram_with_parallelism(
             &words,
             0,
             codelet_count,
