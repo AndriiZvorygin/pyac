@@ -251,7 +251,9 @@ impl SidecarIndex {
         self.canonical.iter().map(|row| row.0.clone()).collect()
     }
 
-    pub(super) fn orthodoxConforming_rows(&self) -> Vec<(Vec<u16>, u32)> {
+    /// **code-strip**, Pyac key `hkom traf`: the canonical key rows — each
+    /// stripped to key plus computer address — in index order.
+    pub(super) fn orthodoxConforming_codeStrip(&self) -> Vec<(Vec<u16>, u32)> {
         self.canonical.clone()
     }
 

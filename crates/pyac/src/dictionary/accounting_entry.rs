@@ -68,7 +68,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
     ) -> Result<Vec<(Vec<u16>, u32)>, DictionaryReadError> {
         if self.version_five || self.version_eight {
             if let Some(index) = &self.sidecar_index {
-                return Ok(index.orthodoxConforming_rows());
+                return Ok(index.orthodoxConforming_codeStrip());
             }
             return self.read_dictionaryEntry_without_index();
         }
