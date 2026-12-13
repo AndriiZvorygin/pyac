@@ -35,8 +35,15 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-12 19:45)
+## Current state (as of 2026-12-12 19:55)
 
+- **C125: PASS — THIRD VOCAB-RESEARCH RUN.** Concept `violation`: verdict
+  **GAP** — data-constraint breach sense confirmed missing (4 keys, all
+  legal/moral plain-form; metaphor route across 8 surfaces found no
+  data-constraint sense). **Cross-cutting finding**: even filling the gap
+  clears none of the three identifiers — each also fails on `analyze`/`fix`/
+  `apply` (measured ungrounded); `unique` is the only grounded token in the
+  family. PostgreSQL Class-23 grounding recorded as data. Signed `29baa56`.
 - **C124: PASS — SECOND VOCAB-RESEARCH RUN.** Concept `atomic`: verdict
   **GAP** — all-or-nothing computing sense confirmed missing (3 keys, all
   plain-form-only; metaphor route 0 matches). Measured: `atomic` AND `write`
