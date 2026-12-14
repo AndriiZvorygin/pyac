@@ -131,8 +131,11 @@ prah";
     assert_eq!(seq.get(3).unwrap().payload, SequentialPayload::Boolean(true));
 }
 
+/// **glyph**, Pyac key `gwif` (`scripts/dict-view.sh glyph`): *"glyptic art in the
+/// form of a symbolic figure carved or incised in relief"*. `render_sequential`
+/// writes a sequential back out as glyph source; this test pins that glyph text.
 #[test]
-fn render_sequential_identicalEquivalent_input() {
+fn encode_sequential_glyph_identicalEquivalent() {
     let mut seq = Sequential::new("test");
     seq.push(SequentialPayload::Text("world".into()));
     seq.push(SequentialPayload::Number(99));
