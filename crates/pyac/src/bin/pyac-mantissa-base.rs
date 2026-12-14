@@ -271,8 +271,11 @@ fn coverageExtent(d: u64, shares: &BTreeMap<u64, f64>, integer_mode: bool) -> (f
 // candidates
 // ---------------------------------------------------------------------------
 
-/// Largest multiple of `base` not exceeding `limit`, optionally forced odd.
-fn largest_multiple(base: u64, limit: u64) -> Option<u64> {
+/// **maximum**, Pyac identifier `klok hxit` (Open English WordNet 2025
+/// `r:00105215-r`): *"not more than"*. The maximum multiple of `base` not
+/// exceeding `limit`: `base * (limit / base)`, or `None` when `base` is zero or
+/// above `limit`.
+fn maximum_multiple(base: u64, limit: u64) -> Option<u64> {
     if base == 0 || base > limit {
         return None;
     }
@@ -374,7 +377,7 @@ fn candidates(
             Some(next) if next <= limit => base = next,
             _ => break,
         }
-        if let Some(d) = largest_multiple(base, limit) {
+        if let Some(d) = maximum_multiple(base, limit) {
             let mut label = format!("base {}", join_exponents(&odd_primes[..r]));
             if d != base {
                 label.push_str(&format!(" x{}", d / base));
@@ -390,7 +393,7 @@ fn candidates(
         if lcm > limit {
             break;
         }
-        if let Some(d) = largest_multiple(lcm, limit) {
+        if let Some(d) = maximum_multiple(lcm, limit) {
             out.entry(d).or_insert(format!("LCM(1..{q})"));
         }
     }
