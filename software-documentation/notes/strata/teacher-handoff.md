@@ -1832,6 +1832,17 @@ Correction added 2026-12-10 (after the `signature` miss):
   handoff is a defect, not a footnote. This covers the teacher's teaching layer
   only; the regular API documentation (AGENTS.md, README, skills/) is the
   student's responsibility.
+- **Sign off a run only after its record reaches `produce/success/`, and when no
+  other student is mid-flight on the same tree.** `scripts/teacher-signoff.sh`
+  amends the student's commit; doing that while another student works shifts HEAD
+  under them and confuses them — this caused the messy amend+reset churn around
+  `4f1b82c`, where a student amended the teacher's log commit then reset it away,
+  orphaning it. If you must sign off mid-flight, expect history churn and re-check.
+- **Clean git up BETWEEN deployments.** Before stocking the next task, check
+  `git status` + `git log`: if a student left a mess (stray/orphaned/rewritten
+  commits, dirty unrelated files), clean it first — recover orphaned commits,
+  revert bad ones, stage only your own files. A tangled tree confuses the next
+  student and risks sweeping their work. The teacher owns repo cleanliness.
 
 ## Known risks / rules
 

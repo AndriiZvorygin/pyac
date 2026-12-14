@@ -264,6 +264,14 @@ or `teacher-tokens:` — those are the teacher's. Stage specific files — never
 `git add -A`. Leave the helper scripts `scripts/strata-rename-loop.sh` and
 `scripts/dict-view.sh` alone (not yours to modify).
 
+**Commit ON TOP of the current HEAD — never rewrite history.** Do not `--amend`
+or `reset` a commit you did not create. A confused amend+reset once orphaned a
+teacher logging commit and tangled the tree. If HEAD moves under you mid-run (the
+teacher may be signing off a previous run), do NOT reset — just commit your own
+work on top of whatever HEAD is then. If you find a mess you did not create
+(stray commits, dirty unrelated files), leave it alone and note it in your report;
+the teacher cleans it up between deployments.
+
 Your final message must state:
 
 - **CHOICE** — which word you picked and why (this is measured; do not skip it).
