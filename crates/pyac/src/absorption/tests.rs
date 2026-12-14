@@ -1,7 +1,7 @@
 use std::fs;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use super::{SurfaceResolution, locateAttempt_longest_phrases, locateAttempt_surface};
+use super::{SurfaceResolution, examine_longest_phrases, locateAttempt_surface};
 use crate::dictionary::{
     DictionaryFileReader, DictionaryMetadata, DictionaryVolume, DictionaryVolumeEntry, LexicalForm,
     companion_index_path, encode_dictionary_with_index,
@@ -119,7 +119,7 @@ fn missing_surface_resolution_is_explicitly_unknown() {
 #[test]
 fn longest_exact_compound_wins_over_shorter_unknown_words() {
     let (directory, mut reader) = reader();
-    let matches = locateAttempt_longest_phrases(&mut reader, "en", &["computer", "address"])
+    let matches = examine_longest_phrases(&mut reader, "en", &["computer", "address"])
         .expect("resolve phrase sequence");
     assert_eq!(matches.len(), 1);
     assert_eq!(matches[0].token_range, 0..2);
@@ -138,7 +138,7 @@ fn longest_exact_compound_wins_over_shorter_unknown_words() {
 #[test]
 fn an_ambiguous_longest_phrase_is_not_replaced_by_a_shorter_guess() {
     let (directory, mut reader) = reader();
-    let matches = locateAttempt_longest_phrases(&mut reader, "en", &["lead"])
+    let matches = examine_longest_phrases(&mut reader, "en", &["lead"])
         .expect("resolve phrase sequence");
     assert_eq!(matches.len(), 1);
     assert_eq!(matches[0].token_range, 0..1);

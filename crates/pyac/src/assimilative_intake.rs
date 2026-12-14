@@ -80,16 +80,16 @@ pub fn locateAttempt_surface<R: Read + Seek>(
     })
 }
 
-/// **locate-attempt**, Pyac key `tsoc fret` (Open English WordNet 2025
-/// `v:01318273-v`): *"try to locate or discover, or try to establish the
-/// existence of"*. Resolve a token sequence with longest exact dictionary
-/// forms first.
+/// The **examine** step of `locateAttempt_surface`, Pyac identifier `hzi7n`
+/// (Open English WordNet 2025 `v:00646245-v`): *"consider in detail and subject
+/// to an analysis in order to discover essential features or meaning"*. Resolve
+/// a token sequence with longest exact dictionary forms first.
 ///
 /// The caller supplies tokens from one phrase region, already split at sentence
 /// and punctuation boundaries. An ambiguous longest match is retained as
 /// ambiguous; it is never replaced with a shorter match that happens to be unique.
 #[cfg(test)]
-pub fn locateAttempt_longest_phrases<R: Read + Seek>(
+pub fn examine_longest_phrases<R: Read + Seek>(
     reader: &mut DictionaryFileReader<R>,
     language: &str,
     tokens: &[&str],
