@@ -18,10 +18,10 @@ pub fn load_or_rebuild<R: std::io::Read + std::io::Seek>(
     reader: &mut DictionaryFileReader<R>,
 ) -> Result<SidecarIndex, DictionaryReadError> {
     let path = sidecar_path(volume_path);
-    let digest = digest(volume_bytes);
+    let checksum = checksum(volume_bytes);
     if let Ok(bytes) = fs::read(&path)
         && let Ok(index) = decode_index_pack(&bytes)
-        && index.digest == digest
+        && index.digest == checksum
         && valid_for(&index, reader)
     {
         return Ok(index);
@@ -92,7 +92,12 @@ pub fn sidecar_path(volume_path: &Path) -> PathBuf {
     volume_path.with_extension("idx.pyac")
 }
 
-fn digest(bytes: &[u8]) -> String {
+/// **checksum**, Pyac key `hnuc pfen` (Open English WordNet 2025 `n:05834416-n`):
+/// *"a digit representing the sum of the digits in an instance of digital data"*.
+/// The SHA-256 of the volume, written as lowercase hex so it compares as text:
+/// the sidecar index records it, and a rebuild is skipped only when the stored
+/// value matches the volume on disk.
+fn checksum(bytes: &[u8]) -> String {
     Sha256::digest(bytes)
         .iter()
         .map(|byte| format!("{byte:02x}"))
