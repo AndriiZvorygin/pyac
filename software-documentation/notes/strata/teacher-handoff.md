@@ -35,7 +35,33 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-14 01:25)
+## Current state (as of 2026-12-14 05:25)
+
+### 2026-12-14 05:25 — queue era begins; gate 507/271 -> 504/269; deployment model corrected
+
+Deployment is via the **queue**: the teacher stocks `input/` with full-spec task
+files; the user's executor (deepseek students) claims them `input/` -> `runtime/`
+and runs them; the teacher verifies, signs off, logs, and restocks. Subagent
+dispatch of students is abandoned (wrong path; model provenance is not the
+teacher's concern).
+
+Runs landed by the executor and verified by the teacher:
+- **C184 (016)** `format` -> `dataArrangementFormat` (hfam hsuf, verb sense):
+  `format_timestamp` -> `dataArrangementFormat_timestamp`, sole carrier, gate
+  507/271 -> 506/270. Commit `765ce624`, UNSIGNED (017 landed on top; no
+  history rewrite).
+- **C185 (017)** `marker` -> `distinguishingMark`: `marker_parser` ->
+  `distinguishingMark_parser` + 4 call sites, sole ungrounded token in that
+  name, gate 506/270 -> 505/269. Commit `8cd7a03b`, UNSIGNED (018 on top).
+- **C186 (018)** `length` -> `extentFromBeginningToEnd`: gate 505/269 ->
+  504/269. Commit signed `c3424527` (Signed-off-by qwen4, teacher-tokens
+  309.1k) — signed in the idle window after the queue drained, per the
+  sign-off-timing rule.
+- Gate re-run by lead at 04:4x confirmed 504/269 (856 names). No kwon/volume
+  edits in any run. TSV rows C184-C186 appended in `0cb0558e`.
+- Queue restocked with 019 + 020 (claimed by executor 05:21). Lesson folded in:
+  sanitize `## result` + header fields in the same command as the `cp` — the
+  executor claims within seconds.
 
 ### 2026-12-14 01:25 — C179–C182; gate 507/271; compound-gloss mechanics discovered
 
@@ -1649,6 +1675,13 @@ Per run:
    executor claims and runs it. Keep 1–2 tasks buffered. Do **not** dispatch
    subagents — execution (which student reads the queue, what model/reasoning it
    uses) is the user's domain, not the teacher's concern.
+   **When restocking from a completed record (e.g. the last `produce/success`
+   file), strip its `## result` section and reset the header fields (status →
+   ready, owner/student → blank, retry → 0/2) BEFORE the file sits in `input/`.**
+   The executor can claim a file within seconds of it landing, so do the
+   sanitising in the same command as the `cp` — a stale result teaches the next
+   student the previous answer. (019/020 shipped with 018's result intact; it
+   was caught and stripped in `runtime/`, but only after the claim.)
 
 3. **Wait for the student commit to land — do not poll a subagent.** There is no
    subagent to poll; the executor runs via the queue. Watch for: a new commit in
