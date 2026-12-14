@@ -53,7 +53,7 @@ pub(super) fn is_note_sentence(sentence: &Sentence) -> bool {
     let Some(&last) = sentence.words.last() else {
         return false;
     };
-    is_mood(last) && sentence.boundaries.iter().any(|boundary| *boundary)
+    is_validityConfirmation(last) && sentence.boundaries.iter().any(|boundary| *boundary)
 }
 
 /// Read every `value, case` pair in a sentence, after the subject.
@@ -121,11 +121,14 @@ pub(super) fn read_fields(sentence: &Sentence) -> Result<ParsedRecord, Dictionar
     Ok(ParsedRecord { fields, verb })
 }
 
-/// Whether `word` closes a sentence.
+/// **validity-confirmation**, Pyac identifier `syan hpot` (Open English WordNet 2025
+/// `v:00449245-v`): *"make valid or confirm the validity of"*. Whether `word` closes a
+/// sentence — the record's own validity confirmation, which confirms that the last
+/// word is a mood.
 ///
 /// `hwus` is **not** here: it is the text verb, and a record's verb may be any word
 /// or none.
-fn is_mood(word: u16) -> bool {
+fn is_validityConfirmation(word: u16) -> bool {
     MOODS.contains(&word)
 }
 
@@ -135,7 +138,7 @@ fn is_mood(word: u16) -> bool {
 /// *"a final state"*.
 fn validityConfirmation_mood_finalState(words: &[u16]) -> Result<(), DictionaryVolumeError> {
     match words.last() {
-        Some(&last) if is_mood(last) => Ok(()),
+        Some(&last) if is_validityConfirmation(last) => Ok(()),
         _ => Err(DictionaryVolumeError::InvalidEntry(
             "record does not end in a mood",
         )),
