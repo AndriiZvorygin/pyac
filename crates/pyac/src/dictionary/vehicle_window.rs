@@ -83,7 +83,13 @@ impl<R: Read + Seek> Window<R> {
         Ok(())
     }
 
-    fn total_length(&mut self) -> io::Result<u64> {
+    /// **extent-from-beginning-to-end**, Pyac identifier `tlut lyan`
+    /// (Open English WordNet 2025 `n:05140372-n`): *"the property of being the
+    /// extent of something from beginning to end"*.
+    ///
+    /// The extent of the underlying stream in bytes, cached on first `End` seek
+    /// because `open` asks for it. The caller's `position` is restored.
+    fn total_extentFromBeginningToEnd(&mut self) -> io::Result<u64> {
         if let Some(length) = self.length {
             return Ok(length);
         }
@@ -128,7 +134,7 @@ impl<R: Read + Seek> Seek for Window<R> {
         let position = match target {
             SeekFrom::Start(offset) => offset,
             SeekFrom::End(offset) => {
-                let length = self.total_length()? as i64;
+                let length = self.total_extentFromBeginningToEnd()? as i64;
                 length.saturating_add(offset).max(0) as u64
             }
             SeekFrom::Current(offset) => {
