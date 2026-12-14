@@ -291,9 +291,14 @@ pub fn implement_timestamp_constituentUnit(
     Ok(implement_timestamp(&instruction))
 }
 
+/// **data-arrangement-format**, Pyac identifier `hfam hsuf` (Open English WordNet
+/// 2025 `v:00702102-v`): *"determine the arrangement of (data) for storage and
+/// display (in computer science)"*. This function arranges the timestamp's data
+/// into the display form below.
+///
 /// The canonical Pyash rendering of a date: a plain day when the value is
 /// midnight UTC, and the full ISO form otherwise.
-pub fn format_timestamp(epoch_ms: u64) -> String {
+pub fn dataArrangementFormat_timestamp(epoch_ms: u64) -> String {
     let days = (epoch_ms / MILLISECONDS_PER_DAY) as i64;
     let millis_of_day = epoch_ms % MILLISECONDS_PER_DAY;
     let (year, month, day) = civil_from_days(days);
@@ -358,7 +363,7 @@ mod tests {
             implement_timestamp_constituentUnit(&DATE_CODELET),
             Ok(1_746_057_600_000)
         );
-        assert_eq!(format_timestamp(1_746_057_600_000), "2025-05-01");
+        assert_eq!(dataArrangementFormat_timestamp(1_746_057_600_000), "2025-05-01");
     }
 
     #[test]
