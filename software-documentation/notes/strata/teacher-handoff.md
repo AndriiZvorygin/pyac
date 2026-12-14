@@ -35,7 +35,37 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-13 23:25)
+## Current state (as of 2026-12-14 01:25)
+
+### 2026-12-14 01:25 — C179–C182; gate 507/271; compound-gloss mechanics discovered
+
+- **Gate:** 507 violations / 271 carrying names (student-measured at C182;
+  chain from last lead-confirmed 511/273 at C179: C180 −1, C181 −1, C182 −2 =
+  507, consistent). Lead gate re-run deferred while students build —
+  consistency check on next landing.
+- **C179 (012):** ancestors→ancestry via cyac hlas (collective; rejected
+  singular ancestor/hsuc as the C103/C104 reverse trap). 512→511. Signed d3eaf97.
+- **C180 (013):** spell_number→encode_quantity; spell retired as sole carrier;
+  encode grounded via kfon (already cited in rule_book.rs). Old name carried
+  two ungrounded words (spell+number), new name one (quantity, knowingly).
+  511→510. Signed 3e03d7a.
+- **C181 (014):** encode_quantity→encode_numeral; quantity grounded via hkom
+  hnuc "numeral" — runs chain groundings (013 created the name, 014 grounded
+  inside it). 510→509. Signed 04a745a.
+- **C182 (015):** spell_digits→numerationelement_spelling; digits grounded via
+  hnuc hkom "numeration-element"; name fully cleared (carried spell+digits).
+  **Gate mechanics (CORRECTED by 4f1b82c):** the gate lowercases identifier
+  parts before the compound-gloss lookup (naming_gate.rs:151), so CamelCase
+  `numerationElement` IS grounded — the documented convention ("a compound
+  gloss is spelled CamelCase in an identifier"); only the underscore form
+  fails (splits into two words). 015's "numerationElement fails" claim came
+  from testing spells_compound_gloss without the lowercase step. **4f1b82c**
+  (follow-up, authorship unclear — 016 still running, left unsigned) restored
+  the CamelCase name + removed the incorrect doc comment; gate unchanged
+  507/271, build OK. 509→507. Signed 275ea8d.
+- **Pipeline:** 016 + 017 both running (claimed); 015's record moved to
+  produce/success/. Queue tasks should allow picking up tokens a previous run
+  left ungrounded.
 
 ### 2026-12-13 23:25 — C177-C178; gate 512/274
 
