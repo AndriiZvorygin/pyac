@@ -9,8 +9,9 @@
 use super::lookup_index::load_or_rebuild;
 use super::lector::{DictionaryFileReader, DictionaryReadError, DictionarySection, ProfileRecords};
 use super::understandable_hearing::{
-    Sentence, marker_parser, metadata_parser, tableOfContents_parser, tableOfContents_v4_parser,
-    read_sentence, validityConfirmation_frontMatter, validityConfirmation_section,
+    Sentence, distinguishingMark_parser, metadata_parser, tableOfContents_parser,
+    tableOfContents_v4_parser, read_sentence, validityConfirmation_frontMatter,
+    validityConfirmation_section,
     validityConfirmation_section_v4, validityConfirmation_section_v5,
 };
 use super::legal_record::{
@@ -210,7 +211,7 @@ fn read_metadata_recordBook<R: Read + Seek>(
         consumed: marker_count,
         ..
     } = read_sentence(source, 0, limit)?;
-    let kind = marker_parser(&marker)
+    let kind = distinguishingMark_parser(&marker)
         .map_err(|error| DictionaryReadError::Context("profile marker".into(), Box::new(error)))?;
     let Sentence {
         words: metadata_words,

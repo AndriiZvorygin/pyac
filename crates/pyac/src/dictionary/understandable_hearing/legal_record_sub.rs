@@ -20,7 +20,7 @@ use super::value_determination::{
     validityConfirmation_finalState, validityConfirmation_word,
 };
 
-pub(crate) fn marker_parser(words: &[u16]) -> Result<String, DictionaryReadError> {
+pub(crate) fn distinguishingMark_parser(words: &[u16]) -> Result<String, DictionaryReadError> {
     let mut cursor = logicalSubject_endExtremity(words, &PROFILE_SUBJECT)?;
     let kind = take_textualMatter(words, &mut cursor)?;
     validityConfirmation_word(words, &mut cursor, ACCUSATIVE)?;

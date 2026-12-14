@@ -19,7 +19,7 @@
 //! Three tests, in order:
 //!
 //! 1. The subject is the profile subject (`lyin kwon`) — a profile sentence. The
-//!    first is the kind marker, the second the metadata; `marker_parser` and
+//!    first is the kind marker, the second the metadata; `distinguishingMark_parser` and
 //!    `metadata_parser` read them, because they are the same record shapes the
 //!    volume reader already handles.
 //! 2. The mood is `ksuh` (declarative) — an entry declaration, which opens an
@@ -48,7 +48,7 @@ use super::super::spelling::{
     INSTRUMENTAL, MOODS, OPERATION_SIGNATURE, REALIS, SOURCE, TEXT_QUOTE,
 };
 use super::super::understandable_hearing::{
-    RecordSubject, Sentence, logicalSubject_endExtremity, marker_parser, read_sentence,
+    RecordSubject, Sentence, logicalSubject_endExtremity, distinguishingMark_parser, read_sentence,
     take_note_logicalSubject, take_textualMatter, take_vector, validityConfirmation_word,
 };
 use crate::WORDS_PER_CODELET;
@@ -156,7 +156,7 @@ pub fn glyph_informationSource_parser(text: &str) -> Result<DictionaryVolume, Gl
             // The marker is the one that comes first; the metadata follows it.
             if kind.is_none() {
                 kind = Some(
-                    marker_parser(&sentence.words)
+                    distinguishingMark_parser(&sentence.words)
                         .map_err(|_| GlyphError::Shape("the kind marker is malformed"))?,
                 );
             } else {
