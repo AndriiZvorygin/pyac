@@ -64,7 +64,7 @@ mod tests {
     }
 
     #[test]
-    fn implement_the_other_proven_numericalQuantity_operators() {
+    fn implement_the_other_evidential_numericalQuantity_operators() {
         assert_eq!(
             implement_numericalQuantity_arithmetic_constituentUnit(&arithmetic_constituentUnit(
                 NumericOperator::Subtract,
@@ -100,7 +100,7 @@ mod tests {
     }
 
     #[test]
-    fn implement_exponential_and_remainder_like_the_reference_backend() {
+    fn implement_exponentiation_and_residuum_like_the_reference_backend() {
         assert_eq!(
             implement_numericalQuantity_arithmetic_constituentUnit(&arithmetic_constituentUnit(
                 NumericOperator::Exponential,

@@ -437,7 +437,7 @@ mod tests {
     }
 
     #[test]
-    fn uint32_vector_uses_four_byte_elements_and_explicit_count() {
+    fn uint32_vector_uses_four_byte_elements_and_expressed_count() {
         let values = [0x1234_5678, 0x9abc_def0];
         let sentence = encode_text_sentence(
             &DICTIONARY,

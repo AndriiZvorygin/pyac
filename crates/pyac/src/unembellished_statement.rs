@@ -422,7 +422,7 @@ mod tests {
     }
 
     #[test]
-    fn decode_the_explicit_length_vector_literal() {
+    fn decode_the_expressed_length_vector_literal() {
         let explicit: [u16; WORDS_PER_CODELET] = [
             0x0301, 0x8e1d, 0x0005, 0x0001, 0x0002, 0x0003, 0x0004, 0x0005, 0x245e, 0x217e, 0, 0,
             0, 0, 0, 0,
