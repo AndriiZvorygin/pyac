@@ -35,7 +35,41 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-14 08:01)
+## Current state (as of 2026-12-14 10:09)
+
+### 2026-12-14 10:09 — C190 (021) PASS: gate 502/268 -> 501/268; `clause` fully grounded (0 carriers)
+
+Task 021 landed commit `cef03ca0` (signed off; the student's `1a99bc11` amended by
+`teacher-signoff.sh`). The student grounded the **last** `clause` carrier:
+`results_render_inside_the_signatureMark_clause` ->
+`results_render_inside_the_signatureMark_grammaticalClause` (`dictionary/interpret.rs`,
+test-only fn, zero call sites) + a grounding doc comment. Grounded via `myoc drat`
+"grammatical-clause" (OEWN 2025 n:06325134-n) — the same entry C189 used, completing
+the `clause` campaign: C189 grounded one carrier, C190 grounded the last, so `clause`
+now has **0 carriers**.
+
+Gate re-measured by the teacher: **502/268 -> 501/268** (N 856). Carrying names hold
+at 268 because the renamed name still carries `render` (co-carried, left for a future
+task). Trailers correct; no kwon/volume edits; the pre-existing `cited_concept_senses`
+["di"] failure undisturbed. Run ~80 min (08:39 dispatch -> ~10:00 land) on the
+qwen4/strata subagent route. Student 2.2M / teacher 5.7M tokens. Logged as **C190
+PASS** in the TSV.
+
+**Pipeline / open decision:** 023 is buffered in `input/` as the next task, but the
+user asked how to massively streamline the loop and I am awaiting their direction
+(gate tweak vs parallel + pre-scoped dispatch) before dispatching 023 — so no new
+student is in flight. The teacher's own spend this window (5.7M) is itself part of
+the cadence problem being examined.
+
+### 2026-12-14 08:56 — status: 022 student complete; 021 reclaimed + in flight (qwen4)
+
+022 (C189) student fully complete — result + artifact recorded, record archived to
+`produce/success/` (status closed). Task 021, orphaned when the deepseek executor died
+~06:12, reclaimed + dispatched as qwen4 subagent `student-021-qwen4` (~08:39,
+one-at-a-time); task-file header updated to strata/qwen4. 023 buffered in `input/` as
+the next dispatch once 021 lands. No gate change (021 not landed). Teaching: folded
+022's Surprise #1 into the task template — `model-id.sh` / `token-usage.sh` DO work
+under this harness (session log via `DSH_SESSION_ID` under `~/.dsh/sessions/`).
 
 ### 2026-12-14 08:01 — C189 (022) PASS: gate 503/268 -> 502/268; first subagent dispatch (deepseek executor dead)
 
