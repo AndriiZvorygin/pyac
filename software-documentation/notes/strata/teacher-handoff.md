@@ -35,7 +35,36 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-14 06:14)
+## Current state (as of 2026-12-14 08:01)
+
+### 2026-12-14 08:01 — C189 (022) PASS: gate 503/268 -> 502/268; first subagent dispatch (deepseek executor dead)
+
+Task 022 landed commit `6606b64b` (signed off). This is the **first subagent
+dispatch**: the user's deepseek queue executor died ~06:12 (task 021 orphaned,
+zero progress) and the user authorized deploying qwen4 subagents directly as a
+fallback. I dispatched a `strata/qwen4-35b-a3b-ud-iq4-xs` subagent (xhigh) for 022.
+
+The student grounded `clause` -> `grammaticalClause`: test fn
+`signatureMark_reads_result_types_from_the_clause` ->
+`signatureMark_reads_result_types_from_the_grammaticalClause` (`decode.rs`,
+`operation_signature_tests` mod) plus a grounding doc comment. Grounded via
+`myoc drat` "grammatical-clause" (WordNet n:06325134-n). Gate re-measured by the
+teacher: **503/268 -> 502/268** (N 856) — sole carrier grounded (`clause`
+replaced by grounded `grammaticalClause`, so carrying names hold at 268 while the
+violation count drops by one). Trailers correct (`Co-authored-by: strata/qwen4…`,
+`harness: deepseek`, `tokens-used: 7.8M` hook-read); no kwon/volume edits; the
+pre-existing `cited_concept_senses` ["di"] failure undisturbed (suite 283 passed /
+1 known).
+
+**Operational notes (qwen4/strata subagent route):** the run took ~78 min vs the
+~21 min deepseek baseline — transient strata `pi-ai stream idle timeout` (300s)
+errors, the student stuck in an announce-but-don't-call loop (a DSH Sequence Guard
+injection ~07:14 corrected it), and 30s tool-call timeouts. The route works but is
+slow/unstable right now; the student spent 7.8M tokens (bulk cache-read over the
+69-step run). 021 stays orphaned in `runtime/` for reclaim; 023 is buffered in
+`input/`.
+
+Signed off `6606b64b` (teacher-tokens 9.3M). Logged as **C189 PASS** in the TSV.
 
 ### 2026-12-14 06:14 — C188 (020) PASS: gate 504/269 -> 503/268; the C187 lesson worked
 
