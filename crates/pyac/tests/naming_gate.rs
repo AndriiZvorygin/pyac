@@ -202,7 +202,9 @@ fn check_function_name(name: &str, vocabulary: &BTreeSet<String>) -> Result<(), 
 ///
 /// This test scans all Rust source files in `crates/pyac/src` and checks that
 /// each function name's content words appear in the dictionary's concept-word
-/// set. Function names with ungrounded words fail the test.
+/// set. The count is per word: every ungrounded content word is one violation,
+/// so a rename that grounds one token lowers the count even when the name
+/// still carries other ungrounded words.
 #[test]
 #[ignore]
 fn function_names_are_grounded_in_the_dictionary() {
@@ -212,7 +214,7 @@ fn function_names_are_grounded_in_the_dictionary() {
 
     let mut violations = Vec::new();
     let mut checked = 0;
-    let mut ungrounded_tokens = 0;
+    let mut carrying_names = 0;
 
     let mut source_files = Vec::new();
     rust_source_files(&src_root, &mut source_files);
@@ -227,21 +229,39 @@ fn function_names_are_grounded_in_the_dictionary() {
 
         for name in function_names(&source) {
             checked += 1;
-            if let Err(error) = check_function_name(&name, &vocabulary) {
-                ungrounded_tokens += ungrounded_content_words(&name, &vocabulary).len();
-                violations.push(format!("{}: `{}` — {}", path.display(), name, error));
+            // The same skips `check_function_name` applies: test functions and
+            // `main` are outside the gate.
+            if name.starts_with("test_") || name == "main" {
+                continue;
+            }
+            let ungrounded = ungrounded_content_words(&name, &vocabulary);
+            if ungrounded.is_empty() {
+                continue;
+            }
+            carrying_names += 1;
+            // The gate is per word: each ungrounded content word is one
+            // violation, so renaming a single token moves the count even when
+            // the name still carries other ungrounded words.
+            for word in &ungrounded {
+                violations.push(format!(
+                    "{}: `{}` — ungrounded word: {}",
+                    path.display(),
+                    name,
+                    word
+                ));
             }
         }
     }
 
-    // Report what was checked and what failed. Both counts matter: the violation
-    // count is functions that still carry an ungrounded word, and the token count
-    // is the total ungrounded words across them, which is what a bulk rename moves.
+    // Report what was checked and what failed. The violation count is per word,
+    // so a single-token rename reduces it; the carrying-name count is reported
+    // alongside so the structural floor (names that need several renames at
+    // once) stays visible.
     eprintln!(
-        "naming gate: checked {} function names, found {} violations ({} ungrounded word tokens)",
+        "naming gate: checked {} function names, found {} violations across {} carrying names",
         checked,
         violations.len(),
-        ungrounded_tokens
+        carrying_names
     );
 
     if !violations.is_empty() {
