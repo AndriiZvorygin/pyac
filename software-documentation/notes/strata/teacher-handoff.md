@@ -35,7 +35,49 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-13 05:58)
+## Current state (as of 2026-12-13 22:27)
+
+### 2026-12-13 22:27 — queue deployment era; gate 514/276
+
+- **Deployment mechanism changed (user directive 2026-12-13):** students deploy
+  through the FILE QUEUE at `/home/htaf/pyac/world/holding/pyac` — NOT subagent
+  dispatch. Teacher writes full-spec task files to `input/`; the user's poll
+  claims (mv → `runtime/`), runs the student, moves records to
+  `produce/success|fail/`; artifacts go to `holding/pyac/artifacts/task/`.
+  Teacher verifies landed commits, signs off (script amends HEAD), TSV row,
+  logging commit, push via origin.
+- **Gate:** 514 violations / 276 carrying names at `a53da4c` (per-word counting
+  since `89f87d2`; lead re-ran the gate for C176). Completion criterion
+  (repo-review §4, adopted): carrying-names → 0.
+- **C174 (dict-repoints-007):** three human-approved re-points executed one at a
+  time — hpein "versions"→"version" (gate −2), psas tyip
+  "produce-residue"→"produce-a-result", mwak cwen "batch-together"→"translation-
+  batch". Commits 6edf4e6/d847d30/5b37165; gate 518/280→516/278. Approval thread:
+  the human's proposal-list message + duty-file disposition table (da90856) — not
+  commit messages. Logged in 29239ec.
+- **C175 (vocab-rename-008):** largest_multiple→maximum_multiple (7e5f9a0) via
+  klok hxit "maximum" (SUMO lessThanOrEqualTo); sole carrier; 516→515.
+- **C176 (vocab-rename-009):** is_mood→is_validityConfirmation (5dd37f5,
+  sign-off amended → a53da4c) via syan hpot "validity-confirmation" (WordNet
+  v:00449245-v); grammatical "mood" ungroundable (volume mood entries are
+  psychological-state senses) — documented, not fabricated; 515→514.
+- **C168–C170 fabrication incident (context):** fabricated minimal entries +
+  identifier renames reverted in 7001d3f; C167 renames landed c0aa8c6. Standing
+  rules now in the duty file: dictionary edits need explicit human approval
+  recorded there; never create entries; queue tasks carry full specs with
+  dispatch-time-measured known failures.
+- **repo-review-2026-12-13.md (untracked, notes/):** lead-assessed. §2A exp
+  dead band verified real (P1). P1 task draft staged at
+  `holding/pyac/tmp/exp-domain-fix-001-draft.md` — awaiting user GO (ISA crate).
+  §2F doc-drift citations mostly dead — re-locate with fresh greps before any
+  P5 dispatch. §6 strata-rename-loop.sh destructive — already marked "NOT used"
+  below; keep untracked and guarded.
+- **Pipeline:** `vocab-rename-010` in `input/` (queued 22:26); `runtime/` empty.
+  Poll students run deepseek/deepseek-v4.1-flash; tokens-used trailer unavailable
+  via the hook path bug — reported, never guessed.
+- **Known state:** dictionary_gates 35/35 green at HEAD; the `[3088,51658]`
+  source-gate failure is CLEARED (it was caused by the fabricated minimal
+  entries; the revert's volume recompile removed it).
 
 - **Rename workstream (C150 rows): BLOCKED, gate unchanged 300/562.** `rows` is a true vocabulary gap — the code sense ("data row = a record in a table/index/matrix") has no existing unique translation. Row family is physical (bricks/notches/stitches/rowing), plural/many/batch family is quantity-marker/crowd/act. Needs a human-grounded `data-row`/`table-row`/`index-row` compound. Same shape as wide/rowwise/projection. No edit, no commit.
 - **Earlier runs** (payload/rejects/product/write/shared/row/profile/frame/programlet/matches/one/pyac/rejected) signed off and on origin. `translations`/`returns`/`rows` BLOCKED (true gaps, need human decision).
