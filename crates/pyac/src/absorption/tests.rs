@@ -71,7 +71,7 @@ fn reader() -> (std::path::PathBuf, DictionaryFileReader<fs::File>) {
 }
 
 #[test]
-fn exact_surface_resolution_produceAResult_the_unique_linguisticCommunicationProcess_key() {
+fn exact_surface_resolution_returns_the_unique_linguisticCommunicationProcess_key() {
     let (directory, mut reader) = reader();
     let resolution =
         locateAttempt_surface(&mut reader, "en", "computer address").expect("resolve exact form");

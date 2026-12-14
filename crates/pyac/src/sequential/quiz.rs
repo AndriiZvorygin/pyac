@@ -41,7 +41,7 @@ fn push_and_get_elements() {
 }
 
 #[test]
-fn get_out_of_bounds_produceAResult_none() {
+fn get_out_of_bounds_returns_none() {
     let mut seq = Sequential::new("test");
     seq.push(SequentialPayload::Text("only".into()));
 
@@ -88,7 +88,7 @@ fn remove_and_reindex() {
 }
 
 #[test]
-fn remove_out_of_bounds_produceAResult_none() {
+fn remove_out_of_bounds_returns_none() {
     let mut seq = Sequential::new("test");
     seq.push(SequentialPayload::Text("only".into()));
 
@@ -181,14 +181,14 @@ prah";
 }
 
 #[test]
-fn parser_invalid_header_produceAResult_error() {
+fn parser_invalid_header_returns_error() {
     let source = "su bad be something def\nprah";
     let result = sequential_parser(source);
     assert!(result.is_err());
 }
 
 #[test]
-fn parser_missing_header_produceAResult_error() {
+fn parser_missing_header_returns_error() {
     let result = sequential_parser("");
     assert!(result.is_err());
 }

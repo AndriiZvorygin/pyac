@@ -63,14 +63,14 @@ pub(crate) fn lookup_v4_note<R: Read + Seek>(
 }
 /// **orthodox-conforming**, Pyac key `hrif hwaf` (Open English WordNet 2025
 /// `s:01694697-s`): *"conforming to orthodox or recognized rules"* — the entry
-/// carries *canonical* as a lexical form. The canonical **code-strip** for
-/// `key` (Pyac identifier `hkom traf`), with the offset its entry body ends at.
+/// carries *canonical* as a lexical form. The canonical index row for `key`,
+/// with the offset its entry body ends at.
 ///
 /// `next` is the offset of the *following* canonical row, which is the first
 /// codelet after this entry's body. `DirectIndexRecord::next` is a position in the
 /// index section rather than an entry offset, so the successor row is read from
 /// there — one sequential sentence, not a second binary search over the index.
-pub(crate) fn orthodoxConforming_codeStrip<R: Read + Seek>(
+pub(crate) fn orthodoxConforming_row<R: Read + Seek>(
     source: &mut R,
     section: &DictionarySection,
     key: &[u16],
