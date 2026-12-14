@@ -177,12 +177,14 @@ fn lookup_surface(entry: &DictionaryVolumeEntry) -> Vec<String> {
         .collect()
 }
 
-/// Walk a synset's hypernyms transitively.
+/// **ancestry**, Pyac identifier `cyac hlas` (Open English WordNet 2025 `s:01910144-s`):
+/// *"the hereditary derivation of an individual"*. Walks a synset's hypernyms
+/// transitively.
 ///
 /// Breadth-first, so a nearer ancestor is reached before a farther one, and bounded on
 /// both depth and total visits: a very general synset has an enormous ancestry, and
 /// walking it whole would let one candidate dominate on volume alone.
-fn ancestors(graph: &WordNetGraph, identifier: &str) -> BTreeSet<String> {
+fn ancestry(graph: &WordNetGraph, identifier: &str) -> BTreeSet<String> {
     let mut found = BTreeSet::new();
     let mut queue: VecDeque<(String, usize)> = VecDeque::new();
     queue.push_back((identifier.to_owned(), 0));
@@ -299,7 +301,7 @@ fn amount_dictionaryEntry(
     let mut candidates: Vec<Candidate> = identifiers
         .into_iter()
         .map(|id| {
-            let reachable = ancestors(graph, &id);
+            let reachable = ancestry(graph, &id);
             let anchors: Vec<String> = reachable
                 .iter()
                 .filter(|ancestor| known.contains(*ancestor))
