@@ -1670,18 +1670,21 @@ Per run:
    - Baseline gate: `cargo test --release -q --test naming_gate -- --ignored 2>&1 | grep -oE 'found [0-9]+ violations' | tail -1`.
 
 2. **Refresh the task file, then stock the queue.** Refresh first per "Recursive
-   self-improvement" below. Write a fully-specified task file into the queue's
-   `input/` directory (sourced from the duty file / task template). The user's
-   executor claims and runs it. Keep 1–2 tasks buffered. Do **not** dispatch
+   self-improvement" below. Stock from the canonical template at the queue root,
+   `task-template-vocab-rename.md` (NOT from a completed `produce/success` record —
+   copying a record leaks its result section and its stale numbers into the next
+   student's task). Restock procedure:
+   `cp task-template-vocab-rename.md input/$(date +%Y%m%d-%H%M%S)-vocab-rename-NNN.md`
+   then `sed` the task id + `queued at` header only. The template already carries
+   the git-hygiene rule and the measured known-failure citation; when a lesson
+   lands, edit the TEMPLATE (and the duty file), not just one queued file. The
+   user's executor claims and runs it. Keep 1–2 tasks buffered. Do **not** dispatch
    subagents — execution (which student reads the queue, what model/reasoning it
    uses) is the user's domain, not the teacher's concern.
-   **When restocking from a completed record (e.g. the last `produce/success`
-   file), strip its `## result` section and reset the header fields (status →
-   ready, owner/student → blank, retry → 0/2) BEFORE the file sits in `input/`.**
-   The executor can claim a file within seconds of it landing, so do the
-   sanitising in the same command as the `cp` — a stale result teaches the next
-   student the previous answer. (019/020 shipped with 018's result intact; it
-   was caught and stripped in `runtime/`, but only after the claim.)
+   **The executor can claim a file within seconds of it landing in `input/`** —
+   stock fully-sanitised files in one step; never leave a half-written task in
+   `input/`. (019/020 once shipped with 018's result intact; caught and stripped
+   in `runtime/`, but only after the claim.)
 
 3. **Wait for the student commit to land — do not poll a subagent.** There is no
    subagent to poll; the executor runs via the queue. Watch for: a new commit in
@@ -1745,6 +1748,14 @@ teaching is not improving; it is only spending tokens.
   FAILED — do not guess.
 - Commit message must include `DOES:`, `DEF:`, `FIT:` and `Naming gate: before -> after`.
 - Student trailers: `Co-authored-by: <student model id>` and `harness: deepseek 0.2.2-rc.5`. The hook appends `tokens-used:` with the student's own tokens. The student does **not** write `Signed-off-by:` — that line belongs to the teacher.
+- **No stale premises in task files.** Never state "the suite is green" or carry a
+  known-failure list forward without measuring it at restock time and citing the
+  measuring commit + timestamp (e.g. "known failure `cited_concept_senses` ["di"],
+  measured at `765ce624` 2026-12-14 03:00, reproduced unchanged"). A task file that
+  asserts a green suite when a known failure exists re-creates the
+  dict-repoints-007 stale-premise failure: the student burns time chasing a
+  phantom, or trusts a false baseline. Measure, cite, timestamp — or say
+  "measure your own baseline".
 
 ## Vocabulary discovery — start from what the dictionary knows
 
