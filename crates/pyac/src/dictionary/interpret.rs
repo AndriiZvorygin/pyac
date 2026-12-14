@@ -517,8 +517,13 @@ fn words_spelling(words: &[u16]) -> Result<String, DecodeError> {
 mod operation_signature_tests {
     use super::*;
 
+    /// Renders the operation's results inside the signature's grammatical clause.
+    ///
+    /// **grammatical-clause**, Pyac identifier `myoc drat` (Open English WordNet
+    /// 2025 `n:06325134-n`): *"(grammar) an expression including a subject and
+    /// predicate functioning as a part of a complex sentence"*.
     #[test]
-    fn results_render_inside_the_signatureMark_clause() {
+    fn results_render_inside_the_signatureMark_grammaticalClause() {
         let word = |spelling| pyac_vliw_core::word_code::encode(spelling).unwrap();
         let signature = super::super::operation_signature::OperationSignature {
             verb: vec![word("tyac")],
