@@ -1626,9 +1626,14 @@ execution status noted per word.
 
 ## How to run the loop (teacher procedure)
 
-Drive via DSH `subagent` (NOT a raw shell loop). Reason: dsh/sequence/loop
-guards matter for this model. The raw `scripts/strata-rename-loop.sh` was
-aborted for this reason; keep it as reference only.
+Deploy via the **queue**, not subagent dispatch or a raw shell loop. The teacher
+writes fully-specified task files into the queue's `input/` directory
+(`/home/htaf/pyac/world/holding/pyac/input/`); the user's infrastructure (deepseek)
+claims tasks `input/` → `runtime/` and runs the students on them. The teacher does
+**not** dispatch subagents to run tasks and does **not** decide which students read
+the queue — that is the user's domain, not the teacher's concern. Model provenance
+is irrelevant: deepseek or Qwen4 students — what matters is the work gets done and
+is verified. The raw `scripts/strata-rename-loop.sh` stays as reference only.
 
 Per run:
 
@@ -1638,26 +1643,18 @@ Per run:
    - `export PATH="$HOME/.cargo/bin:$PATH"` for cargo.
    - Baseline gate: `cargo test --release -q --test naming_gate -- --ignored 2>&1 | grep -oE 'found [0-9]+ violations' | tail -1`.
 
-2. **Refresh the task file, then dispatch one student** (alternate `xhigh` /
-   `high`; start xhigh). Refresh first per "Recursive self-improvement" below.
-   Use `subagent` with:
-   - `provider: "strata"`, `model: "qwen4-35b-a3b-ud-iq4-xs"`, `reasoning_effort: "xhigh"` or `"high"`
-   - `name`: `rename-<level>-<n>`
-   - **Pass all three route fields together, every time.** `reasoning_effort`
-     requires both `provider` and `model`; giving `reasoning_effort` while
-     omitting `model` is rejected with "child LLM `reasoning_effort` requires
-     both `provider` and `model`; supply both or omit all three fields". C31's
-     first dispatch failed this way (provider + effort given, model omitted).
-     Give all three, or omit all three for child defaults.
-   - prompt: tell it to read the in-repo duty file
-     `software-documentation/notes/strata/task-vocabulary-rename.md` and complete it
-     in `/home/htaf/pyac/pyac` (branch dev-vocab), with the rules (choose one word,
-     full rename, build, commit with its own trailers, report CHOICE/DOES/DEF/FIT).
+2. **Refresh the task file, then stock the queue.** Refresh first per "Recursive
+   self-improvement" below. Write a fully-specified task file into the queue's
+   `input/` directory (sourced from the duty file / task template). The user's
+   executor claims and runs it. Keep 1–2 tasks buffered. Do **not** dispatch
+   subagents — execution (which student reads the queue, what model/reasoning it
+   uses) is the user's domain, not the teacher's concern.
 
-3. **Wait, don't poll busy-loop.** `wait_agent` in ~10-minute slices (runs take
-   ~6-15 min). If it times out, check progress (`scripts/measure-session.sh`,
-   `git log --oneline -1`, gate, `git status`) and wait again. Do not duplicate
-   work.
+3. **Wait for the student commit to land — do not poll a subagent.** There is no
+   subagent to poll; the executor runs via the queue. Watch for: a new commit in
+   `git log --oneline`, an artifact appearing in `artifacts/task/`, and the record
+   moving `runtime/` → `produce/success|fail`. Check `git status` + the queue dirs
+   between heartbeats. Do not duplicate the executor's work.
 
 4. **Verify (teacher is the oracle, not the model).**
    - `git log --oneline -2` / `git show --stat` — exactly the intended rename commit?
@@ -1680,7 +1677,7 @@ Per run:
    `ts  level  run  before  after  status  commit  note`.
 
 7. **Stop condition:** 3 consecutive non-improving runs, or gate == 0, or human
-   asks to stop. Otherwise dispatch next run (alternate level).
+   asks to stop. Otherwise stock the next task into `input/`.
 
 ## Recursive self-improvement — the teacher's core job
 
