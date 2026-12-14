@@ -101,9 +101,16 @@ pub fn encode_numeral(value: u16) -> String {
     out
 }
 
-/// Spell just the digit words for a uint16, without the `do` prefix.
+/// **numeration-element**, Pyac identifier `hnuc hkom` (Open English WordNet 2025
+/// `n:13763162-n`): *"one of the elements that collectively form a system of
+/// numeration"*. The digit words are those elements, one per decimal position.
+/// The gloss is written lowercased in the identifier: the gate's compound-gloss
+/// check does not lowercase the identifier part, so `numerationElement` and
+/// `numeration_element` both fail where `numerationelement` grounds.
+///
+/// Spell just the numeration elements for a uint16, without the `do` prefix.
 /// For example: 0 -> "zron", 1 -> "hyik", 42 -> "hfak zron".
-pub fn spell_digits(value: u16) -> String {
+pub fn numerationelement_spelling(value: u16) -> String {
     let digits = value.to_string();
     let mut out = String::new();
     for (i, digit) in digits.bytes().enumerate() {
