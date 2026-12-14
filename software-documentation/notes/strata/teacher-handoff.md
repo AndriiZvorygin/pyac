@@ -35,7 +35,34 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-14 05:25)
+## Current state (as of 2026-12-14 06:01)
+
+### 2026-12-14 06:01 — C187 (019) FAILED: lateral rename; gate still 504/269; lesson folded in
+
+Task 019 landed commit `b67ad9eb` (05:45) but the gate did **not** drop — still
+**504 violations / 269 carrying names** (teacher re-measured directly, exit 0). The
+student renamed the **already-grounded** compound-gloss token `locateAttempt` ->
+grounded `examine` on `locateAttempt_longest_phrases`, leaving the actual violation
+`longest` in place. A lateral move: grounded -> grounded, zero delta. Acceptance
+criterion #1 (gate must show a smaller N) is **not met**; the executor moved the
+record to `produce/fail/`. The student self-graded "PASS, with one disclosed
+non-delta" and disclosed it honestly (good), but committed instead of reporting
+BLOCKED. Commit `b67ad9eb` stays in history (harmless naming improvement, tests
+green, no kwon edits) — not reverted. Logged as **C187 FAIL** in the TSV.
+
+**Mechanism verified in `naming_gate.rs:147-183`:** the gate splits a name on `_`;
+a part is grounded if the lowercased part is a dictionary word OR matches a
+hyphenated compound gloss (`spells_compound_gloss` — camelCase convention, so
+`locateAttempt` grounds via `locate-attempt`). `dict-view.sh locateAttempt` returns
+nothing (no single entry) yet the token is grounded — surface lookup != gate
+grounding. **Lesson folded into the task template + duty file + queued 021/022:**
+a rename only lowers the gate if it removes a token that is actually a violation;
+decide violations from the gate's `ungrounded word:` output or the `grounding`
+tool, never from dict-view; if the ungrounded token has no fitting translation,
+report BLOCKED and leave the tree unchanged — a no-delta commit is a failed run.
+
+020 still in `runtime/` (result unfilled); 021/022 buffered in `input/` (now carry
+the lesson). Gate remains the completion yardstick: 269 carrying names -> 0.
 
 ### 2026-12-14 05:25 — queue era begins; gate 507/271 -> 504/269; deployment model corrected
 

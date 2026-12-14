@@ -391,6 +391,20 @@ reported alongside so the structural floor stays visible.
 - The "renaming one token cannot drop the violation count" excuse is **obsolete**
   under the new gate — a single-token rename now moves the count.
 - Commit: 89f87d2.
+- **Caveat (C187 / task 019, 2026-12-14): a rename only moves the count if the
+  token you rename is actually a violation.** The gate splits the name on `_` and
+  grounds each part if the lowercased part is a dictionary word OR matches a
+  hyphenated compound gloss (camelCase convention: `locateAttempt` grounds via
+  `locate-attempt`). Renaming an already-grounded part — a plain word OR a compound
+  gloss — to another grounded part is a **lateral move**: the gate does NOT move.
+  C187 renamed grounded `locateAttempt` -> grounded `examine` and left the violation
+  `longest`: 504 -> 504, FAILED. Two traps this exposes: (1) `dict-view.sh
+  <camelCase>` returning nothing does NOT mean ungrounded — it may ground via a
+  compound gloss; decide violations from the gate's `ungrounded word:` output or the
+  `grounding` tool, never from dict-view's surface lookup. (2) If the ungrounded
+  token has no fitting unique translation, report BLOCKED and leave the tree
+  unchanged — do NOT relabel an already-grounded token to "improve the name"; a
+  no-delta commit is a failed run.
 
 ## Correction (2026-12-13): C168–C170 compounds were fabrications — reverted
 
