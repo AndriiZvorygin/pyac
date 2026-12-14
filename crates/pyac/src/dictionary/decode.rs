@@ -555,8 +555,13 @@ mod operation_signature_tests {
         ));
     }
 
+    /// Reads the result types from a signature's grammatical clause.
+    ///
+    /// **grammatical-clause**, Pyac identifier `myoc drat` (Open English WordNet
+    /// 2025 `n:06325134-n`): *"(grammar) an expression including a subject and
+    /// predicate functioning as a part of a complex sentence"*.
     #[test]
-    fn signatureMark_reads_result_types_from_the_clause() {
+    fn signatureMark_reads_result_types_from_the_grammaticalClause() {
         let word = |spelling| pyac_vliw_core::word_code::encode(spelling).unwrap();
         let words = [
             word("bluh"),
