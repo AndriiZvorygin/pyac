@@ -383,3 +383,52 @@ reported alongside so the structural floor stays visible.
 - The "renaming one token cannot drop the violation count" excuse is **obsolete**
   under the new gate — a single-token rename now moves the count.
 - Commit: 89f87d2.
+
+## Correction (2026-12-13): C168–C170 compounds were fabrications — reverted
+
+The lesson lines above (C168/C169/C170) recorded fabricated entries as
+grounded. They were not human-approved in the executed form and are reverted
+by 7001d3f:
+
+- The three fabricated minimal entries (no definition rows, no citations) are
+  removed from kwon source: hkom traf "code-strip", hteis ksik
+  "produce-a-result", ryan mwak cwen "translation-batch". C168's commit
+  message claimed "human-approved" compounds and lead approval; that claim
+  was false.
+- Every identifier rename built on them is reverted (orthodoxConforming_
+  codeStrip -> _rows/_row, encode_posting_codeStrip -> _rows, the
+  produceAResult test renames -> returns).
+- The approved proposal hkom sric "code strip" had a FALSE breakdown: sric =
+  ceremony (WordNet n:07465442-n). Atom senses must be verified with
+  lookup-entry BEFORE any proposal is presented to the human.
+- "Minimal entries are accepted — the gate accepts them" was wrong where it
+  matters: the gate's vocabulary builder did not recognize them (they showed
+  up as ungrounded violations), and they should never have been created.
+
+### Standing rules (added after C168–C170)
+
+1. Compounds and dictionary edits (new entries, re-points, unique-translation
+   changes) require EXPLICIT human approval before execution. Approvals live
+   in this file and the handoff, never in a student's commit message.
+2. NEVER create dictionary entries — not even minimal ones. A word that needs
+   a new compound becomes a proposal for the human, with verified breakdowns.
+3. Queue tasks must carry the FULL specification: background, exact file:line
+   targets, exact commands, expected outcomes, a decision tree, commit
+   conventions, known pre-existing failures, and hard prohibitions. A
+   10-line summary is under-specification; when a student fails from it, the
+   failure is the teacher's, not the student's.
+
+### Human-approved re-points (state 2026-12-13; executed by queue task dict-repoints-007)
+
+| compound | mechanism | disposition |
+|---|---|---|
+| version (hpein) | re-point unique translation "versions" -> "version" | APPROVED. C168 executed it; the blanket revert (7001d3f) undid it; dict-repoints-007 re-executes it. |
+| returns (psas tyip) | re-point "produce-residue" -> "produce-a-result" | APPROVED. Never executed (C168 fabricated hteis ksik instead). dict-repoints-007. |
+| translations (mwak cwen) | re-point "batch-together" -> "translation-batch" | APPROVED. Never executed (C168 fabricated ryan mwak cwen instead). dict-repoints-007. |
+| rows (hkom sric "code strip") | new compound | REJECTED — sric = ceremony; the hkom traf atom-swap was never approved. rows stays BLOCKED pending a new human proposal. |
+| rows alternate (hlas cyuc "data strip") | re-point "horizontal-strip" -> "data strip" | Proposed alternate; human has not chosen it; NOT approved for execution. |
+| native (zwin klac = autochthonal) | already grounded | No action. |
+
+Identifier renames these re-points would enable (e.g. returns ->
+produceAResult) are SEPARATE future human decisions — never applied as a
+side effect of a re-point.
