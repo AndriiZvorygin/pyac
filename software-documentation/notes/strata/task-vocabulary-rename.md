@@ -370,3 +370,16 @@ rename-workstream lesson (C167): multi-token renames (exponential→exponentiati
 rename-workstream lesson (C168): 4 compounds grounded (version=hpein re-pointed, codeStrip=hkom traf, produceAResult=htis ksik, translationBatch=ryan mwak cwen), rows sole carrier renamed, gate 280→279. Minimal entries (unique translation only, no definition) are accepted — the gate accepts them. Pre-existing source::the_authored_parts_parse_at_full_scale failure flagged (entry [3088,51658]).
 rename-workstream lesson (C169): codeStrip applied (rows sole carrier cleared, +1), produceAResult applied (6 returns carriers, token reduction, 518→511), translationBatch/version not applicable. Sole-carrier path exhausted for the 4 dispatched compounds.
 rename-workstream lesson (C170): rows/row→codeStrip applied to 6 carriers (token reduction, violations flat), gate 278/505. Co-carried dead tokens left BLOCKED. Sole-carrier path exhausted. User pause: no new dispatches until new student format.
+
+## Gate definition change (2026-12-13): per-word counting
+
+The naming gate now counts **per word**, not per function name. Each ungrounded
+content word is one violation, so renaming a single token lowers the count even
+when the name still carries other ungrounded words. The carrying-name count is
+reported alongside so the structural floor stays visible.
+
+- Old gate: 278 violations (functions carrying ≥1 ungrounded word) / 505 tokens.
+- New gate: **505 violations across 278 carrying names**.
+- The "renaming one token cannot drop the violation count" excuse is **obsolete**
+  under the new gate — a single-token rename now moves the count.
+- Commit: 89f87d2.
