@@ -318,7 +318,7 @@ fn place_dictionaryEntry(entry: &DictionaryVolumeEntry, out: &mut String) -> Res
             word_spelling(LANGUAGE),
             framedEnclosure(&gloss.text),
             word_spelling(ACCUSATIVE),
-            signify_meaning::encode_quantity(index),
+            signify_meaning::encode_numeral(index),
             word_spelling(SEQUENCE_WAY_CASE),
             word_spelling(DEFINITION[0]),
             word_spelling(DEFINITION[1]),

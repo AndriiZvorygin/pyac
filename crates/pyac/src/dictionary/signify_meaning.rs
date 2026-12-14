@@ -85,9 +85,13 @@ pub(super) fn words_spelling(words: &[u16]) -> String {
 /// *"the activity of converting data or information into code"*. A decimal value
 /// goes into the core's ordered digit code, the same word the volume writer uses.
 ///
+/// **numeral**, Pyac identifier `hkom hnuc` (Open English WordNet 2025
+/// `n:06820056-n`): *"a symbol used to represent a number"*. The digit words are
+/// that symbol, so a value is encoded as its numeral, never as ASCII digits.
+///
 /// Encode a uint16 as the core's typed decimal literal: `do` followed by digit
 /// words, never ASCII digits.
-pub fn encode_quantity(value: u16) -> String {
+pub fn encode_numeral(value: u16) -> String {
     let digits = value.to_string();
     let mut out = word_spelling(NUMBER_WORD);
     for digit in digits.bytes() {
@@ -118,7 +122,7 @@ fn value_at(words: &[u16], index: &mut usize) -> Option<String> {
     if word == NUMBER_WORD {
         let value = words.get(*index + 1).copied().unwrap_or(0);
         *index += 2;
-        return Some(encode_quantity(value));
+        return Some(encode_numeral(value));
     }
     let header = crate::unembellished_statement::decode_quote_header(word)?;
     if word == TEXT_QUOTE {
