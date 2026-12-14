@@ -35,7 +35,28 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-14 06:01)
+## Current state (as of 2026-12-14 06:14)
+
+### 2026-12-14 06:14 — C188 (020) PASS: gate 504/269 -> 503/268; the C187 lesson worked
+
+Task 020 landed commit `8c8a1a9f` (signed off). The student grounded `total` ->
+`wholeAmount` on `total_extentFromBeginningToEnd` -> `wholeAmount_extentFromBeginningToEnd`
+(`dictionary/vehicle_window.rs`, private method + 1 call site). `total` was the
+**sole gate-checked carrier**, so the rename cleared the word completely (1 -> 0)
+*and* dropped a carrying name — the strongest single-rename shape. Grounded via
+`hnuc tyus` "the whole amount" (WordNet n:04360881-n, carries `total` as a lexical
+form); the student rejected the second surface `tyus hwaf` "full-quantity" as a
+different sense. Gate re-measured by the teacher: **504/269 -> 503/268** (N 856).
+Trailers correct; tokens honestly "unavailable"; no kwon/volume edits; the
+pre-existing `cited_concept_senses` ["di"] failure undisturbed.
+
+**The C187 lateral-rename lesson paid off immediately:** the 020 student built its
+candidate census from a single gate capture and deliberately picked a *sole-carrier*
+name whose other tokens already ground — exactly the discipline the lesson teaches.
+First clean PASS since the deployment correction; the gate is moving again.
+
+Signed off `8c8a1a9f` in the idle window (student done, no build in flight). 021/022
+remain buffered in `input/` carrying the lesson. Logged as **C188 PASS** in the TSV.
 
 ### 2026-12-14 06:01 — C187 (019) FAILED: lateral rename; gate still 504/269; lesson folded in
 
