@@ -35,7 +35,29 @@ it, and keeps going. The student does the renames; the teacher does not edit
 | model endpoint | `http://127.0.0.1:8081/v1` (strata, OpenAI-compatible; warm via Pyash Housekeeper if cold) |
 | session logs | `~/.dsh/sessions/--home-htaf-pyac-pyac--/<id>/session.v4.jsonl.zstd` |
 
-## Current state (as of 2026-12-13 22:27)
+## Current state (as of 2026-12-13 23:25)
+
+### 2026-12-13 23:25 — C177-C178; gate 512/274
+
+- **Gate:** 512 violations / 274 carrying names at HEAD (per-word counting).
+  Chain verified step-by-step by lead gate re-runs: C174 re-points 518→516,
+  C175 516→515, C176 515→514, C177 514→513, C178 513→512. Completion
+  criterion: carrying-names → 0.
+- **C177 (vocab-rename-010):** digest→checksum (purpose_built_path.rs, sole
+  carrier, word retired) via the checksum entry's definition-matched unique
+  translation (SHA-256 volume hash); gate scope respected — struct field
+  `index.digest` and trait method `Sha256::digest` left alone. Signed off
+  119976b.
+- **C178 (vocab-rename-011):** temporary_fileDirectory→temp_fileDirectory
+  (absorption/tests.rs, sole carrier co-carrier-free) via `tric` "temp"
+  ("not permanent; not lasting"); student rejected `nonce` as a render trap
+  (dictionary carries only the temporal-adverb sense) and identified
+  `plain`/`hidden`/`nested` as **fixture-string gate false-positives** in
+  pyac-complexity.rs — a gate-quality finding for the P4 workstream. Signed
+  off '87b6286'.
+- **Pipeline:** vocab-rename-012 running (claimed 23:06); input/ empty; next
+  task queues on landing. 011's record left ## result unfilled (evidence in
+  artifact only) — artifacts/task/ is authoritative when records are thin.
 
 ### 2026-12-13 22:27 — queue deployment era; gate 514/276
 
