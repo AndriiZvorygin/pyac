@@ -37,17 +37,17 @@ mod preparation;
 mod verification;
 
 use authentication::authenticate;
-use preparation::{preparation, preparation_rowwise, preparation_sweep};
+use preparation::{preparation, preparation_horizontalStrip_along, preparation_sweep};
 use verification::{
-    parallelExperimentCheck, parallelExperimentCheck_rowwise, parallelExperimentCheck_sweep,
+    parallelExperimentCheck, parallelExperimentCheck_horizontalStrip_along, parallelExperimentCheck_sweep,
 };
 
 #[cfg(test)]
 use addenda::addenda_projection_program;
 #[cfg(test)]
 use clusters::{
-    projection_cluster, rowwise_matrix_mathematicalProduct_batch_cluster,
-    rowwise_matrix_mathematicalProduct_cluster, rowwise_matrix_mathematicalProduct_cluster_for_row,
+    projection_cluster, horizontalStrip_along_matrix_mathematicalProduct_batch_cluster,
+    horizontalStrip_along_matrix_mathematicalProduct_cluster, horizontalStrip_along_matrix_mathematicalProduct_cluster_for_horizontalStrip,
 };
 #[cfg(test)]
 use preparation::{float_results, matrix_result_bits};
@@ -121,7 +121,7 @@ fn run() -> Result<(), Box<dyn Error>> {
             if args.next().is_some() {
                 return Err("too many prepare-rowwise arguments".into());
             }
-            preparation_rowwise(Path::new(&directory))
+            preparation_horizontalStrip_along(Path::new(&directory))
         }
         Some("prepare-sweep") => {
             let directory = args.next().ok_or("prepare-sweep requires an output directory")?;
@@ -176,7 +176,7 @@ fn run() -> Result<(), Box<dyn Error>> {
             if args.next().is_some() {
                 return Err("too many verify-rowwise arguments".into());
             }
-            parallelExperimentCheck_rowwise(Path::new(&directory), Path::new(&response), wall_ms)
+            parallelExperimentCheck_horizontalStrip_along(Path::new(&directory), Path::new(&response), wall_ms)
         }
         Some("verify-sweep") => {
             let directory = args.next().ok_or("verify-sweep requires the sweep directory")?;
@@ -198,8 +198,8 @@ fn run() -> Result<(), Box<dyn Error>> {
 mod tests {
     use super::{
         PARAGRAPH_MOOD, WIDTH, addenda_projection_program, decode_pack, projection_cluster,
-        rowwise_matrix_mathematicalProduct_batch_cluster,
-        rowwise_matrix_mathematicalProduct_cluster,
+        horizontalStrip_along_matrix_mathematicalProduct_batch_cluster,
+        horizontalStrip_along_matrix_mathematicalProduct_cluster,
     };
 
     #[test]
@@ -229,9 +229,9 @@ mod tests {
     }
 
     #[test]
-    fn rowwise_matrix_mathematicalProduct_identicalEquivalent_sequential_and_parallel_cpu_execution() {
+    fn horizontalStrip_along_matrix_mathematicalProduct_identicalEquivalent_sequential_and_parallel_cpu_execution() {
         let pack = decode_pack(
-            &rowwise_matrix_mathematicalProduct_cluster().expect("rowwise matrix pack"),
+            &horizontalStrip_along_matrix_mathematicalProduct_cluster().expect("rowwise matrix pack"),
         )
         .expect("valid rowwise matrix pack");
         let sequential = pyac::implement_cluster_sequential(&pack).expect("sequential CPU result");
@@ -244,9 +244,9 @@ mod tests {
     }
 
     #[test]
-    fn matrix_sweep_packet_supports_more_than_64_rows_in_unitOne_cluster() {
+    fn matrix_sweep_packet_supports_more_than_64_horizontalStrip_plural_in_unitOne_cluster() {
         const TEST_ROWS: usize = 72;
-        let bytes = rowwise_matrix_mathematicalProduct_batch_cluster(0, TEST_ROWS)
+        let bytes = horizontalStrip_along_matrix_mathematicalProduct_batch_cluster(0, TEST_ROWS)
             .expect("72-row sweep pack");
         let pack = decode_pack(&bytes).expect("valid sectioned matrix sweep batch");
         let executable_codelet_count = pyac::preparation_storage_section(&pack.codelets)
@@ -275,7 +275,7 @@ mod tests {
         assert_ne!(rows[0], rows[1]);
 
         let single_pack = decode_pack(
-            &super::rowwise_matrix_mathematicalProduct_cluster_for_row(0)
+            &super::horizontalStrip_along_matrix_mathematicalProduct_cluster_for_horizontalStrip(0)
                 .expect("row zero matrix pack"),
         )
         .expect("valid row zero matrix pack");

@@ -81,7 +81,7 @@ pub(super) fn addenda_projection_program(codelets: &mut Vec<[u16; CODELET_WORDS]
 /// `n:05868214-n`): *"a quantity obtained by multiplication"*. Appends the row program
 /// for `selected_row`: its definition sentence, output vector, computation sentence,
 /// and invocation, which together produce one row of the matrix product.
-pub(super) fn addenda_rowwise_matrix_mathematicalProduct_program(
+pub(super) fn addenda_horizontalStrip_along_matrix_mathematicalProduct_program(
     codelets: &mut Vec<[u16; CODELET_WORDS]>,
     selected_row: usize,
 ) {

@@ -70,7 +70,7 @@ pub(crate) fn lookup_v4_note<R: Read + Seek>(
 /// codelet after this entry's body. `DirectIndexRecord::next` is a position in the
 /// index section rather than an entry offset, so the successor row is read from
 /// there — one sequential sentence, not a second binary search over the index.
-pub(crate) fn orthodoxConforming_row<R: Read + Seek>(
+pub(crate) fn orthodoxConforming_horizontalStrip<R: Read + Seek>(
     source: &mut R,
     section: &DictionarySection,
     key: &[u16],

@@ -12,5 +12,5 @@ mod fourth_musical_interval;
 pub(super) use hereditary_succession::{lookup_bequest_ruleSpecifiedDataProcessing, lookup_bequest_informationSource, lookup_bequest_surface};
 pub(super) use type_classification::DirectIndexLookup;
 pub(super) use fourth_musical_interval::{
-    orthodoxConforming_row, lookup_v4, next_orthodoxConforming_computerAddress_after,
+    orthodoxConforming_horizontalStrip, lookup_v4, next_orthodoxConforming_computerAddress_after,
 };

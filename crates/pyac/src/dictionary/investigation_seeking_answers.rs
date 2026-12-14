@@ -39,7 +39,7 @@ impl<R: Read + Seek> DictionaryFileReader<R> {
         // One search, then one sequential index row. The entry's end is the next
         // row's offset; searching the whole index for it again is what made a full
         // read-back cost 10 s.
-        let Some((offset, next)) = super::index_adjustment::orthodoxConforming_row(
+        let Some((offset, next)) = super::index_adjustment::orthodoxConforming_horizontalStrip(
             &mut self.source,
             &section,
             key,

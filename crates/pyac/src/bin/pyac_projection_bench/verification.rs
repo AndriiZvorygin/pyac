@@ -74,7 +74,7 @@ pub(super) fn parallelExperimentCheck(
     Ok(())
 }
 
-pub(super) fn parallelExperimentCheck_rowwise(
+pub(super) fn parallelExperimentCheck_horizontalStrip_along(
     directory: &Path,
     response_path: &Path,
     housekeeper_wall_ms: f64,

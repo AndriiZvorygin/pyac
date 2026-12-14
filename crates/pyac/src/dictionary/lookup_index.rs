@@ -251,7 +251,7 @@ impl SidecarIndex {
         self.canonical.iter().map(|row| row.0.clone()).collect()
     }
 
-    pub(super) fn orthodoxConforming_rows(&self) -> Vec<(Vec<u16>, u32)> {
+    pub(super) fn orthodoxConforming_horizontalStrip_plural(&self) -> Vec<(Vec<u16>, u32)> {
         self.canonical.clone()
     }
 

@@ -134,7 +134,7 @@ pub fn encode_index_pack(
             grammatical_case: ESSIVE,
             value: Value::Text(&language),
         }];
-        codelets.extend(encode_posting_rows(
+        codelets.extend(encode_posting_horizontalStrip_plural(
             Subject::Text(&surface),
             &fields,
             &keys,
@@ -151,7 +151,7 @@ pub fn encode_index_pack(
                 value: Value::Text(&release),
             },
         ];
-        codelets.extend(encode_posting_rows(
+        codelets.extend(encode_posting_horizontalStrip_plural(
             Subject::Text(&identifier),
             &fields,
             &keys,
@@ -172,7 +172,7 @@ pub fn encode_index_pack(
                 value: Value::Text(&relation),
             },
         ];
-        codelets.extend(encode_posting_rows(
+        codelets.extend(encode_posting_horizontalStrip_plural(
             Subject::Text(&identifier),
             &fields,
             &keys,
@@ -189,10 +189,10 @@ pub fn encode_index_pack(
                 value: Value::Text("definition-term"),
             },
         ];
-        codelets.extend(encode_posting_rows(Subject::Text(&term), &fields, &keys)?);
+        codelets.extend(encode_posting_horizontalStrip_plural(Subject::Text(&term), &fields, &keys)?);
     }
     for (signature, keys) in operations {
-        codelets.extend(encode_posting_rows(
+        codelets.extend(encode_posting_horizontalStrip_plural(
             Subject::Uint16Vector(&signature),
             &[],
             &keys,
@@ -201,7 +201,7 @@ pub fn encode_index_pack(
     Ok(encode_pack(&codelets).map_err(DictionaryVolumeError::Pack)?)
 }
 
-fn encode_posting_rows(
+fn encode_posting_horizontalStrip_plural(
     subject: Subject<'_>,
     prefix_fields: &[Field<'_>],
     keys: &BTreeSet<Vec<u16>>,
