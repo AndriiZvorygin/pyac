@@ -6,8 +6,11 @@
 
 use super::*;
 
+/// **generate**, Pyac key `tlak hyif` (`pyash dict from pyac tlak hyif`):
+/// *"produce, create"* — the verb for bringing a sequential into being with no
+/// payloads, which is what this case asserts.
 #[test]
-fn create_empty_sequential() {
+fn generate_empty_sequential() {
     let seq = Sequential::new("my_data");
     assert_eq!(seq.name(), "my_data");
     assert_eq!(seq.len(), 0);
